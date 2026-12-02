@@ -26,7 +26,7 @@ L = {l["id"]: l for l in lines}
 
 # ---- character voice treatment on Doom's and the Sentry's lines (same length, so timing is untouched)
 x, _ = sf.read(raw, dtype="float32")
-FX = {"doom": "asetrate=48000*0.87,aresample=48000,atempo=0.87,aecho=0.8:0.55:34|57:0.3|0.2,equalizer=f=1700:t=q:w=1.2:g=4",
+FX = {"doom": "asetrate=48000*0.87,aresample=48000,atempo=1.1494,aecho=0.8:0.55:34|57:0.3|0.2,equalizer=f=1700:t=q:w=1.2:g=4",
       "sentry": "aecho=0.8:0.7:90|170:0.4|0.25,volume=1.3"}
 if script.get("characterVoiceFx", True):
     for i, l in enumerate(lines):

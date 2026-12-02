@@ -44,24 +44,19 @@ N = len(vo) + int(.2 * SR); mix_sfx = np.zeros(N); voice = np.zeros(N); voice[:l
 def put(x, frame, g=1.0):
     i = max(0, int(frame / FPS * SR)); j = min(N, i + len(x)); mix_sfx[i:j] += x[:j - i] * g
 
+# Only the big story beats get a sound: one sound per beat, no whooshes on cuts.
 land = C["hSentry"] + 10
-mid = round((C["exploding"] + C["suns"]) / 2)
-E = [(sting, 0, .5), (thunder, 0, .9), (thunder, C["hBeats"] - 15, .5),
-     (zap, C["hBeats"] - 1, .9), (hit, C["hBeats"], 1.0), (whoosh, C["hSentry"] - 2, .4), (boom, land, .9), (hit, land, .8),
-     (whoosh, C["hWithout"] - 5, .5), (hit, C["hSingle"], .5), (hit, C["hPunch"] - 1, .9), (boom, C["hPunch"] - 1, .5),
-     (whoosh, C["power"], .45), (whoosh, C["pSentry"] - 5, .7), (thunder, C["pPower"], .6), (hit, C["million"], .8), (thunder, C["million"], .4),
-     (boom, C["exploding"], .8), (hit, C["exploding"], .6), (boom, mid, .7), (boom, C["suns"], 1.0), (hit, C["suns"], .8),
-     (whoosh, C["powerB"], .45), (rip, C["ripped"] - 1, .9), (hit, C["ripped"], .9), (rip, C["avenger"] - 1, .6), (hit, C["avenger"], .5), (whoosh, C["half"], .4), (hit, C["half"], .6),
-     (whoosh, C["plan"] - 4, .5), (thunder, C["plDoom"], .6), (pop, C["doesnt"], .3), (hit, C["plHim"], .6),
-     (hit, C["fights"], .5), (zap, C["inside"] - 2, .5), (boom, C["inside"] - 2, .8), (hit, C["plHim2"] - 1, .6),
-     (whoosh, C["void"], .45), (whoosh, C["enemy"] - 1, .5), (pop, C["enemy"], .3), (zap, C["lives"], .4), (hit, C["vInside"] - 2, .5), (hit, C["head"], .7),
-     (boom, C["voidWord"] - 2, 1.0), (thunder, C["voidWord"], .8), (whoosh, C["voidWord"] + 12, .6), (hit, C["voidWord"] + 13, .6),
-     (whoosh, C["spell"] - 4, .5), (zap, C["spellWord"] - 2, .4), (zap, C["all"] - 1, .5), (zap, C["need"] - 2, .9), (hit, C["need"] - 2, .7),
-     (zap, C["no"], .7), (hit, C["no"], 1.0), (boom, C["no"] + 12, .9),
-     (whoosh, C["awake"], .4), (boom, C["gone"] - 1, .9), (hit, C["gone"], .6), (whoosh, C["aVoid"] - 1, .5), (thunder, C["awakeWord"], .8), (boom, C["awakeWord"], .8),
-     (zap, C["it"] - 4, .4), (whoosh, C["nott"] - 3, .7), (hit, C["nott"], 1.0), (boom, C["nott"], .6), (pop, C["orders"], .3),
-     (zap, C["question"] + 2, .7), (hit, C["who"], .7), (boom, C["wins"], 1.0), (thunder, C["wins"], .7),
-     (whoosh, C["split"], .45), (hit, C["doomWord"], .8), (hit, C["voidQ"], 1.0), (boom, C["voidQ"], .8)]
+E = [(thunder, 0, .9),
+     (zap, C["hBeats"] - 1, .8), (boom, land, .8), (hit, C["hPunch"] - 1, .8),
+     (thunder, C["million"], .6), (boom, C["exploding"], .7), (boom, C["suns"], .9),
+     (rip, C["ripped"] - 1, .9), (hit, C["half"], .5),
+     (boom, C["inside"] - 2, .6),
+     (hit, C["head"], .5), (boom, C["voidWord"] - 2, 1.0),
+     (zap, C["need"] - 2, .8),
+     (hit, C["no"], .9), (boom, C["no"] + 12, .8),
+     (boom, C["gone"] - 1, .8), (thunder, C["awakeWord"], .8),
+     (hit, C["nott"], .9),
+     (boom, C["wins"], .9), (hit, C["doomWord"], .6), (hit, C["voidQ"], .9)]
 for fn, fr, g in E:
     x = fn(); put(x / (np.abs(x).max() + 1e-9), fr, g)
 
@@ -82,7 +77,7 @@ e = lp(np.abs(voice), 6, 1); gate = e > np.percentile(e[e > 0], 40) * .5
 vref = np.sqrt(np.mean(voice[gate] ** 2)); vpk = np.abs(voice).max()
 music *= vref * 10 ** (-17 / 20) / np.sqrt(np.mean(music ** 2))
 music *= 1 - .4 * np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
-mix_sfx *= .8 * vpk / np.abs(mix_sfx).max()
+mix_sfx *= .6 * vpk / np.abs(mix_sfx).max()
 mix = voice + music + mix_sfx
 sf.write("public/audio/mix_raw.wav", mix.astype(np.float32), SR)
 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", "public/audio/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
