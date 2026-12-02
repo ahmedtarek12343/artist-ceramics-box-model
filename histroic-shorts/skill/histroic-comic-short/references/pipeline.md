@@ -60,21 +60,32 @@ so ask for the final wording. If it prints "estimated", the speech model is miss
 
 ## Cue frames
 
-`use_vo.py` builds the cue list near its end: one named frame per story beat, taken from the frame a
-word is spoken (`wf("power", "million")`) or a line starts (`st("plan") - 3`). The scene file and the
-audio mix both read these names, so picture and sound cannot drift apart. For a new video, rewrite
-that cue block for the new script and use the same names in the scene file and in `make_audio.py`.
+Each video has an id and one file, `scripts/videos/<id>.py`, with two functions. `cues(wf, st, L,
+FPS, x)` returns one named frame per story beat, taken from the frame a word is spoken
+(`wf("power", "million")`) or a line starts (`st("plan") - 3`). `audio(C, FPS)` returns the sound
+plan built on those same names. The scene file reads the same names from the timeline JSON, so
+picture and sound cannot drift apart.
+
+`wf` strips punctuation before matching, hyphens included: look up "spiderman", not "spider-man". A
+word it cannot find silently falls back to the first word of the line, so print the cue list and
+check that the frames rise in order.
+
+The first video has the id `sentry` and uses `script/script.json`, `public/audio/` and
+`src/data/timeline.json`. Any other id uses `script/<id>.json`, `public/audio/<id>/` and
+`src/data/<id>.timeline.json`:
+
+```
+python3 scripts/use_vo.py script/spidey-voiceover.mp3 --video spidey
+python3 scripts/make_audio.py --video spidey
+```
 
 ## Audio mix
 
-```
-python3 scripts/make_audio.py
-```
-
-Layers: voice, music (pulse, drums and pads chosen per story section in `section()`), effects (the
-list `E`, one entry per big beat, through a shared reverb), ambience (wind, fire, creature growl).
-It prints the levels relative to the voice; music should sit around -18 dB under speech. For a new
-video, rewrite the `E` list and the `section()` breakpoints against the new cue names.
+Layers: voice, music (pulse, drums and pads chosen per story section), effects (one entry per big
+beat, through a shared reverb), ambience. `audio()` returns `effects` as `(sound, frame, gain, pan)`
+tuples, a `section(t)` function for the music, `pads`, `growls` and `bpm`. Sounds available:
+thunder, impact, boom, blast, crackle, rip, swell, riser, stamp, thwip, ping, glitch, pop, squelch.
+The script prints the levels relative to the voice; music should sit around -18 dB under speech.
 
 ## Checking and rendering
 

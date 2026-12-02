@@ -58,9 +58,11 @@ offline draft voice, so only use `scripts/make_vo.py` when they ask for a placeh
 
 ### 3. Voiceover in, timing out
 
-`python3 scripts/use_vo.py path/to/voice.mp3` does everything: trims long pauses, applies the tempo,
+`python3 scripts/use_vo.py path/to/voice.mp3 --video <id>` does everything: trims long pauses, applies the tempo,
 aligns the words to the script, adds the character voice effect, and writes `src/data/timeline.json`
-with the cue frames. Then `python3 scripts/make_audio.py` builds the mix.
+with the cue frames. Then `python3 scripts/make_audio.py --video <id>` builds the mix. The cue names
+and the sound plan for a video live in `scripts/videos/<id>.py`; `SpideyDoomsday.tsx` is the second
+worked example and the one to copy for a list-style video ("three clues").
 
 Pacing settings that the user approved after calling earlier cuts slow: `"tempo": 1.1` and
 `"maxPause": 0.17` in `script.json`. Use `"padAfter"` on a line to buy silence for a visual beat
@@ -135,6 +137,11 @@ The first version read as "overly 2D" even though the set was 3D. What fixed it:
 - Show the twist happening inside the first 1.5 s. In the example the bolt hits on the word "beats".
 - One clear subject at frame 0. The published Short had 53.6% "stayed to watch"; the likely cause was
   an opening frame with too many elements and a small subject. See `references/lessons.md`.
+- Faces big, bodies solid, bright palette, no near-blank or near-black screens, and labels next to
+  their subject in the middle band. These six refinements are spelled out in `references/lessons.md`
+  and apply to every video.
+- Give a reason to stay: promise a count in the first line ("three clues"), stamp each one as it
+  arrives, keep a small "CLUE 2 OF 3" tag up, and save the best for last.
 - After the hook: one clear event per beat, roughly every 1.5-2 s, each on an emphasised word. Every
   second was "too much going on"; nothing between beats was "slow".
 - Scene changes use the eased panel push (10 frames, no bounce). Straight cuts only for a change of

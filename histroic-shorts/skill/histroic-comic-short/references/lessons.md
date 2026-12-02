@@ -8,6 +8,9 @@ changed in response. Their words are quoted as written. Use this to avoid repeat
 - What they liked
 - Rules this produced
 - Analytics from the published Short
+- Refinements for every video after the first
+- Giving people a reason to stay (second video)
+- Drawing a well-known character
 
 ## The feedback, version by version
 
@@ -74,3 +77,41 @@ was not available yet):
 For the next hook: one big simple image at frame 0, the best-known character first, the hit already
 happening, one short caption and no action word, first word spoken immediately. Ask for the retention
 graph a day after publishing and read where the drop is before changing anything else.
+
+## Refinements for every video after the first
+
+The user reviewed the published Short and asked for these to be applied from the second video on.
+
+1. The first second must not be cluttered. Frame 0 is one clear image: one face, huge, with one
+   effect and one short caption. This was the likeliest cause of the 46% swipe.
+2. Bodies must be solid. No thin tube arms with ball joints, no small torso under a long head.
+3. Faces must be big. In the first Short the wide shots lost people and the close faces held them.
+   Frame characters from the chest up by default; in a wide shot bring one face close to the lens.
+4. No dead black and no near-blank screens. Use a bright palette. If a character turns dark (a black
+   suit, a silhouette), put a bright burst or a light sky behind it.
+5. Sound-effect words and badges sit next to the thing they belong to, in the middle band of the
+   frame. The top corners and the bottom fifth are covered by the Shorts interface.
+6. A character looks the same in every shot: same eye colour, same mask details.
+
+## Giving people a reason to stay (second video)
+
+The user's best Short (28K views) had a plain hook but promised something in the first line and paid
+it off at the end. The Spider-Man script copies that: the first line says there are three clues and
+that the last one is the best, each clue gets a "CLUE 1" stamp and a small "CLUE 1 OF 3" tag that
+stays on screen for its section, and the strongest clue comes last. The ending image calls back to
+an earlier clue (he turns into the black suit on "Secret Wars").
+
+## Drawing a well-known character
+
+Three versions of Spider-Man were rejected before one was accepted. What was said, in order:
+
+- A chibi version: "make their body like normal". No big-head, small-body proportions.
+- A normal version, then a muscular one: "weird toy", "chest so big", "arms and shoulders are weird".
+- The version that passed copied a flat animated-series look: lean, small chest, shoulders that flow
+  into the arms, drawn hands with a thumb, a torso that narrows to the waist, thin outlines.
+
+What made the accepted version work technically: every body part sends its outline to one shared
+depth behind all the fills (`InkShape` prop `inkZ`, negative), so overlapping parts read as one
+continuous silhouette with no lines across the joints. Show a look test of a new character, on the
+real set, wide and close, and wait for a yes before building scenes. Say plainly that code-drawn art
+will not match professional illustration, and offer supplied art as the alternative.

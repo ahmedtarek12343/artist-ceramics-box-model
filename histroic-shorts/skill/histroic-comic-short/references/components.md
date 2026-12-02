@@ -43,6 +43,13 @@ Compute the camera from the raw frame so it stays smooth. Characters and effects
 | `CastleSet` | Terrace, parapet, towers, keep, braziers, moon, clouds, mountains | `palette`, `boil`, `outline`, `bannerColor`, `frame` |
 | `Brazier` | Stone brazier with a flame | `position`, `palette`, `flame`, `frame` |
 | `Embers` | Sparks drifting at different depths | `frame`, `fps`, `count`, `color`, `area`, `center`, `size` |
+| `CitySet` | Sunset rooftop with a skyline at many depths; optional far castle with a green storm | `palette`, `boil`, `outline`, `frame`, `doomHorizon` (0..1) |
+| `CastChairs` | Studio stage with a row of director's chairs, one marked as the empty one | `palette`, `count`, `mystery`, `spot` |
+| `CinemaSet` (`scenes/spideyProps.tsx`) | Cinema screen with rolling credits, curtains, seats | `frame`, `boil` |
+| `TrackerPhone` (`scenes/spideyProps.tsx`) | A real 3D phone with a tracker app | `mode` (locked, credits, map, space), `dot`, `fly`, `position`, `rotation`, `scale` |
+
+Palettes: `sentryDoomPalette` (night), `spideyPalette` (bright sunset), `comicCastlePalette` (the
+castle in a bright blue evening, for "in the comics" scenes).
 
 ## Characters
 
@@ -54,6 +61,8 @@ All cards take `frame` (pass `onTwos(frame)`), `fps`, `position`, `scale`, arm a
 |---|---|
 | `Sentry` | `expression` (neutral, angry, shocked, smug, sad, scheming, laughing), `mouth` (Rhubarb shape A-H or X), `float`, `glow` (eye power), `corrupt` (0..1 colours drain to shadow, eyes go red) |
 | `Doom` | `eyeGlow` (drive from voice loudness when he speaks), `magic` (0..1 burst at the right hand), `silhouette` (dark back view), `inkColor` (rim colour for the silhouette) |
+| `SpiderMan` | Lean flat animated-series look. `eyes` (neutral, wide, squint, sad, angry, happy), `eyePop`, `turn` (180 hangs him upside down), `legL/R`, `kneeL/R`, `symbiote` (0..1 the black suit takes over) |
+| `HeroSilhouette` | A generic single-colour hero for crowds. `color`, `variant` (cape, wings, horns, plain) |
 | `VoidShadow` | Real 3D. `rise`, `lash`, `tendrils`, `eyeColor`, `rim`, `depth` |
 
 `rig.tsx` has `Joint` (a pivot), `idle(name, frame, fps)` (breathing, blinks, tilts, pulse) and
@@ -65,6 +74,7 @@ All cards take `frame` (pass `onTwos(frame)`), `fps`, `position`, `scale`, arm a
 |---|---|---|
 | `Caption` | Big lettered caption, pops in | `lines` (wrap a word in `*stars*` to highlight), `start`, `end`, `y`, `size`, `rotate`, `highlight` |
 | `WordCaptions` | Captions that follow the spoken words | `words` (from the timeline), `end`, `emphasis`, `maxWords`, `y` |
+| `CaptionBox` | Yellow comic narration box; used for section stamps ("CLUE 1") and labels | `text`, `x`, `y`, `start`, `end`, `size`, `rotate`, `fill`, `color` |
 | `ActionWord` | BOOM, KRAK, stamps | `text`, `x`, `y`, `start`, `duration`, `size`, `rotate`, `color`, `stroke`, `shadow` |
 | `SpeechBubble` | Quote bubble with tail | `lines`, `x`, `y`, `tailTo`, `start`, `end`, `size`, `variant` (speech or shout) |
 | `SpeedLines` | Radial lines to a focus | `cx`, `cy`, `count`, `color`, `inner`, `seed`, `opacity`, `thickness` |
