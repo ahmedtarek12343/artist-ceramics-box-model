@@ -52,7 +52,7 @@ type WorldProps = {
 };
 
 /** The world of this story: one of four sets, plus Spider-Man and Doom driven by props per shot. */
-const World: React.FC<WorldProps> = ({ frame, set, palette, spidey, doom, doomHorizon, spot = 0, children }) => {
+export const SpideyWorld: React.FC<WorldProps> = ({ frame, set, palette, spidey, doom, doomHorizon, spot = 0, children }) => {
   const { fps } = useVideoConfig();
   const f = onTwos(frame);
   const boil = boilStep(frame);
@@ -106,7 +106,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.6 * hit(0, 3.5) + 0.35 * hit(C.missing, 4)} punch={punchIn(F, fps, C.missing, 0.07, 8)} shake={addShake(shake(F, 0, { amp: 12, dur: 8, seed: "h0" }), shake(F, C.missing, { amp: 10, dur: 8, seed: "h1" }))}>
-          <World frame={F} set="city" palette={P} spidey={{ eyes: F >= C.missing - 1 ? "wide" : "neutral", eyePop: 1 + 0.22 * pop, head: lerp(-4, 3, pop), squash: squashPop(F, fps, C.missing - 1, 0.05) }} />
+          <SpideyWorld frame={F} set="city" palette={P} spidey={{ eyes: F >= C.missing - 1 ? "wide" : "neutral", eyePop: 1 + 0.22 * pop, head: lerp(-4, 3, pop), squash: squashPop(F, fps, C.missing - 1, 0.05) }} />
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.33} seed={f2} color={P.flash} inner={640} count={20} thickness={1.4} opacity={0.3 + 0.5 * hit(0, 5)} />
         <ShockLines x={w * 0.5} y={h * 0.1} start={C.missing - 1} size={230} color="#FFFFFF" />
@@ -123,7 +123,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage palette={P} halftone={city.halftone} keyLight={[-3, 7, 5]} ambient={0.3} camera={cam} flash={0.35 * hit(C.doomsday, 5)} punch={punchIn(F, fps, C.doomsday, 0.06, 8)} shake={shake(F, C.doomsday, { amp: 9, dur: 8, seed: "ch" })}>
-          <World frame={F} set="chairs" palette={P} spot={spot} />
+          <SpideyWorld frame={F} set="chairs" palette={P} spot={spot} />
         </ComicStage>
         <ActionWord text="?" x={w * 0.52} y={h * 0.3} start={C.doomsday} size={420} rotate={9} color="#FFFFFF" shadow={RED_ACCENT} />
         <WordCaptions words={W("hook", 3, 6)} end={C.but} emphasis={["doomsday"]} y={CAP_Y} highlight={P.flash} />
@@ -142,12 +142,12 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.3 * hit(C.three, 4)} punch={punchIn(F, fps, C.three, 0.05, 8)} shake={shake(F, C.but + 9, { amp: 8, dur: 7, seed: "dr" })}>
-          <World frame={F} set="city" palette={P}>
+          <SpideyWorld frame={F} set="city" palette={P}>
             <group position={[0, ANCHOR, -1]} rotation={[0, 0, sway]}>
               <Ribbon pts={[[0, y + 2.55 * S - ANCHOR], [0, 12]]} width={0.028} color="#FFFFFF" z={-0.02} />
               <SpiderMan frame={f2} fps={fps} position={[0, y - ANCHOR, 0]} scale={S} turn={180} shadow={false} eyes={F >= C.coming ? "happy" : "neutral"} armL={lerp(14, 20, wave)} armR={lerp(14, 118, wave)} foreL={12} foreR={lerp(10, 42, wave)} legL={10} legR={-2} kneeL={34} kneeR={8} head={-4 * wave} />
             </group>
-          </World>
+          </SpideyWorld>
         </ComicStage>
         <ActionWord text="3" x={w * 0.8} y={h * 0.4} start={C.three} size={380} rotate={8} color={P.flash} shadow={RED_ACCENT} />
         <ActionWord text="CLUES" x={w * 0.79} y={h * 0.53} start={C.clues} size={120} rotate={8} color="#FFFFFF" shadow={RED_ACCENT} />
@@ -164,14 +164,14 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.3 * hit(C.last, 4) + 0.25 * hit(C.hiding, 4)} punch={punchIn(F, fps, C.last, 0.05, 8)} shake={shake(F, C.hiding, { amp: 8, dur: 7, seed: "pk" })}>
-          <World
+          <SpideyWorld
             frame={F}
             set="city"
             palette={P}
             spidey={F >= C.hiding - 2 ? { position: [0.05, lerp(0.1, 1.15, peek), 0.2], shadow: false, lean: -3, head: 6, eyes: F >= C.movie ? "wide" : "squint", eyePop: 1 + 0.15 * spr(F, fps, C.movie, { damping: 8, stiffness: 240, mass: 0.5 }), squash: squashPop(f2, fps, C.hiding, 0.06) } : null}
           >
             <TrackerPhone frame={f2} position={[0, 2.3 - 0.42 * peek + 0.05 * Math.sin(F / 14), 0.5]} rotation={[0.04, 0.28 * Math.sin(F / 24) - 0.1, -0.06]} scale={1.3} mode="locked" boil={boilStep(F)} />
-          </World>
+          </SpideyWorld>
         </ComicStage>
         <ActionWord text="?" x={w * 0.79} y={h * 0.34} start={C.last} size={330} rotate={12} color={P.flash} shadow={RED_ACCENT} />
         <WordCaptions words={W("hook", 13)} end={C.clue1} emphasis={["last", "hiding", "movie"]} y={CAP_Y} highlight={P.flash} />
@@ -225,7 +225,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.25 * hit(C.clue1 + 3, 4) + 0.2 * hit(SW_CAT, 3)} shake={shake(F, SW_CAT, { amp: 7, dur: 6, seed: "ct" })}>
-          <World frame={F} set="city" palette={P} doomHorizon={0.2}>
+          <SpideyWorld frame={F} set="city" palette={P} doomHorizon={0.2}>
             {/* a white streak along the path he just travelled */}
             {fast > 0.25 && F > SW0 + 3
               ? [-0.34, 0.3].map((off) => (
@@ -239,7 +239,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
               {shoot > 0 ? <Ribbon pts={[[-0.5 * S, 1.42 * S], [-0.5 * S, 1.42 * S + 17 * shoot]]} width={0.026} color="#FFFFFF" z={-0.02} /> : null}
               <SpiderMan frame={F} fps={fps} position={[0, -1.3 * S, 0]} scale={S} shadow={false} eyes={sw.phase === 2 ? "happy" : "squint"} head={sw.phase === 2 ? -6 : 6} squash={[1 - 0.06 * fast, 1 + 0.09 * fast]} {...sw.pose} />
             </group>
-          </World>
+          </SpideyWorld>
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={860} count={14} thickness={1.2} opacity={0.12 + 0.3 * fast} />
         <CaptionBox text="BRAND NEW DAY" x={w * 0.62} y={h * 0.63} start={C.one + 12} end={SW_END} size={64} rotate={3} />
@@ -256,7 +256,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.6 * hit(C.dooms1, 5)} flashColor={GREEN} impact={impactAt(C.dooms1)} punch={punchIn(F, fps, C.dooms1, 0.09, 8)} shake={shake(F, C.dooms1, { amp: 18, dur: 11, seed: "d1" })}>
-          <World frame={F} set="city" palette={P} doomHorizon={0.25 + 0.75 * lit} spidey={{ position: [0.9, 2.2 - HEAD, 0.82], shadow: false, eyes: F >= C.dooms1 ? "wide" : "neutral", eyePop: 1 + 0.2 * lit, head: 5 * lit, squash: squashPop(F, fps, C.dooms1, 0.06) }} />
+          <SpideyWorld frame={F} set="city" palette={P} doomHorizon={0.25 + 0.75 * lit} spidey={{ position: [0.9, 2.2 - HEAD, 0.82], shadow: false, eyes: F >= C.dooms1 ? "wide" : "neutral", eyePop: 1 + 0.2 * lit, head: 5 * lit, squash: squashPop(F, fps, C.dooms1, 0.06) }} />
         </ComicStage>
         <WordCaptions words={W("clue1", 8)} end={C.clue2} emphasis={["doomsday"]} y={CAP_Y} highlight={GREEN} />
       </>
@@ -272,7 +272,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...comic} camera={cam} flash={0.25 * hit(C.clue2 + 3, 4)}>
-          <World frame={F} set="castle" palette={PC} spidey={{ position: [0, 0, -1.5], head: lerp(-5, 7, look), armR: lerp(6, 18, look), eyes: F > C.comics ? "squint" : "neutral" }} />
+          <SpideyWorld frame={F} set="castle" palette={PC} spidey={{ position: [0, 0, -1.5], head: lerp(-5, 7, look), armR: lerp(6, 18, look), eyes: F > C.comics ? "squint" : "neutral" }} />
         </ComicStage>
         <ComicFrame />
         <CaptionBox text="SECRET WARS, 1984" x={w * 0.5} y={h * 0.215} start={C.comics - 2} size={70} rotate={-3} />
@@ -289,7 +289,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...comic} camera={doomCam(p)} keyLight={[-5, 6, -4]} flash={0.15 + 0.55 * hit(C.doom2, 5)} flashColor={GREEN} impact={impactAt(C.doom2)} punch={punchIn(F, fps, C.doom2, 0.1, 9)} shake={shake(F, C.doom2, { amp: 18, dur: 11, seed: "dm" })}>
-          <World frame={F} set="castle" palette={PC} doom={{ eyeGlow: 0.6 + 0.4 * raise, armR: lerp(8, 140, raise), foreR: lerp(0, -22, raise), magic: raise, head: -3 * raise, squash: squashPop(f2, fps, C.doom2, 0.05) }} />
+          <SpideyWorld frame={F} set="castle" palette={PC} doom={{ eyeGlow: 0.6 + 0.4 * raise, armR: lerp(8, 140, raise), foreR: lerp(0, -22, raise), magic: raise, head: -3 * raise, squash: squashPop(f2, fps, C.doom2, 0.05) }} />
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.4} seed={Math.floor(F / 3)} color={GREEN} inner={640} count={20} opacity={0.25 + 0.5 * hit(C.doom2, 8)} />
         <ComicFrame />
@@ -309,7 +309,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...comic} camera={cam} flash={0.55 * hit(C.black, 5) + 0.2 * hit(C.found, 4)} flashColor="#FFFFFF" impact={impactAt(C.black)} punch={punchIn(F, fps, C.black, 0.1, 10)} shake={addShake(shake(F, C.found, { amp: 8, dur: 8, seed: "gf" }), shake(F, C.black, { amp: 18, dur: 11, seed: "gb" }))}>
-          <World
+          <SpideyWorld
             frame={F}
             set="castle"
             palette={PC}
@@ -333,7 +333,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
                   return <InkTube key={i} pts={pts} radius={(t) => (0.055 * (1 - t) + 0.014) * (1 - gone)} color="#14101A" outlineWidth={0.02} outlineColor="#8A5CF0" boil={boilStep(F)} />;
                 })
               : null}
-          </World>
+          </SpideyWorld>
         </ComicStage>
         <ComicFrame />
         <WordCaptions words={W("clue2", 10)} end={C.problem} emphasis={["black", "suit"]} y={CAP_Y} highlight={P.flash} />
@@ -354,14 +354,14 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.25 * hit(C.problem + 3, 4)}>
-          <World frame={F} set="city" palette={P} spidey={{ position: [0, 0, 3.0], eyes: F >= C.peter - 2 ? "sad" : "neutral", head: lerp(0, 9, sad), lean: lerp(0, 3, sad), armL: 5, armR: 5 }}>
+          <SpideyWorld frame={F} set="city" palette={P} spidey={{ position: [0, 0, 3.0], eyes: F >= C.peter - 2 ? "sad" : "neutral", head: lerp(0, 9, sad), lean: lerp(0, 3, sad), armL: 5, armR: 5 }}>
             {/* the Avengers stand on a low ledge behind him, so their faces clear his head */}
             <ToonMesh shape="box" args={[5.2, 0.55, 1.5]} color={P.stoneDark} outlineWidth={0.05} boil={boilStep(F)} position={[0, 0.275, -3]} />
             {HEROES.map((hr, i) => {
               const q = spr(f2, fps, hr.at, { damping: 9, stiffness: 150, mass: 0.7 }); // each one shrugs as their "?" lands
               return <Avenger key={hr.who} frame={f2} fps={fps} who={hr.who} position={[hr.x, 0.55, hr.z]} scale={1.3} shadowColor={P.shadow} puzzled={q} head={(i - 1) * 3 + 7 * q * (i === 1 ? -1 : 1)} armL={7 + 9 * q} armR={7 + (hr.who === "thor" ? 2 : 9) * q} foreL={6 + 20 * q} foreR={6 + (hr.who === "thor" ? 0 : 20) * q} />;
             })}
-          </World>
+          </SpideyWorld>
         </ComicStage>
         {HEROES.map((hr, i) => (
           <ActionWord key={i} text="?" x={w * hr.sx} y={h * (0.105 - (i === 1 ? 0.015 : 0))} start={hr.at} size={190} rotate={(i - 1) * 9} color="#FFFFFF" shadow={RED_ACCENT} />
@@ -380,7 +380,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     return (
       <>
         <ComicStage palette={P} halftone={city.halftone} keyLight={[0, 5, 6]} ambient={0.32} camera={cam} flash={0.3 * hit(C.credits, 4)} punch={punchIn(F, fps, C.credits, 0.06, 8)} shake={shake(F, C.credits, { amp: 10, dur: 8, seed: "pc" })}>
-          <World frame={F} set="cinema" palette={P} />
+          <SpideyWorld frame={F} set="cinema" palette={P} />
         </ComicStage>
         <ActionWord text="POST-CREDITS" x={w * 0.5} y={h * 0.4} start={C.credits} size={150} rotate={-8} color={P.flash} shadow={RED_ACCENT} />
         <WordCaptions words={W("clue3", 0, 5)} end={C.neds} emphasis={["credits"]} y={CAP_Y} highlight={P.flash} />
@@ -407,7 +407,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
           punch={punchIn(F, fps, C.spider3, 0.05, 8) * punchIn(F, fps, C.space, 0.1, 10)}
           shake={addShake(shake(F, C.then, { amp: 22, dur: 9, seed: "gl" }), shake(F, C.space, { amp: 18, dur: 11, seed: "sp" }))}
         >
-          <World frame={F} set="city" palette={P} spidey={space && F >= C.space ? { position: [0.3, lerp(0.2, 1.22, up), 0.2], shadow: false, eyes: "wide", eyePop: 1.2, head: 5, lean: -3 } : null}>
+          <SpideyWorld frame={F} set="city" palette={P} spidey={space && F >= C.space ? { position: [0.3, lerp(0.2, 1.22, up), 0.2], shadow: false, eyes: "wide", eyePop: 1.2, head: 5, lean: -3 } : null}>
             <TrackerPhone
               frame={f2}
               position={[0, lerp(-1.5, 2.3, settle) - (space ? 0.32 * up : 0) + 0.04 * Math.sin(F / 14), 0.5]}
@@ -418,7 +418,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
               fly={fly}
               boil={boilStep(F)}
             />
-          </World>
+          </SpideyWorld>
         </ComicStage>
         {!space ? <CaptionBox text="NEW YORK" x={w * 0.36} y={h * 0.54} start={C.york - 2} size={72} rotate={-4} /> : null}
         {space ? <ActionWord text="?!" x={w * 0.76} y={h * 0.3} start={C.space} size={300} rotate={10} color={P.flash} shadow={RED_ACCENT} /> : null}
@@ -442,7 +442,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
           top={
             <>
               <ComicStage {...comic} camera={doomCam(p)} keyLight={[-5, 6, -4]} flash={0.15 + 0.4 * hit(C.qDoomsday, 6)} flashColor={GREEN} punch={punchIn(F, fps, C.qDoomsday, 0.1, 10)} shake={shake(F, C.qDoomsday, { amp: 12, dur: 10, seed: "qd" })}>
-                <World frame={F} set="castle" palette={PC} doom={{ eyeGlow: 0.7 + 0.3 * Math.sin(f2 / 3) }} />
+                <SpideyWorld frame={F} set="castle" palette={PC} doom={{ eyeGlow: 0.7 + 0.3 * Math.sin(f2 / 3) }} />
               </ComicStage>
               <SpeedLines cx={0.5} cy={0.5} seed={Math.floor(F / 4)} color={GREEN} inner={520} count={22} opacity={0.4} />
             </>
@@ -450,14 +450,14 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
           bottom={
             <>
               <ComicStage {...city} camera={spCam} flash={0.5 * hit(C.wars, 6)} flashColor="#FFFFFF" punch={punchIn(F, fps, C.wars, 0.12, 10)} shake={shake(F, C.wars, { amp: 14, dur: 10, seed: "qw" })}>
-                <World frame={F} set="city" palette={P} spidey={{ symbiote: sym, eyes: sym > 0.9 ? "angry" : F >= C.orr ? "wide" : "neutral", eyePop: 1 + 0.12 * spr(F, fps, C.wars, { damping: 8, stiffness: 240, mass: 0.5 }) }}>
+                <SpideyWorld frame={F} set="city" palette={P} spidey={{ symbiote: sym, eyes: sym > 0.9 ? "angry" : F >= C.orr ? "wide" : "neutral", eyePop: 1 + 0.12 * spr(F, fps, C.wars, { damping: 8, stiffness: 240, mass: 0.5 }) }}>
                   {sym > 0.3 ? (
                     <group position={[0, 2.6, -1.3]} scale={Math.max(0.001, spr(F, fps, C.secret + 2, { damping: 10, stiffness: 220, mass: 0.6 })) * 0.5}>
                       <InkShape pts={starburst(0, 0, 0.8, 1.5, 13, `qs-${f2}`)} fill="#FFE46A" ink={0.05} seed="qs" />
                       <InkShape pts={starburst(0, 0, 0.42, 0.8, 11, `qs2-${f2}`)} fill="#FFFFFF" ink={0} z={0.01} />
                     </group>
                   ) : null}
-                </World>
+                </SpideyWorld>
               </ComicStage>
               <SpeedLines cx={0.5} cy={0.5} seed={Math.floor(F / 4)} color={sym > 0.5 ? "#FFFFFF" : P.flash} inner={520} count={22} opacity={0.4} />
             </>

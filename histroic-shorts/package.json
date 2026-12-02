@@ -18,7 +18,9 @@
     "stills": "bash scripts/stills.sh",
     "upload-copy": "ffmpeg -y -i out/sentry-vs-doom.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/sentry-vs-doom-upload.mp4",
     "render:spidey": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday.mp4",
-    "render:spidey:preview": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30"
+    "render:spidey:preview": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
+    "still:spidey:thumb": "remotion still src/index.ts SpideyThumbnail out/spidey-thumbnail.png --frame=20",
+    "upload-copy:spidey": "ffmpeg -y -i out/spidey-doomsday.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/spidey-doomsday-upload.mp4"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",
