@@ -88,3 +88,51 @@ export const VoidCreep: React.FC<VoidCreepProps> = ({ progress = 0, swipe = 0, s
     </AbsoluteFill>
   );
 };
+
+export type VoidIrisProps = {
+  /** 0..1: a black disc grows from (cx, cy) until it covers the frame. */
+  cover?: number;
+  /** 0..1: once covered, a hole opens from (rx, ry) and reveals the next shot. */
+  reveal?: number;
+  /** Centres as 0..1 of the frame. */
+  cx?: number;
+  cy?: number;
+  rx?: number;
+  ry?: number;
+  /** Change every couple of frames so the edge writhes. */
+  seed?: number | string;
+  color?: string;
+  rim?: string;
+};
+
+/** The Void swallowing the screen: a writhing black disc that covers the frame, then opens onto the next shot. */
+export const VoidIris: React.FC<VoidIrisProps> = ({ cover = 0, reveal = 0, cx = 0.5, cy = 0.45, rx = 0.5, ry = 0.32, seed = 0, color = "#07050F", rim = "#6A3FD0" }) => {
+  const { width: w, height: h } = useVideoConfig();
+  if (cover <= 0 || reveal >= 1) return null;
+  const R = Math.hypot(w, h) * 1.05;
+  const ring = (x: number, y: number, r: number) =>
+    Array.from({ length: 44 }, (_, i) => {
+      const a = (i / 44) * Math.PI * 2;
+      const k = r * (1 + (random(`iris-${i}-${seed}`) - 0.5) * 0.16 + (i % 2 === 0 ? 0.05 : -0.05));
+      return `${x + Math.cos(a) * k},${y + Math.sin(a) * k}`;
+    });
+  if (reveal <= 0) {
+    const pts = ring(cx * w, cy * h, R * cover).join(" ");
+    return (
+      <AbsoluteFill style={{ pointerEvents: "none" }}>
+        <svg width={w} height={h}>
+          <polygon points={pts} fill={color} stroke={rim} strokeWidth={26} strokeLinejoin="round" />
+        </svg>
+      </AbsoluteFill>
+    );
+  }
+  const hole = ring(rx * w, ry * h, R * reveal);
+  return (
+    <AbsoluteFill style={{ pointerEvents: "none" }}>
+      <svg width={w} height={h}>
+        <path d={`M0,0 H${w} V${h} H0 Z M${hole.join(" L")} Z`} fill={color} fillRule="evenodd" />
+        <polygon points={hole.join(" ")} fill="none" stroke={rim} strokeWidth={26} strokeLinejoin="round" />
+      </svg>
+    </AbsoluteFill>
+  );
+};

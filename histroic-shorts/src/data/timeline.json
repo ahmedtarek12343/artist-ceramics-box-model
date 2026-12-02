@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 27.129,
+ "duration": 27.429,
  "lines": [
   {
    "id": "hook",
@@ -280,72 +280,72 @@
    "id": "awake",
    "speaker": "narrator",
    "text": "The hero is gone. But now the Void is awake... and it does not take orders.",
-   "start": 19.53,
-   "end": 24.3,
+   "start": 19.83,
+   "end": 24.6,
    "words": [
     {
      "w": "The",
-     "t": 19.59
+     "t": 19.89
     },
     {
      "w": "hero",
-     "t": 19.75
+     "t": 20.05
     },
     {
      "w": "is",
-     "t": 20.15
+     "t": 20.45
     },
     {
      "w": "gone.",
-     "t": 20.31
+     "t": 20.61
     },
     {
      "w": "But",
-     "t": 20.87
+     "t": 21.17
     },
     {
      "w": "now",
-     "t": 21.11
+     "t": 21.41
     },
     {
      "w": "the",
-     "t": 21.43
+     "t": 21.73
     },
     {
      "w": "Void",
-     "t": 21.59
+     "t": 21.89
     },
     {
      "w": "is",
-     "t": 21.99
+     "t": 22.29
     },
     {
      "w": "awake...",
-     "t": 22.15
+     "t": 22.45
     },
     {
      "w": "and",
-     "t": 22.71
+     "t": 23.01
     },
     {
      "w": "it",
-     "t": 22.87
+     "t": 23.17
     },
     {
      "w": "does",
-     "t": 23.03
+     "t": 23.33
     },
     {
      "w": "not",
-     "t": 23.27
+     "t": 23.57
     },
     {
      "w": "take",
-     "t": 23.51
+     "t": 23.81
     },
     {
      "w": "orders.",
-     "t": 23.75
+     "t": 24.05
     }
    ]
   },
@@ -353,40 +353,40 @@
    "id": "question",
    "speaker": "narrator",
    "text": "So who really wins? Doom... or the Void?",
-   "start": 24.33,
-   "end": 26.97,
+   "start": 24.63,
+   "end": 27.27,
    "words": [
     {
      "w": "So",
-     "t": 24.39
+     "t": 24.69
     },
     {
      "w": "who",
-     "t": 24.63
+     "t": 24.93
     },
     {
      "w": "really",
-     "t": 24.87
+     "t": 25.17
     },
     {
      "w": "wins?",
-     "t": 25.11
+     "t": 25.41
     },
     {
      "w": "Doom...",
-     "t": 25.75
+     "t": 26.05
     },
     {
      "w": "or",
-     "t": 26.23
+     "t": 26.53
     },
     {
      "w": "the",
-     "t": 26.39
+     "t": 26.69
     },
     {
      "w": "Void?",
-     "t": 26.55
+     "t": 26.85
     }
    ]
   }
@@ -431,24 +431,24 @@
   "no": 536,
   "noAudio": 535,
   "turn": 559,
-  "erupt": 568,
-  "awake": 582,
-  "hero": 592,
-  "gone": 609,
-  "awakeB": 623,
-  "aVoid": 648,
-  "awakeWord": 664,
-  "awakeC": 678,
-  "it": 686,
-  "nott": 698,
-  "orders": 712,
-  "question": 727,
-  "who": 739,
-  "wins": 753,
-  "split": 767,
-  "doomWord": 772,
-  "voidQ": 796,
-  "end": 814
+  "erupt": 575,
+  "awake": 591,
+  "hero": 602,
+  "gone": 618,
+  "awakeB": 632,
+  "aVoid": 657,
+  "awakeWord": 674,
+  "awakeC": 687,
+  "it": 695,
+  "nott": 707,
+  "orders": 722,
+  "question": 736,
+  "who": 748,
+  "wins": 762,
+  "split": 777,
+  "doomWord": 782,
+  "voidQ": 806,
+  "end": 823
  },
  "amp": [
   0.0,
@@ -1012,6 +1012,15 @@
   0.018,
   0.007,
   0.002,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
   0.0,
   0.0,
   0.0,

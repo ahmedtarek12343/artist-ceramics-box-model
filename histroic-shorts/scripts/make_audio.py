@@ -61,6 +61,12 @@ def swell(dur=1.0):
     t = tt(dur); u = t / dur
     out = lp(rng.standard_normal(len(t)), 260) * 1.6 * u ** 2 + np.sin(sweep(42 + 60 * u ** 2)) * u ** 1.5 + np.sin(sweep(84 + 120 * u ** 2)) * u ** 2 * .3
     return norm(out * np.minimum(1, (dur - t) / .04))
+def riser(dur=.6):
+    """thin rising hiss + dissonant tones: tension tightening"""
+    t = tt(dur); u = t / dur
+    hiss = hp(rng.standard_normal(len(t)), 2500) * u ** 3 * .6
+    tones = sum(np.sin(sweep(f * (1 + .5 * u ** 2))) for f in (311, 330, 466)) * u ** 2 * .2
+    return norm((hiss + tones) * np.minimum(1, (dur - t) / .02))
 def growl(dur):
     """the Void: a low breathing growl"""
     t = tt(dur); f = 41 + 3 * np.sin(2 * np.pi * .7 * t) + 2 * np.sin(2 * np.pi * 5.3 * t)
@@ -91,7 +97,9 @@ E = [(thunder, 0, 1.0, 0.0), (crackle, 2, .35, -.3),
      (impact, C["head"], .45, 0.0), (boom, C["voidWord"] - 2, 1.0, 0.0), (thunder, C["voidWord"], .6, 0.0),
      (blast, C["need"] - 2, .75, -.3),
      (impact, C["no"], 1.0, 0.0), (blast, C["no"], .5, .2),
-     (lambda: swell((C["erupt"] - C["turn"]) / FPS), C["turn"], .7, 0.0), (boom, C["erupt"], .95, 0.0),
+     (lambda: swell((C["erupt"] - C["turn"]) / FPS), C["turn"], .8, 0.0), (lambda: riser((C["erupt"] - C["turn"]) / FPS), C["turn"], .45, 0.0),
+     (lambda: crackle(.45), C["turn"] + 2, .4, -.4), (lambda: crackle(.4), C["turn"] + 9, .45, .4),
+     (boom, C["erupt"], 1.0, 0.0), (impact, C["erupt"], .8, 0.0), (boom, C["awake"], .5, 0.0),
      (boom, C["gone"] - 1, .6, 0.0), (thunder, C["awakeWord"], .7, 0.0),
      (impact, C["nott"], 1.0, -.2),
      (blast, C["question"] + 2, .6, .3), (boom, C["wins"], .95, 0.0), (thunder, C["wins"], .5, 0.0),
@@ -110,7 +118,7 @@ wind *= (0.55 + 0.45 * np.interp(t_all, np.linspace(0, t_all[-1], 14), rng.rando
 amb += norm(wind) * .5
 fire = np.zeros(N); idx = rng.integers(0, N, int(t_all[-1] * 26)); fire[idx] = rng.uniform(.3, 1, len(idx))
 amb += stereo(norm(bp(fire, 1500, 6000)), 0.0, 1.0)[:N] * .25
-for a, b in ((C["voidWord"] - 2, C["spell"]), (C["erupt"], C["awakeC"] + 20), (C["question"], C["end"])):  # the Void's growl
+for a, b in ((C["voidWord"] - 2, C["spell"]), (C["turn"], C["awakeC"] + 20), (C["question"], C["end"])):  # the Void's growl
     place(amb, growl(max(.5, sec(b - a))), sec(a), 1.3, 0.0, 1.0)
 
 # ------------------------------------------------------------------ music: D minor, 112 bpm, sections follow the story

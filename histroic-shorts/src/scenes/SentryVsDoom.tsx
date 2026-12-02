@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, staticFile, useCurrentFrame, useVideoConfig } from
 import { mouthAt, MouthCue } from "../characters/rig";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
 import { InkShape } from "../comic3d/InkShape";
-import { Bolt3D } from "../comic3d/InkTube";
+import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
 import { Lightning } from "../comic3d/Lightning";
 import { getFlatMaterial } from "../comic3d/materials";
 import { ActionWord } from "../comic3d/overlays/ActionWord";
@@ -15,11 +15,11 @@ import { SplitPanel } from "../comic3d/overlays/SplitPanel";
 import { WordCaptions } from "../comic3d/overlays/WordCaptions";
 import { ComicPalette, INK, sentryDoomPalette } from "../comic3d/palette";
 import { ellipse, mirror, Pt, smooth, starburst } from "../comic3d/shapes";
-import { addShake, CALM, clamp01, gesture, lerp, LOOSE, onTwos, punchIn, shake, smooth01, spr, squashPop } from "../comic3d/timing";
+import { addShake, CALM, clamp01, gesture, lerp, LOOSE, onTwos, punchIn, shake, smooth01, spr, squashPop, srand } from "../comic3d/timing";
 import timeline from "../data/timeline.json";
 import noCues from "../../public/audio/vo_no.mouth.json";
 import { BattleWorld, DOOM_Z, SENTRY_CHEST_Y, SENTRY_FLOAT, SENTRY_HEAD_Y, SENTRY_SCALE } from "./BattleWorld";
-import { Burst, VoidCreep } from "./fx";
+import { Burst, VoidCreep, VoidIris } from "./fx";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
 const FPS = timeline.fps;
@@ -420,7 +420,11 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
     const corr = clamp01((f2 - C.turn) / Math.max(4, C.erupt - C.turn - 2));
     const droop = spr(f2, fps, C.turn, CALM);
     const erupt = spr(f2, fps, C.erupt, { damping: 14, stiffness: 90, mass: 1 });
-    const cam: CameraShot = { position: [0.6, 3.1, lerp(4.5, 3.5, u(C.no, C.awake))], lookAt: [0, SENTRY_HEAD_Y - 0.75, -1.5], fov: 42, roll: lerp(6, 10, u(C.turn, C.awake)) };
+    const wrap = smooth01((f2 - C.turn) / Math.max(4, C.erupt - C.turn));       // tendrils coiling up his body
+    const shatter = 1 - (1 - clamp01((f2 - C.turn) / 13)) ** 2;                  // his gold light breaking away
+    const rumble: [number, number] = turning ? [srand(`rum-x-${F}`) * 7 * corr, srand(`rum-y-${F}`) * 7 * corr] : [0, 0];
+    const chestY = SENTRY_CHEST_Y;
+    const cam: CameraShot = { position: [lerp(0.6, 0.2, corr), 3.1, lerp(4.5, 3.9, u(C.no, C.turn)) - 0.9 * corr], lookAt: [0, SENTRY_HEAD_Y - 0.75, -1.5], fov: 42, roll: lerp(6, 15, corr) };
     return (
       <>
         <ComicStage
@@ -431,7 +435,8 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
           flashColor={turning ? palette.accent : GREEN}
           impact={impactAt(C.no) || impactAt(C.erupt)}
           punch={punchIn(F, fps, C.no, 0.12, 8) * punchIn(F, fps, C.erupt, 0.08, 12)}
-          shake={addShake(shake(F, C.no, { amp: 20, dur: 12, seed: "no1" }), shake(F, C.erupt, { amp: 14, dur: 11, seed: "no2" }))}
+          shake={addShake(shake(F, C.no, { amp: 20, dur: 12, seed: "no1" }), shake(F, C.erupt, { amp: 18, dur: 11, seed: "no2" }), rumble)}
+          halftone={{ ...halftone, misregistration: 9 * corr, strength: 0.55 + 0.25 * corr }}
         >
           <BattleWorld
             frame={F}
@@ -464,6 +469,31 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
               </group>
             ) : null}
             <Burst frame={F} fps={fps} start={C.no} at={[0.1, SENTRY_CHEST_Y - 0.2, -1.3]} size={0.75} color={GREEN} life={10} />
+            {/* shadow tendrils coil up and around him (real 3D: they pass in front of and behind his card) */}
+            {turning && wrap > 0.06
+              ? [0, 1, 2, 3].map((i) => {
+                  const pts: V3[] = Array.from({ length: 16 }, (_, j) => {
+                    const uu = (j / 15) * wrap;
+                    const th = (i * Math.PI) / 2 + uu * 1.7 * Math.PI * 2 + f2 * 0.07;
+                    const rr = lerp(1.25, 0.62, uu);
+                    return [Math.cos(th) * rr, lerp(SENTRY_SCALE * (SENTRY_FLOAT - 0.1), SENTRY_HEAD_Y - 0.55, uu), -1.5 + Math.sin(th) * rr * 0.55];
+                  });
+                  return <InkTube key={`wrap${i}`} pts={pts} radius={(t) => 0.13 * (1 - t) + 0.035} color="#07050F" outlineColor="#6A3FD0" outlineWidth={0.04} />;
+                })
+              : null}
+            {/* his gold light shatters outward */}
+            {turning && shatter < 0.98
+              ? Array.from({ length: 14 }, (_, i) => {
+                  const a = (i / 14) * Math.PI * 2 + srand(`shard-a-${i}`) * 0.35;
+                  const d = 0.5 + 3.6 * shatter * (0.65 + 0.35 * Math.abs(srand(`shard-d-${i}`)));
+                  return (
+                    <group key={`shard${i}`} position={[Math.cos(a) * d, chestY + Math.sin(a) * d * 1.15, -1.28]} rotation={[0, 0, a + shatter * 4]} scale={(1 - shatter) * (0.8 + 0.5 * Math.abs(srand(`shard-s-${i}`)))}>
+                      <InkShape pts={[[-0.2, -0.12], [0.26, 0], [-0.14, 0.15]]} fill={i % 3 === 0 ? "#FFF3B0" : palette.heroA} ink={0.04} seed={`shard${i}`} />
+                    </group>
+                  );
+                })
+              : null}
+            <Burst frame={f2} fps={fps} start={C.erupt} at={[0, chestY - 0.4, -1.1]} size={2.6} color="#6A3FD0" core="#07050F" life={14} spikes={13} />
           </BattleWorld>
         </ComicStage>
         {turning ? <SpeedLines cx={0.5} cy={0.36} seed={f2} color={palette.accent} inner={720} count={22} thickness={1.5} opacity={0.6 * corr} /> : null}
@@ -607,7 +637,7 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
     { from: C.spell, push: "right", render: spell },
     { from: C.travel, render: travel },
     { from: C.no, render: no },
-    { from: C.awake, push: "up", render: awakeA },
+    { from: C.awake, render: awakeA },
     { from: C.awakeB, render: awakeB },
     { from: C.awakeC, push: "right", render: awakeC },
     { from: C.question, push: "left", render: clash },
@@ -645,6 +675,8 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
           </AbsoluteFill>
         );
       })}
+      {/* the Void swallows the screen at the end of the takeover, then opens onto the next shot */}
+      <VoidIris cover={((F - C.erupt - 3) / Math.max(3, C.awake - C.erupt - 3)) ** 2 * (F > C.erupt + 3 ? 1 : 0)} reveal={F >= C.awake ? 1 - (1 - clamp01((F - C.awake) / 11)) ** 2 : 0} cx={0.5} cy={0.5} rx={0.5} ry={0.3} seed={Math.floor(F / 2)} />
       {audio ? <Audio src={staticFile("audio/mix.wav")} /> : null}
     </AbsoluteFill>
   );
