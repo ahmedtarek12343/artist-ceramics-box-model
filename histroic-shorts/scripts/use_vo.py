@@ -22,6 +22,18 @@ lines = []
 for ln, s in zip(script["lines"], A["sentences"]):
     lines.append(dict(id=ln["id"], speaker=ln["speaker"], text=ln["text"], start=round(s["start"], 3), end=round(s["end"], 3),
                       words=[dict(w=w["w"], t=round(w["t"], 3)) for w in s["words"]]))
+
+# ---- optional breathing room: "padAfter" (seconds of silence) after a line, inserted mid-gap
+x0, _ = sf.read(raw, dtype="float32")
+for i, ln in enumerate(script["lines"]):
+    pad = float(ln.get("padAfter", 0))
+    if pad <= 0 or i + 1 >= len(lines): continue
+    cut = (lines[i]["end"] + lines[i + 1]["start"]) / 2
+    x0 = np.concatenate([x0[:int(cut * SR)], np.zeros(int(pad * SR), np.float32), x0[int(cut * SR):]])
+    for l in lines[i + 1:]:
+        l["start"] = round(l["start"] + pad, 3); l["end"] = round(l["end"] + pad, 3)
+        for wd in l["words"]: wd["t"] = round(wd["t"] + pad, 3)
+sf.write(raw, x0, SR)
 L = {l["id"]: l for l in lines}
 
 # ---- character voice treatment on Doom's and the Sentry's lines (same length, so timing is untouched)
@@ -31,8 +43,8 @@ FX = {"doom": "asetrate=48000*0.87,aresample=48000,atempo=1.1494,aecho=0.8:0.55:
 if script.get("characterVoiceFx", True):
     for i, l in enumerate(lines):
         if l["speaker"] not in FX: continue
-        a = max(0.0, (lines[i - 1]["end"] + l["start"]) / 2 if i else 0.0)
-        b = (l["end"] + lines[i + 1]["start"]) / 2 if i + 1 < len(lines) else len(x) / SR
+        a = max(0.0, l["start"] - 0.12)
+        b = min(len(x) / SR, l["end"] + 0.22)
         ia, ib = int(a * SR), int(b * SR); sf.write("public/audio/_seg.wav", x[ia:ib], SR)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "public/audio/_seg.wav", "-af", FX[l["speaker"]], "-ar", str(SR), "-ac", "1", "public/audio/_fx.wav"], check=True)
         y, _ = sf.read("public/audio/_fx.wav", dtype="float32"); y = np.pad(y, (0, max(0, ib - ia - len(y))))[: ib - ia]
@@ -66,7 +78,7 @@ C = dict(
     void=st("void") - 3, worst=wf("void", "worst"), enemy=wf("void", "enemy"), lives=wf("void", "lives"), vInside=wf("void", "inside"), head=wf("void", "head"),
     voidB=wf("void", "the") - 3, voidWord=wf("void", "void"),
     spell=st("spell") - 4, spellWord=wf("spell", "spell"), all=wf("spell", "all"), need=wf("spell", "need"),
-    no=st("no") - 1, noAudio=round(na * FPS),
+    travel=round(L["spell"]["end"] * FPS) + 3, no=st("no") - 1, noAudio=round(na * FPS), turn=round(L["no"]["end"] * FPS) + 3, erupt=round(L["no"]["end"] * FPS) + 22,
     awake=st("awake") - 4, hero=wf("awake", "hero"), gone=wf("awake", "gone"), awakeB=wf("awake", "but") - 3, aVoid=wf("awake", "void"), awakeWord=wf("awake", "awake"),
     awakeC=wf("awake", "and") - 3, it=wf("awake", "it"), nott=wf("awake", "not"), orders=wf("awake", "orders"),
     question=st("question") - 3, who=wf("question", "who"), wins=wf("question", "wins"), split=wf("question", "doom") - 5, doomWord=wf("question", "doom"), voidQ=wf("question", "void"),

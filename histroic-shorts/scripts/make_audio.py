@@ -28,10 +28,18 @@ def whoosh(dur=.4):
     for i in range(0, n, 600):
         u = i / n; fc = 350 + 5200 * np.sin(np.pi * u) ** 1.3; y = bp(x[i:i + 600], max(fc * .55, 120), min(fc * 1.6, 16000)); out[i:i + len(y)] = y
     return out * np.sin(np.pi * np.arange(n) / n) ** 2
-def zap(dur=.55):
-    n = int(dur * SR); t = np.arange(n) / SR; f = 180 + 2400 * np.exp(-t * 9)
-    sq = np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)) * (rng.random(n) > .25)
-    return (bp(sq, 300, 6000) * .6 + hp(rng.standard_normal(n), 3000) * .5 * (rng.random(n) > .6)) * np.exp(-t * 6) * (1 - np.exp(-t * 400))
+def blast():
+    """Doom's bolt: a low thump, a short bright crack and a falling magic ring. No buzz."""
+    n = int(.8 * SR); t = np.arange(n) / SR
+    thump = np.sin(2 * np.pi * np.cumsum(42 + 150 * np.exp(-t * 22)) / SR) * np.exp(-t * 6)
+    crack = hp(rng.standard_normal(n), 2500) * np.exp(-t * 45) * .45
+    ring = sum(np.sin(2 * np.pi * np.cumsum(f0 * np.exp(-t * 3.0) + 180) / SR) for f0 in (1400, 1409, 2100)) * np.exp(-t * 8) * .14
+    return thump + crack + lp(ring, 6000)
+def swell(dur=1.0):
+    """Dark rising rumble under the transformation."""
+    n = int(dur * SR); t = np.arange(n) / SR; u = t / dur
+    out = lp(rng.standard_normal(n), 260) * 1.6 * u ** 2 + np.sin(2 * np.pi * np.cumsum(42 + 60 * u ** 2) / SR) * u ** 1.5
+    return out * np.minimum(1, (dur - t) / .04)
 def rip(): n = int(.5 * SR); t = np.arange(n) / SR; return bp(rng.standard_normal(n), 500, 5000) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 38 * t))) * np.exp(-t * 6)
 def pop(): n = int(.12 * SR); t = np.arange(n) / SR; return np.sin(2 * np.pi * (340 + 900 * np.exp(-t * 42)) * t) * np.exp(-t * 34)
 def sting():
@@ -47,13 +55,13 @@ def put(x, frame, g=1.0):
 # Only the big story beats get a sound: one sound per beat, no whooshes on cuts.
 land = C["hSentry"] + 10
 E = [(thunder, 0, .9),
-     (zap, C["hBeats"] - 1, .8), (boom, land, .8), (hit, C["hPunch"] - 1, .8),
+     (blast, C["hBeats"] - 1, .9), (boom, land, .8), (hit, C["hPunch"] - 1, .8),
      (thunder, C["million"], .6), (boom, C["exploding"], .7), (boom, C["suns"], .9),
      (rip, C["ripped"] - 1, .9), (hit, C["half"], .5),
      (boom, C["inside"] - 2, .6),
      (hit, C["head"], .5), (boom, C["voidWord"] - 2, 1.0),
-     (zap, C["need"] - 2, .8),
-     (hit, C["no"], .9), (boom, C["no"] + 12, .8),
+     (blast, C["need"] - 2, .7),
+     (hit, C["no"], .9), (lambda: swell((C["erupt"] - C["turn"]) / FPS), C["turn"], .7), (boom, C["erupt"], .9),
      (boom, C["gone"] - 1, .8), (thunder, C["awakeWord"], .8),
      (hit, C["nott"], .9),
      (boom, C["wins"], .9), (hit, C["doomWord"], .6), (hit, C["voidQ"], .9)]

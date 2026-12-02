@@ -55,7 +55,7 @@ export type BattleWorldProps = {
   palette: ComicPalette;
   /** Animate characters on ones for a big action moment. */
   ones?: boolean;
-  sentry?: (Partial<SentryProps> & { storm?: number }) | null;
+  sentry?: (Partial<SentryProps> & { storm?: number; stormColor?: string }) | null;
   doom?: (Partial<DoomProps> & { mode: "front" | "silhouette" }) | null;
   voids?: Partial<VoidShadowProps>[];
   /** Extra three.js content for this shot. */
@@ -74,7 +74,7 @@ export const BattleWorld: React.FC<BattleWorldProps> = ({ frame, palette, ones =
       ))}
       {sentry ? (
         <>
-          <PowerStorm frame={f} position={[SENTRY_POS[0], SENTRY_SCALE * ((sentry.float ?? SENTRY_FLOAT) + 1.35), SENTRY_POS[2]]} power={sentry.storm ?? 0} color={palette.heroA} />
+          <PowerStorm frame={f} position={[SENTRY_POS[0], SENTRY_SCALE * ((sentry.float ?? SENTRY_FLOAT) + 1.35), SENTRY_POS[2]]} power={sentry.storm ?? 0} color={sentry.stormColor ?? palette.heroA} />
           <Sentry frame={f} fps={fps} position={SENTRY_POS} scale={SENTRY_SCALE} float={SENTRY_FLOAT} shadowColor={palette.shadow} {...sentry} />
         </>
       ) : null}
