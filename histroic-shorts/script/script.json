@@ -2,7 +2,7 @@
   "title": "Could the Sentry defeat Doctor Doom?",
   "lines": [
     { "id": "hook", "speaker": "narrator", "text": "Doctor Doom beats the Sentry... without a single punch.", "gap": 0.3 },
-    { "id": "power", "speaker": "narrator", "text": "The Sentry has the power of a million exploding suns. He once ripped a god in half.", "gap": 0.3 },
+    { "id": "power", "speaker": "narrator", "text": "The Sentry has the power of a million exploding suns. He once ripped an Avenger in half.", "gap": 0.3 },
     { "id": "plan", "speaker": "narrator", "text": "So Doom doesn't fight him. He fights what is inside him.", "gap": 0.3 },
     { "id": "void", "speaker": "narrator", "text": "Because his worst enemy lives inside his own head. The Void.", "gap": 0.3 },
     { "id": "spell", "speaker": "doom", "text": "One spell is all I need.", "gap": 0.2 },
