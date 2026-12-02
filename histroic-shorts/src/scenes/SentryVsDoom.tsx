@@ -613,7 +613,7 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
     { from: C.question, push: "left", render: clash },
     { from: C.split, render: split },
   ];
-  const PUSH = 14;
+  const PUSH = 10;
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
   const GUT = 26; // white gutter between the two panels, px

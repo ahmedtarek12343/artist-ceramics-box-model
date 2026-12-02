@@ -14,6 +14,29 @@ os.makedirs("public/audio", exist_ok=True)
 raw = "public/audio/vo_raw.wav"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", str(SR), raw], check=True)
 
+# ---- pacing: shorten every pause longer than "maxPause", then play the read back at "tempo" (pitch unchanged)
+max_pause = float(script.get("maxPause", 0)); tempo = float(script.get("tempo", 1.0))
+if max_pause > 0:
+    a_, _ = sf.read(raw, dtype="float32"); hop = int(0.01 * SR); m = len(a_) // hop
+    env = np.sqrt(np.mean(a_[:m * hop].reshape(m, hop) ** 2, axis=1) + 1e-12)
+    quiet = env < max(env.max() * 10 ** (-38 / 20), 1e-4)
+    keep = np.ones(m, bool); i = 0
+    while i < m:
+        if quiet[i]:
+            j = i
+            while j < m and quiet[j]: j += 1
+            run = (j - i) * 0.01
+            if run > max_pause and i > 0 and j < m:      # trim from the middle, keep the edges of the pause
+                k = int(max_pause / 0.01 / 2); keep[i + k:j - k] = False
+            i = j
+        else: i += 1
+    out = a_[:m * hop].reshape(m, hop)[keep].reshape(-1)
+    print(f"pauses trimmed: {len(a_) / SR:.2f}s -> {len(out) / SR:.2f}s")
+    sf.write(raw, out, SR)
+if abs(tempo - 1.0) > 1e-3:
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(SR), "-ac", "1", raw + ".t.wav"], check=True); os.replace(raw + ".t.wav", raw)
+    print(f"tempo x{tempo}")
+
 sys.path.insert(0, "/root/reachmora-videos/engine_v")
 from engine.timing import align
 A = align([l["text"] for l in script["lines"]], raw)
@@ -48,6 +71,7 @@ if script.get("characterVoiceFx", True):
         ia, ib = int(a * SR), int(b * SR); sf.write("public/audio/_seg.wav", x[ia:ib], SR)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "public/audio/_seg.wav", "-af", FX[l["speaker"]], "-ar", str(SR), "-ac", "1", "public/audio/_fx.wav"], check=True)
         y, _ = sf.read("public/audio/_fx.wav", dtype="float32"); y = np.pad(y, (0, max(0, ib - ia - len(y))))[: ib - ia]
+        y *= min(3.0, 1.1 * np.sqrt(np.mean(x[ia:ib] ** 2)) / (np.sqrt(np.mean(y ** 2)) + 1e-9))  # keep the line as loud as it was
         k = int(.03 * SR); ramp = np.linspace(0, 1, k, dtype=np.float32)   # short crossfades in and out
         y[:k] = y[:k] * ramp + x[ia:ia + k] * (1 - ramp); y[-k:] = y[-k:] * ramp[::-1] + x[ib - k:ib] * (1 - ramp[::-1])
         x[ia:ib] = y
@@ -78,7 +102,7 @@ C = dict(
     void=st("void") - 3, worst=wf("void", "worst"), enemy=wf("void", "enemy"), lives=wf("void", "lives"), vInside=wf("void", "inside"), head=wf("void", "head"),
     voidB=wf("void", "the") - 3, voidWord=wf("void", "void"),
     spell=st("spell") - 4, spellWord=wf("spell", "spell"), all=wf("spell", "all"), need=wf("spell", "need"),
-    travel=round(L["spell"]["end"] * FPS) + 3, no=st("no") - 1, noAudio=round(na * FPS), turn=round(L["no"]["end"] * FPS) + 3, erupt=round(L["no"]["end"] * FPS) + 15,
+    travel=st("no") - 14, no=st("no") - 1, noAudio=round(na * FPS), turn=round(L["no"]["end"] * FPS) + 3, erupt=round(L["no"]["end"] * FPS) + 12,
     awake=st("awake") - 4, hero=wf("awake", "hero"), gone=wf("awake", "gone"), awakeB=wf("awake", "but") - 3, aVoid=wf("awake", "void"), awakeWord=wf("awake", "awake"),
     awakeC=wf("awake", "and") - 3, it=wf("awake", "it"), nott=wf("awake", "not"), orders=wf("awake", "orders"),
     question=st("question") - 3, who=wf("question", "who"), wins=wf("question", "wins"), split=wf("question", "doom") - 5, doomWord=wf("question", "doom"), voidQ=wf("question", "void"),

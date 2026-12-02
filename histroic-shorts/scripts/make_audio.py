@@ -113,8 +113,8 @@ amb += stereo(norm(bp(fire, 1500, 6000)), 0.0, 1.0)[:N] * .25
 for a, b in ((C["voidWord"] - 2, C["spell"]), (C["erupt"], C["awakeC"] + 20), (C["question"], C["end"])):  # the Void's growl
     place(amb, growl(max(.5, sec(b - a))), sec(a), 1.3, 0.0, 1.0)
 
-# ------------------------------------------------------------------ music: D minor, 100 bpm, sections follow the story
-BPM = 100; beat = 60 / BPM; e8 = beat / 2
+# ------------------------------------------------------------------ music: D minor, 112 bpm, sections follow the story
+BPM = 112; beat = 60 / BPM; e8 = beat / 2
 music = np.zeros((N, 2))
 hz = lambda n: 440 * 2 ** ((n - 69) / 12)
 def pluck(n, dur=.26, bright=1400):
