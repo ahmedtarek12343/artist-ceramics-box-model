@@ -5,7 +5,7 @@ import { mixHex, RED_ACCENT } from "../comic3d/palette";
 import { boilStep, lerp } from "../comic3d/timing";
 import { Expression, idle, Joint, MouthShape } from "./rig";
 
-const BASE = { suit: "#FFC81E", suitShade: "#E09A12", blue: "#1F3FA8", blueDark: "#162C78", skin: "#F4C9A0", skinShade: "#D9A277", hair: "#FFE27A", hairShade: "#E3B84A", white: "#FFFFFF", glow: "#FFF6B0" };
+const BASE = { suit: "#FFC81E", suitShade: "#E09A12", blue: "#1F3FA8", blueDark: "#162C78", skin: "#F4C9A0", skinShade: "#D9A277", hair: "#FFE27A", hairShade: "#E3B84A", white: "#FFFFFF", glow: "#FFF6B0", suitLight: "#FFE27A", hairLight: "#FFF4B8", iris: "#2E6FD8" };
 
 const TORSO = smooth([[-0.42, 1.7], [-0.2, 1.78], [0.2, 1.78], [0.42, 1.7], [0.35, 1.38], [0.23, 1.02], [-0.23, 1.02], [-0.35, 1.38]], 2);
 const TORSO_SHADE = smooth([[0.08, 1.74], [0.4, 1.68], [0.34, 1.38], [0.22, 1.05], [0.1, 1.05], [0.2, 1.4]], 2);
@@ -22,7 +22,7 @@ const FACE_SHADE = smooth([[0.06, 0.02], [0.14, 0.07], [0.19, 0.22], [0.16, 0.36
 const BANGS = smooth([[-0.2, 0.28], [-0.22, 0.46], [-0.06, 0.6], [0.14, 0.58], [0.23, 0.44], [0.2, 0.28], [0.12, 0.42], [0.02, 0.36], [-0.08, 0.44]], 2);
 
 // What each colour turns into as the Void takes him over.
-const DARK: typeof BASE = { suit: "#2A1B4A", suitShade: "#1A1030", blue: "#0E0A1E", blueDark: "#07050F", skin: "#8C7FA8", skinShade: "#5E5280", hair: "#1B1230", hairShade: "#0E0A1E", white: RED_ACCENT, glow: RED_ACCENT };
+const DARK: typeof BASE = { suit: "#2A1B4A", suitShade: "#1A1030", blue: "#0E0A1E", blueDark: "#07050F", skin: "#8C7FA8", skinShade: "#5E5280", hair: "#1B1230", hairShade: "#0E0A1E", white: RED_ACCENT, glow: RED_ACCENT, suitLight: "#3A2A66", hairLight: "#2A1B4A", iris: RED_ACCENT };
 
 const MOUTHS: Record<MouthShape, { w: number; h: number; teeth?: boolean; tongue?: boolean }> = {
   A: { w: 0.075, h: 0.012 },
@@ -128,9 +128,11 @@ export const Sentry: React.FC<SentryProps> = ({
   const arm = (side: 1 | -1, shoulder: number, elbow: number) => (
     <Joint at={[0.39 * side, 1.66]} rot={shoulder * side} z={0.02}>
       <InkShape pts={UPPER} fill={C.suit} {...sh(`ua${side}`)} />
+      <InkShape pts={ellipse(-0.025, -0.15, 0.03, 0.1, 10)} fill={C.suitLight} ink={0} z={0.002} />
       <Joint at={[0, -0.33]} rot={elbow * side} z={0.004}>
         <InkShape pts={LOWER} fill={C.suit} {...sh(`la${side}`)} />
         <InkShape pts={GLOVE} fill={C.blue} z={0.004} {...sh(`gl${side}`)} />
+        <Ribbon pts={[[-0.1, -0.13], [0.1, -0.13]]} width={0.022} z={0.007} />
         <InkShape pts={FIST} fill={C.blue} z={0.008} {...sh(`fi${side}`)} />
       </Joint>
     </Joint>
@@ -147,8 +149,17 @@ export const Sentry: React.FC<SentryProps> = ({
         <InkShape pts={mirror(BOOT_L)} fill={C.blue} z={0.004} {...sh("bootr")} />
         <InkShape pts={TORSO} fill={C.suit} z={0.008} {...sh("torso")} />
         <InkShape pts={TORSO_SHADE} fill={C.suitShade} shade={0.45} ink={0} z={0.01} />
+        <InkShape pts={ellipse(-0.2, 1.58, 0.13, 0.085, 14)} fill={C.suitLight} ink={0} z={0.0095} />
+        <Ribbon pts={smooth([[-0.31, 1.52], [-0.16, 1.45], [0, 1.5], [0.16, 1.45], [0.31, 1.52]], 2, false)} width={0.014} z={0.0112} />
+        <Ribbon pts={[[0, 1.49], [0, 1.12]]} width={0.011} z={0.0112} />
+        <Ribbon pts={[[-0.14, 1.31], [0.14, 1.31]]} width={0.01} z={0.0112} />
+        <Ribbon pts={[[-0.12, 1.2], [0.12, 1.2]]} width={0.01} z={0.0112} />
+        {[-1, 1].map((sd) => (
+          <Ribbon key={`knee${sd}`} pts={[[0.07 * sd, 0.63], [0.19 * sd, 0.63]]} width={0.011} z={0.003} />
+        ))}
         <InkShape pts={BELT} fill={C.blue} z={0.012} {...sh("belt")} />
         <InkShape pts={ellipse(0, 1.03, 0.075, 0.075, 14)} fill={C.suit} z={0.016} {...sh("buckle")} />
+        <Ribbon pts={smooth([[0.03, 1.065], [-0.03, 1.06], [-0.03, 1.035], [0.03, 1.025], [0.03, 1.0], [-0.03, 0.995]], 2, false)} width={0.014} color={C.blue} z={0.02} />
         {arm(-1, armL, foreL)}
         {arm(1, armR, foreR)}
         <Joint at={[0, 1.76]} rot={head + id.tilt} z={0.03} scale={[1.2, 1.2]}>
@@ -157,13 +168,23 @@ export const Sentry: React.FC<SentryProps> = ({
           <InkShape pts={FACE} fill={C.skin} z={0} {...sh("face")} />
           <InkShape pts={FACE_SHADE} fill={C.skinShade} shade={0.5} ink={0} z={0.002} />
           <InkShape pts={BANGS} fill={C.hair} z={0.012} {...sh("bangs")} />
+          <InkShape pts={smooth([[-0.15, 0.5], [-0.03, 0.565], [0.07, 0.535], [-0.04, 0.475], [-0.16, 0.42]], 2)} fill={C.hairLight} ink={0} z={0.014} />
+          {[-1, 1].map((sd) => (
+            <Ribbon key={`strand${sd}`} pts={[[0.25 * sd, 0.2], [0.29 * sd + w * 0.1, -0.05], [0.3 * sd + w * 0.18, -0.2]]} width={0.012} color={C.hairShade} z={-0.01} />
+          ))}
           {[-1, 1].map((s) => (
             <group key={s}>
               {glow > 0.3 || ct > 0.5 ? <InkShape pts={ellipse(0.085 * s, 0.22, 0.075, 0.06, 12)} fill={ct > 0.5 ? "#5A0E18" : C.suit} ink={0} z={0.004} /> : null}
               <InkShape pts={ellipse(0.085 * s, 0.22, 0.048, Math.max(0.004, eyeH), 12)} fill={eyeFill} ink={0.016} boil={boil} z={0.006} seed={`${name}-eye${s}`} />
-              {glow <= 0.5 && ct <= 0.5 && id.blink < 0.6 ? <InkShape pts={ellipse(0.085 * s, 0.22, 0.016, Math.min(0.018, eyeH), 8)} fill="#0B0A12" ink={0} z={0.008} /> : null}
+              {glow <= 0.5 && ct <= 0.5 && id.blink < 0.6 ? (
+                <>
+                  <InkShape pts={ellipse(0.085 * s, 0.22, 0.027, Math.min(0.03, eyeH), 10)} fill={C.iris} ink={0} z={0.008} />
+                  <InkShape pts={ellipse(0.085 * s, 0.22, 0.013, Math.min(0.015, eyeH), 8)} fill="#0B0A12" ink={0} z={0.009} />
+                  <InkShape pts={ellipse(0.085 * s + 0.011, 0.231, 0.007, 0.007, 6)} fill="#FFFFFF" ink={0} z={0.01} />
+                </>
+              ) : null}
               <Joint at={[0.085 * s, 0.295 + e.browY]} rot={-e.brow * s} z={0.014}>
-                <Ribbon pts={[[-0.06, 0], [0.06, 0]]} width={0.028} boil={boil} boilAmp={0.004} seed={`${name}-brow${s}`} />
+                <Ribbon pts={[[-0.065, 0], [0.065, 0]]} width={0.036} boil={boil} boilAmp={0.004} seed={`${name}-brow${s}`} />
               </Joint>
             </group>
           ))}

@@ -4,6 +4,7 @@ import { Doom, DoomProps } from "../characters/Doom";
 import { Sentry, SentryProps } from "../characters/Sentry";
 import { VoidShadow, VoidShadowProps } from "../characters/VoidShadow";
 import { CastleSet } from "../comic3d/env/CastleSet";
+import { Embers } from "../comic3d/env/Embers";
 import { InkShape } from "../comic3d/InkShape";
 import { Lightning } from "../comic3d/Lightning";
 import { ComicPalette } from "../comic3d/palette";
@@ -58,17 +59,26 @@ export type BattleWorldProps = {
   sentry?: (Partial<SentryProps> & { storm?: number; stormColor?: string }) | null;
   doom?: (Partial<DoomProps> & { mode: "front" | "silhouette" }) | null;
   voids?: Partial<VoidShadowProps>[];
+  /** Seed for a lightning fork in the sky behind the towers (omit for none). */
+  skyStrike?: string | number;
   /** Extra three.js content for this shot. */
   children?: React.ReactNode;
 };
 
 /** The world of this story: castle set + the Sentry, Doom and the Void, each driven by props per shot. */
-export const BattleWorld: React.FC<BattleWorldProps> = ({ frame, palette, ones = false, sentry, doom, voids = [], children }) => {
+export const BattleWorld: React.FC<BattleWorldProps> = ({ frame, palette, ones = false, sentry, doom, voids = [], skyStrike, children }) => {
   const { fps } = useVideoConfig();
   const f = ones ? frame : onTwos(frame);
   return (
     <>
       <CastleSet palette={palette} boil={boilStep(frame)} frame={frame} />
+      <Embers frame={frame} fps={fps} color={palette.window} />
+      {skyStrike !== undefined ? (
+        <group position={[0, 0, -33]}>
+          <Lightning from={[-7, 30]} to={[-3.5, 6]} seed={`sky-a-${skyStrike}`} color="#D9D4FF" coreColor="#FFFFFF" width={0.5} segments={9} branches={2} />
+          <Lightning from={[8, 31]} to={[5.5, 9]} seed={`sky-b-${skyStrike}`} color="#D9D4FF" coreColor="#FFFFFF" width={0.38} segments={8} branches={1} z={0.05} />
+        </group>
+      ) : null}
       {voids.map((v, i) => (
         <VoidShadow key={i} frame={f} fps={fps} position={[0, 2.2, -3.8]} scale={2.1} name={`void${i}`} {...v} />
       ))}

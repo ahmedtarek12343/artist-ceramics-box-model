@@ -16,13 +16,15 @@ export type ComicPostProps = {
   grainSeed?: number;
   /** Optional printed-comic colour misregistration in pixels (off by default). */
   misregistration?: number;
+  /** 0..1 darkening toward the corners (focuses the eye, adds depth). */
+  vignette?: number;
 };
 
 const FRAG = /* glsl */ `
   uniform sampler2D tScene;
   uniform vec2 uRes;
   uniform float uDot; uniform float uAngle; uniform float uStrength; uniform vec3 uDotColor;
-  uniform float uGrain; uniform float uGrainSeed; uniform float uMis;
+  uniform float uGrain; uniform float uGrainSeed; uniform float uMis; uniform float uVig;
   varying vec2 vUv;
   float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   void main(){
@@ -39,6 +41,7 @@ const FRAG = /* glsl */ `
     float aa = 1.2 / (uDot * scale);
     float dotMask = (1.0 - smoothstep(r - aa, r + aa, d)) * step(0.02, dark);
     col = mix(col, uDotColor, dotMask * uStrength);
+    col *= 1.0 - uVig * smoothstep(0.5, 1.0, length((vUv - 0.5) * vec2(1.0, 1.15)) * 1.3);
     // paper grain
     float n = hash(floor(vUv * uRes / (1.5 * scale)) + uGrainSeed * 37.0) - 0.5;
     col += n * uGrain;
@@ -66,6 +69,7 @@ export const ComicPost: React.FC<ComicPostProps> = (props) => {
         uGrain: { value: 0.05 },
         uGrainSeed: { value: 0 },
         uMis: { value: 0 },
+        uVig: { value: 0.3 },
       },
       vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }",
       fragmentShader: FRAG,
@@ -91,7 +95,7 @@ export const ComicPost: React.FC<ComicPostProps> = (props) => {
   useFrame(() => {
     gl.getDrawingBufferSize(size);
     if (rt.width !== size.x || rt.height !== size.y) rt.setSize(size.x, size.y);
-    const { dotSize = 7, angle = 45, strength = 0.55, dotColor = "#0B0A1E", grain = 0.05, grainSeed = 0, misregistration = 0 } = p.current;
+    const { dotSize = 7, angle = 45, strength = 0.55, dotColor = "#0B0A1E", grain = 0.05, grainSeed = 0, misregistration = 0, vignette = 0.32 } = p.current;
     const u = post.mat.uniforms;
     u.tScene.value = rt.texture;
     u.uRes.value.copy(size);
@@ -102,6 +106,7 @@ export const ComicPost: React.FC<ComicPostProps> = (props) => {
     u.uGrain.value = grain;
     u.uGrainSeed.value = grainSeed;
     u.uMis.value = misregistration;
+    u.uVig.value = vignette;
     gl.setRenderTarget(rt);
     gl.clear();
     gl.render(scene, camera);

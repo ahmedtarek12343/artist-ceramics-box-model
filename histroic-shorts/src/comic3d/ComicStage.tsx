@@ -50,10 +50,12 @@ export type ComicStageProps = {
   flash?: number;
   /** Flash tint (defaults to palette.flash). */
   flashColor?: string;
-  halftone?: Pick<ComicPostProps, "dotSize" | "angle" | "strength" | "misregistration">;
+  halftone?: Pick<ComicPostProps, "dotSize" | "angle" | "strength" | "misregistration" | "vignette">;
   grain?: number;
   /** Distance fog [near, far] on the 3D set: far towers and mountains fade toward the sky (atmospheric depth). */
   fog?: [number, number] | false;
+  /** Impact frame: flips the picture to a harsh negative. Turn on for 2 frames on the biggest hits. */
+  impact?: boolean;
   /** Horizontal motion blur in px for whip-pans. */
   whipBlur?: number;
   style?: React.CSSProperties;
@@ -78,6 +80,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
   halftone,
   grain = 0.05,
   fog = [12, 62],
+  impact = false,
   whipBlur = 0,
   style,
   children,
@@ -99,7 +102,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
           position: "absolute",
           inset: 0,
           transform: `translate(${shake[0]}px, ${shake[1]}px) scale(${punch * (shake[0] || shake[1] ? 1.03 : 1)})`,
-          filter: whipBlur > 0.5 ? `url(#${blurId})` : undefined,
+          filter: impact ? "invert(1) saturate(0.35) contrast(1.4) brightness(0.82)" : whipBlur > 0.5 ? `url(#${blurId})` : undefined,
         }}
       >
         <ThreeCanvas width={width} height={height} flat dpr={1} gl={{ antialias: false, alpha: false, preserveDrawingBuffer: true }} camera={{ fov: camera.fov ?? 40, position: camera.position }}>

@@ -121,7 +121,17 @@ export const Doom: React.FC<DoomProps> = ({
         <InkShape pts={BOOT_L} fill={col(C.steel)} z={0.004} {...sh("bootl")} />
         <InkShape pts={mirror(BOOT_L)} fill={col(C.steel)} z={0.004} {...sh("bootr")} />
         <InkShape pts={TUNIC} fill={col(C.tunic)} z={0.008} {...sh("tunic")} />
-        {!silhouette ? <InkShape pts={TUNIC_SHADE} fill={C.tunicShade} shade={0.45} ink={0} z={0.01} /> : null}
+        {!silhouette ? (
+          <>
+            <InkShape pts={TUNIC_SHADE} fill={C.tunicShade} shade={0.45} ink={0} z={0.01} />
+            <Ribbon pts={[[-0.2, 1.0], [-0.27, 0.68]]} width={0.012} z={0.0112} />
+            <Ribbon pts={[[0.04, 1.0], [0.02, 0.63]]} width={0.012} z={0.0112} />
+            <Ribbon pts={[[0.25, 1.0], [0.31, 0.7]]} width={0.012} z={0.0112} />
+            <Ribbon pts={smooth([[-0.32, 1.66], [-0.2, 1.45], [-0.24, 1.25]], 2, false)} width={0.012} z={0.0112} />
+            <Ribbon pts={[[-0.62, 1.05], [-0.72, 0.18]]} width={0.016} color={C.cloakDark} z={-0.027} />
+            <Ribbon pts={[[0.62, 1.05], [0.72, 0.18]]} width={0.016} color={C.cloakDark} z={-0.027} />
+          </>
+        ) : null}
         <InkShape pts={BELT} fill={col(C.belt)} z={0.012} {...sh("belt")} />
         <InkShape pts={ellipse(0, 1.105, 0.085, 0.085, 14)} fill={col(C.gold)} z={0.016} {...sh("buckle")} />
         {arm(-1, armL, foreL, false)}
@@ -137,6 +147,9 @@ export const Doom: React.FC<DoomProps> = ({
               <InkShape pts={HOOD_IN} fill={C.hoodIn} ink={0} z={-0.006} />
               <InkShape pts={MASK} fill={C.steel} z={0} {...sh("mask")} />
               <InkShape pts={MASK_SHADE} fill={C.steelShade} shade={0.45} ink={0} z={0.002} />
+              <InkShape pts={smooth([[-0.16, 0.37], [-0.125, 0.41], [-0.1, 0.2], [-0.135, 0.17]], 1)} fill="#E4E8F2" ink={0} z={0.003} />
+              <InkShape pts={smooth([[-0.29, 0.28], [-0.2, 0.55], [-0.05, 0.645], [-0.17, 0.5], [-0.23, 0.27]], 2)} fill={C.tunic} ink={0} z={-0.008} />
+              <Ribbon pts={smooth([[-0.17, 0.335], [0, 0.295], [0.17, 0.335]], 1, false)} width={0.016} z={0.0075} />
               {[-1, 1].map((s) => (
                 <group key={s} scale={[s, 1, 1]}>
                   <InkShape pts={SOCKET_L} fill={C.socket} ink={0.014} boil={boil} z={0.006} seed={`${name}-sock${s}`} />
