@@ -27,7 +27,8 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ text = "0 PUNCHES", palett
         start={-40}
         topShift={-h * 0.22}
         bottomShift={h * 0.25}
-        border={34}
+        border={26}
+        frame={false}
         top={
           <>
             <ComicStage palette={palette} halftone={halftone} flash={0.3} camera={{ position: [0.5, SENTRY_HEAD_Y - 0.9, 3.2], lookAt: [0, SENTRY_HEAD_Y - 0.05, -1.5], fov: 34, roll: -4 }}>
@@ -45,7 +46,7 @@ export const Thumbnail: React.FC<ThumbnailProps> = ({ text = "0 PUNCHES", palett
           </>
         }
       />
-      <ActionWord text={text} x={w * 0.5} y={h * 0.5} start={-40} size={text.length > 10 ? 190 : 235} rotate={-12.5} color={palette.accent} shadow={INK} stroke="#FFFFFF" />
+      <ActionWord text={text} x={w * 0.5} y={h * 0.5} start={-40} size={text.length > 10 ? 170 : text.length > 8 ? 235 : 290} rotate={-12.5} color={palette.accent} shadow={INK} stroke="#FFFFFF" />
     </AbsoluteFill>
   );
 };
