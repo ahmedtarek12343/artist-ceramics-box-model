@@ -4,7 +4,7 @@ import React, { useRef } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { ComicPost, ComicPostProps } from "./ComicPost";
-import { ComicPalette } from "./palette";
+import { ComicPalette, mixHex } from "./palette";
 import { grainStep } from "./timing";
 
 export type CameraShot = {
@@ -52,6 +52,8 @@ export type ComicStageProps = {
   flashColor?: string;
   halftone?: Pick<ComicPostProps, "dotSize" | "angle" | "strength" | "misregistration">;
   grain?: number;
+  /** Distance fog [near, far] on the 3D set: far towers and mountains fade toward the sky (atmospheric depth). */
+  fog?: [number, number] | false;
   /** Horizontal motion blur in px for whip-pans. */
   whipBlur?: number;
   style?: React.CSSProperties;
@@ -75,6 +77,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
   flashColor,
   halftone,
   grain = 0.05,
+  fog = [12, 62],
   whipBlur = 0,
   style,
   children,
@@ -101,6 +104,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
       >
         <ThreeCanvas width={width} height={height} flat dpr={1} gl={{ antialias: false, alpha: false, preserveDrawingBuffer: true }} camera={{ fov: camera.fov ?? 40, position: camera.position }}>
           <color attach="background" args={[palette.sky]} />
+          {fog ? <fog attach="fog" args={[mixHex(palette.sky, palette.skyGlow, 0.7), fog[0], fog[1]]} /> : null}
           <CameraRig shot={camera} />
           <ambientLight intensity={Math.PI * (ambient + flash * 0.5)} color={flash > 0.05 ? flashColor ?? palette.flash : "#FFFFFF"} />
           <directionalLight position={keyLight} intensity={Math.PI * (keyIntensity + flash * 0.35)} color={keyColor} />

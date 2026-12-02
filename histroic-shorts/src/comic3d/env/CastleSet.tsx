@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { InkShape } from "../InkShape";
 import { getFlatMaterial } from "../materials";
 import { ComicPalette } from "../palette";
-import { ellipse, Pt, smooth } from "../shapes";
+import { ellipse, Pt, smooth, starburst } from "../shapes";
 import { srand } from "../timing";
 import { ToonMesh } from "../ToonMesh";
 
@@ -15,6 +15,24 @@ const cloudPts = (w: number, h: number, seed: string): Pt[] => {
   return smooth([[-w / 2, 0], ...top, [w / 2, 0]], 2);
 };
 
+/** A stone brazier with a flickering comic flame (the flame is a small card, re-drawn on twos). */
+export const Brazier: React.FC<{ position: [number, number, number]; palette: ComicPalette; flame?: string; frame?: number; boil?: number; outline?: number; height?: number }> = ({ position, palette: p, flame, frame = 0, boil = 0, outline = 0.04, height = 1.15 }) => {
+  const f = Math.floor(frame / 2);
+  const col = flame ?? p.window;
+  const tongue = (seed: string, wdt: number, hgt: number): Pt[] =>
+    smooth([[-wdt, 0], [-wdt * 0.8, hgt * 0.4 + srand(`${seed}-a-${f}`) * 0.06], [-wdt * 0.25 + srand(`${seed}-b-${f}`) * 0.08, hgt * (0.85 + srand(`${seed}-c-${f}`) * 0.12)], [wdt * 0.3, hgt * 0.5], [wdt * 0.75 + srand(`${seed}-d-${f}`) * 0.05, hgt * (0.7 + srand(`${seed}-e-${f}`) * 0.1)], [wdt, 0]], 2);
+  return (
+    <group position={position}>
+      <ToonMesh shape="cylinder" args={[0.2, 0.3, height, 8]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, height / 2, 0]} />
+      <ToonMesh shape="cylinder" args={[0.5, 0.26, 0.34, 8]} color={p.stone} outlineWidth={outline} boil={boil} position={[0, height + 0.17, 0]} />
+      <group position={[0, height + 0.3, 0]}>
+        <InkShape pts={tongue("o", 0.4, 1.05)} fill={col} ink={0.045} boil={boil} seed="flame" />
+        <InkShape pts={tongue("i", 0.2, 0.6)} fill="#FFFFD8" ink={0} z={0.01} />
+      </group>
+    </group>
+  );
+};
+
 export type CastleSetProps = {
   palette: ComicPalette;
   /** Boil seed for the outlines: pass boilStep(frame). */
@@ -23,6 +41,8 @@ export type CastleSetProps = {
   outline?: number;
   /** Colour of the hanging banners (the red accent by default). */
   bannerColor?: string;
+  /** Raw frame, for the brazier flames. */
+  frame?: number;
 };
 
 /**
@@ -30,7 +50,7 @@ export type CastleSetProps = {
  * mountains, a moon and storm clouds on one side (-z), and the castle keep wall on the other (+z).
  * Terrace floor is y = 0, centre at the origin.
  */
-export const CastleSet: React.FC<CastleSetProps> = ({ palette: p, boil = 0, outline = 0.05, bannerColor }) => {
+export const CastleSet: React.FC<CastleSetProps> = ({ palette: p, boil = 0, outline = 0.05, bannerColor, frame = 0 }) => {
   const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const banner = bannerColor ?? p.accent;
   const merlons = Array.from({ length: 11 }, (_, i) => -7.5 + i * 1.5);
@@ -75,10 +95,31 @@ export const CastleSet: React.FC<CastleSetProps> = ({ palette: p, boil = 0, outl
       {merlons.map((x) => (
         <ToonMesh key={x} shape="box" args={[0.75, 0.6, 0.6]} color={p.stone} outlineWidth={outline} boil={boil} position={[x, 1.2, -4.6]} />
       ))}
-      {/* flagstone seams on the floor */}
-      {[-3, 0, 3].map((z) => (
-        <mesh key={z} geometry={plane} material={getFlatMaterial(p.stoneDark, 0.6)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, z]} scale={[18, 0.07, 1]} />
+      {/* flagstone grid on the floor: the perspective lines that make the terrace read as a real surface */}
+      {Array.from({ length: 9 }, (_, i) => -3.5 + i * 1.4).map((z) => (
+        <mesh key={`gz${z}`} geometry={plane} material={getFlatMaterial(p.stoneDark, 0.6)} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.011, z]} scale={[18, 0.07, 1]} />
       ))}
+      {Array.from({ length: 13 }, (_, i) => -8.4 + i * 1.4).map((x) => (
+        <mesh key={`gx${x}`} geometry={plane} material={getFlatMaterial(p.stoneDark, 0.6)} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.011, 1.7]} scale={[0.07, 12.4, 1]} />
+      ))}
+      {/* spiked finials on the parapet + braziers either side of the terrace */}
+      {[-2.25, -0.75, 0.75, 2.25].map((x) => (
+        <ToonMesh key={`fin${x}`} shape="cone" args={[0.24, 0.8, 6]} color={p.roof} outlineWidth={outline * 0.8} boil={boil} position={[x * 2, 1.9, -4.6]} />
+      ))}
+      <Brazier position={[-2.1, 0, -3.3]} palette={p} frame={frame} boil={boil} />
+      <Brazier position={[2.1, 0, -3.3]} palette={p} frame={frame + 3} boil={boil} />
+      <Brazier position={[-1.9, 0, 7.1]} palette={p} frame={frame + 5} boil={boil} />
+      <Brazier position={[1.9, 0, 7.1]} palette={p} frame={frame + 8} boil={boil} />
+      {/* a step at the keep door, pillars and a lintel framing it (kept beyond z = 7 so cameras on the terrace stay clear) */}
+      <ToonMesh shape="box" args={[8, 0.3, 0.6]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, 0.15, 7.55]} />
+      {[-1, 1].map((sd) => (
+        <group key={`pil${sd}`} position={[2.55 * sd, 0, 7.3]}>
+          <ToonMesh shape="box" args={[1.0, 0.7, 1.0]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, 0.95, 0]} />
+          <ToonMesh shape="cylinder" args={[0.36, 0.4, 6.2, 8]} color={p.stone} outlineWidth={outline} boil={boil} position={[0, 4.4, 0]} />
+          <ToonMesh shape="box" args={[1.1, 0.5, 1.1]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, 7.75, 0]} />
+        </group>
+      ))}
+      <ToonMesh shape="box" args={[6.6, 0.9, 1.3]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, 8.45, 7.3]} />
       {/* the keep (behind the +z side of the terrace) */}
       <ToonMesh shape="box" args={[18, 16, 1]} color={p.stone} outlineWidth={outline} boil={boil} position={[0, 8, 8.4]} />
       <ToonMesh shape="box" args={[3.2, 4.4, 0.5]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[0, 2.2, 7.85]} />

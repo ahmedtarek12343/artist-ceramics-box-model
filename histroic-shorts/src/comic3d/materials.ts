@@ -47,7 +47,7 @@ export const getFlatMaterial = (color: string, shade = 1) => {
   const key = `${color}|${shade}`;
   const hit = inkCache.get(key);
   if (hit) return hit;
-  const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false });
+  const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false, fog: false });
   mat.opacity = shade; // carried to the shader's `opacity` uniform; the material stays opaque
   mat.onBeforeCompile = (shader) => {
     shader.fragmentShader = shader.fragmentShader.replace(

@@ -68,7 +68,7 @@ export const BattleWorld: React.FC<BattleWorldProps> = ({ frame, palette, ones =
   const f = ones ? frame : onTwos(frame);
   return (
     <>
-      <CastleSet palette={palette} boil={boilStep(frame)} />
+      <CastleSet palette={palette} boil={boilStep(frame)} frame={frame} />
       {voids.map((v, i) => (
         <VoidShadow key={i} frame={f} fps={fps} position={[0, 2.2, -3.8]} scale={2.1} name={`void${i}`} {...v} />
       ))}
