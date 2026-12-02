@@ -16,7 +16,9 @@
     "setup": "bash scripts/setup.sh",
     "vo:draft": "python3 scripts/make_vo.py",
     "stills": "bash scripts/stills.sh",
-    "upload-copy": "ffmpeg -y -i out/sentry-vs-doom.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/sentry-vs-doom-upload.mp4"
+    "upload-copy": "ffmpeg -y -i out/sentry-vs-doom.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/sentry-vs-doom-upload.mp4",
+    "render:spidey": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday.mp4",
+    "render:spidey:preview": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",

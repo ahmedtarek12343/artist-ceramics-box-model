@@ -61,6 +61,9 @@ export const spideyPalette: ComicPalette = {
   paper: "#FFF8E6",
 };
 
+/** A brighter take on the castle for "in the comics" scenes (blue evening instead of near-black). */
+export const comicCastlePalette: ComicPalette = { ...sentryDoomPalette, sky: "#3046B8", skyGlow: "#8A6CF0", cloud: "#5A46C8", far: "#4A3EB0", stone: "#B0A4E6", stoneDark: "#8478C8", moon: "#FFF3C0", shadow: "#5A4FB0", dot: "#1B1450" };
+
 /** Blend two hex colours (t = 0 gives a, t = 1 gives b). */
 export const mixHex = (a: string, b: string, t: number) => {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));

@@ -1,5 +1,5 @@
 """Mix voiceover + music + sound design -> public/audio/mix.wav (about -14 LUFS).
-usage: python3 scripts/make_audio.py   (run from histroic-shorts/; needs numpy, scipy, soundfile, ffmpeg)
+usage: python3 scripts/make_audio.py [--video <id>]   (run from the project folder; needs numpy, scipy, soundfile, ffmpeg)
 Everything is synthesized here and timed from the cue frames in src/data/timeline.json
 (the same cues the scenes use), so picture and sound always move together.
 Layers: voice / music (pulse, drums, pads that follow the story) / effects (one per big beat,
@@ -8,8 +8,15 @@ import json, os, re, subprocess
 import numpy as np, soundfile as sf
 from scipy.signal import butter, lfilter, fftconvolve
 
+import importlib, sys
 SR = 48000; rng = np.random.default_rng(7)
-T = json.load(open("src/data/timeline.json")); FPS = T["fps"]; C = T["cues"]
+# --video <id>: "sentry" (default) uses the original paths; any other id uses public/audio/<id>/ and src/data/<id>.timeline.json.
+# What sounds play, and how the music changes through the story, comes from scripts/videos/<id>.py.
+VIDEO = sys.argv[sys.argv.index("--video") + 1] if "--video" in sys.argv else "sentry"
+AUDIO = "public/audio" if VIDEO == "sentry" else f"public/audio/{VIDEO}"
+T = json.load(open("src/data/timeline.json" if VIDEO == "sentry" else f"src/data/{VIDEO}.timeline.json")); FPS = T["fps"]; C = T["cues"]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+PLAN = importlib.import_module(f"videos.{VIDEO}").audio(C, FPS)
 sec = lambda fr: fr / FPS
 
 def lp(x, fc, o=2): b, a = butter(o, min(fc, SR * .45) / (SR / 2), "low"); return lfilter(b, a, x, axis=0)
@@ -74,11 +81,30 @@ def growl(dur):
     form = bp(saw, 90, 420) + .5 * bp(saw, 600, 900)
     trem = .6 + .4 * np.sin(2 * np.pi * 9 * t) * np.sin(2 * np.pi * .9 * t)
     return norm(form * trem * np.minimum(1, t / .4) * np.minimum(1, (dur - t) / .3))
+def thwip():
+    """web-shooter: a short tight upward chirp with a snap"""
+    t = tt(.16); out = np.sin(sweep(700 + 3800 * (t / .16) ** 1.5)) * np.exp(-t * 14) * .6 + hp(rng.standard_normal(len(t)), 5000) * np.exp(-t * 60) * .5
+    return norm(out)
+def ping():
+    """tracker ping: two clean bell tones"""
+    t = tt(.7); return norm((np.sin(2 * np.pi * 1320 * t) + .5 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 6) * (1 - np.exp(-t * 600)))
+def glitch():
+    """digital glitch: chopped, bit-crushed bursts"""
+    t = tt(.5); gate = (np.interp(t, np.linspace(0, .5, 26), rng.random(26)) > .45).astype(float)
+    tone = np.sign(np.sin(sweep(np.interp(t, np.linspace(0, .5, 9), rng.uniform(200, 2400, 9)))))
+    return norm((tone * .6 + bp(rng.standard_normal(len(t)), 1500, 8000) * .5) * gate * np.exp(-t * 3))
+def pop():
+    t = tt(.14); return norm(np.sin(sweep(380 + 900 * np.exp(-t * 42))) * np.exp(-t * 32))
+def squelch():
+    """wet, crawling goo"""
+    t = tt(.9); f = 70 + 40 * np.sin(2 * np.pi * 6 * t); saw = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    wet = bp(rng.standard_normal(len(t)), 300, 1800) * (0.5 + 0.5 * np.sin(2 * np.pi * 11 * t)) * .6
+    return norm((bp(saw, 80, 500) + wet) * np.minimum(1, t / .08) * np.exp(-t * 2.2))
 def stamp():
     t = tt(.5); return norm(np.sin(sweep(70 + 90 * np.exp(-t * 40))) * np.exp(-t * 9) + bp(rng.standard_normal(len(t)), 800, 3000) * np.exp(-t * 60) * .9)
 
 # ------------------------------------------------------------------ canvas
-vo, sr = sf.read("public/audio/vo.wav", dtype="float64"); assert sr == SR
+vo, sr = sf.read(f"{AUDIO}/vo.wav", dtype="float64"); assert sr == SR
 N = len(vo) + int(.25 * SR)
 voice = np.zeros((N, 2)); voice[:len(vo), 0] = vo; voice[:len(vo), 1] = vo
 def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
@@ -88,23 +114,11 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
-land = C["hSentry"] + 10
-E = [(thunder, 0, 1.0, 0.0), (crackle, 2, .35, -.3),
-     (blast, C["hBeats"] - 1, .95, .2), (impact, land, .9, 0.0), (stamp, C["hPunch"] - 1, .9, 0.0),
-     (crackle, C["pPower"], .3, .3), (thunder, C["million"], .55, -.2), (boom, C["exploding"], .6, .4), (boom, C["suns"], .85, -.3),
-     (rip, C["ripped"] - 1, .95, 0.0), (impact, C["ripped"], .7, 0.0), (impact, C["half"], .45, 0.0),
-     (thunder, C["plDoom"], .35, .5), (impact, C["inside"], .4, 0.0),
-     (impact, C["head"], .45, 0.0), (boom, C["voidWord"] - 2, 1.0, 0.0), (thunder, C["voidWord"], .6, 0.0),
-     (blast, C["need"] - 2, .75, -.3),
-     (impact, C["no"], 1.0, 0.0), (blast, C["no"], .5, .2),
-     (lambda: swell((C["erupt"] - C["turn"]) / FPS), C["turn"], .8, 0.0), (lambda: riser((C["erupt"] - C["turn"]) / FPS), C["turn"], .45, 0.0),
-     (lambda: crackle(.45), C["turn"] + 2, .4, -.4), (lambda: crackle(.4), C["turn"] + 9, .45, .4),
-     (boom, C["erupt"], 1.0, 0.0), (impact, C["erupt"], .8, 0.0), (boom, C["awake"], .5, 0.0),
-     (boom, C["gone"] - 1, .6, 0.0), (thunder, C["awakeWord"], .7, 0.0),
-     (impact, C["nott"], 1.0, -.2),
-     (blast, C["question"] + 2, .6, .3), (boom, C["wins"], .95, 0.0), (thunder, C["wins"], .5, 0.0),
-     (impact, C["doomWord"], .6, -.3), (impact, C["voidQ"], .95, .3), (boom, C["voidQ"], .6, 0.0)]
-for fn, fr, g, pan in E: place(fx, fn(), sec(fr), g, pan)
+LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch)
+for ev in PLAN["effects"]:   # (sound, frame, gain, pan[, {keyword arguments for the sound}])
+    name, fr, g, pan = ev[:4]; kw = ev[4] if len(ev) > 4 else {}
+    place(fx, LIB[name](**kw), sec(fr), g, pan)
 # shared reverb so every effect sits in the same big stone space
 ir_t = tt(1.6); ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))], 1) * np.exp(-ir_t * 3.2)[:, None]
 ir = lp(hp(ir, 180), 5200); ir /= np.sqrt((ir ** 2).sum(0)).max()
@@ -118,11 +132,11 @@ wind *= (0.55 + 0.45 * np.interp(t_all, np.linspace(0, t_all[-1], 14), rng.rando
 amb += norm(wind) * .5
 fire = np.zeros(N); idx = rng.integers(0, N, int(t_all[-1] * 26)); fire[idx] = rng.uniform(.3, 1, len(idx))
 amb += stereo(norm(bp(fire, 1500, 6000)), 0.0, 1.0)[:N] * .25
-for a, b in ((C["voidWord"] - 2, C["spell"]), (C["turn"], C["awakeC"] + 20), (C["question"], C["end"])):  # the Void's growl
+for a, b in PLAN.get("growls", []):   # a creature's growl while it is on screen
     place(amb, growl(max(.5, sec(b - a))), sec(a), 1.3, 0.0, 1.0)
 
 # ------------------------------------------------------------------ music: D minor, 112 bpm, sections follow the story
-BPM = 112; beat = 60 / BPM; e8 = beat / 2
+BPM = PLAN.get("bpm", 112); beat = 60 / BPM; e8 = beat / 2
 music = np.zeros((N, 2))
 hz = lambda n: 440 * 2 ** ((n - 69) / 12)
 def pluck(n, dur=.26, bright=1400):
@@ -143,21 +157,7 @@ def heart():
     return lp(out, 220)
 
 S = {k: sec(v) for k, v in C.items()}
-def section(t):
-    """(pulse level, drum mode, tick level) for each stretch of the story"""
-    if t < S["hWithout"]: return (0.0, None, 0.0)                    # hook: effects carry it
-    if t < S["power"]: return (0.5, None, 0.0)                       # "without a single punch": pulse sneaks in
-    if t < S["ripped"] - .25: return (1.0, "drive", 0.3)             # power: full drive
-    if t < S["ripped"]: return (0.0, None, 0.0)                      # a breath before the rip
-    if t < S["plan"]: return (0.8, "drive", 0.3)
-    if t < S["void"]: return (0.45, None, 0.8)                       # Doom's plan: sneaky, ticking
-    if t < S["voidWord"] - .3: return (0.25, "heart", 0.0)           # dread: heartbeat
-    if t < S["spell"]: return (0.0, None, 0.0)                       # The Void: drone only
-    if t < S["travel"]: return (0.5, None, 0.6)                      # the spell: ticking build
-    if t < S["awake"]: return (0.0, None, 0.0)                       # hit + takeover: effects only
-    if t < S["awakeC"]: return (0.3, "slow", 0.0)                    # the Void awake: slow, heavy
-    if t < S["question"]: return (0.55, "slow", 0.4)
-    return (1.0, "drive", 0.4)                                       # the clash and the question: full
+section = PLAN["section"]   # t (seconds) -> (pulse level, drum mode, tick level)
 PATTERN = [38, 38, 41, 38, 38, 38, 36, 38, 38, 38, 41, 43, 41, 38, 36, 33]   # D2-based ostinato
 k = 0; t = 0.0
 while t < t_all[-1]:
@@ -171,12 +171,8 @@ while t < t_all[-1]:
     elif drums == "slow" and k % 8 == 0: place(music, taiko(True), t, .6, 0.0, .3)
     elif drums == "heart" and k % 4 == 0: place(music, heart(), t, .7, 0.0, 0.0)
     t += e8; k += 1
-# pads: heroic fifths under the Sentry's power, a sour cluster for the Void, the heroic chord again for the clash
-place(music, pad([50, 57, 62], S["powerB"] - S["pPower"], 1100, .8), S["pPower"], .32, 0.0, 1.0)
-place(music, pad([46, 53, 58], S["plan"] - S["powerB"], 900, .1), S["powerB"], .28, 0.0, 1.0)
-place(music, pad([38, 39, 45, 51], S["spell"] - S["void"], 700, 2.5), S["void"], .34, 0.0, 1.0)
-place(music, pad([38, 44, 45], S["awakeC"] - S["erupt"], 600, .4), S["erupt"], .3, 0.0, 1.0)
-place(music, pad([50, 53, 57, 62], S["end"] - S["question"], 1300, .3), S["question"], .3, 0.0, 1.0)
+for notes, start, dur, cutoff, rise, gain in PLAN.get("pads", []):   # held chords under parts of the story
+    place(music, pad(notes, dur, cutoff, rise), start, gain, 0.0, 1.0)
 # low drone throughout
 drone = sum(np.sin(2 * np.pi * f * t_all + i) for i, f in enumerate((36.7, 73.4, 55.0)))
 music += (lp(drone, 300) * (0.6 + 0.4 * np.interp(t_all, np.linspace(0, t_all[-1], 12), rng.random(12))) * np.minimum(1, t_all / .4))[:, None] * .06
@@ -192,10 +188,10 @@ amb = level(amb, -27) * (1 - .3 * speech)[:, None]
 fx *= .7 * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
 mix = voice + music + fx + amb
 end = int(sec(C["end"]) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
-sf.write("public/audio/mix_raw.wav", mix.astype(np.float32), SR)
-r = subprocess.run(["ffmpeg", "-hide_banner", "-i", "public/audio/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
+sf.write(f"{AUDIO}/mix_raw.wav", mix.astype(np.float32), SR)
+r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{AUDIO}/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
 I = float(json.loads(re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)[-1])["input_i"])
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "public/audio/mix_raw.wav", "-af", f"volume={-14 - I:.2f}dB,alimiter=limit=0.84:level=false", "-ar", str(SR), "public/audio/mix.wav"], check=True)
-os.remove("public/audio/mix_raw.wav")
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{AUDIO}/mix_raw.wav", "-af", f"volume={-14 - I:.2f}dB,alimiter=limit=0.84:level=false", "-ar", str(SR), f"{AUDIO}/mix.wav"], check=True)
+os.remove(f"{AUDIO}/mix_raw.wav")
 db = lambda x: 20 * np.log10(np.sqrt(np.mean(x[gate[:len(x)]] ** 2)) + 1e-12)
 print(f"mix.wav: {len(mix) / SR:.2f}s, input {I:.1f} LUFS -> -14 | during speech vs voice: music {db(music) - db(voice):+.1f} dB, ambience {db(amb) - db(voice):+.1f} dB, fx peak {20 * np.log10(np.abs(fx).max() / vpk):+.1f} dB")
