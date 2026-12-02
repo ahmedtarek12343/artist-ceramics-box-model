@@ -1,0 +1,27 @@
+[
+ {
+  "start": 0,
+  "end": 0.03,
+  "value": "X"
+ },
+ {
+  "start": 0.03,
+  "end": 0.1,
+  "value": "C"
+ },
+ {
+  "start": 0.1,
+  "end": 0.38,
+  "value": "E"
+ },
+ {
+  "start": 0.38,
+  "end": 0.52,
+  "value": "F"
+ },
+ {
+  "start": 0.52,
+  "end": 0.75,
+  "value": "X"
+ }
+]

@@ -45,6 +45,8 @@ export type DoomProps = {
   /** Draw as a dark back-view silhouette (for foreground over-the-shoulder shots). */
   silhouette?: boolean;
   ink?: number;
+  /** Outline colour (e.g. a coloured rim so a silhouette reads against a dark background). */
+  inkColor?: string;
   shadow?: boolean;
   shadowColor?: string;
   name?: string;
@@ -68,6 +70,7 @@ export const Doom: React.FC<DoomProps> = ({
   squash = [1, 1],
   silhouette = false,
   ink = 0.036,
+  inkColor,
   shadow = true,
   shadowColor,
   name = "doom",
@@ -77,7 +80,7 @@ export const Doom: React.FC<DoomProps> = ({
   const w = wind + Math.sin((frame / fps) * Math.PI * 2 * 0.45) * 0.08;
   const sil = "#0A1A12";
   const col = (c: string) => (silhouette ? sil : c);
-  const sh = (s: string) => ({ ink, boil, seed: `${name}-${s}` });
+  const sh = (s: string) => ({ ink, inkColor, boil, seed: `${name}-${s}` });
   const glow = Math.min(1, eyeGlow * (0.8 + 0.2 * id.pulse));
 
   const cloak: Pt[] = smooth(
