@@ -1,7 +1,7 @@
 import React from "react";
 import { BlobShadow, InkShape, Ribbon } from "../comic3d/InkShape";
 import { mixHex } from "../comic3d/palette";
-import { ellipse, mirror, Pt, smooth } from "../comic3d/shapes";
+import { clipLine, ellipse, mirror, Pt, smooth } from "../comic3d/shapes";
 import { boilStep } from "../comic3d/timing";
 import { idle, Joint } from "./rig";
 
@@ -34,6 +34,23 @@ const SHIN = smooth([[-0.05, 0.04], [0.062, 0.04], [0.076, -0.1], [0.066, -0.3],
 const BOOT = smooth([[-0.057, -0.24], [0.07, -0.22], [0.066, -0.3], [0.04, -0.52], [0.045, -0.58], [0.13, -0.63], [0.125, -0.67], [-0.035, -0.67], [-0.04, -0.58], [-0.036, -0.52], [-0.055, -0.3]], 1);
 const EYE_OUT: Pt[] = smooth([[0.02, 0.19], [0.046, 0.3], [0.14, 0.345], [0.15, 0.25], [0.098, 0.168], [0.04, 0.15]], 1);
 const EYE_IN: Pt[] = smooth([[0.04, 0.192], [0.062, 0.256], [0.122, 0.288], [0.13, 0.238], [0.092, 0.184], [0.05, 0.17]], 1);
+
+// Web lines are clipped to the shape they are drawn on, so none of them pokes past the outline.
+const shrink = (pts: Pt[], cx: number, cy: number, k: number): Pt[] => pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
+const PANEL_IN = shrink(PANEL, 0, 1.72, 0.975);
+const HEAD_IN = shrink(HEAD, 0, 0.235, 0.955);
+const TORSO_WEBS: Pt[][] = [
+  ...[-0.19, -0.095, 0, 0.095, 0.19].map((x) => clipLine([[x * 0.5, 2.05], [x, 1.8], [x * 0.4, 1.37]], PANEL_IN)),
+  ...[1.98, 1.9, 1.82, 1.66, 1.56, 1.46].map((y, i) => clipLine(smooth([[-0.26 + i * 0.034, y + 0.015], [0, y - 0.025], [0.26 - i * 0.034, y + 0.015]], 1, false), PANEL_IN)),
+].filter((l) => l.length > 2);
+const HEAD_WEBS: Pt[][] = [28, 58, 90, 122, 152, 205, 240, 270, 300, 335]
+  .map((a) => {
+    const r = (a * Math.PI) / 180;
+    return clipLine([[0, 0.19], [Math.cos(r) * 0.17, 0.225 + Math.sin(r) * 0.235]], HEAD_IN);
+  })
+  .filter((l) => l.length > 2);
+// a small shadow under the chin; the neck itself is the same red as the suit
+const CHIN_SHADOW = smooth([[-0.056, 0.085], [0.056, 0.085], [0.052, 0.0], [0, -0.03], [-0.052, 0.0]], 1);
 
 /** The shared lean body, for other heroes drawn in the same style. */
 export const LEAN_BODY = { HEAD, HEAD_SHADE, NECK, TORSO, SIDE_SHADE, BELT, UPPER, UPPER_SHADE, LOWER, GLOVE, HAND, THUMB, THIGH, THIGH_SHADE, SHIN, BOOT };
@@ -180,11 +197,8 @@ export const SpiderMan: React.FC<SpiderManProps> = ({
           <Ribbon pts={[[-0.168, 1.27], [-0.085, 1.24], [0, 1.2], [0.085, 1.24], [0.168, 1.27]]} width={0.007} z={0.0102} />
           {/* chest line and webbing */}
           <Ribbon pts={smooth([[-0.19, 1.76], [-0.095, 1.72], [0, 1.75], [0.095, 1.72], [0.19, 1.76]], 2, false)} width={0.006} z={0.0102} />
-          {[-0.19, -0.095, 0, 0.095, 0.19].map((x) => (
-            <React.Fragment key={x}>{web([[x * 0.5, 2.05], [x, 1.8], [x * 0.4, 1.37]], 0.0045, 0.0101)}</React.Fragment>
-          ))}
-          {[1.98, 1.9, 1.82, 1.66, 1.56, 1.46].map((y, i) => (
-            <React.Fragment key={y}>{web(smooth([[-0.26 + i * 0.034, y + 0.015], [0, y - 0.025], [0.26 - i * 0.034, y + 0.015]], 1, false), 0.0045, 0.0101)}</React.Fragment>
+          {TORSO_WEBS.map((l, i) => (
+            <React.Fragment key={i}>{web(l, 0.0045, 0.0101)}</React.Fragment>
           ))}
           <group position={[0, 1.79, 0.0108]}>
             <InkShape pts={ellipse(0, 0, 0.03, 0.036, 12)} fill={C.emblem} ink={0} />
@@ -193,13 +207,13 @@ export const SpiderMan: React.FC<SpiderManProps> = ({
           {arm(-1, armL, foreL)}
           {arm(1, armR, foreR)}
           <Joint at={[0, 2.05]} rot={head + id.tilt} z={0.03}>
-            <InkShape pts={NECK} fill={C.redShade} z={-0.012} {...body(0.018, "neck")} />
+            <InkShape pts={NECK} fill={C.red} z={-0.012} {...body(0.018, "neck")} />
+            <InkShape pts={CHIN_SHADOW} fill={C.redShade} shade={0.75} ink={0} z={-0.012 + P} />
             <InkShape pts={HEAD} fill={C.red} ink={ink} boil={boil} boilAmp={0.003} seed={`${name}-head`} />
             <InkShape pts={HEAD_SHADE} fill={C.redShade} shade={0.75} ink={0} z={P} />
-            {[28, 58, 90, 122, 152, 205, 240, 270, 300, 335].map((a) => {
-              const r = (a * Math.PI) / 180;
-              return <React.Fragment key={a}>{web([[0, 0.19], [Math.cos(r) * 0.152, 0.225 + Math.sin(r) * 0.21]])}</React.Fragment>;
-            })}
+            {HEAD_WEBS.map((l, i) => (
+              <React.Fragment key={i}>{web(l)}</React.Fragment>
+            ))}
             {webs ? [0.06, 0.11].map((rr) => <Ribbon key={rr} pts={ellipse(0, 0.2, rr, rr * 1.3, 18)} closed width={0.0045} color={C.web} z={0.0012} />) : null}
             {[-1, 1].map((s) => (
               <group key={s} position={[0, 0, 0.004]} scale={[s, 1, 1]}>

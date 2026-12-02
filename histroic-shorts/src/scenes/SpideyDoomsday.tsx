@@ -180,16 +180,16 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
   };
 
   // ============================================================ CLUE 1
-  // A: one real swing, animated on ones: in on a web from far away, let go at the top, flip, catch a second web
+  // A: one real swing, animated on ones: in on a web from far away, let go at the top, catch a second web and swing back
   type Pose = { armL: number; armR: number; foreL: number; foreR: number; legL: number; legR: number; kneeL: number; kneeR: number };
   const mixPose = (a: Pose, b: Pose, t: number): Pose => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k as keyof Pose], b[k as keyof Pose], t)])) as Pose;
   const SW_IN: Pose = { armR: 165, foreR: 4, armL: 55, foreL: 25, legL: 28, legR: -28, kneeL: 60, kneeR: 34 }; // legs trailing
   const SW_OUT: Pose = { armR: 165, foreR: 4, armL: 95, foreL: 25, legL: -44, legR: 40, kneeL: -6, kneeR: -26 }; // legs kicked through
-  const TUCK: Pose = { armR: 55, foreR: 95, armL: 55, foreL: 95, legL: -78, legR: 74, kneeL: 128, kneeR: 120 };
+  const FLOAT: Pose = { armR: 118, foreR: 30, armL: 128, foreL: 24, legL: -24, legR: 30, kneeL: 58, kneeR: 34 }; // weightless at the top, reaching for the next web
   const CATCH: Pose = { armL: 165, foreL: 4, armR: 72, foreR: 30, legL: -36, legR: 34, kneeL: -46, kneeR: -30 };
   const HANG: Pose = { armL: 165, foreL: 4, armR: 38, foreR: 34, legL: 16, legR: -12, kneeL: 30, kneeR: 12 };
   const SW0 = C.clue1 + 1;
-  const SW_REL = C.takes - 18; // lets go of the first web
+  const SW_REL = C.takes - 11; // lets go of the first web
   const SW_CAT = C.takes; // the second web catches
   const SW_END = C.before - 2;
   const swingAt = (fr: number): { phase: number; pos: V3; tilt: number; speed: number; pose: Pose } => {
@@ -199,13 +199,14 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       return { phase: 0, pos: [lerp(-2.3, 0.85, q), 3.3 + 2.0 * (2 * q - 1) ** 2 * (q < 0.5 ? 1.15 : 0.9), lerp(-5, 0.2, q)], tilt: lerp(-42, 36, q), speed: Math.sin(Math.PI * p), pose: mixPose(SW_IN, SW_OUT, smooth01(q * 1.15)) };
     }
     if (fr < SW_CAT) {
+      // the top of the arc: he lets go, hangs in the air for a moment and reaches for the next web. No flip.
       const p = (fr - SW_REL) / (SW_CAT - SW_REL);
-      const pose = p < 0.3 ? mixPose(SW_OUT, TUCK, smooth01(p / 0.3)) : mixPose(TUCK, CATCH, smooth01((p - 0.72) / 0.28));
-      return { phase: 1, pos: [lerp(0.85, 0.35, p), 5.1 + 1.5 * p - 2.6 * p * p, lerp(0.2, 0.7, p)], tilt: 36 + 354 * (p * p * (3 - 2 * p)), speed: 0.5, pose };
+      const pose = p < 0.5 ? mixPose(SW_OUT, FLOAT, smooth01(p / 0.5)) : mixPose(FLOAT, CATCH, smooth01((p - 0.5) / 0.5));
+      return { phase: 1, pos: [lerp(0.85, 0.35, p), 5.1 + 0.9 * p - 2.0 * p * p, lerp(0.2, 0.7, p)], tilt: lerp(36, 30, smooth01(p)), speed: 0.3, pose };
     }
     const p = clamp01((fr - SW_CAT) / (SW_END - SW_CAT));
     const q = Math.sin((Math.PI / 2) * p); // off the catch fast, easing out
-    return { phase: 2, pos: [lerp(0.35, -0.12, q), 4.0 - 1.0 * q + 0.72 * q * q, lerp(0.7, 1.7, q)], tilt: 390 - 37 * q, speed: Math.cos((Math.PI / 2) * p), pose: mixPose(CATCH, HANG, smooth01(p)) };
+    return { phase: 2, pos: [lerp(0.35, -0.12, q), 4.0 - 1.0 * q + 0.72 * q * q, lerp(0.7, 1.7, q)], tilt: 30 - 37 * q, speed: Math.cos((Math.PI / 2) * p), pose: mixPose(CATCH, HANG, smooth01(p)) };
   };
   const clue1A = () => {
     const sw = swingAt(F);
@@ -220,7 +221,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     };
     const shoot = clamp01((F - (SW_CAT - 3)) / 3); // the second web flies out over three frames
     const trail = Array.from({ length: 8 }, (_, k) => swingAt(F - k).pos);
-    const fast = sw.phase === 1 ? 0.6 : sw.speed;
+    const fast = sw.speed;
     return (
       <>
         <ComicStage {...city} camera={cam} flash={0.25 * hit(C.clue1 + 3, 4) + 0.2 * hit(SW_CAT, 3)} shake={shake(F, SW_CAT, { amp: 7, dur: 6, seed: "ct" })}>
@@ -236,7 +237,7 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
             <group position={sw.pos} rotation={[0, 0, (sw.tilt * Math.PI) / 180]}>
               {sw.phase === 0 ? <Ribbon pts={[[0.5 * S, 1.42 * S], [0.5 * S, 18]]} width={0.026} color="#FFFFFF" z={-0.02} /> : null}
               {shoot > 0 ? <Ribbon pts={[[-0.5 * S, 1.42 * S], [-0.5 * S, 1.42 * S + 17 * shoot]]} width={0.026} color="#FFFFFF" z={-0.02} /> : null}
-              <SpiderMan frame={F} fps={fps} position={[0, -1.3 * S, 0]} scale={S} shadow={false} eyes={sw.phase === 1 ? "wide" : sw.phase === 2 ? "happy" : "squint"} head={sw.phase === 2 ? -6 : 6} squash={[1 - 0.06 * fast, 1 + 0.09 * fast]} {...sw.pose} />
+              <SpiderMan frame={F} fps={fps} position={[0, -1.3 * S, 0]} scale={S} shadow={false} eyes={sw.phase === 2 ? "happy" : "squint"} head={sw.phase === 2 ? -6 : 6} squash={[1 - 0.06 * fast, 1 + 0.09 * fast]} {...sw.pose} />
             </group>
           </World>
         </ComicStage>

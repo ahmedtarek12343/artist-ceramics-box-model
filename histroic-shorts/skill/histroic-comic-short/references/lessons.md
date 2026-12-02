@@ -134,3 +134,12 @@ will not match professional illustration, and offer supplied art as the alternat
   about 1 kHz, low-pass the effects bus (`fx_lowpass` in the sound plan) and lower `fx_peak`.
 - "The whooshes could be better": web and air sounds should be soft and airy (band-limited noise
   with a low thump), not a rising whistle.
+- Second preview: "the strips are going over his body". Lines drawn on a body (webbing, seams) must
+  be clipped to the shape they sit on (`clipLine` in `shapes.ts`); a line that pokes past the
+  outline is noticed at once in a close-up.
+- "Neck coloring is weird": a neck in a darker tone reads as a separate piece. Same colour as the
+  suit, with only a small shadow under the chin.
+- "Avengers eyes looks so bad... we want comic style": no white ovals with dots. A solid black wedge
+  under a heavy brow, plus ink lines for nose, mouth and cheeks.
+- "The flip is goofy, make him just swing": a flat card spun through 360 degrees looks silly. Keep
+  acrobatics to what a card can sell: swing, hang at the top, catch, swing back.

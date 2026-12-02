@@ -58,3 +58,37 @@ export const bolt = (a: Pt, b: Pt, segments: number, jag: number, seed: string |
     return [a[0] + dx * t + nx * k, a[1] + dy * t + ny * k] as Pt;
   });
 };
+
+/** Is a point inside a closed shape? */
+export const insideShape = (p: Pt, poly: Pt[]): boolean => {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+};
+
+/** Keep only the part of a line that lies inside a shape (its longest inside run), so details drawn on a body never poke past its outline. */
+export const clipLine = (pts: Pt[], poly: Pt[], step = 0.008): Pt[] => {
+  const dense: Pt[] = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [ax, ay] = pts[i];
+    const [bx, by] = pts[i + 1];
+    const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) / step));
+    for (let k = 0; k < n; k++) dense.push([ax + ((bx - ax) * k) / n, ay + ((by - ay) * k) / n]);
+  }
+  dense.push(pts[pts.length - 1]);
+  let best: Pt[] = [];
+  let run: Pt[] = [];
+  for (const q of dense) {
+    if (insideShape(q, poly)) run.push(q);
+    else {
+      if (run.length > best.length) best = run;
+      run = [];
+    }
+  }
+  if (run.length > best.length) best = run;
+  return best;
+};
