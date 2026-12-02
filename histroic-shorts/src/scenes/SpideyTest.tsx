@@ -10,7 +10,7 @@ import { boilStep, onTwos } from "../comic3d/timing";
 export const SpideyTest: React.FC<{ close?: boolean; symbiote?: number }> = ({ close = false, symbiote = 0 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const cam = close ? { position: [0.3, 2.35, 1.0] as [number, number, number], lookAt: [0, SPIDEY_HEAD_Y * 1.15 - 0.3, -1] as [number, number, number], fov: 40, roll: -3 } : { position: [1.2, 1.5, 5.6] as [number, number, number], lookAt: [0, 1.55, -1] as [number, number, number], fov: 42, roll: 0 };
+  const cam = close ? { position: [0.25, 2.55, 1.0] as [number, number, number], lookAt: [0, SPIDEY_HEAD_Y * 1.15 - 0.2, -1] as [number, number, number], fov: 40, roll: -3 } : { position: [0.5, 1.6, 5.4] as [number, number, number], lookAt: [0, 1.6, -1] as [number, number, number], fov: 42, roll: 0 };
   return (
     <AbsoluteFill>
       <ComicStage palette={spideyPalette} camera={cam} keyLight={[-4, 7, 6]} halftone={{ dotSize: 8, angle: 45, strength: 0.5, misregistration: 2 }}>

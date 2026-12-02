@@ -75,18 +75,24 @@ export type InkShapeProps = {
   shade?: number;
   /** Layer offset toward the camera. Keep layers ~0.004 apart. */
   z?: number;
+  /**
+   * Where the outline sits relative to the fill. Default: just in front (each shape has its own outline).
+   * Give a negative value to push it BEHIND the whole character: overlapping parts then share one
+   * continuous outline, with no lines at the joints. The line is doubled so the visible half keeps its width.
+   */
+  inkZ?: number;
   seed?: string;
 };
 
 /** A filled 2D shape with a boiling ink outline: the building block of every character card. */
-export const InkShape: React.FC<InkShapeProps> = ({ pts, fill, ink = 0.03, inkColor = INK, boil = 0, boilAmp = 0.006, shade = 1, z = 0, seed = "ink" }) => {
+export const InkShape: React.FC<InkShapeProps> = ({ pts, fill, ink = 0.03, inkColor = INK, boil = 0, boilAmp = 0.006, shade = 1, z = 0, inkZ = 0.0015, seed = "ink" }) => {
   const key = pts.map((p) => `${p[0].toFixed(3)},${p[1].toFixed(3)}`).join(";");
   const fillGeo = useDisposable(() => new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y)))), [key]);
-  const lineGeo = useDisposable(() => (ink > 0 ? ribbonGeometry(pts, ink, true, boil, boilAmp, seed) : new THREE.BufferGeometry()), [key, ink, boil, boilAmp, seed]);
+  const lineGeo = useDisposable(() => (ink > 0 ? ribbonGeometry(pts, inkZ < 0 ? ink * 2 : ink, true, boil, boilAmp, seed) : new THREE.BufferGeometry()), [key, ink, boil, boilAmp, seed, inkZ < 0]);
   return (
     <group position={[0, 0, z]}>
       <mesh geometry={fillGeo} material={getFlatMaterial(fill, shade)} />
-      {ink > 0 ? <mesh geometry={lineGeo} material={getFlatMaterial(inkColor, 1)} position={[0, 0, 0.0015]} /> : null}
+      {ink > 0 ? <mesh geometry={lineGeo} material={getFlatMaterial(inkColor, 1)} position={[0, 0, inkZ]} /> : null}
     </group>
   );
 };
