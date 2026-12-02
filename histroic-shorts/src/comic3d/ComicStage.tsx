@@ -48,6 +48,8 @@ export type ComicStageProps = {
   ambient?: number;
   /** 0..1 lightning / impact flash: lifts the light and tints it with palette.flash. */
   flash?: number;
+  /** Flash tint (defaults to palette.flash). */
+  flashColor?: string;
   halftone?: Pick<ComicPostProps, "dotSize" | "angle" | "strength" | "misregistration">;
   grain?: number;
   /** Horizontal motion blur in px for whip-pans. */
@@ -70,6 +72,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
   keyIntensity = 0.85,
   ambient = 0.2,
   flash = 0,
+  flashColor,
   halftone,
   grain = 0.05,
   whipBlur = 0,
@@ -99,7 +102,7 @@ export const ComicStage: React.FC<ComicStageProps> = ({
         <ThreeCanvas width={width} height={height} flat dpr={1} gl={{ antialias: false, alpha: false, preserveDrawingBuffer: true }} camera={{ fov: camera.fov ?? 40, position: camera.position }}>
           <color attach="background" args={[palette.sky]} />
           <CameraRig shot={camera} />
-          <ambientLight intensity={Math.PI * (ambient + flash * 0.5)} color={flash > 0.05 ? palette.flash : "#FFFFFF"} />
+          <ambientLight intensity={Math.PI * (ambient + flash * 0.5)} color={flash > 0.05 ? flashColor ?? palette.flash : "#FFFFFF"} />
           <directionalLight position={keyLight} intensity={Math.PI * (keyIntensity + flash * 0.35)} color={keyColor} />
           {children}
           <ComicPost dotColor={palette.dot} grain={grain} grainSeed={grainStep(frame)} {...halftone} />

@@ -17,11 +17,13 @@ export type VoidShadowProps = {
   rim?: string;
   eyeColor?: string;
   tendrils?: number;
+  /** 0..1 tendril lash: they whip outward and grow (use a spring on an impact word). */
+  lash?: number;
   name?: string;
 };
 
 /** The Void: a towering living shadow with burning eyes and writhing tendrils. Base at the origin. */
-export const VoidShadow: React.FC<VoidShadowProps> = ({ frame, fps, position = [0, 0, 0], scale = 1, rise = 1, color = "#07050F", rim = "#6A3FD0", eyeColor = RED_ACCENT, tendrils = 7, name = "void" }) => {
+export const VoidShadow: React.FC<VoidShadowProps> = ({ frame, fps, position = [0, 0, 0], scale = 1, rise = 1, color = "#07050F", rim = "#6A3FD0", eyeColor = RED_ACCENT, tendrils = 7, lash = 0, name = "void" }) => {
   const t = frame / fps;
   const step = Math.floor(frame / 4); // the mass re-shapes every 4 frames
   const wob = (i: number, a: number) => srand(`${name}-w-${i}-${step}`) * a;
@@ -37,12 +39,12 @@ export const VoidShadow: React.FC<VoidShadowProps> = ({ frame, fps, position = [
         const side = i % 2 === 0 ? 1 : -1;
         const k = Math.floor(i / 2);
         const baseY = (1.0 + k * 0.75) * rise;
-        const len = (1.5 + 0.5 * Math.abs(srand(`${name}-len-${i}`))) * rise;
-        const ph = t * 2.2 + i * 1.7;
+        const len = (1.5 + 0.5 * Math.abs(srand(`${name}-len-${i}`))) * rise * (1 + lash * 0.9);
+        const ph = t * 2.2 + i * 1.7 + lash * 2.4;
         const pts: Pt[] = smooth(
           Array.from({ length: 6 }, (_, j) => {
             const u = j / 5;
-            return [side * (1.0 + u * len), baseY + Math.sin(ph + u * 3.2) * 0.32 * u + u * 0.7 * (k % 2 === 0 ? 1 : -0.4)] as Pt;
+            return [side * (1.0 + u * len), baseY + Math.sin(ph + u * 3.2) * (0.32 + lash * 0.5) * u + u * 0.7 * (k % 2 === 0 ? 1 : -0.4)] as Pt;
           }),
           2,
           false,
