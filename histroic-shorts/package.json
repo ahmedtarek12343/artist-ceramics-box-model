@@ -11,7 +11,8 @@
     "render": "remotion render src/index.ts SentryVsDoom out/sentry-vs-doom.mp4",
     "render:preview": "remotion render src/index.ts SentryVsDoom out/sentry-vs-doom-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "vo": "python3 scripts/make_vo.py",
-    "audio": "python3 scripts/make_audio.py"
+    "audio": "python3 scripts/make_audio.py",
+    "still:thumb": "remotion still src/index.ts Thumbnail out/thumbnail.png --frame=20"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",
