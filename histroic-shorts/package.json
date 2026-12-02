@@ -10,9 +10,13 @@
     "lipsync": "node scripts/lipsync.mjs",
     "render": "remotion render src/index.ts SentryVsDoom out/sentry-vs-doom.mp4",
     "render:preview": "remotion render src/index.ts SentryVsDoom out/sentry-vs-doom-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
-    "vo": "python3 scripts/make_vo.py",
+    "vo": "python3 scripts/use_vo.py",
     "audio": "python3 scripts/make_audio.py",
-    "still:thumb": "remotion still src/index.ts Thumbnail out/thumbnail.png --frame=20"
+    "still:thumb": "remotion still src/index.ts Thumbnail out/thumbnail.png --frame=20",
+    "setup": "bash scripts/setup.sh",
+    "vo:draft": "python3 scripts/make_vo.py",
+    "stills": "bash scripts/stills.sh",
+    "upload-copy": "ffmpeg -y -i out/sentry-vs-doom.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/sentry-vs-doom-upload.mp4"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",

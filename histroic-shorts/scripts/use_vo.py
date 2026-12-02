@@ -3,7 +3,7 @@ usage: python3 scripts/use_vo.py path/to/voiceover.mp3     (run from histroic-sh
 The recording must follow script/script.json word for word (one file, voice only).
 Writes public/audio/vo.wav, public/audio/vo_no.wav (+ Rhubarb mouth cues if `rhubarb` is on PATH)
 and src/data/timeline.json (line + word times, per-frame loudness, and every cue frame the scenes use).
-Needs: ffmpeg, numpy, soundfile, and the speech aligner (sherpa-onnx Parakeet model in ~/models)."""
+Needs: ffmpeg, numpy, soundfile, sherpa-onnx and its Parakeet model in ~/models (scripts/setup.sh installs them)."""
 import json, os, re, shutil, subprocess, sys
 import numpy as np, soundfile as sf
 
@@ -37,12 +37,12 @@ if abs(tempo - 1.0) > 1e-3:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(SR), "-ac", "1", raw + ".t.wav"], check=True); os.replace(raw + ".t.wav", raw)
     print(f"tempo x{tempo}")
 
-sys.path.insert(0, "/root/reachmora-videos/engine_v")
-from engine.timing import align
+from align import align
 A = align([l["text"] for l in script["lines"]], raw)
 print("aligned:", A["method"], f"{A['matched']:.0%}")
+if A["method"] != "asr": print("WARNING: speech model not found (run scripts/setup.sh). Timing is only estimated.")
 lines = []
-for ln, s in zip(script["lines"], A["sentences"]):
+for ln, s in zip(script["lines"], A["lines"]):
     lines.append(dict(id=ln["id"], speaker=ln["speaker"], text=ln["text"], start=round(s["start"], 3), end=round(s["end"], 3),
                       words=[dict(w=w["w"], t=round(w["t"], 3)) for w in s["words"]]))
 

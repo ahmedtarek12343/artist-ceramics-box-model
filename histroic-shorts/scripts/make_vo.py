@@ -46,16 +46,10 @@ for ln in script["lines"]:
 vo = np.concatenate(out); sf.write("public/audio/vo.wav", vo, SR)
 
 # word timestamps from the speech model (for captions landing on the words)
-sys.path.insert(0, "/root/reachmora-videos/engine_v")
-try:
-    from engine.timing import align
-    T = align([l["text"] for l in lines], "public/audio/vo.wav")
-    for l, s in zip(lines, T["sentences"]): l["words"] = [dict(w=w["w"], t=round(w["t"], 3)) for w in s["words"]]
-    print("aligned", T["method"], f"{T['matched']:.0%}")
-except Exception as e:  # no speech model: spread words evenly over each line
-    print("no aligner, spreading words evenly:", e)
-    for l in lines:
-        ws = l["text"].split(); l["words"] = [dict(w=w, t=round(l["start"] + (l["end"] - l["start"]) * i / len(ws), 3)) for i, w in enumerate(ws)]
+from align import align
+A = align([l["text"] for l in lines], "public/audio/vo.wav")
+for l, a in zip(lines, A["lines"]): l["words"] = a["words"]
+print("aligned", A["method"], f"{A['matched']:.0%}")
 
 # per-frame loudness (30 fps) for masked characters' eye glow
 fps = 30; n = int(np.ceil(len(vo) / SR * fps)); amp = []
