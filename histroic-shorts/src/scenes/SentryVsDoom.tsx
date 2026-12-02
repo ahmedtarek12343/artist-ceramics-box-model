@@ -8,7 +8,6 @@ import { getFlatMaterial } from "../comic3d/materials";
 import { ActionWord } from "../comic3d/overlays/ActionWord";
 import { Caption } from "../comic3d/overlays/Caption";
 import { ShockLines, SweatDrop } from "../comic3d/overlays/ComicSymbols";
-import { PanelSlide } from "../comic3d/overlays/PanelSlide";
 import { SpeechBubble } from "../comic3d/overlays/SpeechBubble";
 import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { SplitPanel } from "../comic3d/overlays/SplitPanel";
@@ -176,6 +175,7 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
   };
 
   // ============================================================ POWER
+  // After the hook the pace calms down: one clear event per beat, one continuous camera move per scene.
   const sun = (scale: number, seedStep: number) => (
     <group position={[0, SENTRY_CHEST_Y + 0.4, -2.7]} scale={Math.max(0.001, scale)}>
       <InkShape pts={starburst(0, 0, 3.3, 4.6, 16, `sun-${seedStep}`)} fill={palette.heroA} ink={0.1} shade={0.85} seed="sunray" />
@@ -184,224 +184,134 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
     </group>
   );
 
-  // A1: the Sentry rockets into frame, flexes on "power", the sun bursts on "million"
-  const powerA1 = () => {
-    const p = u(C.power, C.exploding);
-    const fly = spr(f2, fps, C.pSentry - 5, { damping: 11, stiffness: 130, mass: 0.8 });
+  // A: one slow orbit. He flies in, flexes on "power", the sun bursts on "million", one explosion on "suns".
+  const powerA = () => {
+    const p = u(C.power, C.powerB);
+    const fly = spr(f2, fps, C.pSentry - 5, { damping: 13, stiffness: 110, mass: 0.9 });
     const float = lerp(-5.5, SENTRY_FLOAT, fly);
-    const rising = F >= C.pSentry - 5 && F < C.pSentry + 3;
     const flex = gesture(f2, fps, C.pPower - 4, { hold: 200, settle: false });
-    const sunS = spr(f2, fps, C.million - 2, { damping: 9, stiffness: 150, mass: 0.8 });
-    const th = (lerp(-18, 2, p) * Math.PI) / 180;
-    const R = lerp(7.6, 6.7, p);
-    const cam: CameraShot = { position: [Math.sin(th) * R, 0.55, -1.5 + Math.cos(th) * R], lookAt: [0, 4.5, -1.5], fov: 46, roll: lerp(2, -1, p) };
+    const sunS = spr(f2, fps, C.million - 2, { damping: 12, stiffness: 120, mass: 0.9 });
+    const th = (lerp(-18, 14, p) * Math.PI) / 180;
+    const R = lerp(7.6, 6.2, p);
+    const cam: CameraShot = { position: [Math.sin(th) * R, 0.55, -1.5 + Math.cos(th) * R], lookAt: [0, 4.5, -1.5], fov: 46, roll: lerp(2, -2, p) };
     return (
       <>
-        <ComicStage
-          {...stage}
-          camera={cam}
-          flash={Math.max(0.1, 0.6 * hit(C.pPower, 4), 0.6 * hit(C.million, 5))}
-          punch={punchIn(F, fps, C.million, 0.12, 10)}
-          shake={addShake(shake(F, C.pSentry - 2, { amp: 12, dur: 9, seed: "fly" }), shake(F, C.pPower, { amp: 12, dur: 9, seed: "pw" }), shake(F, C.million, { amp: 18, dur: 11, seed: "mil" }))}
-        >
+        <ComicStage {...stage} camera={cam} flash={Math.max(0.1, 0.35 * hit(C.million, 6), 0.4 * hit(C.suns, 6))} punch={punchIn(F, fps, C.million, 0.06, 14)} shake={shake(F, C.suns, { amp: 10, dur: 10, seed: "suns" })}>
           <BattleWorld
             frame={F}
             palette={palette}
-            sentry={{ float, storm: fly, expression: "smug", glow: 1, armL: lerp(150, 40, fly) + 58 * flex, armR: lerp(150, 40, fly) + 58 * flex, foreL: lerp(10, -20, fly) + 112 * flex, foreR: lerp(10, -20, fly) + 112 * flex, head: -3, wind: lerp(-1, 0.5, fly), squash: rising ? [0.84, 1.24] : squashPop(f2, fps, C.million, 0.08) }}
+            sentry={{ float, storm: fly * 0.8, expression: "smug", glow: 1, armL: lerp(150, 40, fly) + 58 * flex, armR: lerp(150, 40, fly) + 58 * flex, foreL: lerp(10, -20, fly) + 112 * flex, foreR: lerp(10, -20, fly) + 112 * flex, head: -3, wind: lerp(-1, 0.5, fly), squash: squashPop(f2, fps, C.suns, 0.07) }}
           >
-            {sun(sunS, Math.floor(F / 4))}
+            {sun(sunS, Math.floor(F / 6))}
+            <Burst frame={f2} fps={fps} start={C.suns} at={[-1.4, 5.9, -1.2]} size={1.3} color={palette.accent} core={palette.flash} life={18} />
           </BattleWorld>
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.33} seed={f2} color={palette.flash} inner={800} count={20} thickness={1.3} opacity={0.3 + 0.5 * Math.max(sunS, rising ? 1 : 0)} />
         <ActionWord text="x1,000,000" x={w * 0.5} y={h * 0.085} start={C.million} size={150} rotate={-5} color={palette.flash} />
-        <WordCaptions words={W("power", 0, 8)} end={C.exploding} emphasis={["power", "million"]} highlight={palette.flash} />
+        <WordCaptions words={W("power", 0, 10)} end={C.powerB} emphasis={["million", "suns"]} highlight={palette.flash} />
       </>
     );
   };
 
-  // A2: tighter low angle, three explosions on "exploding ... suns"
-  const powerA2 = () => {
-    const p = u(C.exploding, C.powerB);
-    const mid = Math.round((C.exploding + C.suns) / 2);
-    const th = (lerp(24, 10, p) * Math.PI) / 180;
-    const R = lerp(6.3, 5.6, p);
-    const cam: CameraShot = { position: [Math.sin(th) * R, 0.45, -1.5 + Math.cos(th) * R], lookAt: [0, 4.6, -1.5], fov: 46, roll: -4 };
-    return (
-      <>
-        <ComicStage
-          {...stage}
-          camera={cam}
-          flash={Math.max(0.12, 0.55 * hit(C.exploding, 4), 0.45 * hit(mid, 4), 0.7 * hit(C.suns, 5))}
-          punch={punchIn(F, fps, C.suns, 0.12, 10)}
-          shake={addShake(shake(F, C.exploding, { amp: 16, dur: 9, seed: "e1" }), shake(F, mid, { amp: 12, dur: 8, seed: "e2" }), shake(F, C.suns, { amp: 22, dur: 12, seed: "e3" }))}
-        >
-          <BattleWorld frame={F} palette={palette} sentry={{ storm: 1, expression: "angry", glow: 1, armL: 98, armR: 98, foreL: 92, foreR: 92, head: -3, wind: 0.5, squash: squashPop(f2, fps, C.suns, 0.1) }}>
-            {sun(1.12 + 0.06 * Math.sin(f2 / 2), Math.floor(F / 4))}
-            <Burst frame={f2} fps={fps} start={C.exploding} at={[-1.5, 6.3, -1.2]} size={1.1} color={palette.accent} core={palette.flash} />
-            <Burst frame={f2} fps={fps} start={mid} at={[1.6, 4.6, -1.2]} size={1.0} color={palette.accent} core={palette.flash} />
-            <Burst frame={f2} fps={fps} start={C.suns} at={[-1.1, 3.2, -1.2]} size={1.5} color={palette.accent} core="#FFFFFF" life={18} />
-          </BattleWorld>
-        </ComicStage>
-        <SpeedLines cx={0.5} cy={0.33} seed={f2} color={palette.flash} inner={800} count={22} thickness={1.4} opacity={0.75} />
-        <ActionWord text="BOOM!" x={w * 0.72} y={h * 0.1} start={C.exploding} duration={mid - C.exploding + 8} size={150} rotate={8} color={palette.flash} />
-        <ActionWord text="BOOM!" x={w * 0.3} y={h * 0.16} start={C.suns} size={190} rotate={-9} color={palette.flash} />
-        <WordCaptions words={W("power", 8, 10)} end={C.powerB} emphasis={["exploding", "suns"]} highlight={palette.flash} />
-      </>
-    );
-  };
-
-  // B: rip on "ripped", a second tug on "Avenger", the halves drop on "half"
+  // B: the rip on "ripped"; the halves drift apart and fall away on "half"
   const powerB = () => {
     const p = u(C.powerB, C.plan);
     const rip = gesture(f2, fps, C.ripped - 5, { hold: 200, settle: false });
-    const apart = spr(f2, fps, C.ripped - 1, { damping: 10, stiffness: 140, mass: 0.8 });
-    const tug = spr(f2, fps, C.avenger - 1, { damping: 9, stiffness: 170, mass: 0.7 });
-    const dq = clamp01((F - C.half) / 16);
+    const apart = spr(f2, fps, C.ripped - 1, { damping: 12, stiffness: 130, mass: 0.8 });
+    const drift = u(C.ripped, C.half);
+    const dq = clamp01((F - C.half) / 18);
     const relax = spr(f2, fps, C.half + 2, CALM);
-    const cam: CameraShot = { position: [0.5, 2.4, lerp(7.2, 6.6, p)], lookAt: [0, 4.9, -1.5], fov: 58, roll: -3 };
+    const cam: CameraShot = { position: [0.5, 2.4, lerp(7.2, 6.5, p)], lookAt: [0, 4.9, -1.5], fov: 58, roll: -3 };
     return (
       <>
-        <ComicStage
-          {...stage}
-          camera={cam}
-          flash={0.2}
-          punch={punchIn(F, fps, C.ripped, 0.14, 8) * punchIn(F, fps, C.half, 0.08, 10)}
-          shake={addShake(shake(F, C.ripped, { amp: 22, dur: 12, seed: "rip" }), shake(F, C.avenger, { amp: 14, dur: 9, seed: "rip2" }), shake(F, C.half, { amp: 14, dur: 10, seed: "rip3" }))}
-        >
+        <ComicStage {...stage} camera={cam} flash={0.2} punch={punchIn(F, fps, C.ripped, 0.1, 10)} shake={shake(F, C.ripped, { amp: 16, dur: 11, seed: "rip" })}>
           <BattleWorld
             frame={F}
             palette={palette}
-            sentry={{ storm: 0.45, expression: relax > 0.5 ? "smug" : "angry", glow: 1, armL: lerp(lerp(55, 104, rip), 26, relax), armR: lerp(lerp(55, 104, rip), 26, relax), foreL: lerp(lerp(70, -6, rip), 10, relax), foreR: lerp(lerp(70, -6, rip), 10, relax), wind: 0.6, squash: squashPop(f2, fps, C.ripped, 0.1), shadow: false }}
+            sentry={{ storm: 0.3, expression: relax > 0.5 ? "smug" : "angry", glow: 1, armL: lerp(lerp(55, 104, rip), 26, relax), armR: lerp(lerp(55, 104, rip), 26, relax), foreL: lerp(lerp(70, -6, rip), 10, relax), foreR: lerp(lerp(70, -6, rip), 10, relax), wind: 0.6, squash: squashPop(f2, fps, C.ripped, 0.08), shadow: false }}
           >
             <mesh material={getFlatMaterial(palette.accent, 0.7)} position={[0, 5, -2.5]} scale={[40, 40, 1]}>
               <planeGeometry args={[1, 1]} />
             </mesh>
             {[-1, 1].map((s) => (
-              <group key={s} position={[s * (0.02 + 0.95 * apart + 0.45 * tug + 0.6 * dq), SENTRY_CHEST_Y + 0.9 - 0.3 * apart - 9 * dq * dq, -2.0]} rotation={[0, 0, (-s * (15 * apart + 8 * tug + 50 * dq) * Math.PI) / 180]} scale={1.35}>
+              <group key={s} position={[s * (0.02 + 0.95 * apart + 0.4 * drift + 0.6 * dq), SENTRY_CHEST_Y + 0.9 - 0.3 * apart - 9 * dq * dq, -2.0]} rotation={[0, 0, (-s * (15 * apart + 6 * drift + 50 * dq) * Math.PI) / 180]} scale={1.35}>
                 <InkShape pts={s === 1 ? GOD_HALF : mirror(GOD_HALF)} fill={INK} ink={0} />
               </group>
             ))}
             <group position={[0, SENTRY_CHEST_Y + 0.2, -2.2]} scale={Math.max(0.001, apart)}>
-              <InkShape pts={starburst(0, 0, 2.2, 4.6, 14, `rip-${f2}`)} fill="#FFFFFF" ink={0} />
+              <InkShape pts={starburst(0, 0, 2.2, 4.6, 14, `rip-${Math.floor(F / 4)}`)} fill="#FFFFFF" ink={0} />
             </group>
           </BattleWorld>
         </ComicStage>
-        {F >= C.ripped ? <SpeedLines cx={0.5} cy={0.36} seed={f2} color="#FFFFFF" inner={720} count={26} thickness={1.4} opacity={0.75} /> : null}
         <ActionWord text="RRRIP!" x={w * 0.5} y={h * 0.1} start={C.ripped} size={190} rotate={-6} color="#FFFFFF" shadow={INK} />
-        <WordCaptions words={W("power", 10)} end={C.plan} emphasis={["ripped", "avenger", "half"]} highlight={palette.flash} />
+        <WordCaptions words={W("power", 10)} end={C.plan} emphasis={["ripped", "half"]} highlight={palette.flash} />
       </>
     );
   };
 
   // ============================================================ PLAN
-  // A: whip to Doom; lightning cracks behind him on "Doom", he wags a hand on "doesn't", punch in on "him"
+  // A: Doom, low angle, slow push. He wags a hand on "doesn't".
   const planA = () => {
-    const wi = whipIn(C.plan);
     const g = gesture(f2, fps, C.doesnt - 4, { hold: 200, settle: false });
     const wag = Math.sin(f2 * 0.9) * 13 * g;
     return (
       <>
-        <ComicStage {...stage} camera={doomCam(C.plan, C.planB, wi)} keyLight={[-5, 6, -4]} flash={0.55 * hit(C.plDoom, 4)} flashColor="#FFFFFF" punch={punchIn(F, fps, C.plHim, 0.12, 10)} shake={addShake(shake(F, C.plDoom, { amp: 12, dur: 9, seed: "pd" }), shake(F, C.plHim, { amp: 8, dur: 8, seed: "ph" }))} whipBlur={wi * 60}>
-          <BattleWorld frame={F} palette={palette} doom={{ mode: "front", armR: 8 + 70 * g, foreR: 6 + 95 * g + wag, armL: 10, head: Math.sin(f2 * 0.9 + 1) * 5 * g, eyeGlow: 0.6 + 0.4 * hit(C.plHim, 10), wind: 0.25 + 0.9 * hit(C.plDoom, 9) }} />
+        <ComicStage {...stage} camera={doomCam(C.plan, C.planB + 12, 0)} keyLight={[-5, 6, -4]}>
+          <BattleWorld frame={F} palette={palette} doom={{ mode: "front", armR: 8 + 70 * g, foreR: 6 + 95 * g + wag, armL: 10, head: Math.sin(f2 * 0.9 + 1) * 5 * g, eyeGlow: 0.6 }} />
         </ComicStage>
         <WordCaptions words={W("plan", 0, 5)} end={C.planB} emphasis={["doesn't"]} />
       </>
     );
   };
 
-  const planCaption = <WordCaptions words={W("plan", 5)} end={C.void} emphasis={["inside"]} />;
-  const insertAt = C.inside - 2;
-  const insertEnd = C.plHim2 - 1;
-
-  // B: close on the mask; eyes flare on "fights"
+  // B: a slow push in on the mask; the eyes flare on "inside"
   const planB = () => {
     const p = u(C.planB, C.void);
-    const flare = Math.max(spr(f2, fps, C.fights - 1) * 0.7, F >= insertEnd ? 1 : 0);
-    const cam: CameraShot = { position: [-0.45, 1.5, lerp(0.15, 0.6, p)], lookAt: [0.05, 2.08, DOOM_Z], fov: 36, roll: 5 };
+    const flare = spr(f2, fps, C.inside - 1, CALM);
+    const cam: CameraShot = { position: [-0.45, 1.5, lerp(0.0, 0.7, p)], lookAt: [0.05, 2.08, DOOM_Z], fov: 36, roll: 5 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} keyLight={[-5, 6, -4]} flash={0.14 * flare} flashColor={GREEN} punch={punchIn(F, fps, C.fights, 0.08, 10) * punchIn(F, fps, insertEnd, 0.12, 10)} shake={addShake(shake(F, C.fights, { amp: 8, dur: 8, seed: "fi" }), shake(F, insertEnd, { amp: 10, dur: 8, seed: "fi2" }))}>
+        <ComicStage {...stage} camera={cam} keyLight={[-5, 6, -4]} flash={0.14 * flare} flashColor={GREEN} punch={punchIn(F, fps, C.inside, 0.07, 16)}>
           <BattleWorld frame={F} palette={palette} doom={{ mode: "front", armL: 10, head: -4 * flare, eyeGlow: 0.5 + 0.5 * flare }} />
         </ComicStage>
-        {F >= insertEnd ? <SpeedLines cx={0.5} cy={0.4} seed={f2} color={GREEN} inner={640} count={26} thickness={1.4} opacity={0.65} /> : null}
-        {planCaption}
-      </>
-    );
-  };
-
-  // insert on "inside": a red flash-cut of the Void's eyes opening right behind the Sentry's head
-  const planInsert = () => {
-    const p = u(insertAt, insertEnd);
-    const cam: CameraShot = { position: [0.3, SENTRY_HEAD_Y - 0.7, lerp(3.3, 2.7, p)], lookAt: [0, SENTRY_HEAD_Y + 0.25, -1.5], fov: 36, roll: 9 };
-    return (
-      <>
-        <ComicStage {...stage} camera={cam} ambient={0.1} flash={0.35 + 0.25 * Math.sin(F * 1.3)} flashColor={palette.accent} shake={shake(F, insertAt, { amp: 16, dur: 10, seed: "ins" })}>
-          <BattleWorld frame={F} palette={palette} ones sentry={{ storm: 0, expression: "sad", glow: 0, head: 6, wind: 0.2 }} voids={[{ position: [0, 1.5, -2.3], scale: 1.6, rise: 1, lash: 0.6 + 0.4 * Math.sin(F) }]} />
-        </ComicStage>
-        <SpeedLines cx={0.5} cy={0.36} seed={F} color={palette.accent} inner={620} count={28} thickness={1.6} opacity={0.8} />
-        {planCaption}
+        {F >= C.inside ? <SpeedLines cx={0.5} cy={0.4} seed={f2} color={GREEN} inner={700} count={18} thickness={1.2} opacity={0.4 * flare} /> : null}
+        <WordCaptions words={W("plan", 5)} end={C.void} emphasis={["inside"]} />
       </>
     );
   };
 
   // ============================================================ THE VOID
-  const voidCaption = <WordCaptions words={W("void", 0, 9)} end={C.voidB} emphasis={["worst", "enemy", "head"]} />;
-  const closeAt = C.vInside - 2;
-
-  // A1: he clutches his head on "worst", a tendril lashes on "enemy", his lightning dies on "lives"
-  const voidA1 = () => {
-    const p = u(C.void, closeAt);
+  // A: one slow push in on the Sentry. He clutches his head on "worst"; the shadow creeps up behind him.
+  const voidA = () => {
+    const p = u(C.void, C.voidB);
     const g = gesture(f2, fps, C.worst - 4, { hold: 200, settle: false });
-    const lash = spr(f2, fps, C.enemy - 1) * (1 - spr(f2, fps, C.enemy + 9, CALM));
-    const cam: CameraShot = { position: [lerp(-0.9, 0.3, p), 3.5, lerp(3.9, 3.4, p)], lookAt: [0, SENTRY_HEAD_Y - 0.55, -1.5], fov: 40, roll: lerp(3, 6, p) };
+    const cam: CameraShot = { position: [lerp(-0.9, 0.3, p), lerp(3.5, 3.9, p), lerp(4.0, 2.7, p)], lookAt: [0, SENTRY_HEAD_Y - lerp(0.6, 0.3, p), -1.5], fov: 40, roll: lerp(2, 8, p) };
     return (
       <>
-        <ComicStage {...stage} camera={cam} ambient={0.16} flash={0.5 * hit(C.lives, 3)} shake={addShake(shake(F, C.enemy, { amp: 10, dur: 9, seed: "en" }), shake(F, C.lives, { amp: 9, dur: 8, seed: "lv" }))}>
+        <ComicStage {...stage} camera={cam} ambient={0.16} punch={punchIn(F, fps, C.head, 0.06, 12)} shake={shake(F, C.head, { amp: 8, dur: 9, seed: "hd" })}>
           <BattleWorld
             frame={F}
             palette={palette}
-            sentry={{ storm: F < C.lives ? 0.5 : 0.5 * hit(C.lives, 3), expression: "sad", glow: 0, armL: lerp(12, 140, g), armR: lerp(12, 140, g), foreL: lerp(8, 92, g), foreR: lerp(8, 92, g), head: 7 * g, lean: Math.sin(f2 / 9) * 2, wind: 0.2 }}
-            voids={[{ rise: lerp(0.15, 0.5, p), lash }]}
+            sentry={{ storm: lerp(0.45, 0, u(C.void, C.lives)), expression: F < C.head ? "sad" : "shocked", glow: 0, armL: lerp(12, 140, g), armR: lerp(12, 140, g), foreL: lerp(8, 92, g), foreR: lerp(8, 92, g), head: 7 * g, lean: Math.sin(f2 / 9) * 2, wind: 0.2, squash: squashPop(f2, fps, C.head, 0.08) }}
+            voids={[{ rise: lerp(0.15, 0.75, p), lash: 0.25 * p }]}
           />
         </ComicStage>
         <SweatDrop x={w * 0.7} y={h * 0.2} start={C.enemy} size={64} />
-        {voidCaption}
-      </>
-    );
-  };
-
-  // A2: closer on "inside"; shock on "head"
-  const voidA2 = () => {
-    const p = u(closeAt, C.voidB);
-    const cam: CameraShot = { position: [lerp(0.6, 0.2, p), SENTRY_HEAD_Y - 1.1, lerp(3.0, 2.5, p)], lookAt: [0, SENTRY_HEAD_Y - 0.3, -1.5], fov: 38, roll: lerp(7, 11, p) };
-    return (
-      <>
-        <ComicStage {...stage} camera={cam} ambient={0.14} flash={0.4 * hit(C.head, 5)} flashColor={palette.accent} punch={punchIn(F, fps, C.head, 0.1, 10)} shake={addShake(shake(F, closeAt, { amp: 8, dur: 7, seed: "cl" }), shake(F, C.head, { amp: 14, dur: 10, seed: "hd" }))}>
-          <BattleWorld
-            frame={F}
-            palette={palette}
-            sentry={{ storm: 0, expression: F < C.head ? "sad" : "shocked", glow: 0, armL: 140, armR: 140, foreL: 92, foreR: 92, head: 7 + Math.sin(f2 / 3) * 3, lean: Math.sin(f2 / 5) * 3, wind: 0.2, squash: squashPop(f2, fps, C.head, 0.1) }}
-            voids={[{ rise: lerp(0.5, 0.78, p), lash: 0.3 + 0.3 * Math.sin(f2 / 4) }]}
-          />
-        </ComicStage>
         <ShockLines x={w * 0.5} y={h * 0.17} start={C.head} size={280} color="#FFFFFF" from={-150} to={-30} />
-        {voidCaption}
+        <WordCaptions words={W("void", 0, 9)} end={C.voidB} emphasis={["worst", "enemy", "head"]} />
       </>
     );
   };
 
-  // B: it rises on "The Void", then lashes out
+  // B: it rises on "The Void"
   const voidB = () => {
     const p = u(C.voidB, C.spell);
-    const rise = spr(f2, fps, C.voidB + 1, { damping: 10, stiffness: 110, mass: 0.9 });
-    const lash = spr(f2, fps, C.voidWord + 13, { damping: 9, stiffness: 160, mass: 0.7 });
+    const rise = spr(f2, fps, C.voidB + 1, { damping: 12, stiffness: 100, mass: 0.9 });
     const cam: CameraShot = { position: [0.5, 0.4, lerp(7.0, 6.3, p)], lookAt: [0, lerp(4.0, 6.0, rise), -2.5], fov: 50, roll: -4 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} ambient={0.14} flash={0.3 * hit(C.voidWord, 5)} flashColor={palette.accent} punch={punchIn(F, fps, C.voidWord, 0.14, 12)} shake={addShake(shake(F, C.voidWord, { amp: 24, dur: 13, seed: "void" }), shake(F, C.voidWord + 13, { amp: 14, dur: 10, seed: "void2" }))}>
-          <BattleWorld frame={F} palette={palette} sentry={{ storm: 0, expression: "shocked", glow: 0, armL: 70, armR: 70, foreL: -20, foreR: -20, head: -8, wind: -0.3, squash: squashPop(f2, fps, C.voidB + 2, 0.1) }} voids={[{ position: [0, 1.4, -3.8], scale: 2.5, rise: 0.55 + 0.5 * rise, lash }]} />
+        <ComicStage {...stage} camera={cam} ambient={0.14} flash={0.25 * hit(C.voidWord, 6)} flashColor={palette.accent} punch={punchIn(F, fps, C.voidWord, 0.1, 14)} shake={shake(F, C.voidWord, { amp: 16, dur: 12, seed: "void" })}>
+          <BattleWorld frame={F} palette={palette} sentry={{ storm: 0, expression: "shocked", glow: 0, armL: 70, armR: 70, foreL: -20, foreR: -20, head: -8, wind: -0.3 }} voids={[{ position: [0, 1.4, -3.8], scale: 2.5, rise: 0.75 + 0.3 * rise, lash: 0.5 * rise }]} />
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.3} seed={f2} color={palette.accent} inner={780} count={24} thickness={1.6} opacity={0.75} />
         <ActionWord text="THE VOID" x={w * 0.5} y={h * 0.72} start={C.voidWord - 2} size={230} rotate={-5} color={palette.accent} shadow={INK} stroke="#FFFFFF" />
       </>
     );
@@ -409,25 +319,14 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
 
   // ============================================================ ONE SPELL
   const spell = () => {
-    const wi = whipIn(C.spell);
     const g = onTwos(F - C.spell);
-    const raise = gesture(g, fps, 3, { hold: 200, settle: false });
-    const magic = spr(f2, fps, C.spellWord - 2, { damping: 8, stiffness: 160, mass: 0.7 });
-    const boost = spr(f2, fps, C.all - 1, { damping: 8, stiffness: 180, mass: 0.7 });
+    const raise = gesture(g, fps, 6, { hold: 200, settle: false });
+    const magic = spr(f2, fps, C.spellWord - 2, { damping: 10, stiffness: 140, mass: 0.8 });
     const fire = F >= C.need - 2;
     return (
       <>
-        <ComicStage
-          {...stage}
-          camera={doomCam(C.spell, C.no, wi)}
-          keyLight={[-5, 6, -4]}
-          flash={magic * 0.14 + boost * 0.12 + 0.4 * hit(C.need - 2, 4)}
-          flashColor={GREEN}
-          punch={punchIn(F, fps, C.all, 0.07, 8) * punchIn(F, fps, C.need - 2, 0.1, 14)}
-          shake={addShake(shake(F, C.spellWord, { amp: 9, dur: 8, seed: "sp" }), shake(F, C.all, { amp: 9, dur: 8, seed: "al" }), shake(F, C.need - 2, { amp: 18, dur: 11, seed: "need" }))}
-          whipBlur={wi * 60}
-        >
-          <BattleWorld frame={F} palette={palette} doom={{ mode: "front", armR: 8 + 107 * raise, foreR: 6 + 30 * spr(g, fps, 6), armL: 10, head: 3 * Math.sin(f2 / 4), magic: magic * (1 + 0.55 * boost), eyeGlow: clamp01(0.3 + amp * 1.6), wind: 0.25 + 0.5 * boost, squash: squashPop(f2, fps, C.need - 2, 0.06) }}>
+        <ComicStage {...stage} camera={doomCam(C.spell, C.no, 0)} keyLight={[-5, 6, -4]} flash={magic * 0.12 + 0.3 * hit(C.need - 2, 5)} flashColor={GREEN} punch={punchIn(F, fps, C.need - 2, 0.08, 14)} shake={shake(F, C.need - 2, { amp: 12, dur: 10, seed: "need" })}>
+          <BattleWorld frame={F} palette={palette} doom={{ mode: "front", armR: 8 + 107 * raise, foreR: 6 + 30 * spr(g, fps, 9), armL: 10, head: 3 * Math.sin(f2 / 4), magic, eyeGlow: clamp01(0.3 + amp * 1.6) }}>
             {fire ? (
               <group position={[0, 0, DOOM_Z - 0.25]} rotation={[0, Math.PI, 0]}>
                 <Lightning from={[1.05, 2.35]} to={[5.2, 3.9]} seed={`spell-${f2}`} color={GREEN} width={0.16} segments={8} branches={2} />
@@ -435,20 +334,19 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
             ) : null}
           </BattleWorld>
         </ComicStage>
-        {F >= C.spellWord ? <SpeedLines cx={0.68} cy={0.3} seed={f2} color={GREEN} inner={720} count={22} thickness={1.4} opacity={0.6} /> : null}
-        <SpeechBubble lines={["ONE SPELL IS", "ALL I NEED."]} x={w * 0.4} y={h * 0.115} tailTo={[w * 0.37, h * 0.3]} start={C.spell + 4} size={88} />
+        <SpeechBubble lines={["ONE SPELL IS", "ALL I NEED."]} x={w * 0.4} y={h * 0.115} tailTo={[w * 0.37, h * 0.3]} start={C.spell + 8} size={88} />
         <ActionWord text="ZZRAKK!" x={w * 0.62} y={h * 0.7} start={C.need - 2} size={170} rotate={-8} color="#B6FF5C" shadow={palette.accent} />
       </>
     );
   };
 
-  // ============================================================ "NO!" (on ones)
+  // ============================================================ "NO!" (on ones): the one big hit of the middle
   const no = () => {
-    const swallow = spr(F, fps, C.no + 12, { damping: 13, stiffness: 120, mass: 0.9 });
+    const swallow = spr(F, fps, C.no + 12, { damping: 14, stiffness: 110, mass: 0.9 });
     const cam: CameraShot = { position: [0.6, 3.1, lerp(4.4, 3.9, u(C.no, C.awake))], lookAt: [0, SENTRY_HEAD_Y - 0.75, -1.5], fov: 42, roll: 6 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.6 * hit(C.no, 3)} flashColor={GREEN} punch={punchIn(F, fps, C.no, 0.14, 8)} shake={addShake(shake(F, C.no, { amp: 26, dur: 12, seed: "no1" }), shake(F, C.no + 12, { amp: 14, dur: 10, seed: "no2" }))}>
+        <ComicStage {...stage} camera={cam} flash={0.5 * hit(C.no, 3)} flashColor={GREEN} punch={punchIn(F, fps, C.no, 0.12, 8)} shake={shake(F, C.no, { amp: 20, dur: 12, seed: "no1" })}>
           <BattleWorld
             frame={F}
             palette={palette}
@@ -464,7 +362,6 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
             <Burst frame={F} fps={fps} start={C.no} at={[0.1, SENTRY_CHEST_Y - 0.2, -1.3]} size={0.75} color={GREEN} life={10} />
           </BattleWorld>
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.36} seed={F} color={GREEN} inner={760} count={26} thickness={1.6} opacity={0.75} />
         <ActionWord text="KRAK!" x={w * 0.27} y={h * 0.6} start={C.no} size={190} rotate={-10} color="#B6FF5C" shadow={palette.accent} />
         <SpeechBubble lines={["NO—!"]} x={w * 0.72} y={h * 0.11} tailTo={[w * 0.56, h * 0.27]} start={C.no + 1} size={120} variant="shout" />
       </>
@@ -472,41 +369,38 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
   };
 
   // ============================================================ THE VOID IS AWAKE
-  // A: his cape flutters down on "hero"; the eyes snap open on "gone"
+  // A: his cape flutters down; the eyes open on "gone"
   const awakeA = () => {
     const p = u(C.awake, C.awakeB);
-    const open = spr(f2, fps, C.gone - 1, { damping: 9, stiffness: 170, mass: 0.7 });
-    const cq = clamp01((f2 - (C.hero - 4)) / 30);
+    const open = spr(f2, fps, C.gone - 1, CALM);
+    const cq = clamp01((f2 - (C.hero - 4)) / 34);
     const cam: CameraShot = { position: [lerp(-0.7, 0.2, p), 0.9, lerp(6.0, 5.2, p)], lookAt: [0, 3.9, -1.6], fov: 44, roll: -2 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} ambient={0.13} flash={0.35 * hit(C.gone, 5)} flashColor={palette.accent} punch={punchIn(F, fps, C.gone, 0.12, 10)} shake={shake(F, C.gone, { amp: 16, dur: 11, seed: "gone" })}>
-          <BattleWorld frame={F} palette={palette} voids={[{ position: [0, 0.4, -1.6], scale: lerp(1.6, 1.78, open), rise: 1, eyeColor: open > 0.4 ? palette.accent : "#3A0D18", lash: open }]}>
+        <ComicStage {...stage} camera={cam} ambient={0.13} flash={0.25 * hit(C.gone, 6)} flashColor={palette.accent} punch={punchIn(F, fps, C.gone, 0.07, 12)}>
+          <BattleWorld frame={F} palette={palette} voids={[{ position: [0, 0.4, -1.6], scale: lerp(1.6, 1.75, open), rise: 1, eyeColor: open > 0.4 ? palette.accent : "#3A0D18", lash: 0.5 * open }]}>
             {cq > 0 && cq < 1 ? (
-              <group position={[Math.sin(cq * 9) * 0.7 + 0.9, lerp(8.5, 0.5, cq), -0.9]} rotation={[0, 0, Math.sin(cq * 7) * 0.9]}>
+              <group position={[Math.sin(cq * 7) * 0.6 + 0.9, lerp(8.5, 0.5, cq), -0.9]} rotation={[0, 0, Math.sin(cq * 6) * 0.8]}>
                 <InkShape pts={smooth([[-0.5, 0.5], [0.45, 0.6], [0.6, -0.1], [0.2, -0.55], [-0.1, -0.2], [-0.55, -0.5]], 2)} fill="#1F3FA8" ink={0.04} seed="scrap" />
               </group>
             ) : null}
           </BattleWorld>
         </ComicStage>
-        {F >= C.gone ? <SpeedLines cx={0.5} cy={0.33} seed={f2} color={palette.accent} inner={780} count={22} thickness={1.5} opacity={0.7} /> : null}
         <WordCaptions words={W("awake", 0, 4)} end={C.awakeB} emphasis={["gone"]} />
       </>
     );
   };
 
-  // B: over Doom's shoulder; it lashes on "Void", flares on "awake"
+  // B: over Doom's shoulder, a slow tilt up the Void; it flares on "awake"
   const awakeB = () => {
     const p = u(C.awakeB, C.awakeC);
-    const lash = spr(f2, fps, C.aVoid - 1, { damping: 9, stiffness: 160, mass: 0.7 });
-    const flare = spr(f2, fps, C.awakeWord - 1, { damping: 9, stiffness: 150, mass: 0.8 });
-    const cam: CameraShot = { position: [0.7, 0.45, 6.3], lookAt: [0, lerp(3.8, 5.6, p), -2.6], fov: 48, roll: 3 };
+    const flare = spr(f2, fps, C.awakeWord - 1, { damping: 11, stiffness: 130, mass: 0.8 });
+    const cam: CameraShot = { position: [0.7, 0.45, 6.3], lookAt: [0, lerp(3.6, 5.6, p), -2.6], fov: 48, roll: 3 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} ambient={0.13} flash={0.3 * hit(C.awakeWord, 5)} flashColor={palette.accent} punch={punchIn(F, fps, C.awakeWord, 0.12, 12)} shake={addShake(shake(F, C.aVoid, { amp: 10, dur: 8, seed: "av" }), shake(F, C.awakeWord, { amp: 20, dur: 12, seed: "awk" }))}>
-          <BattleWorld frame={F} palette={palette} doom={{ mode: "silhouette", position: [0.5, -0.7, 3.5], inkColor: palette.heroB, armR: 10, armL: 10, magic: 0, lean: -5 * flare, squash: squashPop(f2, fps, C.awakeWord, 0.06) }} voids={[{ position: [0, 1.0, -2.6], scale: 2.7, rise: lerp(0.9, 1.05, flare), lash: Math.max(lash * (1 - flare * 0.5), flare) }]} />
+        <ComicStage {...stage} camera={cam} ambient={0.13} flash={0.25 * hit(C.awakeWord, 6)} flashColor={palette.accent} punch={punchIn(F, fps, C.awakeWord, 0.08, 12)} shake={shake(F, C.awakeWord, { amp: 12, dur: 11, seed: "awk" })}>
+          <BattleWorld frame={F} palette={palette} doom={{ mode: "silhouette", position: [0.5, -0.7, 3.5], inkColor: palette.heroB, armR: 10, armL: 10, magic: 0, lean: -5 * flare }} voids={[{ position: [0, 1.0, -2.6], scale: 2.7, rise: lerp(0.9, 1.05, flare), lash: flare }]} />
         </ComicStage>
-        {F >= C.awakeWord ? <SpeedLines cx={0.5} cy={0.3} seed={f2} color={palette.accent} inner={780} count={24} thickness={1.6} opacity={0.75} /> : null}
         <WordCaptions words={W("awake", 4, 10)} end={C.awakeC} emphasis={["void", "awake"]} />
       </>
     );
@@ -516,19 +410,19 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
   const awakeC = () => {
     const p = u(C.awakeC, C.question);
     const order = gesture(f2, fps, C.it - 5, { hold: 200, settle: false });
-    const smack = spr(f2, fps, C.nott - 1, { damping: 9, stiffness: 190, mass: 0.7 });
+    const smack = spr(f2, fps, C.nott - 1, { damping: 10, stiffness: 170, mass: 0.7 });
     const creep = spr(f2, fps, C.orders - 2, { damping: 16, stiffness: 60, mass: 1 });
-    const cam: CameraShot = { position: [0.9, 1.3, lerp(-0.5, -1.2, p)], lookAt: [0.1, 1.95, DOOM_Z], fov: 38, roll: lerp(-3, -8, smack) };
+    const cam: CameraShot = { position: [0.9, 1.3, lerp(-0.5, -1.2, p)], lookAt: [0.1, 1.95, DOOM_Z], fov: 38, roll: lerp(-3, -7, smack) };
     return (
       <>
-        <ComicStage {...stage} camera={cam} keyLight={[-5, 6, -4]} ambient={0.15} flash={0.12 * order * (1 - smack)} flashColor={GREEN} punch={punchIn(F, fps, C.nott, 0.1, 10)} shake={shake(F, C.nott, { amp: 24, dur: 12, seed: "not" })}>
+        <ComicStage {...stage} camera={cam} keyLight={[-5, 6, -4]} ambient={0.15} flash={0.12 * order * (1 - smack)} flashColor={GREEN} punch={punchIn(F, fps, C.nott, 0.08, 10)} shake={shake(F, C.nott, { amp: 18, dur: 12, seed: "not" })}>
           <BattleWorld
             frame={F}
             palette={palette}
             doom={{ mode: "front", armR: 8 + 100 * order * (1 - smack) + 50 * smack, foreR: 6 + 20 * order * (1 - smack) + 74 * smack, armL: 8 + 34 * smack, foreL: 6 + 52 * smack, head: -7 * smack, lean: 9 * smack, magic: 0.8 * order * (1 - smack), wind: 0.25 + 0.7 * smack, eyeGlow: 0.9 * order * (1 - smack) + 0.3 + 0.1 * Math.sin(f2), squash: squashPop(f2, fps, C.nott, 0.12) }}
           />
         </ComicStage>
-        <VoidCreep progress={creep} swipe={clamp01((F - (C.nott - 3)) / 9)} seed={Math.floor(F / 4)} />
+        <VoidCreep progress={creep} swipe={clamp01((F - (C.nott - 3)) / 9)} seed={Math.floor(F / 6)} />
         <ActionWord text="WHAM!" x={w * 0.3} y={h * 0.12} start={C.nott} size={190} rotate={-9} color="#FFFFFF" shadow={palette.accent} />
         <SweatDrop x={w * 0.66} y={h * 0.26} start={C.orders} size={66} />
         <WordCaptions words={W("awake", 10)} end={C.question} emphasis={["not", "orders"]} />
@@ -537,32 +431,21 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
   };
 
   // ============================================================ THE QUESTION
-  // clash: Doom blasts the Void, the Void lashes back
+  // clash: Doom blasts the Void; the hit lands on "wins"
   const clash = () => {
     const p = u(C.question, C.split);
     const cam: CameraShot = { position: [0.9, 0.45, lerp(6.5, 6.0, p)], lookAt: [0, lerp(4.6, 5.4, p), -2.6], fov: 50, roll: lerp(5, 2, p) };
     return (
       <>
-        <ComicStage
-          {...stage}
-          camera={cam}
-          ambient={0.14}
-          flash={Math.max(0.15, 0.5 * hit(C.who, 4), 0.7 * hit(C.wins, 5))}
-          flashColor={GREEN}
-          punch={punchIn(F, fps, C.wins, 0.12, 8)}
-          shake={addShake(shake(F, C.question + 2, { amp: 12, dur: 9, seed: "c0" }), shake(F, C.who, { amp: 14, dur: 9, seed: "c1" }), shake(F, C.wins, { amp: 24, dur: 12, seed: "c2" }))}
-        >
-          <BattleWorld frame={F} palette={palette} doom={{ mode: "silhouette", position: [0.5, -0.7, 3.5], inkColor: palette.heroB, armR: 150, foreR: -18, armL: 10, magic: 1 }} voids={[{ position: [0, 1.0, -2.6], scale: 2.7, rise: 1.03, lash: 0.6 + 0.4 * Math.sin(f2 / 2) }]}>
+        <ComicStage {...stage} camera={cam} ambient={0.14} flash={Math.max(0.15, 0.55 * hit(C.wins, 6))} flashColor={GREEN} punch={punchIn(F, fps, C.wins, 0.1, 8)} shake={shake(F, C.wins, { amp: 18, dur: 12, seed: "c2" })}>
+          <BattleWorld frame={F} palette={palette} doom={{ mode: "silhouette", position: [0.5, -0.7, 3.5], inkColor: palette.heroB, armR: 150, foreR: -18, armL: 10, magic: 1 }} voids={[{ position: [0, 1.0, -2.6], scale: 2.7, rise: 1.03, lash: 0.5 + 0.3 * Math.sin(f2 / 4) }]}>
             <group position={[0, 0, -2.0]}>
-              <Lightning from={[0.9, 0.6]} to={[0.1, 8.3]} seed={`cl-${f2}`} color={GREEN} width={0.24} segments={10} branches={3} />
-              <Burst frame={f2} fps={fps} start={C.question + 2} at={[0.1, 8.3, 0.05]} size={1.0} color={GREEN} life={C.who - C.question} />
-              <Burst frame={f2} fps={fps} start={C.who} at={[0.1, 8.3, 0.05]} size={1.4} color={GREEN} life={C.wins - C.who + 2} />
-              <Burst frame={f2} fps={fps} start={C.wins} at={[0.1, 8.3, 0.05]} size={2.3} color={palette.accent} core="#FFFFFF" life={C.split - C.wins + 6} spikes={13} />
+              <Lightning from={[0.9, 0.6]} to={[0.1, 8.3]} seed={`cl-${Math.floor(F / 4)}`} color={GREEN} width={0.24} segments={10} branches={2} />
+              <Burst frame={f2} fps={fps} start={C.question + 2} at={[0.1, 8.3, 0.05]} size={1.1} color={GREEN} life={C.wins - C.question} />
+              <Burst frame={f2} fps={fps} start={C.wins} at={[0.1, 8.3, 0.05]} size={2.2} color={palette.accent} core="#FFFFFF" life={C.split - C.wins + 14} spikes={13} />
             </group>
           </BattleWorld>
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.2} seed={f2} color={GREEN} inner={700} count={24} thickness={1.6} opacity={0.6} />
-        <ActionWord text="KRA-KOOM!" x={w * 0.5} y={h * 0.5} start={C.wins} size={165} rotate={-7} color={palette.flash} />
         <WordCaptions words={W("question", 0, 4)} end={C.split} emphasis={["wins"]} highlight={palette.flash} />
       </>
     );
@@ -580,18 +463,18 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
           bottomShift={h * 0.24}
           top={
             <>
-              <ComicStage {...stage} camera={doomFaceCam(p)} keyLight={[-5, 6, -4]} flash={0.12 + 0.3 * hit(C.doomWord, 5)} flashColor={GREEN} punch={punchIn(F, fps, C.doomWord, 0.14, 10)} shake={shake(F, C.doomWord, { amp: 12, dur: 9, seed: "dq" })}>
-                <BattleWorld frame={F} palette={palette} doom={{ mode: "front", eyeGlow: 0.7 + 0.3 * Math.sin(f2 / 3), squash: squashPop(f2, fps, C.doomWord, 0.05) }} />
+              <ComicStage {...stage} camera={doomFaceCam(p)} keyLight={[-5, 6, -4]} flash={0.12 + 0.25 * hit(C.doomWord, 6)} flashColor={GREEN} punch={punchIn(F, fps, C.doomWord, 0.1, 10)}>
+                <BattleWorld frame={F} palette={palette} doom={{ mode: "front", eyeGlow: 0.7 + 0.3 * Math.sin(f2 / 3) }} />
               </ComicStage>
-              <SpeedLines cx={0.5} cy={0.5} seed={f2 + 1} color={GREEN} inner={470} count={30} opacity={0.7} />
+              <SpeedLines cx={0.5} cy={0.5} seed={Math.floor(F / 4)} color={GREEN} inner={520} count={22} opacity={0.45} />
             </>
           }
           bottom={
             <>
-              <ComicStage {...stage} camera={voidCam} ambient={0.13} flash={0.3 * hit(C.voidQ, 5)} flashColor={palette.accent} punch={punchIn(F, fps, C.voidQ, 0.16, 10)} shake={shake(F, C.voidQ, { amp: 18, dur: 11, seed: "vq" })}>
+              <ComicStage {...stage} camera={voidCam} ambient={0.13} flash={0.25 * hit(C.voidQ, 6)} flashColor={palette.accent} punch={punchIn(F, fps, C.voidQ, 0.12, 10)} shake={shake(F, C.voidQ, { amp: 12, dur: 10, seed: "vq" })}>
                 <BattleWorld frame={F} palette={palette} voids={[{ lash: spr(f2, fps, C.voidQ - 1) }]} />
               </ComicStage>
-              <SpeedLines cx={0.5} cy={0.5} seed={f2} color={palette.accent} inner={470} count={30} opacity={0.8} />
+              <SpeedLines cx={0.5} cy={0.5} seed={Math.floor(F / 4)} color={palette.accent} inner={520} count={22} opacity={0.5} />
             </>
           }
         />
@@ -601,42 +484,58 @@ export const SentryVsDoom: React.FC<{ palette?: ComicPalette; audio?: boolean }>
     );
   };
 
-  const shots: { from: number; slide?: "left" | "right"; render: () => React.ReactNode }[] = [
+  // `push`: the old panel slides out as the new one slides in (smooth, eased, no overshoot).
+  // No `push` = a straight cut, used only for a change of angle inside the same moment.
+  type Dir = "left" | "right" | "up" | "down";
+  const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
     { from: 0, render: hookA },
     { from: C.hBeats, render: hookB },
     { from: C.hWithout, render: hookC1 },
     { from: C.hSingle, render: hookC2 },
-    { from: C.power, slide: "right", render: powerA1 },
-    { from: C.exploding, render: powerA2 },
-    { from: C.powerB, slide: "right", render: powerB },
-    { from: C.plan, render: planA },
+    { from: C.power, push: "left", render: powerA },
+    { from: C.powerB, push: "left", render: powerB },
+    { from: C.plan, push: "up", render: planA },
     { from: C.planB, render: planB },
-    { from: insertAt, render: planInsert },
-    { from: insertEnd, render: planB },
-    { from: C.void, slide: "left", render: voidA1 },
-    { from: closeAt, render: voidA2 },
+    { from: C.void, push: "left", render: voidA },
     { from: C.voidB, render: voidB },
-    { from: C.spell, render: spell },
+    { from: C.spell, push: "right", render: spell },
     { from: C.no, render: no },
-    { from: C.awake, slide: "right", render: awakeA },
+    { from: C.awake, push: "up", render: awakeA },
     { from: C.awakeB, render: awakeB },
-    { from: C.awakeC, render: awakeC },
-    { from: C.question, render: clash },
+    { from: C.awakeC, push: "right", render: awakeC },
+    { from: C.question, push: "left", render: clash },
     { from: C.split, render: split },
   ];
+  const PUSH = 14;
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
+  const GUT = 26; // white gutter between the two panels, px
 
   return (
-    <AbsoluteFill style={{ background: palette.sky }}>
+    <AbsoluteFill style={{ background: "#FFFFFF" }}>
       {shots.map((s, i) => {
         const next = shots[i + 1];
-        const to = next ? next.from + (next.slide ? 9 : 0) : C.end + 30;
+        const to = next ? next.from + (next.push ? PUSH : 0) : C.end + 30;
         if (F < s.from || F >= to) return null;
-        return s.slide ? (
-          <PanelSlide key={i} start={s.from} from={s.slide}>
+        let tx = 0;
+        let ty = 0;
+        if (s.push && F < s.from + PUSH) {
+          // incoming panel: starts one frame-width away, on the side it comes from
+          const e = 1 - ease((F - s.from) / PUSH);
+          const [dx, dy] = vec(s.push);
+          tx = -dx * e * (w + GUT);
+          ty = -dy * e * (h + GUT);
+        } else if (next?.push && F >= next.from) {
+          // outgoing panel: pushed out the other side
+          const e = ease((F - next.from) / PUSH);
+          const [dx, dy] = vec(next.push);
+          tx = dx * e * (w + GUT);
+          ty = dy * e * (h + GUT);
+        }
+        return (
+          <AbsoluteFill key={i} style={{ transform: tx || ty ? `translate(${tx}px, ${ty}px)` : undefined, overflow: "hidden" }}>
             {s.render()}
-          </PanelSlide>
-        ) : (
-          <AbsoluteFill key={i}>{s.render()}</AbsoluteFill>
+          </AbsoluteFill>
         );
       })}
       {audio ? <Audio src={staticFile("audio/mix.wav")} /> : null}
