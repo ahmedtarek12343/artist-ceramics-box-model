@@ -143,3 +143,6 @@ will not match professional illustration, and offer supplied art as the alternat
   under a heavy brow, plus ink lines for nose, mouth and cheeks.
 - "The flip is goofy, make him just swing": a flat card spun through 360 degrees looks silly. Keep
   acrobatics to what a card can sell: swing, hang at the top, catch, swing back.
+- Thumbnails: "this thumbnail style is repetitive". Do not reuse the diagonal split with text across
+  the middle for every video. Offer two or three different layouts per video (`SpideyThumbnail` has
+  three: a face split into two versions of the character, a hanging close-up, a prop with a reaction).

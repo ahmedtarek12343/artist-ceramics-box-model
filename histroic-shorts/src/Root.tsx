@@ -13,7 +13,7 @@ export const Root: React.FC = () => (
     <Composition id="SentryVsDoom" component={SentryVsDoom} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* "Could Spider-Man appear in Avengers: Doomsday?" */}
     <Composition id="SpideyDoomsday" component={SpideyDoomsday} durationInFrames={SPIDEY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="SpideyThumbnail" component={SpideyThumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ text: "3 CLUES", symbiote: 0 }} />
+    <Composition id="SpideyThumbnail" component={SpideyThumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ variant: "half" }} />
     {/* Still thumbnail (change the text with --props='{"text":"..."}'). */}
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ text: "0 PUNCHES" }} />
     {/* Look test for the Spider-Man card and rooftop set. */}
