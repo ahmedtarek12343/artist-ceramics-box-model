@@ -6,6 +6,7 @@ import { Thumbnail } from "./scenes/Thumbnail";
 import { SpideyTest } from "./scenes/SpideyTest";
 import { SpideyDoomsday, SPIDEY_TOTAL_FRAMES } from "./scenes/SpideyDoomsday";
 import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
+import { COST_TOTAL_FRAMES, SpideyCost } from "./scenes/SpideyCost";
 
 export const Root: React.FC = () => (
   <>
@@ -14,6 +15,8 @@ export const Root: React.FC = () => (
     {/* "Could Spider-Man appear in Avengers: Doomsday?" */}
     <Composition id="SpideyDoomsday" component={SpideyDoomsday} durationInFrames={SPIDEY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SpideyThumbnail" component={SpideyThumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ variant: "half" }} />
+    {/* Long form (16:9): "Everything Being Spider-Man Cost Peter Parker". Pilot = the hook + number one. */}
+    <Composition id="SpideyCost" component={SpideyCost} durationInFrames={COST_TOTAL_FRAMES} fps={30} width={1920} height={1080} />
     {/* Still thumbnail (change the text with --props='{"text":"..."}'). */}
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ text: "0 PUNCHES" }} />
     {/* Look test for the Spider-Man card and rooftop set. */}

@@ -1,0 +1,18 @@
+{
+  "title": "Everything Being Spider-Man Cost Peter Parker (pilot: hook + number one)",
+  "tempo": 1.0,
+  "maxPause": 0.5,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook1", "speaker": "narrator", "text": "Peter Parker was fifteen when a spider bit him. He got strength. Speed. A sense for danger. And a bill."},
+    {"id": "hook2", "speaker": "narrator", "text": "Because every year he wears that mask, it takes something from him. This is everything being Spider-Man cost Peter Parker, in order. Seven things."},
+    {"id": "hook3", "speaker": "narrator", "text": "And the last one is the worst, because nobody took it. He handed it over himself.", "padAfter": 0.4},
+    {"id": "n1", "speaker": "narrator", "text": "Number one. His uncle."},
+    {"id": "n1a", "speaker": "narrator", "text": "At first, the powers were just a way to make money. Peter put on a mask, went on television, and became a star."},
+    {"id": "n1b", "speaker": "narrator", "text": "One night, a thief ran right past him. A guard shouted, stop him. Peter could have. It would have taken one hand. He let the man go. Not my problem."},
+    {"id": "n1c", "speaker": "narrator", "text": "Days later, he came home to police cars. A burglar had broken into the house. Uncle Ben was dead.", "padAfter": 0.5},
+    {"id": "n1d", "speaker": "narrator", "text": "Peter hunted the killer down, cornered him in a warehouse, and pulled him into the light. It was the same thief. The one he let walk away.", "padAfter": 0.4},
+    {"id": "n1e", "speaker": "narrator", "text": "That is the night Spider-Man was really born. Not from a spider. From guilt."},
+    {"id": "n1f", "speaker": "narrator", "text": "With great power comes great responsibility is not a motto to him. It is a sentence he gave himself. And he has been serving it ever since."}
+  ]
+}

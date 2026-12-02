@@ -20,6 +20,8 @@
     "render:spidey": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday.mp4",
     "render:spidey:preview": "remotion render src/index.ts SpideyDoomsday out/spidey-doomsday-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "still:spidey:thumb": "remotion still src/index.ts SpideyThumbnail out/spidey-thumb.png --frame=20",
+    "render:cost": "remotion render src/index.ts SpideyCost out/spidey-cost.mp4",
+    "render:cost:preview": "remotion render src/index.ts SpideyCost out/spidey-cost-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "upload-copy:spidey": "ffmpeg -y -i out/spidey-doomsday.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/spidey-doomsday-upload.mp4"
   },
   "dependencies": {
