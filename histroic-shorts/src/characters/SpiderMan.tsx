@@ -35,6 +35,9 @@ const BOOT = smooth([[-0.057, -0.24], [0.07, -0.22], [0.066, -0.3], [0.04, -0.52
 const EYE_OUT: Pt[] = smooth([[0.02, 0.19], [0.046, 0.3], [0.14, 0.345], [0.15, 0.25], [0.098, 0.168], [0.04, 0.15]], 1);
 const EYE_IN: Pt[] = smooth([[0.04, 0.192], [0.062, 0.256], [0.122, 0.288], [0.13, 0.238], [0.092, 0.184], [0.05, 0.17]], 1);
 
+/** The shared lean body, for other heroes drawn in the same style. */
+export const LEAN_BODY = { HEAD, HEAD_SHADE, NECK, TORSO, SIDE_SHADE, BELT, UPPER, UPPER_SHADE, LOWER, GLOVE, HAND, THUMB, THIGH, THIGH_SHADE, SHIN, BOOT };
+
 export type SpiderEyes = "neutral" | "wide" | "squint" | "sad" | "angry" | "happy";
 const EYES: Record<SpiderEyes, { sx: number; sy: number; rot: number }> = {
   neutral: { sx: 1, sy: 1, rot: 0 },

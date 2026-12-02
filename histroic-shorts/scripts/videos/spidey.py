@@ -26,13 +26,13 @@ def audio(C, FPS):
         ("impact", 0, .6, 0.0), ("pop", C["missing"], .5, 0.0),
         ("stamp", C["doomsday"], .8, 0.0),
         ("thwip", C["but"] + 1, .7, .2), ("stamp", C["three"], .7, -.2),
-        ("pop", C["last"], .4, .3), ("ping", C["hiding"], .4, 0.0),
-        ("stamp", C["clue1"] + 3, .7, -.2), ("thwip", C["one"] + 6, .6, .3), ("thunder", C["dooms1"], .7, -.3),
+        ("pop", C["last"], .4, .3), ("ping", C["hiding"], .3, 0.0),
+        ("stamp", C["clue1"] + 3, .7, -.2), ("swish", C["clue1"] + 9, .5, -.3, dict(dur=.8)), ("thwip", C["takes"] - 1, .6, -.3), ("thunder", C["dooms1"], .7, -.3),
         ("stamp", C["clue2"] + 3, .7, -.2), ("blast", C["doom2"] - 2, .8, .2),
         ("squelch", C["found"], .9, 0.0), ("impact", C["black"], .8, 0.0),
         ("stamp", C["problem"] + 3, .7, -.2), ("pop", C["no"], .4, -.4), ("pop", C["avenger"], .4, 0.0), ("pop", C["remembers"], .4, .4),
-        ("stamp", C["clue3"] + 3, .7, -.2), ("stamp", C["credits"], .6, 0.0), ("ping", C["spider3"], .8, 0.0),
-        ("glitch", C["then"], .9, 0.0), ("impact", C["space"], .9, 0.0), ("boom", C["space"], .5, 0.0),
+        ("stamp", C["clue3"] + 3, .7, -.2), ("stamp", C["credits"], .6, 0.0), ("ping", C["spider3"], .4, 0.0),
+        ("glitch", C["then"], .45, 0.0), ("impact", C["space"], .55, 0.0), ("boom", C["space"], .35, 0.0),
         ("impact", C["qDoomsday"], .7, -.3), ("impact", C["wars"], .9, .3),
     ]
 
@@ -56,4 +56,4 @@ def audio(C, FPS):
         ([38, 39, 45], S["then"], S["question"] - S["then"], 700, .1, .3),
         ([50, 53, 57, 62], S["question"], S["end"] - S["question"], 1300, .3, .3),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[], bpm=116)
+    return dict(effects=effects, section=section, pads=pads, growls=[], bpm=116, fx_lowpass=6500, fx_peak=.6)

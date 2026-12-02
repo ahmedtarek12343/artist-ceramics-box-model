@@ -82,17 +82,26 @@ def growl(dur):
     trem = .6 + .4 * np.sin(2 * np.pi * 9 * t) * np.sin(2 * np.pi * .9 * t)
     return norm(form * trem * np.minimum(1, t / .4) * np.minimum(1, (dur - t) / .3))
 def thwip():
-    """web-shooter: a short tight upward chirp with a snap"""
-    t = tt(.16); out = np.sin(sweep(700 + 3800 * (t / .16) ** 1.5)) * np.exp(-t * 14) * .6 + hp(rng.standard_normal(len(t)), 5000) * np.exp(-t * 60) * .5
-    return norm(out)
+    """web-shooter: a soft airy 'fft' with a small low thup under it (no whistle)"""
+    t = tt(.24); n = rng.standard_normal(len(t))
+    air = bp(n, 1400, 4200) * (1 - np.exp(-t * 260)) * np.exp(-t * 22)
+    line = bp(n, 700, 2200) * np.exp(-((t - .1) / .05) ** 2) * .45
+    thup = np.sin(sweep(190 + 120 * np.exp(-t * 60))) * np.exp(-t * 38) * .7
+    return norm(lp(air + line, 5000) + thup)
+def swish(dur=.7):
+    """air moving past: low-mid noise that swells and falls away, no hiss"""
+    t = tt(dur); n = rng.standard_normal(len(t)); env = np.sin(np.pi * t / dur) ** 2
+    return norm(bp(n, 200, 700) * env + bp(n, 600, 1800) * env ** 3 * .7)
 def ping():
-    """tracker ping: two clean bell tones"""
-    t = tt(.7); return norm((np.sin(2 * np.pi * 1320 * t) + .5 * np.sin(2 * np.pi * 1980 * t)) * np.exp(-t * 6) * (1 - np.exp(-t * 600)))
+    """tracker blip: a soft, round two-note chime, pitched low enough not to pierce"""
+    t = tt(.6); q = np.clip(t - .09, 0, None)
+    a = np.sin(2 * np.pi * 660 * t) * np.exp(-t * 9); b = np.sin(2 * np.pi * 990 * q) * np.exp(-q * 9) * (t >= .09)
+    return norm(lp((a + .8 * b) * (1 - np.exp(-t * 200)), 2500))
 def glitch():
-    """digital glitch: chopped, bit-crushed bursts"""
-    t = tt(.5); gate = (np.interp(t, np.linspace(0, .5, 26), rng.random(26)) > .45).astype(float)
-    tone = np.sign(np.sin(sweep(np.interp(t, np.linspace(0, .5, 9), rng.uniform(200, 2400, 9)))))
-    return norm((tone * .6 + bp(rng.standard_normal(len(t)), 1500, 8000) * .5) * gate * np.exp(-t * 3))
+    """signal lost: a soft falling tone with a wobble (no noise, no square wave)"""
+    t = tt(.6); f = 520 * np.exp(-t * 4.5) + 90
+    tone = np.sin(sweep(f)) * (1 + .25 * np.sin(2 * np.pi * 14 * t)) * np.exp(-t * 4) * (1 - np.exp(-t * 120))
+    return norm(lp(tone, 1800))
 def pop():
     t = tt(.14); return norm(np.sin(sweep(380 + 900 * np.exp(-t * 42))) * np.exp(-t * 32))
 def squelch():
@@ -115,10 +124,11 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
 LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
-           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch)
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish)
 for ev in PLAN["effects"]:   # (sound, frame, gain, pan[, {keyword arguments for the sound}])
     name, fr, g, pan = ev[:4]; kw = ev[4] if len(ev) > 4 else {}
     place(fx, LIB[name](**kw), sec(fr), g, pan)
+if PLAN.get("fx_lowpass"): fx = lp(fx, PLAN["fx_lowpass"])   # take the edge off every effect for this video
 # shared reverb so every effect sits in the same big stone space
 ir_t = tt(1.6); ir = np.stack([rng.standard_normal(len(ir_t)), rng.standard_normal(len(ir_t))], 1) * np.exp(-ir_t * 3.2)[:, None]
 ir = lp(hp(ir, 180), 5200); ir /= np.sqrt((ir ** 2).sum(0)).max()
@@ -185,7 +195,7 @@ speech = np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
 def level(x, db): return x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
 music = level(music, -15) * (1 - .45 * speech)[:, None]
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]
-fx *= .7 * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
+fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
 mix = voice + music + fx + amb
 end = int(sec(C["end"]) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
 sf.write(f"{AUDIO}/mix_raw.wav", mix.astype(np.float32), SR)

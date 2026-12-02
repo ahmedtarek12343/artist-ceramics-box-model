@@ -62,6 +62,7 @@ All cards take `frame` (pass `onTwos(frame)`), `fps`, `position`, `scale`, arm a
 | `Sentry` | `expression` (neutral, angry, shocked, smug, sad, scheming, laughing), `mouth` (Rhubarb shape A-H or X), `float`, `glow` (eye power), `corrupt` (0..1 colours drain to shadow, eyes go red) |
 | `Doom` | `eyeGlow` (drive from voice loudness when he speaks), `magic` (0..1 burst at the right hand), `silhouette` (dark back view), `inkColor` (rim colour for the silhouette) |
 | `SpiderMan` | Lean flat animated-series look. `eyes` (neutral, wide, squint, sad, angry, happy), `eyePop`, `turn` (180 hangs him upside down), `legL/R`, `kneeL/R`, `symbiote` (0..1 the black suit takes over) |
+| `Avenger` | `who` (thor, cap, panther) in the same lean style as Spider-Man. `puzzled` (0..1), arm angles, `head`, `lean` |
 | `HeroSilhouette` | A generic single-colour hero for crowds. `color`, `variant` (cape, wings, horns, plain) |
 | `VoidShadow` | Real 3D. `rise`, `lash`, `tendrils`, `eyeColor`, `rim`, `depth` |
 

@@ -11,6 +11,7 @@ changed in response. Their words are quoted as written. Use this to avoid repeat
 - Refinements for every video after the first
 - Giving people a reason to stay (second video)
 - Drawing a well-known character
+- Notes on the first Spider-Man preview
 
 ## The feedback, version by version
 
@@ -115,3 +116,21 @@ depth behind all the fills (`InkShape` prop `inkZ`, negative), so overlapping pa
 continuous silhouette with no lines across the joints. Show a look test of a new character, on the
 real set, wide and close, and wait for a yes before building scenes. Say plainly that code-drawn art
 will not match professional illustration, and offer supplied art as the alternative.
+
+## Notes on the first Spider-Man preview
+
+- "He is just coming from the side and cut off": a character who enters must end up with the whole
+  face in frame. Pop up over the top of a prop or rise from the bottom; do not slide in from a side
+  edge where the frame crops him.
+- "The swinging feels very slideshow": one held pose drifting across the screen is not animation.
+  An action shot needs changing poses (legs trail, then kick through), a path with depth (far and
+  small to near and big), a second beat (let go, flip, catch a new web), stretch at speed, a streak
+  along the path, and it runs on ones. The camera shows the whole arc when he is far and locks on to
+  head and chest when he is near.
+- "Put known Avengers": plain single-colour stand-ins were rejected. If the script names a group,
+  draw recognisable members (`Avenger`: Thor, Captain America, Black Panther).
+- "The sfx literally broke my ears": a square-wave glitch and a pure 1.3 kHz ping, played while the
+  music was out. No square waves, no bare high sine tones, no bright noise bursts. Keep tones under
+  about 1 kHz, low-pass the effects bus (`fx_lowpass` in the sound plan) and lower `fx_peak`.
+- "The whooshes could be better": web and air sounds should be soft and airy (band-limited noise
+  with a low thump), not a rising whistle.

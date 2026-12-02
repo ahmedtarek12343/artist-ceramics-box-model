@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { Doom, DoomProps } from "../characters/Doom";
-import { HeroSilhouette } from "../characters/HeroSilhouette";
+import { Avenger, AvengerWho } from "../characters/Avenger";
 import { SpiderMan, SpiderManProps } from "../characters/SpiderMan";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
 import { CastleSet } from "../comic3d/env/CastleSet";
@@ -18,6 +18,7 @@ import { SplitPanel } from "../comic3d/overlays/SplitPanel";
 import { WordCaptions } from "../comic3d/overlays/WordCaptions";
 import { comicCastlePalette, ComicPalette, INK, RED_ACCENT, spideyPalette } from "../comic3d/palette";
 import { starburst } from "../comic3d/shapes";
+import { ToonMesh } from "../comic3d/ToonMesh";
 import { addShake, boilStep, CALM, clamp01, lerp, LOOSE, onTwos, punchIn, shake, smooth01, spr, squashPop } from "../comic3d/timing";
 import timeline from "../data/spidey.timeline.json";
 import { CinemaSet, TrackerPhone } from "./spideyProps";
@@ -155,49 +156,93 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     );
   };
 
-  // D: the tease. A phone with something on it, and he is hiding behind it.
+  // D: the tease. A phone with something on it; on "hiding" he pops up over the top of it.
   const hookD = () => {
     const p = u(C.andLast, C.clue1);
-    const peek = spr(f2, fps, C.hiding - 2, { damping: 10, stiffness: 150, mass: 0.7 });
-    const cam: CameraShot = { position: [lerp(0.5, -0.2, p), 2.3, lerp(5.6, 5.0, p)], lookAt: [0, 2.2, 0.4], fov: 40, roll: -2 };
+    const peek = spr(f2, fps, C.hiding - 2, { damping: 9, stiffness: 170, mass: 0.7 });
+    const cam: CameraShot = { position: [lerp(0.5, -0.2, p), 2.3 + 0.25 * peek, lerp(5.6, 5.0, p)], lookAt: [0, 2.2 + 0.35 * peek, 0.4], fov: 40, roll: -2 };
     return (
       <>
-        <ComicStage {...city} camera={cam} flash={0.3 * hit(C.last, 4)} punch={punchIn(F, fps, C.last, 0.05, 8)}>
-          <World frame={F} set="city" palette={P} spidey={{ position: [lerp(-0.2, -0.8, peek), 0.75, 0.2], shadow: false, lean: lerp(0, 13, peek), head: lerp(0, -8, peek), eyes: F >= C.movie ? "wide" : "squint", eyePop: 1 + 0.15 * spr(F, fps, C.movie, { damping: 8, stiffness: 240, mass: 0.5 }) }}>
-            <TrackerPhone frame={f2} position={[0, 2.3 + 0.05 * Math.sin(F / 14), 0.5]} rotation={[0.04, 0.28 * Math.sin(F / 24) - 0.1, -0.06]} scale={1.3} mode="locked" boil={boilStep(F)} />
+        <ComicStage {...city} camera={cam} flash={0.3 * hit(C.last, 4) + 0.25 * hit(C.hiding, 4)} punch={punchIn(F, fps, C.last, 0.05, 8)} shake={shake(F, C.hiding, { amp: 8, dur: 7, seed: "pk" })}>
+          <World
+            frame={F}
+            set="city"
+            palette={P}
+            spidey={F >= C.hiding - 2 ? { position: [0.05, lerp(0.1, 1.15, peek), 0.2], shadow: false, lean: -3, head: 6, eyes: F >= C.movie ? "wide" : "squint", eyePop: 1 + 0.15 * spr(F, fps, C.movie, { damping: 8, stiffness: 240, mass: 0.5 }), squash: squashPop(f2, fps, C.hiding, 0.06) } : null}
+          >
+            <TrackerPhone frame={f2} position={[0, 2.3 - 0.42 * peek + 0.05 * Math.sin(F / 14), 0.5]} rotation={[0.04, 0.28 * Math.sin(F / 24) - 0.1, -0.06]} scale={1.3} mode="locked" boil={boilStep(F)} />
           </World>
         </ComicStage>
-        <ActionWord text="?" x={w * 0.8} y={h * 0.22} start={C.last} size={330} rotate={12} color={P.flash} shadow={RED_ACCENT} />
+        <ActionWord text="?" x={w * 0.79} y={h * 0.34} start={C.last} size={330} rotate={12} color={P.flash} shadow={RED_ACCENT} />
         <WordCaptions words={W("hook", 13)} end={C.clue1} emphasis={["last", "hiding", "movie"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
   };
 
   // ============================================================ CLUE 1
-  // A: swinging through the city, close to the lens
+  // A: one real swing, animated on ones: in on a web from far away, let go at the top, flip, catch a second web
+  type Pose = { armL: number; armR: number; foreL: number; foreR: number; legL: number; legR: number; kneeL: number; kneeR: number };
+  const mixPose = (a: Pose, b: Pose, t: number): Pose => Object.fromEntries(Object.keys(a).map((k) => [k, lerp(a[k as keyof Pose], b[k as keyof Pose], t)])) as Pose;
+  const SW_IN: Pose = { armR: 165, foreR: 4, armL: 55, foreL: 25, legL: 28, legR: -28, kneeL: 60, kneeR: 34 }; // legs trailing
+  const SW_OUT: Pose = { armR: 165, foreR: 4, armL: 95, foreL: 25, legL: -44, legR: 40, kneeL: -6, kneeR: -26 }; // legs kicked through
+  const TUCK: Pose = { armR: 55, foreR: 95, armL: 55, foreL: 95, legL: -78, legR: 74, kneeL: 128, kneeR: 120 };
+  const CATCH: Pose = { armL: 165, foreL: 4, armR: 72, foreR: 30, legL: -36, legR: 34, kneeL: -46, kneeR: -30 };
+  const HANG: Pose = { armL: 165, foreL: 4, armR: 38, foreR: 34, legL: 16, legR: -12, kneeL: 30, kneeR: 12 };
+  const SW0 = C.clue1 + 1;
+  const SW_REL = C.takes - 18; // lets go of the first web
+  const SW_CAT = C.takes; // the second web catches
+  const SW_END = C.before - 2;
+  const swingAt = (fr: number): { phase: number; pos: V3; tilt: number; speed: number; pose: Pose } => {
+    if (fr < SW_REL) {
+      const p = clamp01((fr - SW0) / (SW_REL - SW0));
+      const q = (1 - Math.cos(Math.PI * p)) / 2; // pendulum: slow at the ends, fast through the bottom
+      return { phase: 0, pos: [lerp(-2.3, 0.85, q), 3.3 + 2.0 * (2 * q - 1) ** 2 * (q < 0.5 ? 1.15 : 0.9), lerp(-5, 0.2, q)], tilt: lerp(-42, 36, q), speed: Math.sin(Math.PI * p), pose: mixPose(SW_IN, SW_OUT, smooth01(q * 1.15)) };
+    }
+    if (fr < SW_CAT) {
+      const p = (fr - SW_REL) / (SW_CAT - SW_REL);
+      const pose = p < 0.3 ? mixPose(SW_OUT, TUCK, smooth01(p / 0.3)) : mixPose(TUCK, CATCH, smooth01((p - 0.72) / 0.28));
+      return { phase: 1, pos: [lerp(0.85, 0.35, p), 5.1 + 1.5 * p - 2.6 * p * p, lerp(0.2, 0.7, p)], tilt: 36 + 354 * (p * p * (3 - 2 * p)), speed: 0.5, pose };
+    }
+    const p = clamp01((fr - SW_CAT) / (SW_END - SW_CAT));
+    const q = Math.sin((Math.PI / 2) * p); // off the catch fast, easing out
+    return { phase: 2, pos: [lerp(0.35, -0.12, q), 4.0 - 1.0 * q + 0.72 * q * q, lerp(0.7, 1.7, q)], tilt: 390 - 37 * q, speed: Math.cos((Math.PI / 2) * p), pose: mixPose(CATCH, HANG, smooth01(p)) };
+  };
   const clue1A = () => {
-    const end = C.before - 2;
-    const p = clamp01((F - C.clue1) / (end - C.clue1));
-    const sw = lerp(-32, 24, smooth01(p)); // swing angle in degrees
-    const a = (sw * Math.PI) / 180;
-    const R = 9;
-    const anchor: V3 = [0.2, 11.3, -1.6 + 1.2 * p];
-    const pos: V3 = [anchor[0] + Math.sin(a) * R, anchor[1] - Math.cos(a) * R, anchor[2]];
-    // the camera rides along with him, close enough that his mask stays big
-    const cam: CameraShot = { position: [pos[0] * 0.7 + 0.45, pos[1] + 0.25, anchor[2] + lerp(2.9, 2.2, p)], lookAt: [pos[0] * 0.92 + 0.12, pos[1] + 0.72, anchor[2]], fov: 44, roll: -sw * 0.3 };
+    const sw = swingAt(F);
+    const [x, y, z] = sw.pos;
+    // far away the camera shows the whole arc; as he comes close it locks on to his head and chest
+    const near = smooth01((z + 5) / 5.4);
+    const cam: CameraShot = {
+      position: [lerp(0.25 + 0.25 * x, 0.15 + 0.7 * x, near), lerp(3.2 + 0.25 * (y - 4), y + 0.15, near), 5.0],
+      lookAt: [lerp(0.45 * x, 0.95 * x, near), lerp(3.9 + 0.55 * (y - 4), y + 0.5, near), z],
+      fov: 46,
+      roll: -3 * Math.sin((sw.tilt * Math.PI) / 180),
+    };
+    const shoot = clamp01((F - (SW_CAT - 3)) / 3); // the second web flies out over three frames
+    const trail = Array.from({ length: 8 }, (_, k) => swingAt(F - k).pos);
+    const fast = sw.phase === 1 ? 0.6 : sw.speed;
     return (
       <>
-        <ComicStage {...city} camera={cam} flash={0.25 * hit(C.clue1 + 3, 4)}>
+        <ComicStage {...city} camera={cam} flash={0.25 * hit(C.clue1 + 3, 4) + 0.2 * hit(SW_CAT, 3)} shake={shake(F, SW_CAT, { amp: 7, dur: 6, seed: "ct" })}>
           <World frame={F} set="city" palette={P} doomHorizon={0.2}>
-            <group position={pos} rotation={[0, 0, a * 0.8]}>
-              <Ribbon pts={[[0.5 * S, 1.42 * S], [0.5 * S + 0.4, 14]]} width={0.026} color="#FFFFFF" z={-0.02} />
-              <SpiderMan frame={f2} fps={fps} position={[0, -1.3 * S, 0]} scale={S} shadow={false} eyes="squint" armR={165} foreR={6} armL={lerp(70, 35, p)} foreL={50} legL={lerp(30, 8, p)} kneeL={lerp(70, 30, p)} legR={lerp(-8, 26, p)} kneeR={lerp(20, 80, p)} head={6} />
+            {/* a white streak along the path he just travelled */}
+            {fast > 0.25 && F > SW0 + 3
+              ? [-0.34, 0.3].map((off) => (
+                  <group key={off} position={[0, 0, z - 0.25]}>
+                    <Ribbon pts={trail.map(([tx, ty]) => [tx, ty + off] as [number, number])} width={(t) => 0.07 * fast * (1 - t)} color="#FFFFFF" />
+                  </group>
+                ))
+              : null}
+            <group position={sw.pos} rotation={[0, 0, (sw.tilt * Math.PI) / 180]}>
+              {sw.phase === 0 ? <Ribbon pts={[[0.5 * S, 1.42 * S], [0.5 * S, 18]]} width={0.026} color="#FFFFFF" z={-0.02} /> : null}
+              {shoot > 0 ? <Ribbon pts={[[-0.5 * S, 1.42 * S], [-0.5 * S, 1.42 * S + 17 * shoot]]} width={0.026} color="#FFFFFF" z={-0.02} /> : null}
+              <SpiderMan frame={F} fps={fps} position={[0, -1.3 * S, 0]} scale={S} shadow={false} eyes={sw.phase === 1 ? "wide" : sw.phase === 2 ? "happy" : "squint"} head={sw.phase === 2 ? -6 : 6} squash={[1 - 0.06 * fast, 1 + 0.09 * fast]} {...sw.pose} />
             </group>
           </World>
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={820} count={16} thickness={1.2} opacity={0.3} />
-        <CaptionBox text="BRAND NEW DAY" x={w * 0.62} y={h * 0.6} start={C.one + 12} end={end} size={64} rotate={3} />
-        <WordCaptions words={W("clue1", 0, 8)} end={end} emphasis={["last", "movie"]} y={CAP_Y} highlight={P.flash} />
+        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={860} count={14} thickness={1.2} opacity={0.12 + 0.3 * fast} />
+        <CaptionBox text="BRAND NEW DAY" x={w * 0.62} y={h * 0.63} start={C.one + 12} end={SW_END} size={64} rotate={3} />
+        <WordCaptions words={W("clue1", 0, 8)} end={SW_END} emphasis={["last", "movie"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
   };
@@ -296,10 +341,10 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
   };
 
   // ============================================================ ONE PROBLEM
-  const HEROES: { x: number; color: string; variant: "cape" | "wings" | "horns"; at: number; sx: number }[] = [
-    { x: -1.08, color: "#3F7BF0", variant: "wings", at: C.no, sx: 0.17 },
-    { x: 0, color: "#F2B632", variant: "cape", at: C.avenger, sx: 0.5 },
-    { x: 1.08, color: "#35B86B", variant: "horns", at: C.remembers, sx: 0.83 },
+  const HEROES: { who: AvengerWho; x: number; z: number; at: number; sx: number }[] = [
+    { who: "thor", x: -1.12, z: -3.05, at: C.no, sx: 0.17 },
+    { who: "cap", x: 0, z: -2.9, at: C.avenger, sx: 0.5 },
+    { who: "panther", x: 1.12, z: -3.05, at: C.remembers, sx: 0.83 },
   ];
   const problem = () => {
     const p = u(C.problem, C.clue3);
@@ -309,16 +354,19 @@ export const SpideyDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       <>
         <ComicStage {...city} camera={cam} flash={0.25 * hit(C.problem + 3, 4)}>
           <World frame={F} set="city" palette={P} spidey={{ position: [0, 0, 3.0], eyes: F >= C.peter - 2 ? "sad" : "neutral", head: lerp(0, 9, sad), lean: lerp(0, 3, sad), armL: 5, armR: 5 }}>
-            {HEROES.map((hr, i) => (
-              <HeroSilhouette key={i} frame={f2} fps={fps} position={[hr.x, 0, -3]} scale={1.12} color={hr.color} variant={hr.variant} shadowColor={P.shadow} name={`hero${i}`} lean={F >= hr.at ? (i - 1) * 2 + 2 * Math.sin((F - hr.at) / 6) * Math.exp(-(F - hr.at) / 12) : 0} />
-            ))}
+            {/* the Avengers stand on a low ledge behind him, so their faces clear his head */}
+            <ToonMesh shape="box" args={[5.2, 0.55, 1.5]} color={P.stoneDark} outlineWidth={0.05} boil={boilStep(F)} position={[0, 0.275, -3]} />
+            {HEROES.map((hr, i) => {
+              const q = spr(f2, fps, hr.at, { damping: 9, stiffness: 150, mass: 0.7 }); // each one shrugs as their "?" lands
+              return <Avenger key={hr.who} frame={f2} fps={fps} who={hr.who} position={[hr.x, 0.55, hr.z]} scale={1.3} shadowColor={P.shadow} puzzled={q} head={(i - 1) * 3 + 7 * q * (i === 1 ? -1 : 1)} armL={7 + 9 * q} armR={7 + (hr.who === "thor" ? 2 : 9) * q} foreL={6 + 20 * q} foreR={6 + (hr.who === "thor" ? 0 : 20) * q} />;
+            })}
           </World>
         </ComicStage>
         {HEROES.map((hr, i) => (
-          <ActionWord key={i} text="?" x={w * hr.sx} y={h * (0.2 - (i === 1 ? 0.02 : 0))} start={hr.at} size={210} rotate={(i - 1) * 9} color="#FFFFFF" shadow={RED_ACCENT} />
+          <ActionWord key={i} text="?" x={w * hr.sx} y={h * (0.105 - (i === 1 ? 0.015 : 0))} start={hr.at} size={190} rotate={(i - 1) * 9} color="#FFFFFF" shadow={RED_ACCENT} />
         ))}
-        <SweatDrop x={w * 0.68} y={h * 0.6} start={C.peter} size={70} />
-        <WordCaptions words={W("problem", 0)} end={C.clue3} emphasis={["problem", "no", "peter", "parker"]} y={0.47} size={112} highlight={P.flash} />
+        <SweatDrop x={w * 0.68} y={h * 0.62} start={C.peter} size={70} />
+        <WordCaptions words={W("problem", 0)} end={C.clue3} emphasis={["problem", "no", "peter", "parker"]} y={0.5} size={108} highlight={P.flash} />
       </>
     );
   };
