@@ -1,0 +1,14 @@
+{
+  "title": "Could Spider-Man appear in Avengers: Doomsday?",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook", "speaker": "narrator", "text": "Spider-Man is missing from Avengers: Doomsday. But three clues say he's coming anyway. And the last one was hiding in his own movie."},
+    {"id": "clue1", "speaker": "narrator", "text": "Clue one. His last movie takes place right before Doomsday."},
+    {"id": "clue2", "speaker": "narrator", "text": "Clue two. In the comics, the war against Doctor Doom is where Spider-Man found his black suit."},
+    {"id": "problem", "speaker": "narrator", "text": "One problem. No Avenger remembers Peter Parker."},
+    {"id": "clue3", "speaker": "narrator", "text": "Clue three. After his credits, Ned's tracker finds Spider-Man in New York... then in outer space.", "padAfter": 0.25},
+    {"id": "question", "speaker": "narrator", "text": "So is he in Doomsday... or is Marvel saving him for Secret Wars?"}
+  ]
+}

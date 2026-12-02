@@ -153,7 +153,7 @@ export const Doom: React.FC<DoomProps> = ({
               {[-1, 1].map((s) => (
                 <group key={s} scale={[s, 1, 1]}>
                   <InkShape pts={SOCKET_L} fill={C.socket} ink={0.014} boil={boil} z={0.006} seed={`${name}-sock${s}`} />
-                  <InkShape pts={ellipse(-0.09, 0.25, 0.028 + 0.022 * glow, 0.014 + 0.014 * glow, 10)} fill={glow > 0.75 ? C.glowHot : C.glow} ink={0} z={0.009} />
+                  <InkShape pts={ellipse(-0.09, 0.25, 0.03 + 0.02 * glow, 0.016 + 0.012 * glow, 10)} fill={C.glow} ink={0} z={0.009} />
                   <InkShape pts={ellipse(-0.165, 0.4, 0.012, 0.012, 6)} fill={C.steelDark} ink={0} z={0.006} />
                   <InkShape pts={ellipse(-0.15, 0.1, 0.012, 0.012, 6)} fill={C.steelDark} ink={0} z={0.006} />
                 </group>

@@ -41,6 +41,26 @@ export const sentryDoomPalette: ComicPalette = {
   paper: "#FFF8E6",
 };
 
+/** Palette for the Spider-Man videos: a bright sunset over New York (no near-black screens). */
+export const spideyPalette: ComicPalette = {
+  sky: "#4B36B8",
+  skyGlow: "#FF9A4D",
+  cloud: "#FF6FA0",
+  far: "#5A48C4",
+  stone: "#9C8FD6",
+  stoneDark: "#6F62B8",
+  roof: "#2FB8A0",
+  window: "#FFE46A",
+  moon: "#FFE9A8",
+  shadow: "#4A3F96",
+  dot: "#1B1450",
+  flash: "#FFE46A",
+  heroA: "#E0252B",
+  heroB: "#2FA24A",
+  accent: RED_ACCENT,
+  paper: "#FFF8E6",
+};
+
 /** Blend two hex colours (t = 0 gives a, t = 1 gives b). */
 export const mixHex = (a: string, b: string, t: number) => {
   const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));

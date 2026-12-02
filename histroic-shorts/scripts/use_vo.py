@@ -1,5 +1,5 @@
 """Use a recorded voiceover: time every cut, caption and sound effect to it.
-usage: python3 scripts/use_vo.py path/to/voiceover.mp3     (run from histroic-shorts/)
+usage: python3 scripts/use_vo.py path/to/voiceover.mp3 [--video <id>]     (run from the project folder)
 The recording must follow script/script.json word for word (one file, voice only).
 Writes public/audio/vo.wav, public/audio/vo_no.wav (+ Rhubarb mouth cues if `rhubarb` is on PATH)
 and src/data/timeline.json (line + word times, per-frame loudness, and every cue frame the scenes use).
@@ -9,9 +9,15 @@ import numpy as np, soundfile as sf
 
 SR = 48000; FPS = 30
 src = sys.argv[1]
-script = json.load(open("script/script.json"))
-os.makedirs("public/audio", exist_ok=True)
-raw = "public/audio/vo_raw.wav"
+# --video <id>: which video this voiceover belongs to. "sentry" (the default) keeps the original paths;
+# any other id reads script/<id>.json and writes public/audio/<id>/ and src/data/<id>.timeline.json.
+VIDEO = sys.argv[sys.argv.index("--video") + 1] if "--video" in sys.argv else "sentry"
+SCRIPT = "script/script.json" if VIDEO == "sentry" else f"script/{VIDEO}.json"
+AUDIO = "public/audio" if VIDEO == "sentry" else f"public/audio/{VIDEO}"
+TIMELINE = "src/data/timeline.json" if VIDEO == "sentry" else f"src/data/{VIDEO}.timeline.json"
+script = json.load(open(SCRIPT))
+os.makedirs(AUDIO, exist_ok=True)
+raw = f"{AUDIO}/vo_raw.wav"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", str(SR), raw], check=True)
 
 # ---- pacing: shorten every pause longer than "maxPause", then play the read back at "tempo" (pitch unchanged)
@@ -68,24 +74,26 @@ if script.get("characterVoiceFx", True):
         if l["speaker"] not in FX: continue
         a = max(0.0, l["start"] - 0.12)
         b = min(len(x) / SR, l["end"] + 0.22)
-        ia, ib = int(a * SR), int(b * SR); sf.write("public/audio/_seg.wav", x[ia:ib], SR)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "public/audio/_seg.wav", "-af", FX[l["speaker"]], "-ar", str(SR), "-ac", "1", "public/audio/_fx.wav"], check=True)
-        y, _ = sf.read("public/audio/_fx.wav", dtype="float32"); y = np.pad(y, (0, max(0, ib - ia - len(y))))[: ib - ia]
+        ia, ib = int(a * SR), int(b * SR); sf.write(f"{AUDIO}/_seg.wav", x[ia:ib], SR)
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{AUDIO}/_seg.wav", "-af", FX[l["speaker"]], "-ar", str(SR), "-ac", "1", f"{AUDIO}/_fx.wav"], check=True)
+        y, _ = sf.read(f"{AUDIO}/_fx.wav", dtype="float32"); y = np.pad(y, (0, max(0, ib - ia - len(y))))[: ib - ia]
         y *= min(3.0, 1.1 * np.sqrt(np.mean(x[ia:ib] ** 2)) / (np.sqrt(np.mean(y ** 2)) + 1e-9))  # keep the line as loud as it was
         k = int(.03 * SR); ramp = np.linspace(0, 1, k, dtype=np.float32)   # short crossfades in and out
         y[:k] = y[:k] * ramp + x[ia:ia + k] * (1 - ramp); y[-k:] = y[-k:] * ramp[::-1] + x[ib - k:ib] * (1 - ramp[::-1])
         x[ia:ib] = y
-    for f in ("public/audio/_seg.wav", "public/audio/_fx.wav"):
+    for f in (f"{AUDIO}/_seg.wav", f"{AUDIO}/_fx.wav"):
         if os.path.exists(f): os.remove(f)
-sf.write("public/audio/vo.wav", x, SR); os.remove(raw)
+sf.write(f"{AUDIO}/vo.wav", x, SR); os.remove(raw)
 
-# ---- the Sentry's shout on its own, for Rhubarb lip-sync
-no = L["no"]; na = max(0, no["start"] - 0.06); nb = min(len(x) / SR, no["end"] + 0.25)
-sf.write("public/audio/vo_no.wav", x[int(na * SR):int(nb * SR)], SR, subtype="PCM_16")
-if shutil.which("rhubarb"):
-    subprocess.run(["node", "scripts/lipsync.mjs", "public/audio/vo_no.wav", no["text"]], check=True)
-else:
-    print("rhubarb not on PATH: keeping the existing public/audio/vo_no.mouth.json")
+# ---- a shouted character line on its own, for Rhubarb lip-sync (only if the script has a line with id "no")
+na = 0.0
+if "no" in L:
+    no = L["no"]; na = max(0, no["start"] - 0.06); nb = min(len(x) / SR, no["end"] + 0.25)
+    sf.write(f"{AUDIO}/vo_no.wav", x[int(na * SR):int(nb * SR)], SR, subtype="PCM_16")
+    if shutil.which("rhubarb"):
+        subprocess.run(["node", "scripts/lipsync.mjs", f"{AUDIO}/vo_no.wav", no["text"]], check=True)
+    else:
+        print("rhubarb not on PATH: keeping the existing mouth cues")
 
 # ---- cue frames: the single source of truth for scene cuts, acting beats and sound effects
 clean = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
@@ -93,26 +101,14 @@ def wf(i, word, nth=0):
     hits = [w for w in L[i]["words"] if clean(w["w"]) == word]
     return round((hits[nth] if nth < len(hits) else L[i]["words"][0])["t"] * FPS)
 def st(i): return round(L[i]["start"] * FPS)
-C = dict(
-    hBeats=wf("hook", "beats"), hSentry=wf("hook", "sentry"), hWithout=wf("hook", "without") - 3, hSingle=wf("hook", "single"), hPunch=wf("hook", "punch"),
-    power=st("power") - 3, pSentry=wf("power", "sentry"), pPower=wf("power", "power"), million=wf("power", "million"), exploding=wf("power", "exploding"), suns=wf("power", "suns"),
-    powerB=wf("power", "he") - 3, ripped=wf("power", "ripped"), avenger=wf("power", "avenger"), half=wf("power", "half"),
-    plan=st("plan") - 3, plDoom=wf("plan", "doom"), doesnt=wf("plan", "doesn't"), plHim=wf("plan", "him"),
-    planB=wf("plan", "he") - 3, fights=wf("plan", "fights"), inside=wf("plan", "inside"), plHim2=wf("plan", "him", 1),
-    void=st("void") - 3, worst=wf("void", "worst"), enemy=wf("void", "enemy"), lives=wf("void", "lives"), vInside=wf("void", "inside"), head=wf("void", "head"),
-    voidB=wf("void", "the") - 3, voidWord=wf("void", "void"),
-    spell=st("spell") - 4, spellWord=wf("spell", "spell"), all=wf("spell", "all"), need=wf("spell", "need"),
-    travel=st("no") - 14, no=st("no") - 1, noAudio=round(na * FPS), turn=round(L["no"]["end"] * FPS) + 3, erupt=round(L["no"]["end"] * FPS) + 19,
-    awake=st("awake") - 4, hero=wf("awake", "hero"), gone=wf("awake", "gone"), awakeB=wf("awake", "but") - 3, aVoid=wf("awake", "void"), awakeWord=wf("awake", "awake"),
-    awakeC=wf("awake", "and") - 3, it=wf("awake", "it"), nott=wf("awake", "not"), orders=wf("awake", "orders"),
-    question=st("question") - 3, who=wf("question", "who"), wins=wf("question", "wins"), split=wf("question", "doom") - 5, doomWord=wf("question", "doom"), voidQ=wf("question", "void"),
-    end=round(len(x) / SR * FPS),
-)
+import importlib
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+C = importlib.import_module(f"videos.{VIDEO}").cues(wf, st, L, FPS, dict(na=na, total=len(x) / SR))
 n = int(np.ceil(len(x) / SR * FPS)); amp = []
 for i in range(n):
     seg = x[int(i * SR / FPS): int((i + 1) * SR / FPS)]; amp.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)
 mx = max(amp) or 1.0
 os.makedirs("src/data", exist_ok=True)
-json.dump(dict(fps=FPS, duration=round(len(x) / SR, 3), lines=lines, cues=C, amp=[round(a / mx, 3) for a in amp]), open("src/data/timeline.json", "w"), indent=1)
+json.dump(dict(fps=FPS, duration=round(len(x) / SR, 3), lines=lines, cues=C, amp=[round(a / mx, 3) for a in amp]), open(TIMELINE, "w"), indent=1)
 for l in lines: print(f"{l['start']:6.2f}-{l['end']:6.2f}  {l['speaker']:8s} {l['text']}")
 print("cues:", C)

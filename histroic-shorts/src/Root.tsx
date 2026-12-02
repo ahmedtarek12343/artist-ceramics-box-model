@@ -3,6 +3,7 @@ import { Composition } from "remotion";
 import "./comic3d/overlays/fonts";
 import { HOOK_FRAMES, SentryVsDoom, TOTAL_FRAMES } from "./scenes/SentryVsDoom";
 import { Thumbnail } from "./scenes/Thumbnail";
+import { SpideyTest } from "./scenes/SpideyTest";
 
 export const Root: React.FC = () => (
   <>
@@ -10,6 +11,8 @@ export const Root: React.FC = () => (
     <Composition id="SentryVsDoom" component={SentryVsDoom} durationInFrames={TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* Still thumbnail (change the text with --props='{"text":"..."}'). */}
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ text: "0 PUNCHES" }} />
+    {/* Look test for the Spider-Man card and rooftop set. */}
+    <Composition id="SpideyTest" component={SpideyTest} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ close: false, symbiote: 0 }} />
     {/* Just the hook, as a quick style test. */}
     <Composition id="HookTest" component={SentryVsDoom} durationInFrames={HOOK_FRAMES} fps={30} width={1080} height={1920} />
   </>
