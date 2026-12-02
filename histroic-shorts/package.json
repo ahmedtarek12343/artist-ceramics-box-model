@@ -1,0 +1,26 @@
+{
+  "name": "histroic-shorts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Histroic animated Shorts: 2.5D cel-shaded comic-book style (Remotion + three.js)",
+  "scripts": {
+    "dev": "remotion studio src/index.ts",
+    "render:hook": "remotion render src/index.ts HookTest out/hook-test.mp4",
+    "still:hook": "remotion still src/index.ts HookTest out/hook-frame0.png --frame=0",
+    "lipsync": "node scripts/lipsync.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bangers": "^5.3.0",
+    "@react-three/fiber": "^9.8.2",
+    "@remotion/cli": "^4.0.548",
+    "@remotion/fonts": "^4.0.548",
+    "@remotion/three": "^4.0.548",
+    "@types/react": "^19.3.3",
+    "@types/three": "^0.187.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.548",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2"
+  }
+}
