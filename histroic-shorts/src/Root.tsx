@@ -7,6 +7,7 @@ import { SpideyTest } from "./scenes/SpideyTest";
 import { SpideyDoomsday, SPIDEY_TOTAL_FRAMES } from "./scenes/SpideyDoomsday";
 import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
 import { FLASH_TOTAL_FRAMES, FlashUnbeatable } from "./scenes/FlashUnbeatable";
+import { WitchLook } from "./scenes/WitchLook";
 import { FlashLook } from "./scenes/FlashLook";
 import { BuddySheet } from "./scenes/BuddySheet";
 import { COST_TOTAL_FRAMES, SpideyCost } from "./scenes/SpideyCost";
@@ -24,6 +25,7 @@ export const Root: React.FC = () => (
     <Composition id="BuddySheet" component={BuddySheet} durationInFrames={30} fps={30} width={1080} height={1920} />
     {/* "Why the Flash is impossible to defeat" */}
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="WitchLook" component={WitchLook} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="FlashLook" component={FlashLook} durationInFrames={60} fps={30} width={1080} height={1920} />
     {/* Still thumbnail (change the text with --props='{"text":"..."}'). */}
     <Composition id="Thumbnail" component={Thumbnail} durationInFrames={30} fps={30} width={1080} height={1920} defaultProps={{ text: "0 PUNCHES" }} />
