@@ -5,121 +5,741 @@
    "shot": 1,
    "text": "Nobody has played this game in eight years.",
    "start": 0.0,
-   "end": 2.263
+   "end": 2.229,
+   "words": [
+    {
+     "w": "Nobody",
+     "t": 0.0
+    },
+    {
+     "w": "has",
+     "t": 0.333
+    },
+    {
+     "w": "played",
+     "t": 0.573
+    },
+    {
+     "w": "this",
+     "t": 0.813
+    },
+    {
+     "w": "game",
+     "t": 1.053
+    },
+    {
+     "w": "in",
+     "t": 1.293
+    },
+    {
+     "w": "eight",
+     "t": 1.453
+    },
+    {
+     "w": "years.",
+     "t": 1.853
+    }
+   ]
   },
   {
    "shot": 1,
    "text": "So who is that on the roof?",
    "start": 2.503,
-   "end": 3.941
+   "end": 4.034,
+   "words": [
+    {
+     "w": "So",
+     "t": 2.52
+    },
+    {
+     "w": "who",
+     "t": 2.76
+    },
+    {
+     "w": "is",
+     "t": 2.92
+    },
+    {
+     "w": "that",
+     "t": 3.16
+    },
+    {
+     "w": "on",
+     "t": 3.4
+    },
+    {
+     "w": "the",
+     "t": 3.48
+    },
+    {
+     "w": "roof?",
+     "t": 3.64
+    }
+   ]
   },
   {
    "shot": 2,
    "text": "I joined the empty server.",
    "start": 4.595,
-   "end": 6.051
+   "end": 6.063,
+   "words": [
+    {
+     "w": "I",
+     "t": 4.595
+    },
+    {
+     "w": "joined",
+     "t": 4.636
+    },
+    {
+     "w": "the",
+     "t": 5.036
+    },
+    {
+     "w": "empty",
+     "t": 5.196
+    },
+    {
+     "w": "server.",
+     "t": 5.596
+    }
+   ]
   },
   {
    "shot": 2,
    "text": "Every base was dust and broken blocks.",
    "start": 6.251,
-   "end": 8.491
+   "end": 8.538,
+   "words": [
+    {
+     "w": "Every",
+     "t": 6.251
+    },
+    {
+     "w": "base",
+     "t": 6.447
+    },
+    {
+     "w": "was",
+     "t": 6.847
+    },
+    {
+     "w": "dust",
+     "t": 7.007
+    },
+    {
+     "w": "and",
+     "t": 7.407
+    },
+    {
+     "w": "broken",
+     "t": 7.567
+    },
+    {
+     "w": "blocks.",
+     "t": 8.047
+    }
+   ]
   },
   {
    "shot": 3,
    "text": "Except one.",
    "start": 8.791,
-   "end": 9.606
+   "end": 9.643,
+   "words": [
+    {
+     "w": "Except",
+     "t": 8.791
+    },
+    {
+     "w": "one.",
+     "t": 9.323
+    }
+   ]
   },
   {
    "shot": 3,
    "text": "A treehouse, and a player on its roof, placing a single block.",
    "start": 9.886,
-   "end": 13.379
+   "end": 13.247,
+   "words": [
+    {
+     "w": "A",
+     "t": 9.886
+    },
+    {
+     "w": "treehouse,",
+     "t": 9.988
+    },
+    {
+     "w": "and",
+     "t": 10.628
+    },
+    {
+     "w": "a",
+     "t": 10.788
+    },
+    {
+     "w": "player",
+     "t": 10.948
+    },
+    {
+     "w": "on",
+     "t": 11.268
+    },
+    {
+     "w": "its",
+     "t": 11.428
+    },
+    {
+     "w": "roof,",
+     "t": 11.588
+    },
+    {
+     "w": "placing",
+     "t": 11.988
+    },
+    {
+     "w": "a",
+     "t": 12.388
+    },
+    {
+     "w": "single",
+     "t": 12.468
+    },
+    {
+     "w": "block.",
+     "t": 12.868
+    }
+   ]
   },
   {
    "shot": 4,
    "text": "But he never moved again.",
    "start": 13.719,
-   "end": 15.031
+   "end": 14.918,
+   "words": [
+    {
+     "w": "But",
+     "t": 13.719
+    },
+    {
+     "w": "he",
+     "t": 13.788
+    },
+    {
+     "w": "never",
+     "t": 13.96
+    },
+    {
+     "w": "moved",
+     "t": 14.219
+    },
+    {
+     "w": "again.",
+     "t": 14.564
+    }
+   ]
   },
   {
    "shot": 4,
    "text": "No chat. No wave. Nothing at all.",
    "start": 15.251,
-   "end": 17.368
+   "end": 17.527,
+   "words": [
+    {
+     "w": "No",
+     "t": 15.305
+    },
+    {
+     "w": "chat.",
+     "t": 15.459
+    },
+    {
+     "w": "No",
+     "t": 15.998
+    },
+    {
+     "w": "wave.",
+     "t": 16.152
+    },
+    {
+     "w": "Nothing",
+     "t": 16.844
+    },
+    {
+     "w": "at",
+     "t": 17.152
+    },
+    {
+     "w": "all.",
+     "t": 17.383
+    }
+   ]
   },
   {
    "shot": 5,
    "text": "Then I saw a wooden sign by the ladder.",
    "start": 17.728,
-   "end": 19.723
+   "end": 19.548,
+   "words": [
+    {
+     "w": "Then",
+     "t": 17.728
+    },
+    {
+     "w": "I",
+     "t": 17.828
+    },
+    {
+     "w": "saw",
+     "t": 17.99
+    },
+    {
+     "w": "a",
+     "t": 18.232
+    },
+    {
+     "w": "wooden",
+     "t": 18.312
+    },
+    {
+     "w": "sign",
+     "t": 18.635
+    },
+    {
+     "w": "by",
+     "t": 18.877
+    },
+    {
+     "w": "the",
+     "t": 19.038
+    },
+    {
+     "w": "ladder.",
+     "t": 19.2
+    }
+   ]
   },
   {
    "shot": 5,
    "text": "It said: Waiting for Sam.",
    "start": 19.943,
-   "end": 21.332
+   "end": 21.441,
+   "words": [
+    {
+     "w": "It",
+     "t": 19.943
+    },
+    {
+     "w": "said:",
+     "t": 20.075
+    },
+    {
+     "w": "Waiting",
+     "t": 20.608
+    },
+    {
+     "w": "for",
+     "t": 20.912
+    },
+    {
+     "w": "Sam.",
+     "t": 21.065
+    }
+   ]
   },
   {
    "shot": 6,
    "text": "My name is Sam.",
    "start": 21.832,
-   "end": 22.834
+   "end": 22.849,
+   "words": [
+    {
+     "w": "My",
+     "t": 21.832
+    },
+    {
+     "w": "name",
+     "t": 21.929
+    },
+    {
+     "w": "is",
+     "t": 22.089
+    },
+    {
+     "w": "Sam.",
+     "t": 22.329
+    }
+   ]
   },
   {
    "shot": 6,
    "text": "And I hadn't told anyone here.",
    "start": 23.134,
-   "end": 24.635
+   "end": 24.641,
+   "words": [
+    {
+     "w": "And",
+     "t": 23.134
+    },
+    {
+     "w": "I",
+     "t": 23.227
+    },
+    {
+     "w": "hadn't",
+     "t": 23.387
+    },
+    {
+     "w": "told",
+     "t": 23.707
+    },
+    {
+     "w": "anyone",
+     "t": 23.947
+    },
+    {
+     "w": "here.",
+     "t": 24.347
+    }
+   ]
   },
   {
    "shot": 7,
    "text": "You see, this game deletes any build left untouched for thirty days.",
    "start": 25.055,
-   "end": 28.746
+   "end": 28.914,
+   "words": [
+    {
+     "w": "You",
+     "t": 25.055
+    },
+    {
+     "w": "see,",
+     "t": 25.159
+    },
+    {
+     "w": "this",
+     "t": 25.628
+    },
+    {
+     "w": "game",
+     "t": 25.862
+    },
+    {
+     "w": "deletes",
+     "t": 26.175
+    },
+    {
+     "w": "any",
+     "t": 26.644
+    },
+    {
+     "w": "build",
+     "t": 26.878
+    },
+    {
+     "w": "left",
+     "t": 27.268
+    },
+    {
+     "w": "untouched",
+     "t": 27.581
+    },
+    {
+     "w": "for",
+     "t": 28.05
+    },
+    {
+     "w": "thirty",
+     "t": 28.206
+    },
+    {
+     "w": "days.",
+     "t": 28.596
+    }
+   ]
   },
   {
    "shot": 7,
    "text": "That means someone had logged in every month, for eight years, to place one block.",
    "start": 29.006,
-   "end": 33.321
+   "end": 33.294,
+   "words": [
+    {
+     "w": "That",
+     "t": 29.006
+    },
+    {
+     "w": "means",
+     "t": 29.141
+    },
+    {
+     "w": "someone",
+     "t": 29.461
+    },
+    {
+     "w": "had",
+     "t": 29.781
+    },
+    {
+     "w": "logged",
+     "t": 29.941
+    },
+    {
+     "w": "in",
+     "t": 30.341
+    },
+    {
+     "w": "every",
+     "t": 30.501
+    },
+    {
+     "w": "month,",
+     "t": 30.741
+    },
+    {
+     "w": "for",
+     "t": 31.061
+    },
+    {
+     "w": "eight",
+     "t": 31.221
+    },
+    {
+     "w": "years,",
+     "t": 31.621
+    },
+    {
+     "w": "to",
+     "t": 32.101
+    },
+    {
+     "w": "place",
+     "t": 32.261
+    },
+    {
+     "w": "one",
+     "t": 32.581
+    },
+    {
+     "w": "block.",
+     "t": 32.821
+    }
+   ]
   },
   {
    "shot": 8,
    "text": "I checked his username.",
    "start": 33.741,
-   "end": 35.028
+   "end": 35.082,
+   "words": [
+    {
+     "w": "I",
+     "t": 33.741
+    },
+    {
+     "w": "checked",
+     "t": 33.756
+    },
+    {
+     "w": "his",
+     "t": 34.236
+    },
+    {
+     "w": "username.",
+     "t": 34.396
+    }
+   ]
   },
   {
    "shot": 8,
    "text": "Leo.",
    "start": 35.328,
-   "end": 35.873
+   "end": 35.865,
+   "words": [
+    {
+     "w": "Leo.",
+     "t": 35.328
+    }
+   ]
   },
   {
    "shot": 8,
    "text": "My big brother.",
    "start": 36.173,
-   "end": 37.09
+   "end": 37.022,
+   "words": [
+    {
+     "w": "My",
+     "t": 36.173
+    },
+    {
+     "w": "big",
+     "t": 36.383
+    },
+    {
+     "w": "brother.",
+     "t": 36.623
+    }
+   ]
   },
   {
    "shot": 8,
    "text": "We built this treehouse when I was nine, before he moved away.",
    "start": 37.43,
-   "end": 40.826
+   "end": 40.962,
+   "words": [
+    {
+     "w": "We",
+     "t": 37.43
+    },
+    {
+     "w": "built",
+     "t": 37.518
+    },
+    {
+     "w": "this",
+     "t": 37.838
+    },
+    {
+     "w": "treehouse",
+     "t": 37.998
+    },
+    {
+     "w": "when",
+     "t": 38.638
+    },
+    {
+     "w": "I",
+     "t": 38.798
+    },
+    {
+     "w": "was",
+     "t": 38.878
+    },
+    {
+     "w": "nine,",
+     "t": 39.118
+    },
+    {
+     "w": "before",
+     "t": 39.758
+    },
+    {
+     "w": "he",
+     "t": 40.078
+    },
+    {
+     "w": "moved",
+     "t": 40.238
+    },
+    {
+     "w": "away.",
+     "t": 40.638
+    }
+   ]
   },
   {
    "shot": 9,
    "text": "So I climbed up and placed the last block on the roof.",
    "start": 41.286,
-   "end": 44.164
+   "end": 44.102,
+   "words": [
+    {
+     "w": "So",
+     "t": 41.286
+    },
+    {
+     "w": "I",
+     "t": 41.404
+    },
+    {
+     "w": "climbed",
+     "t": 41.564
+    },
+    {
+     "w": "up",
+     "t": 41.964
+    },
+    {
+     "w": "and",
+     "t": 42.124
+    },
+    {
+     "w": "placed",
+     "t": 42.284
+    },
+    {
+     "w": "the",
+     "t": 42.604
+    },
+    {
+     "w": "last",
+     "t": 42.764
+    },
+    {
+     "w": "block",
+     "t": 43.004
+    },
+    {
+     "w": "on",
+     "t": 43.404
+    },
+    {
+     "w": "the",
+     "t": 43.564
+    },
+    {
+     "w": "roof.",
+     "t": 43.644
+    }
+   ]
   },
   {
    "shot": 10,
    "text": "He turned around and typed: took you long enough.",
    "start": 44.664,
-   "end": 47.204
+   "end": 47.094,
+   "words": [
+    {
+     "w": "He",
+     "t": 44.664
+    },
+    {
+     "w": "turned",
+     "t": 44.664
+    },
+    {
+     "w": "around",
+     "t": 45.043
+    },
+    {
+     "w": "and",
+     "t": 45.283
+    },
+    {
+     "w": "typed:",
+     "t": 45.443
+    },
+    {
+     "w": "took",
+     "t": 46.083
+    },
+    {
+     "w": "you",
+     "t": 46.403
+    },
+    {
+     "w": "long",
+     "t": 46.563
+    },
+    {
+     "w": "enough.",
+     "t": 46.803
+    }
+   ]
   }
  ]
 }

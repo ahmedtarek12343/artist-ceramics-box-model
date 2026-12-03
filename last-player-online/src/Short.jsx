@@ -10,27 +10,11 @@ import {update, CUTS, DIPS, EV} from './timeline.js';
 import {clamp, sat, smooth, ease, outBack, lerp, HAND} from './kit.js';
 import times from './sentence_times.json';
 
-// ---------- word timing for captions (proportional inside each real sentence) ----------
+// ---------- word timing for captions: real word starts measured from the narration ----------
 function buildChunks() {
   const chunks = [];
   for (const s of times.sentences) {
-    const words = s.text.split(' ');
-    const wts = words.map((w) => {
-      const core = w.replace(/[^A-Za-z0-9']/g, '');
-      let x = core.length + 1.6;
-      if (/[,]$/.test(w)) x += 2.6;
-      if (/[.?:]$/.test(w)) x += 4.0;
-      return x;
-    });
-    // the pause after the final word belongs to the gap, not the sentence
-    wts[wts.length - 1] -= 3.4;
-    const total = wts.reduce((a, b) => a + b, 0);
-    let acc = 0;
-    const timed = words.map((w, i) => {
-      const st = s.start + (acc / total) * (s.end - s.start);
-      acc += wts[i];
-      return {w, start: st, end: s.start + (acc / total) * (s.end - s.start)};
-    });
+    const timed = s.words.map((w, i) => ({w: w.w, start: w.t, end: i + 1 < s.words.length ? s.words[i + 1].t : s.end}));
     let cur = [];
     const flush = () => { if (cur.length) { chunks.push({words: cur, start: cur[0].start, end: cur[cur.length - 1].end}); cur = []; } };
     for (const wd of timed) {

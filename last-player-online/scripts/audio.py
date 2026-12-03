@@ -1,7 +1,9 @@
-# Builds the full soundtrack: narration + synthesized piano score + sound effects -> public/mix.wav
+# Builds the full soundtrack: narration + synthesized piano score + sound effects (SFX Kit, CC0) -> public/mix.wav
+import json
 import numpy as np, soundfile as sf
 SR = 44100
-vo, _ = sf.read('out/vo44.wav'); vo = vo.astype(np.float32)
+vo, _ = sf.read('public/voiceover.wav'); vo = vo.astype(np.float32)
+assert _ == SR and vo.ndim == 1
 DUR = 50.4; N = int(DUR * SR)
 music = np.zeros(N + SR * 4, np.float32); sfx = np.zeros(N + SR * 4, np.float32)
 rs = np.random.RandomState(4)
@@ -97,50 +99,89 @@ chord(48.9, [36, 48, 55, 62, 64, 67, 74, 79], 1.0, 0.06)
 add(music, 47.3, pad([48, 55, 60, 64, 67], 3.4, 2.0))
 
 # ---------------- sound effects ----------------
-add(sfx, 0.0, sweep(95, 38, 1.2, 0.9, decay=0.45))                             # opening boom
-add(sfx, 0.0, noise(2.4, 150, 1400, 0.22, env=lambda u: 0.4 + 0.6 * u))        # wind rush
-for t0, v in ((0.945, 1.0), (1.266, 0.8), (1.416, 0.9)): thud(t0, v)               # blocks dropping
-add(sfx, 1.9, noise(0.55, 800, 9000, 0.26, env=lambda u: u ** 3))               # riser
-add(sfx, 2.45, sweep(80, 36, 1.3, 1.0, decay=0.5)); add(sfx, 2.45, noise(0.25, 300, 5000, 0.35))   # smash cut
-add(sfx, 1.72, noise(0.035, 900, 6000, 0.5)); add(sfx, 1.8, noise(0.03, 700, 4000, 0.35)); thud(1.93, 0.9)   # the plate flips over
-for i, n in enumerate([88, 93]): bell(1.95 + i * 0.12, n, 0.9, 1.0)            # ... and shows 1
-for t0 in (3.1, 3.75): add(sfx, t0, sweep(70, 45, 0.25, 0.5, decay=0.1))       # heartbeat
-whoosh(4.1, 0.5, 1.3)
-for i, n in enumerate([84, 88, 91]): bell(4.45 + i * 0.07, n, 0.7, 0.9)       # spawn
-for k in range(11): thud(5.0 + k * 0.331, 0.5 + 0.1 * (k % 2))               # footsteps
-whoosh(8.45, 0.45, 0.9)
-pop(12.78, 1.0, 1.3); bell(12.8, 88, 0.5, 0.8)                                # Leo's block
-for t0 in (13.7, 14.35): add(sfx, t0, sweep(260, 520, 0.16, 0.22, decay=0.1)); thud(t0 + 0.5, 0.6)
-add(sfx, 14.05, sweep(700, 1300, 0.08, 0.3)); add(sfx, 15.2, sweep(700, 1300, 0.08, 0.3))    # chat bubbles
-for t0 in (6.35 + 0.75, 7.6 + 0.67): thud(t0, 0.9)                          # ruin blocks falling
-for k in range(5): thud(17.65 + k * 0.331, 0.5)
-add(sfx, 19.95, sweep(90, 45, 0.9, 0.7, decay=0.35)); bell(20.35, 69, 0.9, 2.2); bell(20.35, 76, 0.6, 2.2)   # the sign
-add(sfx, 21.8, sweep(500, 1000, 0.12, 0.25)); pop(22.95, 1.3, 0.8)
-for t0 in (26.25, 27.15, 28.05):                                              # deletions
-    add(sfx, t0, sweep(1300, 120, 0.4, 0.22, 'saw', 0.2)); add(sfx, t0, noise(0.5, 400, 6000, 0.3)); add(sfx, t0, sweep(110, 40, 0.5, 0.6, decay=0.2))
-whoosh(24.7, 0.4, 0.8); whoosh(26.75, 0.5, 0.7); whoosh(27.65, 0.5, 0.7); whoosh(28.7, 0.45, 0.9)
+# Kit sounds are loudness-matched; each is placed so its sync point meets the on-screen moment,
+# and comes down by its own "under voiceover" amount wherever it lands on speech.
+META = json.load(open('assets/sfx/meta.json'))
+kit = np.zeros((N + SR * 6, 2), np.float32)
+vo_env = np.zeros(N + SR * 6, np.float32); vo_env[:len(vo)] = np.abs(vo)
+_w = int(0.06 * SR); vo_env = np.convolve(vo_env, np.ones(_w) / _w, 'same')
+_cache = {}
+def load(name):
+    if name not in _cache:
+        a, sr = sf.read(f'assets/sfx/{name}.flac', dtype='float32')
+        if a.ndim == 1: a = np.stack([a, a], 1)
+        n = int(len(a) * SR / sr); x = np.linspace(0, len(a) - 1, n)
+        _cache[name] = np.stack([np.interp(x, np.arange(len(a)), a[:, c]) for c in (0, 1)], 1).astype(np.float32)
+    return _cache[name]
+def cue(t, name, db=0.0, duck=True):
+    m = META[name]; a = load(name); t0 = t - m['sync']; i = int(round(t0 * SR))
+    if i < 0: a = a[-i:]; i = 0
+    if duck and vo_env[int(t * SR):int((t + min(0.35, m['dur'])) * SR) + 1].mean() > 0.02: db += m['uv']
+    j = min(len(kit), i + len(a)); kit[i:j] += a[:j - i] * 10 ** (db / 20)
+
+# -- hook: rush down the dead street, the counter flips, smash cut to the roof
+cue(0.0, 'boom-hit-strong', 2); cue(0.0, 'bass-rumble-medium', -2)
+add(sfx, 0.0, noise(2.45, 150, 1400, 0.16, env=lambda u: 0.4 + 0.6 * u))        # wind bed
+cue(0.6, 'whoosh-slow-hard', -2)
+cue(0.945, 'impact-heavy-firm', -1); cue(1.266, 'impact-medium-firm', 0); cue(1.416, 'impact-heavy-hard', -3)
+cue(1.98, 'appear-flip-slow', 5); cue(1.98, 'mechanical-switch-heavy', 3); cue(2.03, 'tone-ding-high', 2)
+cue(2.45, 'reverse-whoosh-short-strong', 0); cue(2.45, 'cinematic-drum-big', 2); cue(2.45, 'bass-sub-drop-medium', -1)
+for t0 in (3.12, 3.86): cue(t0, 'bass-808-short', -5, False); cue(t0 + 0.24, 'bass-808-short', -9, False)   # heartbeat
+cue(4.4, 'riser-1s-soft', 2); cue(4.4, 'whoosh-medium-hard', -1)
+# -- the dead town
+cue(4.44, 'appear-materialise', 4); cue(4.5, 'shimmer-short-bright', 0)
+add(sfx, 4.4, noise(4.3, 120, 900, 0.07, env=lambda u: 0.6 + 0.4 * np.sin(u * 9)))  # wind bed
+cue(5.0, 'bass-rumble-long', -8)
+for k in range(11): cue(5.0 + k * 0.331, 'impact-light-soft' if k % 2 else 'impact-medium-soft', 1 if k % 2 else -5)
+cue(7.1, 'impact-heavy-firm', -2); cue(7.46, 'foley-wood-touch', -3); cue(8.27, 'impact-heavy-hard', -5)
+# -- the one treehouse
+cue(8.65, 'whoosh-slow-medium', 0); cue(8.72, 'boom-hit-soft', 4); cue(9.3, 'shimmer-medium-soft', 3)
+cue(10.7, 'whoosh-slow-soft', 0); cue(12.35, 'whoosh-fast-soft', 2)
+cue(12.78, 'impact-medium-firm', 3); cue(12.78, 'pop-medium-in', 3); cue(12.8, 'tone-ding-mid', -1); cue(12.82, 'shimmer-short-soft', 0)
+# -- he never moves
+cue(13.55, 'whoosh-fast-medium', -2)
+for t0 in (13.7, 14.35): cue(t0 + 0.12, 'whoosh-fast-soft', 2); cue(t0 + 0.5, 'impact-medium-soft', 0)
+cue(14.05, 'notification-message-out-soft', 3); cue(15.2, 'notification-message-out-clear', 0)
+cue(16.6, 'foley-fabric-slide', 3); cue(17.0, 'notification-failure-low', -1)
+# -- the sign
+cue(17.55, 'whoosh-slow-soft', 2)
+for k in range(5): cue(17.65 + k * 0.331, 'impact-light-soft', 0)
+cue(20.95, 'riser-2s-soft', 2); cue(20.97, 'boom-hit-medium', 5); cue(20.97, 'bass-sub-drop-short', -1); cue(21.0, 'tone-ding-low', 2)
+# -- my name is Sam
+cue(22.95, 'riser-1s-soft', 0); cue(22.95, 'pop-large-in', 2); cue(23.0, 'notification-attention-clear', -3)
+for t0 in (23.62, 24.3): cue(t0, 'bass-808-short', -5, False); cue(t0 + 0.24, 'bass-808-short', -9, False)
+# -- thirty days: untouched builds are deleted
+cue(24.85, 'whoosh-medium-hard', -2); cue(25.0, 'time-clock-fast', 3)
+for t0 in (26.25, 27.15, 28.05):
+    cue(t0, 'digital-glitch-clear', 3); cue(t0, 'appear-burst', 4); cue(t0 + 0.04, 'impact-deep-hard', -3)
+cue(26.75, 'whoosh-fast-medium', -3); cue(27.65, 'whoosh-fast-medium', -3)
+# -- eight years of one block a month
+cue(28.9, 'whoosh-slow-medium', 0); cue(33.15, 'riser-4s-soft', 0)
 penta = [60, 62, 64, 67, 69]
 for i in range(39):                                                           # 39 blocks, rising scale
     n = penta[i % 5] + 12 * (i // 10) + 12
     t0 = 29.1 + (i / 39.99) * 4.05
-    add(sfx, t0, piano(n, 0.5, 0.75, 0.6)); add(sfx, t0, noise(0.02, 2000, 8000, 0.05))
-bell(33.15, 96, 0.8, 1.2); whoosh(33.4, 0.4, 0.8)
-pop(35.33, 0.8, 1.0); add(sfx, 35.33, sweep(80, 42, 0.8, 0.6, decay=0.3))     # "Leo"
-add(sfx, 36.95, noise(0.7, 3000, 12000, 0.16, env=lambda u: u ** 2))          # into the flashback
-for i in range(16): pop(37.4 + i * 0.2, 1.2 + 0.05 * (i % 4), 0.35)
-for i, n in enumerate([91, 88, 84, 79]): bell(39.9 + i * 0.1, n, 0.55, 1.2)   # he is gone
-whoosh(40.85, 0.45, 0.9)
-for k in range(8): add(sfx, 41.1 + k * 0.17, noise(0.035, 500, 2500, 0.3)); add(sfx, 41.1 + k * 0.17, sweep(420, 300, 0.05, 0.2))
-pop(43.72, 0.8, 1.8); add(sfx, 43.72, sweep(70, 38, 1.0, 0.8, decay=0.4))     # the last block
-for i, n in enumerate([84, 88, 91, 96, 100]): bell(43.74 + i * 0.07, n, 0.7, 1.8)
-add(sfx, 43.72, noise(1.6, 4000, 14000, 0.12, env=lambda u: np.exp(-u * 4)))
-whoosh(44.75, 0.6, 0.7); thud(45.5, 1.0)
-for i in range(20): add(sfx, 46.0 + i * (1.15 / 20), sweep(1900 + 150 * (i % 3), 1500, 0.02, 0.16))
-bell(47.3, 91, 0.6, 2.0)
-whoosh(47.35, 0.45, 0.5); thud(47.8, 0.7)                                       # the hug
-for i, n in enumerate([84, 88, 91, 96]): bell(47.82 + i * 0.09, n, 0.45, 1.6)
-whoosh(48.75, 0.4, 0.5); add(sfx, 49.1, sweep(700, 1300, 0.08, 0.3))
-for i, n in enumerate([96, 100, 103]): bell(49.3 + i * 0.12, n, 0.4, 1.4)
+    add(sfx, t0, piano(n, 0.5, 0.5, 0.6)); cue(t0, 'data-tick', 1, False)
+cue(33.2, 'tone-ding-high', 1); cue(33.22, 'shimmer-medium-bright', 1)
+# -- Leo
+cue(35.33, 'reverse-whoosh-long-soft', 0); cue(35.33, 'cinematic-drum-big', 3, False); cue(35.33, 'bass-sub-drop-medium', 0, False); cue(35.35, 'pop-large-in', 0)
+# -- flashback
+cue(37.25, 'reverse-whoosh-medium-soft', 2); cue(37.27, 'shimmer-long-soft', 3)
+for k in range(1, 20): cue(37.3 + k / 19 * 3.3, 'impact-light-firm' if k % 3 else 'foley-wood-touch', 1 if k % 3 else -2)
+cue(39.92, 'appear-dissolve', 5); cue(39.95, 'faller-1s-soft', 2)
+# -- the climb and the last block
+cue(41.05, 'whoosh-medium-medium', -1)
+for k in range(8): cue(41.12 + k * 0.17, 'foley-wood-touch', 1)
+cue(43.72, 'riser-2s-strong', -4); cue(43.05, 'whoosh-fast-soft', 2)
+cue(43.72, 'impact-heavy-firm', 0); cue(43.72, 'boom-hit-strong', 4); cue(43.74, 'tone-ding-mid', 1); cue(43.76, 'shimmer-long-sparkle', 3)
+# -- he turns around
+cue(45.0, 'whoosh-medium-soft', 3); cue(45.5, 'impact-medium-firm', 1)
+for i, ch in enumerate('took you long enough'):
+    cue(46.0 + i * (1.15 / 20), 'keyboard-space-soft' if ch == ' ' else ('keyboard-letter-medium' if i % 2 else 'keyboard-letter-soft'), 5, False)
+cue(47.17, 'keyboard-return-firm', 6); cue(47.24, 'notification-message-out-clear', 0)
+# -- the hug, then the two of them on the wall
+cue(47.5, 'whoosh-fast-soft', 2); cue(47.8, 'foley-fabric-touch', 5); cue(47.8, 'impact-medium-soft', 2); cue(47.8, 'boom-hit-soft', 5); cue(47.86, 'shimmer-medium-soft', 3)
+cue(48.9, 'move-zoom-out', 0); cue(49.1, 'notification-message-in-soft', 3); cue(49.32, 'shimmer-long-soft', 1)
 
 # ---------------- reverb + mix ----------------
 def reverb(x, secs=2.0, wet=0.3):
@@ -151,15 +192,20 @@ def reverb(x, secs=2.0, wet=0.3):
     return x + wet * y * np.max(np.abs(x))
 music = reverb(music, 2.4, 0.35); sfx = reverb(sfx, 1.2, 0.18)
 music /= np.max(np.abs(music)); sfx /= np.max(np.abs(sfx))
-# duck the score under the narration
+# narration sits at about -16 LUFS (measured -18.8 at this peak level, so +2.8 dB); kit sounds stay at their own level
+VO_GAIN = 10 ** (2.8 / 20)
 v = np.zeros(len(music), np.float32); v[:len(vo)] = np.abs(vo)
 w = int(0.25 * SR); env = np.convolve(v, np.ones(w) / w, 'same'); env = np.clip(env / 0.05, 0, 1)
-duck = 1 - 0.45 * env
-mix = np.zeros(len(music), np.float32)
-mix[:len(vo)] += vo * 1.0
-mix += music * 0.33 * duck + sfx * 0.42
+duck = 1 - 0.45 * env                                                       # the score ducks under the narration
+mono = np.zeros(len(music), np.float32)
+mono[:len(vo)] += vo * VO_GAIN
+mono += music * 0.46 * duck + sfx * 0.16
+L = min(len(mono), len(kit))
+mix = kit[:L] * 1.0 + mono[:L, None]
 mix = mix[:N]
-fade = int(1.1 * SR); mix[-fade:] *= np.linspace(1, 0, fade) ** 1.5
-mix = np.tanh(mix * 1.15) / np.tanh(1.15) * 0.93
-sf.write('public/mix.wav', np.stack([mix, mix], 1), SR)
+fade = int(1.1 * SR); mix[-fade:] *= (np.linspace(1, 0, fade) ** 1.5)[:, None]
+mix = np.tanh(mix * 0.8) / np.tanh(0.8) * 0.8                              # soft limiter
+mix = mix / np.max(np.abs(mix)) * 0.94
+sf.write('public/mix.wav', mix, SR)
+sf.write('out/stem_sfx.wav', kit[:N] + (sfx[:N] * 0.16)[:, None], SR); sf.write('out/stem_music.wav', music[:N] * 0.46, SR)
 print('mix', len(mix) / SR, 'peak', float(np.max(np.abs(mix))))
