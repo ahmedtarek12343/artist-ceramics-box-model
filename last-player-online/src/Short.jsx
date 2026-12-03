@@ -118,10 +118,31 @@ function makePost(renderer, w, h) {
 
 export const DURATION = times.duration;
 
-export const Short = ({q = 1}) => {
+// ---------- thumbnail: one still frame of the film with the hook as a title ----------
+const ThumbText = () => {
+  const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '26px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2};
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', top: 120, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
+        <div style={{...big, fontSize: 128, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>online for</div>
+        <div style={{...big, fontSize: 200, color: '#ffe03a', textShadow: '0 16px 0 #1b1114', whiteSpace: 'nowrap', marginTop: 14}}>8 years</div>
+      </div>
+      <div style={{position: 'absolute', top: 1500, left: 0, right: 0, fontFamily: HAND, fontSize: 132, lineHeight: 1, color: '#fffaf0', WebkitTextStroke: '16px #351f22', paintOrder: 'stroke fill', transform: 'rotate(-4deg)', textAlign: 'center'}}>who is that??</div>
+      <svg width="1080" height="1920" style={{position: 'absolute', left: 0, top: 0}}>
+        <path d="M 950 1440 C 975 1370, 920 1280, 810 1230" fill="none" stroke="#351f22" strokeWidth="34" strokeLinecap="round" />
+        <path d="M 810 1230 l 86 -2 M 810 1230 l 30 80" fill="none" stroke="#351f22" strokeWidth="34" strokeLinecap="round" />
+        <path d="M 950 1440 C 975 1370, 920 1280, 810 1230" fill="none" stroke="#fffaf0" strokeWidth="14" strokeLinecap="round" />
+        <path d="M 810 1230 l 86 -2 M 810 1230 l 30 80" fill="none" stroke="#fffaf0" strokeWidth="14" strokeLinecap="round" />
+      </svg>
+    </AbsoluteFill>
+  );
+};
+
+export const Short = ({q = 1, thumbT = null}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
-  const t = frame / fps;
+  const isThumb = thumbT !== null;
+  const t = isThumb ? thumbT : frame / fps;
   const canvasRef = useRef(null);
   const [handle] = useState(() => delayRender('fonts + world'));
   const [ready, setReady] = useState(false);
@@ -166,13 +187,13 @@ export const Short = ({q = 1}) => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <canvas ref={canvasRef} style={{width, height, filter: flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
+      <canvas ref={canvasRef} style={{width, height, filter: isThumb ? 'saturate(1.3) contrast(1.05) brightness(1.22)' : flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
       {/* vignette */}
       <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />
       <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />
       <YearCounter t={t} />
-      <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />
-      <Captions t={t} />
+      {isThumb ? <ThumbText /> : <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />}
+      {isThumb ? null : <Captions t={t} />}
     </AbsoluteFill>
   );
 };
