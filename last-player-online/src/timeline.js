@@ -5,11 +5,11 @@ import {GY, ROOF_Y} from './world.js';
 
 // shot boundaries, taken from the real sentence ends in sentence_times.json
 export const CUTS = {
-  s1: 0, s2: 4.4, s3: 8.65, s4: 13.55, s5: 17.55, s6: 21.6, s7a: 24.85, s7b: 28.9,
-  s8a: 33.55, s8b: 37.25, s9a: 41.05, s9b: 42.45, s10: 44.45, end: 48.8,
+  s1: 0, s1b: 2.38, s2: 4.4, s3: 8.65, s4: 13.55, s5: 17.55, s6: 21.6, s7a: 24.85, s7b: 28.9,
+  s8a: 33.55, s8b: 37.25, s9a: 41.05, s9b: 42.45, s10: 44.45, s11: 48.75, end: 50.4,
 };
 // cuts that change location or time get a short cream dip
-export const DIPS = [8.65, 24.85, 28.9, 33.55, 37.25, 41.05];
+export const DIPS = [4.4, 8.65, 24.85, 28.9, 33.55, 37.25, 41.05];
 
 export const EV = {
   place: 12.78, hello: 14.05, delete: [26.25, 27.15, 28.05], tlStart: 29.1, tlEnd: 33.15,
@@ -21,6 +21,7 @@ const MOODS = {
   alive: {top: '#3f86dc', bot: '#ffd9a6', fog: '#f1dcc0', near: 34, far: 150, sun: '#ffe6bd', sunI: 2.5, hs: '#cfe2ff', hg: '#8a7a58', hI: 1.25, ground: '#9a9488', cloud: '#fff4e4'},
   night: {top: '#1c2a55', bot: '#56679a', fog: '#4c5c8c', near: 30, far: 140, sun: '#9db4ff', sunI: 0.9, hs: '#7f93d0', hg: '#3a3f5c', hI: 0.95, ground: '#7c7c88', cloud: '#8f9cc8'},
   flash: {top: '#ffb054', bot: '#fff0cc', fog: '#ffe6bd', near: 30, far: 130, sun: '#fff1cf', sunI: 3.0, hs: '#ffe9c4', hg: '#b08a50', hI: 1.4, ground: '#b9a888', cloud: '#fff8ea'},
+  tease: {top: '#2a2250', bot: '#ff9658', fog: '#c58464', near: 30, far: 150, sun: '#ffae78', sunI: 0.9, hs: '#8a78c0', hg: '#3a3048', hI: 0.75, ground: '#6f6a70', cloud: '#ffb089'},
   gold: {top: '#5a78d6', bot: '#ffbd86', fog: '#f6cfa6', near: 34, far: 150, sun: '#ffd49a', sunI: 2.9, hs: '#ffdcc0', hg: '#8f744e', hI: 1.2, ground: '#a39680', cloud: '#ffe2cc'},
 };
 const cA = new THREE.Color(), cB = new THREE.Color();
@@ -71,6 +72,8 @@ const hide = (a) => { a.root.visible = false; };
 
 // camera plan (see camera_plan.md)
 const CAM = {
+  s1b: [{t: 2.38, p: [1.0, 10.0, 7.8], l: [-2.4, 11.3, 0.6]}, {t: 4.4, p: [-0.2, 10.4, 5.8], l: [-2.5, 11.45, 0.6]}],
+  s11: [{t: 48.75, p: [0.45, 10.9, 8.2], l: [0.2, 10.6, 2.5]}, {t: 50.4, p: [0.7, 11.3, 9.8], l: [0.2, 10.55, 2.5]}],
   s2: [{t: 4.4, p: [-45.6, 2.0, 10.6], l: [-47.8, 1.6, 6]}, {t: 6.3, p: [-43.4, 2.4, 12.0], l: [-45.4, 1.8, 5]}, {t: 8.65, p: [-39.0, 3.0, 13.4], l: [-41.6, 2.1, 3]}],
   s3: [{t: 8.65, p: [-5.0, 1.7, 19.5], l: [0, 5.2, 0]}, {t: 10.6, p: [-1.0, 5.5, 16.5], l: [0, 7.4, 0]}, {t: 13.2, p: [4.6, 12.0, 6.6], l: [-2.0, 10.4, 0.0]}],
   s4: [{t: 13.55, p: [-7.6, 1.0, 16.2], l: [-3.4, 5.0, 3]}, {t: 17.55, p: [-6.8, 1.6, 14.4], l: [-3.3, 5.2, 3]}],
@@ -87,6 +90,39 @@ const CAM = {
 
 const LEO_POS = [-2.5, ROOF_Y + 0.9, 0.6], LEO_BACK = Math.PI + 0.2, LEO_FRONT = 1.36;
 const LEO_END = [-1.5, ROOF_Y, 0.8];
+const SEASONS = [null, ['#e08a2a', '#d9732a', '#c9582a', '#eaa23a'], ['#eef3f8', '#dfe8f2', '#f6f9fc', '#e6eef6'], ['#8fd97a', '#f7a8c8', '#7fd06a', '#ffc2d9']];
+const GSEASON = [null, ['#b9aa4c', '#ad9d44', '#c4b556'], ['#eef3f8', '#e2eaf2', '#f6f9fc'], ['#7fd06a', '#74c860', '#8ad876']];
+function setSeason(W, p) { // p in years, 0 = summer
+  const k = ((p % 1) + 1) % 1 * 4, i = Math.floor(k), u = smooth(k - i);
+  W.leafMats.forEach((m, j) => mix((SEASONS[i] || W.leafBase)[j], (SEASONS[(i + 1) % 4] || W.leafBase)[j], u, m.color));
+  W.grassMats.forEach((m, j) => mix((GSEASON[i] || W.grassBase)[j], (GSEASON[(i + 1) % 4] || W.grassBase)[j], u, m.color));
+}
+function motes(W, t, on) {
+  W.motes.forEach((m, i) => {
+    const s = m.userData.s;
+    if (!on) { m.position.y = -50; return; }
+    const fall = (t * (0.7 + s[0] * 0.6) + s[1] * 15) % 15;
+    m.position.set(-9 + s[2] * 18 + Math.sin(t * 0.9 + i) * 1.2, 15.5 - fall, -6 + s[3] * 15 + Math.cos(t * 0.7 + i * 2) * 0.8);
+    m.rotation.set(t * (1 + s[0]) + i, t * 0.7 + i, t * (0.6 + s[1]));
+  });
+}
+function dropBlock(m, dt, x, y0, z) { // falls off a ruin, bounces once
+  if (dt < 0) { m.position.set(x, y0, z - 0.4); m.rotation.set(0, 0, 0); return; }
+  const T = Math.sqrt(2 * (y0 - 0.5) / 18);
+  let y; const zz = z + Math.min(dt, T + 0.5) * 2.2;
+  if (dt < T) y = y0 - 9 * dt * dt; else { const d2 = dt - T; y = 0.5 + Math.max(0, 3.2 * d2 - 9 * d2 * d2); }
+  m.position.set(x, y, zz); m.rotation.set(Math.min(dt, T + 0.36) * 4, 0, Math.min(dt, T + 0.36) * 3);
+}
+const IMPACTS = [2.38, 20.95, 26.25, 27.15, 28.05, 35.33, 43.72];
+const PUNCH = [[2.38, 0.5, 1.2], [12.78, 0.35, 0.3], [20.95, 0.4, 0.6], [22.0, 0.7, 0.5], [35.33, 0.7, 0.9], [43.72, 0.6, 0.4], [46.0, 0.5, 2.0]];
+function camFx(camera, t) {
+  let z = 0;
+  for (const [t0, amt, hold] of PUNCH) z = Math.max(z, amt * ease(t, t0, t0 + 0.1) * (1 - ease(t, t0 + hold, t0 + hold + 0.35)));
+  camera.fov = 55 - 11 * z; camera.updateProjectionMatrix();
+  let s = 0;
+  for (const t0 of IMPACTS) if (t >= t0 && t < t0 + 0.6) s += Math.exp(-(t - t0) * 8);
+  camera.position.x += Math.sin(t * 91) * 0.1 * s; camera.position.y += Math.sin(t * 77 + 1) * 0.08 * s;
+}
 const A_SLOT = [-2.5, ROOF_Y + 0.675, -0.5], B_SLOT = [1.5, ROOF_Y + 0.675, 2.5];
 
 export function update(W, camera, t) {
@@ -99,14 +135,36 @@ export function update(W, camera, t) {
   W.setTreehouse({ring: 38});
   for (let i = 0; i < 3; i++) W.setHouse(i, -1, 12);
   W.clouds.position.x = t * 0.5;
+  setSeason(W, 0);
+  W.fall.forEach((m) => m.position.set(0, -50, 0));
   const C = CUTS;
+  const atTree = t >= C.s1b && !(t >= C.s2 && t < C.s3) && !(t >= C.s7a && t < C.s7b);
+  motes(W, t, atTree);
 
-  if (t < C.s3) {
-    // ---- shot 1 (UI on top) and shot 2: spawn in the dead town ----
+  if (t < C.s1b) {
+    // ---- shot 1a: rushing through the dead town ----
+    setMood(W, 'dead', 'dead', 0, [-56, 0, 6]);
+    W.scene.fog.near = 8; W.scene.fog.far = 40;
+    hide(sam); hide(leo);
+    const u = t / C.s1b, e = 1 - Math.pow(1 - u, 1.8);
+    camera.position.set(lerp(-75, -52, e), lerp(0.9, 2.6, e), 6.6 + Math.sin(u * 2.4) * 0.5);
+    camera.lookAt(camera.position.x + 10, lerp(3.4, 2.9, e), 4.6);
+    camera.rotation.z += Math.sin(u * 3.1) * 0.035;
+    dropBlock(W.fall[0], t - 0.35, -64, 5.5, 0.6); dropBlock(W.fall[1], t - 0.95, -56, 6.5, -0.6); dropBlock(W.fall[2], t - 1.45, -49.5, 5.5, 0.3);
+    dropBlock(W.fall[3], t - 0.7, -59, 6.5, 14.8); 
+  } else if (t < C.s2) {
+    // ---- shot 1b: who is that on the roof ----
+    setMood(W, 'tease', 'tease', 0, [0, 8, 2]);
+    camPath(camera, 's1b', CAM.s1b, t);
+    hide(sam);
+    place(leo, ...LEO_POS, LEO_BACK);
+  } else if (t < C.s3) {
+    // ---- shot 2: spawn in the dead town ----
     setMood(W, 'dead', 'dead', 0, [-46, 0, 3]);
-    const ts = Math.max(t, C.s2);
+    const ts = t;
     camPath(camera, 's2', CAM.s2, ts);
     hide(leo);
+    dropBlock(W.fall[0], t - 6.35, -45.6, 5.5, 0.4); dropBlock(W.fall[1], t - 7.6, -42.2, 4.5, 0.2);
     const walkT = ease(ts, 5.0, 8.9);
     const x = lerp(-48, -41.0, sat(ts, 5.0, 8.9));
     place(sam, x, 0, 6, Math.PI / 2 - 0.5);
@@ -161,7 +219,8 @@ export function update(W, camera, t) {
     sam.armL.rotation.x = -shrug * 0.4; sam.armR.rotation.x = -shrug * 0.4;
     sam.setFace(turn > 0.5 ? 'worried' : 'neutral');
     const bp = outBack(sat(t, EV.hello, EV.hello + 0.22)) * (1 - sat(t, 16.35, 16.5));
-    sam.say(['hello??'], bp);
+    if (t < 15.2) sam.say(['hello??'], bp);
+    else sam.say(['anyone', 'there??'], outBack(sat(t, 15.2, 15.4)) * (1 - sat(t, 16.35, 16.5)));
     sam.bubble.position.y = 2.75 + hop;
   } else if (t < C.s6) {
     // ---- shot 5: the sign ----
@@ -206,9 +265,8 @@ export function update(W, camera, t) {
     hide(sam);
     const lin = sat(t, EV.tlStart, EV.tlEnd);
     const months = lin * 96;
-    const ph = months / 12; // one day-night swing per "year"
-    const night = 0.5 - 0.5 * Math.cos(ph * Math.PI * 2);
-    setMood(W, 'alive', 'night', night * 0.8, [0, 4, 2]);
+    setMood(W, 'alive', 'gold', 0.25, [0, 4, 2]);
+    setSeason(W, lin >= 1 ? 0 : months / 24);
     const n = Math.min(39, Math.floor(lin * 39.99));
     W.setTreehouse({ring: n});
     if (n > 0 && n <= 39) {
@@ -304,6 +362,17 @@ export function update(W, camera, t) {
         m.position.y = h.y + Math.sin(u * Math.PI) * 0.22;
       });
     }
+  } else if (t >= C.s11) {
+    // ---- shot 11: side by side on the wall ----
+    setMood(W, 'gold', 'gold', 0, [0, 8, 2]);
+    camPath(camera, 's11', CAM.s11, t);
+    W.setTreehouse({ring: 40});
+    place(sam, -0.55, ROOF_Y + 0.29, 2.55, 0.12); place(leo, 0.95, ROOF_Y + 0.29, 2.55, -0.12);
+    sam.sit(t, 0); leo.sit(t, 1.7);
+    sam.setFace('happy'); leo.setFace('happy');
+    sam.head.rotation.y = 0.35 * ease(t, 49.0, 49.4); leo.head.rotation.y = -0.35 * ease(t, 49.3, 49.7);
+    sam.say(['missed you'], outBack(sat(t, 49.05, 49.3)));
+    sam.bubble.position.y = 2.6;
   } else {
     // ---- shot 10: he turns around ----
     setMood(W, 'gold', 'gold', 0, [0, 8, 2]);
@@ -333,5 +402,6 @@ export function update(W, camera, t) {
     const wv = ease(t, 47.3, 47.6);
     leo.armR.rotation.z = wv * (2.4 + Math.sin(t * 12) * 0.35);
   }
+  camFx(camera, t);
   camera.updateMatrixWorld();
 }

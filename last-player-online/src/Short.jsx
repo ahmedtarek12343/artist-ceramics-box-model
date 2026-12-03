@@ -66,54 +66,40 @@ const Captions = ({t}) => {
   );
 };
 
-// ---------- shot 1: the game page with an empty server list ----------
-const Thumb = ({w = 960, h = 540}) => (
-  <div style={{width: w, height: h, borderRadius: 36, overflow: 'hidden', position: 'relative', background: 'linear-gradient(#5aa0ea, #ffe0b0)', border: '8px solid #1b1114'}}>
-    <div style={{position: 'absolute', left: 0, right: 0, bottom: 0, height: h * 0.2, background: '#63b84f'}} />
-    <div style={{position: 'absolute', left: w * 0.44, bottom: h * 0.16, width: w * 0.12, height: h * 0.5, background: '#7a5235', border: '6px solid #1b1114'}} />
-    <div style={{position: 'absolute', left: w * 0.27, bottom: h * 0.5, width: w * 0.46, height: h * 0.42, background: '#48ab4d', border: '6px solid #1b1114', borderRadius: 14}} />
-    <div style={{position: 'absolute', left: w * 0.36, bottom: h * 0.36, width: w * 0.28, height: h * 0.22, background: '#b98552', border: '6px solid #1b1114', borderRadius: 8}} />
-    <div style={{position: 'absolute', left: w * 0.33, bottom: h * 0.57, width: w * 0.34, height: h * 0.06, background: '#b84a40', border: '6px solid #1b1114', borderRadius: 8}} />
-    <div style={{position: 'absolute', left: w * 0.47, bottom: h * 0.38, width: w * 0.06, height: h * 0.11, background: '#ffcf70', border: '5px solid #1b1114'}} />
-  </div>
-);
-const SERVERS = [0, 0, 0, 0, 0, 0, 1, 0, 0];
-const GameMenu = ({t}) => {
-  // camera: hold on the title, slide down the dead server list, push in on the one live row
-  const scroll = ease(t, 1.7, 3.0);
-  const push = ease(t, 2.9, 4.0);
-  const fly = Math.pow(sat(t, 4.05, 4.42), 2);
-  const rowY = 1130 + 6 * 172 + 76; // centre of the live row in page space
-  const camY = lerp(lerp(960, 1900, scroll), rowY + 40, push);
-  const camX = 540 + fly * 300;
-  const sc = lerp(1, 1.08, push) * (1 + fly * 9);
-  const badge = 1 + 0.16 * Math.sin(sat(t, 1.25, 1.75) * Math.PI);
-  const click = sat(t, 3.85, 4.05);
-  const blink = 0.5 + 0.5 * Math.sin(t * 9);
+// ---------- shot 1: big "players online" counter ----------
+const HookHud = ({t}) => {
+  if (t >= 4.4) return null;
+  const live = t >= CUTS.s1b;
+  const pop = live ? lerp(1.5, 1, outBack(sat(t, CUTS.s1b, CUTS.s1b + 0.3))) : 1;
+  const badge = outBack(sat(t, 1.2, 1.45));
+  const blink = 0.5 + 0.5 * Math.sin(t * 12);
   return (
-    <AbsoluteFill style={{background: '#151821', overflow: 'hidden', fontFamily: 'Fredoka', color: '#fff'}}>
-      <div style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 3000, transformOrigin: '0 0', transform: `translate(${540 - camX * sc}px, ${860 - camY * sc}px) scale(${sc})`}}>
-        <div style={{position: 'absolute', left: 60, top: 110, fontSize: 44, fontWeight: 600, color: '#8b93a8', letterSpacing: 2}}>GAMES  ›  BUILDING</div>
-        <div style={{position: 'absolute', left: 60, top: 190}}><Thumb /></div>
-        <div style={{position: 'absolute', left: 60, top: 770, fontSize: 104, fontWeight: 700}}>Build Together</div>
-        <div style={{position: 'absolute', left: 60, top: 910, display: 'flex', gap: 24, alignItems: 'center'}}>
-          <div style={{background: '#e8483f', border: '6px solid #1b1114', borderRadius: 22, padding: '10px 28px', fontSize: 50, fontWeight: 700, transform: `scale(${badge})`, transformOrigin: '0 50%'}}>LAST UPDATE: 8 YEARS AGO</div>
-        </div>
-        <div style={{position: 'absolute', left: 60, top: 1040, fontSize: 52, fontWeight: 700, color: '#8b93a8'}}>SERVERS</div>
-        {SERVERS.map((n, i) => {
-          const live = n > 0;
-          return (
-            <div key={i} style={{position: 'absolute', left: 60, top: 1130 + i * 172, width: 960, height: 152, borderRadius: 30, background: live ? '#1f3a2a' : '#1f2330', border: `6px solid ${live ? '#4fe07a' : '#2c3142'}`, boxShadow: live ? `0 0 ${30 + blink * 40}px rgba(79,224,122,${0.35 + blink * 0.35})` : 'none', display: 'flex', alignItems: 'center', padding: '0 34px', boxSizing: 'border-box', opacity: live ? 1 : 0.75}}>
-              <div style={{width: 34, height: 34, borderRadius: 20, background: live ? '#4fe07a' : '#4a5066', marginRight: 26, transform: live ? `scale(${1 + blink * 0.35})` : 'none'}} />
-              <div style={{fontSize: 58, fontWeight: 700, color: live ? '#fff' : '#69708a', flex: 1}}>Server {i + 1}</div>
-              <div style={{fontSize: 62, fontWeight: 700, color: live ? '#4fe07a' : '#69708a', marginRight: 28}}>{n} / 20</div>
-              <div style={{fontSize: 46, fontWeight: 700, padding: '12px 30px', borderRadius: 20, background: live ? (click > 0 ? '#ffffff' : '#4fe07a') : '#2c3142', color: live ? '#12301c' : '#565d75', transform: live ? `scale(${1 - 0.12 * Math.sin(click * Math.PI)})` : 'none'}}>{live ? 'JOIN' : 'EMPTY'}</div>
-            </div>
-          );
-        })}
+    <div style={{position: 'absolute', top: 170, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: 'Fredoka', fontWeight: 700}}>
+      <div style={{background: 'rgba(18,20,30,0.82)', border: `8px solid ${live ? '#4fe07a' : '#1b1114'}`, borderRadius: 44, padding: '14px 54px 20px', textAlign: 'center', transform: `scale(${pop})`, boxShadow: live ? `0 0 ${40 + blink * 60}px rgba(79,224,122,0.8)` : '0 12px 0 #1b1114'}}>
+        <div style={{fontSize: 54, color: '#aab2c8', letterSpacing: 3}}>PLAYERS ONLINE</div>
+        <div style={{fontSize: 210, lineHeight: 1, color: live ? '#4fe07a' : '#6f7892'}}>{live ? 1 : 0}</div>
       </div>
-      <AbsoluteFill style={{background: '#fff4e0', opacity: sat(t, 4.2, 4.4)}} />
-    </AbsoluteFill>
+      {!live ? (
+        <div style={{marginTop: 26, background: '#e8483f', color: '#fff', border: '8px solid #1b1114', borderRadius: 30, padding: '8px 36px 12px', fontSize: 64, transform: `scale(${badge}) rotate(-3deg)`, boxShadow: '0 10px 0 #1b1114'}}>LAST PLAYED: 8 YEARS AGO</div>
+      ) : null}
+    </div>
+  );
+};
+
+// ---------- in-game player list ----------
+const PlayerList = ({t}) => {
+  const hidden = t < 4.6 || (t >= CUTS.s7a && t < CUTS.s8a) || (t >= CUTS.s8b && t < CUTS.s9a) || t >= 45.85;
+  if (hidden) return null;
+  const known = t >= EV.leoTag;
+  const flash = known ? 1 - sat(t, EV.leoTag, EV.leoTag + 0.6) : 0;
+  const row = {display: 'flex', alignItems: 'center', gap: 16, padding: '6px 0'};
+  const dot = {width: 22, height: 22, borderRadius: 12, background: '#4fe07a'};
+  return (
+    <div style={{position: 'absolute', top: 150, left: 36, width: 400, background: 'rgba(18,20,30,0.72)', border: '6px solid #1b1114', borderRadius: 28, padding: '14px 24px 16px', fontFamily: 'Fredoka', fontWeight: 600, color: '#fff', fontSize: 38, boxSizing: 'border-box'}}>
+      <div style={{fontSize: 28, color: '#aab2c8', letterSpacing: 2, marginBottom: 4}}>PLAYERS  2 / 20</div>
+      <div style={row}><div style={dot} /><div>Guest_4471</div><div style={{fontSize: 24, background: '#3d7fe0', borderRadius: 10, padding: '2px 10px'}}>YOU</div></div>
+      <div style={{...row, transform: `scale(${1 + flash * 0.18})`, transformOrigin: '0 50%'}}><div style={dot} /><div style={{color: known ? '#ffe03a' : '#ffffff'}}>{known ? 'Leo' : '???'}</div></div>
+    </div>
   );
 };
 
@@ -175,7 +161,7 @@ export const Short = ({q = 1}) => {
   // cream dip on location / time changes
   let dip = 0;
   for (const d of DIPS) dip = Math.max(dip, 1 - Math.abs(t - d) / 0.16);
-  if (t >= 4.4) dip = Math.max(dip, 1 - sat(t, 4.4, 4.62));
+  if (t >= CUTS.s1b) dip = Math.max(dip, 0.85 * (1 - sat(t, CUTS.s1b, CUTS.s1b + 0.14)));
   const flashback = t >= CUTS.s8b && t < CUTS.s9a;
   const final = sat(t, EV.lastBlock, EV.lastBlock + 0.25) * (1 - sat(t, EV.lastBlock + 0.25, EV.lastBlock + 0.9));
 
@@ -185,7 +171,8 @@ export const Short = ({q = 1}) => {
       {/* vignette */}
       <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />
       <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />
-      {t < 4.42 ? <GameMenu t={t} /> : null}
+      <HookHud t={t} />
+      <PlayerList t={t} />
       <MonthCounter t={t} />
       <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />
       <Captions t={t} />

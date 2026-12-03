@@ -132,6 +132,7 @@ function buildDeadTown(W) {
   xs.forEach((x, i) => ruin(x, -2.5 - (i % 2) * 1.5, 7, 5 + (i % 2) * 2, 4 + (i % 3), FADED[i % FADED.length]));
   [-71, -60, -50.5, -41.5, -32, -22].forEach((x, i) => ruin(x, -14 - (i % 2) * 2, 7, 7, 5 + (i % 3), FADED[(i + 2) % FADED.length]));
   [-76, -63, -52, -40, -29, -16].forEach((x, i) => ruin(x, -27 - (i % 2) * 3, 9, 7, 6 + (i % 2) * 2, FADED[(i + 1) % FADED.length]));
+  [-72, -61, -51, -40.5, -30].forEach((x, i) => ruin(x, 19 + (i % 2) * 2, 7, 7, 4 + (i % 3), FADED[(i + 3) % FADED.length]));
   // low rubble on the near side of the street
   for (let i = 0; i < 26; i++) {
     const s = 0.4 + r() * 0.5;
@@ -163,6 +164,9 @@ function buildDeadTown(W) {
     box(l, 0.5, 0.36, 0.5, '#77797f', 0.95, 4.1, 0);
   };
   lamp(-56.5, 3.2, 0.16); lamp(-38.5, 3.0, -0.22);
+  // loose blocks that drop off the ruins
+  W.fall = [];
+  for (let i = 0; i < 5; i++) W.fall.push(box(W.scene, 1, 1, 1, DULL[i % DULL.length], 0, -50, 0));
   // spawn pad
   const pad = new THREE.Group(); pad.position.set(-48, 0, 6); g.add(pad);
   box(pad, 3.4, 0.12, 3.4, '#6e7076', 0, 0.06, 0);
@@ -278,7 +282,12 @@ function buildTreehouse(W) {
   });
   // canopy
   const LEAF = ['#3f9d46', '#48ab4d', '#37913f', '#55b857'];
+  W.leafMats = LEAF.map((c) => edgeMat(c)); W.leafBase = LEAF;
+  W.grassMats = GR.map((c) => edgeMat(c)); W.grassBase = GR;
   const leaf = (x, yy, z, s) => box(g, s, s * 0.8, s, LEAF[Math.floor(r() * 4)], x, yy, z);
+  // drifting leaves
+  W.motes = [];
+  for (let i = 0; i < 26; i++) { const m = box(W.scene, 0.2, 0.06, 0.2, LEAF[i % 4], 0, -50, 0, {cast: false}); m.userData.s = [r(), r(), r(), r()]; W.motes.push(m); }
   leaf(0, 16.2, -4.6, 6.4); leaf(-3.4, 14.6, -5.2, 4.6); leaf(3.6, 14.9, -5.0, 4.8); leaf(0.4, 14.2, -2.4, 4.0);
   leaf(-1.2, 18.6, -4.8, 4.2); leaf(2.4, 17.9, -5.6, 3.6); leaf(-5.6, 12.4, -5.4, 3.4); leaf(5.9, 12.6, -5.6, 3.6);
   leaf(-7.6, 9.6, -4.6, 2.6); leaf(7.2, 10.6, -6.4, 2.6); leaf(0, 13.2, -7.4, 4.4); leaf(-3.6, 17.2, -3.2, 2.8);

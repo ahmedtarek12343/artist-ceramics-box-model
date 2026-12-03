@@ -118,6 +118,7 @@ export function makeTag(text, color = '#ffffff') {
   const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false, fog: false}));
   s.scale.set(1.8, 0.45, 1);
   s.userData.draw = draw;
+  s.userData.cur = text + '|' + color;
   s.userData.base = [1.8, 0.45];
   s.renderOrder = 10;
   return s;
@@ -320,7 +321,16 @@ export function makeAvatar(o) {
       for (const m of mats) { m.transparent = a < 0.999 || m === faceMat; m.opacity = a; }
       root.traverse((n) => { if (n.isMesh) n.castShadow = a > 0.5; });
     },
+    setTag(txt, col = '#ffffff') {
+      const key = txt + '|' + col;
+      if (tag.userData.cur !== key) { tag.userData.draw(txt, col); tag.userData.cur = key; }
+    },
+    sit(t, ph = 0) {
+      legL.rotation.x = -Math.PI / 2 + Math.sin(t * 3 + ph) * 0.22; legR.rotation.x = -Math.PI / 2 - Math.sin(t * 3 + ph) * 0.22;
+      armL.rotation.x = 0.25; armR.rotation.x = 0.25; armL.rotation.z = -0.12; armR.rotation.z = 0.12;
+    },
     reset() {
+      av.setTag(o.name || '');
       root.visible = true; root.scale.setScalar(o.scale || 1);
       root.rotation.set(0, 0, 0); body.position.set(0, 0, 0); body.rotation.set(0, 0, 0);
       torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);

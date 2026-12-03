@@ -1,17 +1,17 @@
 {
- "duration": 48.804,
+ "duration": 50.4,
  "sentences": [
   {
    "shot": 1,
-   "text": "This game has been dead for eight years.",
+   "text": "Nobody has played this game in eight years.",
    "start": 0.0,
-   "end": 1.994
+   "end": 2.263
   },
   {
    "shot": 1,
-   "text": "So why is one player still online?",
-   "start": 2.214,
-   "end": 4.175
+   "text": "So who is that on the roof?",
+   "start": 2.503,
+   "end": 3.941
   },
   {
    "shot": 2,
