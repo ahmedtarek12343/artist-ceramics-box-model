@@ -17,13 +17,15 @@ export type CitySetProps = {
   frame?: number;
   /** Show a far-off castle with a green storm on the horizon (0..1 = how lit the storm is). */
   doomHorizon?: number;
+  /** Leave out the chimney near the front edge, for shots where the camera circles the roof. */
+  clearFront?: boolean;
 };
 
 /**
  * A New York rooftop at sunset: tiled roof with a ledge, water tower, vents, and a skyline of
  * buildings at many depths behind it. Roof floor is y = 0, centre at the origin; the skyline is toward -z.
  */
-export const CitySet: React.FC<CitySetProps> = ({ palette: p, boil = 0, outline = 0.05, frame = 0, doomHorizon }) => {
+export const CitySet: React.FC<CitySetProps> = ({ palette: p, boil = 0, outline = 0.05, frame = 0, doomHorizon, clearFront = false }) => {
   const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const towers = useMemo(
     () =>
@@ -100,7 +102,7 @@ export const CitySet: React.FC<CitySetProps> = ({ palette: p, boil = 0, outline 
       </group>
       <ToonMesh shape="box" args={[1.3, 0.9, 1.0]} color={p.stoneDark} outlineWidth={outline} boil={boil} position={[2.3, 0.45, -3.4]} />
       <ToonMesh shape="cylinder" args={[0.3, 0.3, 0.5, 8]} color={p.roof} outlineWidth={outline * 0.8} boil={boil} position={[2.3, 1.15, -3.4]} />
-      <ToonMesh shape="box" args={[0.7, 1.9, 0.7]} color="#C46A3C" outlineWidth={outline} boil={boil} position={[1.7, 0.95, 4.2]} />
+      {clearFront ? null : <ToonMesh shape="box" args={[0.7, 1.9, 0.7]} color="#C46A3C" outlineWidth={outline} boil={boil} position={[1.7, 0.95, 4.2]} />}
     </group>
   );
 };

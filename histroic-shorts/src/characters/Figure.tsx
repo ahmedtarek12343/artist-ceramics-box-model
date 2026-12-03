@@ -276,7 +276,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     // front
     const mir = (pts: Pt[]) => pts.map(([x, y]) => [-x, y] as Pt).reverse();
     head.push(shape(H([[-0.1, -0.06], [0.1, -0.06], [0.09, 0.1], [-0.09, 0.1]]), cowl, "neck", { smoothing: 1 }));
-    const HEADF: Pt[] = [[-0.172, 0.27], [-0.165, 0.37], [-0.105, 0.455], [0, 0.48], [0.105, 0.455], [0.165, 0.37], [0.172, 0.27], [0.155, 0.15], [0.108, 0.045], [0.05, -0.012], [0, -0.018], [-0.05, -0.012], [-0.108, 0.045], [-0.155, 0.15]];
+    const HEADF: Pt[] = [[-0.172, 0.27], [-0.165, 0.37], [-0.105, 0.455], [0, 0.48], [0.105, 0.455], [0.165, 0.37], [0.172, 0.27], [0.16, 0.15], [0.118, 0.05], [0.058, -0.004], [0, -0.014], [-0.058, -0.004], [-0.118, 0.05], [-0.16, 0.15]];
     if (isHero) {
       head.push(detail(H(place(WING, [0.165, 0.27], 1, 1, 0)), tone(look.trim ?? "#FFCB2E"), "wingR", 0.02));
       head.push(detail(H(place(WING, [-0.165, 0.27], -1, 1, 0)), tone(look.trim ?? "#FFCB2E"), "wingL", 0.02));
@@ -286,39 +286,29 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     if (isHero) {
       head.push(detail(H([[0.07, 0.465], [0.16, 0.37], [0.168, 0.27], [0.155, 0.15], [0.115, 0.06], [0.06, 0.012], [0.105, 0.12], [0.125, 0.27], [0.11, 0.39]]), dark(look.torso), "cowlsh", 0, 2));
       head.push(detail(H([[-0.11, 0.4], [-0.06, 0.445], [-0.03, 0.43], [-0.09, 0.37]]), lite(look.torso, 0.35), "cowlhi", 0, 2));
-      // the open lower face: a narrow opening with the cowl covering the cheeks
-      head.push(detail(H([[-0.1, 0.2], [-0.055, 0.188], [-0.02, 0.215], [0, 0.252], [0.02, 0.215], [0.055, 0.188], [0.1, 0.2], [0.106, 0.12], [0.078, 0.046], [0.036, 0.008], [0, 0], [-0.036, 0.008], [-0.078, 0.046], [-0.106, 0.12]]), skin, "face", 0.02, 1));
-      head.push(detail(H([[0.062, 0.19], [0.098, 0.198], [0.103, 0.12], [0.076, 0.05], [0.036, 0.012], [0.058, 0.07], [0.074, 0.14]]), dark(look.skin, 0.22), "facesh", 0, 1));
-      // nose: a drawn line with a small shadow under it, not a block
-      head.push(stroke(H([[0.006, 0.222], [0.012, 0.185], [0.024, 0.152], [0.004, 0.142]]), 0.016, "nose"));
-      head.push(detail(H([[-0.014, 0.142], [0.024, 0.148], [0.006, 0.128]]), dark(look.skin, 0.3), "nosesh", 0, 0));
-      // cheek lines
-      head.push(stroke(H([[0.052, 0.165], [0.066, 0.13], [0.064, 0.1]]), 0.01, "chkR"));
-      head.push(stroke(H([[-0.052, 0.165], [-0.066, 0.13], [-0.064, 0.1]]), 0.01, "chkL"));
+      // the open lower face
+      head.push(detail(H([[-0.108, 0.168], [-0.055, 0.155], [-0.02, 0.178], [0, 0.205], [0.02, 0.178], [0.055, 0.155], [0.108, 0.168], [0.108, 0.105], [0.08, 0.042], [0.038, 0.006], [0, -0.002], [-0.038, 0.006], [-0.08, 0.042], [-0.108, 0.105]]), skin, "face", 0.016, 2));
+      head.push(detail(H([[0.066, 0.158], [0.104, 0.166], [0.104, 0.105], [0.077, 0.046], [0.04, 0.012], [0.062, 0.065], [0.078, 0.12]]), dark(look.skin, 0.16), "facesh", 0, 1));
+      // a small nose: one short line
+      head.push(stroke(H([[0.012, 0.15], [0.02, 0.128], [0.004, 0.122]]), 0.012, "nose"));
+      const E = -0.052; // the lenses sit across the middle of the head, not up on the forehead
       const eye = (): Pt[] =>
-        eyes === "wide"
-          ? [[0.026, 0.268], [0.04, 0.352], [0.135, 0.368], [0.156, 0.3], [0.105, 0.256]]
+        (eyes === "wide"
+          ? [[0.03, 0.262], [0.042, 0.35], [0.132, 0.362], [0.152, 0.296], [0.104, 0.254]]
           : eyes === "happy"
-            ? [[0.026, 0.278], [0.066, 0.326], [0.14, 0.336], [0.15, 0.306], [0.092, 0.288]]
+            ? [[0.03, 0.276], [0.066, 0.326], [0.138, 0.334], [0.148, 0.302], [0.092, 0.286]]
             : eyes === "shut"
-              ? [[0.03, 0.288], [0.146, 0.304], [0.146, 0.29], [0.03, 0.274]]
+              ? [[0.032, 0.288], [0.146, 0.302], [0.146, 0.29], [0.032, 0.276]]
               : eyes === "angry"
-                ? [[0.022, 0.264], [0.046, 0.292], [0.146, 0.352], [0.16, 0.298], [0.106, 0.256]]
-                : [[0.026, 0.268], [0.042, 0.322], [0.14, 0.35], [0.156, 0.296], [0.104, 0.256]];
-      // a dark rim round each lens, then the lens
-      const grow = (pts: Pt[], k: number): Pt[] => {
-        const cx = pts.reduce((s, q) => s + q[0], 0) / pts.length;
-        const cy = pts.reduce((s, q) => s + q[1], 0) / pts.length;
-        return pts.map(([x, y]) => [cx + (x - cx) * k, cy + (y - cy) * k]);
-      };
-      head.push(detail(H(grow(eye(), 1.2)), INK, "rimR", 0, 1), detail(H(grow(mir(eye()), 1.2)), INK, "rimL", 0, 1));
-      head.push(detail(H(eye()), lens, "eyeR", 0, 1));
-      head.push(detail(H(mir(eye())), lens, "eyeL", 0, 1));
-      // brow ridge of the cowl
-      const by = eyes === "angry" ? 0 : eyes === "wide" ? 0.03 : 0.014;
-      head.push(stroke(H([[0.008, 0.292 + by * 0.3], [0.06, 0.34 + by], [0.165, 0.39 + by]]), 0.02, "browR"));
-      head.push(stroke(H([[-0.008, 0.292 + by * 0.3], [-0.06, 0.34 + by], [-0.165, 0.39 + by]]), 0.02, "browL"));
-      head.push(stroke(H([[0, 0.3], [0, 0.262]]), 0.012, "bridge"));
+                ? [[0.026, 0.266], [0.05, 0.3], [0.144, 0.346], [0.156, 0.296], [0.104, 0.256]]
+                : [[0.03, 0.264], [0.044, 0.326], [0.138, 0.348], [0.154, 0.294], [0.104, 0.254]]
+        ).map(([x, y]) => [x * 1.06, y + E] as Pt);
+      head.push(detail(H(eye()), lens, "eyeR", 0.022, 2));
+      head.push(detail(H(mir(eye())), lens, "eyeL", 0.022, 2));
+      if (eyes === "angry") {
+        head.push(stroke(H([[0.014, 0.236], [0.07, 0.275], [0.165, 0.318]]), 0.022, "browR"));
+        head.push(stroke(H([[-0.014, 0.236], [-0.07, 0.275], [-0.165, 0.318]]), 0.022, "browL"));
+      }
     } else {
       head.push(detail(H([[0.07, 0.465], [0.16, 0.37], [0.168, 0.27], [0.155, 0.15], [0.115, 0.06], [0.06, 0.012], [0.105, 0.12], [0.125, 0.27], [0.11, 0.39]]), dark(look.skin, 0.16), "facesh", 0, 2));
       if (look.hairStyle !== "bald") head.push(detail(H([[-0.178, 0.25], [-0.185, 0.38], [-0.11, 0.48], [0, 0.51], [0.11, 0.48], [0.185, 0.38], [0.178, 0.25], [0.14, 0.34], [0.06, 0.4], [-0.04, 0.36], [-0.13, 0.37]]), tone(look.hair ?? "#222"), "hair", 0.02, 2));
@@ -340,8 +330,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     if (mouth === "open") head.push(detail(H([[-0.05, 0.1], [0.05, 0.1], [0.04, 0.04], [0, 0.028], [-0.04, 0.04]]), "#5A1420", "mouth", 0.016, 1), detail(H([[-0.035, 0.098], [0.035, 0.098], [0.03, 0.085], [-0.03, 0.085]]), "#FFFFFF", "teeth"));
     else if (mouth === "grit") head.push(detail(H([[-0.06, 0.105], [0.06, 0.105], [0.052, 0.06], [-0.052, 0.06]]), "#FFFFFF", "mouth", 0.018, 1), stroke(H([[-0.055, 0.083], [0.055, 0.083]]), 0.012, "teethline"));
     else head.push(stroke(H(m[mouth]), 0.022, "mouth"));
-    head.push(stroke(H([[-0.022, 0.058], [0, 0.054], [0.022, 0.058]]), 0.012, "lip"));
-    head.push(stroke(H([[0, 0.03], [0, 0.012]]), 0.01, "chin"));
+
   }
 
   return (
