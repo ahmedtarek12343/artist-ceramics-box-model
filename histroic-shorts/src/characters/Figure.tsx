@@ -121,6 +121,24 @@ export type FigureProps = {
   shadow?: boolean;
   shadowColor?: string;
   name?: string;
+  /** Costume drawn behind the body (cloaks, long hair, hoods). */
+  under?: (c: FigureCtx) => React.ReactNode;
+  /** Costume drawn over the torso and legs, under the head and the near arm (robes, belts). */
+  over?: (c: FigureCtx) => React.ReactNode;
+  /** Costume drawn over the head (masks, crowns, beards). */
+  top?: (c: FigureCtx) => React.ReactNode;
+};
+
+/** What a costume layer gets: the solved skeleton and the figure's own drawing tools, so it shares the body's line and layering. */
+export type FigureCtx = {
+  S: ReturnType<typeof solve>;
+  /** Head-space points (x across, y up from the neck) to figure space. */
+  H: (pts: Pt[]) => Pt[];
+  shape: (pts: Pt[], fill: string, key: string, opts?: { line?: boolean; smoothing?: number }) => React.ReactNode;
+  detail: (pts: Pt[], fill: string, key: string, line?: number, smoothing?: number) => React.ReactNode;
+  stroke: (pts: Pt[], width: number, key: string, color?: string) => React.ReactNode;
+  dark: (c: string, k?: number) => string;
+  lite: (c: string, k?: number) => string;
 };
 
 // body lengths (the figure is about 2.75 tall at scale 1)
@@ -177,7 +195,7 @@ export const solve = (pose: Pose) => {
 const BOLT: Pt[] = [[0.03, 0.1], [-0.065, -0.012], [-0.012, -0.012], [-0.04, -0.1], [0.065, 0.022], [0.01, 0.022]];
 const WING: Pt[] = [[0, -0.035], [0.035, 0.03], [0.02, 0.05], [0.1, 0.1], [0.06, 0.11], [0.2, 0.2], [0.05, 0.16], [0.07, 0.14], [-0.02, 0.09], [0, 0.07], [-0.045, 0.01]];
 
-export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig" }) => {
+export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top }) => {
   const S = solve({ ...pose, shoulders: lerp(0.78, 1, ((look.build ?? 1) - 0.7) / 0.3) });
   const view = S.view;
   const side = view > 0.5;
@@ -246,6 +264,8 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const hd = -S.lean + (pose.head ?? 0) * -1;
   const hs = look.kind === "civ" ? 1.3 : 1.2;
   const H = (pts: Pt[]) => pts.map((p) => add(S.neck, rot([p[0] * hs, p[1] * hs], hd)));
+  // costume behind the body is drawn first, so it takes the lowest layers (the head is built next)
+  const underNodes = under ? under({ S, H, shape, detail, stroke, dark, lite }) : null;
   const isHero = look.kind !== "civ";
   const cowl = tone(isHero ? look.torso : look.skin);
   const skin = tone(look.skin);
@@ -333,10 +353,12 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
 
   }
 
+  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite };
   return (
     <group position={position} scale={scale}>
       {shadow ? <BlobShadow radius={0.6} color={shadowColor} /> : null}
       <group scale={[facing, 1, 1]}>
+        {underNodes}
         {armParts(S.armL, "aL", true)}
         {legParts(S.legL, "lL", true)}
         {side ? null : legParts(S.legR, "lR", false)}
@@ -354,7 +376,9 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         {isHero ? detail(place(ellipse(0, 0, 0.115, 0.115, 20), chest, chestW, 1, -S.lean), look.kind === "reverse" ? "#14101A" : "#FFFFFF", "disc", 0.02) : null}
         {isHero ? detail(place(BOLT, chest, chestW * 1.05, 1.05, -S.lean), look.kind === "reverse" ? "#E0202A" : "#FFCB2E", "bolt", 0.012) : null}
         {side ? legParts(S.legR, "lR", false) : null}
+        {over ? over(ctx) : null}
         {head}
+        {top ? top(ctx) : null}
         {armParts(S.armR, "aR", false)}
       </group>
     </group>

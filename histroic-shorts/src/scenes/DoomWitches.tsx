@@ -32,7 +32,7 @@ export const WITCHES_TOTAL_FRAMES = C.end;
 
 type Dir = "left" | "right" | "up" | "down";
 const DEG = Math.PI / 180;
-const WS = 0.85;
+const WS = 1.02;
 const GREEN = "#7DFF5A";
 const ROBE: Record<WitchWho, string> = { wanda: "#B8202C", hela: "#1E5A3C", clea: "#6A3FB0" };
 const MAG: Record<WitchWho, string> = { wanda: "#FF3350", hela: "#3CFF8A", clea: "#C07CFF" };
@@ -236,7 +236,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const charge = u(at - 26, at - 2);
     const after = spr(F, fps, at + 2, { damping: 12, stiffness: 150, mass: 0.6 });
     const col = MAG[who];
-    const cam = orb([0, 0, 0.3], lerp(-26, 20, p), lerp(wide ? 5.3 : 4.6, wide ? 4.9 : 4.0, p), lerp(1.55, 1.95, p), wide ? 1.95 : 1.8, 40, lerp(-1.5, 1, p));
+    const cam = orb([0, 0, 0.3], lerp(-26, 20, p), lerp(wide ? 5.9 : 5.2, wide ? 5.4 : 4.6, p), lerp(1.6, 2.0, p), wide ? 2.15 : 2.0, 40, lerp(-1.5, 1, p));
     const arm = lerp(10, 62, after);
     return (
       <>
