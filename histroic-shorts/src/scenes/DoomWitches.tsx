@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { Doom, DoomProps } from "../characters/Doom";
-import { Figure, Pose } from "../characters/Figure";
+import { Strange } from "../characters/Strange";
 import { Witch, WitchProps, WitchWho } from "../characters/Witch";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
 import { CastleSet } from "../comic3d/env/CastleSet";
@@ -93,7 +93,6 @@ const Crackle: React.FC<{ seed: number | string; at: V3; r?: number; n?: number;
   </>
 );
 
-const STAND: Pose = { view: 0, armR: [26, -20], armL: [-12, -4], legR: [7, 3], legL: [-7, -3] };
 
 export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const F = useCurrentFrame();
@@ -405,7 +404,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const cast = spr(F, fps, C.dark - 3, { damping: 11, stiffness: 140, mass: 0.6 });
     const open = spr(F, fps, C.doctor - 2, { damping: 12, stiffness: 120, mass: 0.7 });
     const step = spr(F, fps, C.doctor + 8, { damping: 14, stiffness: 110, mass: 0.7 });
-    const PC: V3 = [1.55, 1.75, -0.9];
+    const PC: V3 = [1.35, 1.75, -0.9];
     const cam = orb([0.5, 0, 0], lerp(-20, 16, p), lerp(6.4, 5.6, p), lerp(2.6, 1.6, p), 1.8, 46, lerp(-2, 1, p));
     return (
       <>
@@ -446,10 +445,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           ) : null}
           {step > 0.03 ? (
             <group position={[PC[0] - 0.05, 0, PC[2] + 0.05 + 0.5 * step]} scale={0.86 + 0.14 * step}>
-              <InkShape pts={smooth([[-0.42, 2.2], [0.42, 2.2], [0.7, 1.2], [0.85, 0.15], [0.3, 0.3], [-0.3, 0.3], [-0.85, 0.15], [-0.7, 1.2]], 2)} fill="#C8202A" ink={0.035} z={-0.02} seed="cloak" boil={boil} />
-              <InkShape pts={[[-0.42, 2.2], [-0.62, 2.62], [-0.2, 2.42], [0.2, 2.42], [0.62, 2.62], [0.42, 2.2]]} fill="#C8202A" ink={0.035} z={-0.015} seed="collar" />
-              <Figure pose={STAND} mono="#27408F" scale={1.02} shadowColor={pal.shadow} name="strange" boil={boil} />
-              {glowOrb([0.62, 1.75, 0.15], 0.13 * step, "#FFB03C", "sh")}
+              <Strange scale={0.9} armL={10 + 8 * step} armR={12 + 62 * step} glow={step} spin={f2} wind={0.5 * (1 - step) + 0.3 * Math.sin(f2 * 0.1)} boil={boil} shadowColor={pal.shadow} />
             </group>
           ) : null}
           {WT("clea", [-0.4, 0, 0.2], { reveal: 1, glow: 0.5 + 0.5 * cast, armL: 12 + 50 * cast, armR: 12 + 70 * cast + 20 * open })}
