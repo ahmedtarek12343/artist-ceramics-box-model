@@ -10,7 +10,6 @@ import { Lightning } from "../comic3d/Lightning";
 import { getFlatMaterial } from "../comic3d/materials";
 import { ActionWord } from "../comic3d/overlays/ActionWord";
 import { Caption } from "../comic3d/overlays/Caption";
-import { CaptionBox } from "../comic3d/overlays/CaptionBox";
 import { ShockLines, SweatDrop } from "../comic3d/overlays/ComicSymbols";
 import { COMIC_FONT } from "../comic3d/overlays/fonts";
 import { SpeedLines } from "../comic3d/overlays/SpeedLines";
@@ -70,6 +69,21 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
   const CAP_Y = 0.75;
   const FL = (p: Partial<FigureProps> & { pose: Pose }) => <Figure scale={S} shadowColor={P.shadow} boil={boil} name="flash" {...p} />;
   const RV = (p: Partial<FigureProps> & { pose: Pose }) => <Figure scale={S} look={LOOKS.reverse} shadowColor={P.shadow} boil={boil} name="reverse" {...p} />;
+  /** A label with no box: slanted letters riding three speed streaks, sliding in from the left. */
+  const tag = (text: string, x: number, y: number, start: number, size: number, color: string, end = 1e9) => {
+    if (F < start || F >= end) return null;
+    const a = spr(F, fps, start, { damping: 14, stiffness: 220, mass: 0.5 });
+    const fill = color === "#FFFFFF" ? "#FFFFFF" : color;
+    const wpx = text.length * size * 0.5;
+    return (
+      <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) translateX(${(a - 1) * 500}px) rotate(-5deg) skewX(-14deg)`, opacity: Math.min(1, a * 2), whiteSpace: "nowrap" }}>
+        {[0, 1, 2].map((i) => (
+          <div key={i} style={{ position: "absolute", right: "38%", top: `${22 + i * 28}%`, width: wpx * (1.5 - i * 0.28) + ((F * 37 + i * 61) % 60), height: size * (0.2 - i * 0.045), background: `linear-gradient(90deg, transparent, ${[RED_ACCENT, fill === "#FFFFFF" ? YELLOW : "#FFFFFF", RED_ACCENT][i]})`, borderRadius: size }} />
+        ))}
+        <span style={{ position: "relative", fontFamily: COMIC_FONT, fontSize: size * 1.2, lineHeight: 1, color: fill, WebkitTextStroke: `${Math.round(size * 0.12)}px ${INK}`, paintOrder: "stroke fill", letterSpacing: 2, textShadow: `${size * 0.07}px ${size * 0.08}px 0 ${RED_ACCENT}` }}>{text}</span>
+      </div>
+    );
+  };
   const city = (pal: ComicPalette = P) => <CitySet palette={pal} boil={boil} frame={F} />;
 
   // ============================================================ HOOK
@@ -167,8 +181,8 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           {bomb(u(C.city, C.walls))}
           {passes.map(([s, z, d]) => pass(s, 11, z, d, 3.6 - z * 0.45))}
         </ComicStage>
-        <CaptionBox text="THE BOMB: FROZEN" x={w * 0.5} y={h * 0.13} start={C.bomb} size={56} rotate={-3} fill="#FFFFFF" />
-        <CaptionBox text={`SAVED: ${saved.toLocaleString("en-US")}`} x={w * 0.5} y={h * 0.42} start={C.emptied} size={84} rotate={-3} fill={P.flash} />
+        {tag("THE BOMB: FROZEN", w * 0.5, h * 0.13, C.bomb, 78, "#FFFFFF")}
+        {tag(`SAVED: ${saved.toLocaleString("en-US")}`, w * 0.5, h * 0.42, C.emptied, 106, P.flash)}
         <WordCaptions words={W("city")} end={C.people} emphasis={["city", "nuclear", "bomb"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -194,7 +208,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           })}
           {Array.from({ length: n + 1 }, (_, i) => pass(C.people + i * STEP, 11, -0.8, 1, 2.5, CROWD[i % CROWD.length], "c"))}
         </ComicStage>
-        <CaptionBox text="SAVED: 500,000" x={w * 0.5} y={h * 0.16} start={C.million - 2} size={84} rotate={-3} fill={P.flash} />
+        {tag("SAVED: 500,000", w * 0.5, h * 0.16, C.million - 2, 106, P.flash)}
         <WordCaptions words={W("people")} end={C.walls} emphasis={["million", "one"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -309,7 +323,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
             {drain > 0.02 ? <Crackle seed={f2} at={[0, 1.9]} r={1.0} n={2 + Math.round(3 * drain)} /> : null}
           </group>
         </ComicStage>
-        <CaptionBox text="FROZEN" x={w * 0.66} y={h * 0.2} start={C.statue} size={110} rotate={5} fill="#FFFFFF" />
+        {tag("FROZEN", w * 0.66, h * 0.2, C.statue, 132, "#FFFFFF")}
         <WordCaptions words={W("steal")} end={C.punch} emphasis={["steal", "speed", "frozen", "statue"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -337,7 +351,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
             {FL({ pose: sprint(x * 3.4, 1, 30), eyes: "angry", mouth: "grit" })}
           </group>
         </ComicStage>
-        <CaptionBox text="NEAR LIGHT SPEED" x={w * 0.5} y={h * 0.16} start={C.light - 2} size={70} rotate={-3} fill={P.flash} />
+        {tag("NEAR LIGHT SPEED", w * 0.5, h * 0.16, C.light - 2, 92, P.flash)}
         <WordCaptions words={W("punch", 0, 8)} end={C.punchWord} emphasis={["light", "speed"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -419,7 +433,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
             </svg>
           </>
         ) : null}
-        <CaptionBox text="◀◀ REWIND" x={w * 0.34} y={h * 0.17} start={C.runs} end={C.again - 8} size={84} rotate={-4} fill={RED_ACCENT} color="#FFFFFF" />
+        {tag("◀◀ REWIND", w * 0.36, h * 0.17, C.runs, 106, "#FFFFFF", C.again - 8)}
         <ActionWord text="MISS!" x={w * 0.5} y={h * 0.2} start={C.again - 2} size={150} rotate={8} color={P.flash} shadow={RED_ACCENT} />
         <WordCaptions words={W("time")} end={C.cons} emphasis={["lose", "time", "again"]} y={CAP_Y} highlight={P.flash} />
       </>
