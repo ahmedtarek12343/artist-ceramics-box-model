@@ -111,7 +111,9 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
         if (who === "hela") out.push(c.detail(c.H([[s * 0.03, 0.25], [s * 0.08, 0.3], [s * 0.15, 0.26], [s * 0.1, 0.2]]), "#14101A", `mk${s}`));
         out.push(c.detail(c.H(ellipse(s * 0.078, 0.25, who === "hela" ? 0.02 : 0.012, who === "hela" ? 0.02 : 0.014, 10)), F.eye, `iris${s}`));
       }
-      out.push(c.detail(c.H([[-0.045, 0.086], [0, 0.1], [0.045, 0.086], [0, 0.066]]), F.lips, "lips", 0.008, 1));
+      // closed lips: one slim shape sitting on the mouth line, with the line drawn back over it
+      out.push(c.detail(c.H([[-0.05, 0.085], [-0.02, 0.097], [0, 0.093], [0.02, 0.097], [0.05, 0.085], [0.02, 0.074], [-0.02, 0.074]]), F.lips, "lips", 0, 1));
+      out.push(c.stroke(c.H([[-0.05, 0.085], [0, 0.083], [0.05, 0.085]]), 0.012, "lipline"));
       if (who === "wanda") out.push(c.detail(c.H([[-0.18, 0.31], [-0.21, 0.6], [-0.1, 0.44], [0, 0.66], [0.1, 0.44], [0.21, 0.6], [0.18, 0.31], [0.07, 0.38], [0, 0.31], [-0.07, 0.38]]), "#C8202A", "crown", 0.02));
       if (who === "hela") out.push(c.detail(c.H([[-0.18, 0.3], [-0.185, 0.4], [-0.1, 0.5], [0, 0.53], [0.1, 0.5], [0.185, 0.4], [0.18, 0.3], [0.1, 0.39], [0, 0.33], [-0.1, 0.39]]), "#14101A", "cap", 0.016, 1));
     } else {

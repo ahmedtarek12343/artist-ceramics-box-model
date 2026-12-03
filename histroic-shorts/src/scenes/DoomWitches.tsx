@@ -20,6 +20,9 @@ import { comicCastlePalette, ComicPalette, INK, mixHex, RED_ACCENT } from "../co
 import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { ToonMesh } from "../comic3d/ToonMesh";
 import { addShake, boilStep, clamp01, lerp, onTwos, punchIn, shake, smooth01, spr } from "../comic3d/timing";
+import { prop, PropName } from "../comic3d/props";
+import voice from "../data/witches.audio.json";
+import physics from "../data/witches.physics.json";
 import timeline from "../data/witches.timeline.json";
 import { Burst } from "./fx";
 
@@ -94,6 +97,23 @@ const Crackle: React.FC<{ seed: number | string; at: V3; r?: number; n?: number;
 );
 
 
+type Sim = { n: number; frames: number; kinds: number[]; scale: number[]; t: number[][] };
+const SIMS = physics as unknown as Record<"rubble" | "shards" | "blast", Sim>;
+/** Rigid bodies played back from a Rapier simulation baked by scripts/bake_physics.mjs (Blender-made shapes). */
+const Baked: React.FC<{ sim: Sim; frame: number; kind: "rock" | "shard"; at?: V3; colors: string[]; outline?: number; hideAfter?: boolean; boil?: number; size?: number }> = ({ sim, frame, kind, at = [0, 0, 0], colors, outline = 0.035, hideAfter = true, boil = 0, size = 1 }) => {
+  if (frame < 0 || (hideAfter && frame >= sim.frames)) return null;
+  const row = sim.t[Math.min(sim.frames - 1, Math.floor(frame))];
+  return (
+    <group position={at}>
+      {Array.from({ length: sim.n }, (_, i) => (
+        <group key={i} position={[row[i * 7], row[i * 7 + 1], row[i * 7 + 2]]} quaternion={[row[i * 7 + 3], row[i * 7 + 4], row[i * 7 + 5], row[i * 7 + 6]]}>
+          <ToonMesh geometry={prop(`${kind}${sim.kinds[i]}` as PropName)} color={colors[i % colors.length]} outlineWidth={outline} boil={boil} scale={sim.scale[i] * size} />
+        </group>
+      ))}
+    </group>
+  );
+};
+
 /** Rings of magic turning round a figure in real depth, with sparks riding them. */
 const Halo: React.FC<{ at: V3; R?: number; color: string; spin: number; k?: number; n?: number }> = ({ at, R = 1.1, color, spin, k = 1, n = 3 }) => {
   if (k <= 0.03) return null;
@@ -129,24 +149,6 @@ const Shock: React.FC<{ frame: number; start: number; at: [number, number]; size
   return <InkTube pts={Array.from({ length: 33 }, (_, i) => [at[0] + Math.cos((i / 32) * Math.PI * 2) * e, 0.12, at[1] + Math.sin((i / 32) * Math.PI * 2) * e] as V3)} radius={0.12 * (1 - q) + 0.01} color={color} outlineWidth={0.03} />;
 };
 
-/** Shards thrown out from a burst, tumbling towards and away from the camera. */
-const Shards: React.FC<{ frame: number; start: number; at: V3; n?: number; color: string; dark?: string; seed?: string }> = ({ frame, start, at, n = 12, color, dark = "#8D94AE", seed = "sh" }) => {
-  const f = frame - start;
-  if (f < 0 || f > 30) return null;
-  const tt = f / 30;
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => {
-        const r = (k: string) => random(`${seed}-${k}-${i}`);
-        const v: V3 = [(r("x") - 0.5) * 7, 1.5 + r("y") * 4.5, (r("z") - 0.25) * 7];
-        const y = Math.max(0.06, at[1] + v[1] * tt - 9 * tt * tt);
-        const s = 0.08 + r("s") * 0.13;
-        return <ToonMesh key={i} shape="box" args={[s * 1.8, s, s * 0.5]} color={i % 2 ? color : dark} outlineWidth={0.025} position={[at[0] + v[0] * tt, y, at[2] + v[2] * tt]} rotation={[tt * 10 * r("a"), tt * 8 * r("b"), tt * 9 * r("c")]} />;
-      })}
-    </>
-  );
-};
-
 export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const F = useCurrentFrame();
   const { fps, width: w, height: h } = useVideoConfig();
@@ -157,6 +159,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   const u = (a: number, b: number) => smooth01((F - a) / (b - a));
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
   const impactAt = (t: number) => F >= t && F < t + 2;
+  const beat = (voice.onset as number[])[Math.min(F, voice.onset.length - 1)] ?? 0;
   const amp = (timeline.amp as number[])[Math.min(F, timeline.amp.length - 1)] ?? 0;
   const stageOf = (pal: ComicPalette) => ({ palette: pal, halftone: { dotSize: 7, angle: 45, strength: 0.3 }, keyLight: [-6, 9, 5] as V3, keyIntensity: 0, ambient: 0.12, fog: [16, 80] as [number, number] });
   const stage = stageOf(P);
@@ -195,6 +198,19 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     <>
       <SunRig from={[-5, 9, 7]} color="#D6E2FF" intensity={0.95} sky="#7C8CFF" bounce="#58E08A" fill={0.55} rim={ember} rimFrom={[6, 4, -9]} rimIntensity={0.6} target={[0, 0, 0]} />
       <CastleSet palette={pal} boil={boil} frame={F} bannerColor="#1F8A62" />
+      {/* Blender-made dressing: a gothic arcade beyond the parapet and columns on the terrace */}
+      {[-3.3, 0, 3.3].map((x) => (
+        <group key={x} position={[x, 0.2, -5.9]}>
+          <mesh geometry={plane} material={getFlatMaterial(mixHex(ember, pal.sky, 0.62), 0.9)} position={[0, 3.3, -0.1]} scale={[3.0, 6.6, 1]} />
+          <ToonMesh geometry={prop("arch")} color={pal.stoneDark} outlineWidth={0.05} boil={boil} scale={1.45} />
+        </group>
+      ))}
+      {[-1.65, 1.65].map((x) => (
+        <ToonMesh key={x} geometry={prop("column")} color={pal.stone} outlineWidth={0.045} boil={boil} position={[x, 0.2, -5.7]} scale={[1.1, 1.25, 1.1]} />
+      ))}
+      {[-3.1, 3.1].map((x) => (
+        <ToonMesh key={`c${x}`} geometry={prop("column")} color={pal.stone} outlineWidth={0.045} boil={boil} position={[x, 0, -2.4]} scale={0.8} />
+      ))}
       <Embers frame={F} fps={fps} count={30} color={ember} area={[8, 6, 9]} center={[0, 0]} size={0.06} seed="we" />
     </>
   );
@@ -203,7 +219,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   const hook = () => {
     const p = u(0, C.one);
     const rise = (i: number) => spr(F, fps, -7 + [5, 0, 10][i], { damping: 15, stiffness: 70, mass: 0.9 });
-    const pulse = 0.55 + 0.45 * hit(C.witches, 7) + 0.2 * Math.sin(f2 * 0.3);
+    const pulse = 0.5 + 0.45 * hit(C.witches, 7) + 0.4 * beat;
     const cam: CameraShot = { position: [lerp(-0.35, 0.3, p), lerp(1.25, 1.75, p), lerp(6.9, 6.3, p)], lookAt: [0, lerp(1.2, 1.65, p), 0], fov: 50, roll: lerp(-2, 0, p) };
     return (
       <>
@@ -249,8 +265,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           <Burst frame={f2} fps={fps} start={at - 1} at={[0, 2.1, 0.1]} size={1.1} color={col} />
           <Halo at={[0, 1.2, 0.3]} R={1.15} color={col} spin={F * 0.09} k={after} />
           <Shock frame={F} start={at - 1} at={[0, 0.3]} size={5} color={col} />
-          <Shards frame={F} start={at - 1} at={[0, 2.2, 0.5]} color={col} seed={who} />
-          {WT(who, [0, 0, 0.3], { reveal: o, glow: o > 0.5 ? 0.9 : 0.35 + 0.65 * charge, glowColor: o > 0.5 ? col : GREEN, armL: arm, armR: arm })}
+          <Baked sim={SIMS.shards} frame={F - (at - 1)} kind="shard" at={[0, 0, 0.5]} colors={[col, "#8D94AE", "#FFFFFF"]} outline={0.025} size={0.7} />
+          {WT(who, [0, 0, 0.3], { reveal: o, glow: o > 0.5 ? 0.75 + 0.25 * beat : 0.35 + 0.65 * charge, glowColor: o > 0.5 ? col : GREEN, armL: arm, armR: arm })}
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.36} seed={f2} color={col} inner={640} count={20} thickness={1.3} opacity={0.6 * hit(at - 1, 7)} />
         {tag(no, w * 0.24, h * 0.12, from + 8, 92, GREEN, at - 2)}
@@ -261,14 +277,6 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   };
 
   // ============================================================ the VisionQuest scene
-  const ROCKS = useMemo(
-    () =>
-      Array.from({ length: 11 }, (_, i) => {
-        const r = (k: string) => random(`rock-${k}-${i}`);
-        return { x: 0.1 + (r("x") - 0.5) * 2.4, y: 0.35 + r("y") * 1.1, z: 0.1 + (r("z") - 0.5) * 1.5, s: 0.45 + r("s") * 0.55, a: r("a") * 3, b: r("b") * 3, up: 2.2 + r("u") * 3.2, out: (r("o") - 0.5) * 3.4 };
-      }),
-    [],
-  );
   const mountain = (pal: ComicPalette) => (
     <>
       <SunRig from={[-5, 9, 7]} color="#E6DCFF" intensity={0.95} sky="#8C7CFF" bounce="#FF7A8A" fill={0.55} rim={GREEN} rimFrom={[7, 4, -6]} rimIntensity={0.7} target={[0, 0, 0]} />
@@ -317,11 +325,13 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           <Halo at={[-0.8, 1.6, 0.3]} R={1.0} color={MAG.wanda} spin={F * 0.09} k={up} />
           <Sigil at={[-0.8, 0.3]} size={1.3} color={MAG.wanda} spin={F * 0.03} k={up} />
           {lift < 0.5 ? <Crackle seed={f2} at={[0.1, 0.9, 0.9]} r={1.0} n={4} color={MAG.wanda} /> : null}
-          {ROCKS.map((r, i) => {
-            const fl = lift * (0.85 + 0.15 * Math.sin(F * 0.07 + i));
-            return <ToonMesh key={i} shape="box" args={[r.s * 1.5, r.s, r.s * 1.1]} color={i % 3 ? pal.stone : pal.stoneDark} outlineWidth={0.045} boil={boil} position={[r.x + r.out * lift, r.y + r.up * fl, r.z - 0.6 * lift]} rotation={[r.a + lift * 1.3, r.b + lift * 0.9, r.a * 0.5]} />;
-          })}
-          {lift > 0.05 ? ROCKS.filter((_, i) => i % 3 === 0).map((r, i) => <Bolt3D key={i} seed={`${f2}-rk${i}`} from={[2.15, 3.0, -0.9]} to={[r.x + r.out * lift, r.y + r.up * lift, r.z - 0.6 * lift]} color={GREEN} radius={0.03} segments={7} jag={0.08} outlineWidth={0.014} />) : null}
+          <Baked sim={SIMS.rubble} frame={F - C.scene} kind="rock" colors={[pal.stone, pal.stoneDark, "#C4C0E0"]} outline={0.045} hideAfter={false} boil={boil} />
+          {lift > 0.05
+            ? [1, 5, 9, 13].map((i) => {
+                const row = SIMS.rubble.t[Math.min(SIMS.rubble.frames - 1, F - C.scene)];
+                return <Bolt3D key={i} seed={`${f2}-rk${i}`} from={[2.15, 3.0, -0.9]} to={[row[i * 7], row[i * 7 + 1], row[i * 7 + 2]]} color={GREEN} radius={0.03} segments={7} jag={0.08} outlineWidth={0.014} />;
+              })
+            : null}
           <group position={[lerp(6, 1.4, enter), 0, -1.0]}>{DM({ scale: 1.25, armR: 12 + 118 * raise, foreR: 6 + 20 * raise, armL: 10, magic: raise, eyeGlow: 0.6 + 0.4 * raise, wind: 0.4 * (1 - enter) + 0.3 * hit(C.lifts, 9), name: "doomA" })}</group>
         </ComicStage>
         {tag("VISIONQUEST END SCENE", w * 0.5, h * 0.105, C.scene + 10, 62, MAG.wanda, C.lifts - 2)}
@@ -366,7 +376,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={2.6} color={MAG.hela} spin={-F * 0.03} k={fire} />
           <Shock frame={F} start={C.hell} at={[0, 0]} size={6} color={MAG.hela} />
-          <Shards frame={F} start={C.hell} at={[0, 0.3, 0.8]} color={MAG.hela} dark="#7C74C4" seed="hell" n={14} />
+          <Baked sim={SIMS.blast} frame={F - C.hell} kind="rock" colors={[P.stone, P.stoneDark, MAG.hela]} />
           <Wisps at={[0, -0.6]} n={8} R={2.7} h={4.6} grow={fire} color={MAG.hela} spin={F * 0.05} r={0.06} />
           {DM({ scale: 1.3, armR: 10 + 85 * raise, armL: 10 + 85 * raise, foreR: 30 * raise, foreL: 30 * raise, magic: raise, eyeGlow: clamp01(0.5 + amp * 1.2), wind: 0.3 + 0.4 * hit(C.hell, 9), name: "doomH" })}
         </ComicStage>
@@ -434,6 +444,19 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           <Sigil at={[0, 0]} size={3.4} color={MAG.hela} spin={F * 0.025} k={raise} />
           <Shock frame={F} start={C.underworld} at={[0, 0]} size={7} color={MAG.hela} />
           <Halo at={[0, 1.6, 0]} R={1.25} color={MAG.hela} spin={F * 0.09} k={raise} />
+          {raise > 0.05
+            ? [0, 1, 2, 3, 4].map((i) => {
+                const a = (i / 5) * Math.PI * 2 + F * 0.05;
+                return (
+                  <group key={i} position={[Math.cos(a) * 1.9, lerp(-0.5, 2.6 + 0.5 * Math.sin(i * 2.1), raise) + 0.12 * Math.sin(F * 0.12 + i), Math.sin(a) * 1.9]} rotation={[0, Math.PI / 2 - a + 0.4 * Math.sin(F * 0.08 + i), 0]}>
+                    <ToonMesh geometry={prop("skull")} color="#D5E0C8" outlineWidth={0.03} scale={0.24} />
+                    {[-1, 1].map((s) => (
+                      <mesh key={s} geometry={sphere} material={getFlatMaterial(MAG.hela, 1)} position={[s * 0.09, 0.03, 0.16]} scale={0.045} />
+                    ))}
+                  </group>
+                );
+              })
+            : null}
           {MINIONS.map((m, i) => (
             <React.Fragment key={i}>
               <Sigil at={[m.x, m.z]} size={0.6} color={MAG.hela} spin={F * 0.04 + i} k={clamp01((F - (C.controls - 6 + m.at)) / 6)} />
@@ -485,12 +508,15 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             });
             return <InkTube key={i} pts={pts} radius={(t) => 0.35 * (1 - t) + 0.05} color={["#35E0C8", "#FF4FA0", "#FFB03C", "#8A5CFF"][i]} outlineWidth={0.06} />;
           })}
+          {[0, 1, 2, 3, 4, 5, 6].map((i) => (
+            <ToonMesh key={`fr${i}`} geometry={prop(`rock${i}` as PropName)} color={i % 2 ? pal.stone : pal.stoneDark} outlineWidth={0.045} boil={boil} position={[(i % 2 ? 1 : -1) * (2.4 + i * 0.5), 0.5 + i * 0.9 + 0.3 * Math.sin(F * 0.04 + i), -2.5 - i * 1.3]} rotation={[F * 0.01 + i, F * 0.013 * (i % 2 ? 1 : -1), i]} scale={0.5 + (i % 3) * 0.25} />
+          ))}
           {/* the floating rock she stands on */}
           <ToonMesh shape="cylinder" args={[2.9, 1.7, 1.0, 9]} color={pal.stone} outlineWidth={0.05} boil={boil} position={[0.5, -0.5, -0.2]} />
           <ToonMesh shape="cone" args={[1.7, 2.6, 9]} color={pal.stoneDark} outlineWidth={0.05} boil={boil} position={[0.5, -2.3, -0.2]} rotation={[Math.PI, 0, 0]} />
           <Sigil at={[-0.4, 0.2]} size={1.2} color={col} spin={F * 0.035} k={cast} />
           <Halo at={[-0.4, 1.5, 0.2]} R={1.1} color={col} spin={F * 0.09} k={cast} />
-          <Shards frame={F} start={C.doctor - 1} at={[PC[0], PC[1], PC[2] + 0.3]} color="#FFB03C" dark="#FFF0B0" seed="portal" n={14} />
+          <Baked sim={SIMS.shards} frame={F - (C.doctor - 1)} kind="shard" at={[PC[0], -0.3, PC[2] + 0.4]} colors={["#FFB03C", "#FFF0B0"]} outline={0.025} size={0.7} />
           <Wisps at={[-0.4, 0.2]} n={4} R={1.4} h={1.6} grow={cast} color={col} spin={F * 0.06} r={0.05} />
           {/* the portal, and who walks out of it */}
           {open > 0.03 ? (
@@ -539,7 +565,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
         <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.kinds - 2, 4) + 0.3 * hit(C.kinds + 7, 4) + 0.3 * hit(C.magic + 2, 4) + 0.9 * hit(C.control, 5)} flashColor={F >= C.control - 1 ? GREEN : "#FFFFFF"} impact={impactAt(C.control)} shake={addShake(shake(F, C.all, { amp: 6, dur: 26, seed: "rise" }), shake(F, C.control, { amp: 18, dur: 12, seed: "ctrl" }))} punch={punchIn(F, fps, C.control, 0.06, 9)}>
           {castle()}
           <Shock frame={F} start={C.control} at={[0, 0]} size={8} color={GREEN} />
-          <Shards frame={F} start={C.control} at={[0, 2.4, 1.2]} color={GREEN} seed="ctrl" n={16} />
+          <Baked sim={SIMS.blast} frame={F - C.control} kind="rock" at={[0, 0, -1.4]} size={0.7} colors={[P.stone, P.stoneDark, GREEN]} />
+          <Baked sim={SIMS.shards} frame={F - C.control} kind="shard" at={[0, 0.2, 1.2]} colors={[GREEN, "#8D94AE"]} outline={0.025} size={0.7} />
           {rise > 0.01 ? <group position={DOOMPOS}>{DM({ scale: DS, armR: 70, armL: 70, foreR: 40, foreL: 40, eyeGlow: 1, magic: snap, wind: 0.4, shadow: false, name: "doomBig" })}</group> : null}
           {WHO.map((who, i) => {
             const col = mixHex(MAG[who], GREEN, snap);
@@ -564,7 +591,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   // ============================================================ the question
   const endShot = () => {
     const p = u(C.so, C.end);
-    const pulse = 0.6 + 0.4 * Math.sin(f2 * 0.35) + 0.4 * hit(C.masks, 6);
+    const pulse = 0.55 + 0.45 * beat + 0.4 * hit(C.masks, 6);
     const cam: CameraShot = { position: [lerp(0.4, -0.2, p), lerp(1.7, 1.85, p), lerp(6.9, 5.7, p)], lookAt: [0, lerp(1.7, 1.95, p), 0], fov: 50, roll: lerp(1.5, -1, p) };
     return (
       <>
