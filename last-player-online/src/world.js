@@ -1,12 +1,27 @@
 // Builds the whole world once: sky, ground, dead town, treehouse, sign, the three deleted houses.
 import * as THREE from 'three';
-import {box, boxGeo, edgeMat, canvasTex, rng, makeAvatar, makeStatus, INK, FONT} from './kit.js';
+import {box, boxGeo, edgeMat, canvasTex, rng, makeAvatar, makeStatus, INK, FONT, HAND} from './kit.js';
 
 export const GY = 0.14; // top of the grass around the treehouse
 export const ROOF_Y = 9.0; // top of the roof slab
 
 const WOOD = ['#b98552', '#a8743f', '#c4925e', '#9d6a3a'];
 const TOY = ['#e8483f', '#3d7fe0', '#ffc233', '#4fbf5a', '#ff8a2a', '#9a5fe0', '#f2f2f2', '#33c4c9'];
+
+function wood(ctx, w, h, base, seed) {
+  ctx.fillStyle = base; ctx.fillRect(0, 0, w, h);
+  const q = rng(seed);
+  for (let i = 0; i < 24; i++) {
+    ctx.strokeStyle = `rgba(70,45,25,${0.08 + q() * 0.14})`; ctx.lineWidth = 2 + q() * 4;
+    const yy = q() * h; ctx.beginPath(); ctx.moveTo(0, yy); ctx.bezierCurveTo(w * 0.3, yy + q() * 26 - 13, w * 0.7, yy + q() * 26 - 13, w, yy + q() * 18 - 9); ctx.stroke();
+  }
+  ctx.strokeStyle = 'rgba(70,45,25,0.5)'; ctx.lineWidth = Math.max(8, h * 0.022); ctx.strokeRect(ctx.lineWidth, ctx.lineWidth, w - 2 * ctx.lineWidth, h - 2 * ctx.lineWidth);
+}
+function paintPlane(pw, ph, cw, ch, draw, x, y, z) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshLambertMaterial({map: canvasTex(cw, ch, draw)}));
+  m.position.set(x, y, z); m.receiveShadow = true;
+  return m;
+}
 
 export function buildWorld() {
   const scene = new THREE.Scene();
@@ -167,6 +182,45 @@ function buildDeadTown(W) {
   // loose blocks that drop off the ruins
   W.fall = [];
   for (let i = 0; i < 5; i++) W.fall.push(box(W.scene, 1, 1, 1, DULL[i % DULL.length], 0, -50, 0));
+  // town gate with the old "players online" board
+  const arch = new THREE.Group(); arch.position.set(-58, 0, 6.5); g.add(arch);
+  box(arch, 0.8, 8.6, 0.8, '#5e5148', 0, 4.3, -6.4); box(arch, 0.8, 8.6, 0.8, '#5e5148', 0, 4.3, 6.4);
+  box(arch, 0.7, 0.8, 14.2, '#6a5a4e', 0, 8.4, 0);
+  const face = new THREE.Group(); face.rotation.y = -Math.PI / 2; arch.add(face);
+  const tb = new THREE.Group(); tb.position.set(0.2, 7.2, 0.5); tb.rotation.z = -0.06; face.add(tb);
+  box(tb, 8.6, 1.5, 0.2, '#86705c', 0, 0, 0);
+  tb.add(paintPlane(8.4, 1.4, 1680, 280, (ctx, w, h) => {
+    wood(ctx, w, h, '#86705c', 31);
+    ctx.font = `400 210px ${HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(245,238,220,0.62)'; ctx.fillText('build together', w / 2, h / 2 + 8);
+  }, 0, 0, 0.11));
+  box(face, 0.08, 1.3, 0.08, '#3d3a40', -1.3, 6.0, 0.5, {cast: false}); box(face, 0.08, 1.3, 0.08, '#3d3a40', 1.3, 6.0, 0.5, {cast: false});
+  const cb = new THREE.Group(); cb.position.set(0, 4.5, 0.5); cb.rotation.z = 0.035; face.add(cb);
+  box(cb, 3.5, 2.2, 0.2, '#9a8168', 0, 0, 0);
+  cb.add(paintPlane(3.4, 2.1, 1020, 630, (ctx, w, h) => {
+    wood(ctx, w, h, '#9a8168', 8);
+    ctx.font = `400 150px ${HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = 'rgba(53,31,34,0.85)';
+    ctx.strokeText('players online', w / 2, 118); ctx.fillStyle = '#fff6e0'; ctx.fillText('players online', w / 2, 118);
+  }, 0, 0, 0.11));
+  const flip = new THREE.Group(); flip.position.set(0, -0.32, 0.2); cb.add(flip);
+  box(flip, 1.25, 1.18, 0.06, '#2b2a30', 0, 0, 0, {cast: false});
+  const numTex = (txt, col, glow) => canvasTex(256, 256, (ctx) => {
+    ctx.fillStyle = '#2b2a30'; ctx.fillRect(0, 0, 256, 256);
+    if (glow) { const gr = ctx.createRadialGradient(128, 128, 10, 128, 128, 128); gr.addColorStop(0, 'rgba(90,255,140,0.55)'); gr.addColorStop(1, 'rgba(90,255,140,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256); }
+    ctx.font = '700 215px Fredoka'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = col; ctx.fillText(txt, 128, 138);
+  });
+  const p0 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.13), new THREE.MeshLambertMaterial({map: numTex('0', '#b9b2a6', false)})); p0.position.z = 0.035; flip.add(p0);
+  const p1 = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.13), new THREE.MeshBasicMaterial({map: numTex('1', '#7dff9c', true), fog: false})); p1.position.z = -0.035; p1.rotation.x = Math.PI; flip.add(p1);
+  W.flip = flip;
+  // a board somebody left behind
+  const bye = new THREE.Group(); bye.position.set(-39.8, 0, 1.3); bye.rotation.set(-0.16, 0.06, -0.05); g.add(bye);
+  box(bye, 3.5, 1.3, 0.14, '#8d775f', 0, 1.0, 0);
+  bye.add(paintPlane(3.4, 1.2, 1020, 360, (ctx, w, h) => {
+    wood(ctx, w, h, '#8d775f', 77);
+    ctx.font = `400 150px ${HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(250,244,228,0.8)';
+    ctx.save(); ctx.translate(w / 2, h / 2 + 6); ctx.rotate(-0.02); ctx.fillText('see you tomorrow!', 0, 0); ctx.restore();
+  }, 0, 1.0, 0.075));
   // spawn pad
   const pad = new THREE.Group(); pad.position.set(-48, 0, 6); g.add(pad);
   box(pad, 3.4, 0.12, 3.4, '#6e7076', 0, 0.06, 0);
@@ -258,6 +312,14 @@ function buildTreehouse(W) {
   const roof = new THREE.Group(); g.add(roof);
   for (let i = 0; i < 6; i++) box(roof, 1, 0.4, 6, i % 2 ? '#a8423a' : '#b84a40', -2.5 + i, 8.8, 0);
   lad(-1.5, 2.62, 6, 9.2, WOOD[3], roof);
+  roof.add(paintPlane(0.86, 0.66, 430, 330, (ctx, w, h) => {
+    ctx.fillStyle = '#fbf6e6'; ctx.fillRect(0, 0, w, h);
+    ctx.lineCap = 'round'; ctx.lineWidth = 9;
+    const man = (x, s, col) => { ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(x, 150 - 60 * s, 26 * s, 0, 7); ctx.moveTo(x, 150 - 34 * s); ctx.lineTo(x, 150 + 50 * s); ctx.moveTo(x - 36 * s, 150); ctx.lineTo(x + 36 * s, 150); ctx.moveTo(x, 150 + 50 * s); ctx.lineTo(x - 26 * s, 150 + 110 * s); ctx.moveTo(x, 150 + 50 * s); ctx.lineTo(x + 26 * s, 150 + 110 * s); ctx.stroke(); };
+    man(120, 1.0, '#e8483f'); man(215, 0.72, '#22b8a6');
+    ctx.strokeStyle = '#3f9d46'; ctx.beginPath(); ctx.arc(340, 110, 55, 0, 7); ctx.stroke(); ctx.strokeStyle = '#7a5235'; ctx.beginPath(); ctx.moveTo(340, 165); ctx.lineTo(340, 290); ctx.stroke();
+    ctx.strokeStyle = '#ffc233'; ctx.beginPath(); ctx.moveTo(30, 300); ctx.lineTo(400, 300); ctx.stroke();
+  }, 1.0, 7.25, 2.515));
   W.roof = roof;
   // parapet: 20 cells x 2 layers, placed one block at a time over the years
   const per = [];
@@ -300,20 +362,29 @@ function buildTreehouse(W) {
   box(sign, 0.22, 1.5, 0.22, WOOD[3], -0.55, 0.75, -0.02); box(sign, 0.22, 1.5, 0.22, WOOD[3], 0.55, 0.75, -0.02);
   box(sign, 2.1, 1.3, 0.16, WOOD[0], 0, 1.75, 0);
   const st = canvasTex(1024, 640, (ctx, w, h) => {
-    ctx.fillStyle = '#c4925e'; ctx.fillRect(0, 0, w, h);
-    const q = rng(3);
-    for (let i = 0; i < 26; i++) {
-      ctx.strokeStyle = `rgba(110,70,35,${0.1 + q() * 0.14})`; ctx.lineWidth = 2 + q() * 4;
-      const yy = q() * h; ctx.beginPath(); ctx.moveTo(0, yy); ctx.bezierCurveTo(w * 0.3, yy + q() * 30 - 15, w * 0.7, yy + q() * 30 - 15, w, yy + q() * 20 - 10); ctx.stroke();
-    }
-    ctx.strokeStyle = 'rgba(90,55,30,0.55)'; ctx.lineWidth = 14; ctx.strokeRect(16, 16, w - 32, h - 32);
+    wood(ctx, w, h, '#c4925e', 3);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
-    ctx.save(); ctx.translate(w / 2, 200); ctx.rotate(-0.025);
-    ctx.font = `700 172px ${FONT}`; ctx.lineWidth = 22; ctx.strokeStyle = INK; ctx.strokeText('WAITING FOR', 0, 0);
-    ctx.fillStyle = '#fff6e0'; ctx.fillText('WAITING FOR', 0, 0); ctx.restore();
-    ctx.save(); ctx.translate(w / 2, 440); ctx.rotate(0.02);
-    ctx.font = `700 270px ${FONT}`; ctx.lineWidth = 26; ctx.strokeStyle = INK; ctx.strokeText('SAM', 0, 0);
-    ctx.fillStyle = '#ffd23f'; ctx.fillText('SAM', 0, 0); ctx.restore();
+    const q = rng(12);
+    const letters = (txt, y, size, col, spread) => {
+      ctx.font = `400 ${size}px ${HAND}`;
+      const ws = [...txt].map((c) => ctx.measureText(c).width * spread); const tot = ws.reduce((a, b) => a + b, 0);
+      let x = w / 2 - tot / 2;
+      [...txt].forEach((c, k) => {
+        ctx.save(); ctx.translate(x + ws[k] / 2, y + (q() - 0.5) * size * 0.12); ctx.rotate((q() - 0.5) * 0.16);
+        ctx.lineWidth = size * 0.13; ctx.strokeStyle = INK; ctx.strokeText(c, 0, 0); ctx.fillStyle = col; ctx.fillText(c, 0, 0); ctx.restore();
+        x += ws[k];
+      });
+    };
+    letters('waiting for', 170, 190, '#fff6e0', 1.06);
+    letters('SAM', 410, 330, '#ffd23f', 1.12);
+    const hand = (x, y, s, col, rot) => {
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = col; ctx.globalAlpha = 0.88;
+      ctx.beginPath(); ctx.ellipse(0, 0, 30 * s, 34 * s, 0, 0, Math.PI * 2); ctx.fill();
+      [[-34, -40, -0.5], [-16, -58, -0.2], [4, -62, 0], [24, -54, 0.25], [44, -18, 1.1]].forEach(([fx, fy, fr]) => { ctx.save(); ctx.translate(fx * s, fy * s); ctx.rotate(fr); ctx.beginPath(); ctx.ellipse(0, 0, 9 * s, 24 * s, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); });
+      ctx.restore();
+    };
+    hand(120, 470, 1.25, '#3d7fe0', -0.3); hand(905, 500, 0.9, '#e8483f', 0.25);
+    ctx.fillStyle = '#fff6e0'; for (const [dx, dl] of [[300, 46], [318, 26], [716, 38]]) { ctx.fillRect(dx, 250, 9, dl); }
   });
   const sp = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 1.22), new THREE.MeshLambertMaterial({map: st}));
   sp.position.set(0, 1.75, 0.085); sign.add(sp);
@@ -353,7 +424,16 @@ function buildHouses(W) {
       c.spin = [(r() - 0.5) * 8, (r() - 0.5) * 8, (r() - 0.5) * 8];
     });
     const grp = new THREE.Group(); grp.position.set(cx, 0, 0); W.scene.add(grp); grp.add(im);
-    const label = makeStatus(); label.position.set(0, 7.4, 0); grp.add(label);
+    const label = makeStatus(); label.position.set(0, 7.2, 0); grp.add(label);
+    const ob = new THREE.Group(); ob.position.set(-2.2, 0, 4.3); ob.rotation.set(0, 0.12 - hi * 0.1, (hi - 1) * 0.07); grp.add(ob);
+    box(ob, 0.18, 1.3, 0.18, '#7a5f48', 0, 0.65, 0); box(ob, 2.3, 0.95, 0.12, '#a58a6c', 0, 1.5, 0.06);
+    ob.add(paintPlane(2.2, 0.86, 660, 258, (ctx, w, h) => {
+      wood(ctx, w, h, '#a58a6c', 40 + hi);
+      ctx.font = `400 ${hi === 1 ? 118 : 128}px ${HAND}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff6e0';
+      ctx.lineJoin = 'round'; ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(53,31,34,0.8)';
+      const txt = ["mia's house", 'tom + jo', 'best base ever'][hi];
+      ctx.strokeText(txt, w / 2, h / 2 + 6); ctx.fillText(txt, w / 2, h / 2 + 6);
+    }, 0, 1.5, 0.125));
     W.houses.push({grp, im, cells, label});
   });
   const o = new THREE.Object3D();
@@ -369,9 +449,9 @@ function buildHouses(W) {
     });
     h.im.instanceMatrix.needsUpdate = true;
     const deleted = dt > 0;
-    const txt = deleted ? 'DELETED' : `${days} DAYS`;
+    const txt = deleted ? 'deleted' : `day ${days}`;
     if (h.label.userData.last !== txt) {
-      h.label.userData.draw(txt, deleted ? '#e8483f' : (days >= 28 ? '#ffc233' : '#ffffff'), deleted ? '#ffffff' : INK);
+      h.label.userData.draw(txt, deleted ? '#ff9c8c' : (days >= 28 ? '#ffd23f' : '#ffffff'));
       h.label.userData.last = txt;
     }
     const pop = deleted ? 1 + 0.35 * Math.max(0, 1 - dt / 0.25) : 1;

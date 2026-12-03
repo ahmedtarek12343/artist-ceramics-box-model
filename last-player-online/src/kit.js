@@ -4,6 +4,7 @@ import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeomet
 
 export const INK = '#351f22';
 export const FONT = 'Fredoka';
+export const HAND = '"Gochi Hand"';
 
 export function rng(seed) {
   let s = seed >>> 0;
@@ -115,7 +116,7 @@ export function makeTag(text, color = '#ffffff') {
     tex.needsUpdate = true;
   };
   draw(text);
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false, fog: false}));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: true, alphaTest: 0.35, fog: false}));
   s.scale.set(1.8, 0.45, 1);
   s.userData.draw = draw;
   s.userData.cur = text + '|' + color;
@@ -152,7 +153,7 @@ export function makeBubble(wUnits = 2.1) {
     }
     tex.needsUpdate = true;
   };
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false, depthTest: false, fog: false}));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: true, alphaTest: 0.35, depthFunc: THREE.AlwaysDepth, fog: false}));
   s.center.set(0.5, 0.03);
   s.scale.set(wUnits, wUnits * H / W, 1);
   s.userData.draw = draw;
@@ -166,17 +167,17 @@ export function makeBubble(wUnits = 2.1) {
 export function makeStatus() {
   const W = 512, H = 160;
   const tex = canvasTex(W, H, () => {});
-  const draw = (txt, bg, fg) => {
+  const draw = (txt, col) => {
     const {ctx} = tex.userData;
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = bg; ctx.strokeStyle = INK; ctx.lineWidth = 12; ctx.lineJoin = 'round';
-    rr(ctx, 10, 10, W - 20, H - 20, 44); ctx.stroke(); ctx.fill();
-    ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.font = `700 84px ${FONT}`;
-    ctx.fillText(txt, W / 2, H / 2 + 6);
+    ctx.strokeStyle = INK; ctx.lineWidth = 22; ctx.lineJoin = 'round';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `400 120px ${HAND}`;
+    ctx.strokeText(txt, W / 2, H / 2 + 6);
+    ctx.fillStyle = col; ctx.fillText(txt, W / 2, H / 2 + 6);
     tex.needsUpdate = true;
   };
-  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: false, fog: false}));
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map: tex, transparent: true, depthWrite: true, alphaTest: 0.3, fog: false}));
   s.scale.set(4.2, 4.2 * H / W, 1);
   s.userData.draw = draw;
   s.userData.base = [4.2, 4.2 * H / W];
@@ -186,10 +187,11 @@ export function makeStatus() {
 }
 
 // ---- faces ----
-function drawFace(ctx, kind) {
+function drawFace(ctx, kind, blink = false) {
   ctx.clearRect(0, 0, 256, 256);
   ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const eye = (x, y, rx, ry) => {
+    if (blink) { ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x - rx, y + 6); ctx.lineTo(x + rx, y + 6); ctx.stroke(); return; }
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(x - rx * 0.3, y - ry * 0.38, rx * 0.36, 0, Math.PI * 2); ctx.fill();
@@ -286,7 +288,9 @@ export function makeAvatar(o) {
   hm.position.y = 0.33; hm.castShadow = true; head.add(hm);
   hull(hm, 1.06);
   const faceTex = {};
-  for (const f of FACES) faceTex[f] = canvasTex(256, 256, (ctx) => drawFace(ctx, f));
+  for (const f of FACES) { faceTex[f] = canvasTex(256, 256, (ctx) => drawFace(ctx, f)); faceTex[f + '_b'] = canvasTex(256, 256, (ctx) => drawFace(ctx, f, true)); }
+  let faceKind = 'neutral';
+  const blinkSeed = (o.shirt.charCodeAt(2) + (o.scale || 1) * 7) % 1 + (o.style === 'sam' ? 0.37 : 0.81);
   const faceMat = new THREE.MeshBasicMaterial({map: faceTex.neutral, transparent: true, depthWrite: false});
   mats.push(faceMat);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), faceMat);
@@ -316,7 +320,16 @@ export function makeAvatar(o) {
 
   const av = {
     root, body, torso, head, armL, armR, legL, legR, tag, bubble, mats,
-    setFace(f) { if (faceMat.map !== faceTex[f]) { faceMat.map = faceTex[f]; faceMat.needsUpdate = true; } },
+    setFace(f) { faceKind = f; },
+    applyFace(t) {
+      const b = faceKind !== 'happy' && ((t * 0.29 + blinkSeed) % 1) < 0.034;
+      const tx = faceTex[faceKind + (b ? '_b' : '')];
+      if (faceMat.map !== tx) { faceMat.map = tx; faceMat.needsUpdate = true; }
+    },
+    hug(k) {
+      armL.rotation.x = -1.35 * k; armR.rotation.x = -1.35 * k; armL.rotation.z = 0.45 * k; armR.rotation.z = -0.45 * k;
+      torso.rotation.x = 0.16 * k; head.rotation.z = 0.22 * k; head.rotation.x = 0.1 * k;
+    },
     setOpacity(a) {
       for (const m of mats) { m.transparent = a < 0.999 || m === faceMat; m.opacity = a; }
       root.traverse((n) => { if (n.isMesh) n.castShadow = a > 0.5; });
@@ -336,7 +349,7 @@ export function makeAvatar(o) {
       torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
       for (const p of [armL, armR, legL, legR]) p.rotation.set(0, 0, 0);
       tag.visible = false; bubble.visible = false;
-      tag.position.y = 2.92; bubble.position.y = 2.75;
+      tag.position.y = 2.92; bubble.position.y = 2.75; bubble.position.x = 0;
       tag.scale.set(tag.userData.base[0], tag.userData.base[1], 1);
       bubble.scale.set(bubble.userData.base[0], bubble.userData.base[1], 1);
     },

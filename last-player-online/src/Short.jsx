@@ -4,9 +4,10 @@ import * as THREE from 'three';
 import '@fontsource/fredoka/600.css';
 import '@fontsource/fredoka/700.css';
 import '@fontsource/montserrat/900.css';
+import '@fontsource/gochi-hand/400.css';
 import {buildWorld} from './world.js';
 import {update, CUTS, DIPS, EV} from './timeline.js';
-import {clamp, sat, smooth, ease, outBack, lerp} from './kit.js';
+import {clamp, sat, smooth, ease, outBack, lerp, HAND} from './kit.js';
 import times from './sentence_times.json';
 
 // ---------- word timing for captions (proportional inside each real sentence) ----------
@@ -66,57 +67,70 @@ const Captions = ({t}) => {
   );
 };
 
-// ---------- shot 1: big "players online" counter ----------
-const HookHud = ({t}) => {
-  if (t >= 4.4) return null;
-  const live = t >= CUTS.s1b;
-  const pop = live ? lerp(1.5, 1, outBack(sat(t, CUTS.s1b, CUTS.s1b + 0.3))) : 1;
-  const badge = outBack(sat(t, 1.2, 1.45));
-  const blink = 0.5 + 0.5 * Math.sin(t * 12);
-  return (
-    <div style={{position: 'absolute', top: 170, left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', fontFamily: 'Fredoka', fontWeight: 700}}>
-      <div style={{background: 'rgba(18,20,30,0.82)', border: `8px solid ${live ? '#4fe07a' : '#1b1114'}`, borderRadius: 44, padding: '14px 54px 20px', textAlign: 'center', transform: `scale(${pop})`, boxShadow: live ? `0 0 ${40 + blink * 60}px rgba(79,224,122,0.8)` : '0 12px 0 #1b1114'}}>
-        <div style={{fontSize: 54, color: '#aab2c8', letterSpacing: 3}}>PLAYERS ONLINE</div>
-        <div style={{fontSize: 210, lineHeight: 1, color: live ? '#4fe07a' : '#6f7892'}}>{live ? 1 : 0}</div>
-      </div>
-      {!live ? (
-        <div style={{marginTop: 26, background: '#e8483f', color: '#fff', border: '8px solid #1b1114', borderRadius: 30, padding: '8px 36px 12px', fontSize: 64, transform: `scale(${badge}) rotate(-3deg)`, boxShadow: '0 10px 0 #1b1114'}}>LAST PLAYED: 8 YEARS AGO</div>
-      ) : null}
-    </div>
-  );
-};
-
-// ---------- in-game player list ----------
-const PlayerList = ({t}) => {
-  const hidden = t < 4.6 || (t >= CUTS.s7a && t < CUTS.s8a) || (t >= CUTS.s8b && t < CUTS.s9a) || t >= 45.85;
-  if (hidden) return null;
-  const known = t >= EV.leoTag;
-  const flash = known ? 1 - sat(t, EV.leoTag, EV.leoTag + 0.6) : 0;
-  const row = {display: 'flex', alignItems: 'center', gap: 16, padding: '6px 0'};
-  const dot = {width: 22, height: 22, borderRadius: 12, background: '#4fe07a'};
-  return (
-    <div style={{position: 'absolute', top: 150, left: 36, width: 400, background: 'rgba(18,20,30,0.72)', border: '6px solid #1b1114', borderRadius: 28, padding: '14px 24px 16px', fontFamily: 'Fredoka', fontWeight: 600, color: '#fff', fontSize: 38, boxSizing: 'border-box'}}>
-      <div style={{fontSize: 28, color: '#aab2c8', letterSpacing: 2, marginBottom: 4}}>PLAYERS  2 / 20</div>
-      <div style={row}><div style={dot} /><div>Guest_4471</div><div style={{fontSize: 24, background: '#3d7fe0', borderRadius: 10, padding: '2px 10px'}}>YOU</div></div>
-      <div style={{...row, transform: `scale(${1 + flash * 0.18})`, transformOrigin: '0 50%'}}><div style={dot} /><div style={{color: known ? '#ffe03a' : '#ffffff'}}>{known ? 'Leo' : '???'}</div></div>
-    </div>
-  );
-};
-
-const MonthCounter = ({t}) => {
-  if (t < CUTS.s7b || t >= CUTS.s8a) return null;
+// ---------- time-lapse: the years, hand-lettered, no box ----------
+const YearCounter = ({t}) => {
+  if (t < CUTS.s7b + 0.15 || t >= CUTS.s8a) return null;
   const lin = sat(t, EV.tlStart, EV.tlEnd);
-  const month = Math.max(1, Math.round(lin * 96));
+  const year = Math.min(8, Math.max(1, Math.ceil(lin * 8)));
   const done = lin >= 1;
-  const pop = done ? 1 + 0.16 * Math.sin(sat(t, EV.tlEnd, EV.tlEnd + 0.3) * Math.PI) : 1;
+  const sinceTick = (lin * 8) % 1;
+  const pop = done ? 1 + 0.2 * Math.sin(sat(t, EV.tlEnd, EV.tlEnd + 0.3) * Math.PI) : 1 + 0.14 * (1 - sat(sinceTick, 0, 0.25));
+  const tilt = done ? -3 : -4 + (year % 2) * 3;
   return (
-    <div style={{position: 'absolute', top: 210, left: 0, right: 0, display: 'flex', justifyContent: 'center'}}>
-      <div style={{fontFamily: 'Fredoka', fontWeight: 700, background: done ? '#ffc233' : '#ffffff', color: '#1b1114', border: '8px solid #1b1114', borderRadius: 40, padding: '8px 46px 12px', fontSize: 92, boxShadow: '0 12px 0 #1b1114', transform: `scale(${pop})`, minWidth: 520, textAlign: 'center'}}>
-        MONTH {month}
-      </div>
+    <div style={{position: 'absolute', top: 190, left: 0, right: 0, textAlign: 'center', fontFamily: HAND, fontSize: 190, lineHeight: 1, color: done ? '#ffd65a' : '#fffaf0', WebkitTextStroke: '18px #351f22', paintOrder: 'stroke fill', transform: `rotate(${tilt}deg) scale(${pop})`, textShadow: '0 10px 0 #351f22'}}>
+      {done ? '8 years' : `year ${year}`}
     </div>
   );
 };
+
+// ---------- depth of field: blur by distance from the focus plane ----------
+const DOF_VERT = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const DOF_FRAG = `
+#include <packing>
+uniform sampler2D tColor; uniform sampler2D tDepth;
+uniform float near; uniform float far; uniform float focus; uniform float maxR; uniform vec2 px;
+varying vec2 vUv;
+float dist(vec2 uv){ return -perspectiveDepthToViewZ(texture2D(tDepth, uv).x, near, far); }
+float coc(float d){ return clamp(abs(d - focus) / max(d, 0.001) * 1.25 - 0.1, 0.0, 1.0); }
+void main(){
+  float d0 = dist(vUv); float c0 = coc(d0);
+  vec4 sum = texture2D(tColor, vUv); float wsum = 1.0;
+  if (c0 * maxR > 0.6) {
+    for (int i = 1; i <= 22; i++) {
+      float fi = float(i);
+      float r = sqrt(fi / 22.0);
+      float a = fi * 2.39996323;
+      vec2 uv = vUv + vec2(cos(a), sin(a)) * r * c0 * maxR * px;
+      float d = dist(uv);
+      // a sharp thing in front must not smear into the blur behind it
+      float w = d < d0 - 0.3 ? step(r * c0, coc(d) + 0.02) : 1.0;
+      sum += texture2D(tColor, uv) * w; wsum += w;
+    }
+  }
+  gl_FragColor = vec4(sum.rgb / wsum, 1.0);
+  #include <colorspace_fragment>
+}`;
+function makePost(renderer, w, h) {
+  const depthTexture = new THREE.DepthTexture(w, h);
+  depthTexture.type = THREE.UnsignedIntType;
+  const rt = new THREE.WebGLRenderTarget(w, h, {samples: 4, type: THREE.HalfFloatType, depthTexture, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter});
+  const mat = new THREE.ShaderMaterial({
+    vertexShader: DOF_VERT, fragmentShader: DOF_FRAG, depthTest: false, depthWrite: false,
+    uniforms: {tColor: {value: rt.texture}, tDepth: {value: depthTexture}, near: {value: 0.2}, far: {value: 800}, focus: {value: 8}, maxR: {value: 10}, px: {value: new THREE.Vector2(1 / w, 1 / h)}},
+  });
+  const scene = new THREE.Scene();
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat); quad.frustumCulled = false; scene.add(quad);
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  return {
+    render(W, camera) {
+      renderer.setRenderTarget(rt); renderer.render(W.scene, camera);
+      renderer.setRenderTarget(null);
+      mat.uniforms.near.value = camera.near; mat.uniforms.far.value = camera.far;
+      mat.uniforms.focus.value = W.focus; mat.uniforms.maxR.value = h * 0.0072 * W.dof;
+      renderer.render(scene, cam);
+    },
+  };
+}
 
 export const DURATION = times.duration;
 
@@ -133,7 +147,7 @@ export const Short = ({q = 1}) => {
     let dead = false;
     (async () => {
       await Promise.all([
-        document.fonts.load('600 40px Fredoka'), document.fonts.load('700 40px Fredoka'), document.fonts.load('900 40px Montserrat'),
+        document.fonts.load('600 40px Fredoka'), document.fonts.load('700 40px Fredoka'), document.fonts.load('900 40px Montserrat'), document.fonts.load('400 40px "Gochi Hand"'),
       ]);
       await document.fonts.ready;
       if (dead) return;
@@ -144,7 +158,8 @@ export const Short = ({q = 1}) => {
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const W = buildWorld();
       const camera = new THREE.PerspectiveCamera(55, width / height, 0.2, 800);
-      R.current = {renderer, W, camera};
+      const post = makePost(renderer, Math.round(width * q), Math.round(height * q));
+      R.current = {renderer, W, camera, post};
       setReady(true);
       continueRender(handle);
     })();
@@ -153,9 +168,9 @@ export const Short = ({q = 1}) => {
 
   useLayoutEffect(() => {
     if (!R.current) return;
-    const {renderer, W, camera} = R.current;
+    const {W, camera, post} = R.current;
     update(W, camera, t);
-    renderer.render(W.scene, camera);
+    post.render(W, camera);
   }, [frame, ready]);
 
   // cream dip on location / time changes
@@ -171,9 +186,7 @@ export const Short = ({q = 1}) => {
       {/* vignette */}
       <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />
       <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />
-      <HookHud t={t} />
-      <PlayerList t={t} />
-      <MonthCounter t={t} />
+      <YearCounter t={t} />
       <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />
       <Captions t={t} />
     </AbsoluteFill>

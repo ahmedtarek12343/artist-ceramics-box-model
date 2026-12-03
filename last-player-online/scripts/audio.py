@@ -67,9 +67,9 @@ def arp(t0, t1, prog, octave=0, vel=1.0, pattern=(0, 2, 1, 2, 0, 2, 1, 2), brigh
         t += step * BEAT; i += 1
 # 0 - 4.4 : mystery (pad + lone notes)
 add(music, 0.0, pad([33, 45, 52], 2.6, 2.2))
-add(music, 2.38, pad([45, 57, 60, 64], 2.4, 1.8))
-for n in (33, 45, 57): add(music, 2.38, piano(n, 3.0, 1.5, 0.9))
-for t0, n in [(2.42, 76), (3.05, 72), (3.6, 69)]: add(music, t0, piano(n, 2.5, 0.9, 0.7))
+add(music, 2.45, pad([45, 57, 60, 64], 2.4, 1.8))
+for n in (33, 45, 57): add(music, 2.45, piano(n, 3.0, 1.5, 0.9))
+for t0, n in [(2.5, 76), (3.05, 72), (3.6, 69)]: add(music, t0, piano(n, 2.5, 0.9, 0.7))
 # 4.4 - 24.85 : sad arpeggio
 arp(4.45, 24.8, [Am, F, C, G], vel=0.85)
 for k in range(8): add(music, 4.45 + k * 4 * BEAT, pad([[45, 57, 60], [41, 53, 57], [48, 55, 60], [43, 55, 59]][k % 4], 4 * BEAT + 0.4, 1.0))
@@ -91,19 +91,19 @@ def chord(t0, notes, vel=1.0, spread=0.03):
 chord(43.72, [36, 48, 55, 60, 64, 67, 72], 1.25)
 add(music, 43.72, pad([48, 55, 60, 64], 5.2, 2.2))
 chord(45.45, [41, 53, 57, 60, 65], 0.8); chord(46.6, [43, 55, 59, 62, 67], 0.8)
-chord(47.3, [36, 48, 55, 60, 64, 72, 76], 1.2, 0.05)
-for i, n in enumerate([72, 76, 79, 84]): add(music, 47.85 + i * 0.16, piano(n, 3.0, 0.6, 0.6))
-chord(48.75, [36, 48, 55, 62, 64, 67, 74, 79], 1.0, 0.06)
+chord(47.8, [36, 48, 55, 60, 64, 72, 76], 1.3, 0.05)
+for i, n in enumerate([72, 76, 79, 84]): add(music, 48.0 + i * 0.16, piano(n, 3.0, 0.6, 0.6))
+chord(48.9, [36, 48, 55, 62, 64, 67, 74, 79], 1.0, 0.06)
 add(music, 47.3, pad([48, 55, 60, 64, 67], 3.4, 2.0))
 
 # ---------------- sound effects ----------------
 add(sfx, 0.0, sweep(95, 38, 1.2, 0.9, decay=0.45))                             # opening boom
 add(sfx, 0.0, noise(2.4, 150, 1400, 0.22, env=lambda u: 0.4 + 0.6 * u))        # wind rush
-for t0 in (0.35 + 0.75, 0.95 + 0.82, 1.45 + 0.75): thud(t0, 1.0)               # blocks dropping
-pop(1.2, 0.7, 0.8)                                                             # badge
-add(sfx, 1.5, noise(0.88, 800, 9000, 0.3, env=lambda u: u ** 3))               # riser
-add(sfx, 2.38, sweep(80, 36, 1.3, 1.0, decay=0.5)); add(sfx, 2.38, noise(0.25, 300, 5000, 0.35))   # smash cut
-for i, n in enumerate([88, 93]): bell(2.46 + i * 0.13, n, 0.8, 0.8)            # counter flips to 1
+for t0, v in ((0.945, 1.0), (1.266, 0.8), (1.416, 0.9)): thud(t0, v)               # blocks dropping
+add(sfx, 1.9, noise(0.55, 800, 9000, 0.26, env=lambda u: u ** 3))               # riser
+add(sfx, 2.45, sweep(80, 36, 1.3, 1.0, decay=0.5)); add(sfx, 2.45, noise(0.25, 300, 5000, 0.35))   # smash cut
+add(sfx, 1.72, noise(0.035, 900, 6000, 0.5)); add(sfx, 1.8, noise(0.03, 700, 4000, 0.35)); thud(1.93, 0.9)   # the plate flips over
+for i, n in enumerate([88, 93]): bell(1.95 + i * 0.12, n, 0.9, 1.0)            # ... and shows 1
 for t0 in (3.1, 3.75): add(sfx, t0, sweep(70, 45, 0.25, 0.5, decay=0.1))       # heartbeat
 whoosh(4.1, 0.5, 1.3)
 for i, n in enumerate([84, 88, 91]): bell(4.45 + i * 0.07, n, 0.7, 0.9)       # spawn
@@ -137,7 +137,9 @@ add(sfx, 43.72, noise(1.6, 4000, 14000, 0.12, env=lambda u: np.exp(-u * 4)))
 whoosh(44.75, 0.6, 0.7); thud(45.5, 1.0)
 for i in range(20): add(sfx, 46.0 + i * (1.15 / 20), sweep(1900 + 150 * (i % 3), 1500, 0.02, 0.16))
 bell(47.3, 91, 0.6, 2.0)
-whoosh(48.6, 0.4, 0.6); add(sfx, 49.05, sweep(700, 1300, 0.08, 0.3))
+whoosh(47.35, 0.45, 0.5); thud(47.8, 0.7)                                       # the hug
+for i, n in enumerate([84, 88, 91, 96]): bell(47.82 + i * 0.09, n, 0.45, 1.6)
+whoosh(48.75, 0.4, 0.5); add(sfx, 49.1, sweep(700, 1300, 0.08, 0.3))
 for i, n in enumerate([96, 100, 103]): bell(49.3 + i * 0.12, n, 0.4, 1.4)
 
 # ---------------- reverb + mix ----------------
