@@ -239,15 +239,15 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     // a drawn hand: palm, closed fingers and a thumb on the body side, pointing where the forearm points
     const hl = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1;
     const hu: Pt = [(A.tip[0] - A.ha[0]) / hl, (A.tip[1] - A.ha[1]) / hl];
-    const th = key === "aR" ? 1 : -1;
+    const th = key === "aR" ? -1 : 1;
     const hp = (along: number, across: number): Pt => [A.ha[0] + hu[0] * along - hu[1] * across, A.ha[1] + hu[1] * along + hu[0] * across];
-    const handPts: Pt[] = [hp(-0.02, -th * 0.05), hp(0.06, -th * 0.07), hp(0.15, -th * 0.066), hp(0.215, -th * 0.045), hp(0.235, 0), hp(0.215, th * 0.045), hp(0.15, th * 0.066), hp(0.125, th * 0.075), hp(0.135, th * 0.118), hp(0.09, th * 0.125), hp(0.04, th * 0.075), hp(-0.02, th * 0.05)];
+    const handPts: Pt[] = [hp(-0.02, -th * 0.042), hp(0.05, -th * 0.056), hp(0.12, -th * 0.054), hp(0.175, -th * 0.044), hp(0.2, -th * 0.022), hp(0.205, 0), hp(0.2, th * 0.022), hp(0.175, th * 0.044), hp(0.12, th * 0.054), hp(0.1, th * 0.06), hp(0.115, th * 0.092), hp(0.085, th * 0.102), hp(0.035, th * 0.06), hp(-0.02, th * 0.042)];
     return [
       shape(limb(A.sh, A.el, 0.098 * b, 0.066 * b, 0.022 * b), c(look.arm), `${key}up`),
       shape(limb(A.el, A.ha, 0.07 * b, 0.048, 0.018 * b), c(look.fore), `${key}fo`),
       shape(handPts, c(look.hand), `${key}ha`, { smoothing: 1 }),
-      ...[-0.026, 0.0, 0.026].map((o, i) => stroke([hp(0.125, o), hp(0.2, o * 0.9)], 0.011, `${key}fg${i}`)),
-      stroke([hp(0.05, th * 0.06), hp(0.1, th * 0.068)], 0.011, `${key}thl`),
+      ...[-0.02, 0.0, 0.02].map((o, i) => stroke([hp(0.11, o), hp(0.185, o * 0.9)], 0.009, `${key}fg${i}`)),
+      stroke([hp(0.045, th * 0.046), hp(0.095, th * 0.054)], 0.009, `${key}thl`),
       shape(ellipse(A.sh[0], A.sh[1], 0.1 * b, 0.1 * b, 14), c(look.arm), `${key}de`),
       far && side ? null : detail(limb(A.sh, A.el, 0.045 * b, 0.03 * b, 0.008, -0.5), dark(look.arm), `${key}ups`),
       far && side ? null : detail(limb(A.el, A.ha, 0.03 * b, 0.02, 0.006, -0.55), dark(look.fore), `${key}fos`),
