@@ -134,7 +134,7 @@ const MonthCounter = ({t}) => {
 
 export const DURATION = times.duration;
 
-export const Short = () => {
+export const Short = ({q = 1}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const t = frame / fps;
@@ -153,7 +153,7 @@ export const Short = () => {
       if (dead) return;
       const renderer = new THREE.WebGLRenderer({canvas: canvasRef.current, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance'});
       renderer.setPixelRatio(1);
-      renderer.setSize(width, height, false);
+      renderer.setSize(Math.round(width * q), Math.round(height * q), false);
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const W = buildWorld();
@@ -181,7 +181,7 @@ export const Short = () => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <canvas ref={canvasRef} width={width} height={height} style={{width, height, filter: flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
+      <canvas ref={canvasRef} style={{width, height, filter: flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
       {/* vignette */}
       <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />
       <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />
