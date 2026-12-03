@@ -1,7 +1,7 @@
 {
   "title": "Who are Doctor Doom's three witches?",
-  "tempo": 1.0,
-  "maxPause": 0.3,
+  "tempo": 1.1,
+  "maxPause": 0.17,
   "characterVoiceFx": false,
   "lines": [
     { "id": "hook", "speaker": "narrator", "text": "Here's who Doctor Doom's three witches really are." },

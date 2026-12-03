@@ -3,6 +3,7 @@ import { BlobShadow, InkShape, Ribbon } from "../comic3d/InkShape";
 import { INK } from "../comic3d/palette";
 import { ellipse, Pt, smooth } from "../comic3d/shapes";
 import { Joint } from "./rig";
+import { HAND } from "./Witch";
 
 export type StrangeProps = {
   position?: [number, number, number];
@@ -36,7 +37,7 @@ const BELT = "#6A4428";
 const GOLD = "#F0B93A";
 const SPELL = "#FFB03C";
 const HS = 1.32;
-const headT = { position: [0, 2.12 * (1 - HS), 0] as [number, number, number], scale: [HS, HS, 1] as [number, number, number] };
+const headT = { position: [0, 2.12 * (1 - HS), 0] as [number, number, number], scale: [HS * 1.14, HS * 0.84, 1] as [number, number, number] };
 
 const TUNIC = smooth([[-0.36, 2.1], [-0.14, 2.2], [0.14, 2.2], [0.36, 2.1], [0.4, 1.4], [0.47, 0.82], [0.08, 0.92], [0, 1.02], [-0.08, 0.92], [-0.47, 0.82], [-0.4, 1.4]], 1);
 const FACE = smooth([[-0.16, 2.42], [-0.165, 2.6], [-0.1, 2.74], [0, 2.78], [0.1, 2.74], [0.165, 2.6], [0.16, 2.42], [0.1, 2.2], [0, 2.13], [-0.1, 2.2]], 2);
@@ -58,7 +59,11 @@ export const Strange: React.FC<StrangeProps> = ({ position = [0, 0, 0], scale = 
       {[-0.54, -0.64, -0.74].map((y) => (
         <Ribbon key={y} pts={[[-0.085, y], [0.095, y - 0.03]]} width={0.016} color={BELT} z={0.004} />
       ))}
-      <InkShape pts={smooth([[-0.07, -0.82], [0.08, -0.82], [0.09, -0.97], [0, -1.04], [-0.08, -0.97]], 1)} fill={SKIN} ink={ink * 0.8} z={-0.001} boil={boil} seed={`${name}-${key}h`} />
+      <group scale={[sign, 1, 1]}>
+      <InkShape pts={HAND} fill={SKIN} ink={ink * 0.8} z={-0.001} boil={boil} seed={`${name}-${key}h`} />
+      <Ribbon pts={[[-0.02, -1.01], [-0.02, -1.12]]} width={0.012} z={0.0005} />
+      <Ribbon pts={[[0.035, -1.01], [0.035, -1.12]]} width={0.012} z={0.0005} />
+      </group>
       {glow > 0.05 ? (
         <group position={[0, -1.0, 0.03]} rotation={[0, 0, spin * 0.25 * sign]} scale={glow}>
           <Ribbon pts={ellipse(0, 0, 0.3, 0.3, 22)} closed width={0.035} color={SPELL} seed={`${key}c1`} />

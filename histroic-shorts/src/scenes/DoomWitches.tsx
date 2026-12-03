@@ -94,6 +94,59 @@ const Crackle: React.FC<{ seed: number | string; at: V3; r?: number; n?: number;
 );
 
 
+/** Rings of magic turning round a figure in real depth, with sparks riding them. */
+const Halo: React.FC<{ at: V3; R?: number; color: string; spin: number; k?: number; n?: number }> = ({ at, R = 1.1, color, spin, k = 1, n = 3 }) => {
+  if (k <= 0.03) return null;
+  const ring = (tilt: number, sp: number, a: number): V3 => {
+    const x = Math.cos(a) * R * k;
+    const z0 = Math.sin(a) * R * k;
+    const y = Math.sin(tilt) * z0;
+    const z = Math.cos(tilt) * z0;
+    return [at[0] + x * Math.cos(sp) + z * Math.sin(sp), at[1] + y, at[2] - x * Math.sin(sp) + z * Math.cos(sp)];
+  };
+  return (
+    <>
+      {[0.28, -0.34].map((tilt, j) => {
+        const sp = spin * (j ? -0.7 : 1) + j * 1.3;
+        return (
+          <React.Fragment key={j}>
+            <InkTube pts={Array.from({ length: 29 }, (_, i) => ring(tilt, sp, (i / 28) * Math.PI * 2))} radius={0.022} color={color} outlineWidth={0.012} />
+            {Array.from({ length: n }, (_, i) => (
+              <ToonMesh key={i} shape="sphere" args={[0.075, 10, 8]} color="#FFFFFF" outlineWidth={0.03} outlineColor={color} position={ring(tilt, sp, (i / n) * Math.PI * 2 + spin * 2.2)} />
+            ))}
+          </React.Fragment>
+        );
+      })}
+    </>
+  );
+};
+
+/** A shock wave rolling out across the floor. */
+const Shock: React.FC<{ frame: number; start: number; at: [number, number]; size?: number; color: string; life?: number }> = ({ frame, start, at, size = 4, color, life = 16 }) => {
+  const q = (frame - start) / life;
+  if (q < 0 || q > 1) return null;
+  const e = (1 - (1 - q) ** 3) * size + 0.2;
+  return <InkTube pts={Array.from({ length: 33 }, (_, i) => [at[0] + Math.cos((i / 32) * Math.PI * 2) * e, 0.12, at[1] + Math.sin((i / 32) * Math.PI * 2) * e] as V3)} radius={0.12 * (1 - q) + 0.01} color={color} outlineWidth={0.03} />;
+};
+
+/** Shards thrown out from a burst, tumbling towards and away from the camera. */
+const Shards: React.FC<{ frame: number; start: number; at: V3; n?: number; color: string; dark?: string; seed?: string }> = ({ frame, start, at, n = 12, color, dark = "#8D94AE", seed = "sh" }) => {
+  const f = frame - start;
+  if (f < 0 || f > 30) return null;
+  const tt = f / 30;
+  return (
+    <>
+      {Array.from({ length: n }, (_, i) => {
+        const r = (k: string) => random(`${seed}-${k}-${i}`);
+        const v: V3 = [(r("x") - 0.5) * 7, 1.5 + r("y") * 4.5, (r("z") - 0.25) * 7];
+        const y = Math.max(0.06, at[1] + v[1] * tt - 9 * tt * tt);
+        const s = 0.08 + r("s") * 0.13;
+        return <ToonMesh key={i} shape="box" args={[s * 1.8, s, s * 0.5]} color={i % 2 ? color : dark} outlineWidth={0.025} position={[at[0] + v[0] * tt, y, at[2] + v[2] * tt]} rotation={[tt * 10 * r("a"), tt * 8 * r("b"), tt * 9 * r("c")]} />;
+      })}
+    </>
+  );
+};
+
 export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const F = useCurrentFrame();
   const { fps, width: w, height: h } = useVideoConfig();
@@ -183,7 +236,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const charge = u(at - 26, at - 2);
     const after = spr(F, fps, at + 2, { damping: 12, stiffness: 150, mass: 0.6 });
     const col = MAG[who];
-    const cam = orb([0, 0, 0.3], lerp(-17, 13, p), lerp(wide ? 5.3 : 4.6, wide ? 4.9 : 4.0, p), lerp(1.55, 1.95, p), wide ? 1.95 : 1.8, 40, lerp(-1.5, 1, p));
+    const cam = orb([0, 0, 0.3], lerp(-26, 20, p), lerp(wide ? 5.3 : 4.6, wide ? 4.9 : 4.0, p), lerp(1.55, 1.95, p), wide ? 1.95 : 1.8, 40, lerp(-1.5, 1, p));
     const arm = lerp(10, 62, after);
     return (
       <>
@@ -194,6 +247,9 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {o > 0.5 ? <Crackle seed={f2} at={[-0.72, 1.5, 0.3]} color={col} /> : null}
           {o > 0.5 ? <Crackle seed={f2 + 9} at={[0.72, 1.5, 0.3]} color={col} /> : null}
           <Burst frame={f2} fps={fps} start={at - 1} at={[0, 2.1, 0.1]} size={1.1} color={col} />
+          <Halo at={[0, 1.2, 0.3]} R={1.15} color={col} spin={F * 0.09} k={after} />
+          <Shock frame={F} start={at - 1} at={[0, 0.3]} size={5} color={col} />
+          <Shards frame={F} start={at - 1} at={[0, 2.2, 0.5]} color={col} seed={who} />
           {WT(who, [0, 0, 0.3], { reveal: o, glow: o > 0.5 ? 0.9 : 0.35 + 0.65 * charge, glowColor: o > 0.5 ? col : GREEN, armL: arm, armR: arm })}
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.36} seed={f2} color={col} inner={640} count={20} thickness={1.3} opacity={0.6 * hit(at - 1, 7)} />
@@ -257,6 +313,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           <group position={[lerp(-1.2, -0.8, up), 0.3 * (1 - up) + 0.5 * Math.sin(up * Math.PI), 0.3]} rotation={[0, 0, (-Math.PI / 2) * (1 - up)]}>
             <group>{WT("wanda", [0, 0, 0], { reveal: 1, shadow: false, glow: 0.4 + 0.6 * up, armL: 8 + 40 * up, armR: 8 + 40 * up })}</group>
           </group>
+          <Shock frame={F} start={C.lifts} at={[0.1, 0.3]} size={6} color={GREEN} />
+          <Halo at={[-0.8, 1.6, 0.3]} R={1.0} color={MAG.wanda} spin={F * 0.09} k={up} />
           <Sigil at={[-0.8, 0.3]} size={1.3} color={MAG.wanda} spin={F * 0.03} k={up} />
           {lift < 0.5 ? <Crackle seed={f2} at={[0.1, 0.9, 0.9]} r={1.0} n={4} color={MAG.wanda} /> : null}
           {ROCKS.map((r, i) => {
@@ -286,6 +344,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {[0, 1, 2].map((i) => (
             <Bolt3D key={i} seed={`${f2}-st${i}`} from={[1.7 + i * 0.35, 0.1 + i * 0.3, 2.8]} to={hand} color={MAG.wanda} radius={0.045 - i * 0.008} segments={9} jag={0.035} outlineWidth={0.02} />
           ))}
+          <Halo at={hand} R={0.55} color={MAG.wanda} spin={F * 0.14} k={0.6 + 0.4 * grab} n={2} />
           {glowOrb([hand[0], hand[1], hand[2] + 0.2], 0.2 + 0.16 * grab + 0.03 * Math.sin(F * 0.5), MAG.wanda, "pw")}
           {DM({ scale: 1.3, armR: 128, foreR: 24, armL: 14, magic: 0.5, eyeGlow: clamp01(0.45 + amp * 1.2 + 0.4 * grab), head: -3, wind: 0.5 + 0.3 * hit(C.mine, 8), name: "doomB" })}
         </ComicStage>
@@ -306,6 +365,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
         <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.hell, 5)} flashColor={MAG.hela} impact={impactAt(C.hell)} shake={shake(F, C.hell, { amp: 13, dur: 12, seed: "hell" })} punch={punchIn(F, fps, C.hell, 0.05, 8)}>
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={2.6} color={MAG.hela} spin={-F * 0.03} k={fire} />
+          <Shock frame={F} start={C.hell} at={[0, 0]} size={6} color={MAG.hela} />
+          <Shards frame={F} start={C.hell} at={[0, 0.3, 0.8]} color={MAG.hela} dark="#7C74C4" seed="hell" n={14} />
           <Wisps at={[0, -0.6]} n={8} R={2.7} h={4.6} grow={fire} color={MAG.hela} spin={F * 0.05} r={0.06} />
           {DM({ scale: 1.3, armR: 10 + 85 * raise, armL: 10 + 85 * raise, foreR: 30 * raise, foreL: 30 * raise, magic: raise, eyeGlow: clamp01(0.5 + amp * 1.2), wind: 0.3 + 0.4 * hit(C.hell, 9), name: "doomH" })}
         </ComicStage>
@@ -365,12 +426,14 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   const helaC = () => {
     const p = u(C.and2, C.three_);
     const raise = spr(F, fps, C.controls - 3, { damping: 11, stiffness: 140, mass: 0.6 });
-    const cam = orb([0, 0, -0.6], lerp(-22, 16, p), lerp(5.4, 7.0, p), lerp(1.4, 3.6, p), lerp(1.9, 1.5, p), 52, lerp(-2, 1.5, p));
+    const cam = orb([0, 0, -0.6], lerp(-22, 16, p), lerp(4.8, 6.0, p), lerp(1.4, 3.2, p), lerp(1.9, 1.6, p), 50, lerp(-2, 1.5, p));
     return (
       <>
         <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.underworld, 5)} flashColor={MAG.hela} impact={impactAt(C.underworld)} shake={addShake(shake(F, C.controls, { amp: 8, dur: 16, seed: "sp" }), shake(F, C.underworld, { amp: 15, dur: 12, seed: "uw" }))} punch={punchIn(F, fps, C.underworld, 0.05, 8)}>
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={3.4} color={MAG.hela} spin={F * 0.025} k={raise} />
+          <Shock frame={F} start={C.underworld} at={[0, 0]} size={7} color={MAG.hela} />
+          <Halo at={[0, 1.6, 0]} R={1.25} color={MAG.hela} spin={F * 0.09} k={raise} />
           {MINIONS.map((m, i) => (
             <React.Fragment key={i}>
               <Sigil at={[m.x, m.z]} size={0.6} color={MAG.hela} spin={F * 0.04 + i} k={clamp01((F - (C.controls - 6 + m.at)) / 6)} />
@@ -426,6 +489,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           <ToonMesh shape="cylinder" args={[2.9, 1.7, 1.0, 9]} color={pal.stone} outlineWidth={0.05} boil={boil} position={[0.5, -0.5, -0.2]} />
           <ToonMesh shape="cone" args={[1.7, 2.6, 9]} color={pal.stoneDark} outlineWidth={0.05} boil={boil} position={[0.5, -2.3, -0.2]} rotation={[Math.PI, 0, 0]} />
           <Sigil at={[-0.4, 0.2]} size={1.2} color={col} spin={F * 0.035} k={cast} />
+          <Halo at={[-0.4, 1.5, 0.2]} R={1.1} color={col} spin={F * 0.09} k={cast} />
+          <Shards frame={F} start={C.doctor - 1} at={[PC[0], PC[1], PC[2] + 0.3]} color="#FFB03C" dark="#FFF0B0" seed="portal" n={14} />
           <Wisps at={[-0.4, 0.2]} n={4} R={1.4} h={1.6} grow={cast} color={col} spin={F * 0.06} r={0.05} />
           {/* the portal, and who walks out of it */}
           {open > 0.03 ? (
@@ -466,13 +531,15 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const rise = spr(F, fps, C.all - 4, { damping: 17, stiffness: 55, mass: 1 });
     const ctrl = clamp01((F - (C.control - 3)) / 8);
     const snap = 1 - (1 - ctrl) ** 2;
-    const cam: CameraShot = { position: [lerp(-0.5, 0.35, p), lerp(1.7, 1.25, tilt), lerp(6.6, 6.75, tilt)], lookAt: [0, lerp(1.75, 3.5, tilt), 0], fov: lerp(50, 60, tilt), roll: lerp(-1.5, 1, p) };
-    const DOOMPOS: V3 = [0, lerp(-13, -1.8, rise), -7.2];
+    const cam: CameraShot = { position: [lerp(-0.5, 0.35, p), lerp(1.7, 1.25, tilt), lerp(6.6, 6.75, tilt)], lookAt: [0, lerp(1.75, 2.75, tilt), 0], fov: lerp(50, 60, tilt), roll: lerp(-1.5, 1, p) };
+    const DOOMPOS: V3 = [0, lerp(-13, -3.0, rise), -7.2];
     const DS = 4.6;
     return (
       <>
         <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.kinds - 2, 4) + 0.3 * hit(C.kinds + 7, 4) + 0.3 * hit(C.magic + 2, 4) + 0.9 * hit(C.control, 5)} flashColor={F >= C.control - 1 ? GREEN : "#FFFFFF"} impact={impactAt(C.control)} shake={addShake(shake(F, C.all, { amp: 6, dur: 26, seed: "rise" }), shake(F, C.control, { amp: 18, dur: 12, seed: "ctrl" }))} punch={punchIn(F, fps, C.control, 0.06, 9)}>
           {castle()}
+          <Shock frame={F} start={C.control} at={[0, 0]} size={8} color={GREEN} />
+          <Shards frame={F} start={C.control} at={[0, 2.4, 1.2]} color={GREEN} seed="ctrl" n={16} />
           {rise > 0.01 ? <group position={DOOMPOS}>{DM({ scale: DS, armR: 70, armL: 70, foreR: 40, foreL: 40, eyeGlow: 1, magic: snap, wind: 0.4, shadow: false, name: "doomBig" })}</group> : null}
           {WHO.map((who, i) => {
             const col = mixHex(MAG[who], GREEN, snap);
@@ -480,7 +547,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             return (
               <React.Fragment key={who}>
                 <Sigil at={[XW[i], ZW[i]]} size={0.85} color={col} spin={F * 0.03 * (i === 1 ? -1 : 1)} k={lit[i]} />
-                <Wisps at={[XW[i], ZW[i]]} n={4} R={0.75} h={2.4} grow={lit[i] * (1 - snap)} color={MAG[who]} spin={F * 0.07 + i} r={0.045} />
+                <Halo at={[XW[i], 1.45, ZW[i]]} R={0.8} color={col} spin={F * 0.1 + i * 2} k={lit[i]} n={2} />
                 {snap > 0.05 ? <Bolt3D seed={`${f2}-str${i}`} from={[[-2.6, 0, 2.6][i], DOOMPOS[1] + 9.6, -6.6]} to={head} color={GREEN} radius={0.035} segments={8} jag={0.03} outlineWidth={0.015} /> : null}
                 {WT(who, [XW[i], 0, ZW[i]], { reveal: 1 - snap, glow: Math.max(lit[i], snap), glowColor: col, armL: 8 + 46 * lit[i] * (1 - snap), armR: 8 + 46 * lit[i] * (1 - snap) })}
               </React.Fragment>
@@ -488,7 +555,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           })}
         </ComicStage>
         <SpeedLines cx={0.5} cy={0.3} seed={f2} color={GREEN} inner={700} count={20} thickness={1.3} opacity={0.65 * hit(C.control, 8)} />
-        <ActionWord text="CONTROL" x={w * 0.5} y={h * 0.45} start={C.control} size={150} rotate={-5} color={GREEN} shadow={INK} stroke="#FFFFFF" />
+        <ActionWord text="CONTROL" x={w * 0.5} y={h * 0.36} start={C.control} size={150} rotate={-5} color={GREEN} shadow={INK} stroke="#FFFFFF" />
         <WordCaptions words={W("three")} end={C.so} emphasis={["three", "magic", "doom's", "control"]} y={CAP_Y} highlight={GREEN} />
       </>
     );

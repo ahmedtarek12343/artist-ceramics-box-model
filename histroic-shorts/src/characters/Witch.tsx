@@ -32,7 +32,8 @@ const ROBE = smooth([[-0.74, 0.07], [-0.5, -0.03], [-0.26, 0.06], [-0.02, -0.03]
 const MANTLE = smooth([[-0.48, 1.98], [-0.28, 2.22], [0.28, 2.22], [0.48, 1.98], [0.42, 1.76], [0.2, 1.66], [0, 1.58], [-0.2, 1.66], [-0.42, 1.76]], 2);
 const SASH: Pt[] = [[-0.3, 2.02], [-0.12, 2.14], [0.46, 0.95], [0.5, 0.5], [0.33, 0.44]];
 const SLEEVE = smooth([[-0.1, 0.04], [0.1, 0.04], [0.14, -0.4], [0.2, -0.86], [-0.16, -0.86], [-0.12, -0.4]], 2);
-const HAND = smooth([[-0.06, -0.84], [0.07, -0.84], [0.08, -0.98], [0, -1.04], [-0.07, -0.98]], 1);
+/** A hand hanging from the wrist: palm, closed fingers and a thumb. Shared with the other cards. */
+export const HAND = smooth([[-0.075, -0.84], [0.075, -0.84], [0.1, -0.95], [0.095, -1.07], [0.05, -1.13], [-0.03, -1.13], [-0.08, -1.07], [-0.09, -0.99], [-0.15, -1.0], [-0.17, -0.95], [-0.1, -0.9]], 1);
 const HOOD = smooth([[-0.33, 2.1], [-0.38, 2.5], [-0.24, 2.86], [0, 2.96], [0.24, 2.86], [0.38, 2.5], [0.33, 2.1], [0, 2.02]], 2);
 const HOOD_IN = smooth([[-0.23, 2.16], [-0.26, 2.5], [-0.16, 2.76], [0, 2.82], [0.16, 2.76], [0.26, 2.5], [0.23, 2.16], [0, 2.08]], 2);
 const MASK = smooth([[-0.175, 2.3], [-0.185, 2.56], [-0.11, 2.74], [0, 2.78], [0.11, 2.74], [0.185, 2.56], [0.175, 2.3], [0.1, 2.14], [0, 2.1], [-0.1, 2.14]], 2);
@@ -41,7 +42,7 @@ const SOCKET: Pt[] = [[0.035, 2.5], [0.06, 2.58], [0.16, 2.6], [0.168, 2.5], [0.
 const FACE = smooth([[-0.16, 2.42], [-0.165, 2.58], [-0.1, 2.73], [0, 2.77], [0.1, 2.73], [0.165, 2.58], [0.16, 2.42], [0.09, 2.2], [0, 2.14], [-0.09, 2.2]], 2);
 
 const HS = 1.42;
-const headT = { position: [0, 2.12 * (1 - HS), 0] as [number, number, number], scale: [HS, HS, 1] as [number, number, number] };
+const headT = { position: [0, 2.12 * (1 - HS), 0] as [number, number, number], scale: [HS * 1.13, HS * 0.81, 1] as [number, number, number] };
 const LOOK: Record<WitchWho, { skin: string; hair: string; eye: string }> = {
   wanda: { skin: "#F2C2A0", hair: "#9A3A22", eye: "#FF2A3C" },
   hela: { skin: "#E8E4DC", hair: "#14101A", eye: "#3CFF8A" },
@@ -67,8 +68,12 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
       <InkShape pts={SLEEVE} fill={color} ink={ink} boil={boil} seed={`${name}-${key}`} />
       <InkShape pts={[[-0.12, -0.4], [-0.02, -0.4], [0.0, -0.86], [-0.16, -0.86]]} fill={dark} ink={0} z={0.002} />
       <InkShape pts={[[-0.15, -0.8], [0.19, -0.8], [0.2, -0.86], [-0.16, -0.86]]} fill={lite} ink={0} z={0.003} />
-      <InkShape pts={HAND} fill={ironDark} ink={ink * 0.8} z={-0.001} boil={boil} seed={`${name}-${key}h`} />
-      {glow > 0.05 ? <InkShape pts={ellipse(0, -1.02, 0.16 * glow, 0.16 * glow, 14)} fill={gc} ink={0} z={0.004} /> : null}
+      {glow > 0.05 ? <InkShape pts={ellipse(0, -1.0, 0.2 * glow, 0.2 * glow, 14)} fill={gc} ink={0} z={-0.003} /> : null}
+      <group scale={[sign, 1, 1]}>
+      <InkShape pts={HAND} fill={off >= 0.5 ? L.skin : iron} ink={ink * 0.8} z={-0.001} boil={boil} seed={`${name}-${key}h`} />
+      <Ribbon pts={[[-0.02, -1.01], [-0.02, -1.12]]} width={0.012} z={0.0005} />
+      <Ribbon pts={[[0.035, -1.01], [0.035, -1.12]]} width={0.012} z={0.0005} />
+      </group>
     </Joint>
   );
   const hairBack: Record<WitchWho, Pt[]> = {
