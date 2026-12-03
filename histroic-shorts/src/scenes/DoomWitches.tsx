@@ -471,7 +471,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const cam = orb([0, 0, -0.6], lerp(-22, 16, p), lerp(4.8, 6.0, p), lerp(1.4, 3.2, p), lerp(1.9, 1.6, p), 50, lerp(-2, 1.5, p));
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.underworld, 5)} flashColor={MAG.hela} impact={impactAt(C.underworld)} shake={addShake(shake(F, C.controls, { amp: 8, dur: 16, seed: "sp" }), shake(F, C.underworld, { amp: 15, dur: 12, seed: "uw" }))} punch={punchIn(F, fps, C.underworld, 0.05, 8)}>
+        <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.underworld, 5)} flashColor={MAG.hela} shake={addShake(shake(F, C.controls, { amp: 8, dur: 16, seed: "sp" }), shake(F, C.underworld, { amp: 15, dur: 12, seed: "uw" }))} punch={punchIn(F, fps, C.underworld, 0.05, 8)}>
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={3.4} color={MAG.hela} spin={F * 0.025} k={raise} />
           <Shock frame={F} start={C.underworld} at={[0, 0]} size={7} color={MAG.hela} />
@@ -482,7 +482,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             ? [0, 1, 2, 3, 4].map((i) => {
                 const a = (i / 5) * Math.PI * 2 + F * 0.05;
                 return (
-                  <group key={i} position={[Math.cos(a) * 1.9, lerp(-0.5, 2.6 + 0.5 * Math.sin(i * 2.1), raise) + 0.12 * Math.sin(F * 0.12 + i), Math.sin(a) * 1.9]} rotation={[0, Math.PI / 2 - a + 0.4 * Math.sin(F * 0.08 + i), 0]}>
+                  <group key={i} position={[Math.cos(a) * 2.3, lerp(-0.5, 2.9 + 0.5 * Math.sin(i * 2.1), raise) + 0.12 * Math.sin(F * 0.12 + i), -Math.abs(Math.sin(a)) * 1.8 - 0.5]} rotation={[0, Math.PI / 2 - a + 0.4 * Math.sin(F * 0.08 + i), 0]}>
                     <ToonMesh geometry={prop("skull")} color="#D5E0C8" outlineWidth={0.03} scale={0.24} />
                     {[-1, 1].map((s) => (
                       <mesh key={s} geometry={sphere} material={getFlatMaterial(MAG.hela, 1)} position={[s * 0.09, 0.03, 0.16]} scale={0.045} />
@@ -594,9 +594,9 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const rise = spr(F, fps, C.all - 4, { damping: 17, stiffness: 55, mass: 1 });
     const ctrl = clamp01((F - (C.control - 3)) / 8);
     const snap = 1 - (1 - ctrl) ** 2;
-    const cam: CameraShot = { position: [lerp(-0.5, 0.35, p), lerp(1.7, 1.25, tilt), lerp(6.6, 6.75, tilt)], lookAt: [0, lerp(1.75, 2.75, tilt), 0], fov: lerp(50, 60, tilt), roll: lerp(-1.5, 1, p) };
-    const DOOMPOS: V3 = [0, lerp(-13, -3.0, rise), -7.2];
-    const DS = 4.6;
+    const cam: CameraShot = { position: [lerp(-0.5, 0.35, p), lerp(1.7, 1.25, tilt), lerp(6.6, 6.75, tilt)], lookAt: [0, lerp(1.75, 3.5, tilt), 0], fov: lerp(50, 62, tilt), roll: lerp(-1.5, 1, p) };
+    const DOOMPOS: V3 = [0, lerp(-11, -0.9, rise), -5.2];
+    const DS = 4.3;
     return (
       <>
         <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.kinds - 2, 4) + 0.3 * hit(C.kinds + 7, 4) + 0.3 * hit(C.magic + 2, 4) + 0.9 * hit(C.control, 5)} flashColor={F >= C.control - 1 ? GREEN : "#FFFFFF"} impact={impactAt(C.control)} shake={addShake(shake(F, C.all, { amp: 6, dur: 26, seed: "rise" }), shake(F, C.control, { amp: 18, dur: 12, seed: "ctrl" }))} punch={punchIn(F, fps, C.control, 0.06, 9)}>
@@ -614,7 +614,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
               <React.Fragment key={who}>
                 <Sigil at={[XW[i], ZW[i]]} size={0.85} color={col} spin={F * 0.03 * (i === 1 ? -1 : 1)} k={lit[i]} />
                 <Halo at={[XW[i], 1.45, ZW[i]]} R={0.8} color={col} spin={F * 0.1 + i * 2} k={lit[i]} n={2} />
-                {snap > 0.05 ? <Bolt3D seed={`${f2}-str${i}`} from={[[-2.6, 0, 2.6][i], DOOMPOS[1] + 9.6, -6.6]} to={head} color={GREEN} radius={0.035} segments={8} jag={0.03} outlineWidth={0.015} /> : null}
+                {snap > 0.05 ? <Bolt3D seed={`${f2}-str${i}`} from={[[-2.5, 0, 2.5][i], DOOMPOS[1] + [8.6, 7.6, 8.6][i], -5.0]} to={head} color={GREEN} radius={0.035} segments={8} jag={0.03} outlineWidth={0.015} /> : null}
                 {WT(who, [XW[i], 0, ZW[i]], { reveal: 1 - snap, glow: Math.max(lit[i], snap), glowColor: col, armL: 8 + 46 * lit[i] * (1 - snap), armR: 8 + 46 * lit[i] * (1 - snap) })}
               </React.Fragment>
             );
