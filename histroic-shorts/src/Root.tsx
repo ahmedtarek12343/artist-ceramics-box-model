@@ -27,8 +27,8 @@ export const Root: React.FC = () => (
     {/* "Why the Flash is impossible to defeat" */}
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomWitches" component={DoomWitches} durationInFrames={WITCHES_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
-    {/* Still thumbnail for the witches Short ("|" splits the text into lines). */}
-    <Composition id="WitchesThumbnail" component={DoomWitches} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO ARE|THEY?" }} />
+    {/* Still thumbnail for the witches Short ("|" splits the text: left, right, centre). */}
+    <Composition id="WitchesThumbnail" component={DoomWitches} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO|ARE|THEY?" }} />
     <Composition id="WitchLook" component={WitchLook} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="FlashLook" component={FlashLook} durationInFrames={60} fps={30} width={1080} height={1920} />
     {/* Still thumbnail (change the text with --props='{"text":"..."}'). */}

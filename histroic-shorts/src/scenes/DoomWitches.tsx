@@ -606,7 +606,7 @@ export const DoomWitches: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
           <Shock frame={F} start={C.control} at={[0, 0]} size={8} color={GREEN} />
           {WHO.map((who, i) => glowLight([XW[i], 0.6, ZW[i] + 0.9], mixHex(MAG[who], GREEN, snap), lit[i] * 0.7, 5))}
           {glowLight([0, 4.5, -4], GREEN, rise * 0.8 + snap, 14)}
-          <Baked sim={SIMS.blast} frame={F - C.control} kind="rock" at={[0, 0, -1.4]} size={0.7} colors={[P.stone, P.stoneDark, GREEN]} />
+          {thumb ? null : <Baked sim={SIMS.blast} frame={F - C.control} kind="rock" at={[0, 0, -1.4]} size={0.7} colors={[P.stone, P.stoneDark, GREEN]} />}
           {thumb ? null : <Baked sim={SIMS.shards} frame={F - C.control} kind="shard" at={[0, 0.2, 1.2]} colors={[GREEN, "#8D94AE"]} outline={0.025} size={0.7} />}
           {rise > 0.01 ? <group position={DOOMPOS}>{DM({ scale: DS, armR: 70, armL: 70, foreR: 40, foreL: 40, eyeGlow: 1, magic: snap, wind: 0.4, shadow: false, name: "doomBig" })}</group> : null}
           {WHO.map((who, i) => {
@@ -624,10 +624,10 @@ export const DoomWitches: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
         </ComicStage>
         {thumb ? (
           <>
-            {thumb.split("|").map((line, i, all) => (
-              <ActionWord key={i} text={line} x={w * 0.5} y={h * (0.8 + (i - (all.length - 1) / 2) * 0.095)} start={-40} size={line.length > 9 ? 150 : 205} rotate={-4} color={i === all.length - 1 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i === all.length - 1 ? "#FFFFFF" : undefined} />
-            ))}
-          </>
+            {thumb.split("|").map((line, i) => (
+              // first word on the left, second on the right, the last one big in the centre: all in the gap between Doom's mask and the witches
+              <ActionWord key={i} text={line} x={w * [0.2, 0.8, 0.5][i % 3]} y={h * [0.415, 0.415, 0.465][i % 3]} start={-40} size={[150, 150, 190][i % 3]} rotate={[-9, 9, -3][i % 3]} color={i === 2 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i === 2 ? "#FFFFFF" : undefined} />
+            ))}          </>
         ) : (
           <>
             <SpeedLines cx={0.5} cy={0.3} seed={f2} color={GREEN} inner={700} count={20} thickness={1.3} opacity={0.65 * hit(C.control, 8)} />
