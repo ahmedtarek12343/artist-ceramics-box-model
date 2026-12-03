@@ -1,0 +1,16 @@
+{
+  "title": "Why the Flash is impossible to defeat",
+  "tempo": 1.0,
+  "maxPause": 0.3,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook", "speaker": "narrator", "text": "You can't beat the Flash. He already won before you moved."},
+    {"id": "city", "speaker": "narrator", "text": "He once emptied an entire city before a nuclear bomb finished exploding."},
+    {"id": "people", "speaker": "narrator", "text": "Half a million people, carried out one by one."},
+    {"id": "walls", "speaker": "narrator", "text": "He can vibrate through walls. And through you."},
+    {"id": "steal", "speaker": "narrator", "text": "He can steal your speed and leave you frozen like a statue."},
+    {"id": "punch", "speaker": "narrator", "text": "And if he hits you near light speed, the punch lands like a falling star."},
+    {"id": "time", "speaker": "narrator", "text": "Lose anyway? He just runs back in time and tries again."},
+    {"id": "end", "speaker": "narrator", "text": "But what are the consequences?"}
+  ]
+}
