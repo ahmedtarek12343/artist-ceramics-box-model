@@ -167,48 +167,81 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     );
   };
 
-  // A: he empties the city before the bomb finishes exploding.
+  // A: three terrified people under the bomb. He takes them one at a time, then the whole city.
+  const CROWD = [LOOKS.man, LOOKS.woman, LOOKS.elder, LOOKS.kid, LOOKS.worker];
   const cityA = () => {
     const p = u(C.city, C.people);
     const saved = Math.round(500000 * clamp01((F - C.emptied) / (C.exploding + 6 - C.emptied)) ** 1.6);
-    const cam: CameraShot = { position: [lerp(-0.4, 0.3, p), lerp(2.6, 2.3, p), lerp(7.6, 7.0, p)], lookAt: [0.1, 3.3, -8], fov: 44, roll: -1 };
+    const wide = F >= C.bomb - 2;
+    const T0 = C.emptied - 4;
+    const GAP = Math.max(6, Math.floor((C.bomb - 4 - T0) / 3));
+    const trio: [Look, number, number][] = [[LOOKS.man, -0.72, 0.95], [LOOKS.kid, 0.02, 0.74], [LOOKS.woman, 0.74, 0.92]];
+    const cam: CameraShot = wide
+      ? { position: [lerp(-0.4, 0.3, p), 2.4, lerp(7.4, 6.8, p)], lookAt: [0.1, 3.3, -8], fov: 44, roll: -1 }
+      : { position: [lerp(-0.25, 0.15, p), 2.2, lerp(3.9, 3.4, u(C.city, C.bomb))], lookAt: [0, 2.2, -1], fov: 40, roll: -2 };
     const passes: [number, number, 1 | -1][] = [];
-    for (let s = C.emptied - 6, i = 0; s < C.people - 6; s += 13, i++) passes.push([s, [-0.6, -2.4, -4.2][i % 3], i % 2 ? -1 : 1]);
+    for (let s = C.bomb - 2, i = 0; s < C.people - 4; s += 8, i++) passes.push([s, [-0.6, -2.4, -4.2][i % 3], i % 2 ? -1 : 1]);
+    const zip = trio.map((_, i) => T0 + i * GAP);
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.4 * hit(C.bomb, 6)} flashColor="#FFB04D">
+        <ComicStage {...stage} camera={cam} flash={0.4 * hit(C.bomb, 6) + 0.35 * Math.max(...zip.map((z) => hit(z, 3)))} flashColor="#FFB04D" shake={wide ? undefined : addShake(shake(F, zip[0], { amp: 8, dur: 5, seed: "z0" }), addShake(shake(F, zip[1], { amp: 8, dur: 5, seed: "z1" }), shake(F, zip[2], { amp: 8, dur: 5, seed: "z2" })))}>
           {city()}
           {bomb(u(C.city, C.walls))}
-          {passes.map(([s, z, d]) => pass(s, 11, z, d, 3.6 - z * 0.45))}
+          {wide
+            ? passes.map(([s, z, d]) => pass(s, 8, z, d, 3.6 - z * 0.45))
+            : trio.map(([lk, x, sc], i) => {
+                const gone = F >= zip[i];
+                const jit = (random(`sh-${f2}-${i}`) - 0.5) * 0.03;
+                if (!gone) return <Figure key={i} name={`t${i}`} pose={{ ...SHOCK, head: i === 1 ? 0 : (i - 1) * -5 }} look={lk} scale={sc} position={[x + jit, 0, -1 - 0.2 * Math.abs(i - 1)]} shadowColor={P.shadow} eyes="wide" mouth="open" />;
+                const k = (F - zip[i]) / 5;
+                return k < 1 ? (
+                  <group key={i} position={[x, 0, -1]}>
+                    <group scale={[1 + 0.7 * k, 1 - 0.25 * k, 1]}>
+                      <Figure name={`g${i}`} pose={SHOCK} look={lk} scale={sc} mono={k < 0.5 ? "#FFFFFF" : YELLOW} shadow={false} />
+                    </group>
+                    <Lightning seed={`${f2}-z${i}`} from={[-3, 1.7]} to={[3, 1.9]} color={YELLOW} width={0.14} segments={8} jag={0.06} branches={1} />
+                  </group>
+                ) : null;
+              })}
         </ComicStage>
+        {!wide ? zip.map((z, i) => <ActionWord key={i} text="ZIP!" x={w * [0.24, 0.52, 0.76][i]} y={h * [0.3, 0.4, 0.3][i]} start={z} duration={9} size={130} rotate={[-8, 5, 9][i]} color={P.flash} shadow={RED_ACCENT} />) : null}
         {tag("THE BOMB: FROZEN", w * 0.5, h * 0.13, C.bomb, 78, "#FFFFFF")}
-        {tag(`SAVED: ${saved.toLocaleString("en-US")}`, w * 0.5, h * 0.42, C.emptied, 106, P.flash)}
+        {tag(`SAVED: ${saved.toLocaleString("en-US")}`, w * 0.5, wide ? h * 0.42 : h * 0.14, C.emptied, 106, P.flash)}
         <WordCaptions words={W("city")} end={C.people} emphasis={["city", "nuclear", "bomb"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
   };
 
-  // B: carried out one by one.
-  const CROWD = [LOOKS.man, LOOKS.woman, LOOKS.elder, LOOKS.kid, LOOKS.worker];
+  // B: faster and faster, one by one. Then the bomb finally goes off behind an empty city.
   const cityB = () => {
     const p = u(C.people, C.walls);
-    const STEP = 11;
-    const n = Math.max(0, Math.floor((F - C.people) / STEP));
-    const cam: CameraShot = { position: [lerp(-0.2, 0.2, p), 2.5, lerp(6.6, 6.1, p)], lookAt: [0, 2.3, -1], fov: 40, roll: 1 };
+    const times: number[] = [];
+    for (let s = C.people, g = 10; s < C.walls - 22; s += g, g = Math.max(4, g - 1)) times.push(s);
+    const n = times.filter((s) => F >= s + 5).length;
+    const BOOM = C.walls - 16;
+    const boom = F >= BOOM;
+    const land = spr(F, fps, BOOM - 4, { damping: 12, stiffness: 200, mass: 0.6 });
+    const cam: CameraShot = { position: [lerp(-0.2, 0.2, p), 2.5, lerp(6.0, 6.9, p)], lookAt: [0, 2.3, -1], fov: 40, roll: 1 };
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.million, 4)} punch={punchIn(F, fps, C.million, 0.05, 8)}>
+        <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.million, 4) + 0.95 * hit(BOOM, 5)} impact={impactAt(BOOM)} shake={shake(F, BOOM, { amp: 24, dur: 14, seed: "boom" })} punch={punchIn(F, fps, C.million, 0.05, 8)}>
           {city()}
-          {bomb(u(C.city, C.walls))}
-          {/* everyone he has already set down */}
-          {Array.from({ length: Math.min(n, 8) }, (_, i) => {
-            const q = spr(f2, fps, C.people + (i + 1) * STEP - 3, { damping: 9, stiffness: 200, mass: 0.5 });
+          {bomb(1 + (boom ? 1.6 * (1 - Math.exp(-(F - BOOM) / 5)) : 0))}
+          {Array.from({ length: Math.min(n, 12) }, (_, i) => {
+            const q = spr(f2, fps, times[i] + 4, { damping: 9, stiffness: 200, mass: 0.5 });
             const lk = CROWD[i % CROWD.length];
-            return <Figure key={i} name={`sv${i}`} pose={{ ...STAND, armR: i % 3 === 0 ? [150, 165] : [10, 4] }} look={lk} position={[-1.35 + (i % 4) * 0.9, 0, -3.6 + Math.floor(i / 4) * 0.9]} scale={(lk === LOOKS.kid ? 0.72 : 0.95) * q} shadowColor={P.shadow} eyes="happy" mouth="smirk" />;
+            return <Figure key={i} name={`sv${i}`} pose={boom || i % 3 === 0 ? CHEER : STAND} look={lk} position={[-1.5 + (i % 4) * 1.0 + (Math.floor(i / 4) % 2) * 0.4, 0, -4.4 + Math.floor(i / 4) * 0.95]} scale={(lk === LOOKS.kid ? 0.72 : 0.95) * q} shadowColor={P.shadow} eyes="happy" mouth={boom ? "open" : "smirk"} />;
           })}
-          {Array.from({ length: n + 1 }, (_, i) => pass(C.people + i * STEP, 11, -0.8, 1, 2.5, CROWD[i % CROWD.length], "c"))}
+          {times.map((s, i) => pass(s, 9, -0.8, i % 2 ? -1 : 1, 2.5, CROWD[i % CROWD.length], "c"))}
+          {F >= BOOM - 4 ? (
+            <group position={[lerp(3, 0, land), 0, 0.6]}>
+              {FL({ pose: { view: 0, armR: [38, -30], armL: [-38, 30], legR: [12, 4], legL: [-12, -4], lean: lerp(-12, 0, land) }, eyes: "happy", mouth: "smirk" })}
+              <Crackle seed={f2} at={[0, 2]} r={1} />
+            </group>
+          ) : null}
         </ComicStage>
         {tag("SAVED: 500,000", w * 0.5, h * 0.16, C.million - 2, 106, P.flash)}
+        <ActionWord text="BOOM" x={w * 0.5} y={h * 0.3} start={BOOM} duration={16} size={230} rotate={-6} color="#FFFFFF" shadow={RED_ACCENT} />
         <WordCaptions words={W("people")} end={C.walls} emphasis={["million", "one"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -226,67 +259,68 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
       </group>
     );
   };
-  const wallShot = () => {
-    const p = u(C.walls, C.andYou);
-    const go = clamp01((F - C.vibrate) / (C.wallsWord + 8 - C.vibrate));
-    const z = lerp(-2.6, 1.3, smooth01(go));
-    const inWall = Math.abs(z - -0.4) < 0.5 ? 1 : 0;
-    const cam: CameraShot = { position: [lerp(0.5, -0.1, p), 2.3, lerp(6.2, 5.8, p)], lookAt: [0, 2.1, 0], fov: 40, roll: 2 };
+  // One continuous exchange, side on: through the wall, the punch passes through him,
+  // he runs through the Reverse-Flash, then knocks him back into the wall.
+  const SIDE: Pose = { view: 1, armR: [10, 40], armL: [-14, 20], legR: [10, 2], legL: [-10, -14] };
+  const GUARD: Pose = { view: 1, lean: 6, armR: [50, 130], armL: [30, 120], legR: [18, 2], legL: [-16, -22] };
+  const WALL_X = -1.35;
+  const fightShot = () => {
+    const DASH = C.you - 7;
+    const HIT = C.you + 4;
+    const stop = smooth01((F - C.vibrate) / (C.wallsWord + 4 - C.vibrate));
+    const dash = clamp01((F - DASH) / 6);
+    const fx = F < DASH ? lerp(-3.6, -0.25, stop) : lerp(-0.25, 1.65, dash);
+    const inWall = Math.abs(fx - WALL_X) < 0.55;
+    const swing = spr(F, fps, C.andYou - 3, { damping: 11, stiffness: 240, mass: 0.5 });
+    const hitT = F >= HIT ? clamp01((F - HIT) / 5) : 0;
+    const counter = spr(F, fps, HIT - 3, { damping: 11, stiffness: 260, mass: 0.5 });
+    const camT = u(C.wallsWord, C.andYou + 6);
+    const cam: CameraShot = { position: [lerp(-0.6, 0.25, camT), 2.3, lerp(6.4, 7.5, camT)], lookAt: [lerp(-0.6, 0.25, camT), 2.05, -1], fov: 40, roll: lerp(2, -2, camT) };
+    const passed = F >= DASH + 3;
+    const rvX = lerp(1.0, WALL_X + 0.8, hitT);
+    const vib = F < C.vibrate ? 0 : F < HIT - 3 ? 1 : 0;
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.3 * inWall}>
+        <ComicStage {...stage} camera={cam} flash={0.3 * (inWall ? 1 : 0) + 0.4 * hit(DASH + 3, 4) + 0.8 * hit(HIT, 4)} impact={impactAt(HIT)} shake={addShake(shake(F, DASH + 3, { amp: 10, dur: 8, seed: "you" }), shake(F, HIT + 5, { amp: 22, dur: 12, seed: "wallhit" }))} punch={punchIn(F, fps, HIT, 0.08, 6)}>
           {city()}
-          {/* a brick wall across the roof */}
-          <ToonMesh shape="box" args={[5.2, 3.9, 0.5]} color="#C4553C" outlineWidth={0.05} boil={boil} position={[0, 1.95, -0.4]} />
-          {Array.from({ length: 8 }, (_, i) => (
-            <mesh key={i} geometry={plane} material={getFlatMaterial("#8A3628", 1)} position={[0, 0.42 + i * 0.45, -0.145]} scale={[5.2, 0.045, 1]} />
-          ))}
-          {Array.from({ length: 40 }, (_, i) => (
-            <mesh key={`v${i}`} geometry={plane} material={getFlatMaterial("#8A3628", 1)} position={[-2.4 + (i % 8) * 0.68 + (Math.floor(i / 8) % 2) * 0.34, 0.2 + Math.floor(i / 8) * 0.9 + (i % 2) * 0.45, -0.144]} scale={[0.045, 0.45, 1]} />
-          ))}
-          {go > 0.3 && go < 0.95 ? (
-            <group position={[0, 1.9, -0.13]}>
-              <Ribbon pts={ellipse(0, 0, 0.8 + 0.25 * Math.sin(F), 1.55, 22)} closed width={0.05} color={YELLOW} boil={f2} boilAmp={0.03} />
-              <Ribbon pts={ellipse(0, 0, 0.55 + 0.2 * Math.cos(F), 1.2, 20)} closed width={0.035} color="#FFFFFF" boil={f2 + 1} boilAmp={0.03} />
+          {/* a brick wall, seen end on */}
+          <ToonMesh shape="box" args={[0.5, 3.9, 3.2]} color="#C4553C" outlineWidth={0.05} boil={boil} position={[WALL_X, 1.95, -1.6]} />
+          {inWall ? (
+            <group position={[WALL_X + 0.3, 1.9, 0.05]}>
+              <InkShape pts={starburst(0, 0, 0.3, 0.75, 10, `wl-${f2}`)} fill={YELLOW} ink={0.03} seed="wl" />
             </group>
           ) : null}
-          {vibrating([0, 0, z], go < 1 ? 1 : 1 - clamp01((F - C.wallsWord - 8) / 6), { pose: { ...STAND, armR: [16, 2], armL: [-16, -2] }, eyes: "angry", mouth: "smirk" })}
-        </ComicStage>
-        <ActionWord text="VVVVVV" x={w * 0.5} y={h * 0.1} start={C.vibrate} duration={C.andYou - C.vibrate - 6} size={130} rotate={-6} color={P.flash} shadow={RED_ACCENT} />
-        <WordCaptions words={W("walls", 0, 5)} end={C.andYou} emphasis={["vibrate", "walls"]} y={CAP_Y} highlight={P.flash} />
-      </>
-    );
-  };
-  // He sprints straight through the Reverse-Flash, side on.
-  const throughYou = () => {
-    const go = clamp01((F - C.andYou - 3) / (C.you + 2 - C.andYou - 3));
-    const x = lerp(-3.4, 3.6, go);
-    const passed = x > 0.5;
-    const shock = spr(F, fps, C.you - 6, { damping: 8, stiffness: 240, mass: 0.5 });
-    const cam: CameraShot = { position: [0.2, 2.4, 5.4], lookAt: [0.1, 2.2, -1], fov: 40, roll: -2 };
-    return (
-      <>
-        <ComicStage {...stage} camera={cam} flash={0.4 * hit(C.you - 6, 4)} shake={shake(F, C.you - 6, { amp: 10, dur: 8, seed: "you" })}>
-          {city()}
-          <group position={[0.3 + (passed ? (random(`shv-${F}`) - 0.5) * 0.07 * (1 - clamp01((F - C.you) / 10)) : 0), 0, -1]}>
-            {RV({ pose: mixPose(STAND, SHOCK, passed ? shock : 0), eyes: passed ? "wide" : "angry", mouth: passed ? "open" : "grit" })}
-            {passed && F < C.you + 10 ? (
+          {/* the Reverse-Flash */}
+          <group position={[rvX + (passed && hitT === 0 ? (random(`shv-${F}`) - 0.5) * 0.07 : 0), 0.5 * Math.sin(hitT * Math.PI), -1]} rotation={[0, 0, hitT * 0.5]}>
+            {passed
+              ? RV({ pose: SHOCK, eyes: "wide", mouth: "open" })
+              : RV({ pose: mixPose(F < C.wallsWord ? SIDE : GUARD, PUNCH, swing), facing: -1, eyes: F >= C.wallsWord - 4 && swing < 0.1 ? "wide" : "angry", mouth: "grit" })}
+            {passed && hitT === 0 ? (
               <group position={[0, 1.95 * S, 0.12]}>
                 <InkShape pts={starburst(0, 0, 0.22, 0.5, 9, `hole-${f2}`)} fill={YELLOW} ink={0.03} seed="hole" />
               </group>
             ) : null}
           </group>
-          {go > 0 && go < 1 ? (
-            <group position={[x, 0, -0.9]}>
+          <Burst frame={f2} fps={fps} start={HIT + 5} at={[WALL_X + 0.5, 2.0, -0.8]} size={1.8} color={YELLOW} life={12} />
+          {/* the Flash */}
+          <group position={[fx, 0, -0.95]}>
+            {F >= DASH && dash < 1 ? (
               <group position={[0, 0, -0.03]}>
-                <Lightning seed={`${f2}-ty`} from={[-0.3, 1.9]} to={[-3.2, 1.7]} color={YELLOW} width={0.12} segments={7} jag={0.07} branches={1} />
+                <Lightning seed={`${f2}-ty`} from={[-0.3, 1.9]} to={[-2.6, 1.7]} color={YELLOW} width={0.12} segments={7} jag={0.07} branches={1} />
               </group>
-              {vibrating([0, 0, 0], 1, { pose: sprint(x * 2.6), eyes: "angry", mouth: "grit" })}
-            </group>
-          ) : null}
+            ) : null}
+            {vibrating([0, 0, 0], vib, {
+              pose: F >= HIT - 3 ? mixPose(WIND, PUNCH, counter) : F >= DASH ? sprint(fx * 3) : mixPose(sprint(fx * 3), SIDE, smooth01((stop - 0.75) * 4)),
+              facing: F >= DASH + 6 ? -1 : 1,
+              eyes: "angry",
+              mouth: F >= HIT ? "open" : "smirk",
+            })}
+          </group>
         </ComicStage>
-        <ShockLines x={w * 0.6} y={h * 0.2} start={C.you - 6} size={220} color="#FFFFFF" />
-        <WordCaptions words={W("walls", 5)} end={C.steal} emphasis={["you"]} y={CAP_Y} highlight={P.flash} />
+        <ActionWord text="VVVVVV" x={w * 0.5} y={h * 0.12} start={C.vibrate} duration={C.wallsWord - C.vibrate} size={130} rotate={-6} color={P.flash} shadow={RED_ACCENT} />
+        <ActionWord text="WHIFF" x={w * 0.5} y={h * 0.2} start={C.andYou} duration={14} size={140} rotate={6} color="#FFFFFF" shadow={RED_ACCENT} />
+        <ActionWord text="CRACK!" x={w * 0.4} y={h * 0.22} start={HIT + 5} duration={14} size={170} rotate={-8} color={P.flash} shadow={RED_ACCENT} />
+        <WordCaptions words={W("walls")} end={C.steal} emphasis={["vibrate", "walls", "you"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
   };
@@ -400,25 +434,40 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     const p = u(C.time, C.cons);
     const rew = clamp01((F - C.runs) / (C.again - 8 - C.runs));
     const up = smooth01(rew);
+    const fallT = smooth01((F - C.lose) / 8);
     const dodge = spr(F, fps, C.again - 4, { damping: 10, stiffness: 200, mass: 0.5 });
-    const cam: CameraShot = { position: [lerp(0.2, -0.1, p), 2.2, lerp(6.4, 5.9, p)], lookAt: [0, lerp(1.5, 2.0, up), -0.6], fov: 40, roll: -1 };
+    const POW = C.again + 5;
+    const counter = spr(F, fps, POW - 3, { damping: 11, stiffness: 260, mass: 0.5 });
+    const out = F >= POW ? clamp01((F - POW) / 9) : 0;
+    const cam: CameraShot = { position: [lerp(0.2, -0.1, p), 2.2, lerp(6.4, 5.9, p)], lookAt: [0, lerp(lerp(2.0, 1.5, fallT), 2.0, up), -0.6], fov: 40, roll: -1 };
     const rewinding = F >= C.runs && rew < 1;
+    const down = fallT * (1 - up);
+    const gloat = F >= C.lose + 10;
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.lose, 4) + (rewinding ? 0.25 : 0)} flashColor={rewinding ? "#9FD0FF" : undefined} shake={shake(F, C.lose, { amp: 10, dur: 8, seed: "ls" })} style={rewinding ? { filter: "saturate(0.7) hue-rotate(-12deg)" } : undefined}>
+        <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.lose, 4) + (rewinding ? 0.25 : 0) + 0.8 * hit(POW, 4)} impact={impactAt(C.lose) || impactAt(POW)} flashColor={rewinding ? "#9FD0FF" : undefined} shake={addShake(shake(F, C.lose, { amp: 20, dur: 10, seed: "ls" }), shake(F, POW, { amp: 22, dur: 10, seed: "pw" }))} style={rewinding ? { filter: "saturate(0.7) hue-rotate(-12deg)" } : undefined}>
           {city()}
-          {/* the Flash: flat on his back, then pulled upright as time runs backward */}
-          <group position={[lerp(0.9, -0.5 - 0.2 * dodge, up), lerp(0.3, 0, up), -0.6]} rotation={[0, 0, lerp(Math.PI / 2, 0, up) + 0.22 * dodge]}>
-            {FL({ pose: mixPose({ ...STAND, armR: [60, 30], armL: [-40, -20] }, STAND, up), eyes: up < 0.6 ? "shut" : dodge > 0.3 ? "happy" : "angry", mouth: up < 0.6 ? "frown" : "smirk", shadow: up > 0.8 })}
+          <Burst frame={f2} fps={fps} start={C.lose} at={[-0.2, 2.3, -0.5]} size={0.9} color="#FF5A4A" life={10} />
+          <Burst frame={f2} fps={fps} start={POW} at={[0.6, 2.3, -0.5]} size={1.0} color={YELLOW} life={12} />
+          {/* the Flash: takes the hit, lies flat, then is pulled upright as time runs backward */}
+          <group position={[lerp(-0.45, 0.6, down) - 0.25 * dodge * (1 - counter), 0.3 * down, -0.6]} rotation={[0, 0, (down * Math.PI) / 2 + 0.22 * dodge * (1 - counter)]}>
+            {FL({ pose: F >= POW - 3 ? mixPose(WIND, PUNCH, counter) : mixPose(STAND, { ...STAND, armR: [60, 30], armL: [-40, -20] }, down), eyes: down > 0.4 ? "shut" : dodge > 0.3 ? "happy" : F < C.lose ? "wide" : "angry", mouth: down > 0.4 ? "frown" : F < C.lose ? "open" : "smirk", shadow: down < 0.3 })}
             {rewinding ? <Crackle seed={f2} at={[0, 1.5]} r={1.3} n={5} color="#9FD0FF" /> : null}
           </group>
-          {/* the Reverse-Flash: gloating, then throwing the same punch again, and missing */}
-          <group position={[0.9, 0, -1.3]}>{RV({ pose: dodge > 0.02 ? mixPose(STAND, { ...STAND, armL: [-92, -94], lean: -8 }, dodge) : mixPose(CHEER, STAND, up), eyes: dodge > 0.3 ? "wide" : "happy", mouth: dodge > 0.3 ? "open" : "smirk" })}</group>
+          {/* the Reverse-Flash: lands the punch, gloats, throws the same punch again and misses */}
+          <group position={[0.95 + 3.2 * out, 2.6 * out - 1.6 * out * out, -0.7 - out]} rotation={[0, 0, -out * 2.4]}>
+            {out > 0
+              ? RV({ pose: SHOCK, eyes: "wide", mouth: "open", shadow: false })
+              : dodge > 0.02
+                ? RV({ pose: mixPose(WIND, PUNCH, dodge), facing: -1, eyes: dodge > 0.6 ? "wide" : "angry", mouth: dodge > 0.6 ? "open" : "grit" })
+                : !gloat
+                  ? RV({ pose: PUNCH, facing: -1, eyes: "angry", mouth: "grit" })
+                  : RV({ pose: mixPose(CHEER, STAND, up), eyes: "happy", mouth: "smirk" })}
+          </group>
         </ComicStage>
         {F < C.runs ? <ActionWord text="K.O." x={w * 0.3} y={h * 0.3} start={C.lose} duration={C.runs - C.lose - 4} size={170} rotate={-8} color="#FFFFFF" shadow={RED_ACCENT} /> : null}
         {rewinding ? (
           <>
-            {/* tape-rewind bars */}
             {Array.from({ length: 6 }, (_, i) => (
               <div key={i} style={{ position: "absolute", left: 0, right: 0, top: ((random(`bar-${f2}-${i}`) * 1.1 - 0.05) * h) | 0, height: 10 + 26 * random(`bh-${f2}-${i}`), background: "rgba(255,255,255,0.55)", transform: `translateX(${(random(`bx-${f2}-${i}`) - 0.5) * 60}px)` }} />
             ))}
@@ -434,7 +483,8 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           </>
         ) : null}
         {tag("◀◀ REWIND", w * 0.36, h * 0.17, C.runs, 106, "#FFFFFF", C.again - 8)}
-        <ActionWord text="MISS!" x={w * 0.5} y={h * 0.2} start={C.again - 2} size={150} rotate={8} color={P.flash} shadow={RED_ACCENT} />
+        <ActionWord text="MISS!" x={w * 0.3} y={h * 0.2} start={C.again - 6} duration={8} size={150} rotate={8} color="#FFFFFF" shadow={RED_ACCENT} />
+        <ActionWord text="POW!" x={w * 0.6} y={h * 0.22} start={POW} size={190} rotate={-7} color={P.flash} shadow={RED_ACCENT} />
         <WordCaptions words={W("time")} end={C.cons} emphasis={["lose", "time", "again"]} y={CAP_Y} highlight={P.flash} />
       </>
     );
@@ -471,8 +521,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     { from: C.already, render: hookB },
     { from: C.city, push: "left", render: cityA },
     { from: C.people, render: cityB },
-    { from: C.walls, push: "left", render: wallShot },
-    { from: C.andYou, render: throughYou },
+    { from: C.walls, push: "left", render: fightShot },
     { from: C.steal, push: "left", render: stealShot },
     { from: C.punch, push: "up", render: runUp },
     { from: C.punchWord, render: hitShot },
