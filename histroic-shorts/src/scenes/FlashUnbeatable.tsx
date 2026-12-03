@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfi
 import * as THREE from "three";
 import { Figure, FigureProps, Look, LOOKS, mixPose, Pose, sprint } from "../characters/Figure";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
-import { CitySet } from "../comic3d/env/CitySet";
+import { CentralCity, SunRig } from "../comic3d/env/CentralCity";
 import { InkShape, Ribbon } from "../comic3d/InkShape";
 import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
 import { Embers } from "../comic3d/env/Embers";
@@ -112,7 +112,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
   const u = (a: number, b: number) => smooth01((F - a) / (b - a));
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
   const impactAt = (t: number) => F >= t && F < t + 2;
-  const stage = { palette: P, halftone: { dotSize: 7, angle: 45, strength: 0.35 }, keyLight: [-4, 7, 6] as V3 };
+  const stage = { palette: P, halftone: { dotSize: 7, angle: 45, strength: 0.3 }, keyLight: [-6, 9, 5] as V3, keyIntensity: 0, ambient: 0.1, fog: [16, 80] as [number, number] };
   const CAP_Y = 0.75;
   const FL = (p: Partial<FigureProps> & { pose: Pose }) => <Figure scale={S} shadowColor={P.shadow} boil={boil} name="flash" {...p} />;
   const RV = (p: Partial<FigureProps> & { pose: Pose }) => <Figure scale={S} look={LOOKS.reverse} shadowColor={P.shadow} boil={boil} name="reverse" {...p} />;
@@ -133,7 +133,8 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
   };
   const city = (pal: ComicPalette = P) => (
     <>
-      <CitySet palette={pal} boil={boil} frame={F} clearFront />
+      <SunRig sky={pal === P ? "#7C9CFF" : "#B0507A"} bounce={pal === P ? "#FF9A5A" : "#FF4A3C"} color={pal === P ? "#FFE2B0" : "#FFB0A0"} />
+      <CentralCity palette={pal} boil={boil} frame={F} />
       <Embers frame={F} fps={fps} count={34} color={pal === P ? YELLOW : "#FF5A4A"} area={[9, 6, 10]} center={[0, -1.5]} size={0.07} seed="spark" />
     </>
   );
@@ -552,7 +553,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     const cam: CameraShot = { position: [lerp(0.3, 0.1, p), 2.5, lerp(2.9, 2.0, p)], lookAt: [0.05, 2.65, -1], fov: 38, roll: lerp(0, -4, t) };
     return (
       <>
-        <ComicStage palette={pal} halftone={{ dotSize: 7, angle: 45, strength: lerp(0.35, 0.6, t), misregistration: 3 * t }} keyLight={[-4, 7, 6]} camera={cam} flash={0.5 * hit(C.consequences, 5)} flashColor={RED_ACCENT} shake={shake(F, C.consequences, { amp: 12, dur: 10, seed: "cq" })}>
+        <ComicStage palette={pal} halftone={{ dotSize: 7, angle: 45, strength: lerp(0.35, 0.6, t), misregistration: 3 * t }} keyLight={[-6, 9, 5]} keyIntensity={0} ambient={0.1} fog={[16, 80]} camera={cam} flash={0.5 * hit(C.consequences, 5)} flashColor={RED_ACCENT} shake={shake(F, C.consequences, { amp: 12, dur: 10, seed: "cq" })}>
           {city(pal)}
           {t > 0.2 ? (
             <group position={[0, 0, -20]}>
