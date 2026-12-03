@@ -1,0 +1,15 @@
+{
+  "title": "Who are Doctor Doom's Latverian witches?",
+  "tempo": 1.0,
+  "maxPause": 0.3,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "text": "Doctor Doom has three witches. And one of them might be the Scarlet Witch." },
+    { "id": "masks", "text": "Three masked figures in robes stand beside him in Avengers: Doomsday." },
+    { "id": "comics", "text": "Here's the strange part. They don't exist in the comics." },
+    { "id": "magic", "text": "The director says they come from Doom's dark, ancient magic." },
+    { "id": "wanda", "text": "Theory one: Wanda. A mountain fell on her, but nobody saw a body." },
+    { "id": "mother", "text": "Theory two: his own mother. In the comics, she was a witch who sold her soul to a demon." },
+    { "id": "end", "text": "So who is hiding under the masks?" }
+  ]
+}
