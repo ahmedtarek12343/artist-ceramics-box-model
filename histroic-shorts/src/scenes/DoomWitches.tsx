@@ -315,33 +315,74 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
       </>
     );
   };
-  const SPIKES = useMemo(
+  // Hela's dead soldiers: where each one climbs out of the floor, and when.
+  const MINIONS = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, i) => {
-        const a = (i / 16) * Math.PI * 2 + random(`sp-a-${i}`) * 0.3;
-        const R = 1.5 + (i % 3) * 0.85 + random(`sp-r-${i}`) * 0.3;
-        return { x: Math.cos(a) * R, z: Math.sin(a) * R * 0.9, hgt: 1.3 + random(`sp-h-${i}`) * 1.6 + (i % 3) * 0.5, tilt: Math.cos(a) * 0.3, tz: Math.sin(a) * 0.3, at: Math.floor(random(`sp-t-${i}`) * 14) + (i % 3) * 4 };
-      }),
+      (
+        [
+          [-1.5, -0.5, 0], [1.5, -0.5, 3], [-2.6, 0.5, 6], [2.6, 0.5, 8], [-0.9, -1.9, 5], [0.9, -1.9, 9],
+          [-2.4, -1.7, 11], [2.4, -1.7, 13], [0, -3.0, 12], [-3.6, -0.9, 15], [3.6, -0.9, 16], [-1.6, -3.3, 17], [1.6, -3.3, 18],
+        ] as number[][]
+      ).map(([x, z, at], i) => ({ x, z, at, s: 0.8 + random(`mn-s-${i}`) * 0.25, sword: i % 2 === 0, flip: x > 0 ? -1 : 1 })),
     [],
   );
+  const BODY = smooth([[-0.5, 0], [-0.3, 0.12], [-0.1, 0.0], [0.12, 0.13], [0.34, 0.0], [0.52, 0.1], [0.46, 0.9], [0.56, 1.42], [0.3, 1.62], [-0.3, 1.62], [-0.56, 1.42], [-0.46, 0.9]], 2);
+  const SKULL = smooth([[-0.2, 1.62], [-0.25, 1.9], [-0.17, 2.12], [0, 2.2], [0.17, 2.12], [0.25, 1.9], [0.2, 1.62], [0.1, 1.5], [-0.1, 1.5]], 2);
+  const minion = (m: (typeof MINIONS)[number], i: number, start: number) => {
+    const g = spr(F, fps, start + m.at, { damping: 13, stiffness: 120, mass: 0.6 });
+    if (g < 0.02) return null;
+    const eye = 0.75 + 0.25 * Math.sin(f2 * 0.5 + i * 2.3);
+    const lurch = Math.sin(f2 * 0.16 + i * 1.9) * 0.05;
+    const arm = lerp(-20, 35, g) + Math.sin(f2 * 0.2 + i) * 6;
+    return (
+      <group key={i} position={[m.x, lerp(-2.4, 0, g) * m.s, m.z]} rotation={[0, 0, lurch]} scale={[m.s * m.flip, m.s, m.s]}>
+        {/* sword arm */}
+        <group position={[0.42, 1.4, -0.01]} rotation={[0, 0, (-arm * Math.PI) / 180]}>
+          <InkShape pts={[[-0.08, 0.05], [0.08, 0.05], [0.1, -0.7], [-0.06, -0.7]]} fill="#1E4A3C" ink={0.03} seed={`ma${i}`} boil={boil} />
+          {m.sword ? <InkShape pts={[[-0.03, -0.62], [0.05, -0.62], [0.42, -1.75], [0.3, -1.7]]} fill="#0E1F1A" ink={0.03} z={-0.004} seed={`ms${i}`} /> : null}
+          {m.sword ? <InkShape pts={[[0.01, -0.7], [0.03, -0.7], [0.36, -1.66], [0.33, -1.64]]} fill={MAG.hela} ink={0} z={0.002} /> : null}
+        </group>
+        <InkShape pts={BODY} fill="#16382E" ink={0.035} z={0.004} seed={`mb${i}`} boil={boil} />
+        <InkShape pts={smooth([[0.1, 0.1], [0.5, 0.1], [0.45, 0.9], [0.54, 1.4], [0.3, 1.58], [0.22, 1.0]], 1)} fill="#0E241E" ink={0} z={0.006} />
+        {[-0.22, 0, 0.22].map((x) => (
+          <Ribbon key={x} pts={[[x - 0.12, 1.05 + Math.abs(x) * 0.3], [x, 1.0 + Math.abs(x) * 0.3], [x + 0.12, 1.05 + Math.abs(x) * 0.3]]} width={0.022} color="#3E8A6A" z={0.008} seed={`mr${i}${x}`} />
+        ))}
+        <InkShape pts={SKULL} fill="#C9D6C2" ink={0.03} z={0.01} seed={`mh${i}`} boil={boil} />
+        <InkShape pts={smooth([[-0.27, 1.92], [-0.2, 2.16], [0, 2.26], [0.2, 2.16], [0.27, 1.92], [0.12, 2.0], [0, 1.96], [-0.12, 2.0]], 1)} fill="#12241E" ink={0.03} z={0.012} seed={`mk${i}`} />
+        {[-1, 1].map((sd) => (
+          <InkShape key={sd} pts={[[sd * 0.2, 2.12], [sd * 0.5, 2.5], [sd * 0.3, 2.04]]} fill="#12241E" ink={0.028} z={0.011} seed={`mhn${i}${sd}`} />
+        ))}
+        {[-1, 1].map((sd) => (
+          <React.Fragment key={sd}>
+            <InkShape pts={ellipse(sd * 0.095, 1.84, 0.075, 0.07, 10)} fill="#0A1410" ink={0} z={0.014} />
+            <InkShape pts={starburst(sd * 0.095, 1.84, 0.05 * eye, 0.11 * eye, 7, `me${i}${sd}${f2}`)} fill={MAG.hela} ink={0} z={0.016} />
+            <InkShape pts={ellipse(sd * 0.095, 1.84, 0.028, 0.028, 8)} fill="#FFFFFF" ink={0} z={0.018} />
+          </React.Fragment>
+        ))}
+        <InkShape pts={[[-0.1, 1.62], [-0.07, 1.72], [-0.03, 1.63], [0, 1.72], [0.03, 1.63], [0.07, 1.72], [0.1, 1.62], [0.08, 1.54], [-0.08, 1.54]]} fill="#0A1410" ink={0} z={0.014} />
+      </group>
+    );
+  };
   const helaC = () => {
     const p = u(C.and2, C.three_);
     const raise = spr(F, fps, C.controls - 3, { damping: 11, stiffness: 140, mass: 0.6 });
-    const cam = orb([0, 0, 0], lerp(-24, 18, p), lerp(4.8, 6.3, p), lerp(1.3, 3.7, p), lerp(1.9, 1.7, p), 52, lerp(-2, 1.5, p));
+    const cam = orb([0, 0, -0.6], lerp(-22, 16, p), lerp(5.4, 7.0, p), lerp(1.4, 3.6, p), lerp(1.9, 1.5, p), 52, lerp(-2, 1.5, p));
     return (
       <>
         <ComicStage {...stage} camera={cam} flash={0.7 * hit(C.underworld, 5)} flashColor={MAG.hela} impact={impactAt(C.underworld)} shake={addShake(shake(F, C.controls, { amp: 8, dur: 16, seed: "sp" }), shake(F, C.underworld, { amp: 15, dur: 12, seed: "uw" }))} punch={punchIn(F, fps, C.underworld, 0.05, 8)}>
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={3.4} color={MAG.hela} spin={F * 0.025} k={raise} />
-          {SPIKES.map((s, i) => {
-            const g = spr(F, fps, C.controls + s.at, { damping: 9, stiffness: 230, mass: 0.45 });
-            return g < 0.02 ? null : <ToonMesh key={i} shape="cone" args={[0.2, s.hgt, 5]} color={i % 4 === 0 ? "#2FA06A" : "#143A30"} outlineWidth={0.04} position={[s.x, (s.hgt / 2) * g - (1 - g) * 0.3, s.z]} rotation={[s.tz, 0, -s.tilt]} scale={[1, g, 1]} />;
-          })}
+          {MINIONS.map((m, i) => (
+            <React.Fragment key={i}>
+              <Sigil at={[m.x, m.z]} size={0.6} color={MAG.hela} spin={F * 0.04 + i} k={clamp01((F - (C.controls - 6 + m.at)) / 6)} />
+              {minion(m, i, C.controls - 4)}
+            </React.Fragment>
+          ))}
           <Crackle seed={f2} at={[-0.9, 2.2, 0]} color={MAG.hela} />
           <Crackle seed={f2 + 5} at={[0.9, 2.2, 0]} color={MAG.hela} />
           {WT("hela", [0, 0, 0], { reveal: 1, glow: 1, armL: 20 + 95 * raise, armR: 20 + 95 * raise })}
         </ComicStage>
-        {tag("QUEEN OF THE UNDERWORLD", w * 0.5, h * 0.105, C.underworld, 62, MAG.hela)}
+        {tag("ARMY OF THE DEAD", w * 0.5, h * 0.105, C.underworld, 62, MAG.hela)}
         <WordCaptions words={W("hela", 9)} end={C.three_} emphasis={["underworld"]} y={CAP_Y} highlight={MAG.hela} />
       </>
     );
