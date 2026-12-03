@@ -1,15 +1,15 @@
 {
-  "title": "Who are Doctor Doom's Latverian witches?",
+  "title": "Doctor Doom is collecting sorcerers",
   "tempo": 1.0,
   "maxPause": 0.3,
   "characterVoiceFx": false,
   "lines": [
-    { "id": "hook", "text": "Here's who Doctor Doom's three witches really are." },
-    { "id": "wanda", "text": "Number one is basically confirmed: the Scarlet Witch." },
-    { "id": "scene", "text": "After VisionQuest, Doom lifts a mountain off Wanda and says: your power will be mine." },
-    { "id": "hela", "text": "Number two: Hela. Doom says hell answers to him, and she is the goddess of death." },
-    { "id": "clea", "text": "Number three: Clea. A sorceress from the Dark Dimension, and Doctor Strange's partner." },
-    { "id": "three", "text": "Three witches. Three kinds of magic. All under Doom's control." },
-    { "id": "end", "text": "So who do you think is under the masks?" }
+    { "id": "hook", "text": "Doctor Doom's three witches aren't witches. They're prisoners." },
+    { "id": "wanda", "text": "Number one: the Scarlet Witch. After VisionQuest, Doom digs her out and says: your power will be mine." },
+    { "id": "strange", "text": "Number two: Doctor Strange. A leaked scene shows Doom's green magic taking him and Wong." },
+    { "id": "mask", "text": "And a leaked costume shows a sorcerer locked inside an iron mask." },
+    { "id": "clea", "text": "Number three: Clea. In that same leak, Strange says she is already gone." },
+    { "id": "collect", "text": "Doom isn't building an army. He's collecting magic." },
+    { "id": "end", "text": "So who is the third mask?" }
   ]
 }
