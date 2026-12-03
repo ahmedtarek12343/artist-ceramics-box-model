@@ -161,8 +161,10 @@ const Shock: React.FC<{ frame: number; start: number; at: [number, number]; size
   return <InkTube pts={Array.from({ length: 33 }, (_, i) => [at[0] + Math.cos((i / 32) * Math.PI * 2) * e, 0.12, at[1] + Math.sin((i / 32) * Math.PI * 2) * e] as V3)} radius={0.12 * (1 - q) + 0.01} color={color} outlineWidth={0.03} />;
 };
 
-export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const DoomWitches: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  const liveFrame = useCurrentFrame();
+  /** `thumb` freezes the finale (masks back on, Doom above them) and swaps the captions for the thumbnail text. */
+  const F = thumb ? C.control + 16 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const boil = boilStep(F);
@@ -605,7 +607,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {WHO.map((who, i) => glowLight([XW[i], 0.6, ZW[i] + 0.9], mixHex(MAG[who], GREEN, snap), lit[i] * 0.7, 5))}
           {glowLight([0, 4.5, -4], GREEN, rise * 0.8 + snap, 14)}
           <Baked sim={SIMS.blast} frame={F - C.control} kind="rock" at={[0, 0, -1.4]} size={0.7} colors={[P.stone, P.stoneDark, GREEN]} />
-          <Baked sim={SIMS.shards} frame={F - C.control} kind="shard" at={[0, 0.2, 1.2]} colors={[GREEN, "#8D94AE"]} outline={0.025} size={0.7} />
+          {thumb ? null : <Baked sim={SIMS.shards} frame={F - C.control} kind="shard" at={[0, 0.2, 1.2]} colors={[GREEN, "#8D94AE"]} outline={0.025} size={0.7} />}
           {rise > 0.01 ? <group position={DOOMPOS}>{DM({ scale: DS, armR: 70, armL: 70, foreR: 40, foreL: 40, eyeGlow: 1, magic: snap, wind: 0.4, shadow: false, name: "doomBig" })}</group> : null}
           {WHO.map((who, i) => {
             const col = mixHex(MAG[who], GREEN, snap);
@@ -620,9 +622,19 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             );
           })}
         </ComicStage>
-        <SpeedLines cx={0.5} cy={0.3} seed={f2} color={GREEN} inner={700} count={20} thickness={1.3} opacity={0.65 * hit(C.control, 8)} />
-        <ActionWord text="CONTROL" x={w * 0.5} y={h * 0.36} start={C.control} size={150} rotate={-5} color={GREEN} shadow={INK} stroke="#FFFFFF" />
-        <WordCaptions words={W("three")} end={C.so} emphasis={["three", "magic", "doom's", "control"]} y={CAP_Y} highlight={GREEN} />
+        {thumb ? (
+          <>
+            {thumb.split("|").map((line, i, all) => (
+              <ActionWord key={i} text={line} x={w * 0.5} y={h * (0.8 + (i - (all.length - 1) / 2) * 0.095)} start={-40} size={line.length > 9 ? 150 : 205} rotate={-4} color={i === all.length - 1 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i === all.length - 1 ? "#FFFFFF" : undefined} />
+            ))}
+          </>
+        ) : (
+          <>
+            <SpeedLines cx={0.5} cy={0.3} seed={f2} color={GREEN} inner={700} count={20} thickness={1.3} opacity={0.65 * hit(C.control, 8)} />
+            <ActionWord text="CONTROL" x={w * 0.5} y={h * 0.36} start={C.control} size={150} rotate={-5} color={GREEN} shadow={INK} stroke="#FFFFFF" />
+            <WordCaptions words={W("three")} end={C.so} emphasis={["three", "magic", "doom's", "control"]} y={CAP_Y} highlight={GREEN} />
+          </>
+        )}
       </>
     );
   };
@@ -672,7 +684,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF", fontFamily: COMIC_FONT }}>
-      {shots.map((s, i) => {
+      {thumb ? <AbsoluteFill>{threeShot()}</AbsoluteFill> : null}
+      {(thumb ? [] : shots).map((s, i) => {
         const next = shots[i + 1];
         const to = next ? next.from + (next.push ? PUSH : 0) : C.end + 30;
         if (F < s.from || F >= to) return null;
@@ -698,7 +711,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
       {/* the grade: a soft key from the upper left and darker corners, so the frame has depth */}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 55% at 28% 22%, rgba(255,250,235,0.26), rgba(255,250,235,0) 70%)", mixBlendMode: "soft-light", pointerEvents: "none" }} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 46%, rgba(10,6,40,0) 52%, rgba(10,6,40,0.5) 100%)", mixBlendMode: "multiply", pointerEvents: "none" }} />
-      {audio ? <Audio src={staticFile("audio/witches/mix.wav")} /> : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/witches/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };
