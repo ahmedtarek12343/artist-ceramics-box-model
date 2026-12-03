@@ -52,6 +52,18 @@ const darkPalette: ComicPalette = { ...P, sky: "#3A0F7A", skyGlow: "#E04CFF", cl
 /** Wundagore, under the rubble. */
 const rubblePalette: ComicPalette = { ...P, sky: "#34308C", skyGlow: "#C8506A", cloud: "#5A3A9A", far: "#4A3C94", stone: "#A6A2C8", stoneDark: "#77739E", shadow: "#46427C" };
 
+const shaftCache = new Map<string, THREE.MeshBasicMaterial>();
+/** Additive, see-through material for light shafts (one per colour, opacity set each frame). */
+const shaftMat = (color: string, opacity: number) => {
+  let m = shaftCache.get(color);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    shaftCache.set(color, m);
+  }
+  m.opacity = opacity;
+  return m;
+};
+
 const orb = (c: V3, deg: number, R: number, y: number, lookY: number, fov = 40, roll = 0): CameraShot => ({ position: [c[0] + Math.sin(deg * DEG) * R, y, c[2] + Math.cos(deg * DEG) * R], lookAt: [c[0], lookY, c[2]], fov, roll });
 
 const TRI_A: Pt[] = [0, 1, 2].map((i) => [Math.sin((i * 2 * Math.PI) / 3) * 0.78, Math.cos((i * 2 * Math.PI) / 3) * 0.78] as Pt);
@@ -161,7 +173,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   const impactAt = (t: number) => F >= t && F < t + 2;
   const beat = (voice.onset as number[])[Math.min(F, voice.onset.length - 1)] ?? 0;
   const amp = (timeline.amp as number[])[Math.min(F, timeline.amp.length - 1)] ?? 0;
-  const stageOf = (pal: ComicPalette) => ({ palette: pal, halftone: { dotSize: 7, angle: 45, strength: 0.3 }, keyLight: [-6, 9, 5] as V3, keyIntensity: 0, ambient: 0.12, fog: [16, 80] as [number, number] });
+  const stageOf = (pal: ComicPalette) => ({ palette: pal, halftone: { dotSize: 7, angle: 45, strength: 0.3 }, keyLight: [-6, 9, 5] as V3, keyIntensity: 0, ambient: 0.12, fog: [14, 70] as [number, number] });
   const stage = stageOf(P);
   const CAP_Y = 0.77;
   const bob = (i: number) => Math.sin(f2 * 0.11 + i * 1.7) * 0.018;
@@ -194,9 +206,20 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
       </div>
     );
   };
+  /** Magic lights the set for real: a coloured point light at the source. */
+  const glowLight = (at: V3, color: string, k = 1, reach = 7) => (k <= 0.02 ? null : <pointLight position={at} color={color} intensity={6.5 * k} distance={reach} decay={1.4} />);
+  /** Shafts of light slanting down through the air (behind the cast). */
+  const shafts = (color: string, from: V3 = [-2.6, 6.5, -3.4], k = 1) =>
+    [0, 1, 2].map((i) => (
+      <mesh key={i} geometry={plane} material={shaftMat(color, (0.05 - i * 0.011) * k * (0.85 + 0.15 * Math.sin(F * 0.05 + i * 2)))} position={[from[0] + i * 1.9, from[1], from[2] - i * 0.5]} rotation={[0, 0, 0.42]} scale={[1.5 - i * 0.25, 17, 1]} />
+    ));
   const castle = (pal: ComicPalette = P, ember = GREEN) => (
     <>
-      <SunRig from={[-5, 9, 7]} color="#D6E2FF" intensity={0.95} sky="#7C8CFF" bounce="#58E08A" fill={0.55} rim={ember} rimFrom={[6, 4, -9]} rimIntensity={0.6} target={[0, 0, 0]} />
+      <SunRig from={[-6, 8, 5]} color="#E2EAFF" intensity={1.12} sky="#6C7CF0" bounce="#3FB870" fill={0.3} rim={ember} rimFrom={[6, 5, -8]} rimIntensity={1.0} target={[0, 0, 0]} />
+      {[-2.1, 2.1].map((x, i) => (
+        <pointLight key={x} position={[x, 1.7, -3.1]} color="#C8FF6A" intensity={4.5 + 1.5 * Math.sin(f2 * 0.6 + i * 2)} distance={7} decay={1.4} />
+      ))}
+      {shafts(mixHex(ember, "#DCE6FF", 0.55))}
       <CastleSet palette={pal} boil={boil} frame={F} bannerColor="#1F8A62" />
       {/* Blender-made dressing: a gothic arcade beyond the parapet and columns on the terrace */}
       {[-3.3, 0, 3.3].map((x) => (
@@ -230,6 +253,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             return (
               <React.Fragment key={who}>
                 <Sigil at={[XW[i], ZW[i]]} size={0.85} color={GREEN} spin={F * 0.03 * (i === 1 ? -1 : 1)} />
+                {glowLight([XW[i], 0.5, ZW[i] + 0.9], GREEN, 0.3 + 0.4 * pulse, 5)}
                 <Wisps at={[XW[i], ZW[i]]} n={4} R={0.75} h={2.6} grow={clamp01(r * 1.4) * (1 - 0.75 * u(30, 60))} color={GREEN} spin={F * 0.07 + i} r={0.045} />
                 {WT(who, [XW[i], lerp(-1.75, 0, r), ZW[i]], { glow: pulse, glowColor: GREEN, shadow: r > 0.9 })}
               </React.Fragment>
@@ -263,6 +287,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {o > 0.5 ? <Crackle seed={f2} at={[-0.72, 1.5, 0.3]} color={col} /> : null}
           {o > 0.5 ? <Crackle seed={f2 + 9} at={[0.72, 1.5, 0.3]} color={col} /> : null}
           <Burst frame={f2} fps={fps} start={at - 1} at={[0, 2.1, 0.1]} size={1.1} color={col} />
+          {glowLight([0, 1.0, 1.6], o > 0.5 ? col : GREEN, o > 0.5 ? 0.6 + 0.4 * after + 0.8 * hit(at - 1, 5) : 0.25 + 0.5 * charge)}
           <Halo at={[0, 1.2, 0.3]} R={1.15} color={col} spin={F * 0.09} k={after} />
           <Shock frame={F} start={at - 1} at={[0, 0.3]} size={5} color={col} />
           <Baked sim={SIMS.shards} frame={F - (at - 1)} kind="shard" at={[0, 0, 0.5]} colors={[col, "#8D94AE", "#FFFFFF"]} outline={0.025} size={0.7} />
@@ -279,7 +304,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   // ============================================================ the VisionQuest scene
   const mountain = (pal: ComicPalette) => (
     <>
-      <SunRig from={[-5, 9, 7]} color="#E6DCFF" intensity={0.95} sky="#8C7CFF" bounce="#FF7A8A" fill={0.55} rim={GREEN} rimFrom={[7, 4, -6]} rimIntensity={0.7} target={[0, 0, 0]} />
+      <SunRig from={[6, 8, 4]} color="#F0E6FF" intensity={1.12} sky="#7C6CF0" bounce="#D05A70" fill={0.3} rim={GREEN} rimFrom={[7, 4, -6]} rimIntensity={1.0} target={[0, 0, 0]} />
+      {shafts("#E8DCFF", [1.6, 6.5, -4.2])}
       <mesh geometry={plane} material={getFlatMaterial(pal.sky, 0.78)} position={[0, 10, -46]} scale={[180, 100, 1]} />
       <mesh geometry={plane} material={getFlatMaterial(pal.skyGlow, 0.9)} position={[0, -1, -45.5]} scale={[180, 18, 1]} />
       <group position={[5.5, 15, -40]}>
@@ -322,6 +348,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
             <group>{WT("wanda", [0, 0, 0], { reveal: 1, shadow: false, glow: 0.4 + 0.6 * up, armL: 8 + 40 * up, armR: 8 + 40 * up })}</group>
           </group>
           <Shock frame={F} start={C.lifts} at={[0.1, 0.3]} size={6} color={GREEN} />
+          {glowLight([0.1, 0.8, 1.4], MAG.wanda, 0.5 * (1 - lift) + 0.6 * up)}
+          {glowLight([1.9, 3.2, 0.2], GREEN, raise, 9)}
           <Halo at={[-0.8, 1.6, 0.3]} R={1.0} color={MAG.wanda} spin={F * 0.09} k={up} />
           <Sigil at={[-0.8, 0.3]} size={1.3} color={MAG.wanda} spin={F * 0.03} k={up} />
           {lift < 0.5 ? <Crackle seed={f2} at={[0.1, 0.9, 0.9]} r={1.0} n={4} color={MAG.wanda} /> : null}
@@ -354,6 +382,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {[0, 1, 2].map((i) => (
             <Bolt3D key={i} seed={`${f2}-st${i}`} from={[1.7 + i * 0.35, 0.1 + i * 0.3, 2.8]} to={hand} color={MAG.wanda} radius={0.045 - i * 0.008} segments={9} jag={0.035} outlineWidth={0.02} />
           ))}
+          {glowLight([hand[0] + 0.2, hand[1], hand[2] + 1.0], MAG.wanda, 0.7 + 0.5 * grab, 8)}
+          {glowLight([-2.5, 1.2, 1.5], GREEN, 0.35, 8)}
           <Halo at={hand} R={0.55} color={MAG.wanda} spin={F * 0.14} k={0.6 + 0.4 * grab} n={2} />
           {glowOrb([hand[0], hand[1], hand[2] + 0.2], 0.2 + 0.16 * grab + 0.03 * Math.sin(F * 0.5), MAG.wanda, "pw")}
           {DM({ scale: 1.3, armR: 128, foreR: 24, armL: 14, magic: 0.5, eyeGlow: clamp01(0.45 + amp * 1.2 + 0.4 * grab), head: -3, wind: 0.5 + 0.3 * hit(C.mine, 8), name: "doomB" })}
@@ -376,6 +406,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={2.6} color={MAG.hela} spin={-F * 0.03} k={fire} />
           <Shock frame={F} start={C.hell} at={[0, 0]} size={6} color={MAG.hela} />
+          {glowLight([0, 0.6, 1.6], MAG.hela, 0.3 + fire, 10)}
+          {glowLight([0, 3.5, -2.5], MAG.hela, fire * 0.8, 10)}
           <Baked sim={SIMS.blast} frame={F - C.hell} kind="rock" colors={[P.stone, P.stoneDark, MAG.hela]} />
           <Wisps at={[0, -0.6]} n={8} R={2.7} h={4.6} grow={fire} color={MAG.hela} spin={F * 0.05} r={0.06} />
           {DM({ scale: 1.3, armR: 10 + 85 * raise, armL: 10 + 85 * raise, foreR: 30 * raise, foreL: 30 * raise, magic: raise, eyeGlow: clamp01(0.5 + amp * 1.2), wind: 0.3 + 0.4 * hit(C.hell, 9), name: "doomH" })}
@@ -443,6 +475,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {castle(P, MAG.hela)}
           <Sigil at={[0, 0]} size={3.4} color={MAG.hela} spin={F * 0.025} k={raise} />
           <Shock frame={F} start={C.underworld} at={[0, 0]} size={7} color={MAG.hela} />
+          {glowLight([0, 0.8, 1.5], MAG.hela, 0.4 + 0.7 * raise, 10)}
+          {glowLight([0, 3.2, -2.2], MAG.hela, 0.7 * raise, 10)}
           <Halo at={[0, 1.6, 0]} R={1.25} color={MAG.hela} spin={F * 0.09} k={raise} />
           {raise > 0.05
             ? [0, 1, 2, 3, 4].map((i) => {
@@ -495,7 +529,10 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     return (
       <>
         <ComicStage {...stageOf(pal)} camera={cam} flash={0.6 * hit(C.dark, 5) + 0.6 * hit(C.doctor, 5)} flashColor={F >= C.doctor ? "#FFB03C" : col} shake={shake(F, C.doctor, { amp: 9, dur: 9, seed: "portal" })} punch={punchIn(F, fps, C.dark, 0.05, 8)}>
-          <SunRig from={[-5, 9, 7]} color="#FFD0F4" intensity={0.95} sky="#C07CFF" bounce="#35E0C8" fill={0.6} rim="#FF4FA0" rimFrom={[6, 4, -9]} rimIntensity={0.7} target={[0, 0, 0]} />
+          <SunRig from={[-6, 8, 5]} color="#FFD8F6" intensity={1.1} sky="#B06CF0" bounce="#2FC8B4" fill={0.34} rim="#FF4FA0" rimFrom={[6, 4, -9]} rimIntensity={1.0} target={[0, 0, 0]} />
+          {shafts("#FF9AE0", [-3.0, 6.5, -3.6])}
+          {glowLight([-0.4, 0.8, 1.6], col, 0.3 + 0.6 * cast)}
+          {glowLight([PC[0], PC[1], PC[2] + 1.2], "#FFB03C", open * 1.1, 8)}
           <mesh geometry={plane} material={getFlatMaterial(pal.sky, 0.78)} position={[0, 10, -46]} scale={[180, 100, 1]} />
           <mesh geometry={plane} material={getFlatMaterial(pal.skyGlow, 0.9)} position={[0, 2, -45.5]} scale={[180, 14, 1]} />
           {BLOBS.map((b, i) => (
@@ -565,6 +602,8 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
         <ComicStage {...stage} camera={cam} flash={0.3 * hit(C.kinds - 2, 4) + 0.3 * hit(C.kinds + 7, 4) + 0.3 * hit(C.magic + 2, 4) + 0.9 * hit(C.control, 5)} flashColor={F >= C.control - 1 ? GREEN : "#FFFFFF"} impact={impactAt(C.control)} shake={addShake(shake(F, C.all, { amp: 6, dur: 26, seed: "rise" }), shake(F, C.control, { amp: 18, dur: 12, seed: "ctrl" }))} punch={punchIn(F, fps, C.control, 0.06, 9)}>
           {castle()}
           <Shock frame={F} start={C.control} at={[0, 0]} size={8} color={GREEN} />
+          {WHO.map((who, i) => glowLight([XW[i], 0.6, ZW[i] + 0.9], mixHex(MAG[who], GREEN, snap), lit[i] * 0.7, 5))}
+          {glowLight([0, 4.5, -4], GREEN, rise * 0.8 + snap, 14)}
           <Baked sim={SIMS.blast} frame={F - C.control} kind="rock" at={[0, 0, -1.4]} size={0.7} colors={[P.stone, P.stoneDark, GREEN]} />
           <Baked sim={SIMS.shards} frame={F - C.control} kind="shard" at={[0, 0.2, 1.2]} colors={[GREEN, "#8D94AE"]} outline={0.025} size={0.7} />
           {rise > 0.01 ? <group position={DOOMPOS}>{DM({ scale: DS, armR: 70, armL: 70, foreR: 40, foreL: 40, eyeGlow: 1, magic: snap, wind: 0.4, shadow: false, name: "doomBig" })}</group> : null}
@@ -600,6 +639,7 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {WHO.map((who, i) => (
             <React.Fragment key={who}>
               <Sigil at={[XW[i], ZW[i]]} size={0.85} color={GREEN} spin={F * 0.03 * (i === 1 ? -1 : 1)} />
+              {glowLight([XW[i], 0.5, ZW[i] + 0.9], GREEN, 0.3 + 0.4 * clamp01(pulse), 5)}
               {WT(who, [XW[i], 0, ZW[i]], { glow: clamp01(pulse), glowColor: GREEN })}
             </React.Fragment>
           ))}
@@ -655,6 +695,9 @@ export const DoomWitches: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           </AbsoluteFill>
         );
       })}
+      {/* the grade: a soft key from the upper left and darker corners, so the frame has depth */}
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 55% at 28% 22%, rgba(255,250,235,0.26), rgba(255,250,235,0) 70%)", mixBlendMode: "soft-light", pointerEvents: "none" }} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 46%, rgba(10,6,40,0) 52%, rgba(10,6,40,0.5) 100%)", mixBlendMode: "multiply", pointerEvents: "none" }} />
       {audio ? <Audio src={staticFile("audio/witches/mix.wav")} /> : null}
     </AbsoluteFill>
   );
