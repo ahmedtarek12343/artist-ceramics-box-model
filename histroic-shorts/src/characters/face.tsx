@@ -6,7 +6,7 @@ import { FigureCtx } from "./Figure";
 import { idle } from "./rig";
 
 // A drawn front-view face for the figure rig: real eyes (white, iris, pupil, catch-light, lash line), wedge brows,
-// shaded nose, two-tone lips, blush, a shade side and a coloured rim light. Everything can move a little: see life().
+// shaded nose, two-tone lips, a shade side and a coloured rim light. Everything can move a little: see life().
 
 export type FaceMood = "neutral" | "angry" | "smirk" | "wide" | "sad";
 export type FaceOpts = {
@@ -40,9 +40,8 @@ export const drawFace = (c: FigureCtx, o: FaceOpts): React.ReactNode[] => {
   const lid = (y: number) => 0.25 + (y - 0.25) * wide * (1 - 0.93 * blink);
   const E = (pts: Pt[]) => c.H(pts.map(([x, y]) => [x, lid(y)] as Pt));
 
-  // shade side of the face (key light comes from the left), cheek blush, and the rim light on the lit side
+  // shade side of the face (key light comes from the left) and the rim light on the lit side
   out.push(c.detail(c.H([[0.07, 0.44], [0.158, 0.37], [0.168, 0.27], [0.155, 0.15], [0.115, 0.06], [0.06, 0.012], [0.02, 0.0], [0.07, 0.06], [0.11, 0.14], [0.128, 0.27], [0.112, 0.38]]), sh(0.17), "f-shade", 0, 2));
-  for (const s of [-1, 1]) out.push(c.detail(c.H(ellipse(s * 0.108, 0.158, 0.034, 0.018, 12)), mixHex(skin, "#E24A6A", s > 0 ? 0.3 : 0.24), `f-blush${s}`));
   if (rim && rimK > 0.03) out.push(c.detail(c.H([[-0.166, 0.3], [-0.156, 0.16], [-0.118, 0.06], [-0.07, 0.012], [-0.085, 0.05], [-0.128, 0.13], [-0.146, 0.22], [-0.15, 0.31]]), mixHex(skin, rim, 0.35 + 0.45 * rimK), "f-rim", 0, 2));
 
   for (const s of [-1, 1] as const) {
