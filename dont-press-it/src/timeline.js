@@ -524,6 +524,18 @@ const SHOT = {
   },
 };
 
+// one posed frame for the thumbnail: mid-slam, chickens in the air, the duck losing it, the moon on its way
+SHOT.thumb = (W, t) => {
+  env(W, 'sunny'); town(W, t); clones(W, t); noParts(W);
+  chickens(W, t, 'rain', {T0: C.chick - 0.4});
+  const h = heroStand(W, t); h.armR.rotation.x = -2.9; h.armR.rotation.z = -0.25; h.armL.rotation.z = -0.5; h.torso.rotation.x = -0.08; h.head.rotation.y = -0.95; h.head.rotation.x = -0.05; h.setFace('happy');
+  headChicken(W, H0[0], HEAD_Y, H0[2], 0.5);
+  const d = W.duck; d.root.visible = true; d.root.position.set(1.05, 0, 1.25); d.root.rotation.y = -0.55; d.setEyes('angry');
+  d.body.position.y = 0.22; d.wings[0].rotation.z = -2.5; d.wings[1].rotation.z = 2.5; d.beakLo.position.y = -0.04; d.bag.visible = false;
+  W.moon.visible = true; W.moon.position.set(-0.4, 17.6, -35); W.moon.rotation.set(0.35, 0.05, -0.22); W.moon.scale.setScalar(0.5); W.moonFaceMat.map = W.moonFaces.worried;
+  W.cam = {p: [1.15, 1.55, 5.9], l: [0.05, 2.5, 0], fov: 50, roll: 0, raw: true}; W.dof = 0.22; W.focus = 5.6;
+};
+
 export function shotAt(t) {
   let id = ORDER[0][0];
   for (const [k, s] of ORDER) if (t >= s) id = k;
@@ -531,10 +543,10 @@ export function shotAt(t) {
 }
 
 const _l = new THREE.Vector3();
-export function update(W, camera, t) {
+export function update(W, camera, t, pose = null) {
   t = clamp(t, 0, END - 0.001);
   reset(W);
-  SHOT[shotAt(t)](W, t);
+  SHOT[pose || shotAt(t)](W, t);
 
   // the button itself: every press pushes the cap down, throws a ring and a few sparks
   let down = 0, last = -9;

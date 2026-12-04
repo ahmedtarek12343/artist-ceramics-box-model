@@ -118,6 +118,20 @@ const Counter = ({t}) => {
   );
 };
 
+// ---------- thumbnail text ----------
+const ThumbText = () => {
+  const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '26px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2, whiteSpace: 'nowrap'};
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
+        <div style={{...big, fontSize: 122, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>I pressed it</div>
+        <div style={{...big, fontSize: 196, color: '#ffe03a', textShadow: '0 16px 0 #1b1114', marginTop: 16}}>46 times</div>
+      </div>
+      <div style={{position: 'absolute', top: 1610, left: 0, right: 0, fontFamily: HAND, fontSize: 140, lineHeight: 1, color: '#fffaf0', WebkitTextStroke: '18px #351f22', paintOrder: 'stroke fill', transform: 'rotate(-4deg)', textAlign: 'center'}}>big mistake.</div>
+    </AbsoluteFill>
+  );
+};
+
 export const Short = ({q = 1, thumbT = null}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
@@ -154,17 +168,17 @@ export const Short = ({q = 1, thumbT = null}) => {
   useLayoutEffect(() => {
     if (!R.current) return;
     const {W, camera, post} = R.current;
-    update(W, camera, t);
+    update(W, camera, t, isThumb ? 'thumb' : null);
     post.render(W, camera);
   }, [frame, ready]);
 
-  const wild = shotAt(t) === 'mont';
+  const wild = !isThumb && shotAt(t) === 'mont';
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <canvas ref={canvasRef} style={{width, height, filter: wild ? 'saturate(1.4) contrast(1.1)' : 'saturate(1.16) contrast(1.05)'}} />
+      <canvas ref={canvasRef} style={{width, height, filter: isThumb ? 'saturate(1.3) contrast(1.06) brightness(1.05)' : wild ? 'saturate(1.4) contrast(1.1)' : 'saturate(1.16) contrast(1.05)'}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.4) 100%)'}} />
-      <AbsoluteFill style={{background: '#ffffff', opacity: clamp(flash(t))}} />
-      {isThumb ? null : <Counter t={t} />}
+      <AbsoluteFill style={{background: '#ffffff', opacity: isThumb ? 0 : clamp(flash(t))}} />
+      {isThumb ? <ThumbText /> : <Counter t={t} />}
       {isThumb ? null : <Captions t={t} />}
     </AbsoluteFill>
   );
