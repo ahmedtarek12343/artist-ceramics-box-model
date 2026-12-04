@@ -187,12 +187,16 @@ export function makeStatus() {
 }
 
 // ---- faces ----
-function drawFace(ctx, kind, blink = false) {
+function drawFace(ctx, kind, blink = false, eyeCol = null) {
   ctx.clearRect(0, 0, 256, 256);
   ctx.fillStyle = INK; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const eye = (x, y, rx, ry) => {
     if (blink) { ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(x - rx, y + 6); ctx.lineTo(x + rx, y + 6); ctx.stroke(); return; }
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    if (eyeCol) { // coloured iris with a dark pupil
+      ctx.fillStyle = eyeCol; ctx.beginPath(); ctx.ellipse(x, y + ry * 0.04, rx * 0.8, ry * 0.84, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#170c08'; ctx.beginPath(); ctx.ellipse(x, y + ry * 0.08, rx * 0.42, ry * 0.46, 0, 0, Math.PI * 2); ctx.fill();
+    }
     ctx.fillStyle = '#fff';
     ctx.beginPath(); ctx.arc(x - rx * 0.3, y - ry * 0.38, rx * 0.36, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = INK;
@@ -288,7 +292,7 @@ export function makeAvatar(o) {
   hm.position.y = 0.33; hm.castShadow = true; head.add(hm);
   hull(hm, 1.06);
   const faceTex = {};
-  for (const f of FACES) { faceTex[f] = canvasTex(256, 256, (ctx) => drawFace(ctx, f)); faceTex[f + '_b'] = canvasTex(256, 256, (ctx) => drawFace(ctx, f, true)); }
+  for (const f of FACES) { faceTex[f] = canvasTex(256, 256, (ctx) => drawFace(ctx, f, false, o.eye)); faceTex[f + '_b'] = canvasTex(256, 256, (ctx) => drawFace(ctx, f, true, o.eye)); }
   let faceKind = 'neutral';
   const blinkSeed = (o.shirt.charCodeAt(2) + (o.scale || 1) * 7) % 1 + (o.style === 'sam' ? 0.37 : 0.81);
   const faceMat = new THREE.MeshBasicMaterial({map: faceTex.neutral, transparent: true, depthWrite: false});

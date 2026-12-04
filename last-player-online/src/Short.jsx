@@ -7,7 +7,8 @@ import '@fontsource/montserrat/900.css';
 import '@fontsource/gochi-hand/400.css';
 import {buildWorld} from './world.js';
 import {update, CUTS, DIPS, EV} from './timeline.js';
-import {clamp, sat, smooth, ease, outBack, lerp, HAND} from './kit.js';
+import {clamp, sat, smooth, ease, outBack, lerp, HAND, makeAvatar} from './kit.js';
+import {GY} from './world.js';
 import times from './sentence_times.json';
 
 // ---------- word timing for captions: real word starts measured from the narration ----------
@@ -138,11 +139,47 @@ const ThumbText = () => {
   );
 };
 
-export const Short = ({q = 1, thumbT = null}) => {
+// ---------- channel art: the channel's own character, as a profile picture and a banner ----------
+const MASCOT = {skin: '#f2c9a0', shirt: '#ff9a1f', pants: '#2b3350', hair: '#1c1a20', accent: '#ffffff', stripe: true, style: 'sam', eye: '#5a3216'};
+function poseBrand(R, brand) {
+  const {W, camera} = R;
+  update(W, camera, 10.0);                                  // the sunny treehouse world
+  W.sam.root.visible = false; W.leo.root.visible = false; W.sign.visible = false;
+  if (!R.mascot) { R.mascot = makeAvatar(MASCOT); W.scene.add(R.mascot.root); }
+  const m = R.mascot; m.reset();
+  if (brand === 'pfp') {
+    // head and shoulders, high up so only sky is behind him
+    W.skyMat.uniforms.top.value.set('#2f6fe8'); W.skyMat.uniforms.bot.value.set('#8fdcff');
+    m.root.position.set(0, 200, 0); m.root.rotation.y = 0.32;
+    m.head.rotation.y = -0.14; m.head.rotation.z = -0.07;
+    m.setFace('smile'); m.applyFace(0.2);
+    camera.fov = 30; camera.position.set(0.1, 202.05, 3.25); camera.lookAt(0, 201.9, 0);
+    W.sun.position.set(-7, 212, 13); W.sun.target.position.set(0, 201.5, 0); W.sun.target.updateMatrixWorld(); W.sun.intensity = 2.9; W.hemi.intensity = 1.5;
+    W.dof = 0; W.focus = 3.2;
+  } else {
+    W.groundMat.color.set('#74c95e');
+    m.root.position.set(4.6, GY, 14); m.root.rotation.y = 0.22;
+    m.armL.rotation.z = -2.6; m.armR.rotation.z = 1.35; m.head.rotation.z = -0.06;
+    m.setFace('happy'); m.applyFace(0.2);
+    camera.fov = 35; camera.position.set(7.5, 1.75, 29.2); camera.lookAt(7.5, 1.42, 14);
+    W.dof = 1.3; W.focus = 15.2;
+  }
+  camera.rotation.z = 0; camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+}
+const BannerText = () => (
+  <AbsoluteFill>
+    <div style={{position: 'absolute', left: 1068, top: 572, width: 980, textAlign: 'center', transform: 'rotate(-2deg)'}}>
+      <div style={{fontFamily: 'Montserrat', fontWeight: 900, fontSize: 156, letterSpacing: -3, lineHeight: 1, color: '#ffe03a', WebkitTextStroke: '30px #1b1114', paintOrder: 'stroke fill', textShadow: '0 16px 0 #1b1114'}}>SUBSCRIBE</div>
+      <div style={{fontFamily: HAND, fontSize: 84, lineHeight: 1, marginTop: 32, color: '#fffaf0', WebkitTextStroke: '14px #351f22', paintOrder: 'stroke fill'}}>for more blocky stories!</div>
+    </div>
+  </AbsoluteFill>
+);
+
+export const Short = ({q = 1, thumbT = null, brand = null}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const isThumb = thumbT !== null;
-  const t = isThumb ? thumbT : frame / fps;
+  const t = brand ? 10 : isThumb ? thumbT : frame / fps;
   const canvasRef = useRef(null);
   const [handle] = useState(() => delayRender('fonts + world'));
   const [ready, setReady] = useState(false);
@@ -174,7 +211,7 @@ export const Short = ({q = 1, thumbT = null}) => {
   useLayoutEffect(() => {
     if (!R.current) return;
     const {W, camera, post} = R.current;
-    update(W, camera, t);
+    if (brand) poseBrand(R.current, brand); else update(W, camera, t);
     post.render(W, camera);
   }, [frame, ready]);
 
@@ -187,13 +224,14 @@ export const Short = ({q = 1, thumbT = null}) => {
 
   return (
     <AbsoluteFill style={{background: '#000'}}>
-      <canvas ref={canvasRef} style={{width, height, filter: isThumb ? 'saturate(1.3) contrast(1.05) brightness(1.22)' : flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
+      <canvas ref={canvasRef} style={{width, height, filter: brand ? 'saturate(1.2) contrast(1.04) brightness(1.04)' : isThumb ? 'saturate(1.3) contrast(1.05) brightness(1.22)' : flashback ? 'sepia(0.32) saturate(1.25) brightness(1.04)' : 'saturate(1.12) contrast(1.04)'}} />
       {/* vignette */}
-      <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />
-      <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />
-      <YearCounter t={t} />
-      {isThumb ? <ThumbText /> : <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />}
-      {isThumb ? null : <Captions t={t} />}
+      {brand ? null : <AbsoluteFill style={{background: flashback ? 'radial-gradient(ellipse at 50% 45%, rgba(255,240,200,0) 45%, rgba(255,236,190,0.5) 100%)' : 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.42) 100%)'}} />}
+      {brand ? null : <AbsoluteFill style={{background: '#fff3c4', opacity: final * 0.18}} />}
+      {brand ? null : <YearCounter t={t} />}
+      {brand === 'banner' ? <BannerText /> : null}
+      {brand ? null : isThumb ? <ThumbText /> : <AbsoluteFill style={{background: '#fff4e0', opacity: clamp(dip)}} />}
+      {brand || isThumb ? null : <Captions t={t} />}
     </AbsoluteFill>
   );
 };
