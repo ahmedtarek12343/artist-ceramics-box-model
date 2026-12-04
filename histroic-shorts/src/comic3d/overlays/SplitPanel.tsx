@@ -18,10 +18,12 @@ export type SplitPanelProps = {
   bottomShift?: number;
   /** Draw the white comic frame around the whole picture (default true). */
   frame?: boolean;
+  /** What shows while the panels slide in (default ink). Pass "transparent" to keep the shot underneath on screen. */
+  background?: string;
 };
 
 /** Diagonal split panels with a thick white gutter for face-offs. Panels slide in from opposite sides. */
-export const SplitPanel: React.FC<SplitPanelProps> = ({ top, bottom, start, leftY = 0.6, rightY = 0.4, border = 30, topShift = 0, bottomShift = 0, frame: outer = true }) => {
+export const SplitPanel: React.FC<SplitPanelProps> = ({ top, bottom, start, leftY = 0.6, rightY = 0.4, border = 30, topShift = 0, bottomShift = 0, frame: outer = true, background = INK }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const cfg = { damping: 14, stiffness: 170, mass: 0.7 };
@@ -30,7 +32,7 @@ export const SplitPanel: React.FC<SplitPanelProps> = ({ top, bottom, start, left
   const L = leftY * 100;
   const R = rightY * 100;
   return (
-    <AbsoluteFill style={{ background: INK }}>
+    <AbsoluteFill style={{ background }}>
       <AbsoluteFill style={{ clipPath: `polygon(0 0, 100% 0, 100% ${R}%, 0 ${L}%)`, transform: `translateX(${(a - 1) * 105}%)` }}>
         <AbsoluteFill style={{ transform: `translateY(${topShift}px)` }}>{top}</AbsoluteFill>
       </AbsoluteFill>

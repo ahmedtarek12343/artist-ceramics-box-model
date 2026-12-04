@@ -69,6 +69,9 @@ export type Pose = {
   shoulders?: number;
   /** Extra lift off the ground. */
   lift?: number;
+  /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
+  armRFront?: boolean;
+  armLFront?: boolean;
 };
 
 export type Look = {
@@ -129,6 +132,10 @@ export type FigureProps = {
   over?: (c: FigureCtx) => React.ReactNode;
   /** Costume drawn over the head (masks, crowns, beards). */
   top?: (c: FigureCtx) => React.ReactNode;
+  /** Costume on the far limbs, drawn before the torso (side view: the far boot and glove). */
+  far?: (c: FigureCtx) => React.ReactNode;
+  /** Costume drawn over everything, the near arm included (near glove, shoulder plate). */
+  last?: (c: FigureCtx) => React.ReactNode;
 };
 
 /** What a costume layer gets: the solved skeleton and the figure's own drawing tools, so it shares the body's line and layering. */
@@ -141,6 +148,8 @@ export type FigureCtx = {
   stroke: (pts: Pt[], width: number, key: string, color?: string) => React.ReactNode;
   dark: (c: string, k?: number) => string;
   lite: (c: string, k?: number) => string;
+  /** The torso's outline at spine height t (0 hip .. 1 shoulders): [x of the back / left edge, x of the front / right edge], for `S.sp`. */
+  edge: (t: number) => [number, number];
 };
 
 // body lengths (the figure is about 2.75 tall at scale 1)
@@ -197,7 +206,7 @@ export const solve = (pose: Pose) => {
 const BOLT: Pt[] = [[0.03, 0.1], [-0.065, -0.012], [-0.012, -0.012], [-0.04, -0.1], [0.065, 0.022], [0.01, 0.022]];
 const WING: Pt[] = [[0, -0.035], [0.035, 0.03], [0.02, 0.05], [0.1, 0.1], [0.06, 0.11], [0.2, 0.2], [0.05, 0.16], [0.07, 0.14], [-0.02, 0.09], [0, 0.07], [-0.045, 0.01]];
 
-export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", face = true, stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top }) => {
+export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", face = true, stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top, far, last }) => {
   const S = solve({ ...pose, shoulders: lerp(0.78, 1, ((look.build ?? 1) - 0.7) / 0.3) });
   const view = S.view;
   const side = view > 0.5;
@@ -275,7 +284,19 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const hs = look.kind === "civ" ? 1.3 : 1.2;
   const H = (pts: Pt[]) => pts.map((p) => add(S.neck, rot([p[0] * hs, p[1] * hs], hd)));
   // costume behind the body is drawn first, so it takes the lowest layers (the head is built next)
-  const underNodes = under ? under({ S, H, shape, detail, stroke, dark, lite }) : null;
+  const edge = (t: number): [number, number] => {
+    const at = (arr: [number, number][]) => {
+      let i = 0;
+      while (i < arr.length - 2 && arr[i + 1][0] < t) i++;
+      const k = Math.min(1, Math.max(0, (t - arr[i][0]) / (arr[i + 1][0] - arr[i][0])));
+      const bb = (j: number) => (j < 3 ? lerp(1, b, 0.5) : b);
+      return lerp(arr[i][1] * bb(i), arr[i + 1][1] * bb(i + 1), k);
+    };
+    const f = at(FRONT);
+    return [-lerp(f, at(SIDE_B), view), lerp(f, at(SIDE_F), view)];
+  };
+  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge };
+  const underNodes = under ? under(ctx) : null;
   const isHero = look.kind !== "civ";
   const cowl = tone(isHero ? look.torso : look.skin);
   const skin = tone(look.skin);
@@ -293,7 +314,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       head.push(stroke(H([[0.07, 0.275], [0.12, 0.305], [0.185, 0.305]]), 0.022, "brow"));
       head.push(detail(H(place(WING, [-0.03, 0.26], -1, 1, -18)), tone(look.trim ?? "#FFCB2E"), "wing", 0.018));
       head.push(detail(H(ellipse(-0.03, 0.25, 0.045, 0.05, 12)), tone(look.trim ?? "#FFCB2E"), "ear", 0.016));
-    } else {
+    } else if (face) {
       head.push(detail(H([[-0.02, 0.22], [0.0, 0.265], [0.03, 0.24], [0.02, 0.2]]), dark(look.skin, 0.25), "earc", 0, 1));
       if (look.hairStyle !== "bald") head.push(detail(H(look.hairStyle === "long" ? [[-0.12, -0.12], [-0.21, 0.1], [-0.2, 0.32], [-0.13, 0.44], [-0.02, 0.495], [0.09, 0.47], [0.17, 0.39], [0.17, 0.31], [0.08, 0.36], [0.0, 0.33], [-0.03, 0.2], [-0.03, 0.02]] : [[-0.13, 0.12], [-0.185, 0.2], [-0.185, 0.32], [-0.13, 0.43], [-0.02, 0.49], [0.09, 0.47], [0.17, 0.39], [0.175, 0.31], [0.09, 0.36], [0.0, 0.34], [-0.04, 0.26], [-0.06, 0.15]]), tone(look.hair ?? "#222"), "hair", 0.02, 2));
       else head.push(detail(H([[-0.13, 0.1], [-0.18, 0.2], [-0.17, 0.3], [-0.1, 0.3], [-0.06, 0.18]]), tone(look.hair ?? "#DDD"), "hair", 0.016, 2));
@@ -301,7 +322,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       head.push(detail(H(eyes === "shut" ? [[0.1, 0.25], [0.15, 0.25], [0.15, 0.24], [0.1, 0.24]] : ellipse(0.125, 0.25, 0.02, eyes === "wide" ? 0.034 : 0.026, 10)), INK, "eye"));
       head.push(stroke(H([[0.085, 0.305], [0.125, 0.32], [0.165, 0.3]]), 0.02, "brow"));
     }
-    head.push(mouth === "open" ? detail(H([[0.13, 0.1], [0.203, 0.125], [0.2, 0.07], [0.15, 0.055]]), "#5A1420", "mouth", 0.014, 1) : stroke(H(mouth === "frown" ? [[0.135, 0.085], [0.17, 0.105], [0.203, 0.1]] : [[0.135, 0.105], [0.17, 0.098], [0.205, 0.108]]), 0.02, "mouth"));
+    if (face) head.push(mouth === "open" ? detail(H([[0.13, 0.1], [0.203, 0.125], [0.2, 0.07], [0.15, 0.055]]), "#5A1420", "mouth", 0.014, 1) : stroke(H(mouth === "frown" ? [[0.135, 0.085], [0.17, 0.105], [0.203, 0.1]] : [[0.135, 0.105], [0.17, 0.098], [0.205, 0.108]]), 0.02, "mouth"));
   } else {
     // front
     const mir = (pts: Pt[]) => pts.map(([x, y]) => [-x, y] as Pt).reverse();
@@ -364,15 +385,31 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
 
   }
 
-  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite };
+  // front view: both arms sit behind the torso, unless the arm crosses the chest or the face
+  const crosses = (A: typeof S.armR) => {
+    const loc = (q: Pt): [number, number] => {
+      const r = rot([q[0] - S.hip[0], q[1] - S.hip[1]], S.lean);
+      return [r[0], r[1] / B.spine];
+    };
+    const mid: Pt = [(A.el[0] + A.ha[0]) / 2, (A.el[1] + A.ha[1]) / 2];
+    return [A.ha, A.tip, mid].some((q) => {
+      const [x, t] = loc(q);
+      return Math.abs(x) < 0.2 * b && t > -0.12 && t < 1.8;
+    });
+  };
+  const frontR = side || (pose.armRFront ?? crosses(S.armR));
+  const frontL = !side && (pose.armLFront ?? crosses(S.armL));
   return (
     <group position={position} scale={scale}>
       {shadow ? <BlobShadow radius={0.6} color={shadowColor} /> : null}
       <group scale={[facing, 1, 1]}>
         {underNodes}
-        {armParts(S.armL, "aL", true)}
+        {side ? armParts(S.armL, "aL", true) : null}
         {legParts(S.legL, "lL", true)}
         {side ? null : legParts(S.legR, "lR", false)}
+        {!side && !frontL ? armParts(S.armL, "aL", true) : null}
+        {!side && !frontR ? armParts(S.armR, "aR", false) : null}
+        {far ? far(ctx) : null}
         {look.skirt ? shape([S.sp(-0.2, 0.22), S.sp(0.2, 0.22), S.sp(0.3, -0.42), S.sp(-0.3, -0.42)], tone(look.skirt), "skirt", { smoothing: 1 }) : null}
         {shape(torsoPts, tone(look.torso), "torso")}
         {/* drawn shadow down one side of the chest, a highlight on the other */}
@@ -390,7 +427,9 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         {over ? over(ctx) : null}
         {head}
         {top ? top(ctx) : null}
-        {armParts(S.armR, "aR", false)}
+        {frontL ? armParts(S.armL, "aL", true) : null}
+        {frontR ? armParts(S.armR, "aR", false) : null}
+        {last ? last(ctx) : null}
       </group>
     </group>
   );

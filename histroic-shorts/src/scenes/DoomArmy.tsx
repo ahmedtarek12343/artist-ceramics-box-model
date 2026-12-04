@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { Doom, DoomProps } from "../characters/Doom";
-import { AXE_EDGE, AXE_HEAD, Hero, heroHeight, heroJoints, HeroProps, HeroWho, Stormbreaker } from "../characters/Hero";
+import { AXE_EDGE, AXE_HEAD, Hero, heroHeight, heroJoints, HeroProps, HeroWho, SHIELD_SIDE, Stormbreaker, VISOR_SIDE } from "../characters/Hero";
 import { Pose } from "../characters/Figure";
 import { raise, Witch, WitchProps, WitchWho } from "../characters/Witch";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
@@ -26,6 +26,7 @@ import { ToonMesh } from "../comic3d/ToonMesh";
 import { addShake, boilStep, clamp01, lerp, onTwos, punchIn, shake, smooth01, spr } from "../comic3d/timing";
 import voice from "../data/army.audio.json";
 import timeline from "../data/army.timeline.json";
+import { CY, keyed, MYS, SAM, THOR, track, YEL } from "./armyPoses";
 import { witchPalette } from "./DoomWitches";
 import { Burst } from "./fx";
 
@@ -170,6 +171,23 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const b = ((arm + fore) * Math.PI) / 180;
     return [at[0] + s * side * (0.48 + 0.35 * Math.sin(a) + along * Math.sin(b)), at[1] + s * (1.72 - 0.35 * Math.cos(a) - along * Math.cos(b)), at[2] + 0.06];
   };
+  /** Where a point in the world sits on screen for a camera (x right, y up). */
+  const screenPt = (cam: CameraShot, q: V3): [number, number] => {
+    const pos = new THREE.Vector3(...(cam.position as V3));
+    const fw = new THREE.Vector3(...(cam.lookAt as V3)).sub(pos).normalize();
+    const rt = new THREE.Vector3().crossVectors(fw, new THREE.Vector3(0, 1, 0)).normalize();
+    const upv = new THREE.Vector3().crossVectors(rt, fw);
+    const d = new THREE.Vector3(...q).sub(pos);
+    return [d.dot(rt) / d.dot(fw), d.dot(upv) / d.dot(fw)];
+  };
+  /** How steeply b sits above a on screen, in degrees: what a character at a has to look up by to face b. */
+  const aimUp = (cam: CameraShot, a: V3, b: V3) => {
+    const A = screenPt(cam, a);
+    const B = screenPt(cam, b);
+    return (Math.atan2(B[1] - A[1], Math.abs(B[0] - A[0])) * 180) / Math.PI;
+  };
+  /** A fighter in profile is never frozen: the pose breathes. */
+  const alive = (pz: Pose, i: number): Pose => ({ ...pz, lean: (pz.lean ?? 0) + Math.sin(f2 * 0.21 + i * 1.9) * 0.8, armR: pz.armR ? [pz.armR[0] + Math.sin(f2 * 0.17 + i) * 1.2, pz.armR[1] + Math.sin(f2 * 0.23 + i * 2) * 1.6] : undefined });
   /** A Sentinel: the same drawn figure as everyone else, three times the size. */
   const SN = (at: V3, key: string, p: Partial<HeroProps> = {}) => HR("sentinel", at, { scale: 3.2, glow: 0.6 + 0.4 * beat, armL: 10 + sway(1), armR: 10 - sway(2), ...p }, key);
   /** A straight energy blast between two points in the world: ink edge, colour, white-hot core. Always turned to the camera. */
@@ -283,7 +301,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(0.12, -0.4, k) + 0.6 * p, lerp(2.5, 1.2, k), lerp(2.45, 9.7, k) - 0.8 * p], lookAt: [0, lerp(2.5, 3.3, k), lerp(0, -2, k)], fov: 52, roll: lerp(-5, 1.5, k) + 1.5 * p };
     return (
       <>
-        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.6 * hit(0, 5) + 0.45 * hit(tNot, 4) + 0.85 * hit(C.alone, 6)} flashColor={GREEN} impact={impactAt(C.alone)} punch={punchIn(F, fps, C.alone, 0.06, 9)} shake={addShake(shake(F, 3, { amp: 12, dur: 9, seed: "h0" }), shake(F, C.alone, { amp: 14, dur: 12, seed: "h1" }))}>
+        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.6 * hit(0, 5) + 0.45 * hit(tNot, 4) + 0.85 * hit(C.alone, 6)} flashColor={GREEN} punch={punchIn(F, fps, C.alone, 0.06, 9)} shake={addShake(shake(F, 3, { amp: 12, dur: 9, seed: "h0" }), shake(F, C.alone, { amp: 14, dur: 12, seed: "h1" }))}>
           {battle(warPalette, GREEN, "#E2EAFF", { sunColor: "#B8FF9A" })}
           {HSENT.map(([x, z], i) => SN([x, 0, z], `s${i}`, { glow: 0.5 + 0.5 * wide + 0.3 * hit(tNot, 6), armR: 10 + 135 * clamp01(wide * 1.2 - i * 0.08), armL: 10 }))}
           {coven(10)}
@@ -359,7 +377,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(-1.2, 0.7, p), lerp(1.1, 0.8, p), lerp(8.6, 7.5, p)], lookAt: [0, lerp(1.9, 3.8, p), -3], fov: 54, roll: lerp(-3, 2, p) };
     return (
       <>
-        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.5 * hit(C.army - 8, 5) + 0.7 * hit(C.sentinels, 5)} flashColor={GREEN} impact={impactAt(C.sentinels)} shake={addShake(shake(F, C.army - 8, { amp: 9, dur: 34, seed: "s0" }), shake(F, C.sentinels, { amp: 13, dur: 12, seed: "s1" }))} punch={punchIn(F, fps, C.sentinels, 0.05, 8)}>
+        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.5 * hit(C.army - 8, 5) + 0.7 * hit(C.sentinels, 5)} flashColor={GREEN} shake={addShake(shake(F, C.army - 8, { amp: 9, dur: 34, seed: "s0" }), shake(F, C.sentinels, { amp: 13, dur: 12, seed: "s1" }))} punch={punchIn(F, fps, C.sentinels, 0.05, 8)}>
           {battle(sentPalette, GREEN, "#FFD8E8", { sunColor: "#FFC0DC" })}
           {SENT_AT.map(([x, z], i) => SN([x, lerp(-9.8, 0, up(tR(i), 15, 55)), z], `s${i}`, { glow: 0.4 + 0.6 * up(tR(i) + 10, 14, 90) }))}
           {SENT_AT.map(([x, z], i) => (
@@ -377,36 +395,49 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       </>
     );
   };
-  // Cyclops fights back: the optic blast leaves his visor and hits the Sentinel in the chest.
+  // Cyclops fights back: he squares up to the Sentinel, rears back, and the optic blast leaves the front of his visor and hits it in the chest.
   const sentB = () => {
     const p = u(C.robots, C.now);
     const tFire = wf("sent", 6) - 2;
-    const fire = F >= tFire && F < C.now - 3;
-    const cy: V3 = [-0.78, 0, 1.9];
-    const eye: V3 = [cy[0], 2.41 * heroHeight("cyclops"), cy[2] + 0.1];
-    const tgt: V3 = [1.25, 5.85, -3.2];
-    const camPos: V3 = [lerp(-1.9, -1.0, p), lerp(1.2, 1.45, p), lerp(7.5, 6.9, p)];
-    const cam: CameraShot = { position: camPos, lookAt: [0.2, lerp(3.0, 3.35, p), -1], fov: 54, roll: lerp(3, -2, p) };
+    const tEnd = C.now - 3;
+    const fire = F >= tFire && F < tEnd;
+    const camPos: V3 = [lerp(-1.7, -1.0, p), lerp(1.25, 1.5, p), lerp(7.9, 7.2, p)];
+    const cam: CameraShot = { position: camPos, lookAt: [0.15, lerp(3.0, 3.3, p), -1], fov: 54, roll: lerp(3, -2, p) };
+    const sAt: V3 = [1.9, 0, -3.7];
+    const tgt: V3 = [1.85, 5.35, -3.5];
+    // he steps in, plants his feet, and the recoil slides him back
+    const cx = track(F, [[C.robots, -1.6], [C.robots + 9, -1.0, "out"], [tFire, -1.0], [tFire + 5, -1.2, "out"], [C.now, -1.26]]);
+    const cz = 1.9;
+    const base = keyed(F, [[C.robots, CY.ready], [tFire - 9, CY.ready], [tFire - 3, CY.wind, "out"], [tFire + 1, CY.fireUp, "snap"], [tEnd, CY.fireUp], [tEnd + 4, CY.ready, "io"]]);
+    // his head follows the line from the visor to the Sentinel's chest (he tucks his chin for the wind-up)
+    const up0 = aimUp(cam, [cx + 0.25, 2.3, cz], tgt);
+    const aim = track(F, [[C.robots, 0.75], [tFire - 9, 0.75], [tFire - 3, 0.15, "out"], [tFire + 1, 1, "snap"]]);
+    const pose: Pose = { ...base, head: lerp(base.head ?? 0, -up0 - (base.lean ?? 0), aim) };
+    const J = heroJoints("cyclops", pose);
+    const e = J.head(VISOR_SIDE[0], VISOR_SIDE[1]);
+    const eye: V3 = [cx + e[0], e[1], cz + 0.1];
     const reach = u(C.robots, tFire);
     const rec = hit(tFire, 16);
     const strobe = f2 % 4 < 2 ? 1 : 0.72;
     const spark = tFire + 6 * Math.floor((F - tFire) / 6);
+    const sp = screenPt(cam, eye);
     return (
       <>
-        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.5 * hit(C.robots, 4) + 0.95 * hit(tFire, 5) + 0.5 * hit(C.hunt, 4)} flashColor="#FF4A3C" impact={impactAt(tFire)} shake={addShake(shake(F, tFire, { amp: 16, dur: 12, seed: "sb" }), fire ? [Math.sin(F * 2.1) * 2.5, 0] : [0, 0])} punch={punchIn(F, fps, tFire, 0.06, 9)}>
+        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.4 * hit(C.robots, 4) + 0.8 * hit(tFire, 6) + 0.4 * hit(C.hunt, 4)} flashColor="#FF4A3C" shake={addShake(shake(F, tFire, { amp: 16, dur: 12, seed: "sb" }), fire ? [Math.sin(F * 2.1) * 2.5, 0] : [0, 0])} punch={punchIn(F, fps, tFire, 0.06, 9)}>
           {battle(sentPalette, GREEN, "#FFD8E8", { sunColor: "#FFC0DC" })}
-          {SN([-5, 0, -10], "b0")}
-          {SN([5.6, 0, -11], "b1")}
-          {SN([1.3, 0, -3.4], "hunter", { armL: lerp(20, 80, reach) - 45 * rec, armR: 16 + 34 * rec, lean: -6 * reach + 14 * rec, glow: fire ? strobe : 1 })}
-          {HR("cyclops", cy, { glow: fire ? 1 : 0.45, lean: 0, head: 0, pose: { armL: [-80, 160], legR: [9, 2], legL: [-11, -2] }, armR: 14 })}
+          {SN([-5.4, 0, -11], "b0")}
+          {SN([6.4, 0, -12], "b1")}
+          {SN(sAt, "hunter", { armL: lerp(20, 78, reach) - 50 * rec, armR: 16 + 40 * rec, lean: -5 * reach + 13 * rec, head: 6 * reach - 10 * rec, glow: fire ? strobe : 1 })}
+          {HR("cyclops", [cx, 0, cz], { glow: fire ? 1 : 0.5 + 0.4 * u(tFire - 9, tFire - 2), mood: "angry", pose: fire ? pose : alive(pose, 2) })}
           {fire ? beam(eye, tgt, camPos, 0.2 * strobe, "#FF2A2A", "op") : null}
-          {glowLight([cy[0] + 0.2, 2.6, 2.5], "#FF4A3C", fire ? 0.9 : 0, 6)}
-          {glowLight([1.0, 5.6, -2.2], "#FF4A3C", fire ? 0.6 + 0.4 * strobe : 0, 9)}
-          {fire ? <Burst frame={f2} fps={fps} start={spark} at={[tgt[0], tgt[1], tgt[2] + 0.2]} size={0.8} color="#FF4A3C" core="#FFE8D8" life={7} /> : null}
+          {glowLight([cx + 0.5, 2.6, cz + 0.8], "#FF4A3C", fire ? 0.9 : 0.5 * u(tFire - 9, tFire - 2), 6)}
+          {glowLight([tgt[0] - 0.3, tgt[1], tgt[2] + 1.2], "#FF4A3C", fire ? 0.6 + 0.4 * strobe : 0, 9)}
+          {fire ? <Burst frame={f2} fps={fps} start={spark} at={[tgt[0], tgt[1], tgt[2] + 0.25]} size={0.85} color="#FF4A3C" core="#FFE8D8" life={7} /> : null}
           {debris(tFire, [tgt[0], tgt[1] - 0.4, tgt[2] + 0.6], 6, 41, "#6A2E7E", 1.2)}
+          {debris(tFire + 2, [cx - 0.5, 0.1, cz - 0.3], 4, 43, sentPalette.stoneDark, 0.5, 0.35, true)}
         </ComicStage>
-        {lines(tFire, 0.36, 0.6, "#FFFFFF", 300, 10)}
-        <ActionWord text="ZZRAKK!" x={w * 0.33} y={h * 0.29} start={tFire} duration={20} size={132} rotate={-12} color="#FF4A3C" shadow={INK} />
+        {lines(tFire, 0.5 + sp[0] * 0.98 * (h / w), 0.5 - sp[1] * 0.98, "#FFFFFF", 300, 10)}
+        <ActionWord text="ZZRAKK!" x={w * 0.4} y={h * 0.3} start={tFire} duration={20} size={132} rotate={-12} color="#FF4A3C" shadow={INK} />
         {tag("NO. 1 · SENTINELS", w * 0.5, h * 0.14, 0, 64, RED_ACCENT)}
         {tag("BUILT TO HUNT MUTANTS", w * 0.5, h * 0.205, C.robots + 6, 44, "#FF4A3C")}
         {sentCap("#FF6A5A")}
@@ -419,7 +450,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(0.5, -0.2, p), lerp(1.0, 1.15, p), lerp(8.6, 7.3, p)], lookAt: [0, lerp(2.8, 3.1, p), -3], fov: 54, roll: lerp(-2, 1.5, p) };
     return (
       <>
-        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.5 * hit(C.now, 4) + 0.8 * hit(C.him, 5)} flashColor={GREEN} impact={impactAt(C.him)} shake={shake(F, C.him, { amp: 12, dur: 10, seed: "sc" })} punch={punchIn(F, fps, C.him, 0.05, 8)}>
+        <ComicStage {...stageOf(sentPalette)} fog={[22, 80]} camera={cam} flash={0.5 * hit(C.now, 4) + 0.8 * hit(C.him, 5)} flashColor={GREEN} shake={shake(F, C.him, { amp: 12, dur: 10, seed: "sc" })} punch={punchIn(F, fps, C.him, 0.05, 8)}>
           {battle(sentPalette, GREEN, "#FFD8E8", { sunColor: "#FFC0DC" })}
           {SENT_AT.map(([x, z], i) => SN([x, 0, z], `s${i}`, { armR: 10 + 150 * clamp01(sal - i * 0.06), glow: 0.6 + 0.4 * sal }))}
           {glowLight([0, 2.5, 2.6], GREEN, 0.5 + 0.5 * sal, 7)}
@@ -440,7 +471,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(0.5, -1.35, z), lerp(1.9, 2.1, z), lerp(7.5, 4.5, z) - 0.3 * p], lookAt: [lerp(0, -1.45, z), lerp(2.1, 1.85, z), 0.35 * z], fov: 50, roll: lerp(2, -2, p) };
     return (
       <>
-        <ComicStage {...stageOf(P)} camera={cam} flash={0.4 * hit(C.second, 4) + 0.5 * hit(C.witches, 4) + 0.9 * hit(C.scarlet - 2, 5)} flashColor={F >= C.scarlet - 3 ? "#FF3350" : GREEN} impact={impactAt(C.scarlet - 2)} shake={shake(F, C.scarlet - 2, { amp: 13, dur: 10, seed: "sw" })} punch={punchIn(F, fps, C.scarlet - 2, 0.06, 8)}>
+        <ComicStage {...stageOf(P)} camera={cam} flash={0.4 * hit(C.second, 4) + 0.5 * hit(C.witches, 4) + 0.9 * hit(C.scarlet - 2, 5)} flashColor={F >= C.scarlet - 3 ? "#FF3350" : GREEN} shake={shake(F, C.scarlet - 2, { amp: 13, dur: 10, seed: "sw" })} punch={punchIn(F, fps, C.scarlet - 2, 0.06, 8)}>
           {castle(P, F >= C.scarlet - 2 ? "#FF3350" : GREEN)}
           {WT("hela", [0, 2.3, -1.4], { glow: 0.6 + 0.3 * beat, glowColor: GREEN, armL: 36, armR: 36 })}
           {DM({ eyeGlow: 0.85, armL: 24 + 30 * up(C.three - 3, 12, 150), armR: 24 + 30 * up(C.three - 3, 12, 150), foreL: 20, foreR: 20, magic: 0.5 * up(C.three - 3, 12, 150) }, [0, 0, -0.25])}
@@ -462,7 +493,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const tRip = C.andT;
   const tBlast = wf("thor", 8);
   const tLand = C.plan;
-  const tCutB = C.attacks - 2;
+  const tCutB = C.attacks - 5;
   const thorCap = (hl: string) => <WordCaptions words={W("thor")} end={C.how} emphasis={["thor", "attacks", "doom", "not", "plan"]} y={CAP_Y} highlight={hl} />;
   const stormSet = (ember: string) => (
     <>
@@ -487,7 +518,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(0.75, -0.3, p), 0.72, lerp(6.7, 5.9, p)], lookAt: [0, lerp(2.3, 2.6, p), 0], fov: 52, roll: lerp(-5, 3, p) };
     return (
       <>
-        <ComicStage {...stageOf(stormPalette)} fog={[24, 90]} camera={cam} flash={0.95 * hit(tL, 6) + 0.6 * hit(tL + 12, 5)} flashColor={YELLOW} impact={impactAt(tL)} shake={shake(F, tL, { amp: 18, dur: 13, seed: "ta" })} punch={punchIn(F, fps, tL + 12, 0.05, 9)}>
+        <ComicStage {...stageOf(stormPalette)} fog={[24, 90]} camera={cam} flash={0.95 * hit(tL, 6) + 0.6 * hit(tL + 12, 5)} flashColor={YELLOW} shake={shake(F, tL, { amp: 18, dur: 13, seed: "ta" })} punch={punchIn(F, fps, tL + 12, 0.05, 9)}>
           {stormSet(YELLOW)}
           {F < tL + 5 ? <group position={[0, 0, -0.4]}><Lightning from={[0.4, 13]} to={[0, 0.3]} seed={`tl${f2}`} color={YELLOW} width={0.36} branches={3} /></group> : null}
           {debris(tL, [0, 0.2, -0.7], 10, 3, stormPalette.stoneDark, 1.2, 0.55, true)}
@@ -503,7 +534,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       </>
     );
   };
-  // B: he leaps and brings the axe down - Doom catches the blade in one hand. C: Doom throws the axe away and blasts him.
+  // B: he coils, leaps and brings the axe down - Doom catches the blade in one hand. C: Doom throws the axe away and blasts him off his feet.
   const dAt: V3 = [0.95, 0, 0];
   const thorShot = (part: 1 | 2) => () => {
     // Doom's catching arm
@@ -524,55 +555,63 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     }
     const palm = doomHand(dAt, -1, 150, 10, 0.42);
     const blastHand = doomHand(dAt, -1, dArm, dFore, 0.5);
-    // the hold: the blade sits in Doom's palm, Thor hangs from the haft
+    // the blade sits in Doom's palm; Thor's hands are pinned to the haft
     const TH = heroHeight("thor");
-    const hold: Partial<Pose> = { lean: 20, armR: [80, 70], armL: [40, 75], legR: [26, -34], legL: [-18, 28] };
     const rot0 = 70 - 180;
     const ra = (rot0 * Math.PI) / 180;
     const grip0: [number, number] = [palm[0] - TH * (AXE_EDGE * Math.cos(ra) - AXE_HEAD * Math.sin(ra)), palm[1] - TH * (AXE_EDGE * Math.sin(ra) + AXE_HEAD * Math.cos(ra))];
-    const J = heroJoints("thor", hold);
-    const Pc: [number, number] = [grip0[0] - J.armR.ha[0], grip0[1] - J.armR.ha[1]];
-    let tp: [number, number] = Pc;
-    let pose: Partial<Pose> = hold;
+    const pin = (pz: Pose): [number, number] => {
+      const j = heroJoints("thor", pz);
+      return [grip0[0] - j.armR.ha[0], grip0[1] - j.armR.ha[1]];
+    };
+    const Pc = pin(THOR.hold);
+    const tJump = C.attacks;
+    const tFly = tRip + 2;
+    const tDown = tFly + 8;
+    const xC = -2.3;
+    const xL = -1.55;
+    let pose: Pose;
+    let tp: [number, number];
     let mood: "angry" | "wide" | "sad" = "angry";
     let item = true;
     let glow = 1;
     if (F < tHit) {
-      const lp = clamp01((F - (tHit - 8)) / 8);
-      const e = 1 - (1 - lp) ** 2;
-      const sw = smooth01((lp - 0.5) / 0.5);
-      const cr = smooth01((F - tCutB) / 3) * (1 - lp);
-      tp = [lerp(-2.55, Pc[0], e), lerp(0, Pc[1], e) + Math.sin(lp * Math.PI) * 0.35];
-      pose = { lean: lerp(10, 20, lp), armR: [lerp(164, 80, sw), lerp(194, 70, sw)], armL: [lerp(-30, 40, lp), lerp(-60, 75, lp)], legR: [lerp(8 + 30 * cr, 26, lp), lerp(-30 * cr, -34, lp)], legL: [lerp(-8 - 30 * cr, -18, lp), lerp(30 * cr, 28, lp)] };
-    } else if (F < tRip + 2) {
-      const j = Math.sin(F * 2.1) * 0.016;
-      tp = [Pc[0] + j, Pc[1] - j * 0.5];
-      pose = { ...hold, legR: [26 + 8 * Math.sin(F * 0.9), -34], legL: [-18 - 6 * Math.sin(F * 0.9 + 1), 28] };
+      // anticipation, push-off, the top of the arc, the blow
+      pose = keyed(F, [[tCutB, THOR.crouch], [tJump - 1, { ...THOR.crouch, lean: 40 }], [tJump + 3, THOR.launch, "out"], [tJump + 7, THOR.apex, "io"], [tHit, THOR.hold, "in"]]);
+      const lp = clamp01((F - tJump) / (tHit - tJump));
+      tp = [lerp(xC, Pc[0], lp ** 0.85), Pc[1] * (1 - (1 - lp) ** 2) + Math.sin(lp * Math.PI) * 0.4];
+    } else if (F < tFly) {
+      // caught: the stop throws his legs forward, then he hangs there and strains
+      pose = keyed(F, [[tHit, THOR.hold2], [tHit + 4, THOR.swing, "out"], [tRip - 1, THOR.hold2, "io"], [tFly, { ...THOR.hold2, lean: 36 }, "out"]]);
+      pose = { ...pose, legL: [pose.legL![0] + 5 * Math.sin(F * 0.9), pose.legL![1]] };
+      const j = Math.sin(F * 2.1) * 0.014;
+      const q = pin(pose);
+      tp = [q[0] + j, q[1] - j * 0.5];
       mood = "wide";
       item = false;
       glow = 0.9;
     } else if (F < tBlast) {
-      const fall = clamp01((F - (tRip + 2)) / 7);
-      const e = fall * fall;
-      const land = up(tRip + 9, 12, 200);
-      const sq = hit(tRip + 9, 4);
-      tp = [lerp(Pc[0], -1.85, e), lerp(Pc[1], 0, e)];
-      pose = { lean: lerp(20, 4, e) - 6 * sq, armR: raise(lerp(110, 64, land), 1), armL: raise(lerp(95, 26, land), -1), legR: [lerp(26, 10, e) + 26 * sq, lerp(-34, 2, e) - 30 * sq], legL: [lerp(-18, -10, e) - 26 * sq, lerp(28, -2, e) + 30 * sq] };
+      // the axe is gone: he drops, lands in a crouch and comes up with empty hands
+      pose = keyed(F, [[tFly, { ...THOR.hold2, lean: 36 }], [tFly + 4, THOR.fall, "out"], [tDown, THOR.land, "in"], [tDown + 3, { ...THOR.land, lean: 26 }, "out"], [tDown + 9, THOR.stand, "back"]]);
+      const fall = clamp01((F - tFly) / (tDown - tFly));
+      const from = pin({ ...THOR.hold2, lean: 36 });
+      tp = [lerp(from[0], xL, fall), from[1] * (1 - fall * fall)];
       mood = "wide";
       item = false;
       glow = 0.3;
     } else {
-      const kb = clamp01((F - tBlast) / 7);
-      const e = 1 - (1 - kb) ** 2;
-      const kn = up(tLand, 13, 170);
-      tp = [lerp(-1.85, -2.3, e) + (F >= tLand ? 0.25 * kn : 0), F < tLand ? Math.sin(clamp01((F - tBlast) / (tLand - tBlast)) * Math.PI) * 0.75 : 0];
-      pose = F < tLand ? { lean: lerp(4, -30, e), armR: raise(lerp(64, 96, e), 1), armL: raise(lerp(26, 82, e), -1), legR: [lerp(10, 52, e), lerp(2, 22, e)], legL: [lerp(-10, 30, e), lerp(-2, 40, e)] } : { lean: lerp(-12, 12, kn), armR: raise(18, 1), armL: raise(lerp(64, 34, kn), -1), legR: [75, -15], legL: [-5, 85] };
+      // the blast folds him in half and carries him back; he skids and ends on one knee
+      pose = keyed(F, [[tBlast, THOR.stand], [tBlast + 2, THOR.blasted, "snap"], [tLand - 5, THOR.blasted], [tLand - 1, THOR.skid, "in"], [tLand + 5, THOR.kneel, "out"]]);
+      const fly = clamp01((F - tBlast) / (tLand - 2 - tBlast));
+      tp = [track(F, [[tBlast, xL], [tLand - 2, -2.1, "out"], [tLand + 6, -2.26, "out"]]), F < tLand - 2 ? Math.sin(fly * Math.PI) * 0.8 : 0];
       mood = F < tLand ? "wide" : "sad";
       item = false;
       glow = 0.2;
     }
+    const full: Pose = { ...pose, lift: tp[1] / TH };
+    const TJ = heroJoints("thor", full);
+    const wind = track(F, [[tCutB, 0.15], [tJump, 0.3], [tJump + 5, 1, "out"], [tHit, 1], [tHit + 4, 0.2, "out"], [tRip, 0.55], [tFly + 4, 0.9], [tDown, 0.75], [tDown + 6, 0.1, "out"], [tBlast, 0.1], [tBlast + 3, 0], [tLand + 4, 0.25]]);
     // the axe once it has left his hands
-    const tFly = tRip + 2;
     const T = 0.8;
     const tau = (F - tFly) / fps;
     const stuck: V3 = [-0.4, 0.9, -3.0];
@@ -584,11 +623,12 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const held = F >= tHit && F < tRip;
     const creep = u(tHit + 1, tRip - 1);
     const beamOn = F >= tBlast && F < tBlast + 9;
-    const chest: V3 = [tp[0] + 0.15, tp[1] + 1.95, 0.14];
+    const chest: V3 = [tp[0] + TJ.chest[0], TJ.chest[1], 0.14];
+    const axeHead: [number, number] = [tp[0] + TJ.armR.ha[0] + ((TJ.armR.tip[0] - TJ.armR.ha[0]) / 0.13) * AXE_HEAD, TJ.armR.ha[1] + ((TJ.armR.tip[1] - TJ.armR.ha[1]) / 0.13) * AXE_HEAD];
     const kHit = up(tHit, 14, 170);
     const q = u(tRip, tBlast + 5);
-    const camPos: V3 = part === 1 ? [lerp(-1.0, -0.4, kHit), lerp(1.4, 2.5, kHit), lerp(9.5, 6.8, kHit)] : [lerp(-0.1, -0.8, q), lerp(2.2, 1.45, q), lerp(7.0, 9.4, q)];
-    const cam: CameraShot = part === 1 ? { position: camPos, lookAt: [lerp(-0.8, -0.38, kHit), lerp(2.2, 3.0, kHit), 0], fov: 50, roll: lerp(-2, -7, kHit) } : { position: camPos, lookAt: [lerp(-0.15, -0.75, q), lerp(2.75, 1.95, q), 0], fov: 50, roll: lerp(4, -2, q) };
+    const camPos: V3 = part === 1 ? [lerp(-1.0, -0.4, kHit), lerp(1.4, 2.5, kHit), lerp(9.7, 6.9, kHit)] : [lerp(-0.1, -1.0, q), lerp(2.2, 1.45, q), lerp(7.0, 9.6, q)];
+    const cam: CameraShot = part === 1 ? { position: camPos, lookAt: [lerp(-0.85, -0.38, kHit), lerp(1.75, 3.0, kHit), 0], fov: 50, roll: lerp(-2, -7, kHit) } : { position: camPos, lookAt: [lerp(-0.15, -0.95, q), lerp(2.75, 1.95, q), 0], fov: 50, roll: lerp(4, -2, q) };
     const green = F >= tHit;
     return (
       <>
@@ -596,10 +636,10 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           {...stageOf(stormPalette)}
           fog={[24, 90]}
           camera={cam}
-          flash={0.95 * hit(tHit, 5) + 0.5 * hit(tRip, 4) + 1.0 * hit(tBlast, 6) + 0.5 * hit(tLand, 4)}
+          flash={0.95 * hit(tHit, 5) + 0.4 * hit(tRip, 4) + 0.85 * hit(tBlast, 6) + 0.4 * hit(tLand, 4)}
           flashColor={green ? GREEN : YELLOW}
-          impact={impactAt(tHit) || impactAt(tBlast)}
-          shake={addShake(shake(F, tHit, { amp: 18, dur: 12, seed: "t1" }), shake(F, tBlast, { amp: 17, dur: 12, seed: "t2" }), shake(F, tStuck, { amp: 8, dur: 7, seed: "t3" }), shake(F, tLand, { amp: 11, dur: 9, seed: "t4" }), held ? [Math.sin(F * 2.3) * 2.5, 0] : [0, 0])}
+          impact={impactAt(tHit)}
+          shake={addShake(shake(F, tJump, { amp: 7, dur: 6, seed: "t0" }), shake(F, tHit, { amp: 18, dur: 12, seed: "t1" }), shake(F, tBlast, { amp: 17, dur: 12, seed: "t2" }), shake(F, tStuck, { amp: 8, dur: 7, seed: "t3" }), shake(F, tLand - 2, { amp: 11, dur: 9, seed: "t4" }), held ? [Math.sin(F * 2.3) * 2.5, 0] : [0, 0])}
           punch={punchIn(F, fps, tHit, 0.05, 9) * punchIn(F, fps, tBlast, 0.05, 8)}
         >
           {stormSet(green ? GREEN : YELLOW)}
@@ -607,18 +647,21 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           {glowLight([0.2, 2.6, 1.3], GREEN, green ? 0.75 + 0.3 * hit(tBlast, 10) : 0.25, 7)}
           {DM({ eyeGlow: green ? 1 : 0.75, armL: dArm, foreL: dFore, armR: 14 + 8 * flick, head: F < tRip ? 7 * reach : -5 * blast, lean: -2.5 * hit(tHit, 7) + 4 * blast * (1 - lower), magic: 0.15 }, dAt)}
           {axe ? <Stormbreaker position={axe.at} rotation={(axe.rot * Math.PI) / 180} scale={TH} boil={boil} glow={axe.glow} seed={f2} /> : null}
-          {HR("thor", [tp[0], 0, 0.1], { glow, mood, item, pose: { ...pose, lift: tp[1] / TH } })}
-          {!green && F >= tHit - 8 && F % 3 < 2 ? <group position={[0, 0, -0.3]}><Lightning from={[tp[0] - 0.8 + (f2 % 5) * 0.4, 9]} to={[tp[0] + 0.5, tp[1] + 3.4]} seed={`th${f2}`} color={YELLOW} width={0.12} branches={2} /></group> : null}
-          {held && F % 4 < 3 ? <group position={[0, 0, 0.3]}><Lightning from={[palm[0], palm[1]]} to={[lerp(palm[0], grip0[0], creep), lerp(palm[1], grip0[1], creep) + 0.1]} seed={`dg${f2}`} color={GREEN} coreColor="#F0FFD8" width={0.075} branches={1} /></group> : null}
+          {HR("thor", [tp[0], 0, 0.1], { glow, mood, item, wind, shadow: tp[1] < 0.5, pose: full })}
+          {F >= tJump - 2 && F < tHit ? <group position={[0, 0, -0.3]}><Lightning from={[axeHead[0] - 0.9 + (f2 % 5) * 0.35, 9.5]} to={axeHead} seed={`th${f2}`} color={YELLOW} width={0.12} branches={2} /></group> : null}
+          {held ? <group position={[0, 0, 0.3]}><Lightning from={[palm[0], palm[1]]} to={[lerp(palm[0], grip0[0], creep), lerp(palm[1], grip0[1], creep) + 0.1]} seed={`dg${f2}`} color={GREEN} coreColor="#F0FFD8" width={0.075} branches={1} /></group> : null}
+          <Burst frame={f2} fps={fps} start={tJump} at={[xC + 0.1, 0.2, -0.1]} size={0.6} color="#DCE6FF" squashY={0.4} life={7} />
+          {debris(tJump, [xC, 0.15, -0.5], 5, 71, stormPalette.stoneDark, 0.6, 0.4, true)}
           <Burst frame={f2} fps={fps} start={tHit} at={[palm[0] - 0.05, palm[1] + 0.05, -0.15]} size={0.6} color={GREEN} core="#F0FFD8" life={6} />
+          <Burst frame={f2} fps={fps} start={tDown} at={[xL, 0.2, -0.2]} size={0.45} color="#DCE6FF" squashY={0.4} life={7} />
           {F >= tBlast - 8 && F < tBlast + 12 ? <Burst frame={f2} fps={fps} start={tBlast - 8 + 4 * Math.floor((F - (tBlast - 8)) / 4)} at={[blastHand[0], blastHand[1], 0.3]} size={0.26 + 0.3 * blast} color={GREEN} core="#F0FFD8" life={5} /> : null}
           {beamOn ? beam([blastHand[0] - 0.1, blastHand[1], 0.12], chest, camPos, 0.24 * (f2 % 4 < 2 ? 1 : 0.75), GREEN, "gb", "#F0FFD8") : null}
           <Burst frame={f2} fps={fps} start={tBlast} at={[chest[0], chest[1], 0.5]} size={0.7} color={GREEN} core="#F0FFD8" life={10} />
           <Burst frame={f2} fps={fps} start={tStuck} at={[stuck[0], 0.3, stuck[2] + 0.2]} size={0.5} color="#DCE6FF" squashY={0.5} life={8} />
-          <Burst frame={f2} fps={fps} start={tLand} at={[-2.2, 0.25, -0.2]} size={0.55} color="#DCE6FF" squashY={0.45} life={8} />
-          {debris(tLand, [-1.9, 0.2, -0.6], 5, 77, stormPalette.stoneDark, 0.7, 0.4, true)}
+          <Burst frame={f2} fps={fps} start={tLand - 2} at={[-1.9, 0.25, -0.2]} size={0.55} color="#DCE6FF" squashY={0.45} life={8} />
+          {debris(tLand - 2, [-1.8, 0.2, -0.6], 5, 77, stormPalette.stoneDark, 0.7, 0.4, true)}
         </ComicStage>
-        {part === 1 ? lines(tHit - 8, 0.56, 0.42, "#FFFFFF", 330, 8) : null}
+        {part === 1 ? lines(tJump + 2, 0.56, 0.42, "#FFFFFF", 330, 8) : null}
         {part === 1 ? lines(tHit, 0.54, 0.4, "#FFFFFF", 300, 12) : null}
         {part === 1 ? <ActionWord text="KLANG!" x={w * 0.36} y={h * 0.24} start={tHit} duration={9} size={130} rotate={-10} color={GREEN} shadow={INK} /> : null}
         {part === 1 ? tag("ONE HAND", w * 0.5, h * 0.14, tHit + 4, 70, GREEN) : null}
@@ -679,52 +722,75 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const tSplit = C.fighting - 4;
   const fight = () => {
     const p = u(C.but, C.even);
-    const inn = up(C.but + 2, 13, 150);
     const tFire = wf("fight", 3) - 2;
-    const fire = F >= tFire;
-    const shove = up(C.other - 2, 13, 120);
-    const sx = lerp(-2.9, -1.08, inn) + 0.28 * shove;
-    const cx = lerp(2.9, 1.18, inn) + 0.1 * shove;
-    const sA = lerp(26, 84, up(tFire - 7, 12, 220));
-    const sLean = fire ? 7 - 9 * shove : 0;
-    const SJ = heroJoints("sam", { armL: raise(sA, -1), lean: sLean, legR: [20, -6], legL: [-18, 8] });
-    const shield: V3 = [sx - SJ.armL.ha[0], SJ.armL.ha[1], 0.14];
-    const eye: V3 = [cx, 2.41 * heroHeight("cyclops"), 0.1];
+    const tShove = C.other - 2;
+    const fire = F >= tFire && F < tShove + 2;
+    const split = F >= tSplit;
+    // Sam (left) against Cyclops (right), face to face: the blast, the block, the walk into it, the shove
+    const samPose = keyed(F, [[C.but, SAM.ready], [tFire - 8, SAM.ready], [tFire - 4, SAM.flinch, "out"], [tFire, SAM.block, "snap"], [tShove - 4, SAM.block], [tShove - 1, { ...SAM.block, lean: 2 }, "out"], [tShove + 2, SAM.shove, "snap"]]);
+    const sx = track(F, [[C.but, -2.7], [C.but + 7, -1.2, "out"], [tFire, -1.2], [tFire + 4, -1.4, "out"], [tShove - 2, -1.12], [tShove + 3, -0.6, "snap"]]);
+    const cyPose = keyed(F, [[C.but, CY.ready], [tFire - 8, CY.ready], [tFire - 3, CY.wind, "out"], [tFire + 1, CY.fire, "snap"], [tShove + 1, CY.fire], [tShove + 5, CY.stagger, "out"]]);
+    const cx = track(F, [[C.but, 2.7], [C.but + 7, 1.24, "out"], [tFire, 1.24], [tFire + 4, 1.38, "out"], [tShove + 1, 1.38], [tShove + 7, 1.62, "out"]]);
+    const push = fire ? Math.sin(F * 1.9) * 0.012 : 0;
+    const SJ = heroJoints("sam", samPose);
+    const CJ = heroJoints("cyclops", cyPose);
+    const e = CJ.head(VISOR_SIDE[0], VISOR_SIDE[1]);
+    const eye: V3 = [cx - e[0], e[1], 0.1];
+    const shield: V3 = [sx + push + SJ.armR.ha[0] + (SHIELD_SIDE.ahead + SHIELD_SIDE.rx) * SJ.h, SJ.armR.ha[1], 0.16];
     const strobe = f2 % 4 < 2 ? 1 : 0.72;
     const spark = tFire + 5 * Math.floor((F - tFire) / 5);
-    const split = F >= tSplit;
     const duelA = (camPos: V3, look: V3, roll: number) => (
-      <ComicStage {...stageOf(heroPalette)} fog={[24, 90]} camera={{ position: camPos, lookAt: look, fov: 50, roll }} flash={0.9 * hit(tFire, 5) + 0.5 * hit(C.other, 4)} flashColor="#FF4A3C" impact={impactAt(tFire)} shake={addShake(shake(F, tFire, { amp: 16, dur: 12, seed: "f1" }), shake(F, C.other, { amp: 9, dur: 8, seed: "f2" }), fire ? [Math.sin(F * 2.1) * 2, 0] : [0, 0])} punch={punchIn(F, fps, tFire, 0.06, 9)}>
-        {battle(heroPalette, "#FF4A3C", "#FFF2DC", { sunColor: "#FFE9B0", sunAt: [-4, 9, -58] })}
-        {HR("sam", [sx, 0, 0], { facing: -1, armL: sA, armR: 30, lean: sLean, pose: { legR: [20, -6], legL: [-18, 8] } })}
-        {HR("cyclops", [cx, 0, 0], { glow: fire ? 1 : 0.5, lean: 0, head: 0, pose: { armR: [80, -160], legR: [9, 2], legL: [-11, -2] }, armL: 12 })}
-        {fire ? beam(eye, [shield[0] + 0.1, shield[1], 0.16], camPos, 0.17 * strobe, "#FF2A2A", "fb") : null}
-        {glowLight([shield[0] + 0.2, 2.2, 1.2], "#FF4A3C", fire ? 0.7 + 0.3 * beat : 0, 7)}
-        {fire ? <Burst frame={f2} fps={fps} start={spark} at={[shield[0] + 0.14, shield[1], 0.4]} size={0.26} color="#FFD84A" life={6} /> : null}
+      <ComicStage {...stageOf(heroPalette)} fog={[24, 90]} camera={{ position: camPos, lookAt: look, fov: 50, roll }} flash={0.8 * hit(tFire, 5) + 0.6 * hit(tShove + 2, 4)} flashColor="#FF4A3C" shake={addShake(shake(F, tFire, { amp: 14, dur: 12, seed: "f1" }), shake(F, tShove + 2, { amp: 12, dur: 9, seed: "f2" }), fire ? [Math.sin(F * 2.1) * 2, 0] : [0, 0])} punch={punchIn(F, fps, tFire, 0.05, 9)}>
+          {battle(heroPalette, "#FF4A3C", "#FFF2DC", { sunColor: "#FFE9B0", sunAt: [-4, 9, -58] })}
+          {HR("sam", [sx + push, 0, 0], { mood: F >= tFire - 6 && F < tFire ? "wide" : "angry", wind: fire ? 0.5 + 0.3 * Math.sin(F * 0.8) : 0.1, pose: fire ? samPose : alive(samPose, 0) })}
+          {HR("cyclops", [cx, 0, 0], { facing: -1, glow: fire ? 1 : 0.5 + 0.4 * u(tFire - 8, tFire - 2), mood: F > tShove + 2 ? "wide" : "angry", pose: fire ? cyPose : alive(cyPose, 1) })}
+          {fire ? beam(eye, shield, camPos, 0.17 * strobe, "#FF2A2A", "fb") : null}
+          {glowLight([shield[0] + 0.3, 2.3, 1.2], "#FF4A3C", fire ? 0.7 + 0.3 * beat : 0, 7)}
+          {fire ? <Burst frame={f2} fps={fps} start={spark} at={[shield[0] + 0.04, shield[1], 0.4]} size={0.3} color="#FFD84A" life={6} /> : null}
+          <Burst frame={f2} fps={fps} start={tShove + 2} at={[lerp(shield[0], cx, 0.5), 2.1, 0.4]} size={0.36} color="#FFD84A" life={6} />
+          {debris(tFire, [sx - 0.3, 0.1, -0.3], 4, 91, heroPalette.stoneDark, 0.5, 0.35, true)}
       </ComicStage>
     );
-    // the second fight: Yelena against Mystique
-    const yIn = up(tSplit + 1, 12, 200);
-    const lunge = up(C.fighting, 11, 240);
-    const kick = up(wf("fight", 6) - 1, 11, 240);
-    const yx = lerp(-2.6, -0.98, yIn) + 0.26 * lunge - 0.2 * kick;
-    const mx = lerp(2.6, 0.98, yIn) - 0.12 * lunge - 0.12 * kick;
+    // the second fight: Yelena (left) against Mystique (right) - a punch that misses, a kick that lands on her guard
+    const tP = C.fighting;
+    const tK = wf("fight", 6);
+    const yPose = keyed(F, [[tSplit, YEL.guard], [tP - 3, YEL.wind, "out"], [tP, YEL.punch, "snap"], [tP + 4, YEL.punch], [tP + 8, YEL.guard, "io"], [tK - 2, YEL.guard], [tK + 1, YEL.block, "snap"]]);
+    const mPose = keyed(F, [[tSplit, MYS.guard], [tP - 1, MYS.guard], [tP + 1, MYS.dodge, "snap"], [tP + 5, MYS.dodge], [tK - 4, MYS.chamber, "out"], [tK, MYS.kick, "snap"], [tK + 7, MYS.kick], [C.even + 6, MYS.chamber, "io"]]);
+    const YH = heroHeight("yelena");
+    // the distances come from the poses, so the fist and the boot really arrive
+    const yxP = -0.62;
+    const mxD = yxP + heroJoints("yelena", YEL.punch).armR.tip[0] + heroJoints("mystique", MYS.dodge).armR.ha[0] + 0.08;
+    const mxK = mxD - 0.1;
+    const toe = heroJoints("mystique", MYS.kick).legR.toe;
+    const yxB = mxK - toe[0] - heroJoints("yelena", YEL.block).armR.ha[0] + 0.04;
+    const yx = track(F, [[tSplit, yxP - 0.42], [tP - 3, yxP - 0.36], [tP, yxP, "snap"], [tP + 4, yxP], [tP + 8, yxB + 0.02], [tK, yxB], [tK + 5, yxB - 0.3, "out"], [C.even + 6, yxB - 0.36]]);
+    const mx = track(F, [[tSplit, mxD + 0.3], [tP - 1, mxD + 0.06], [tP + 1, mxD, "snap"], [tK - 4, mxD], [tK, mxK, "snap"]]);
+    const yWind = track(F, [[tSplit, 0], [tP - 1, 0], [tP + 1, 0.7, "out"], [tP + 6, 0.1], [tK, 0], [tK + 2, -0.4, "out"], [tK + 8, 0.1]]);
+    const mWind = track(F, [[tSplit, 0], [tP, 0], [tP + 2, -0.35, "out"], [tP + 7, 0.05], [tK - 3, 0.1], [tK + 1, 0.8, "out"], [tK + 8, 0.25]]);
+    const fist: V3 = [yxP + heroJoints("yelena", YEL.punch).armR.tip[0], heroJoints("yelena", YEL.punch).armR.tip[1], 0.3];
     const duelB = () => (
-      <ComicStage {...stageOf(stormPalette)} fog={[24, 90]} camera={{ position: [0.2, 1.75, 7.6], lookAt: [0, 1.6, 0], fov: 50, roll: -3 }} flash={0.7 * hit(C.fighting, 4) + 0.8 * hit(wf("fight", 6), 4)} flashColor="#FFD84A" shake={addShake(shake(F, C.fighting, { amp: 10, dur: 8, seed: "f3" }), shake(F, wf("fight", 6), { amp: 12, dur: 9, seed: "f4" }))}>
+      <ComicStage {...stageOf(stormPalette)} fog={[24, 90]} camera={{ position: [0.1, 1.75, 7.3], lookAt: [(yx + mx) * 0.25, 1.6, 0], fov: 50, roll: -3 }} flash={0.5 * hit(tP, 4) + 0.75 * hit(tK, 5)} flashColor="#FFD84A" shake={addShake(shake(F, tP, { amp: 7, dur: 7, seed: "f3" }), shake(F, tK, { amp: 13, dur: 10, seed: "f4" }))}>
         {battle(stormPalette, "#FFD84A", "#E8ECFF", { sunColor: "#DCE6FF", sunAt: [5, 9, -58], sunR: 6 })}
-        {HR("yelena", [yx, 0, 0], { lean: 12 * lunge - 26 * kick, armR: 14 + 80 * lunge - 50 * kick, armL: 30, mood: kick > 0.5 ? "wide" : "angry", pose: { legR: [22, -8], legL: [-14, 10] } })}
-        {HR("mystique", [mx, 0, 0.05], { lean: -6 * lunge + 14 * kick, armL: 16 + 84 * lunge * (1 - kick), armR: 20 + 30 * kick, mood: "angry", pose: kick > 0.03 ? { legL: [lerp(-10, -80, kick), lerp(2, -74, kick)], legR: [6, 0] } : undefined })}
-        <Burst frame={f2} fps={fps} start={C.fighting} at={[0, 2.0, 0.3]} size={0.34} color="#FFD84A" life={8} />
-        <Burst frame={f2} fps={fps} start={wf("fight", 6)} at={[yx + 0.3, 1.15, 0.3]} size={0.42} color="#FFD84A" life={9} />
+        {HR("yelena", [yx, 0, 0], { mood: F >= tK ? "wide" : "angry", wind: yWind, pose: F >= tK + 1 ? alive(yPose, 3) : yPose })}
+        {HR("mystique", [mx, 0, 0.05], { facing: -1, mood: "angry", wind: mWind, pose: mPose })}
+        <Burst frame={f2} fps={fps} start={tP} at={fist} size={0.26} color="#FFFFFF" life={6} />
+        <Burst frame={f2} fps={fps} start={tK} at={[mxK - toe[0], toe[1], 0.3]} size={0.3} color="#FFD84A" life={6} />
+        {debris(tK + 1, [yxB - 0.2, 0.1, -0.3], 4, 93, stormPalette.stoneDark, 0.5, 0.3, true)}
       </ComicStage>
     );
+    const full = () => duelA([lerp(0.5, 0.1, p), lerp(1.75, 1.65, p), lerp(8.0, 7.4, p)], [0, 1.9, 0], lerp(3, -1, p));
+    const after = u(tShove, tShove + 6);
     return (
       <>
         {split ? (
-          <SplitPanel start={tSplit} leftY={0.52} rightY={0.38} topShift={-h * 0.24} bottomShift={h * 0.165} top={duelA([-0.05, 2.0, 6.1], [-0.05, 2.05, 0], 2)} bottom={duelB()} />
+          <>
+            {F < tSplit + 9 ? full() : null}
+            <SplitPanel start={tSplit} leftY={0.52} rightY={0.38} topShift={-h * 0.24} bottomShift={h * 0.165} background="transparent" top={duelA([0.05 + 0.4 * after, 2.0, 6.5], [0.05 + 0.4 * after, 2.05, 0], 2)} bottom={duelB()} />
+          </>
         ) : (
-          duelA([lerp(0.5, 0.1, p), lerp(1.75, 1.65, p), lerp(7.3, 6.7, p)], [0, 1.95, 0], lerp(3, -1, p))
+          full()
         )}
+        {split ? null : lines(tFire, 0.5, 0.42, "#FFFFFF", 380, 9)}
         {tag("IN THE TRAILER", w * 0.5, split ? h * 0.065 : h * 0.13, C.but + 6, split ? 46 : 60, RED_ACCENT)}
         <ActionWord text="VS" x={w * 0.5} y={h * 0.45} start={tSplit + 3} size={170} rotate={-6} color="#FFD84A" shadow={RED_ACCENT} />
         <WordCaptions words={W("fight")} end={C.even} emphasis={["trailer", "fighting", "each", "other"]} y={CAP_Y} highlight="#FF6A5A" />
@@ -743,7 +809,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           {stormSet(YELLOW)}
           {glowLight([-0.6, 2.8, 1.4], YELLOW, 0.3 + 0.3 * beat, 6)}
           {glowLight([1.2, 2.6, 1.0], GREEN, 0.35, 6)}
-          {HR("thor", [0, 0, 0], { mood: F >= C.were ? "sad" : "neutral", armR: 14, armL: 14, head: lerp(5, 5 - 8 * look, clamp01((F - C.even) / 10)), lean: -1, glow: 0.3 })}
+          {HR("thor", [0, 0, 0], { mood: F >= C.were ? "sad" : "neutral", armR: 14 + 20 * look, armL: 14 + 20 * look, head: lerp(5, 5 - 8 * look, clamp01((F - C.even) / 10)) + 3.5 * Math.sin((F - C.were) * 0.55) * hit(C.were, 14), lean: -1 + 2.5 * hit(C.were, 10) - 1.5 * look, glow: 0.3, item: false })}
           {F % 11 < 3 ? <group position={[0, 0, -3.5]}><Lightning from={[-2.6 + (f2 % 5) * 1.1, 9]} to={[-1.8 + (f2 % 4) * 1.0, 3.6]} seed={`mz${f2}`} color={YELLOW} width={0.12} branches={1} /></group> : null}
         </ComicStage>
         {tag("THOR", w * 0.5, h * 0.13, C.even + 6, 66, YELLOW, C.were - 2)}
@@ -760,7 +826,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam: CameraShot = { position: [lerp(0.4, -0.3, p), 1.3, lerp(10.0, 8.9, p)], lookAt: [0, lerp(3.1, 3.4, p), -2], fov: 52, roll: lerp(1.5, -1, p) };
     return (
       <>
-        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.4 * hit(C.so, 4) + 0.8 * hit(C.doomedEnd, 5)} flashColor={GREEN} impact={impactAt(C.doomedEnd)} punch={punchIn(F, fps, C.doomedEnd, 0.06, 9)} shake={shake(F, C.doomedEnd, { amp: 12, dur: 10, seed: "en" })}>
+        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.4 * hit(C.so, 4) + 0.8 * hit(C.doomedEnd, 5)} flashColor={GREEN} punch={punchIn(F, fps, C.doomedEnd, 0.06, 9)} shake={shake(F, C.doomedEnd, { amp: 12, dur: 10, seed: "en" })}>
           {battle(warPalette, GREEN, "#E2EAFF", { sunColor: "#B8FF9A" })}
           {HSENT.map(([x, z], i) => SN([x, 0, z], `s${i}`, { armR: 10 + 140 * clamp01(big * 1.2 - i * 0.08), glow: 0.6 + 0.4 * big }))}
           {coven(null)}
