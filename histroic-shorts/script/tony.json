@@ -1,0 +1,18 @@
+{
+  "title": "Is Doctor Doom really Tony Stark?",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "speaker": "narrator", "text": "Is Doctor Doom really Tony Stark?" },
+    { "id": "worse", "speaker": "narrator", "text": "Marvel just answered... and the answer makes it worse." },
+    { "id": "face", "speaker": "narrator", "text": "Same face. Robert Downey Junior plays both." },
+    { "id": "comics", "speaker": "narrator", "text": "And in the comics, Doom once became Iron Man." },
+    { "id": "asked", "speaker": "narrator", "text": "So Marvel's boss was asked directly." },
+    { "id": "answer", "speaker": "narrator", "text": "His answer? No. He's Victor von Doom." },
+    { "id": "closed", "speaker": "narrator", "text": "Case closed? Not even close." },
+    { "id": "never", "speaker": "narrator", "text": "Because he never said Tony isn't a variant of Doom." },
+    { "id": "copy", "speaker": "narrator", "text": "So the hero who saved the universe... might be a copy of the man about to end it." },
+    { "id": "end", "speaker": "narrator", "text": "Who came first?" }
+  ]
+}
