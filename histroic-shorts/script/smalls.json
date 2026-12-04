@@ -1,0 +1,20 @@
+{
+  "title": "The Hat That Stole a Warship",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "speaker": "narrator", "text": "In eighteen sixty-two, a straw hat stole a warship." },
+    { "id": "who", "speaker": "narrator", "text": "It belonged to the captain of the Planter, a Confederate ship in Charleston. Everyone knew that hat." },
+    { "id": "pilot", "speaker": "narrator", "text": "The man steering the ship was Robert Smalls. He was enslaved, and he had been watching." },
+    { "id": "night", "speaker": "narrator", "text": "One night, the white officers went ashore to sleep. Smalls put on the captain's coat and the hat, and fired up the boilers." },
+    { "id": "family", "speaker": "narrator", "text": "First stop: a nearby wharf, to pick up his wife and children." },
+    { "id": "forts", "speaker": "narrator", "text": "Then came the forts. Any one of them could blow the ship out of the water." },
+    { "id": "signal", "speaker": "narrator", "text": "Smalls stood like the captain and gave the secret signal. In the dark, the guards saw only the hat. Fort Sumter let him pass." },
+    { "id": "union", "speaker": "narrator", "text": "But ahead was the Union navy. They saw an enemy ship, and aimed their guns." },
+    { "id": "sheet", "speaker": "narrator", "text": "Smalls pulled down the Confederate flag, and raised a white bedsheet his wife had brought." },
+    { "id": "free", "speaker": "narrator", "text": "The guns stayed silent. They were free." },
+    { "id": "after", "speaker": "narrator", "text": "And the man under the hat? He bought the house where he had been enslaved, and was elected to Congress five times." },
+    { "id": "end", "speaker": "narrator", "text": "So why did nobody teach us this in school?" }
+  ]
+}

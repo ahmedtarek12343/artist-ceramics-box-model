@@ -22,6 +22,14 @@ export type StickProps = {
   hat?: StickHat;
   hatColor?: string;
   hair?: string | false;
+  /** A moustache in this colour. */
+  stache?: string;
+  /** Lifts the hat off the head: [x, y, degrees]. */
+  hatLift?: [number, number, number];
+  /** Silhouette: every part in this one colour. */
+  mono?: string;
+  /** With `mono`: the hat keeps its own colours. */
+  monoKeepHat?: boolean;
   /** Brass buttons down the tunic. */
   buttons?: boolean;
   eyes?: StickEyes;
@@ -76,6 +84,7 @@ const noodle = (a: Pt, b: Pt, bend: number, n = 12): Pt[] => {
 };
 
 const LINE = 0.05;
+const HATKEYS = new Set(["brim", "crown", "band", "cap", "peak", "bonnet"]);
 const ARM = 0.82;
 const LEG = 0.98;
 
@@ -95,6 +104,10 @@ export const Stick: React.FC<StickProps> = ({
   hat = "none",
   hatColor = "#E8C56A",
   hair = "#1A1412",
+  stache,
+  hatLift = [0, 0, 0],
+  mono,
+  monoKeepHat = false,
   buttons = false,
   eyes = "neutral",
   mouth = "flat",
@@ -130,7 +143,7 @@ export const Stick: React.FC<StickProps> = ({
     <InkShape
       key={key}
       pts={pts}
-      fill={fill}
+      fill={mono && !(monoKeepHat && HATKEYS.has(key)) ? mono : fill}
       ink={line}
       boil={boil}
       boilAmp={0.008}
@@ -297,6 +310,7 @@ export const Stick: React.FC<StickProps> = ({
         ),
       );
 
+    if (stache) face.push(ink(H([[lx - 0.2, my + 0.02], [lx - 0.1, my + 0.1], [lx, my + 0.07], [lx + 0.1, my + 0.1], [lx + 0.2, my + 0.02], [lx + 0.1, my + 0.035], [lx, my + 0.01], [lx - 0.1, my + 0.035]]), stache, "stache", 0.025));
     return face;
   };
   const drawHat = () => {
@@ -321,13 +335,14 @@ export const Stick: React.FC<StickProps> = ({
           0.035,
         ),
       );
+    const HH = (pts: Pt[]) => H(pts.map((q) => add(rot(q, hatLift[2]), [hatLift[0], hatLift[1]])));
     if (hat === "straw") {
       hatNodes.push(
-        ink(H(ellipse(0, 0.33, 0.72, 0.1, 22)), hatColor, "brim", 0.045),
+        ink(HH(ellipse(0, 0.33, 0.72, 0.1, 22)), hatColor, "brim", 0.045),
       );
       hatNodes.push(
         ink(
-          H([
+          HH([
             [-0.34, 0.33],
             [-0.31, 0.62],
             [-0.2, 0.7],
@@ -342,7 +357,7 @@ export const Stick: React.FC<StickProps> = ({
       );
       hatNodes.push(
         ink(
-          H([
+          HH([
             [-0.34, 0.345],
             [-0.33, 0.45],
             [0.33, 0.45],
@@ -356,7 +371,7 @@ export const Stick: React.FC<StickProps> = ({
     } else if (hat === "cap") {
       hatNodes.push(
         ink(
-          H([
+          HH([
             [-0.42, 0.26],
             [-0.36, 0.5],
             [0, 0.58],
@@ -370,7 +385,7 @@ export const Stick: React.FC<StickProps> = ({
       );
       hatNodes.push(
         ink(
-          H([
+          HH([
             [0.05, 0.26],
             [0.62, 0.22],
             [0.6, 0.3],
@@ -384,7 +399,7 @@ export const Stick: React.FC<StickProps> = ({
     } else if (hat === "bonnet") {
       hatNodes.push(
         ink(
-          H([
+          HH([
             [-0.5, -0.05],
             [-0.5, 0.3],
             [-0.3, 0.52],

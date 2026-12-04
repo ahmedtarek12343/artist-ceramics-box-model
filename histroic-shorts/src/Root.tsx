@@ -2,6 +2,7 @@ import React from "react";
 import { Composition } from "remotion";
 import "./comic3d/overlays/fonts";
 import { HOOK_FRAMES, SentryVsDoom, TOTAL_FRAMES } from "./scenes/SentryVsDoom";
+import { SmallsHat, SMALLS_TOTAL_FRAMES } from "./scenes/SmallsHat";
 import { SmallsLook } from "./scenes/SmallsLook";
 import { Thumbnail } from "./scenes/Thumbnail";
 import { SpideyTest } from "./scenes/SpideyTest";
@@ -30,6 +31,7 @@ export const Root: React.FC = () => (
     <Composition id="DoomWitches" component={DoomWitches} durationInFrames={WITCHES_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* Still thumbnail for the witches Short ("|" splits the text: left, right, centre). */}
     <Composition id="WitchesThumbnail" component={DoomWitches} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO|ARE|THEY?" }} />
+    <Composition id="SmallsHat" component={SmallsHat} durationInFrames={SMALLS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* Look test for the lit-3D-set style (Robert Smalls). */}
     <Composition id="SmallsLook" component={SmallsLook} durationInFrames={2} fps={30} width={1080} height={1920} defaultProps={{ shot: "wide" as const }} />
     <Composition id="WitchLook" component={WitchLook} durationInFrames={1} fps={30} width={1080} height={1920} />

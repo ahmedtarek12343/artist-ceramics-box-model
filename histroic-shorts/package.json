@@ -24,6 +24,7 @@
     "render:witches": "remotion render src/index.ts DoomWitches out/witches-full.mp4",
     "still:witches:thumb": "remotion still src/index.ts WitchesThumbnail out/witches-thumb.png",
     "upload-copy:witches": "ffmpeg -y -i out/witches-full.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/witches-upload.mp4",
+    "render:smalls:preview": "remotion render src/index.ts SmallsHat out/smalls-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "render:witches:preview": "remotion render src/index.ts DoomWitches out/witches-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "render:flash:preview": "remotion render src/index.ts FlashUnbeatable out/flash-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "render:cost:preview": "remotion render src/index.ts SpideyCost out/spidey-cost-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
