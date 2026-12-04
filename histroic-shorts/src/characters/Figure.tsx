@@ -112,6 +112,8 @@ export type FigureProps = {
   facing?: 1 | -1;
   eyes?: Eyes;
   mouth?: Mouth;
+  /** false = the rig draws no eyes, brows, nose or mouth in the front view: the costume draws its own face (see face.tsx). */
+  face?: boolean;
   /** 0..1 turns the whole figure to grey stone. */
   stone?: number;
   /** One flat colour, no details: after-images. */
@@ -195,7 +197,7 @@ export const solve = (pose: Pose) => {
 const BOLT: Pt[] = [[0.03, 0.1], [-0.065, -0.012], [-0.012, -0.012], [-0.04, -0.1], [0.065, 0.022], [0.01, 0.022]];
 const WING: Pt[] = [[0, -0.035], [0.035, 0.03], [0.02, 0.05], [0.1, 0.1], [0.06, 0.11], [0.2, 0.2], [0.05, 0.16], [0.07, 0.14], [-0.02, 0.09], [0, 0.07], [-0.045, 0.01]];
 
-export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top }) => {
+export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", face = true, stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top }) => {
   const S = solve({ ...pose, shoulders: lerp(0.78, 1, ((look.build ?? 1) - 0.7) / 0.3) });
   const view = S.view;
   const side = view > 0.5;
@@ -342,11 +344,11 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       if (look.hairStyle !== "bald") head.push(detail(H([[-0.178, 0.25], [-0.185, 0.38], [-0.11, 0.48], [0, 0.51], [0.11, 0.48], [0.185, 0.38], [0.178, 0.25], [0.14, 0.34], [0.06, 0.4], [-0.04, 0.36], [-0.13, 0.37]]), tone(look.hair ?? "#222"), "hair", 0.02, 2));
       else head.push(detail(H([[-0.17, 0.2], [-0.19, 0.3], [-0.15, 0.36], [-0.14, 0.25]]), tone(look.hair ?? "#DDD"), "hairL", 0.014, 1), detail(H([[0.17, 0.2], [0.19, 0.3], [0.15, 0.36], [0.14, 0.25]]), tone(look.hair ?? "#DDD"), "hairR", 0.014, 1));
       if (look.hairStyle === "bun") head.push(detail(H(ellipse(0, 0.56, 0.09, 0.08, 14)), tone(look.hair ?? "#222"), "bun", 0.02));
-      for (const sx of [-1, 1]) {
+      if (face) for (const sx of [-1, 1]) {
         head.push(detail(H(eyes === "shut" ? [[sx * 0.05, 0.25], [sx * 0.11, 0.25], [sx * 0.11, 0.238], [sx * 0.05, 0.238]] : ellipse(sx * 0.078, 0.25, 0.022, eyes === "wide" ? 0.036 : 0.028, 10)), INK, `eye${sx}`));
         head.push(stroke(H([[sx * 0.035, eyes === "angry" ? 0.29 : 0.315], [sx * 0.08, 0.325], [sx * 0.125, eyes === "wide" ? 0.34 : 0.31]]), 0.02, `brow${sx}`));
       }
-      head.push(detail(H([[0, 0.2], [0.026, 0.145], [0.002, 0.14]]), dark(look.skin, 0.28), "nose"));
+      if (face) head.push(detail(H([[0, 0.2], [0.026, 0.145], [0.002, 0.14]]), dark(look.skin, 0.28), "nose"));
     }
     const m: Record<Mouth, Pt[]> = {
       flat: [[-0.05, 0.085], [0, 0.082], [0.05, 0.085]],
@@ -355,7 +357,8 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       open: [],
       grit: [],
     };
-    if (mouth === "open") head.push(detail(H([[-0.05, 0.1], [0.05, 0.1], [0.04, 0.04], [0, 0.028], [-0.04, 0.04]]), "#5A1420", "mouth", 0.016, 1), detail(H([[-0.035, 0.098], [0.035, 0.098], [0.03, 0.085], [-0.03, 0.085]]), "#FFFFFF", "teeth"));
+    if (!face) { /* the costume draws the mouth */ }
+    else if (mouth === "open") head.push(detail(H([[-0.05, 0.1], [0.05, 0.1], [0.04, 0.04], [0, 0.028], [-0.04, 0.04]]), "#5A1420", "mouth", 0.016, 1), detail(H([[-0.035, 0.098], [0.035, 0.098], [0.03, 0.085], [-0.03, 0.085]]), "#FFFFFF", "teeth"));
     else if (mouth === "grit") head.push(detail(H([[-0.06, 0.105], [0.06, 0.105], [0.052, 0.06], [-0.052, 0.06]]), "#FFFFFF", "mouth", 0.018, 1), stroke(H([[-0.055, 0.083], [0.055, 0.083]]), 0.012, "teethline"));
     else head.push(stroke(H(m[mouth]), 0.022, "mouth"));
 

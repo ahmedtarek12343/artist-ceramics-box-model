@@ -183,7 +183,7 @@ export const DoomWitches: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
   /** A witch card with idle life. `at` is the floor position. */
   const WT = (who: WitchWho, at: V3, p: Partial<WitchProps> = {}) => {
     const i = WHO.indexOf(who);
-    return <Witch key={who} who={who} color={ROBE[who]} scale={WS} boil={boil} shadowColor={P.shadow} name={who} {...p} position={[at[0], at[1] + bob(i), at[2]]} armL={(p.armL ?? 8) + sway(i)} armR={(p.armR ?? 8) - sway(i)} />;
+    return <Witch key={who} who={who} color={ROBE[who]} scale={WS} boil={boil} shadowColor={P.shadow} name={who} frame={f2} fps={fps} {...p} position={[at[0], at[1] + bob(i), at[2]]} armL={(p.armL ?? 8) + sway(i)} armR={(p.armR ?? 8) - sway(i)} />;
   };
   const DM = (p: Partial<DoomProps> = {}) => <Doom frame={f2} fps={fps} shadowColor={P.shadow} {...p} />;
   /** 0..1 as the mask comes off at frame t. */

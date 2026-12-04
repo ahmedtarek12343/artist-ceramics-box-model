@@ -1,6 +1,7 @@
 import React from "react";
 import { mixHex } from "../comic3d/palette";
 import { ellipse, Pt } from "../comic3d/shapes";
+import { drawFace, FaceMood, life } from "./face";
 import { Figure, FigureCtx, Look, Pose } from "./Figure";
 
 export type WitchWho = "wanda" | "hela" | "clea";
@@ -24,6 +25,10 @@ export type WitchProps = {
   shadow?: boolean;
   shadowColor?: string;
   name?: string;
+  /** Frame for the small living motions (blinks, eye darts, breathing, hair and hem sway). Leave out for a frozen figure. */
+  frame?: number;
+  fps?: number;
+  mood?: FaceMood;
 };
 
 const FACE: Record<WitchWho, { skin: string; hair: string; eye: string; lips: string }> = {
@@ -55,7 +60,8 @@ const horn = (bx: number, by: number, cx: number, cy: number, tx: number, ty: nu
 export const raise = (deg: number, sign: 1 | -1): [number, number] => [sign * (8 + deg * 0.92), sign * (4 + deg * 1.12)];
 
 /** One of Doom's masked witches, on the shared figure rig: hooded robe and iron mask, and the face that is under it. */
-export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, color = "#2F7A4E", who = "wanda", reveal = 0, armL = 8, armR = 8, glow = 0, glowColor, ink, boil = 0, shadow = true, shadowColor, name = "witch" }) => {
+export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, color = "#2F7A4E", who = "wanda", reveal = 0, armL = 8, armR = 8, glow = 0, glowColor, ink, boil = 0, shadow = true, shadowColor, name = "witch", frame, fps = 30, mood = "neutral" }) => {
+  const L = frame === undefined ? { blink: 0, gaze: [0, 0] as [number, number], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } : life(name, frame, fps);
   const F = FACE[who];
   const off = Math.min(1, Math.max(0, reveal));
   const shown = off >= 0.5;
@@ -65,7 +71,7 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
   const sash = mixHex(color, "#C8A064", 0.6);
   const hand = shown ? F.skin : IRON_D;
   const look: Look = { kind: "civ", torso: color, arm: color, fore: color, hand, leg: color, shin: color, foot: "#2A2338", skin: F.skin, hair: F.hair, hairStyle: "short", build: 0.76 };
-  const pose: Pose = { view: 0, armR: raise(armR, 1), armL: raise(armL, -1), legR: [5, 2], legL: [-5, -2] };
+  const pose: Pose = { view: 0, head: L.tilt * 0.7, armR: raise(armR + (L.breath - 1) * 90, 1), armL: raise(armL + (L.breath - 1) * 90, -1), legR: [5, 2], legL: [-5, -2] };
 
   const under = (c: FigureCtx) => {
     const out: React.ReactNode[] = [];
@@ -81,7 +87,11 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
         }
       }
       const len = who === "clea" ? -0.26 : who === "hela" ? -0.5 : -0.56;
-      out.push(c.shape(c.H([[-0.23, len], [-0.25, 0.3], [-0.15, 0.49], [0, 0.535], [0.15, 0.49], [0.25, 0.3], [0.23, len], [0.1, len + 0.1], [-0.1, len + 0.1]]), F.hair, "hairback", { smoothing: 2 }));
+      const sw = L.sway * 0.022;
+      out.push(c.shape(c.H([[-0.23 + sw, len], [-0.25 + sw * 0.3, 0.3], [-0.15, 0.49], [0, 0.535], [0.15, 0.49], [0.25 + sw * 0.3, 0.3], [0.23 + sw, len], [0.1 + sw * 1.3, len + 0.1 - Math.abs(sw) * 0.5], [-0.1 + sw * 1.3, len + 0.1 + Math.abs(sw) * 0.5]]), F.hair, "hairback", { smoothing: 2 }));
+      // a light streak and a dark lock, so the hair reads as strands and not one flat shape
+      out.push(c.stroke(c.H([[-0.2 + sw * 0.4, 0.28], [-0.215 + sw * 0.7, 0.05], [-0.19 + sw, len + 0.12]]), 0.02, "hairhi", mixHex(F.hair, "#FFFFFF", 0.3)));
+      out.push(c.stroke(c.H([[0.2 + sw * 0.4, 0.26], [0.21 + sw * 0.7, 0.04], [0.185 + sw, len + 0.14]]), 0.018, "hairlo", mixHex(F.hair, "#120A20", 0.4)));
     }
     return out;
   };
@@ -89,7 +99,7 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
   const over = (c: FigureCtx) => {
     const hy = c.S.hip[1];
     const sp = c.S.sp;
-    const hem: Pt[] = [[0.5, 0.07], [0.33, 0.0], [0.16, 0.07], [0, 0.0], [-0.16, 0.07], [-0.33, 0.0], [-0.5, 0.07]];
+    const hem: Pt[] = ([[0.5, 0.07], [0.33, 0.0], [0.16, 0.07], [0, 0.0], [-0.16, 0.07], [-0.33, 0.0], [-0.5, 0.07]] as Pt[]).map(([x, y], i) => [x + L.sway * 0.018 * (i % 2 ? 1 : 0.5), y + (i % 2 ? 0 : 0.012 * Math.sin(L.sway * 1.6 + i))] as Pt);
     return [
       // the long robe, from the waist to the floor
       c.shape([sp(-0.17, 0.3), sp(0.17, 0.3), [0.3, hy * 0.62], ...hem, [-0.3, hy * 0.62]], color, "robe", { smoothing: 1 }),
@@ -107,13 +117,10 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
   const top = (c: FigureCtx) => {
     const out: React.ReactNode[] = [];
     if (shown) {
-      for (const s of [-1, 1]) {
-        if (who === "hela") out.push(c.detail(c.H([[s * 0.03, 0.25], [s * 0.08, 0.3], [s * 0.15, 0.26], [s * 0.1, 0.2]]), "#14101A", `mk${s}`));
-        out.push(c.detail(c.H(ellipse(s * 0.078, 0.25, who === "hela" ? 0.02 : 0.012, who === "hela" ? 0.02 : 0.014, 10)), F.eye, `iris${s}`));
-      }
-      // closed lips: one slim shape sitting on the mouth line, with the line drawn back over it
-      out.push(c.detail(c.H([[-0.05, 0.085], [-0.02, 0.097], [0, 0.093], [0.02, 0.097], [0.05, 0.085], [0.02, 0.074], [-0.02, 0.074]]), F.lips, "lips", 0, 1));
-      out.push(c.stroke(c.H([[-0.05, 0.085], [0, 0.083], [0.05, 0.085]]), 0.012, "lipline"));
+      // shadow the head throws on the neck, then the drawn face
+      out.push(c.detail(c.H([[-0.075, 0.012], [0.075, 0.012], [0.07, -0.045], [0, -0.03], [-0.07, -0.05]]), mixHex(F.skin, "#7A1038", 0.3), "necksh", 0, 1));
+      if (who === "hela") for (const s of [-1, 1]) out.push(c.detail(c.H([[s * 0.022, 0.25], [s * 0.07, 0.31], [s * 0.15, 0.275], [s * 0.135, 0.215], [s * 0.07, 0.2]]), "#2A2238", `mk${s}`, 0, 1));
+      out.push(...drawFace(c, { skin: F.skin, iris: F.eye, lips: F.lips, brow: who === "clea" ? "#8A7E6A" : who === "wanda" ? "#5A1E12" : "#14101A", blink: L.blink, gaze: L.gaze, browLift: L.browLift, mood, rim: gc, rimK: glow }));
       if (who === "wanda") out.push(c.detail(c.H([[-0.18, 0.31], [-0.21, 0.6], [-0.1, 0.44], [0, 0.66], [0.1, 0.44], [0.21, 0.6], [0.18, 0.31], [0.07, 0.38], [0, 0.31], [-0.07, 0.38]]), "#C8202A", "crown", 0.02));
       if (who === "hela") out.push(c.detail(c.H([[-0.18, 0.3], [-0.185, 0.4], [-0.1, 0.5], [0, 0.53], [0.1, 0.5], [0.185, 0.4], [0.18, 0.3], [0.1, 0.39], [0, 0.33], [-0.1, 0.39]]), "#14101A", "cap", 0.016, 1));
     } else {
@@ -147,5 +154,5 @@ export const Witch: React.FC<WitchProps> = ({ position = [0, 0, 0], scale = 1, c
     return out;
   };
 
-  return <Figure pose={pose} look={look} position={position} scale={scale} ink={ink} boil={boil} shadow={shadow} shadowColor={shadowColor} name={name} mouth="flat" under={under} over={over} top={top} />;
+  return <Figure pose={pose} look={look} position={position} scale={scale} ink={ink} boil={boil} shadow={shadow} shadowColor={shadowColor} name={name} mouth="flat" face={!shown} under={under} over={over} top={top} />;
 };
