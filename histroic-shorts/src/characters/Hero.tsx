@@ -3,8 +3,8 @@ import { InkShape } from "../comic3d/InkShape";
 import { mixHex } from "../comic3d/palette";
 import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { drawFace, FaceMood, FaceOpts, life } from "./face";
-import { drawFaceM, ManOpts } from "./faceM";
-import { Figure, FigureCtx, Look, Pose } from "./Figure";
+import { drawFaceM, jawFit, ManOpts } from "./faceM";
+import { Figure, FigureCtx, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
@@ -43,7 +43,7 @@ export type HeroProps = {
 type Life = ReturnType<typeof life>;
 type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood };
 type Layer = (c: FigureCtx, x: X) => React.ReactNode[];
-type Def = { look: Look; gc?: string; mood?: FaceMood; under?: Layer; over?: Layer; top?: Layer };
+type Def = { look: Look; gc?: string; mood?: FaceMood; under?: Layer; over?: Layer; top?: Layer; /** Height against the average hero. */ h?: number; /** The way this character stands when nothing else is asked: arm raise [left, right] and legs. */ arms?: [number, number]; stance?: Partial<Pose> };
 
 const SKIN = "#E8B58C";
 const INKC = "#14101A";
@@ -95,8 +95,8 @@ const man = (c: FigureCtx, x: X, o: Omit<ManOpts, "blink" | "gaze" | "browLift">
 const mask = (c: FigureCtx, color: string, skin: string, holes: boolean): React.ReactNode[] => {
   const M: Pt[] = [[-0.182, 0.4], [-0.186, 0.27], [-0.184, 0.16], [-0.18, 0.05], [-0.135, -0.03], [-0.122, 0.09], [-0.128, 0.165], [-0.082, 0.19], [-0.036, 0.205], [0, 0.168], [0.036, 0.205], [0.082, 0.19], [0.128, 0.165], [0.122, 0.09], [0.135, -0.03], [0.18, 0.05], [0.184, 0.16], [0.186, 0.27], [0.182, 0.4], [0.112, 0.49], [0, 0.515], [-0.112, 0.49]];
   const out: React.ReactNode[] = [
-    c.shape(c.H(M), color, "mask", { smoothing: 1 }),
-    c.detail(c.H([[0.07, 0.5], [0.178, 0.4], [0.183, 0.27], [0.181, 0.16], [0.177, 0.05], [0.136, -0.025], [0.124, 0.09], [0.13, 0.165], [0.1, 0.185], [0.135, 0.28], [0.125, 0.4]]), shadeOf(color, 0.42), "masksh", 0, 1),
+    c.shape(c.H(jawFit(M)), color, "mask", { smoothing: 1 }),
+    c.detail(c.H([[0.07, 0.5], [0.178, 0.4], [0.183, 0.27], [0.181, 0.16], [0.177, 0.05], [0.136, -0.025], [0.124, 0.09], [0.13, 0.165], [0.1, 0.185], [0.135, 0.28], [0.125, 0.4]].map((q) => jawFit([q as Pt])[0])), shadeOf(color, 0.42), "masksh", 0, 1),
     c.detail(c.H([[-0.13, 0.41], [-0.08, 0.465], [-0.045, 0.45], [-0.105, 0.385]]), mixHex(color, "#FFFFFF", 0.4), "maskhi", 0, 1),
     c.stroke(c.H([[-0.128, 0.165], [-0.082, 0.19], [-0.036, 0.205], [0, 0.168], [0.036, 0.205], [0.082, 0.19], [0.128, 0.165]]), 0.012, "maskedge"),
   ];
@@ -198,7 +198,7 @@ const four = (c: FigureCtx): React.ReactNode[] => {
     ...cuffs(c, "#F4F4FA"),
   ];
 };
-const FOUR: Look = { kind: "civ", torso: "#4A8AD8", arm: "#4A8AD8", fore: "#4A8AD8", hand: "#1E3A6A", leg: "#3A76C0", shin: "#1E3A6A", foot: "#1E3A6A", skin: SKIN, hair: "#2A1A14", hairStyle: "short", build: 0.92 };
+const FOUR: Look = { kind: "civ", torso: "#4A8AD8", arm: "#4A8AD8", fore: "#4A8AD8", hand: "#1E3A6A", leg: "#3A76C0", shin: "#1E3A6A", foot: "#1E3A6A", skin: SKIN, hair: "#2A1A14", hairStyle: "short", build: 0.86 };
 const hammer = (c: FigureCtx, base: Pt, to: Pt): React.ReactNode[] => {
   const dx = to[0] - base[0];
   const dy = to[1] - base[1];
@@ -213,6 +213,53 @@ const hammer = (c: FigureCtx, base: Pt, to: Pt): React.ReactNode[] => {
     c.detail(seg([hc[0] + n[0] * 0.04, hc[1] + n[1] * 0.04], [hc[0] + n[0] * 0.18, hc[1] + n[1] * 0.18], 0.1), "#7E869C", "hheadsh", 0, 1),
     c.stroke([[hc[0] - n[0] * 0.14 + u[0] * 0.07, hc[1] - n[1] * 0.14 + u[1] * 0.07], [hc[0] - n[0] * 0.02 + u[0] * 0.07, hc[1] - n[1] * 0.02 + u[1] * 0.07]], 0.014, "hhi", "#FFFFFF"),
   ];
+};
+
+/** Stormbreaker as flat shapes: `grip` is where the hand holds the haft, `u` points up the haft. The blade leads a clockwise swing. */
+/** Stormbreaker measures: grip to the middle of the head, and head middle to the middle of the cutting edge. */
+export const AXE_HEAD = 0.62;
+export const AXE_EDGE = 0.48;
+type AxePart = { pts: Pt[]; fill: string; ink: number; key: string; smoothing?: number };
+const axeParts = (grip: Pt, u: Pt, glow = 0, seed = 0): AxePart[] => {
+  const n: Pt = [u[1], -u[0]];
+  const hc: Pt = [grip[0] + u[0] * AXE_HEAD, grip[1] + u[1] * AXE_HEAD];
+  const q = (a: number, b: number): Pt => [hc[0] + u[0] * a + n[0] * b, hc[1] + u[1] * a + n[1] * b];
+  const g = (a: number, b: number): Pt => [grip[0] + u[0] * a + n[0] * b, grip[1] + u[1] * a + n[1] * b];
+  const out: AxePart[] = [
+    // the haft: twisted wood, thicker at the head, a knot at the butt
+    { pts: [g(-0.42, -0.03), g(-0.42, 0.03), g(0.78, 0.04), g(0.84, 0.0), g(0.78, -0.04)], fill: "#7A5232", ink: 1, key: "ax-h" },
+    { pts: [g(-0.42, 0.0), g(-0.42, 0.03), g(0.78, 0.04), g(0.78, 0.005)], fill: "#553620", ink: 0, key: "ax-hs" },
+    ...[-0.28, -0.1, 0.12, 0.3].map((a, i) => ({ pts: [g(a, -0.032), g(a + 0.03, -0.032), g(a + 0.09, 0.034), g(a + 0.06, 0.034)], fill: "#3A2414", ink: 0, key: `ax-w${i}` })),
+    { pts: [g(-0.48, -0.045), g(-0.48, 0.045), g(-0.39, 0.04), g(-0.39, -0.04)], fill: "#553620", ink: 1, key: "ax-butt", smoothing: 1 },
+    // the hammer side
+    { pts: [q(-0.15, -0.34), q(0.15, -0.34), q(0.17, -0.06), q(-0.17, -0.06)], fill: "#8D94AE", ink: 1, key: "ax-ham", smoothing: 1 },
+    { pts: [q(-0.15, -0.34), q(0.15, -0.34), q(0.15, -0.27), q(-0.15, -0.27)], fill: "#C9D0E0", ink: 0, key: "ax-hamf" },
+    { pts: [q(-0.16, -0.2), q(-0.06, -0.2), q(-0.06, -0.07), q(-0.16, -0.07)], fill: "#5A6284", ink: 0, key: "ax-hams" },
+    // the blade: narrow at the socket, a wide curved edge
+    { pts: [q(-0.1, 0.04), q(-0.2, 0.2), q(-0.33, 0.36), q(-0.22, 0.46), q(0, 0.51), q(0.22, 0.46), q(0.33, 0.36), q(0.2, 0.2), q(0.1, 0.04)], fill: "#B8C0D4", ink: 1, key: "ax-bl", smoothing: 1 },
+    { pts: [q(-0.33, 0.36), q(-0.22, 0.46), q(0, 0.51), q(0.22, 0.46), q(0.33, 0.36), q(0.2, 0.39), q(0, 0.43), q(-0.2, 0.39)], fill: "#F4F6FF", ink: 0, key: "ax-edge", smoothing: 1 },
+    { pts: [q(-0.1, 0.04), q(-0.2, 0.2), q(-0.3, 0.33), q(-0.12, 0.3), q(-0.04, 0.06)], fill: "#7E88A8", ink: 0, key: "ax-bls", smoothing: 1 },
+    // the socket, with a rune line
+    { pts: [q(-0.13, -0.08), q(0.13, -0.08), q(0.12, 0.07), q(-0.12, 0.07)], fill: "#5A6284", ink: 1, key: "ax-sock", smoothing: 1 },
+    { pts: [q(-0.07, -0.02), q(0.07, -0.02), q(0.07, 0.015), q(-0.07, 0.015)], fill: glow > 0.4 ? "#FFF2A0" : "#C9D0E0", ink: 0, key: "ax-rune" },
+  ];
+  if (glow > 0.4) {
+    // lightning crawling over the blade
+    for (let i = 0; i < 3; i++) {
+      const r = (k: number) => ((Math.sin((seed + 1) * 12.9898 * (i + 1) + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+      const a0 = -0.3 + r(1) * 0.6;
+      const pts: Pt[] = [q(a0, 0.5 + r(2) * 0.1), q(a0 + (r(3) - 0.5) * 0.3, 0.3 + r(4) * 0.1), q(a0 + (r(5) - 0.5) * 0.35, 0.12), q(a0 + (r(6) - 0.5) * 0.4, -0.1 - r(7) * 0.2)];
+      const w = 0.016 * glow;
+      out.push({ pts: [...pts.map(([x, y]) => [x - w, y + w] as Pt), ...pts.map(([x, y]) => [x + w, y - w] as Pt).reverse()], fill: "#FFF6C0", ink: 0, key: `ax-z${i}` });
+    }
+  }
+  return out;
+};
+const axe = (c: FigureCtx, base: Pt, to: Pt, glow: number, seed: number): React.ReactNode[] => {
+  const dx = to[0] - base[0];
+  const dy = to[1] - base[1];
+  const l = Math.hypot(dx, dy) || 1e-4;
+  return axeParts(base, [dx / l, dy / l], glow, seed).map((a) => (a.ink ? c.shape(a.pts, a.fill, a.key, { smoothing: a.smoothing ?? 0 }) : c.detail(a.pts, a.fill, a.key, 0, a.smoothing ?? 0)));
 };
 
 // ---- the cast ---------------------------------------------------------------------------------------------
@@ -279,37 +326,75 @@ const DEFS: Record<HeroWho, Def> = {
       return out;
     },
   },
-  // Thor: dark armour with silver discs, red cape, blond beard, Mjolnir.
+  // Thor: the biggest man in the cast. Short blond hair and a trimmed beard, plate armour with scale sleeves,
+  // silver cape discs, gold bracers, a long red cape, Stormbreaker.
   thor: {
-    look: { kind: "civ", torso: "#23283F", arm: "#2E3350", fore: "#3A3F5C", hand: "#E2AC84", leg: "#262B46", shin: "#5A4630", foot: "#4A3826", skin: "#E2AC84", hair: "#E2AC84", hairStyle: "bald", build: 1.1 },
+    h: 1.09,
+    arms: [20, 20],
+    stance: { legR: [11, 2], legL: [-11, -2] },
+    look: { kind: "civ", torso: "#2C3558", arm: "#6A76A0", fore: "#C89A3A", hand: "#E2AC84", leg: "#232842", shin: "#4A3826", foot: "#3A2C1C", skin: "#E2AC84", hair: "#E2AC84", hairStyle: "bald", build: 1.2 },
     gc: "#FFD84A",
-    under: (c, x) => [
-      ...cape(c, x, "#B8202C"),
-    ],
-    over: (c) => {
+    under: (c, x) => {
       const sp = c.S.sp;
+      const sw = x.L.sway * 0.05;
+      // a long cape that reaches the ankles and flares
       return [
-        torsoShade(c, "#23283F"),
-        c.detail([sp(-0.1, 1.05), sp(0.1, 1.05), sp(0.14, 0.93), sp(0, 0.88), sp(-0.14, 0.93)], "#3A3F5C", "collar", 0.012, 1),
-        ...[[-0.13, 0.8], [0.13, 0.8], [-0.11, 0.6], [0.11, 0.6], [-0.09, 0.42], [0.09, 0.42]].map(([dx, t], i) => {
-          const p = sp(dx, t);
-          return c.detail(ellipse(p[0], p[1], 0.05, 0.05, 12), "#C9D0E0", `disc${i}`, 0.012);
-        }),
-        ...belt(c, "#5A4630", "#C9D0E0"),
-        ...[-1, 1].map((s) => {
-          const p = sp(s * 0.25, 0.95);
-          return c.detail(ellipse(p[0], p[1], 0.075, 0.075, 12), "#C9D0E0", `cl${s}`, 0.014);
-        }),
-        c.stroke([sp(-0.17, 0.52), sp(0, 0.47), sp(0.17, 0.52)], 0.01, "plate1", "#4A5078"),
-        c.stroke([sp(-0.16, 0.33), sp(0, 0.29), sp(0.16, 0.33)], 0.01, "plate2", "#4A5078"),
-        ...boots(c, "#5A4630", "#3A2C1C"),
-        ...cuffs(c, "#262B46"),
+        c.shape([sp(-0.36, 0.99), sp(0.36, 0.99), [0.66 + sw, 0.9], [0.86 + sw * 1.6, 0.1], [0.5 + sw, 0.0], [0.2 + sw, 0.09], [-0.1 + sw, 0.0], [-0.5 + sw, 0.07], [-0.84 + sw * 1.6, 0.0], [-0.66 + sw, 0.9]], "#C0202C", "cape", { smoothing: 2 }),
+        c.detail([sp(0.2, 0.9), [0.64 + sw, 0.9], [0.84 + sw * 1.6, 0.12], [0.5 + sw, 0.03], [0.5, 0.6]], "#7E1226", "capesh", 0, 2),
+        c.stroke([[-0.5 + sw, 0.9], [-0.6 + sw, 0.2]], 0.014, "capef1", "#7E1226"),
+        c.stroke([[-0.3 + sw, 0.6], [-0.28 + sw, 0.14]], 0.014, "capef2", "#7E1226"),
       ];
     },
-    top: (c, x) => [...man(c, x, { skin: "#E2AC84", iris: "#4A9AE8", brow: "#6A4A2A", hair: "crop", hairColor: "#8A6238", beard: "full", beardColor: "#7A5230", jaw: 0.9, scar: true }), ...(x.item ? hammer(c, c.S.armR.ha, c.S.armR.tip) : [])],
+    over: (c) => {
+      const sp = c.S.sp;
+      const out: React.ReactNode[] = [
+        torsoShade(c, "#2C3558"),
+        // chest plate: two lit slabs with a seam, banded stomach plates
+        c.detail([sp(-0.25, 0.9), sp(-0.02, 0.93), sp(-0.02, 0.6), sp(-0.2, 0.62)], "#46528A", "plL", 0.012, 1),
+        c.detail([sp(0.25, 0.9), sp(0.02, 0.93), sp(0.02, 0.6), sp(0.2, 0.62)], "#343E6C", "plR", 0.012, 1),
+        ...[0.52, 0.4, 0.28].map((t, i) => c.detail([sp(-0.17 + i * 0.008, t), sp(0.17 - i * 0.008, t), sp(0.16 - i * 0.008, t - 0.09), sp(0, t - 0.12), sp(-0.16 + i * 0.008, t - 0.09)], i % 2 ? "#343E6C" : "#3E4A7E", `band${i}`, 0.01, 1)),
+        ...[[-0.12, 0.76], [0.12, 0.76]].map(([dx, t], i) => {
+          const p = sp(dx, t);
+          return c.detail(ellipse(p[0], p[1], 0.045, 0.045, 12), "#C9D0E0", `disc${i}`, 0.012);
+        }),
+        c.detail([sp(-0.11, 1.05), sp(0.11, 1.05), sp(0.15, 0.94), sp(0, 0.89), sp(-0.15, 0.94)], "#1E2440", "collar", 0.012, 1),
+        ...belt(c, "#4A3826", "#F2C24A"),
+        // tasset straps under the belt
+        ...[-0.13, -0.045, 0.045, 0.13].map((dx, i) => c.detail([sp(dx - 0.038, 0.06), sp(dx + 0.038, 0.06), sp(dx + 0.036, -0.13), sp(dx, -0.17), sp(dx - 0.036, -0.13)], i % 2 ? "#3A2C1C" : "#4A3826", `tas${i}`, 0.01)),
+        ...boots(c, "#4A3826", "#C89A3A"),
+        ...(["legL", "legR"] as const).map((k) => c.detail(ellipse(c.S[k].knee[0], c.S[k].knee[1], 0.075, 0.085, 10), "#3E4A7E", `kn${k}`, 0.012)),
+      ];
+      for (const k of ["armL", "armR"] as const) {
+        const A = c.S[k];
+        const at = (t: number): Pt => [A.sh[0] + (A.el[0] - A.sh[0]) * t, A.sh[1] + (A.el[1] - A.sh[1]) * t];
+        // scale-mail rings down the upper arm, a gold bracer with a dark band
+        for (const t of [0.42, 0.62, 0.82]) out.push(c.stroke(seg(at(t), at(t + 0.01), 0.1).filter((_, i) => i === 0 || i === 3), 0.012, `ring${k}${t}`, "#3A4468"));
+        const b0: Pt = [A.el[0] + (A.ha[0] - A.el[0]) * 0.5, A.el[1] + (A.ha[1] - A.el[1]) * 0.5];
+        const b1: Pt = [A.el[0] + (A.ha[0] - A.el[0]) * 0.58, A.el[1] + (A.ha[1] - A.el[1]) * 0.58];
+        out.push(c.detail(seg(b0, b1, 0.078), "#7A5A1E", `brb${k}`, 0, 0));
+      }
+      return out;
+    },
+    top: (c, x) => {
+      const out: React.ReactNode[] = [];
+      // layered shoulder plates with the silver cape discs
+      for (const k of ["armL", "armR"] as const) {
+        const A = c.S[k];
+        const s = k === "armR" ? 1 : -1;
+        out.push(c.shape(ellipse(A.sh[0] + s * 0.02, A.sh[1] + 0.03, 0.17, 0.13, 14), "#46528A", `pd${k}`));
+        out.push(c.detail(ellipse(A.sh[0] + s * 0.05, A.sh[1] - 0.03, 0.13, 0.075, 12), "#2C3558", `pd2${k}`, 0.01));
+        out.push(c.detail(ellipse(A.sh[0] - s * 0.07, A.sh[1] + 0.05, 0.062, 0.062, 12), "#D8DEEC", `cd${k}`, 0.012));
+      }
+      out.push(...man(c, x, { skin: "#E2AC84", iris: x.glow > 0.75 ? "#FFF6C0" : "#4A9AE8", sclera: x.glow > 0.75 ? "#FFE27A" : undefined, brow: "#8A6A30", hair: "crop", hairColor: "#C8A050", beard: "short", beardColor: "#A8843E", jaw: 0.8, scar: true }));
+      if (x.item) out.push(...axe(c, c.S.armR.ha, c.S.armR.tip, x.glow, Math.round(x.L.pulse * 5)));
+      return out;
+    },
   },
   // Sam Wilson, Captain America: blue and white suit, red wings, goggles, the shield.
   sam: {
+    h: 0.99,
+    arms: [24, 12],
+    stance: { legR: [9, 1], legL: [-7, -1] },
     look: { kind: "civ", torso: "#2F4FA8", arm: "#2F4FA8", fore: "#F0F2F8", hand: "#C8202A", leg: "#263F8C", shin: "#C8202A", foot: "#C8202A", skin: "#8A5A3C", hair: "#8A5A3C", hairStyle: "bald", build: 0.98 },
     gc: "#FF5A4A",
     under: (c, x) => {
@@ -344,14 +429,21 @@ const DEFS: Record<HeroWho, Def> = {
       out.push(c.stroke(c.H([[0.04, 0.275], [0.1, 0.28]]), 0.01, "gogs", "#FFD0C8"));
       if (x.item) {
         const h = c.S.armL.ha;
-        out.push(c.shape(ellipse(h[0], h[1], 0.3, 0.3, 26), "#C8202A", "sh1"), c.detail(ellipse(h[0], h[1], 0.225, 0.225, 22), "#F0F2F8", "sh2"), c.detail(ellipse(h[0], h[1], 0.15, 0.15, 18), "#C8202A", "sh3"), c.detail(ellipse(h[0], h[1], 0.095, 0.095, 16), "#2F4FA8", "sh4"), c.detail(star(h[0], h[1], 0.075), "#F0F2F8", "sh5"));
+        const R = 0.47;
+        out.push(c.shape(ellipse(h[0], h[1], R, R, 34), "#C8202A", "sh1"), c.detail(ellipse(h[0], h[1], R * 0.78, R * 0.78, 28), "#F0F2F8", "sh2", 0.01), c.detail(ellipse(h[0], h[1], R * 0.56, R * 0.56, 24), "#C8202A", "sh3", 0.01), c.detail(ellipse(h[0], h[1], R * 0.35, R * 0.35, 18), "#2F4FA8", "sh4", 0.01), c.detail(star(h[0], h[1], R * 0.29), "#F0F2F8", "sh5"));
+        // a curved shine and a shaded lower edge, so it reads as a metal dish
+        out.push(c.stroke(Array.from({ length: 7 }, (_, i) => [h[0] + Math.cos(2.0 + i * 0.16) * R * 0.89, h[1] + Math.sin(2.0 + i * 0.16) * R * 0.89] as Pt), 0.026, "shhi", "#FFFFFF"));
+        out.push(c.stroke(Array.from({ length: 9 }, (_, i) => [h[0] + Math.cos(-1.5 + i * 0.16) * R * 0.92, h[1] + Math.sin(-1.5 + i * 0.16) * R * 0.92] as Pt), 0.03, "shsh", "#7E1226"));
       }
       return out;
     },
   },
   // Steve Rogers: the classic suit and helmet.
   steve: {
-    look: { kind: "civ", torso: "#2F5FC4", arm: "#2F5FC4", fore: "#C8202A", hand: "#C8202A", leg: "#2A52AC", shin: "#C8202A", foot: "#C8202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.02 },
+    h: 1.0,
+    arms: [13, 13],
+    stance: { legR: [8, 0], legL: [-8, 0] },
+    look: { kind: "civ", torso: "#2F5FC4", arm: "#2F5FC4", fore: "#C8202A", hand: "#C8202A", leg: "#2A52AC", shin: "#C8202A", foot: "#C8202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.06 },
     over: (c) => {
       const sp = c.S.sp;
       const e = sp(0, 0.76);
@@ -375,7 +467,10 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Cyclops: blue suit, yellow trunks, belt and gloves, the visor.
   cyclops: {
-    look: { kind: "civ", torso: "#2448B0", arm: "#2448B0", fore: "#F2C52E", hand: "#F2C52E", leg: "#2448B0", shin: "#F2C52E", foot: "#F2C52E", skin: "#E6B088", hair: "#E6B088", hairStyle: "bald", build: 0.98 },
+    h: 0.97,
+    arms: [9, 9],
+    stance: { legR: [5, 1], legL: [-5, -1] },
+    look: { kind: "civ", torso: "#2448B0", arm: "#2448B0", fore: "#F2C52E", hand: "#F2C52E", leg: "#2448B0", shin: "#F2C52E", foot: "#F2C52E", skin: "#E6B088", hair: "#E6B088", hairStyle: "bald", build: 0.92 },
     gc: "#FF2A2A",
     over: (c) => {
       const sp = c.S.sp;
@@ -401,13 +496,23 @@ const DEFS: Record<HeroWho, Def> = {
         c.detail(c.H([[-0.19, 0.305], [0.19, 0.305], [0.185, 0.21], [0.03, 0.2], [0, 0.185], [-0.03, 0.2], [-0.185, 0.21]]), "#F2C52E", "visor", 0.016, 1),
         c.detail(c.H([[-0.15, 0.283], [0.15, 0.283], [0.145, 0.236], [-0.145, 0.236]]), mixHex("#B81A1A", "#FF5A3A", g), "lens", 0.012, 1),
         c.stroke(c.H([[-0.11, 0.268], [0.02, 0.268]]), 0.008, "lensh", "#FFD0C8"),
+        ...(x.glow > 0.9
+          ? [
+              c.detail(c.H([[-0.15, 0.283], [0.15, 0.283], [0.145, 0.236], [-0.145, 0.236]]), "#FFE8E0", "lenshot", 0, 1),
+              c.detail(c.H(starburst(0, 0.26, 0.07, 0.17, 9, `cy${Math.round(x.L.pulse * 4)}`)), "#FF2A2A", "vflare", 0.012),
+              c.detail(c.H(starburst(0, 0.26, 0.035, 0.09, 7, `cz${Math.round(x.L.pulse * 4)}`)), "#FFF0E8", "vflarehot"),
+            ]
+          : []),
       ];
     },
   },
   // Gambit: magenta chest plate, long brown coat, black cowl, a charged card.
   gambit: {
+    h: 1.0,
+    arms: [10, 42],
+    stance: { legR: [12, -3], legL: [-3, 0] },
     mood: "smirk",
-    look: { kind: "civ", torso: "#C82A8A", arm: "#6B4A2E", fore: "#6B4A2E", hand: "#1E2238", leg: "#1E2238", shin: "#8D94AE", foot: "#5A6284", skin: "#E2AC84", hair: "#E2AC84", hairStyle: "bald", build: 0.96 },
+    look: { kind: "civ", torso: "#C82A8A", arm: "#6B4A2E", fore: "#6B4A2E", hand: "#1E2238", leg: "#1E2238", shin: "#8D94AE", foot: "#5A6284", skin: "#E2AC84", hair: "#E2AC84", hairStyle: "bald", build: 0.9 },
     gc: "#FF5AC8",
     under: (c, x) => {
       const sp = c.S.sp;
@@ -427,8 +532,14 @@ const DEFS: Record<HeroWho, Def> = {
     },
     top: (c, x) => {
       const out = [...man(c, x, { skin: "#E2AC84", iris: "#FF2A2A", brow: "#4A2A14", sclera: "#14101A", beard: "stubble", beardColor: "#4A2A14", jaw: 0.5, ears: false })];
-      out.push(c.shape(c.H([[-0.19, 0.2], [-0.195, 0.33], [-0.15, 0.36], [-0.14, 0.2], [-0.12, 0.06], [-0.05, -0.02], [0.05, -0.02], [0.12, 0.06], [0.14, 0.2], [0.15, 0.36], [0.195, 0.33], [0.19, 0.2], [0.14, 0.02], [0.05, -0.06], [-0.05, -0.06], [-0.14, 0.02]]), "#1E2238", "hgear", { smoothing: 1 }));
+      out.push(c.shape(c.H(jawFit([[-0.19, 0.2], [-0.195, 0.33], [-0.15, 0.36], [-0.14, 0.2], [-0.12, 0.06], [-0.05, -0.02], [0.05, -0.02], [0.12, 0.06], [0.14, 0.2], [0.15, 0.36], [0.195, 0.33], [0.19, 0.2], [0.14, 0.02], [0.05, -0.06], [-0.05, -0.06], [-0.14, 0.02]])), "#1E2238", "hgear", { smoothing: 1 }));
       out.push(c.detail(c.H([[-0.2, 0.34], [-0.21, 0.5], [-0.12, 0.6], [0.02, 0.62], [0.15, 0.58], [0.21, 0.48], [0.2, 0.34], [0.13, 0.4], [0.05, 0.37], [-0.04, 0.41], [-0.13, 0.37]]), "#6A3A1E", "hairup", 0.016, 2));
+      {
+        // the bo staff, planted in the left hand
+        const hL = c.S.armL.ha;
+        out.push(c.shape(seg([hL[0] - 0.1, hL[1] - 0.95], [hL[0] + 0.14, hL[1] + 1.25], 0.022), "#C9D0E0", "staff", { smoothing: 0 }));
+        out.push(c.detail(seg([hL[0] - 0.012, hL[1] - 0.1], [hL[0] + 0.012, hL[1] + 0.1], 0.03), "#5A6284", "staffgrip"));
+      }
       if (x.item) {
         const t = c.S.armR.tip;
         const k = 0.6 + 0.4 * x.glow;
@@ -440,6 +551,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Mystique: blue skin, red hair, white dress.
   mystique: {
+    h: 0.94,
+    arms: [16, 8],
+    stance: { legR: [3, 0], legL: [-10, 2] },
     look: { kind: "civ", torso: "#F4F4FA", arm: "#3558C0", fore: "#F4F4FA", hand: "#F4F4FA", leg: "#3558C0", shin: "#F4F4FA", foot: "#F4F4FA", skin: "#3558C0", hair: "#C8202A", hairStyle: "long", build: 0.78, skirt: "#F4F4FA" },
     gc: "#FFD84A",
     over: (c) => {
@@ -455,6 +569,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Magneto: red helmet, purple cape.
   magneto: {
+    h: 1.03,
+    arms: [30, 30],
+    stance: { legR: [4, 0], legL: [-4, 0] },
     look: { kind: "civ", torso: "#B8202C", arm: "#B8202C", fore: "#6A3FB0", hand: "#6A3FB0", leg: "#B8202C", shin: "#6A3FB0", foot: "#6A3FB0", skin: "#E8C4A8", hair: "#E8C4A8", hairStyle: "bald", build: 0.96 },
     gc: "#C88AFF",
     under: (c, x) => cape(c, x, "#6A3FB0", 1.05),
@@ -468,16 +585,25 @@ const DEFS: Record<HeroWho, Def> = {
     ],
   },
   reed: {
+    h: 1.03,
+    arms: [7, 7],
+    stance: { legR: [4, 0], legL: [-4, 0] },
     look: { ...FOUR, skin: "#DCA47C", hair: "#DCA47C", hairStyle: "bald" },
     over: (c) => four(c),
     top: (c, x) => [...man(c, x, { skin: "#DCA47C", iris: "#4A3020", brow: "#2A1A14", hair: "part", hairColor: "#2E1E18", beard: "stubble", beardColor: "#2A1A14", age: 0.5, jaw: 0.3 }), c.detail(c.H([[-0.066, 0.1], [-0.02, 0.116], [0, 0.11], [0.02, 0.116], [0.066, 0.1], [0.07, 0.086], [0, 0.097], [-0.07, 0.086]]), "#2A1A14", "stache", 0, 1), ...[-1, 1].map((s) => c.detail(c.H([[s * 0.16, 0.27], [s * 0.185, 0.36], [s * 0.16, 0.4], [s * 0.15, 0.33]]), "#C8C8D4", `grey${s}`, 0, 1))],
   },
   sue: {
+    h: 0.93,
+    arms: [12, 12],
+    stance: { legR: [4, 0], legL: [-7, 1] },
     look: { ...FOUR, hair: "#F0D070", hairStyle: "long", build: 0.76 },
     over: (c) => four(c),
     top: (c, x) => [...face(c, x, "#F4CCAC", "#3A7AD8", "#D0506E", "#B8902A", { eyeK: 1.08 }), ...fringe(c, "#F0D070", "bangs")],
   },
   johnny: {
+    h: 0.97,
+    arms: [22, 22],
+    stance: { legR: [9, 0], legL: [-9, 0] },
     look: { ...FOUR, skin: "#EDB78E", hair: "#EDB78E", hairStyle: "bald", build: 0.9 },
     gc: "#FF8A2A",
     under: (c, x) => {
@@ -491,6 +617,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // The Thing: orange rock, heavy brow, blue trunks.
   thing: {
+    h: 1.1,
+    arms: [26, 26],
+    stance: { legR: [14, 0], legL: [-14, 0] },
     look: { kind: "civ", torso: "#E8822E", arm: "#E8822E", fore: "#E8822E", hand: "#D06A1E", leg: "#3A76C0", shin: "#E8822E", foot: "#D06A1E", skin: "#E8822E", hair: "#E8822E", hairStyle: "bald", build: 1.3 },
     over: (c) => {
       const sp = c.S.sp;
@@ -521,6 +650,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Yelena Belova: blonde, dark suit, green vest.
   yelena: {
+    h: 0.9,
+    arms: [14, 6],
+    stance: { legR: [11, -3], legL: [-3, 0] },
     look: { kind: "civ", torso: "#2A3040", arm: "#2A3040", fore: "#2A3040", hand: "#1A1E2A", leg: "#2A3040", shin: "#1A1E2A", foot: "#1A1E2A", skin: "#F0C4A0", hair: "#E8CC7A", hairStyle: "long", build: 0.76 },
     over: (c) => {
       const sp = c.S.sp;
@@ -537,6 +669,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Bucky Barnes: dark jacket, the black and gold metal arm.
   bucky: {
+    h: 1.0,
+    arms: [12, 8],
+    stance: { legR: [7, 0], legL: [-9, 1] },
     look: { kind: "civ", torso: "#1E2230", arm: "#1E2230", fore: "#1E2230", hand: "#1A1A22", leg: "#262B3C", shin: "#1A1A22", foot: "#1A1A22", skin: "#E4B08A", hair: "#E4B08A", hairStyle: "bald", build: 1.0 },
     over: (c) => {
       const sp = c.S.sp;
@@ -555,7 +690,10 @@ const DEFS: Record<HeroWho, Def> = {
   },
   // Red Guardian: red suit and helmet, grey beard.
   guardian: {
-    look: { kind: "civ", torso: "#B8202C", arm: "#B8202C", fore: "#F0F2F8", hand: "#F0F2F8", leg: "#A01C28", shin: "#F0F2F8", foot: "#F0F2F8", skin: "#E0A888", hair: "#E0A888", hairStyle: "bald", build: 1.14 },
+    h: 1.07,
+    arms: [22, 22],
+    stance: { legR: [12, 0], legL: [-12, 0] },
+    look: { kind: "civ", torso: "#B8202C", arm: "#B8202C", fore: "#F0F2F8", hand: "#F0F2F8", leg: "#A01C28", shin: "#F0F2F8", foot: "#F0F2F8", skin: "#E0A888", hair: "#E0A888", hairStyle: "bald", build: 1.24 },
     over: (c) => {
       const sp = c.S.sp;
       const e = sp(0, 0.74);
@@ -620,18 +758,20 @@ const DEFS: Record<HeroWho, Def> = {
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
 /** Any member of the cast, standing at the origin, facing the camera. */
-export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL = 8, armR = 8, lean = 0, head = 0, pose, mood, glow = 0.5, glowColor, item = true, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
+export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, glow = 0.5, glowColor, item = true, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
   const D = DEFS[who];
+  const armL = aL ?? D.arms?.[0] ?? 8;
+  const armR = aR ?? D.arms?.[1] ?? 8;
   const L = frame === undefined ? STILL : life(name, frame, fps);
   const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral" };
   const breathe = (L.breath - 1) * 90;
-  const p: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], ...pose };
+  const p: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], ...D.stance, ...pose };
   return (
     <Figure
       pose={p}
       look={D.look}
       position={position}
-      scale={scale}
+      scale={scale * (D.h ?? 1)}
       facing={facing}
       ink={ink}
       boil={boil}
@@ -656,3 +796,25 @@ export const Mjolnir: React.FC<{ position?: [number, number, number]; rotation?:
     <InkShape pts={[[0.05, 0.34], [0.18, 0.34], [0.18, 0.55], [0.05, 0.55]]} fill="#7E869C" ink={0} z={0.003} seed="mj-s" />
   </group>
 );
+
+/** Stormbreaker on its own (ripped away, thrown, stuck in the ground). The grip is at the origin, the head points up, the blade toward +x. */
+export const Stormbreaker: React.FC<{ position?: [number, number, number]; rotation?: number; scale?: number; boil?: number; glow?: number; seed?: number; tint?: string }> = ({ position = [0, 0, 0], rotation = 0, scale = 1, boil = 0, glow = 0, seed = 0, tint }) => (
+  <group position={position} rotation={[0, 0, rotation]} scale={scale}>
+    {axeParts([0, 0], [0, 1], glow, seed).map((a, i) => (
+      <InkShape key={a.key} pts={a.smoothing ? smooth(a.pts, a.smoothing) : a.pts} fill={tint && a.key.startsWith("ax-z") ? tint : a.fill} ink={a.ink ? 0.026 : 0} inkZ={-0.02} z={0.001 + i * 0.0012} boil={boil} seed={a.key} />
+    ))}
+  </group>
+);
+/** How tall each character stands against scale 1 (for placing things at eye height: eyes are at 2.41 x scale x this). */
+export const heroHeight = (who: HeroWho) => DEFS[who].h ?? 1;
+
+/** Where a character's joints are for a pose, in the units of `position` at scale 1 (feet at the origin, before `facing`). */
+export const heroJoints = (who: HeroWho, pose: Partial<Pose>) => {
+  const D = DEFS[who];
+  const h = D.h ?? 1;
+  const b = D.look.build ?? 1;
+  const S = solve({ view: 0, legR: [6, 2], legL: [-6, -2], ...D.stance, ...pose, shoulders: 0.78 + 0.22 * ((b - 0.7) / 0.3) });
+  const m = (q: Pt): Pt => [q[0] * h, q[1] * h];
+  const arm = (A: typeof S.armR) => ({ sh: m(A.sh), el: m(A.el), ha: m(A.ha), tip: m(A.tip) });
+  return { h, armR: arm(S.armR), armL: arm(S.armL), neck: m(S.neck), hip: m(S.hip), chest: m(S.sp(0, 0.7)) };
+};

@@ -9,7 +9,7 @@ import { FigureCtx } from "./Figure";
 // are part of the drawing, so every man gets his own head.
 
 export type HairM = "crop" | "part" | "spike" | "long" | "swept" | "none";
-export type BeardM = "full" | "goatee" | "stubble" | "none";
+export type BeardM = "full" | "short" | "goatee" | "stubble" | "none";
 export type ManOpts = {
   skin: string;
   iris: string;
@@ -44,14 +44,23 @@ export type ManOpts = {
 };
 
 const INK = "#14101A";
+/** Shortens and narrows everything below the mouth: a compact jaw and a small chin. */
+export const jawFit = (pts: Pt[]): Pt[] =>
+  pts.map(([x, y]) => {
+    if (y >= 0.08) return [x, y] as Pt;
+    const t = Math.min(1, (0.08 - y) / 0.125);
+    return [x * (1 - 0.3 * t), 0.08 + (y - 0.08) * 0.64] as Pt;
+  });
 
-export const drawFaceM = (c: FigureCtx, o: ManOpts): React.ReactNode[] => {
+export const drawFaceM = (c0: FigureCtx, o: ManOpts): React.ReactNode[] => {
+  const c: FigureCtx = { ...c0, H: (pts: Pt[]) => c0.H(jawFit(pts)) };
   const { skin, iris, mood = "neutral", blink = 0, gaze = [0, 0], browLift = 0, age = 0, hair = "none", beard = "none" } = o;
-  const jw = 0.014 * (o.jaw ?? 0.6);
+  const jw = 0.01 * (o.jaw ?? 0.6);
   const sh = (k: number) => mixHex(skin, "#5A1A30", k);
   const out: React.ReactNode[] = [];
   const hairC = o.hairColor ?? o.brow;
   const beardC = o.beardColor ?? hairC;
+  const bearded = beard === "full" || beard === "short" || beard === "goatee";
   const mx = (s: number, pts: Pt[]): Pt[] => (s > 0 ? pts : pts.map(([x, y]) => [-x, y] as Pt).reverse());
 
   // --- skull
@@ -101,7 +110,14 @@ export const drawFaceM = (c: FigureCtx, o: ManOpts): React.ReactNode[] => {
   if (o.scar) out.push(c.stroke(c.H([[0.07, 0.36], [0.088, 0.3], [0.096, 0.205]]), 0.009, "m-scar", mixHex(skin, "#8A2A2A", 0.65)));
 
   // --- beard (under the nose and mouth lines)
-  if (beard === "full") {
+  if (beard === "short") {
+    // trimmed close: a band along the jaw, a moustache, bare cheeks
+    const B: Pt[] = [[-0.17, 0.21], [-0.168, 0.14], [-0.154 - jw, 0.06], [-0.11 - jw, -0.016], [-0.054, -0.047], [0.054, -0.047], [0.11 + jw, -0.016], [0.154 + jw, 0.06], [0.168, 0.14], [0.17, 0.21], [0.152, 0.13], [0.128, 0.07], [0.09, 0.058], [0.066, 0.092], [0.045, 0.121], [0.02, 0.116], [0, 0.111], [-0.02, 0.116], [-0.045, 0.121], [-0.066, 0.092], [-0.09, 0.058], [-0.128, 0.07], [-0.152, 0.13]];
+    out.push(c.detail(c.H(B), beardC, "m-beard", 0.013, 1));
+    out.push(c.detail(c.H([[0.054, -0.047], [0.11 + jw, -0.016], [0.154 + jw, 0.06], [0.168, 0.14], [0.169, 0.2], [0.152, 0.13], [0.128, 0.07], [0.095, 0.03]]), mixHex(beardC, "#1A0A14", 0.36), "m-beardsh", 0, 1));
+    out.push(c.detail(c.H([[-0.03, 0.062], [0.03, 0.062], [0.02, 0.04], [-0.02, 0.04]]), mixHex(beardC, "#1A0A14", 0.3), "m-soul", 0, 1));
+    for (const [x0, y0, dx] of [[-0.13, 0.07, 0.01], [-0.085, 0.03, 0.006], [0.085, 0.03, -0.006], [0.13, 0.07, -0.01], [-0.035, 0.0, 0.003], [0.035, 0.0, -0.003]]) out.push(c.stroke(c.H([[x0, y0], [x0 + dx, y0 - 0.028]]), 0.006, `m-bt${x0}${y0}`, mixHex(beardC, "#1A0A14", 0.45)));
+  } else if (beard === "full") {
     const B: Pt[] = [[-0.172, 0.25], [-0.173, 0.15], [-0.157 - jw, 0.06], [-0.112 - jw, -0.02], [-0.054, -0.052], [0.054, -0.052], [0.112 + jw, -0.02], [0.157 + jw, 0.06], [0.173, 0.15], [0.172, 0.25], [0.153, 0.16], [0.12, 0.105], [0.078, 0.108], [0.045, 0.124], [0.02, 0.118], [0, 0.113], [-0.02, 0.118], [-0.045, 0.124], [-0.078, 0.108], [-0.12, 0.105], [-0.153, 0.16]];
     out.push(c.detail(c.H(B), beardC, "m-beard", 0.016, 1));
     out.push(c.detail(c.H([[0.054, -0.058], [0.114 + jw, -0.022], [0.16 + jw, 0.06], [0.171, 0.15], [0.171, 0.24], [0.153, 0.16], [0.12, 0.105], [0.095, 0.04]]), mixHex(beardC, "#1A0A14", 0.38), "m-beardsh", 0, 1));
@@ -118,15 +134,15 @@ export const drawFaceM = (c: FigureCtx, o: ManOpts): React.ReactNode[] => {
   out.push(c.detail(c.H([[0.006, 0.278], [0.03 * nw, 0.17], [0.042 * nw, 0.146], [0.02, 0.13], [0.008, 0.15]]), sh(0.28), "m-nosesh", 0, 1));
   out.push(c.stroke(c.H([[-0.012, 0.272], [-0.017, 0.2]]), 0.006, "m-bridge", sh(0.45)));
   out.push(c.stroke(c.H([[-0.032 * nw, 0.152], [-0.024 * nw, 0.136], [0, 0.128], [0.026 * nw, 0.136], [0.034 * nw, 0.152]]), 0.011, "m-nose"));
-  if (beard !== "full" && beard !== "goatee") out.push(c.detail(c.H([[-0.026, 0.126], [0.03, 0.126], [0.018, 0.112], [-0.014, 0.112]]), sh(0.26), "m-undernose", 0, 1));
+  if (!bearded) out.push(c.detail(c.H([[-0.026, 0.126], [0.03, 0.126], [0.018, 0.112], [-0.014, 0.112]]), sh(0.26), "m-undernose", 0, 1));
   if (age > 0.3 || stern > 0.8) for (const s of [-1, 1]) out.push(c.stroke(c.H(mx(s, [[0.042 * nw, 0.148], [0.064, 0.112], [0.068, 0.09]])), 0.007, `m-fold${s}`, sh(0.55)));
 
   // --- mouth: one firm line
   const up = mood === "smirk" ? 0.02 : 0;
   const cd = mood === "smirk" ? 0 : 0.004 + 0.006 * stern;
-  out.push(c.detail(c.H([[-0.04, 0.085], [0, 0.082], [0.042, 0.085 + up * 0.6], [0.026, 0.068], [0, 0.064], [-0.026, 0.068]]), mixHex(skin, "#9A4A4A", beard === "full" || beard === "goatee" ? 0.5 : 0.3), "m-lipL", 0, 1));
+  out.push(c.detail(c.H([[-0.04, 0.085], [0, 0.082], [0.042, 0.085 + up * 0.6], [0.026, 0.068], [0, 0.064], [-0.026, 0.068]]), mixHex(skin, "#9A4A4A", bearded ? 0.5 : 0.3), "m-lipL", 0, 1));
   out.push(c.stroke(c.H([[-0.064, 0.088 - cd], [-0.025, 0.09], [0, 0.087], [0.025, 0.09], [0.066, 0.088 - cd + up]]), 0.013, "m-mouth"));
-  if (beard !== "full" && beard !== "goatee") {
+  if (!bearded) {
     out.push(c.detail(c.H([[-0.03, 0.06], [0.03, 0.06], [0.018, 0.05], [-0.018, 0.05]]), sh(0.2), "m-underlip", 0, 1));
     out.push(c.stroke(c.H([[-0.034, 0.03], [0, 0.022], [0.034, 0.03]]), 0.007, "m-chin", sh(0.5)));
     if (o.cleft) out.push(c.stroke(c.H([[0, 0.02], [0, -0.022]]), 0.008, "m-cleft", sh(0.55)));
