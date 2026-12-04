@@ -1,0 +1,17 @@
+{
+  "title": "Who is on Doctor Doom's side - and are the Avengers doomed?",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "speaker": "narrator", "text": "Doctor Doom is not coming alone... and the Avengers might already be doomed." },
+    { "id": "sent", "speaker": "narrator", "text": "First: an army of Sentinels. Robots built to hunt the X-Men... now working for him." },
+    { "id": "witch", "speaker": "narrator", "text": "Second: his three Latverian witches. One of them is the Scarlet Witch." },
+    { "id": "thor", "speaker": "narrator", "text": "And Thor? He attacks Doom... and it does not go to plan." },
+    { "id": "how", "speaker": "narrator", "text": "So how do the Avengers stop him?" },
+    { "id": "teams", "speaker": "narrator", "text": "Three teams have to fight as one. The Avengers. The X-Men. The Fantastic Four." },
+    { "id": "fight", "speaker": "narrator", "text": "But in the trailer... they're fighting each other." },
+    { "id": "miracle", "speaker": "narrator", "text": "Even Thor says it: We're going to need a miracle." },
+    { "id": "end", "speaker": "narrator", "text": "So... are they doomed?" }
+  ]
+}
