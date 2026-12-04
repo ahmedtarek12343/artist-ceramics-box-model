@@ -118,16 +118,15 @@ const Counter = ({t}) => {
   );
 };
 
-// ---------- thumbnail text ----------
+// ---------- thumbnail text: everything important sits in the centre square, which is what grid views keep ----------
 const ThumbText = () => {
   const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '26px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2, whiteSpace: 'nowrap'};
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', top: 70, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
-        <div style={{...big, fontSize: 122, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>I pressed it</div>
-        <div style={{...big, fontSize: 196, color: '#ffe03a', textShadow: '0 16px 0 #1b1114', marginTop: 16}}>46 times</div>
+      <div style={{position: 'absolute', top: 462, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
+        <div style={{...big, fontSize: 118, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>I pressed it</div>
+        <div style={{...big, fontSize: 190, color: '#ffe03a', textShadow: '0 16px 0 #1b1114', marginTop: 14}}>46 times</div>
       </div>
-      <div style={{position: 'absolute', top: 1610, left: 0, right: 0, fontFamily: HAND, fontSize: 140, lineHeight: 1, color: '#fffaf0', WebkitTextStroke: '18px #351f22', paintOrder: 'stroke fill', transform: 'rotate(-4deg)', textAlign: 'center'}}>big mistake.</div>
     </AbsoluteFill>
   );
 };

@@ -532,8 +532,8 @@ SHOT.thumb = (W, t) => {
   headChicken(W, H0[0], HEAD_Y, H0[2], 0.5);
   const d = W.duck; d.root.visible = true; d.root.position.set(1.05, 0, 1.25); d.root.rotation.y = -0.55; d.setEyes('angry');
   d.body.position.y = 0.22; d.wings[0].rotation.z = -2.5; d.wings[1].rotation.z = 2.5; d.beakLo.position.y = -0.04; d.bag.visible = false;
-  W.moon.visible = true; W.moon.position.set(-0.4, 17.6, -35); W.moon.rotation.set(0.35, 0.05, -0.22); W.moon.scale.setScalar(0.5); W.moonFaceMat.map = W.moonFaces.worried;
-  W.cam = {p: [1.15, 1.55, 5.9], l: [0.05, 2.5, 0], fov: 50, roll: 0, raw: true}; W.dof = 0.22; W.focus = 5.6;
+  W.moon.visible = true; W.moon.position.set(-1.4, 24.7, -31); W.moon.rotation.set(0.5, 0.05, -0.22); W.moon.scale.setScalar(0.5); W.moonFaceMat.map = W.moonFaces.worried;
+  W.cam = {p: [1.3, 1.5, 7.0], l: [0.05, 3.0, 0], fov: 50, roll: 0, raw: true}; W.dof = 0.22; W.focus = 6.8;   // subject kept inside the centre square
 };
 
 export function shotAt(t) {
