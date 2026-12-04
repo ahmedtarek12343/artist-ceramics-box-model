@@ -406,7 +406,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const sAt: V3 = [1.9, 0, -3.7];
     const tgt: V3 = [1.85, 5.35, -3.5];
     // he steps in, plants his feet, and the recoil slides him back
-    const cx = track(F, [[C.robots, -1.6], [C.robots + 9, -1.0, "out"], [tFire, -1.0], [tFire + 5, -1.2, "out"], [C.now, -1.26]]);
+    const cx = track(F, [[C.robots, -1.5], [C.robots + 9, -0.85, "out"], [tFire, -0.85], [tFire + 5, -1.0, "out"], [C.now, -1.04]]);
     const cz = 1.9;
     const base = keyed(F, [[C.robots, CY.ready], [tFire - 9, CY.ready], [tFire - 3, CY.wind, "out"], [tFire + 1, CY.fireUp, "snap"], [tEnd, CY.fireUp], [tEnd + 4, CY.ready, "io"]]);
     // his head follows the line from the visor to the Sentinel's chest (he tucks his chin for the wind-up)
