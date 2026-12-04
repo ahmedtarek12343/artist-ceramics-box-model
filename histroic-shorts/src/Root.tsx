@@ -9,6 +9,7 @@ import { SpideyTest } from "./scenes/SpideyTest";
 import { SpideyDoomsday, SPIDEY_TOTAL_FRAMES } from "./scenes/SpideyDoomsday";
 import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
 import { FLASH_TOTAL_FRAMES, FlashUnbeatable } from "./scenes/FlashUnbeatable";
+import { CastSheet } from "./scenes/CastSheet";
 import { ARMY_TOTAL_FRAMES, DoomArmy } from "./scenes/DoomArmy";
 import { DoomTony, TONY_TOTAL_FRAMES } from "./scenes/DoomTony";
 import { DoomWitches, WITCHES_TOTAL_FRAMES } from "./scenes/DoomWitches";
@@ -30,6 +31,8 @@ export const Root: React.FC = () => (
     <Composition id="BuddySheet" component={BuddySheet} durationInFrames={30} fps={30} width={1080} height={1920} />
     {/* "Why the Flash is impossible to defeat" */}
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="HeadSheet" component={CastSheet} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="CastSheet" component={CastSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="DoomArmy" component={DoomArmy} durationInFrames={ARMY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomTony" component={DoomTony} durationInFrames={TONY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomWitches" component={DoomWitches} durationInFrames={WITCHES_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
