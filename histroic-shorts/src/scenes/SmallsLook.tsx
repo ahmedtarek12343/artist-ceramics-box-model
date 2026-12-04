@@ -1,14 +1,12 @@
 import React, { useMemo } from "react";
 import { AbsoluteFill, random, useCurrentFrame } from "remotion";
 import * as THREE from "three";
-import { Figure, FigureCtx, Look } from "../characters/Figure";
+import { Stick } from "../characters/Stick";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Casts, Glow, RealStage } from "../comic3d/RealStage";
 
 type V3 = [number, number, number];
 const WARM = "#FFB45A";
-const SMALLS: Look = { kind: "civ", torso: "#24304F", arm: "#24304F", fore: "#24304F", hand: "#7A4A2E", leg: "#3B3A44", shin: "#3B3A44", foot: "#17131C", skin: "#7A4A2E", hair: "#17110F", hairStyle: "short", build: 0.86 };
-
 /** Text painted on a canvas (ship's name, signs). */
 const useLabel = (text: string, color: string, bg: string | null, w = 1024, h = 192) =>
   useMemo(() => {
@@ -57,27 +55,7 @@ const useWaterNormal = () =>
     return t;
   }, []);
 
-/** The captain's straw hat (drawn in head space). */
-const strawHat = (c: FigureCtx) => {
-  const STRAW = "#E8C56A";
-  const el = (cx: number, cy: number, rx: number, ry: number, n = 18) => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * Math.PI * 2) * rx, cy + Math.sin((i / n) * Math.PI * 2) * ry] as [number, number]);
-  return [
-    c.detail(c.H(el(0, 0.4, 0.4, 0.07)), STRAW, "brim", 0.02, 1),
-    c.detail(c.H([[-0.2, 0.4], [-0.19, 0.6], [-0.12, 0.66], [0.12, 0.66], [0.19, 0.6], [0.2, 0.4]]), STRAW, "crown", 0.02, 1),
-    c.detail(c.H([[-0.2, 0.41], [-0.197, 0.48], [0.197, 0.48], [0.2, 0.41]]), "#2A2338", "band", 0.012),
-    c.detail(c.H([[-0.14, 0.6], [-0.1, 0.635], [0.02, 0.64], [-0.02, 0.6]]), c.lite(STRAW, 0.4), "hatshine", 0, 1),
-  ];
-};
-/** Brass buttons and lapels on the captain's coat. */
-const coat = (c: FigureCtx) => {
-  const sh = c.S.neck;
-  const hip = c.S.hip ?? [sh[0], sh[1] - 0.9];
-  const at = (t: number, dx: number): [number, number] => [sh[0] + (hip[0] - sh[0]) * t + dx, sh[1] + (hip[1] - sh[1]) * t];
-  const dot = (p: [number, number], k: string) => c.detail(Array.from({ length: 8 }, (_, i) => [p[0] + Math.cos(i * 0.785) * 0.026, p[1] + Math.sin(i * 0.785) * 0.026] as [number, number]), "#F2C24A", k, 0.008);
-  return [0.3, 0.5, 0.7, 0.9].flatMap((t, i) => [dot(at(t, -0.07), `bl${i}`), dot(at(t, 0.07), `br${i}`)]);
-};
-
-export type SmallsLookProps = { shot?: "wide" | "close" };
+export type SmallsLookProps = { shot?: "wide" | "close" | "deck" };
 
 /** Look test for the "lit 3D set" style: the steamer Planter at night, and Robert Smalls at the wheel. */
 export const SmallsLook: React.FC<SmallsLookProps> = ({ shot = "wide" }) => {
@@ -207,8 +185,8 @@ export const SmallsLook: React.FC<SmallsLookProps> = ({ shot = "wide" }) => {
       </mesh>
       <Glow at={[-7, D1 + 2.3, 4.1]} size={7} color={WARM} k={0.22} />
       {/* lanterns, flag pole */}
-      {lantern([14.5, D1 + 2.2, 0], "lb")}
-      {B([14.5, D1 + 1.0, 0], [0.12, 2.1, 0.12], M.iron)}
+      {lantern([14.5, D1 + 2.9, 0], "lb", 60)}
+      {B([14.5, D1 + 1.35, 0], [0.12, 2.8, 0.12], M.iron)}
       {lantern([-15.5, D1 + 2.6, 2.6], "ls", 20)}
       {B([-16.5, D1 + 3, 0], [0.12, 6, 0.12], M.wood)}
     </group>
@@ -233,7 +211,9 @@ export const SmallsLook: React.FC<SmallsLookProps> = ({ shot = "wide" }) => {
   const cam: CameraShot =
     shot === "wide"
       ? { position: [42 + Math.sin(F * 0.01) * 0.6, 6.4, 25], lookAt: [3, 9.2, 0], fov: 52, roll: -2 }
-      : { position: [6.9, D2 + 2.55, 5.3], lookAt: [4.75, D2 + 2.3, 0], fov: 38, roll: 1.5 };
+      : shot === "deck"
+        ? { position: [14.6, D1 + 2.0, 9.6], lookAt: [11.6, D1 + 1.7, 0.8], fov: 40, roll: -1 }
+        : { position: [6.9, D2 + 2.55, 5.3], lookAt: [4.75, D2 + 2.3, 0], fov: 38, roll: 1.5 };
 
   return (
     <AbsoluteFill style={{ background: "#050816" }}>
@@ -263,18 +243,15 @@ export const SmallsLook: React.FC<SmallsLookProps> = ({ shot = "wide" }) => {
         {fort([-40, 0, -190], 1.2, "f2")}
         {ship}
         <Casts>
-          <Figure
-            pose={{ view: 0, head: -3, armR: [62, 96], armL: [-12, -6], legR: [5, 2], legL: [-5, -2] }}
-            look={SMALLS}
-            position={[4.3, D2 + 0.12, 0.45]}
-            scale={1}
-            eyes="angry"
-            mouth="flat"
-            shadow={false}
-            name="smalls"
-            over={coat}
-            top={strawHat}
-          />
+{shot === "deck" ? (
+            <>
+              <Stick position={[12.7, D1 + 0.12, 1.2]} skin="#7A4A2E" top="#24304F" hat="straw" buttons eyes="sly" mouth="smile" armR={[118, 0.5]} armL={[10, 0.3]} look={[0.6, 0]} name="smalls" />
+              <Stick position={[10.5, D1 + 0.12, 0.7]} scale={0.94} skin="#8A5636" top="#6B8F5E" hat="bonnet" hatColor="#EDE6D2" eyes="wide" mouth="open" armR={[30, 0.4]} armL={[40, 0.4]} look={[0.8, 0.2]} name="hannah" />
+              <Stick position={[11.5, D1 + 0.12, 2.3]} scale={0.6} skin="#7A4A2E" top="#C9A24A" eyes="happy" mouth="smile" armR={[150, 0.3]} armL={[150, 0.3]} name="kid" />
+            </>
+          ) : (
+            <Stick position={[4.3, D2 + 0.12, 0.45]} skin="#7A4A2E" top="#24304F" hat="straw" buttons eyes="angry" mouth="flat" armR={[80, -0.35]} armL={[12, 0.3]} look={[0.5, 0]} name="smalls" />
+          )}
         </Casts>
       </RealStage>
       {/* grade: darker corners, a touch of warmth in the middle */}
