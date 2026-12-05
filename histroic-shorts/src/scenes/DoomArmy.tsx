@@ -89,9 +89,9 @@ const cloudPts = (cw: number, ch: number, seed: number): Pt[] =>
   });
 const ROCKS: [number, number, number, number][] = [[-2.9, -1.9, 0.7, 0], [2.7, -2.3, 0.9, 1], [-1.3, -3.7, 0.5, 2], [1.6, -4.5, 0.6, 3], [-4.6, -3.2, 1.2, 4], [4.8, -3.5, 1.3, 5], [0.4, -6.9, 0.8, 6], [-2.3, -8.2, 1.1, 7], [2.5, -9.2, 1.0, 0]];
 
-export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string; thumbShot?: "catch" | "army" }> = ({ audio = true, thumb, thumbShot = "catch" }) => {
   const liveFrame = useCurrentFrame();
-  /** `thumb` freezes the moment Doom holds Stormbreaker in one hand and swaps the captions for the thumbnail text ("LINE|LINE"). */
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"). `thumbShot` picks the picture: "catch" = Doom holds Stormbreaker in one hand, "army" = Doom in front of his army. */
   const F = thumb ? C.doomT + 7 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
@@ -158,6 +158,10 @@ export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio 
     );
   };
   const lines = (t: number, cx: number, cy: number, color = "#FFFFFF", inner = 400, len = 12) => (F >= t && F < t + len ? <SpeedLines cx={cx} cy={cy} seed={f2} color={color} opacity={Math.min(1, 1.3 * hit(t, len * 0.45))} inner={inner} /> : null);
+  const thumbText = (xs: number[], ys: number[], sizes: number[], rot: number[]) =>
+    (thumb ?? "").split("|").map((line, i) => (
+      <ActionWord key={i} text={line} x={w * xs[i % 2]} y={h * ys[i % 2]} start={-40} size={sizes[i % 2]} rotate={rot[i % 2]} color={i % 2 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i % 2 ? "#FFFFFF" : undefined} />
+    ));
   const WT = (who: WitchWho, at: V3, p: Partial<WitchProps> = {}) => {
     const i = WHO.indexOf(who);
     return <Witch key={who} who={who} color={ROBE[who]} scale={1.02} boil={boil} shadowColor={P.shadow} name={who} frame={f2} fps={fps} {...p} position={[at[0], at[1] + bob(i), at[2]]} armL={(p.armL ?? 8) + sway(i)} armR={(p.armR ?? 8) - sway(i)} />;
@@ -312,6 +316,25 @@ export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio 
         </ComicStage>
         {lines(C.alone, 0.5, 0.45, "#FFFFFF", 430)}
         <Caption lines={["DOOM IS NOT", "*COMING ALONE*"]} start={-12} end={cutB} y={CAP_Y} size={118} highlight={GREEN} />
+      </>
+    );
+  };
+  // The second thumbnail: Doom, arms wide, in front of everything he brings with him.
+  const thumbArmy = () => {
+    const cam: CameraShot = { position: [-0.4, 0.85, 6.2], lookAt: [0, 2.72, -1.6], fov: 52, roll: -4 };
+    return (
+      <>
+        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam}>
+          {battle(warPalette, GREEN, "#E2EAFF", { sunColor: "#B8FF9A" })}
+          {HSENT.map(([x, z], i) => SN([x, 0, z], `s${i}`, { glow: 1, armR: i % 2 ? 145 : 10, armL: i % 2 ? 10 : 145 }))}
+          {WT("hela", [0, 3.7, -3.4], { glow: 1, glowColor: GREEN, armL: 40, armR: 40 })}
+          {WT("wanda", [-1.95, 1.7, -2.2], { glow: 0.9, glowColor: GREEN, armL: 30, armR: 8 })}
+          {WT("clea", [1.95, 1.7, -2.2], { glow: 0.9, glowColor: GREEN, armL: 8, armR: 30 })}
+          {glowLight([0, 2.4, 1.6], GREEN, 1.15, 7)}
+          {DM({ eyeGlow: 1, armL: 104, armR: 104, foreL: 28, foreR: 28, magic: 1.15, head: 0 })}
+        </ComicStage>
+        <SpeedLines cx={0.5} cy={0.47} seed={5} color="#FFFFFF" opacity={0.45} inner={560} />
+        {thumbText([0.4, 0.56], [0.735, 0.835], [200, 260], [-6, -3])}
       </>
     );
   };
@@ -672,9 +695,7 @@ export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio 
         {thumb ? (
           <>
             <SpeedLines cx={0.52} cy={0.36} seed={3} color="#FFFFFF" opacity={0.5} inner={520} />
-            {thumb.split("|").map((line, i) => (
-              <ActionWord key={i} text={line} x={w * [0.3, 0.44][i % 2]} y={h * [0.655, 0.755][i % 2]} start={-40} size={[210, 250][i % 2]} rotate={[-7, -4][i % 2]} color={i % 2 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i % 2 ? "#FFFFFF" : undefined} />
-            ))}
+            {thumbText([0.3, 0.44], [0.655, 0.755], [210, 250], [-7, -4])}
           </>
         ) : (
           <>
@@ -885,7 +906,7 @@ export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio 
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF", fontFamily: COMIC_FONT }}>
-      {thumb ? <AbsoluteFill>{thorShot(1)()}</AbsoluteFill> : null}
+      {thumb ? <AbsoluteFill>{(thumbShot === "army" ? thumbArmy : thorShot(1))()}</AbsoluteFill> : null}
       {(thumb ? [] : shots).map((s, i) => {
         const next = shots[i + 1];
         const to = next ? next.from + (next.push ? PUSH : 0) : C.end + 30;
