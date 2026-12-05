@@ -38,6 +38,7 @@ export const Root: React.FC = () => (
     <Composition id="DoomArmy" component={DoomArmy} durationInFrames={ARMY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="ArmyThumbnail" component={DoomArmy} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "ONE|HAND" }} />
       <Composition id="ArmyThumbnail2" component={DoomArmy} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "DOOM'S|ARMY", thumbShot: "army" as const }} />
+      <Composition id="ArmyThumbnail3" component={DoomArmy} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "DOOM'S|ARMY", thumbShot: "loom" as const }} />
     <Composition id="DoomTony" component={DoomTony} durationInFrames={TONY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomWitches" component={DoomWitches} durationInFrames={WITCHES_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* Still thumbnail for the witches Short ("|" splits the text: left, right, centre). */}
