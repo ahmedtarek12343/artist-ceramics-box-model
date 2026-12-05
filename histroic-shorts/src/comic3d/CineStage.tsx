@@ -266,6 +266,7 @@ export const CineStage: React.FC<CineStageProps> = ({ camera, sky = "#000000", f
           camera={{ fov: camera.fov ?? 40, position: camera.position, near: NEAR, far: FAR }}
           onCreated={({ gl }) => {
             gl.shadowMap.type = THREE.PCFSoftShadowMap;
+            gl.localClippingEnabled = true;
           }}
         >
           <color attach="background" args={[sky]} />
@@ -319,6 +320,37 @@ export const Casts: React.FC<{ children: React.ReactNode }> = ({ children }) => 
   useFrame(() => {
     ref.current?.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) o.castShadow = true;
+    });
+  }, -2);
+  return <group ref={ref}>{children}</group>;
+};
+
+/**
+ * Cuts everything under it with a plane given in world space: the side the normal points to stays.
+ * Two copies of a card, each cut on opposite sides of the same plane, tear one figure into two halves.
+ */
+export const Clip: React.FC<{ normal: [number, number, number]; point: [number, number, number]; children: React.ReactNode }> = ({ normal, point, children }) => {
+  const ref = useRef<THREE.Group>(null);
+  const plane = useMemo(() => new THREE.Plane(), []);
+  const clones = useMemo(() => new Map<THREE.Material, THREE.Material>(), []);
+  useEffect(() => () => clones.forEach((m) => m.dispose()), [clones]);
+  useFrame(() => {
+    plane.normal.set(...normal).normalize();
+    plane.constant = -plane.normal.dot(new THREE.Vector3(...point));
+    ref.current?.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      const mat = m.material as THREE.Material;
+      if (mat.userData.clipped) return;
+      let c = clones.get(mat);
+      if (!c) {
+        c = mat.clone();
+        c.onBeforeCompile = mat.onBeforeCompile;
+        c.clippingPlanes = [plane];
+        c.userData = { clipped: true };
+        clones.set(mat, c);
+      }
+      m.material = c;
     });
   }, -2);
   return <group ref={ref}>{children}</group>;

@@ -30,6 +30,16 @@ export const FRONT = {
   lift: { view: 0, armR: [164, 174], armL: [-164, -174], legR: [12, 4], legL: [-12, -4] } as Pose,
   /** The same with the elbows bent: the bottom of the press. */
   liftLow: { view: 0, armR: [128, 190], armL: [-128, -190], legR: [16, 2], legL: [-16, -2] } as Pose,
+  /** Arms a little out from the sides, palms open: power gathering. */
+  rise: { view: 0, head: -4, armR: [38, 30], armL: [-38, -30], legR: [6, 2], legL: [-8, -6] } as Pose,
+  /** Both arms up and bent, fists by the head: a flex. */
+  flex: { view: 0, head: -5, armR: [82, 168], armL: [-82, -168], legR: [9, 2], legL: [-10, -6] } as Pose,
+  /** Holding a body across overhead, one hand at each end. */
+  grip: { view: 0, head: -8, armR: [138, 164], armL: [-138, -164], legR: [8, 2], legL: [-9, -6] } as Pose,
+  /** The same, hands pulled in before the tear. */
+  gripIn: { view: 0, head: -10, armR: [150, 176], armL: [-150, -176], legR: [10, 0], legL: [-11, -8] } as Pose,
+  /** Arms ripped wide apart. */
+  tear: { view: 0, head: -4, armR: [108, 118], armL: [-108, -118], legR: [10, 2], legL: [-12, -6] } as Pose,
   /** Curled in on himself. */
   cower: { view: 0, lean: 0, head: 14, armR: [40, 150], armL: [-40, -150], legR: [10, -4], legL: [-10, 4] } as Pose,
 };

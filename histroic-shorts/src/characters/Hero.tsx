@@ -11,7 +11,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares";
 
 export type HeroProps = {
   who: HeroWho;
@@ -69,12 +69,14 @@ const star = (cx: number, cy: number, r: number): Pt[] =>
 const shadeOf = (col: string, k = 0.4) => mixHex(col, "#3A0A28", k);
 
 // ---- shared costume pieces -------------------------------------------------------------------------------
-const cape = (c: FigureCtx, x: X, color: string, wide = 1): React.ReactNode[] => {
+const cape = (c: FigureCtx, x: X, color: string, wide = 1, inner?: string): React.ReactNode[] => {
   const sp = c.S.sp;
   const sw = x.L.sway * 0.035;
   return [
     c.shape([sp(-0.34, 0.98), sp(0.34, 0.98), [0.6 * wide + sw, 0.5], [0.68 * wide + sw * 1.5, 0.06], [0.3 + sw, 0.0], [0, 0.07], [-0.3 + sw, 0.0], [-0.68 * wide + sw * 1.5, 0.06], [-0.6 * wide + sw, 0.5]], color, "cape", { smoothing: 2 }),
     c.detail([sp(0.2, 0.9), [0.58 * wide + sw, 0.5], [0.66 * wide + sw * 1.5, 0.08], [0.36 + sw, 0.03], [0.42, 0.5]], shadeOf(color), "capesh", 0, 2),
+    // the inside of the cape, in shadow behind the legs, so boots of the same colour still read
+    inner ? c.detail([sp(-0.26, 0.3), sp(0.26, 0.3), [0.4 + sw, 0.3], [0.34 + sw, 0.035], [0, 0.1], [-0.34 + sw, 0.035], [-0.4 + sw, 0.3]], inner, "capein", 0, 2) : null,
   ];
 };
 /** A cowl / helmet that leaves the face open from the brow down. */
@@ -669,7 +671,7 @@ const DEFS: Record<HeroWho, Def> = {
     stance: { legR: [9, 1], legL: [-9, -1] },
     look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: "#F0BE96", leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.17 },
     gc: "#FF3A2A",
-    under: (c, x) => cape(c, x, "#D0202A", 1.08),
+    under: (c, x) => cape(c, x, "#D0202A", 1.08, "#8E1226"),
     over: (c) => {
       const sp = c.S.sp;
       const e = sp(0, 0.735);
@@ -720,7 +722,7 @@ const DEFS: Record<HeroWho, Def> = {
     stance: { legR: [9, 1], legL: [-9, -1] },
     look: { kind: "civ", torso: "#F2C230", arm: "#F2C230", fore: "#2448B0", hand: "#2448B0", leg: "#F2C230", shin: "#2448B0", foot: "#2448B0", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 1.15 },
     gc: "#FFE27A",
-    under: (c, x) => cape(c, x, "#2448B0", 1.08),
+    under: (c, x) => cape(c, x, "#2448B0", 1.08, "#16286A"),
     over: (c) => {
       const sp = c.S.sp;
       const b = sp(0, 0.13);
@@ -754,6 +756,39 @@ const DEFS: Record<HeroWho, Def> = {
       top: (c, x) => drawFaceSide(c, { skin: "#F0C09A", brow: "#B08A2E", iris: x.glow > 0.85 ? "#FFF6C0" : "#4A9AE8", sclera: x.glow > 0.85 ? "#FFE27A" : undefined, mood: x.mood, blink: x.L.blink, hair: "long", hairColor: "#F2D668", swing: x.wind }),
       last: (c) => [cuffOf(c, "armR", "#1A3484")],
     },
+  },
+  // Ares, god of war: black armour with a skull on the chest, bare arms, bracers, a crested helmet.
+  ares: {
+    h: 1.1,
+    arms: [14, 14],
+    stance: { legR: [10, 1], legL: [-10, -1] },
+    look: { kind: "civ", torso: "#2C2E3E", arm: "#D9A27A", fore: "#4A4E66", hand: "#D9A27A", leg: "#24252F", shin: "#4A4E66", foot: "#1E1F28", skin: "#D9A27A", hair: "#D9A27A", hairStyle: "bald", build: 1.22 },
+    over: (c) => {
+      const sp = c.S.sp;
+      const e = sp(0, 0.74);
+      return [
+        torsoShade(c, "#2C2E3E"),
+        ...muscles(c, "#2C2E3E"),
+        // the skull on the chest
+        c.detail(ellipse(e[0], e[1] + 0.03, 0.105, 0.1, 14), "#D8DCE6", "skull", 0.012),
+        c.detail([sp(-0.06, 0.69), sp(0.06, 0.69), sp(0.05, 0.585), sp(-0.05, 0.585)], "#D8DCE6", "skullJ", 0.012),
+        ...[-1, 1].map((sd) => c.detail(ellipse(e[0] + sd * 0.042, e[1] + 0.035, 0.026, 0.03, 8), "#14101A", `skE${sd}`)),
+        c.stroke([sp(0, 0.67), sp(0, 0.6)], 0.008, "skT", "#14101A"),
+        ...[-0.13, -0.045, 0.045, 0.13].map((dx, i) => c.detail([sp(dx - 0.038, 0.06), sp(dx + 0.038, 0.06), sp(dx + 0.036, -0.13), sp(dx, -0.17), sp(dx - 0.036, -0.13)], i % 2 ? "#7A1620" : "#9A1E28", `tas${i}`, 0.01)),
+        ...belt(c, "#5A4630", "#C9A040"),
+        ...boots(c, "#4A4E66", "#6A6F8C"),
+        ...cuffs(c, "#6A6F8C"),
+      ];
+    },
+    top: (c, x) => [
+      ...man(c, x, { skin: "#D9A27A", iris: "#5A3A1E", brow: "#14101A", hair: "none", beard: "stubble", beardColor: "#14101A", jaw: 1, scar: true, ears: false }),
+      // helmet: a dome with a nose guard, cheek guards, a red crest
+      c.detail(c.H([[-0.19, 0.3], [-0.195, 0.42], [-0.125, 0.515], [0, 0.545], [0.125, 0.515], [0.195, 0.42], [0.19, 0.3], [0.12, 0.345], [0.03, 0.335], [0.014, 0.25], [-0.014, 0.25], [-0.03, 0.335], [-0.12, 0.345]]), "#4A4E66", "helm", 0.014, 1),
+      c.detail(c.H([[0.06, 0.53], [0.192, 0.42], [0.188, 0.31], [0.13, 0.345], [0.1, 0.43]]), "#34374A", "helmSh", 0, 1),
+      ...[-1, 1].map((sd) => c.detail(c.H(sd > 0 ? [[0.19, 0.31], [0.195, 0.1], [0.14, 0.05], [0.152, 0.2], [0.15, 0.3]] : [[-0.15, 0.3], [-0.152, 0.2], [-0.14, 0.05], [-0.195, 0.1], [-0.19, 0.31]]), sd > 0 ? "#34374A" : "#4A4E66", `cheek${sd}`, 0.012, 1)),
+      c.detail(c.H([[-0.03, 0.52], [-0.06, 0.63], [-0.02, 0.69], [0.04, 0.68], [0.07, 0.6], [0.035, 0.52]]), "#C0202C", "crest", 0.014, 1),
+      c.stroke(c.H([[-0.1, 0.47], [-0.04, 0.51]]), 0.01, "helmHi", "#8A90B0"),
+    ],
   },
   // Cyclops: blue suit, yellow trunks, belt and gloves, the visor.
   cyclops: {

@@ -340,11 +340,9 @@ const EARTH_FRAG = /* glsl */ `
     float ndl = dot(vN, uSun);
     float day = smoothstep(-0.15, 0.3, ndl);
     vec3 col = alb * day * (0.3 + 1.2 * max(ndl, 0.0));
-    vec3 hv = normalize(uSun + vView);
-    col += (1.0 - land) * (1.0 - cl) * pow(max(dot(vN, hv), 0.0), 50.0) * 1.4 * day;
     float fres = pow(1.0 - max(dot(vN, vView), 0.0), 2.4);
     col += vec3(0.22, 0.5, 1.0) * fres * (0.08 + 1.3 * day);
-    gl_FragColor = vec4(col * 1.25, 1.0);
+    gl_FragColor = vec4(clamp(col * 1.25, 0.0, 3.0), 1.0);
   }`;
 const AIR_FRAG = /* glsl */ `
   uniform vec3 uSun;
@@ -355,7 +353,7 @@ const AIR_FRAG = /* glsl */ `
     gl_FragColor = vec4(vec3(0.25, 0.55, 1.0) * rim * (0.1 + 1.5 * day), 1.0);
   }`;
 
-export const Earth: React.FC<{ at: V3; r: number; sun: V3; t?: number; tilt?: number }> = ({ at, r, sun, t = 0, tilt = 0.4 }) => {
+export const Earth: React.FC<{ at: V3; r: number; sun: V3; t?: number; spin?: number; tilt?: number; cast?: boolean }> = ({ at, r, sun, t = 0, spin = 0, tilt = 0.4, cast = false }) => {
   const geo = useMemo(() => new THREE.SphereGeometry(1, 72, 48), []);
   const [mat, air] = useMemo(() => {
     const u = { uSun: { value: new THREE.Vector3(1, 0, 0) }, uT: { value: 0 } };
@@ -368,7 +366,7 @@ export const Earth: React.FC<{ at: V3; r: number; sun: V3; t?: number; tilt?: nu
   mat.uniforms.uT.value = t;
   return (
     <group position={at}>
-      <mesh geometry={geo} material={mat} scale={r} rotation={[tilt, 0.8 + t * 0.4, 0.2]} />
+      <mesh geometry={geo} material={mat} scale={r} rotation={[tilt, 0.8 + t * 0.4 + spin, 0.2]} castShadow={cast} />
       <mesh geometry={geo} material={air} scale={r * 1.045} />
     </group>
   );
@@ -392,7 +390,7 @@ const Motes: React.FC<{ frame: number; count?: number }> = ({ frame, count = 46 
   return (
     <>
       {seeds.map(([a, b, c, d, e], i) => (
-        <Flare key={i} at={[(a - 0.5) * 14 + Math.sin(t * (0.2 + d) + i) * 0.3, 0.3 + ((b * 9 + t * (0.05 + 0.12 * e)) % 9), 9 - c * 16]} size={0.05 + 0.09 * d} color="#FFE9C8" power={2.2} k={0.5 + 0.4 * Math.sin(t * 1.3 + i * 2.1)} />
+        <Flare key={i} at={[(a - 0.5) * 14 + Math.sin(t * (0.2 + d) + i) * 0.3, 0.3 + ((b * 9 + t * (0.05 + 0.12 * e)) % 9), 4 - c * 14]} size={0.05 + 0.09 * d} color="#FFE9C8" power={2.2} k={0.5 + 0.4 * Math.sin(t * 1.3 + i * 2.1)} />
       ))}
     </>
   );
