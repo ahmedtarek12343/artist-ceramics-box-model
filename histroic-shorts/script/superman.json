@@ -1,0 +1,16 @@
+{
+  "title": "Superman vs the Sentry: who wins?",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook", "speaker": "narrator", "text": "Superman can't beat the Sentry. But the Sentry can."},
+    {"id": "suns", "speaker": "narrator", "text": "The Sentry has the power of a million exploding suns."},
+    {"id": "ares", "speaker": "narrator", "text": "He once ripped Ares in half with his bare hands."},
+    {"id": "bench", "speaker": "narrator", "text": "Superman bench-pressed the weight of the Earth... for five days."},
+    {"id": "sun", "speaker": "narrator", "text": "And sunlight only makes him stronger."},
+    {"id": "back", "speaker": "narrator", "text": "But blow the Sentry apart, and he just puts himself back together."},
+    {"id": "void", "speaker": "narrator", "text": "His real weakness is inside him: the Void. The harder he fights, the closer it gets."},
+    {"id": "end", "speaker": "narrator", "text": "So who wins: Superman, the Sentry... or the Void?"}
+  ]
+}
