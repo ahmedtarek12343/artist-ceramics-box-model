@@ -159,3 +159,8 @@ Said by the channel owner after the full render and the first thumbnails:
 - The flat toon city set read as "bad 3D"; the Moon set with real light and shadow was approved.
 - Sun discs and flashes are easy to overdo: keep them below the point where a character washes out.
 - When two fliers close in on each other, anchor them by their fists so the bodies never pass through.
+- **New action for every video.** The first Hulk vs Sentry hook reused the Superman video's moves (fists meeting
+  in mid-air, both thrown apart) and was sent back: "animations are the same... we wanna be unique for every
+  video". Before animating, look up what physically happens in that comic and build the beats from it and from
+  the script (here: the Sentry pins the Hulk under a storm of power, the Hulk walks through it, they trade blows
+  until both drop). Do not copy a previous video's choreography, camera path or effects pattern.

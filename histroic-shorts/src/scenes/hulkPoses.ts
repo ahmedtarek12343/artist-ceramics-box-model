@@ -21,3 +21,30 @@ export const HULK = {
   /** Laid out flat (the group is turned a quarter turn): arms thrown ahead. */
   prone: side({ lean: 0, head: -14, armR: [156, 172], armL: [128, 160], legR: [5, 0], legL: [-5, -8], footR: 70, footL: 70 }),
 };
+
+/** Poses either fighter can use (profile, facing +x). */
+export const BRAWL = {
+  /** Walking into a gale: bent double, a forearm over the face. Two steps of it. */
+  braceA: side({ lean: 36, head: 12, armR: [112, 196], armL: [-34, -12], legR: [52, 10], legL: [-36, -56], footL: 34 }),
+  braceB: side({ lean: 32, head: 10, armR: [108, 192], armL: [-20, 4], legR: [-22, -48], legL: [50, 8], footR: 34 }),
+  /** The haymaker, landed: the arm straight through the target. */
+  cross: side({ lean: 24, head: -6, armR: [97, 95], armL: [-62, -112], legR: [46, 4], legL: [-38, -60], footL: 34 }),
+  /** Head back, chest out, both arms wide: a roar. */
+  roar: side({ lean: -12, head: -26, armR: [58, 128], armL: [-70, 30], legR: [26, 0], legL: [-24, -30], footL: 14 }),
+  /** Hovering, both palms out, pouring power forward. */
+  blast: side({ lean: -3, head: 2, armR: [93, 90], armL: [84, 80], legR: [8, -6], legL: [-6, -26], footR: 40, footL: 54 }),
+  /** Fists up, barely: a tired guard. */
+  guard: side({ lean: 10, head: 10, armR: [30, 112], armL: [10, 100], legR: [14, -4], legL: [-12, -26], footL: 10 }),
+  /** A straight punch at head height. */
+  jab: side({ lean: 15, head: -4, armR: [93, 91], armL: [-30, -100], legR: [26, 0], legL: [-22, -42], footL: 22 }),
+  /** The same thrown upward at a taller man. */
+  jabUp: side({ lean: 12, head: -14, armR: [116, 116], armL: [-30, -100], legR: [26, 0], legL: [-22, -42], footL: 22 }),
+  /** Caught on the jaw: head and chest thrown back. */
+  rocked: side({ lean: -15, head: -26, armR: [20, 62], armL: [-32, 8], legR: [22, 8], legL: [-8, -30] }),
+  /** A punch with nothing left in it. */
+  weak: side({ lean: 21, head: 15, armR: [72, 62], armL: [-10, 0], legR: [20, -4], legL: [-16, -32], footL: 14 }),
+  /** Both knees down, hanging forward. */
+  knees: side({ lean: 30, head: 30, armR: [10, 4], armL: [22, 12], legR: [42, -92], legL: [32, -96], footR: 64, footL: 64 }),
+  /** The same, folded right over. */
+  slump: side({ lean: 52, head: 40, armR: [4, 0], armL: [14, 8], legR: [48, -94], legL: [38, -98], footR: 64, footL: 64 }),
+};

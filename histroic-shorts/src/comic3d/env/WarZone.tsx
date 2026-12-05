@@ -14,7 +14,7 @@ import { fbm, getGrit, rng, step01 } from "./MoonSet";
 export const warHeight = (x: number, z: number) => {
   const r = Math.hypot(x, z * 1.15);
   const bowl = -0.55 * (1 - step01(0, 5.2, r));
-  const rim = 0.5 * Math.exp(-(((r - 6.2) / 1.2) ** 2)) * (0.4 + 1.2 * fbm(x * 0.9 + 3, z * 0.9 - 7, 3));
+  const rim = 0.34 * Math.exp(-(((r - 6.2) / 1.2) ** 2)) * (0.4 + 1.2 * fbm(x * 0.9 + 3, z * 0.9 - 7, 3));
   const heave = 0.2 * (1 - step01(7, 15, r)) * (fbm(x * 0.6 + 20, z * 0.6 + 11, 4) - 0.45);
   return bowl + rim + heave;
 };
@@ -388,7 +388,7 @@ export type WarZoneProps = {
 };
 
 export const WarZone: React.FC<WarZoneProps> = ({ frame, moon = [-0.45, 0.8, 0.35], moonPower = 1.7, fill = 1, embers = true, fire = 1 }) => {
-  const road = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, normalMap: getGrit(), normalScale: new THREE.Vector2(0.45, 0.45) }), []);
+  const road = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, normalMap: getGrit(), normalScale: new THREE.Vector2(0.22, 0.22) }), []);
   const pole = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2C36", roughness: 0.6, metalness: 0.5 }), []);
   const l = Math.hypot(...moon);
   const m: V3 = [moon[0] / l, moon[1] / l, moon[2] / l];
