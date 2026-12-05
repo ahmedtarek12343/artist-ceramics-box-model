@@ -106,8 +106,10 @@ const Debris: React.FC<{ frame: number; start: number; at: V3; n?: number; color
   );
 };
 
-export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const FlashUnbeatable: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the Flash in front of the crowd he saved, the bomb going off behind. */
+  const liveFrame = useCurrentFrame();
+  const F = thumb ? C.walls - 6 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const boil = boilStep(F);
@@ -311,13 +313,19 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           {F >= BOOM - 4 ? (
             <group position={[lerp(3, 0, land), 0, 0.6]}>
               {FL({ pose: { view: 0, armR: [38, -30], armL: [-38, 30], legR: [12, 4], legL: [-12, -4], lean: lerp(-12, 0, land) }, eyes: "happy", mouth: "smirk" })}
-              <Crackle seed={f2} at={[0, 2]} r={1} />
+              {thumb ? null : <Crackle seed={f2} at={[0, 2]} r={1} />}
             </group>
           ) : null}
         </ComicStage>
-        {tag("SAVED: 500,000", w * 0.5, h * 0.16, C.million - 2, 106, P.flash)}
-        <ActionWord text="BOOM" x={w * 0.5} y={h * 0.3} start={BOOM} duration={16} size={230} rotate={-6} color="#FFFFFF" shadow={RED_ACCENT} />
-        <WordCaptions words={W("people")} end={C.walls} emphasis={["million", "one"]} y={CAP_Y} highlight={P.flash} />
+        {thumb ? (
+          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.44, 0.54][i % 2]} y={h * [0.13, 0.25][i % 2]} start={-40} size={[170, 300][i % 2]} rotate={-6} color={i % 2 ? P.flash : "#FFFFFF"} shadow={i % 2 ? RED_ACCENT : INK} />)
+        ) : (
+          <>
+            {tag("SAVED: 500,000", w * 0.5, h * 0.16, C.million - 2, 106, P.flash)}
+            <ActionWord text="BOOM" x={w * 0.5} y={h * 0.3} start={BOOM} duration={16} size={230} rotate={-6} color="#FFFFFF" shadow={RED_ACCENT} />
+            <WordCaptions words={W("people")} end={C.walls} emphasis={["million", "one"]} y={CAP_Y} highlight={P.flash} />
+          </>
+        )}
       </>
     );
   };
@@ -646,7 +654,7 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           </AbsoluteFill>
         );
       })}
-      {audio ? <Audio src={staticFile("audio/flash/mix.wav")} /> : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/flash/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };

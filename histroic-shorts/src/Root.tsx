@@ -34,6 +34,9 @@ export const Root: React.FC = () => (
     {/* "Superman vs the Sentry: who wins?" */}
     <Composition id="SupermanSentry" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    {/* Still thumbnails ("|" splits the text into two lines). */}
+    <Composition id="FlashThumbnail" component={FlashUnbeatable} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "HE ALREADY|WON" }} />
+    <Composition id="SupermanThumbnail" component={SupermanSentry} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO|WINS?" }} />
     <Composition id="HeadSheet" component={CastSheet} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet" component={PoseSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet2" component={PoseSheet} defaultProps={{ part: 1 }} durationInFrames={1} fps={30} width={1080} height={1920} />

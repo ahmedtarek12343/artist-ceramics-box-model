@@ -58,8 +58,10 @@ const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: number; c
   );
 };
 
-export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the face-off, both pairs of eyes lit. */
+  const liveFrame = useCurrentFrame();
+  const F = thumb ? C.lose + 10 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const chip = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
@@ -170,15 +172,19 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
         <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
           {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.6, k: 0.7 } })}
           <group position={at}>{HR(who, { pose: FRONT.hover, head: sd * -3, mood: "angry", glow: 0.5 + 0.5 * fire })}</group>
-          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={0.4 * fire} />
+          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={(thumb ? 0.12 : 0.4) * fire} />
         </CineStage>
       );
     };
     return (
       <>
         {F < cutB + 9 ? hookA() : null}
-        <SplitPanel start={cutB} background="transparent" top={close("superman", -1)} bottom={close("sentry", 1)} topShift={-h * 0.21} bottomShift={h * 0.2} />
-        <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={0.5} highlight={SUN} />
+        <SplitPanel start={cutB} at={F} background="transparent" top={close("superman", -1)} bottom={close("sentry", 1)} topShift={-h * (thumb ? 0.235 : 0.21)} bottomShift={h * (thumb ? 0.31 : 0.2)} />
+        {thumb ? (
+          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.36, 0.6][i % 2]} y={h * [0.43, 0.53][i % 2]} start={-40} size={[230, 270][i % 2]} rotate={-9} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />)
+        ) : (
+          <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={0.5} highlight={SUN} />
+        )}
       </>
     );
   };
@@ -526,7 +532,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
           </AbsoluteFill>
         );
       })}
-      {audio ? <Audio src={staticFile("audio/superman/mix.wav")} /> : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/superman/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };

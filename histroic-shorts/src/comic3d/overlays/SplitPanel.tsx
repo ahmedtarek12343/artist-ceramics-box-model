@@ -20,11 +20,14 @@ export type SplitPanelProps = {
   frame?: boolean;
   /** What shows while the panels slide in (default ink). Pass "transparent" to keep the shot underneath on screen. */
   background?: string;
+  /** Use this frame instead of the current one (for stills). */
+  at?: number;
 };
 
 /** Diagonal split panels with a thick white gutter for face-offs. Panels slide in from opposite sides. */
-export const SplitPanel: React.FC<SplitPanelProps> = ({ top, bottom, start, leftY = 0.6, rightY = 0.4, border = 30, topShift = 0, bottomShift = 0, frame: outer = true, background = INK }) => {
-  const frame = useCurrentFrame();
+export const SplitPanel: React.FC<SplitPanelProps> = ({ top, bottom, start, leftY = 0.6, rightY = 0.4, border = 30, topShift = 0, bottomShift = 0, frame: outer = true, background = INK, at }) => {
+  const live = useCurrentFrame();
+  const frame = at ?? live;
   const { fps, width, height } = useVideoConfig();
   const cfg = { damping: 14, stiffness: 170, mass: 0.7 };
   const a = spring({ frame: frame - start, fps, config: cfg });
