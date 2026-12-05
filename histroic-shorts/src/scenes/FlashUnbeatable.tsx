@@ -3,7 +3,8 @@ import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfi
 import * as THREE from "three";
 import { Figure, FigureProps, Look, LOOKS, mixPose, Pose, sprint } from "../characters/Figure";
 import { CameraShot, ComicStage } from "../comic3d/ComicStage";
-import { CentralCity, SunRig } from "../comic3d/env/CentralCity";
+import { SunRig } from "../comic3d/env/CentralCity";
+import { CentralStreet } from "../comic3d/env/CentralStreet";
 import { InkShape, Ribbon } from "../comic3d/InkShape";
 import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
 import { Embers } from "../comic3d/env/Embers";
@@ -32,8 +33,10 @@ export const FLASH_TOTAL_FRAMES = C.end;
 type Dir = "left" | "right" | "up" | "down";
 const S = 1.15;
 const YELLOW = "#FFD23C";
-/** Central City at golden hour. */
-export const flashPalette: ComicPalette = { ...spideyPalette, sky: "#2B4FB8", skyGlow: "#FFB04D", cloud: "#FF8F6A", far: "#4660C8", stone: "#A9B4E0", stoneDark: "#7682C4", roof: "#F2C230", shadow: "#4A56A6", dot: "#162060", flash: YELLOW };
+/** The first look: Central City's rooftops at golden hour (kept for reference, with the CentralCity set). */
+export const flashSunsetPalette: ComicPalette = { ...spideyPalette, sky: "#2B4FB8", skyGlow: "#FFB04D", cloud: "#FF8F6A", far: "#4660C8", stone: "#A9B4E0", stoneDark: "#7682C4", roof: "#F2C230", shadow: "#4A56A6", dot: "#162060", flash: YELLOW };
+/** Central City at night, at street level: deep blue and teal, so his red and yellow are the brightest things on screen. */
+export const flashPalette: ComicPalette = { ...spideyPalette, sky: "#1C1A6B", skyGlow: "#2FD3C9", cloud: "#3B2FA0", far: "#3A47B8", stone: "#474CA6", stoneDark: "#2E2B7A", roof: "#FF4D6D", window: "#FFD86A", moon: "#F4F1D0", shadow: "#201E58", dot: "#0E0B3A", flash: YELLOW };
 /** The same city after time has been broken. */
 const brokenPalette: ComicPalette = { ...flashPalette, sky: "#5A1430", skyGlow: "#E0252B", cloud: "#8A1E3C", far: "#6E1C3C", stone: "#B07A90", stoneDark: "#7E4A64", roof: "#3A1428", window: "#FF5A4A", moon: "#FF8A6A", shadow: "#4A1E3A", dot: "#2A0A1A" };
 const mixPalette = (a: ComicPalette, b: ComicPalette, t: number) => Object.fromEntries(Object.keys(a).map((k) => [k, mixHex(a[k as keyof ComicPalette], b[k as keyof ComicPalette], t)])) as ComicPalette;
@@ -133,8 +136,8 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
   };
   const city = (pal: ComicPalette = P) => (
     <>
-      <SunRig sky={pal === P ? "#7C9CFF" : "#B0507A"} bounce={pal === P ? "#FF9A5A" : "#FF4A3C"} color={pal === P ? "#FFE2B0" : "#FFB0A0"} />
-      <CentralCity palette={pal} boil={boil} frame={F} />
+      <SunRig from={[-6, 10, 3]} sky={pal === P ? "#6C7CFF" : "#B0507A"} bounce={pal === P ? "#3FB8C8" : "#FF4A3C"} color={pal === P ? "#C4D0FF" : "#FFB0A0"} intensity={0.85} fill={0.5} rim={pal === P ? "#35E0D0" : "#FF5A4A"} rimIntensity={0.5} />
+      <CentralStreet palette={pal} boil={boil} frame={F} />
       <Embers frame={F} fps={fps} count={34} color={pal === P ? YELLOW : "#FF5A4A"} area={[9, 6, 10]} center={[0, -1.5]} size={0.07} seed="spark" />
     </>
   );
@@ -195,7 +198,8 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     <group position={[0.4, 9.5, -30]} scale={7.5 * (0.82 + 0.18 * grow)}>
       <InkShape pts={starburst(0, 0, 0.8, 1.35, 16, "bomb-a")} fill="#FF7A2A" ink={0.05} seed="bomb-a" />
       <InkShape pts={starburst(0, 0, 0.55, 1.0, 13, "bomb-b")} fill={YELLOW} ink={0} z={0.02} />
-      <ToonMesh shape="sphere" args={[0.44, 20, 14]} color="#FFF3B0" outlineWidth={0.012} position={[0, 0, 0.3]} />
+      <InkShape pts={ellipse(0, 0, 0.46, 0.46, 30)} fill="#FFF3B0" ink={0.012} z={0.04} seed="bomb-c" />
+      <InkShape pts={ellipse(-0.06, 0.07, 0.3, 0.3, 24)} fill="#FFFFFF" ink={0} z={0.06} />
     </group>
   );
   /** One sprint across the frame. Returns null when he is off screen. `carry` puts a person over his head. */
