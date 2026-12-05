@@ -90,6 +90,23 @@ function walker(W, t, i, T, to, from) {     // townsperson i walks through, putt
   a.walk(t * 0.9, 1); a.tag.visible = false;
   return a;
 }
+function stomper(W, t, i, T, spot, from, hold = 0.45) {   // walks up, lifts a foot over 'spot' and stomps straight down on it at T
+  const a = W.people[i], v = 2.1, sc = a.root.scale.x;
+  const dx = spot[0] - from[0], dz = spot[2] - from[2], L = Math.hypot(dx, dz), d = [dx / L, dz / L], ry = Math.atan2(dx, dz);
+  const R = [Math.cos(ry), -Math.sin(ry)];                     // the walker's right, in the ground plane
+  const stop = [spot[0] - R[0] * 0.2 * sc, 0, spot[2] - R[1] * 0.2 * sc];   // right foot lands exactly on spot
+  const T0 = T - 0.6, T1 = T + hold;
+  let off = 0;
+  if (t < T0) off = -(T0 - t) * v; else if (t > T1) off = (t - T1) * v;
+  place(a, [stop[0] + d[0] * off, 0, stop[2] + d[1] * off], ry); a.tag.visible = false;
+  if (t < T0 || t > T1) { a.walk(t * 0.9, t < T0 ? 1 - sat(t, T0 - 0.15, T0) : sat(t, T1, T1 + 0.15)); return a; }
+  const up = ease(t, T0, T - 0.12), down = sat(t, T - 0.12, T);
+  a.legR.rotation.x = -1.25 * up * (1 - down * down);           // knee up, foot hovering over him... then STOMP
+  a.legL.rotation.x = 0.08 * up * (1 - down);
+  a.torso.rotation.x = -0.12 * up * (1 - down); a.armR.rotation.x = 0.5 * up * (1 - down); a.armL.rotation.x = -0.4 * up * (1 - down);
+  a.body.position.y = 0.04 * up * (1 - down);
+  return a;
+}
 function bots(W, t, mode) {
   W.bots.forEach((a, i) => {
     a.reset(); const [x, z] = BOTS[i];
@@ -119,17 +136,23 @@ function parts(W, t, mode) {
 function chickens(W, t, mode) {
   for (let i = 0; i < NCH; i++) {
     if (mode === 'bully' && i === 0) {
-      // waddles after him and pecks
-      const run = sat(t, C.chick + 0.2, C.max), p = add(HS, [-0.75 + run * 0.9, 0, -0.25 + run * 0.3]);
-      const peck = t > PECK - 0.15 && t < PECK + 0.25 ? 0.9 * Math.sin(sat(t, PECK - 0.15, PECK + 0.25) * Math.PI) : 0.15 * Math.max(0, Math.sin(t * 9));
-      W.ch.set(i, p[0], Math.abs(Math.sin(t * 9)) * 0.03, p[2], 1.15, peck, 0.75);
+      // runs him down and pecks him right on the head
+      const {p, d, ry} = chaseRun(t), gap = lerp(0.8, 0.34, ease(t, C.chick + 0.1, PECK - 0.12));
+      const stopT = Math.min(t, PECK + 0.05), q = chaseRun(stopT).p;
+      const c = [q[0] - d[0] * gap, 0, q[2] - d[1] * gap];
+      const strike = t < PECK - 0.12 ? 0.2 * Math.max(0, Math.sin(t * 9)) : t < PECK ? lerp(0.2, 1.5, sat(t, PECK - 0.12, PECK)) : lerp(1.5, 0.1, sat(t, PECK + 0.12, PECK + 0.35));
+      W.ch.set(i, c[0], t < PECK ? Math.abs(Math.sin(t * 11)) * 0.03 : 0, c[2], ry, strike, 0.75);
     } else if (mode === 'roam' && i < 6) {
       const a = i * 1.7 + t * 0.4; W.ch.set(i, -8 + i * 2.6 + Math.sin(a) * 0.4, Math.abs(Math.sin(t * 7 + i)) * 0.08, 4.5 + (i % 3) + Math.cos(a) * 0.4, a + 1.6, 0.1 * Math.max(0, Math.sin(t * 5 + i)), 0.9);
     } else W.ch.hide(i);
   }
 }
+function chaseRun(t) {                       // the hero's running line in the chicken shot
+  const d = [0.944, 0.33], run = sat(t, C.chick + 0.15, C.max) * 0.5;
+  return {p: [HS[0] - 0.1 + d[0] * run, 0, HS[2] - 0.05 + d[1] * run], d, ry: Math.atan2(d[0], d[1])};
+}
 function heroAt(W, t, p = HS, ry = 0.5, s = TINY) {
-  const h = W.hero; h.root.visible = true; place(h, p, ry); h.root.scale.setScalar(s); h.idle(t, 1.5); h.tag.visible = true;
+  const h = W.hero; h.root.rotation.order = 'XYZ'; h.root.visible = true; place(h, p, ry); h.root.scale.setScalar(s); h.idle(t, 1.5); h.tag.visible = true;
   return h;
 }
 function maxTag(W, n, col = '#ffffff') { W.max.setTag(n === 1 ? '1 friend' : `${n.toLocaleString('en-US')} friends`, col); }
@@ -199,23 +222,33 @@ const SHOT = {
   },
   step(W, t) {
     env(W, 'sunny', HS, 3); people(W, t); chickens(W, t, 'roam'); parts(W, t);
-    const h = heroAt(W, t, HS, 0.7); h.setFace(t > SQUASH ? 'worried' : 'surprised'); h.head.rotation.x = -0.45; squash(h, TINY, t, SQUASH);
+    const h = heroAt(W, t, HS, 0.7); h.setFace(t > SQUASH ? 'worried' : 'surprised'); h.head.rotation.x = -0.45; squash(h, TINY, t, SQUASH, 0.62);
     h.armL.rotation.z = -1.0; h.armR.rotation.z = 1.0;
-    walker(W, t, 6, SQUASH - 0.12, add(HS, [0.02, 0, 0.1]), add(HS, [-4, 0, 1.4]));
+    stomper(W, t, 6, SQUASH, HS, add(HS, [-4, 0, 1.4]), 0.18);
     W.people[2].root.visible = true; walker(W, t, 2, SQUASH - 0.9, add(HS, [0.3, 0, -0.9]), add(HS, [3, 0, -0.2]));
     W.shake = 0.004 * imp(t, SQUASH, 10);
-    cam(W, add(HS, [0.55, 0.09, 0.85]), add(HS, [-0.05, 0.3, 0]), 58, {near: 0.01});
+    const u = ease(t, C.step, C.chick);
+    cam(W, mixv(add(HS, [0.5, 0.75, -2.7]), add(HS, [0.3, 0.55, -2.1]), u), add(HS, [0.1, 0.45, 0.05]), 52, {near: 0.01});
   },
   chick(W, t) {
     env(W, 'sunny', HS, 3); people(W, t); parts(W, t);
     chickens(W, t, 'bully');
-    const h = W.hero, run = sat(t, C.chick + 0.15, C.max);
-    const p = add(HS, [-0.1 + run * 1.0, 0, -0.05 + run * 0.35]);
-    heroAt(W, t, p, 1.25); h.walk(t * 1.8, 1.2); h.setFace('worried'); h.head.rotation.y = -0.9;
-    const hit = imp(t, PECK, 7); h.root.rotation.z = -0.4 * hit; h.root.position.y += 0.03 * hit;
-    if (t > PECK && t < PECK + 0.25) h.setFace('surprised');
+    const h = W.hero, R = chaseRun(Math.min(t, PECK)), k = sat(t, PECK, PECK + 0.4);
+    const p = [R.p[0] + R.d[0] * 0.24 * Math.sin(k * Math.PI / 2), 0.13 * Math.sin(k * Math.PI), R.p[2] + R.d[1] * 0.24 * Math.sin(k * Math.PI / 2)];
+    heroAt(W, t, p, R.ry); h.root.rotation.order = 'YXZ';
+    if (t < PECK) { h.walk(t * 1.8, 1.2); h.setFace('worried'); h.head.rotation.y = -0.9; }
+    else {                                        // knocked flying, lands flat on his face, legs kicking
+      h.root.rotation.x = smooth(k) * Math.PI / 2 * (1 - 0.06 * Math.sin(sat(t, PECK + 0.4, PECK + 0.6) * Math.PI));
+      h.root.position.y += 0.015 * smooth(k);
+      h.armL.rotation.x = h.armR.rotation.x = -2.6 * smooth(k);
+      if (k >= 1) { h.legL.rotation.x = 0.4 * Math.sin(t * 22); h.legR.rotation.x = -0.4 * Math.sin(t * 22); }
+      h.setFace('surprised');
+    }
     const u = ease(t, C.chick, C.max);
-    cam(W, add(mixv(HS, add(HS, [0.8, 0, 0.3]), u), [0.15, 0.22, 1.35]), add(mixv(HS, add(HS, [0.75, 0, 0.3]), u), [-0.25, 0.3, 0]), 52, {near: 0.01});
+    W.sunflower.visible = false;
+    const Rc = chaseRun(Math.min(t, PECK + 0.2)), fo = lerp(-0.15, 0.2, ease(t, PECK, PECK + 0.5)), mid = [Rc.p[0] + Rc.d[0] * fo, 0, Rc.p[2] + Rc.d[1] * fo], pr = [-Rc.d[1], Rc.d[0]];
+    const z = lerp(2.5, 2.0, u);
+    cam(W, [mid[0] + pr[0] * z, 0.7, mid[2] + pr[1] * z], [mid[0], 0.32, mid[2]], 50, {near: 0.01, raw: true});
     W.shake = 0.003 * imp(t, PECK, 9);
   },
   max(W, t) {
@@ -312,8 +345,8 @@ const SHOT = {
     env(W, 'sunny', HS, 3); people(W, t); chickens(W, t, 'roam'); parts(W, t);
     const h = heroAt(W, t, HS, 0.9); h.setFace(t > SQUASH2 ? 'surprised' : 'neutral'); h.head.rotation.y = 0.5;
     const m = W.max; m.root.visible = true; place(m, MAXSPOT, -0.9); m.root.scale.setScalar(TINY); m.idle(t); m.tag.visible = true; maxTag(W, 0, '#ff5a5a');
-    m.setFace(t > SQUASH2 ? 'worried' : 'neutral'); m.head.rotation.x = -0.4; squash(m, TINY, t, SQUASH2);
-    walker(W, t, 4, SQUASH2 - 0.12, add(MAXSPOT, [0, 0, 0.05]), add(MAXSPOT, [4, 0, 1.6]));
+    m.setFace(t > SQUASH2 ? 'worried' : 'neutral'); m.head.rotation.x = -0.4; squash(m, TINY, t, SQUASH2, 0.7);
+    stomper(W, t, 4, SQUASH2, MAXSPOT, add(MAXSPOT, [4, 0, 1.6]), 0.4);
     W.shake = 0.004 * imp(t, SQUASH2, 10);
     cam(W, add(HS, [-0.35, 0.09, 0.9]), add(HS, [0.2, 0.28, -0.05]), 58, {near: 0.01});
   },
