@@ -146,3 +146,16 @@ will not match professional illustration, and offer supplied art as the alternat
 - Thumbnails: "this thumbnail style is repetitive". Do not reuse the diagonal split with text across
   the middle for every video. Offer two or three different layouts per video (`SpideyThumbnail` has
   three: a face split into two versions of the character, a hanging close-up, a prop with a reaction).
+
+## Rules from the Superman vs Sentry Short (December 2026)
+
+Said by the channel owner after the full render and the first thumbnails:
+
+- **A new place for every video.** Each video gets its own location, props and environment, tied to the comic
+  event it tells, so videos are told apart by where they happen. The 3D look stays the same: the lit stage
+  (`CineStage`: real shadows, depth of field, bloom, neutral tone map) and its lighting approach.
+- **Never reuse a thumbnail picture.** A split face-off of two heads had been used before and was rejected.
+  Check the earlier thumbnails in `out/` and pick a different image and different words each time.
+- The flat toon city set read as "bad 3D"; the Moon set with real light and shadow was approved.
+- Sun discs and flashes are easy to overdo: keep them below the point where a character washes out.
+- When two fliers close in on each other, anchor them by their fists so the bodies never pass through.

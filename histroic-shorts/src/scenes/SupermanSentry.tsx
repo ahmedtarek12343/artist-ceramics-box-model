@@ -59,9 +59,9 @@ const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: number; c
 };
 
 export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
-  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the face-off, both pairs of eyes lit. */
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the two fists meeting in the air over the Moon, close. */
   const liveFrame = useCurrentFrame();
-  const F = thumb ? C.lose + 10 : liveFrame;
+  const F = thumb ? 2 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const chip = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
@@ -129,13 +129,13 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ 
   };
   const hookA = () => {
     const p = u(0, cutB);
-    const R = lerp(10.0, 9.5, p);
-    const cam = orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(-7, 5, p), R, lerp(2.0, 2.7, p), 50, lerp(-4, 2, p));
+    const R = thumb ? 7.7 : lerp(10.0, 9.5, p);
+    const cam = thumb ? orb([CLASH[0] + 0.1, CLASH[1] - 0.45, 0], -6, R, 2.2, 50, -5) : orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(-7, 5, p), R, lerp(2.0, 2.7, p), 50, lerp(-4, 2, p));
     const spark = 5 * Math.floor(F / 5);
-    const glare = 0.28 * hit(0, 5) + 1.0 * hit(tApart, 6) + (F < tApart ? 0.09 + 0.04 * Math.sin(F * 2.1) : 0);
+    const glare = thumb ? 0.1 : 0.28 * hit(0, 5) + 1.0 * hit(tApart, 6) + (F < tApart ? 0.09 + 0.04 * Math.sin(F * 2.1) : 0);
     return (
       <>
-        <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} flash={0.3 * hit(0, 4) + 0.6 * hit(tApart, 5)} flashColor="#FFF0C8" impact={impactAt(tApart)} shake={addShake(shake(F, 0, { amp: 16, dur: 10, seed: "c0" }), shake(F, tApart, { amp: 18, dur: 12, seed: "c1" }), F < tApart ? [(random(`pr-x-${F}`) - 0.5) * 5, (random(`pr-y-${F}`) - 0.5) * 5] : [0, 0])}>
+        <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} flash={thumb ? 0 : 0.3 * hit(0, 4) + 0.6 * hit(tApart, 5)} flashColor="#FFF0C8" impact={impactAt(tApart)} shake={thumb ? [0, 0] : addShake(shake(F, 0, { amp: 16, dur: 10, seed: "c0" }), shake(F, tApart, { amp: 18, dur: 12, seed: "c1" }), F < tApart ? [(random(`pr-x-${F}`) - 0.5) * 5, (random(`pr-y-${F}`) - 0.5) * 5] : [0, 0])}>
           {moon({ earth: { at: [-11, 70, -160], r: 19 } })}
           <pointLight position={[CLASH[0], CLASH[1], 0.8]} color="#FFD98A" intensity={120 * glare} distance={46} decay={1.7} />
           {flier("superman", -1, 0.5)}
@@ -146,17 +146,21 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ 
                 return <Bolt3D key={i} seed={`${f2}-${i}`} from={[CLASH[0], CLASH[1], 0.2]} to={[CLASH[0] + Math.cos(a) * 1.5, CLASH[1] + Math.sin(a) * 1.5, 0.3]} color={i % 2 ? SUN : "#FFFFFF"} radius={0.035} segments={6} jag={0.16} outlineWidth={0.016} />;
               })
             : null}
-          <Burst frame={f2} fps={fps} start={-3} at={[CLASH[0], CLASH[1], -0.5]} size={0.95} color={SUN} life={14} />
+          <Burst frame={f2} fps={fps} start={-3} at={[CLASH[0], CLASH[1], -0.5]} size={thumb ? 0.6 : 0.95} color={SUN} life={14} />
           {F >= 6 && F < tApart ? <Burst frame={f2} fps={fps} start={spark} at={[CLASH[0], CLASH[1], 0.3]} size={0.5} color={SUN} life={6} /> : null}
           <Burst frame={f2} fps={fps} start={tApart} at={[CLASH[0], CLASH[1], -0.5]} size={1.25} color={SUN} life={12} />
           <Flare at={[CLASH[0], CLASH[1], -0.35]} size={1.6 + 3.2 * glare} color="#FFE2A0" power={3} k={Math.min(0.9, Math.max(0, 2.4 * (glare - 0.07)))} />
-          <AirRing frame={F} start={-2} at={[CLASH[0], CLASH[1], -0.2]} size={4.2} life={16} />
+          {thumb ? null : <AirRing frame={F} start={-2} at={[CLASH[0], CLASH[1], -0.2]} size={4.2} life={16} />}
           <AirRing frame={F} start={tApart} at={[CLASH[0], CLASH[1], -0.2]} size={5.5} life={18} />
           {dustRing(-4, 7)}
           {dustRing(tApart + 1, 11)}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.44} seed={f2} color="#FFFFFF" inner={470} count={20} thickness={1.3} opacity={0.12 + 0.5 * hit(0, 6) + 0.5 * hit(tApart, 6)} />
-        <Caption lines={["SUPERMAN", "*VS THE SENTRY*"]} start={-12} end={cutB} y={CAP_Y} size={124} highlight={SUN} />
+        {thumb ? (
+          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.6, 0.66][i % 2]} y={h * [0.79, 0.885][i % 2]} start={-40} size={[190, 250][i % 2]} rotate={-7} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />)
+        ) : (
+          <Caption lines={["SUPERMAN", "*VS THE SENTRY*"]} start={-12} end={cutB} y={CAP_Y} size={124} highlight={SUN} />
+        )}
       </>
     );
   };
@@ -172,19 +176,15 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ 
         <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
           {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.6, k: 0.7 } })}
           <group position={at}>{HR(who, { pose: FRONT.hover, head: sd * -3, mood: "angry", glow: 0.5 + 0.5 * fire })}</group>
-          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={(thumb ? 0.12 : 0.4) * fire} />
+          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={0.4 * fire} />
         </CineStage>
       );
     };
     return (
       <>
         {F < cutB + 9 ? hookA() : null}
-        <SplitPanel start={cutB} at={F} background="transparent" top={close("superman", -1)} bottom={close("sentry", 1)} topShift={-h * (thumb ? 0.235 : 0.21)} bottomShift={h * (thumb ? 0.31 : 0.2)} />
-        {thumb ? (
-          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.36, 0.6][i % 2]} y={h * [0.43, 0.53][i % 2]} start={-40} size={[230, 270][i % 2]} rotate={-9} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />)
-        ) : (
-          <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={0.5} highlight={SUN} />
-        )}
+        <SplitPanel start={cutB} at={F} background="transparent" top={close("superman", -1)} bottom={close("sentry", 1)} topShift={-h * 0.21} bottomShift={h * 0.2} />
+        <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={0.5} highlight={SUN} />
       </>
     );
   };
