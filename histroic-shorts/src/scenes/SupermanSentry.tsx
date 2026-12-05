@@ -106,7 +106,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     // while they press, the fist sits on the clash point; once thrown back, the body's middle rides the line
     const r = rot(tip, turn);
     const mid = rot([0, 1.5 * J.h], turn);
-    const k = clamp01(o.back / 0.6);
+    const k = clamp01(o.back / 2.2);
     const gx = CLASH[0] - lerp(r[0], mid[0], k) + sd * o.back * d[0];
     const gy = CLASH[1] - lerp(r[1], mid[1], k) + sd * o.back * d[1];
     return (
@@ -168,7 +168,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
       const cam: CameraShot = { position: [sd * lerp(-0.9, -0.3, p), eye - 0.25, lerp(3.4, 2.9, p)], lookAt: [at[0], eye - 0.12, at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) };
       return (
         <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
-          {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.8 } })}
+          {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.6, k: 0.7 } })}
           <group position={at}>{HR(who, { pose: FRONT.hover, head: sd * -3, mood: "angry", glow: 0.5 + 0.5 * fire })}</group>
           <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={0.4 * fire} />
         </CineStage>
@@ -195,7 +195,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     const cam: CameraShot = { position: [lerp(1.3, -0.6, p), lerp(0.8, 1.1, p), lerp(7.2, 6.0, p)], lookAt: [0, at[1] + 1.95, -0.5], fov: 50, roll: lerp(3, -2, p) };
     return (
       <>
-        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2] + 0.5), blur: 10, k: 1.6, far: 0.3 }} bloom={0.6 + 0.4 * boom} flash={0.5 * hit(C.exploding, 6)} flashColor="#FFE9B0" shake={shake(F, C.exploding, { amp: 16, dur: 14, seed: "sx" })}>
+        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2] + 0.5), blur: 10, k: 1.6, far: 0.3 }} bloom={0.6 + 0.12 * boom} flash={0.2 * hit(C.exploding, 6)} flashColor="#FFE9B0" shake={shake(F, C.exploding, { amp: 16, dur: 14, seed: "sx" })}>
           {moon({ earth: false, sunPower: 6 - 3 * lit })}
           <directionalLight position={[10, 50, -100]} intensity={8 * lit} color="#FFD9A0" />
           {Array.from({ length: 34 }, (_, i) => {
@@ -203,10 +203,10 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
             const on = C.power - 4 + r("t") * (C.exploding - C.power - 2);
             const a = spr(F, fps, on, { damping: 11, stiffness: 190, mass: 0.6 });
             if (a < 0.01) return null;
-            const sz = (0.1 + 0.3 * r("s") ** 2) * a * (1 + 1.2 * boom + 0.2 * Math.sin(F * 0.5 + i));
-            return <SunDisc key={i} at={[(r("x") - 0.5) * 120, 14 + r("y") * 150, -160 - r("z") * 60]} size={sz} />;
+            const sz = (0.1 + 0.3 * r("s") ** 2) * a * (1 + 0.5 * boom + 0.2 * Math.sin(F * 0.5 + i));
+            return <SunDisc key={i} at={[(r("x") - 0.5) * 120, 14 + r("y") * 150, -160 - r("z") * 60]} size={sz} k={0.75} />;
           })}
-          <Flare at={[at[0], at[1] + 1.9, at[2] - 0.5]} size={5 + 4 * lit} color="#FFD23C" power={1.5} k={0.5 * lit} />
+          <Flare at={[at[0], at[1] + 1.9, at[2] - 0.5]} size={5 + 4 * lit} color="#FFD23C" power={1.5} k={0.32 * lit} />
           <Casts>
             <group position={at}>{HR("sentry", { pose, mood: "angry", glow: 0.55 + 0.45 * u(C.million - 4, C.million + 4) })}</group>
           </Casts>
@@ -228,10 +228,10 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     const cam: CameraShot = { position: [lerp(-1.3, 0.4, p), lerp(1.2, 1.5, p), lerp(7.3, 6.1, p)], lookAt: [0, at[1] + 2.05, 0], fov: 48, roll: lerp(-3, 2, p) };
     return (
       <>
-        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 10, k: 1.6, far: 0.3 }} flash={0.3 * hit(C.stronger, 5)} flashColor="#FFE9B0" shake={shake(F, C.stronger, { amp: 9, dur: 10, seed: "st" })}>
-          {moon({ sun: sunAt, sunPower: 11, sunDisc: { at: sunAt, size: 0.55 + 0.25 * up }, earth: { at: [26, 80, -160], r: 10 } })}
-          <Flare at={[0, at[1] + 1.7, -0.4]} size={3 + 3 * up} color="#FFD23C" power={0.9} k={0.35 * up} />
-          <pointLight position={[0, at[1] + 1.5, 1.2]} color="#FFD98A" intensity={50 * up} distance={30} decay={1.7} />
+        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 10, k: 1.6, far: 0.3 }} flash={0.15 * hit(C.stronger, 5)} flashColor="#FFE9B0" shake={shake(F, C.stronger, { amp: 9, dur: 10, seed: "st" })}>
+          {moon({ sun: sunAt, sunPower: 11, sunDisc: { at: sunAt, size: 0.42 + 0.14 * up, k: 0.65 }, earth: { at: [26, 80, -160], r: 10 } })}
+          <Flare at={[0, at[1] + 1.7, -0.4]} size={3 + 3 * up} color="#FFD23C" power={0.9} k={0.2 * up} />
+          <pointLight position={[0, at[1] + 1.5, 1.2]} color="#FFD98A" intensity={34 * up} distance={30} decay={1.7} />
           <Casts>
             <group position={at}>{HR("superman", { pose, mood: F < C.stronger ? "neutral" : "smirk", glow: 0.5 })}</group>
           </Casts>

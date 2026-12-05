@@ -403,7 +403,7 @@ export type MoonSetProps = {
   sunPower?: number;
   earth?: { at: V3; r: number; sun?: V3 } | false;
   /** Put the sun itself in the sky at this spot. */
-  sunDisc?: { at: V3; size?: number } | false;
+  sunDisc?: { at: V3; size?: number; k?: number } | false;
   /** Earthshine: the soft blue light that fills the shadows. */
   fill?: number;
   motes?: boolean;
@@ -428,7 +428,7 @@ export const MoonSet: React.FC<MoonSetProps> = ({ frame, sun = [-0.3, 0.75, -0.6
       <Rocks />
       <Stars />
       {earth ? <Earth at={earth.at} r={earth.r} sun={earth.sun ?? [-0.55, 0.45, 0.7]} t={frame * 0.0006} /> : null}
-      {sunDisc ? <SunDisc at={sunDisc.at} size={sunDisc.size} /> : null}
+      {sunDisc ? <SunDisc at={sunDisc.at} size={sunDisc.size} k={sunDisc.k} /> : null}
       {motes ? <Motes frame={frame} /> : null}
     </>
   );
