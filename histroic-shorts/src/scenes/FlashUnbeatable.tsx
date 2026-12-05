@@ -17,7 +17,7 @@ import { COMIC_FONT } from "../comic3d/overlays/fonts";
 import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { WordCaptions } from "../comic3d/overlays/WordCaptions";
 import { ComicPalette, INK, mixHex, RED_ACCENT, spideyPalette } from "../comic3d/palette";
-import { ellipse, starburst } from "../comic3d/shapes";
+import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { ToonMesh } from "../comic3d/ToonMesh";
 import { addShake, boilStep, CALM, clamp01, lerp, onTwos, punchIn, shake, smooth01, spr, squashPop } from "../comic3d/timing";
 import timeline from "../data/flash.timeline.json";
@@ -193,13 +193,32 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
   };
 
   // ============================================================ THE BOMB
-  // The frozen explosion over the city, shared by the next two shots.
+  // The nuclear blast, frozen half way up: a mushroom cloud standing a few blocks down the avenue. Shared by the next two shots.
+  const puff = (cx: number, cy: number, rx: number, ry: number, seed: string, n = 14): Pt[] =>
+    smooth(
+      Array.from({ length: n }, (_, i) => {
+        const a = (i / n) * Math.PI * 2;
+        const r = 0.84 + 0.3 * random(`puff-${seed}-${i}`);
+        return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r] as Pt;
+      }),
+      2,
+    );
   const bomb = (grow: number) => (
-    <group position={[0.4, 9.5, -30]} scale={7.5 * (0.82 + 0.18 * grow)}>
-      <InkShape pts={starburst(0, 0, 0.8, 1.35, 16, "bomb-a")} fill="#FF7A2A" ink={0.05} seed="bomb-a" />
-      <InkShape pts={starburst(0, 0, 0.55, 1.0, 13, "bomb-b")} fill={YELLOW} ink={0} z={0.02} />
-      <InkShape pts={ellipse(0, 0, 0.46, 0.46, 30)} fill="#FFF3B0" ink={0.012} z={0.04} seed="bomb-c" />
-      <InkShape pts={ellipse(-0.06, 0.07, 0.3, 0.3, 24)} fill="#FFFFFF" ink={0} z={0.06} />
+    <group position={[0.3, 0, -38]} scale={1.25 * (0.82 + 0.18 * grow)}>
+      {/* the fireball on the ground */}
+      <InkShape pts={puff(0, 0.9, 5.4, 1.5, "base")} fill="#E0452B" ink={0.16} z={-0.5} shade={0.8} seed="mb-base" />
+      <InkShape pts={puff(0, 0.8, 3.6, 0.95, "base2")} fill={YELLOW} ink={0} z={-0.4} />
+      {/* the stem */}
+      <InkShape pts={smooth([[-1.9, 0.5], [-1.1, 3], [-1.0, 6.5], [-1.9, 9.6], [1.9, 9.6], [1.0, 6.5], [1.1, 3], [1.9, 0.5]], 2)} fill="#FF7A2A" ink={0.16} seed="mb-stem" />
+      <InkShape pts={smooth([[-0.5, 1], [-0.34, 4], [-0.4, 9], [0.4, 9], [0.34, 4], [0.5, 1]], 2)} fill={YELLOW} ink={0} z={0.05} />
+      <Ribbon pts={ellipse(0, 6.3, 3.3, 0.62, 30)} closed width={0.24} color="#FFFFFF" z={0.3} seed="mb-ring" />
+      {/* the cap, in layers that slide apart as the camera moves */}
+      <InkShape pts={puff(0, 12.6, 7.2, 4.3, "cap0")} fill="#E0452B" ink={0.18} z={-0.9} shade={0.8} seed="mb-cap0" />
+      <InkShape pts={puff(-4.9, 10.5, 1.9, 1.5, "curlL", 10)} fill="#E0452B" ink={0.16} z={-0.3} shade={0.8} seed="mb-cl" />
+      <InkShape pts={puff(4.9, 10.5, 1.9, 1.5, "curlR", 10)} fill="#E0452B" ink={0.16} z={-0.3} shade={0.8} seed="mb-cr" />
+      <InkShape pts={puff(0, 12.8, 6.0, 3.4, "cap1")} fill="#FF7A2A" ink={0.1} z={0.2} seed="mb-cap1" />
+      <InkShape pts={puff(0.2, 13.3, 4.3, 2.4, "cap2")} fill="#FFB23C" ink={0} z={0.9} />
+      <InkShape pts={puff(0.3, 13.7, 2.5, 1.35, "cap3", 10)} fill="#FFF3B0" ink={0} z={1.5} />
     </group>
   );
   /** One sprint across the frame. Returns null when he is off screen. `carry` puts a person over his head. */
@@ -449,9 +468,15 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
     const fly = F >= C.lands ? clamp01((F - C.lands) / 22) : 0;
     const e = 1 - (1 - fly) ** 2.4;
     const home: V3 = [RV_STOP, 0, -1];
-    const rv: V3 = [home[0] + 2.4 * e, 15 * e, home[2] - 26 * e];
+    const rv: V3 = [home[0] + 2.6 * e, 19 * e, home[2] - 30 * e];
     const follow = spr(F, fps, C.lands, { damping: 12, stiffness: 220, mass: 0.5 });
-    const cam: CameraShot = orb([0.4, 0, -1], lerp(-20, 6, smooth01(wind)) + 8 * e, lerp(6.9, 7.2, e), lerp(1.3, 1.6, e), lerp(2.1, 3.9, e), 42, -3);
+    const STAR: V3 = [home[0] + 2.6, 19, home[2] - 30];
+    const base = orb([0.4, 0, -1], lerp(-20, 6, smooth01(wind)) + 8 * e, lerp(6.9, 7.2, e), lerp(1.3, 1.6, e), lerp(2.1, 3.0, e), 42, -3);
+    // after the hit the camera swings up and to the right, after the statue, and holds on the star it becomes
+    const pan = smooth01((F - (C.lands + 3)) / 15);
+    const dirTo = (q: V3) => new THREE.Vector3(q[0] - base.position[0], q[1] - base.position[1], q[2] - base.position[2]).normalize();
+    const look = dirTo(base.lookAt as V3).lerp(dirTo(STAR), 0.78 * pan).normalize();
+    const cam: CameraShot = { ...base, lookAt: [base.position[0] + look.x * 10, base.position[1] + look.y * 10, base.position[2] + look.z * 10], roll: lerp(-3, 2, pan) };
     const star = spr(F, fps, C.lands + 20, { damping: 7, stiffness: 220, mass: 0.5 });
     return (
       <>
@@ -459,15 +484,20 @@ export const FlashUnbeatable: React.FC<{ audio?: boolean }> = ({ audio = true })
           {city()}
           {fly < 1 ? (
             <>
-              {fly > 0.02 ? <InkTube pts={[rv, [home[0] + 2.4 * e * 0.6, 15 * e * 0.6 + 1.5, home[2] - 26 * e * 0.6] as V3, [home[0], 2, home[2]] as V3]} radius={(t) => 0.22 * (1 - t) + 0.02} color="#FFFFFF" outlineColor={YELLOW} outlineWidth={0.06} /> : null}
+              {fly > 0.02 ? <InkTube pts={[rv, [home[0] + 2.6 * e * 0.6, 19 * e * 0.6 + 1.5, home[2] - 30 * e * 0.6] as V3, [home[0], 2, home[2]] as V3]} radius={(t) => 0.22 * (1 - t) + 0.02} color="#FFFFFF" outlineColor={YELLOW} outlineWidth={0.06} /> : null}
               <group position={rv} rotation={[0, 0, -e * 7]}>
                 {RV({ pose: sprint((3.4 - RV_STOP) * 6), facing: -1, stone: 1, eyes: "wide", mouth: "open", shadow: fly === 0 })}
               </group>
             </>
           ) : null}
           {star > 0.01 ? (
-            <group position={[home[0] + 2.4, 15, home[2] - 26]} scale={2.4 * star * (1 + 0.15 * Math.sin(F / 2))}>
-              <InkShape pts={starburst(0, 0, 0.18, 1, 4, "twinkle")} fill="#FFFFFF" ink={0.06} seed="tw" />
+            <group position={STAR}>
+              <group scale={3.4 * star * (1 + 0.16 * Math.sin(F / 2))}>
+                <InkShape pts={starburst(0, 0, 0.16, 1, 4, "twinkle")} fill="#FFFFFF" ink={0.05} seed="tw" />
+              </group>
+              <group scale={1.9 * star * (1 + 0.2 * Math.sin(F / 2 + 1.6))} rotation={[0, 0, Math.PI / 4]}>
+                <InkShape pts={starburst(0, 0, 0.16, 1, 4, "twinkle2")} fill={YELLOW} ink={0} z={-0.05} seed="tw2" />
+              </group>
             </group>
           ) : null}
           <Burst frame={f2} fps={fps} start={C.lands} at={[RV_STOP - 0.3, 2.1, -0.9]} size={1.4} color={YELLOW} life={16} />
