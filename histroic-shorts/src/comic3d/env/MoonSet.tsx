@@ -8,9 +8,9 @@ import { V3 } from "../InkTube";
 const fract = (x: number) => x - Math.floor(x);
 const h2 = (x: number, y: number) => fract(Math.sin(x * 127.1 + y * 311.7) * 43758.5453);
 const sm = (t: number) => t * t * (3 - 2 * t);
-const step01 = (a: number, b: number, x: number) => sm(Math.max(0, Math.min(1, (x - a) / (b - a))));
+export const step01 = (a: number, b: number, x: number) => sm(Math.max(0, Math.min(1, (x - a) / (b - a))));
 /** Value noise; `per` > 0 makes it repeat every `per` cells. */
-const vnoise = (x: number, y: number, per = 0) => {
+export const vnoise = (x: number, y: number, per = 0) => {
   const ix = Math.floor(x);
   const iy = Math.floor(y);
   const fx = sm(x - ix);
@@ -22,7 +22,7 @@ const vnoise = (x: number, y: number, per = 0) => {
   const d = h2(w(ix + 1), w(iy + 1));
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 };
-const fbm = (x: number, y: number, oct = 5, per = 0) => {
+export const fbm = (x: number, y: number, oct = 5, per = 0) => {
   let s = 0;
   let a = 0.5;
   let n = 0;
@@ -36,7 +36,7 @@ const fbm = (x: number, y: number, oct = 5, per = 0) => {
   }
   return s / n;
 };
-const rng = (seed: number) => () => {
+export const rng = (seed: number) => () => {
   seed = (seed + 0x6d2b79f5) | 0;
   let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
   t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
@@ -131,7 +131,7 @@ const getGround = () => {
 
 let grit: THREE.DataTexture | null = null;
 /** Tiling normal map for the fine surface: grain, pebbles and small craters. */
-const getGrit = () => {
+export const getGrit = () => {
   if (grit) return grit;
   const n = 512;
   const hgt = new Float32Array(n * n);

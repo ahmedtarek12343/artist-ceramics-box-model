@@ -1,0 +1,16 @@
+{
+  "title": "The Hulk vs the Sentry: who won?",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook", "speaker": "narrator", "text": "The Hulk and the Sentry fought until neither of them was left standing."},
+    {"id": "beaten", "speaker": "narrator", "text": "In World War Hulk, the Hulk had already beaten Iron Man, Mister Fantastic and Doctor Strange."},
+    {"id": "arena", "speaker": "narrator", "text": "He turned Madison Square Garden into his arena."},
+    {"id": "call", "speaker": "narrator", "text": "So they called the one man they were afraid to call."},
+    {"id": "suns", "speaker": "narrator", "text": "The Sentry hit him with the power of a million exploding suns."},
+    {"id": "back", "speaker": "narrator", "text": "The Hulk hit back. The ground under New York started to break."},
+    {"id": "swing", "speaker": "narrator", "text": "They kept swinging until the power ran out."},
+    {"id": "end", "speaker": "narrator", "text": "Two tired men. Bruce Banner. Bob Reynolds. So who won?"}
+  ]
+}

@@ -11,7 +11,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk";
 
 export type HeroProps = {
   who: HeroWho;
@@ -789,6 +789,61 @@ const DEFS: Record<HeroWho, Def> = {
       c.detail(c.H([[-0.03, 0.52], [-0.06, 0.63], [-0.02, 0.69], [0.04, 0.68], [0.07, 0.6], [0.035, 0.52]]), "#C0202C", "crest", 0.014, 1),
       c.stroke(c.H([[-0.1, 0.47], [-0.04, 0.51]]), 0.01, "helmHi", "#8A90B0"),
     ],
+  },
+  // The Hulk of World War Hulk: green, huge, torn purple trousers, a gladiator's shoulder plate and strap.
+  hulk: {
+    h: 1.3,
+    arms: [26, 26],
+    stance: { legR: [14, 0], legL: [-14, 0] },
+    look: { kind: "civ", torso: "#5FA83C", arm: "#5FA83C", fore: "#5FA83C", hand: "#5FA83C", leg: "#5B3C96", shin: "#5FA83C", foot: "#5FA83C", skin: "#5FA83C", hair: "#5FA83C", hairStyle: "bald", build: 1.4 },
+    gc: "#B8FF6A",
+    mood: "angry",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#5FA83C"),
+        ...muscles(c, "#5FA83C"),
+        // the trousers: a waistband, the hem torn off above the knee
+        c.detail([sp(-0.2, 0.2), sp(0.2, 0.2), sp(0.17, -0.1), sp(0, -0.17), sp(-0.17, -0.1)], "#5B3C96", "trunks", 0.012, 1),
+        c.detail([sp(-0.2, 0.21), sp(0.2, 0.21), sp(0.195, 0.13), sp(-0.195, 0.13)], "#43297A", "waist", 0.012, 1),
+        // the strap across the chest and the plate on the shoulder
+        c.detail(seg(sp(0.27, 0.9), sp(-0.19, 0.24), 0.034), "#6A5238", "strap", 0.01),
+        c.detail([sp(0.12, 1.05), sp(0.36, 1.06), sp(0.47, 0.93), sp(0.44, 0.8), sp(0.3, 0.76), sp(0.17, 0.86)], "#8A90A8", "plate", 0.014, 2),
+        c.detail([sp(0.3, 1.04), sp(0.36, 1.05), sp(0.46, 0.93), sp(0.44, 0.81), sp(0.37, 0.8), sp(0.39, 0.93)], "#5E6480", "platesh", 0, 1),
+        c.stroke([sp(0.17, 0.99), sp(0.27, 0.95), sp(0.33, 0.87)], 0.01, "platehi", "#C6CBE0"),
+      ];
+    },
+    top: (c, x) => [
+      ...man(c, x, { skin: "#5FA83C", iris: x.glow > 0.85 ? "#F4FFD0" : "#B8E84A", sclera: x.glow > 0.85 ? "#B8FF6A" : undefined, brow: "#16201A", hair: "crop", hairColor: "#16201A", jaw: 1, broadNose: true }),
+      // the heavy brow
+      c.detail(c.H([[-0.17, 0.345], [-0.09, 0.322], [0, 0.335], [0.09, 0.322], [0.17, 0.345], [0.165, 0.3], [0.08, 0.286], [0, 0.3], [-0.08, 0.286], [-0.165, 0.3]]), "#4C8C30", "ridge", 0.012, 1),
+    ],
+    side: {
+      over: (c) => {
+        const [e0, e1] = c.edge(0);
+        return [
+          ...sideShade(c, "#5FA83C"),
+          c.detail([tp(c, 0, 0.21), tp(c, 1, 0.21), c.S.sp(e1 + 0.02, 0.0), c.S.sp(0.03, -0.16), c.S.sp(e0 - 0.015, 0.0)], "#5B3C96", "s-trunks", 0.012, 1),
+          c.detail(band(c, 0.13, 0.21), "#43297A", "s-waist", 0.012),
+          c.detail(seg(tp(c, 0.3, 0.98), tp(c, 0.95, 0.3), 0.034), "#6A5238", "s-strap", 0.01),
+        ];
+      },
+      top: (c, x) => drawFaceSide(c, { skin: "#5FA83C", brow: "#16201A", iris: x.glow > 0.85 ? "#F4FFD0" : "#B8E84A", sclera: x.glow > 0.85 ? "#B8FF6A" : undefined, mood: x.mood, blink: x.L.blink, hair: "crop", hairColor: "#16201A" }),
+      last: (c) => {
+        // the shoulder plate sits over the near arm
+        const A = c.S.armR;
+        const s = A.sh;
+        const d: Pt = [A.el[0] - s[0], A.el[1] - s[1]];
+        const l = Math.hypot(d[0], d[1]) || 1;
+        const u: Pt = [d[0] / l, d[1] / l];
+        const n: Pt = [-u[1], u[0]];
+        const q = (a: number, b: number): Pt => [s[0] + u[0] * a + n[0] * b, s[1] + u[1] * a + n[1] * b];
+        return [
+          c.detail([q(-0.1, -0.13), q(-0.12, 0.0), q(-0.1, 0.13), q(0.06, 0.15), q(0.17, 0.1), q(0.19, 0), q(0.17, -0.1), q(0.06, -0.15)], "#8A90A8", "s-plate", 0.014, 2),
+          c.detail([q(0.06, -0.15), q(0.17, -0.1), q(0.19, 0), q(0.13, 0), q(0.08, -0.07)], "#5E6480", "s-platesh", 0, 1),
+        ];
+      },
+    },
   },
   // Cyclops: blue suit, yellow trunks, belt and gloves, the visor.
   cyclops: {

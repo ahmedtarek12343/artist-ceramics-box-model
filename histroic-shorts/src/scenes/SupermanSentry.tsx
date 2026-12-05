@@ -46,7 +46,7 @@ const orb = (c: V3, deg: number, R: number, y: number, fov = 50, roll = 0): Came
 const rot = (q: [number, number], deg: number): [number, number] => [q[0] * Math.cos(deg * DEG) - q[1] * Math.sin(deg * DEG), q[0] * Math.sin(deg * DEG) + q[1] * Math.cos(deg * DEG)];
 
 /** A shock ring in the air, face on to the camera. */
-const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: number; color?: string; life?: number }> = ({ frame, start, at, size = 3, color = "#FFFFFF", life = 14 }) => {
+export const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: number; color?: string; life?: number }> = ({ frame, start, at, size = 3, color = "#FFFFFF", life = 14 }) => {
   const q = (frame - start) / life;
   if (q < 0 || q > 1) return null;
   const e = 1 - (1 - q) ** 3;
