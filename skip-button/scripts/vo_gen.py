@@ -29,7 +29,7 @@ S = [
  ('lesson', "The boring parts are where the good stuff hides.", 0.70, 18),
  ('throw',  "Anyway. I threw the remote away.", 0.50, 19),
  ('dog',    "The dog found it.", 1.30, 20),
- ('gpa',    "Biscuit is a grandpa now.", 1.10, 21),
+ ('gpa',    "Now the dog is a grandpa.", 1.10, 21),
 ]
 NUM = {'50': 'fifty', '40': 'forty', '1': 'one', 'ft': 'feet'}
 def norm(w):

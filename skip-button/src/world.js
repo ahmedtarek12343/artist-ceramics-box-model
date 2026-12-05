@@ -3,6 +3,8 @@
 // a flip calendar for the montage, a sun and moon that can race across the sky, and Biscuit the dog.
 import * as THREE from 'three';
 import {box, boxGeo, edgeMat, canvasTex, rng, makeAvatar, INK, HAND, FONT} from './kit.js';
+import {Sky} from 'three/examples/jsm/objects/Sky.js';
+import {Reflector} from 'three/examples/jsm/objects/Reflector.js';
 
 export const HERO = {name: '', skin: '#f2c9a0', shirt: '#ff9a1f', pants: '#2b3350', hair: '#1c1a20', accent: '#ffffff', stripe: true, style: 'sam', eye: '#5a3216', bubbleW: 2.4};
 export const LEOC = {name: '', skin: '#c98a5e', shirt: '#3d7fe0', pants: '#2c3552', hair: '#2a1a12', accent: '#ffd23f', stripe: true, cap: '#e8483f', style: 'leo', bubbleW: 2.4};
@@ -22,7 +24,7 @@ const PEOPLE = [
 export const NPEOPLE = PEOPLE.length;
 
 const inkMat = new THREE.MeshBasicMaterial({color: INK, side: THREE.BackSide});
-function hull(mesh, s = 1.07) { const h = new THREE.Mesh(mesh.geometry, inkMat); h.scale.setScalar(s); mesh.add(h); return mesh; }
+function hull(mesh) { return mesh; }   // no ink outlines: lit, bevelled plastic instead
 const ob = (g, w, h, d, c, x, y, z, o = {}) => hull(box(g, w, h, d, c, x, y, z, o), o.hs || 1.07);
 
 export function buildWorld() {
@@ -30,88 +32,116 @@ export function buildWorld() {
   scene.fog = new THREE.Fog('#cfeaff', 40, 220);
   const W = {scene};
 
-  // ---- sky dome ----
-  const skyMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: {top: {value: new THREE.Color('#2f7fe6')}, bot: {value: new THREE.Color('#bfe9ff')}},
-    vertexShader: 'varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `varying vec3 vP; uniform vec3 top; uniform vec3 bot;
-      void main(){ float h = clamp(normalize(vP).y * 1.6 + 0.12, 0.0, 1.0); h = h*h*(3.0-2.0*h);
-      gl_FragColor = vec4(mix(bot, top, h), 1.0);
-      #include <colorspace_fragment>
-      }`,
-  });
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(300, 24, 16), skyMat);
-  sky.renderOrder = -10; scene.add(sky);
-  W.skyMat = skyMat;
+  // ---- physical sky (Rayleigh / Mie), with a sun that can race round ----
+  scene.fog = new THREE.FogExp2('#cfe3f5', 0.012);
+  const sky = new Sky(); sky.scale.setScalar(400); scene.add(sky);
+  const su = sky.material.uniforms; su.turbidity.value = 3.2; su.rayleigh.value = 1.4; su.mieCoefficient.value = 0.004; su.mieDirectionalG.value = 0.85;
+  // the physical sky is far brighter than the scene; tame it so it stays blue after tone mapping
+  sky.material.fragmentShader = sky.material.fragmentShader.replace('#include <tonemapping_fragment>', 'gl_FragColor.rgb *= 0.42;\n#include <tonemapping_fragment>');
+  W.sky = sky; W.skyU = su;
+  W.setSun = (elev, azim) => {   // degrees
+    const v = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - elev), THREE.MathUtils.degToRad(azim));
+    su.sunPosition.value.copy(v); return v;
+  };
   // stars (only at night)
   const starMat = new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0, fog: false, depthWrite: false});
-  const stars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), starMat, 160); const sr = rng(5), dm = new THREE.Object3D();
-  for (let i = 0; i < 160; i++) { const a = sr() * Math.PI * 2, e = 0.15 + sr() * 1.2; dm.position.set(Math.cos(a) * Math.cos(e) * 250, Math.sin(e) * 250, Math.sin(a) * Math.cos(e) * 250); dm.scale.setScalar(0.8 + sr() * 1.2); dm.rotation.set(sr(), sr(), sr()); dm.updateMatrix(); stars.setMatrixAt(i, dm.matrix); }
+  const stars = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), starMat, 220); const sr = rng(5), dm = new THREE.Object3D();
+  for (let i = 0; i < 220; i++) { const a = sr() * Math.PI * 2, e = 0.12 + sr() * 1.3; dm.position.set(Math.cos(a) * Math.cos(e) * 300, Math.sin(e) * 300, Math.sin(a) * Math.cos(e) * 300); dm.scale.setScalar(0.6 + sr() * 1.1); dm.updateMatrix(); stars.setMatrixAt(i, dm.matrix); }
   stars.renderOrder = -9; scene.add(stars); W.starMat = starMat;
-  // a sun and a moon on a big wheel around the town, so they can race across the sky
   const wheel = new THREE.Group(); scene.add(wheel); W.wheel = wheel;
-  const sunB = new THREE.Mesh(boxGeo(16, 16, 2), new THREE.MeshBasicMaterial({color: '#ffe46a', fog: false})); sunB.position.set(0, 180, -60); wheel.add(sunB);
-  const sunG = new THREE.Mesh(boxGeo(22, 22, 1), new THREE.MeshBasicMaterial({color: '#fff3b0', transparent: true, opacity: 0.45, fog: false})); sunG.position.set(0, 180, -61); wheel.add(sunG);
-  const moon = new THREE.Mesh(boxGeo(11, 11, 2), new THREE.MeshBasicMaterial({color: '#eef0ff', fog: false})); moon.position.set(0, -180, -60); wheel.add(moon);
-  const moonD = new THREE.Mesh(boxGeo(3, 3, 1), new THREE.MeshBasicMaterial({color: '#c8cce0', fog: false})); moonD.position.set(2, -178, -58.9); wheel.add(moonD);
-  W.sunBody = sunB; W.moonBody = moon;
-
-  const cloudMat = new THREE.MeshLambertMaterial({color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.55, transparent: true, opacity: 0.95});
-  const cr = rng(11);
-  const clouds = new THREE.Group();
-  for (let i = 0; i < 18; i++) {
-    const g = new THREE.Group(), n = 2 + Math.floor(cr() * 3), sx = 7;
-    for (let j = 0; j < n; j++) { const m = new THREE.Mesh(boxGeo(sx + cr() * sx, 2.5 + cr() * 2, sx * 0.6 + cr() * sx * 0.5), cloudMat); m.position.set((j - n / 2) * sx * 0.7 + cr() * 3, cr() * 2, cr() * 4); g.add(m); }
-    const a = cr() * Math.PI * 2, r = 70 + cr() * 90; g.position.set(Math.sin(a) * r, 45 + cr() * 30, Math.cos(a) * r); clouds.add(g);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({color: '#eef0ff', fog: false})); moon.position.set(0, -250, -80); wheel.add(moon);
+  W.moonBody = moon;
+  // puffy clouds: clusters of soft white spheres
+  const cloudMat = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 1, emissive: '#ffffff', emissiveIntensity: 0.25, fog: false});
+  const cr = rng(11); const clouds = new THREE.Group(); const sph = new THREE.IcosahedronGeometry(1, 3);
+  for (let i = 0; i < 22; i++) {
+    const g = new THREE.Group(), n = 5 + Math.floor(cr() * 6);
+    for (let j = 0; j < n; j++) { const m = new THREE.Mesh(sph, cloudMat); const r = 3 + cr() * 4; m.scale.set(r * 1.3, r * 0.8, r); m.position.set((j - n / 2) * 4 + cr() * 2, r * 0.3 + cr() * 2, cr() * 5); g.add(m); }
+    const a = cr() * Math.PI * 2, r = 110 + cr() * 120; g.position.set(Math.sin(a) * r, 55 + cr() * 35, Math.cos(a) * r); g.rotation.y = cr() * 3; clouds.add(g);
   }
   scene.add(clouds); W.clouds = clouds; W.cloudMat = cloudMat;
 
-  // ---- lights ----
-  const hemi = new THREE.HemisphereLight('#e6f0ff', '#b4d49a', 1.25); scene.add(hemi);
-  const sun = new THREE.DirectionalLight('#fff3d6', 2.6);
-  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  // ---- lights: warm sun with soft shadows, sky fill ----
+  const hemi = new THREE.HemisphereLight('#cfe6ff', '#6b8a4a', 0.35); scene.add(hemi);
+  const sun = new THREE.DirectionalLight('#fff1dc', 3.2);
+  sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.00025; sun.shadow.normalBias = 0.035; sun.shadow.radius = 3;
   scene.add(sun); scene.add(sun.target);
   W.hemi = hemi; W.sun = sun;
 
-  // ---- ground ----
-  const studTex = canvasTex(256, 256, (ctx) => {
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 256, 256);
-    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-      const x = 64 + i * 128, y = 64 + j * 128;
-      ctx.fillStyle = 'rgba(0,0,0,0.13)'; ctx.beginPath(); ctx.arc(x + 3, y + 4, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 36, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)'; ctx.lineWidth = 3; ctx.stroke();
-    }
+  // ---- ground: painted grass texture (no studs: they shimmered) + real grass blades ----
+  const gTex = canvasTex(1024, 1024, (ctx) => {
+    const r = rng(77); ctx.fillStyle = '#5e9a3a'; ctx.fillRect(0, 0, 1024, 1024);
+    for (let i = 0; i < 9000; i++) { const x = r() * 1024, y = r() * 1024, s = 2 + r() * 10; ctx.fillStyle = ['#4f8a30', '#6aa845', '#5a9638', '#77b34e', '#4a7f2c', '#8ab858'][Math.floor(r() * 6)]; ctx.globalAlpha = 0.35; ctx.fillRect(x, y, s, s * (0.5 + r())); }
+    ctx.globalAlpha = 1;
   });
-  studTex.wrapS = studTex.wrapT = THREE.RepeatWrapping; studTex.repeat.set(300, 300); studTex.anisotropy = 16;
-  const groundMat = new THREE.MeshLambertMaterial({color: '#6fcf5c', map: studTex});
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), groundMat);
+  gTex.wrapS = gTex.wrapT = THREE.RepeatWrapping; gTex.repeat.set(60, 60); gTex.anisotropy = 16; gTex.generateMipmaps = true; gTex.minFilter = THREE.LinearMipmapLinearFilter;
+  const groundMat = new THREE.MeshStandardMaterial({color: '#ffffff', map: gTex, roughness: 0.95});
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), groundMat);
   ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
   W.groundMat = groundMat;
+  // grass blades, swaying in the wind (instanced), kept off the plaza
+  const blade = new THREE.BufferGeometry();
+  blade.setAttribute('position', new THREE.Float32BufferAttribute([-0.035, 0, 0, 0.035, 0, 0, 0, 0.32, 0.02], 3)); blade.computeVertexNormals();
+  blade.setAttribute('normal', new THREE.Float32BufferAttribute([0, 1, 0.3, 0, 1, 0.3, 0, 1, 0.3], 3));
+  W.grassTime = {value: 0};
+  const grassMat = new THREE.MeshStandardMaterial({color: '#ffffff', roughness: 0.8, side: THREE.DoubleSide, vertexColors: false});
+  grassMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = W.grassTime;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <begin_vertex>',
+      `#include <begin_vertex>
+      vec4 wp = instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+      float sw = sin(uTime * 1.7 + wp.x * 0.6 + wp.z * 0.4) * 0.06 + sin(uTime * 3.1 + wp.x * 1.3) * 0.02;
+      transformed.x += sw * position.y * 3.0; transformed.z += sw * position.y * 1.5;
+      // blades right in front of the lens shrink away so they never wall off the shot
+      vec3 gw = (modelMatrix * wp).xyz; transformed *= smoothstep(1.0, 2.2, distance(gw.xz, cameraPosition.xz));`);
+  };
+  const NG = 26000, grass = new THREE.InstancedMesh(blade, grassMat, NG); const gr = rng(31), col = new THREE.Color();
+  let gi = 0;
+  while (gi < NG) {
+    const a = gr() * Math.PI * 2, r = Math.sqrt(gr()) * 22; const x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (Math.hypot(x * 0.9, z) < 5.9) continue;
+    dm.position.set(x, 0, z); dm.rotation.set((gr() - 0.5) * 0.4, gr() * 6.28, (gr() - 0.5) * 0.4); dm.scale.set(1, 0.6 + gr() * 0.9, 1); dm.updateMatrix(); grass.setMatrixAt(gi, dm.matrix);
+    grass.setColorAt(gi, col.set(['#4f8a30', '#6aa845', '#5a9638', '#7cba52', '#8fc060'][Math.floor(gr() * 5)]).multiplyScalar(0.8 + gr() * 0.3)); gi++;
+  }
+  grass.receiveShadow = true; grass.frustumCulled = false; scene.add(grass);
 
   const dr = rng(3);
-  for (let x = -5; x <= 6; x++) for (let z = -5; z <= 5; z++) if (Math.hypot(x * 0.9, z) < 5.6) box(scene, 0.98, 0.06, 0.98, ['#d9d2c2', '#cfc7b4', '#e2dccd'][(x * 7 + z * 3 + 99) % 3], x * 1.0, 0.03, z * 1.0, {cast: false});
+  const stone = ['#cfc6b4', '#c2b9a6', '#d8d0bf', '#bdb3a0'];
+  for (let x = -5; x <= 6; x++) for (let z = -5; z <= 5; z++) if (Math.hypot(x * 0.9, z) < 5.6) box(scene, 0.96, 0.08, 0.96, stone[Math.floor(dr() * 4)], x * 1.0, 0.04, z * 1.0, {cast: false});
+  // a stone rim round the plaza
+  for (let i = 0; i < 64; i++) { const a = i / 64 * Math.PI * 2; box(scene, 0.62, 0.16, 0.3, stone[i % 4], Math.sin(a) * 6.2 / 0.9, 0.08, Math.cos(a) * 6.2, {rot: [0, a, 0]}); }
 
   // ---- houses and trees ----
   const HOUSES = [[-9, -10, '#ef6f6c', '#3d5a80'], [-1, -12.5, '#ffd166', '#c94f2a'], [7.5, -10.5, '#7fc8f8', '#d1495b'], [12.5, -2, '#b8e986', '#3d5a80'], [-12.5, -1.5, '#c9a0ff', '#2a9d8f'],
     [-11, 8.5, '#ffd166', '#3d5a80'], [11.5, 8, '#ef6f6c', '#2a9d8f'], [-4.5, 13, '#7fc8f8', '#c94f2a'], [5, 13.5, '#c9a0ff', '#d1495b']];
+  const glassMat = new THREE.MeshStandardMaterial({color: '#9cc4e0', roughness: 0.06, metalness: 0.1, envMapIntensity: 1.6});
   for (const [x, z, wall, roof] of HOUSES) {
     const g = new THREE.Group();
     box(g, 4, 3, 4, wall, 0, 1.5, 0);
     box(g, 4.7, 0.6, 4.7, roof, 0, 3.3, 0); box(g, 3.5, 0.6, 3.5, roof, 0, 3.9, 0); box(g, 2.2, 0.6, 2.2, roof, 0, 4.5, 0);
     box(g, 0.6, 1.3, 0.6, '#8d5b4c', 1.2, 4.3, -0.8);
     box(g, 0.95, 1.7, 0.12, '#7a4b2a', 0, 0.85, 2.03); box(g, 0.14, 0.14, 0.08, '#ffd23f', 0.28, 0.85, 2.12, {cast: false});
-    for (const sx of [-1.25, 1.25]) { box(g, 0.95, 0.95, 0.1, '#ffffff', sx, 1.95, 2.02); box(g, 0.72, 0.72, 0.06, '#9fdcff', sx, 1.95, 2.07, {cast: false}); }
+    for (const sx of [-1.25, 1.25]) { box(g, 0.95, 0.95, 0.1, '#ffffff', sx, 1.95, 2.02); box(g, 0.72, 0.72, 0.06, null, sx, 1.95, 2.07, {cast: false, mat: glassMat}); box(g, 0.06, 0.72, 0.08, '#ffffff', sx, 1.95, 2.09, {cast: false}); box(g, 0.72, 0.06, 0.08, '#ffffff', sx, 1.95, 2.09, {cast: false}); box(g, 1.05, 0.1, 0.24, '#ffffff', sx, 1.43, 2.08); }
     g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); scene.add(g);
   }
-  const TREES = [[-6.5, -6], [6, -6.5], [9, 3.5], [-8.5, 3], [-7.5, 10], [8, 11], [0, 9.5], [-14, -8], [14.5, -9], [15, 4], [-15.5, 6]];
+  W.occluders = [];
+  const TREES = [[-6.5, -6], [6, -6.5], [9, 3.5], [-8.5, 3], [-7.5, 10], [8, 11], [0, 9.5], [-14, -8], [14.5, -9], [15, 4], [-15.5, 6], [-3.5, -16], [4, -17], [18, -3], [-19, -2]];
+  const leafG = new THREE.IcosahedronGeometry(1, 1); const tr = rng(19);
+  const leafMats = ['#3f8f3a', '#4ea444', '#5cb34e', '#367f33'].map((c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.85, flatShading: true}));
+  const barkMat = new THREE.MeshStandardMaterial({color: '#7a5434', roughness: 0.9});
   TREES.forEach(([x, z], i) => {
-    const g = new THREE.Group(); const s = 0.85 + (i % 3) * 0.18;
-    box(g, 0.6, 2.2, 0.6, '#8a5a34', 0, 1.1, 0);
-    box(g, 2.6, 1.5, 2.6, '#3fa652', 0, 2.9, 0); box(g, 1.9, 1.2, 1.9, '#4fbf5a', 0.15, 4.1, -0.1); box(g, 1.1, 0.9, 1.1, '#63cf6c', 0, 5.0, 0.1);
-    g.scale.setScalar(s); g.position.set(x, 0, z); scene.add(g);
+    const g = new THREE.Group(); const s = 0.9 + (i % 3) * 0.2;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.34, 3.0, 8), barkMat); trunk.position.y = 1.5; trunk.castShadow = trunk.receiveShadow = true; g.add(trunk);
+    for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(leafG, leafMats[k % 4]); const r = 0.9 + tr() * 0.8; m.scale.set(r, r * 0.85, r); m.position.set((tr() - 0.5) * 2.2, 3.3 + tr() * 1.8, (tr() - 0.5) * 2.2); m.rotation.set(tr() * 3, tr() * 3, 0); m.castShadow = m.receiveShadow = true; g.add(m); }
+    g.scale.setScalar(s); g.position.set(x, 0, z); scene.add(g); W.occluders.push({g, x, z, r: 2.4 * s});
   });
+  // bushes round the plaza
+  for (let i = 0; i < 16; i++) {
+    const a = i / 16 * Math.PI * 2 + 0.2, r = 7.4 + (i % 3) * 0.6; const x = Math.sin(a) * r, z = Math.cos(a) * r;
+    if (Math.abs(x - 4.2) < 2.5 && z > -3 && z < 9) continue;   // keep the ice-cream line clear
+    const g = new THREE.Group(); for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(leafG, leafMats[(i + k) % 4]); const s = 0.45 + tr() * 0.35; m.scale.set(s, s * 0.8, s); m.position.set((tr() - 0.5) * 0.9, s * 0.6, (tr() - 0.5) * 0.9); m.castShadow = m.receiveShadow = true; g.add(m); }
+    g.position.set(x, 0, z); scene.add(g); W.occluders.push({g, x, z, r: 2.0});
+  }
   const FL = ['#ff6fa3', '#ffd23f', '#ffffff', '#ff8a3a', '#b98cff'];
   for (let i = 0; i < 60; i++) {
     const a = dr() * Math.PI * 2, r = 6.2 + dr() * 10; const x = Math.sin(a) * r, z = Math.cos(a) * r;
@@ -149,7 +179,18 @@ export function buildWorld() {
   const broc = new THREE.Group(); plate.add(broc); W.broc = broc;
   ob(broc, 0.12, 0.42, 0.12, '#9bd36a', 0, 0.23, 0);
   const florets = [];
-  for (const [x, y, z, s] of [[0, 0.5, 0, 0.3], [0.13, 0.44, 0.06, 0.22], [-0.13, 0.45, -0.04, 0.22], [0.04, 0.42, -0.14, 0.2], [-0.05, 0.62, 0.05, 0.2], [0.08, 0.6, -0.06, 0.18]]) florets.push(ob(broc, s, s * 0.85, s, ['#2f8a3a', '#3fa652', '#4fbf5a'][florets.length % 3], x, y, z));
+  const bumpGeo = new THREE.IcosahedronGeometry(1, 1);
+  const bumpMats = ['#2c7a33', '#3a9445', '#47a64f'].map((c) => new THREE.MeshStandardMaterial({color: c, roughness: 0.85, flatShading: true}));
+  for (const [x, y, z, s] of [[0, 0.5, 0, 0.3], [0.13, 0.44, 0.06, 0.22], [-0.13, 0.45, -0.04, 0.22], [0.04, 0.42, -0.14, 0.2], [-0.05, 0.62, 0.05, 0.2], [0.08, 0.6, -0.06, 0.18]]) {
+    // a floret: a lumpy cluster of little green bumps
+    const f = new THREE.Group(); f.position.set(x, y, z); broc.add(f);
+    for (let j = 0; j < 9; j++) {
+      const a = j * 2.4, r = j ? s * 0.32 : 0, m = new THREE.Mesh(bumpGeo, bumpMats[(j + florets.length) % 3]);
+      m.position.set(Math.cos(a) * r, (j ? -0.05 : 0.04) * s + 0.04 * s * Math.sin(j * 3.1), Math.sin(a) * r); m.scale.setScalar(s * (j ? 0.3 : 0.38));
+      m.castShadow = m.receiveShadow = true; f.add(m);
+    }
+    florets.push(f);
+  }
   W.florets = florets;
   // ---- ice-cream stand ----
   const stand = new THREE.Group(); stand.position.set(IC[0], 0, IC[2]); scene.add(stand);
@@ -166,8 +207,9 @@ export function buildWorld() {
   const mirror = new THREE.Group(); mirror.position.set(MR[0], 0, MR[2]); scene.add(mirror);
   ob(mirror, 1.7, 0.12, 0.2, '#b07a3a', 0, 3.0, 0); ob(mirror, 1.7, 0.12, 0.2, '#b07a3a', 0, 0.1, 0); ob(mirror, 0.12, 3.02, 0.2, '#b07a3a', -0.8, 1.55, 0); ob(mirror, 0.12, 3.02, 0.2, '#b07a3a', 0.8, 1.55, 0);
   ob(mirror, 0.5, 0.06, 0.6, '#8a5a2a', -0.6, 0.03, -0.25); ob(mirror, 0.5, 0.06, 0.6, '#8a5a2a', 0.6, 0.03, -0.25);
-  const glass = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 2.8), new THREE.MeshBasicMaterial({color: '#cfe8ff', transparent: true, opacity: 0.18, depthWrite: false}));
-  glass.position.set(0, 1.55, 0.02); mirror.add(glass);
+  const glass = new Reflector(new THREE.PlaneGeometry(1.5, 2.8), {textureWidth: 720, textureHeight: 1344, color: '#eef2f5', clipBias: 0.003});
+  glass.position.set(0, 1.55, 0.02); mirror.add(glass); W.glass = glass;
+  ob(mirror, 1.5, 2.8, 0.06, '#8a6a4a', 0, 1.55, -0.05);
   const glint = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 1.2), new THREE.MeshBasicMaterial({color: '#ffffff', transparent: true, opacity: 0.55, depthWrite: false}));
   glint.position.set(0.45, 2.1, 0.03); glint.rotation.z = -0.5; mirror.add(glint);
   W.mirror = mirror;
@@ -221,6 +263,19 @@ export function buildWorld() {
     commit() { pm.instanceMatrix.needsUpdate = true; },
   };
   buildFx(W);
+  // reflections / sky light: a copy of the sky (plus a grass-green floor) rendered into an environment map
+  const envScene = new THREE.Scene(); const esky = new Sky(); esky.scale.setScalar(100); envScene.add(esky);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(60, 24), new THREE.MeshBasicMaterial({color: '#3a4630'})); floor.rotation.x = -Math.PI / 2; floor.position.y = -2; envScene.add(floor);
+  const envCache = new Map(); let pmrem = null;
+  W.envFor = (renderer, elev, azim, turb, ray) => {
+    const key = [Math.round(elev / 4), Math.round(azim / 20), Math.round(turb), Math.round(ray * 2)].join('_');
+    if (envCache.has(key)) return envCache.get(key);
+    if (!pmrem) pmrem = new THREE.PMREMGenerator(renderer);
+    const u = esky.material.uniforms; u.turbidity.value = turb; u.rayleigh.value = ray; u.mieCoefficient.value = 0.004; u.mieDirectionalG.value = 0.85;
+    u.sunPosition.value.setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - Math.round(elev / 4) * 4), THREE.MathUtils.degToRad(azim));
+    floor.material.color.set(elev > 0 ? '#3a4630' : '#0c1410');
+    const rt = pmrem.fromScene(envScene, 0, 0.1, 200); envCache.set(key, rt.texture); return rt.texture;
+  };
 
   // ---- actors ----
   W.hero = makeAvatar(HERO); scene.add(W.hero.root); addBeard(W.hero);

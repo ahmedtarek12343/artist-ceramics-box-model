@@ -24,47 +24,21 @@ export const outBack = (u) => {
   return 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
 };
 
-// ---- material: flat toy colour with a darker line along every box edge ----
-function patch(mat) {
-  mat.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 aHalf;\nvarying vec3 vObjPos;\nvarying vec3 vHalf;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObjPos = position;\nvHalf = aHalf;');
-    sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObjPos;\nvarying vec3 vHalf;')
-      .replace(
-        '#include <color_fragment>',
-        `#include <color_fragment>
-        vec3 dd = vHalf - abs(vObjPos);
-        float m1 = min(dd.x, min(dd.y, dd.z));
-        float m3 = max(dd.x, max(dd.y, dd.z));
-        float m2 = dd.x + dd.y + dd.z - m1 - m3;
-        float ew = 0.035 + fwidth(m2) * 1.2;
-        float e = smoothstep(ew * 0.55, ew, m2);
-        diffuseColor.rgb *= mix(0.5, 1.0, e);`
-      );
-  };
-  mat.customProgramCacheKey = () => 'edge-v2';
-  return mat;
-}
+// ---- material: physically based plastic (Blender-style), bevelled box geometry ----
 const matCache = new Map();
-export function edgeMat(color, unique = false) {
-  if (!unique && matCache.has(color)) return matCache.get(color);
-  const m = patch(new THREE.MeshLambertMaterial({color}));
-  if (!unique) matCache.set(color, m);
+export function edgeMat(color, unique = false, o = {}) {
+  const key = color + JSON.stringify(o);
+  if (!unique && matCache.has(key)) return matCache.get(key);
+  const m = new THREE.MeshStandardMaterial({color, roughness: o.rough != null ? o.rough : 0.58, metalness: o.metal || 0, envMapIntensity: o.env != null ? o.env : 1});
+  if (!unique) matCache.set(key, m);
   return m;
 }
 const geoCache = new Map();
-export function boxGeo(w, h, d) {
-  const k = `${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}`;
+export function boxGeo(w, h, d, bevel = true) {
+  const k = `${w.toFixed(3)}_${h.toFixed(3)}_${d.toFixed(3)}_${bevel}`;
   if (geoCache.has(k)) return geoCache.get(k);
-  const g = new THREE.BoxGeometry(w, h, d);
-  const n = g.attributes.position.count;
-  const a = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    a[i * 3] = w / 2; a[i * 3 + 1] = h / 2; a[i * 3 + 2] = d / 2;
-  }
-  g.setAttribute('aHalf', new THREE.BufferAttribute(a, 3));
+  const r = Math.min(0.06, Math.min(w, h, d) * 0.2);
+  const g = bevel && r > 0.004 ? new RoundedBoxGeometry(w, h, d, 2, r) : new THREE.BoxGeometry(w, h, d);
   geoCache.set(k, g);
   return g;
 }
@@ -260,11 +234,7 @@ export function makeAvatar(o) {
   const mAcc = M(o.accent || '#ffffff');
   const inkMat = new THREE.MeshBasicMaterial({color: INK, side: THREE.BackSide});
   mats.push(inkMat);
-  const hull = (mesh, s = 1.07) => {
-    const h = new THREE.Mesh(mesh.geometry, inkMat);
-    h.scale.setScalar(s);
-    mesh.add(h);
-  };
+  const hull = () => {};
   const part = (parent, w, h, d, mat, x, y, z, outlined = true) => {
     const m = box(parent, w, h, d, null, x, y, z, {mat});
     if (outlined) hull(m);
@@ -297,14 +267,14 @@ export function makeAvatar(o) {
   // head
   const head = new THREE.Group(); head.position.set(0, 0.82, 0); torso.add(head);
   const hg = new RoundedBoxGeometry(0.68, 0.62, 0.62, 4, 0.13);
-  const hm = new THREE.Mesh(hg, new THREE.MeshLambertMaterial({color: o.skin}));
+  const hm = new THREE.Mesh(hg, new THREE.MeshStandardMaterial({color: o.skin, roughness: 0.5}));
   mats.push(hm.material);
   hm.position.y = 0.33; hm.castShadow = true; head.add(hm);
   hull(hm, 1.06);
   const faceTex = faceSet(o.eye);
   let faceKind = 'neutral';
   const blinkSeed = (o.shirt.charCodeAt(2) + (o.scale || 1) * 7) % 1 + (o.style === 'sam' ? 0.37 : 0.81);
-  const faceMat = new THREE.MeshBasicMaterial({map: faceTex.neutral, transparent: true, depthWrite: false});
+  const faceMat = new THREE.MeshStandardMaterial({map: faceTex.neutral, transparent: true, depthWrite: false, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2});
   mats.push(faceMat);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.6), faceMat);
   face.position.set(0, 0.33, 0.316); head.add(face);

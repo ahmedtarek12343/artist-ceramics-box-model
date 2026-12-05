@@ -51,33 +51,39 @@ function age(t) {
   return 1 - smooth(sat(t, RP + 0.1, R1 - 0.15));
 }
 
-// ---- moods ----
+// ---- moods: a physical sky, a sun, fog, and sky light from an environment map ----
 const MOODS = {
-  sunny: {top: '#2f7fe6', bot: '#bfe9ff', fog: '#cfeaff', sun: '#fff3d6', sunI: 2.6, hs: '#e6f0ff', hg: '#b4d49a', hI: 1.25, ground: '#6fcf5c', cloud: '#ffffff'},
-  night: {top: '#0b1030', bot: '#2a2f6a', fog: '#1c2050', sun: '#9fb0ff', sunI: 0.7, hs: '#6070c0', hg: '#20283a', hI: 0.75, ground: '#3f7a4a', cloud: '#5a6090'},
-  golden: {top: '#4f8fe0', bot: '#ffe0a0', fog: '#ffe6b8', sun: '#ffd9a0', sunI: 2.7, hs: '#fff0d6', hg: '#b8c08a', hI: 1.2, ground: '#7fcf5c', cloud: '#fff4e0'},
-  sunset: {top: '#3a3a8a', bot: '#ff9a6a', fog: '#ffb890', sun: '#ffb080', sunI: 2.2, hs: '#ffc8a0', hg: '#7a5a50', hI: 1.05, ground: '#7aa85a', cloud: '#ffc0a0'},
+  sunny:  {elev: 46, azim: -35, turb: 1.6, ray: 2.2, sun: '#fff1dc', sunI: 3.4, hemi: 0.35, fog: '#bcd6ee', fogD: 0.008, env: 0.9, ground: '#ffffff', stars: 0},
+  golden: {elev: 16, azim: -70, turb: 5.0, ray: 1.8, sun: '#ffd09a', sunI: 3.6, hemi: 0.3, fog: '#f1d6ad', fogD: 0.012, env: 0.8, ground: '#fff2d8', stars: 0},
+  sunset: {elev: 3, azim: -80, turb: 8.0, ray: 2.6, sun: '#ff9a5a', sunI: 2.6, hemi: 0.28, fog: '#e8a07a', fogD: 0.015, env: 0.6, ground: '#ffd8b8', stars: 0},
+  night:  {elev: -14, azim: -35, turb: 2.0, ray: 0.6, sun: '#9fb6ff', sunI: 0.55, hemi: 0.22, fog: '#18213c', fogD: 0.02, env: 0.35, ground: '#9fb0d0', stars: 1},
 };
-const _ca = new THREE.Color(), _cb = new THREE.Color();
+const _ca = new THREE.Color(), _cb = new THREE.Color(), _sd = new THREE.Vector3();
+let RENDERER = null; export function setRenderer(r) { RENDERER = r; }
 function env(W, name, focus = [0, 0, 0], size = 10, mix = null, k = 0) {
-  const a = MOODS[name], b = mix ? MOODS[mix] : a;
+  const a = MOODS[name], b = mix ? MOODS[mix] : a, L = (key) => lerp(a[key], b[key], k);
   const col = (key) => _ca.set(a[key]).lerp(_cb.set(b[key]), k);
-  W.skyMat.uniforms.top.value.copy(col('top')); W.skyMat.uniforms.bot.value.copy(col('bot'));
-  W.scene.fog.color.copy(col('fog')); W.sun.color.copy(col('sun')); W.hemi.color.copy(col('hs')); W.hemi.groundColor.copy(col('hg'));
-  W.groundMat.color.copy(col('ground')); W.cloudMat.color.copy(col('cloud')); W.cloudMat.emissive.copy(col('cloud'));
-  W.sun.intensity = lerp(a.sunI, b.sunI, k); W.hemi.intensity = lerp(a.hI, b.hI, k);
-  W.starMat.opacity = (name === 'night' ? 1 - k : 0) + (mix === 'night' ? k : 0);
-  W.sun.target.position.set(focus[0], focus[1], focus[2]); W.sun.position.set(focus[0] - 9, focus[1] + 18, focus[2] + 12); W.sun.target.updateMatrixWorld();
+  const elev = L('elev'), azim = L('azim');
+  W.skyU.turbidity.value = L('turb'); W.skyU.rayleigh.value = L('ray');
+  const sd = W.setSun(Math.max(elev, -20), azim);
+  W.scene.fog.color.copy(col('fog')); W.scene.fog.density = L('fogD');
+  W.sun.color.copy(col('sun')); W.sun.intensity = L('sunI') * clamp(elev / 6 + 0.25, 0.15, 1) ; W.hemi.intensity = L('hemi');
+  W.groundMat.color.copy(col('ground'));
+  W.starMat.opacity = L('stars');
+  // the light comes from where the sun is in the sky (or the moon at night)
+  _sd.copy(sd); if (elev < 0) _sd.set(-sd.x, -sd.y * 0.6 + 0.5, -sd.z).normalize();
+  W.sun.target.position.set(focus[0], focus[1], focus[2]); W.sun.position.set(focus[0] + _sd.x * 40, focus[1] + Math.max(_sd.y, 0.12) * 40, focus[2] + _sd.z * 40); W.sun.target.updateMatrixWorld();
   const sc = W.sun.shadow.camera;
-  if (sc.right !== size) { sc.left = -size; sc.right = size; sc.top = size; sc.bottom = -size; sc.near = 1; sc.far = 60; sc.updateProjectionMatrix(); }
-  W.wheel.rotation.z = name === 'sunset' ? 1.25 : name === 'golden' ? 0.9 : 0.35;
+  if (sc.right !== size) { sc.left = -size; sc.right = size; sc.top = size; sc.bottom = -size; sc.near = 1; sc.far = 100; sc.updateProjectionMatrix(); }
+  if (RENDERER) { W.scene.environment = W.envFor(RENDERER, elev, azim, L('turb'), L('ray')); W.scene.environmentIntensity = L('env'); }
+  W.wheel.rotation.z = 0;
 }
-// days racing by: ang is the sun's angle (0 = noon); the sky follows
+// days racing by: ang is the sun's angle (0 = noon)
 function spinSky(W, ang, focus, size = 10) {
-  const day = clamp(Math.cos(ang) * 1.6 + 0.35);
+  const day = clamp(Math.cos(ang) * 1.4 + 0.3);
   env(W, 'night', focus, size, 'sunny', day);
-  const dusk = clamp(1 - Math.abs(Math.cos(ang)) * 2.2) * 0.8;
-  W.skyMat.uniforms.bot.value.lerp(_cb.set('#ff9a6a'), dusk);
+  const elev = 62 * Math.cos(ang);
+  W.setSun(elev, -35 + 30 * Math.sin(ang));
   W.wheel.rotation.z = ang;
   W.clouds.rotation.y = ang * 0.15;
 }
@@ -205,7 +211,7 @@ const SHOT = {
   // he presses it: a whole day whips by in under a second
   hookB(W, t) {
     const k = ease(t, P0, P0 + 0.8), ang = k * Math.PI * 2;
-    spinSky(W, 0.35 + ang, HP, 8); chickens(W, t, 4, [0, 0, 0], 5, 0.35 + 6 * (k > 0 && k < 1 ? 1 : 0)); parts(W, t);
+    spinSky(W, 0.35 + ang, HP, 8); chickens(W, t, 4, [0, 0, 0], 5); parts(W, t);
     people(W, t, k > 0 && k < 1 ? 'zoom' : 'plaza');
     const h = hero(W, t, HP, 0.2); holdUp(h, 1); remoteIn(W); press(W, t, P0);
     h.setFace(k < 1 && t > P0 ? 'surprised' : 'happy'); h.head.rotation.x = -0.15;
@@ -255,7 +261,7 @@ const SHOT = {
   // he skips everything: days fly, the calendar flips, he grows up and old
   mont(W, t) {
     const k = sat(t, M0, M1), ang = 0.35 + k * Math.PI * 2 * 5.2; W.cal.visible = true;
-    spinSky(W, ang, HP, 10); chickens(W, t, 6, [0, 0, 0], 5, 3); parts(W, t);
+    spinSky(W, ang, HP, 10); chickens(W, t, 6, [0, 0, 0], 5); parts(W, t);
     people(W, t, 'zoom');
     const a = age(t), h = hero(W, t, HP, 0.35); remoteIn(W);
     const beat = MW.reduce((n, w) => (t > w - 0.06 ? n + 1 : n), 0);
@@ -269,34 +275,29 @@ const SHOT = {
     const o = 0.6 + k * 1.1;
     cam(W, add(HP, [Math.sin(o) * 6.4 + 0.4, 2.2 + k * 0.6, Math.cos(o) * 6.4]), add(HP, [0.7, 1.6, 0]), 54, {raw: true});
   },
-  // he walks up to a mirror...
+  // he walks up to a real mirror...
   mirror(W, t) {
     env(W, 'sunny', MR, 6); parts(W, t);
     const k = ease(t, C.mirror, C.beard), d = lerp(2.6, 1.15, k);
     const h = hero(W, t, [MR[0] - 0.3, 0, MR[2] + d], Math.PI); h.walk(t * 0.8, 0.8 * (1 - k)); h.setFace('neutral');
-    // the reflection is a twin avatar on the far side of the glass, mirroring every move
-    const R = W.refl; R.root.visible = true; R.root.position.set(MR[0] - 0.3, 0, MR[2] - d); R.root.rotation.y = 0; R.root.scale.copy(h.root.scale);
-    R.setBeard(1.3, 1); R.walk(t * 0.8, 0.8 * (1 - k)); R.setFace('neutral'); R.torso.rotation.x = h.torso.rotation.x;
-    cam(W, [MR[0] + 1.3, 2.5, MR[2] + d + 3.4], [MR[0] - 0.2, 1.8, MR[2] - 0.6], 50, {raw: true});
+    cam(W, [MR[0] + 2.2, 2.3, MR[2] + d + 2.6], [MR[0] - 0.3, 1.7, MR[2] + 0.2], 52, {raw: true});
   },
-  // ...and sees a grandpa beard
+  // ...and the reflection has a grandpa beard: over his shoulder into the glass
   beard(W, t) {
     env(W, 'sunny', MR, 6);
-    const h = hero(W, t, [MR[0] - 0.3, 0, MR[2] + 1.15], Math.PI); h.setFace('surprised');
-    const R = W.refl; R.root.visible = true; R.root.position.set(MR[0] - 0.3, 0, MR[2] - 1.15); R.root.rotation.y = 0; R.root.scale.copy(h.root.scale); R.setBeard(1.3, 1);
-    R.setFace(t > BEARD ? 'surprised' : 'neutral'); R.armL.rotation.x = R.armR.rotation.x = -1.2 * ease(t, BEARD, BEARD + 0.25); R.armL.rotation.z = -0.5 * ease(t, BEARD, BEARD + 0.25); R.armR.rotation.z = 0.5 * ease(t, BEARD, BEARD + 0.25);
-    R.idle(t); W.shake = 0.01 * imp(t, BEARD, 6);
+    const h = hero(W, t, [MR[0] - 0.3, 0, MR[2] + 1.15], Math.PI); h.setFace(t > BEARD ? 'surprised' : 'neutral');
+    const r = ease(t, BEARD, BEARD + 0.25);
+    h.armL.rotation.x = h.armR.rotation.x = -1.2 * r; h.armL.rotation.z = -0.5 * r; h.armR.rotation.z = 0.5 * r;
+    W.shake = 0.01 * imp(t, BEARD, 6);
     const u = ease(t, C.beard, C.knees);
-    cam(W, mixv([MR[0] + 0.85, 2.55, MR[2] + 2.9], [MR[0] + 0.7, 2.45, MR[2] + 2.4], u), [MR[0] - 0.3, 2.0, MR[2] - 1.15], 44, {raw: true});
+    cam(W, mixv([MR[0] + 2.2, 2.2, MR[2] + 3.5], [MR[0] + 1.9, 2.15, MR[2] + 3.1], u), [MR[0] - 0.3, 1.75, MR[2] + 0.1], 54, {raw: true});
   },
-  // tilt down: the beard goes all the way to his knees
+  // tilt down the glass: the beard goes all the way to his knees
   knees(W, t) {
     env(W, 'sunny', MR, 6);
-    const h = hero(W, t, [MR[0] - 0.3, 0, MR[2] + 1.15], Math.PI); h.setFace('surprised');
-    const R = W.refl; R.root.visible = true; R.root.position.set(MR[0] - 0.3, 0, MR[2] - 1.15); R.root.rotation.y = 0; R.root.scale.copy(h.root.scale); R.setBeard(1.3, 1);
-    R.setFace('worried'); R.head.rotation.x = 0.3; R.armL.rotation.x = R.armR.rotation.x = -0.5;
-    const u = ease(t, C.knees, C.leo); h.root.visible = false;
-    cam(W, [MR[0] - 0.3, 2.3, MR[2] + 1.4], mixv([MR[0] - 0.3, 2.0, MR[2] - 1.15], [MR[0] - 0.3, 0.9, MR[2] - 1.15], u), 52, {raw: true});
+    const h = hero(W, t, [MR[0] - 0.3, 0, MR[2] + 1.15], Math.PI); h.setFace('worried'); h.head.rotation.x = 0.3; h.armL.rotation.x = h.armR.rotation.x = -0.5;
+    const u = ease(t, C.knees, C.leo);
+    cam(W, [MR[0] + 1.9, 2.15, MR[2] + 3.1], mixv([MR[0] - 0.3, 1.75, MR[2] + 0.1], [MR[0] - 0.3, 0.85, MR[2] + 0.1], u), 54, {raw: true});
   },
   // his best friend is a grown-up now: tie, briefcase, moustache, no time
   leo(W, t) {
@@ -316,7 +317,7 @@ const SHOT = {
     env(W, 'sunset', BN, 6); parts(W, t, 'leaves', {p: BN, col: '#e8a040'});
     const h = hero(W, t, [BN[0], 0, BN[2] + 0.1], 0, {age: 1}); h.sit(0); h.legL.rotation.x = h.legR.rotation.x = -Math.PI / 2;
     h.torso.rotation.x = 0.35; h.head.rotation.x = 0.4; h.setFace('worried'); h.armL.rotation.x = h.armR.rotation.x = -0.5; remoteIn(W);
-    cam(W, mixv(add(BN, [0.6, 1.6, 4.6]), add(BN, [0.35, 1.6, 3.1]), smooth(k)), add(BN, [0, 1.6, 0]), 50, {raw: true});
+    cam(W, mixv(add(BN, [0.6, 1.6, 4.6]), add(BN, [0.4, 1.65, 3.7]), smooth(k)), add(BN, [0, 1.6, 0]), 50, {raw: true});
   },
   // but there's one rewind left
   rew(W, t) {
@@ -332,7 +333,7 @@ const SHOT = {
   // REWIND: the days run backwards, the beard shrinks away
   back(W, t) {
     const k = sat(t, RP, R1), ang = 0.35 + (1 - smooth(k)) * Math.PI * 2 * 3;
-    spinSky(W, ang, HP, 10); chickens(W, t, 5, [0, 0, 0], 5, -3); parts(W, t);
+    spinSky(W, ang, HP, 10); chickens(W, t, 5, [0, 0, 0], 5); parts(W, t);
     people(W, END - t * 1.3, 'zoom');
     const h = hero(W, t, HP, 0.35); holdUp(h, 1); remoteIn(W); press(W, t, RP + 0.02, true);
     W.remoteHand.drawScreen('<<<', '#7fc0ff'); h.setFace(k < 0.85 ? 'surprised' : 'happy');
@@ -374,8 +375,8 @@ const SHOT = {
     env(W, 'golden', IC, 8); chickens(W, t, 3, [IC[0] - 2.5, 0, IC[2] + 4], 2); parts(W, t, 'motes', {p: IC, col: '#fff2c0'});
     people(W, t, 'line', {chat: true});
     W.people.slice(4).forEach((a) => { a.root.visible = false; });
-    const h = hero(W, t, add(LINE(4), [-0.4, 0, 0]), 0.9, {age: 0});
-    const L = W.leo; L.root.visible = true; place(L, add(LINE(4), [0.5, 0, 0.1]), -0.9); L.idle(t);
+    const h = hero(W, t, add(LINE(4), [-0.85, 0, 0]), 0.75, {age: 0});
+    const L = W.leo; L.root.visible = true; place(L, add(LINE(4), [0.85, 0, 0.1]), -0.75); L.idle(t);
     const lk = ease(t, LAUGH - 0.1, LAUGH + 0.2);
     for (const [a, ph] of [[h, 0], [L, 0.6]]) {
       a.setFace(t > LAUGH - 0.1 ? 'happy' : 'smile');
@@ -385,24 +386,24 @@ const SHOT = {
     if (t < LAUGH - 0.1) { L.armR.rotation.x = -1.6 + 0.4 * Math.sin(t * 9); L.head.rotation.y = 0.3; }   // Leo telling a joke
     dogAt(W, t, add(LINE(4), [0.05, 0, 1.0]), 0.2, 'sit');
     const u = ease(t, C.wait, C.lesson);
-    cam(W, mixv(add(LINE(4), [-0.6, 2.2, 5.0]), add(LINE(4), [-0.3, 2.1, 4.0]), u), add(LINE(4), [0.05, 1.75, 0]), 50, {raw: true});
+    cam(W, mixv(add(LINE(4), [-0.5, 2.2, 6.4]), add(LINE(4), [-0.2, 2.1, 5.3]), u), add(LINE(4), [0.0, 1.6, 0]), 50, {raw: true});
   },
   // the lesson: crane up and back over the warm plaza
   lesson(W, t) {
     env(W, 'golden', IC, 12); chickens(W, t, 4, [IC[0] - 3, 0, IC[2] + 4], 3); parts(W, t, 'motes', {p: IC, col: '#fff2c0'});
     people(W, t, 'line', {chat: true}); W.people.slice(4).forEach((a) => { a.root.visible = false; });
-    const h = hero(W, t, add(LINE(4), [-0.4, 0, 0]), 0.9, {age: 0}); h.setFace('happy');
-    const L = W.leo; L.root.visible = true; place(L, add(LINE(4), [0.5, 0, 0.1]), -0.9); L.idle(t); L.setFace('happy');
+    const h = hero(W, t, add(LINE(4), [-0.85, 0, 0]), 0.75, {age: 0}); h.setFace('happy');
+    const L = W.leo; L.root.visible = true; place(L, add(LINE(4), [0.85, 0, 0.1]), -0.75); L.idle(t); L.setFace('happy');
     for (const [a, ph] of [[h, 0], [L, 0.6]]) { a.body.position.y = 0.04 * Math.abs(Math.sin(t * 12 + ph)); a.torso.rotation.x = 0.12 * Math.sin(t * 6 + ph); }
     dogAt(W, t, add(LINE(4), [0.05, 0, 1.0]), 0.2, 'sit');
     const u = ease(t, C.lesson, C.throw);
-    cam(W, mixv(add(LINE(4), [-0.3, 2.1, 4.0]), add(LINE(4), [-4.8, 6.4, 10.5]), u), mixv(add(LINE(4), [0, 1.7, 0]), add(LINE(4), [0.5, 0.8, -1.5]), u), 50, {raw: true});
+    cam(W, mixv(add(LINE(4), [-0.2, 2.1, 5.3]), add(LINE(4), [1.4, 6.2, 9.6]), u), mixv(add(LINE(4), [0, 1.7, 0]), add(LINE(4), [0.5, 0.8, -1.5]), u), 50, {raw: true});
   },
   // he tosses the remote over his shoulder
   throw(W, t) {
     env(W, 'golden', HP, 8); chickens(W, t, 3); parts(W, t);
     const h = hero(W, t, HP, 0.4, {age: 0}); h.setFace('smile');
-    const L = W.leo; L.root.visible = true; place(L, add(HP, [1.0, 0, 0.3]), -0.4); L.idle(t); L.setFace('smile');
+    const L = W.leo; L.root.visible = true; place(L, add(HP, [1.5, 0, 0.3]), -0.4); L.idle(t); L.setFace('smile');
     const k = sat(t, THROW - 0.25, THROW); h.armR.rotation.x = lerp(-0.2, -2.8, smooth(k)); h.armR.rotation.z = 0.2;
     const fl = sat(t, THROW, THROW + 0.9);
     if (t < THROW) remoteIn(W);
@@ -433,8 +434,8 @@ const SHOT = {
     d.body.rotation.z = 0.04 * Math.sin(t * 2.5); d.head.rotation.x = 0.12; d.body.position.y = -0.04;
     d.legs.forEach((l, i) => { l.rotation.x = 0.06 * Math.sin(t * 18 + i); });            // wobbly old legs
     // the boys, frozen in shock behind
-    const h = hero(W, t, [-0.3, 0, -1.6], -1.7, {age: 0}); h.setFace('surprised'); h.armL.rotation.x = h.armR.rotation.x = -0.5;
-    const L = W.leo; L.root.visible = true; place(L, [-0.4, 0, -0.4], -1.4); L.idle(t); L.setFace('surprised'); L.head.rotation.x = 0.2;
+    const h = hero(W, t, [-0.3, 0, -1.9], -1.7, {age: 0}); h.setFace('surprised'); h.armL.rotation.x = h.armR.rotation.x = -0.5;
+    const L = W.leo; L.root.visible = true; place(L, [-0.4, 0, -0.1], -1.4); L.idle(t); L.setFace('surprised'); L.head.rotation.x = 0.2;
     const u = ease(t, C.gpa, END);
     cam(W, mixv([-5.0, 1.3, 0.2], [-4.4, 1.15, -0.1], u), [-1.4, 1.0, -1.0], 52, {raw: true});
   },
@@ -443,7 +444,7 @@ const SHOT = {
 const _l = new THREE.Vector3();
 export function update(W, camera, t, pose = null) {
   t = clamp(t, 0, END - 0.001);
-  reset(W);
+  reset(W); W.grassTime.value = t;
   if (W.pencil.parent !== W.papers[0].parent) { W.papers[0].parent.add(W.pencil); }
   SHOT[pose || shotAt(t)](W, t);
   const c = W.cam;
@@ -454,6 +455,8 @@ export function update(W, camera, t, pose = null) {
   camera.position.set(c.p[0], c.p[1], c.p[2]);
   if (W.shake > 0) { camera.position.x += Math.sin(t * 97) * W.shake; camera.position.y += Math.sin(t * 131 + 1) * W.shake * 0.8; }
   camera.up.set(0, 1, 0); camera.lookAt(_l.set(c.l[0], c.l[1], c.l[2]));
+  // a tree or bush the lens is about to pass through steps aside
+  for (const o of W.occluders) o.g.visible = Math.hypot(camera.position.x - o.x, camera.position.z - o.z) > o.r;
   if (c.roll) camera.rotateZ(c.roll);
   camera.fov = c.fov; camera.near = c.near; camera.far = 600;
   camera.updateProjectionMatrix(); camera.updateMatrixWorld();
