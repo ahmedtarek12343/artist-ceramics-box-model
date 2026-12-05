@@ -102,6 +102,19 @@ function makePost(renderer, w, h) {
 
 export const DURATION = times.duration;
 
+// ---------- thumbnail text: kept in the centre square, which grid views keep ----------
+const ThumbText = () => {
+  const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '26px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2, whiteSpace: 'nowrap'};
+  return (
+    <AbsoluteFill>
+      <div style={{position: 'absolute', top: 640, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
+        <div style={{...big, fontSize: 150, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>0 friends</div>
+        <div style={{...big, fontSize: 150, color: '#ffe03a', textShadow: '0 14px 0 #1b1114', marginTop: 14}}>= this tall</div>
+      </div>
+    </AbsoluteFill>
+  );
+};
+
 export const Short = ({q = 1, thumbT = null}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
@@ -148,7 +161,7 @@ export const Short = ({q = 1, thumbT = null}) => {
       <canvas ref={canvasRef} style={{width, height, filter: isThumb ? 'saturate(1.3) contrast(1.06) brightness(1.05)' : wild ? 'saturate(1.4) contrast(1.1)' : 'saturate(1.16) contrast(1.05)'}} />
       <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 55%, rgba(20,10,30,0.4) 100%)'}} />
       <AbsoluteFill style={{background: '#ffffff', opacity: isThumb ? 0 : clamp(flash(t))}} />
-      {isThumb ? null : <Captions t={t} />}
+      {isThumb ? <ThumbText /> : <Captions t={t} />}
     </AbsoluteFill>
   );
 };

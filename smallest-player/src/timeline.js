@@ -415,3 +415,14 @@ export function update(W, camera, t, pose = null) {
   for (const a of [W.hero, W.max]) if (a.root.visible) a.applyFace(t);
   W.ch.commit(); W.parts.commit();
 }
+
+// one posed frame for the thumbnail: the tiny hero (0 friends) at the feet of a towering popular player
+SHOT.thumb = (W, t) => {
+  env(W, 'sunny', HS, 6); people(W, 1); W.people.forEach((a) => { a.root.visible = false; }); chickens(W, 1, 'roam'); parts(W, 1);
+  const h = heroAt(W, 1, HS, 0.15); h.setFace('worried'); h.head.rotation.x = -0.5; h.armR.rotation.z = 2.5; h.setTag('0 friends', '#ff5a5a');
+  const m = W.max; m.root.visible = true; place(m, add(HS, [0.7, 0, -5.6]), 0.3); m.root.scale.setScalar(4.2); W.sunflower.visible = false; m.idle(1); m.setFace('happy');
+  m.head.rotation.x = 0.35; m.tag.visible = false;
+  W.max.applyFace(0); h.applyFace(0);
+  W.cam = {p: add(HS, [-0.05, 0.2, 0.55]), l: add(HS, [0.3, 2.6, -4]), fov: 80, roll: -0.05, near: 0.01, raw: true};
+  W.focus = 0.55; W.dof = 0.6;
+};
