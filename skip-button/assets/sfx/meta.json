@@ -1,0 +1,282 @@
+{
+"appear-flip-quick": {
+"sync": 0.155,
+"dur": 0.178,
+"lufs": -24,
+"uv": -3,
+"ok": true
+},
+"appear-poof": {
+"sync": 0.026,
+"dur": 0.62,
+"lufs": -23,
+"uv": -3,
+"ok": true
+},
+"celebration-popper": {
+"sync": 0.01,
+"dur": 0.953,
+"lufs": -21,
+"uv": -5,
+"ok": true
+},
+"cinematic-drum-big": {
+"sync": 0.011,
+"dur": 2.178,
+"lufs": -20,
+"uv": -8,
+"ok": true
+},
+"click-button-firm": {
+"sync": 0.009,
+"dur": 0.02,
+"lufs": -25,
+"uv": -1,
+"ok": true
+},
+"foley-paper-slide": {
+"sync": 0.006,
+"dur": 0.492,
+"lufs": -25,
+"uv": -2,
+"ok": true
+},
+"impact-deep-soft": {
+"sync": 0.045,
+"dur": 1.276,
+"lufs": -19,
+"uv": -7,
+"ok": true
+},
+"impact-light-firm": {
+"sync": 0.011,
+"dur": 0.099,
+"lufs": -25,
+"uv": -2,
+"ok": true
+},
+"impact-light-soft": {
+"sync": 0.012,
+"dur": 0.166,
+"lufs": -25,
+"uv": -2,
+"ok": true
+},
+"move-bounce": {
+"sync": 0.011,
+"dur": 0.926,
+"lufs": -24,
+"uv": -3,
+"ok": true
+},
+"move-zoom-out": {
+"sync": 0,
+"dur": 0.547,
+"lufs": -22,
+"uv": -3,
+"ok": true
+},
+"notification-attention-clear": {
+"sync": 0,
+"dur": 0.548,
+"lufs": -21,
+"uv": -3,
+"ok": true
+},
+"notification-failure-deflate": {
+"sync": 0.002,
+"dur": 0.541,
+"lufs": -23.5,
+"uv": -3,
+"ok": true
+},
+"notification-failure-fall": {
+"sync": 0,
+"dur": 1.318,
+"lufs": -23.5,
+"uv": -3,
+"ok": true
+},
+"notification-failure-wobble": {
+"sync": 0,
+"dur": 0.535,
+"lufs": -23.5,
+"uv": -3,
+"ok": true
+},
+"notification-success-bubble": {
+"sync": 0.045,
+"dur": 0.636,
+"lufs": -22.5,
+"uv": -3,
+"ok": true
+},
+"notification-success-chime": {
+"sync": 0,
+"dur": 0.963,
+"lufs": -22.5,
+"uv": -3,
+"ok": true
+},
+"pop-large-out": {
+"sync": 0.012,
+"dur": 0.11,
+"lufs": -20,
+"uv": -2,
+"ok": true
+},
+"pop-medium-in": {
+"sync": 0.011,
+"dur": 0.06,
+"lufs": -22.5,
+"uv": -2,
+"ok": true
+},
+"pop-small-bubble": {
+"sync": 0.01,
+"dur": 0.081,
+"lufs": -25,
+"uv": -2,
+"ok": true
+},
+"reverse-whoosh-long-strong": {
+"sync": 1.165,
+"dur": 1.358,
+"lufs": -20,
+"uv": -5,
+"ok": true
+},
+"reverse-whoosh-short-strong": {
+"sync": 0.34,
+"dur": 0.499,
+"lufs": -20,
+"uv": -5,
+"ok": true
+},
+"riser-4s-soft": {
+"sync": 3.945,
+"dur": 4.184,
+"lufs": -24,
+"uv": -3,
+"ok": true
+},
+"shimmer-long-soft": {
+"sync": 0.01,
+"dur": 1.923,
+"lufs": -25,
+"uv": -3,
+"ok": true
+},
+"shimmer-medium-bright": {
+"sync": 0.011,
+"dur": 1.109,
+"lufs": -23.5,
+"uv": -3,
+"ok": true
+},
+"shimmer-short-bright": {
+"sync": 0.013,
+"dur": 0.511,
+"lufs": -23.5,
+"uv": -3,
+"ok": true
+},
+"sting-playful-short": {
+"sync": 0.131,
+"dur": 1.237,
+"lufs": -22.5,
+"uv": -6,
+"ok": true
+},
+"swish-hard": {
+"sync": 0.054,
+"dur": 0.175,
+"lufs": -18,
+"uv": -4,
+"ok": true
+},
+"time-clock": {
+"sync": 0,
+"dur": 3.037,
+"lufs": -27,
+"uv": -1,
+"ok": true
+},
+"time-clock-fast": {
+"sync": 0,
+"dur": 2.534,
+"lufs": -25,
+"uv": -1,
+"ok": true
+},
+"tone-ding-low": {
+"sync": 0,
+"dur": 1.14,
+"lufs": -23,
+"uv": -3,
+"ok": true
+},
+"transform-morph": {
+"sync": 0.002,
+"dur": 0.803,
+"lufs": -24,
+"uv": -3,
+"ok": true
+},
+"transform-shrink": {
+"sync": 0,
+"dur": 0.604,
+"lufs": -24,
+"uv": -3,
+"ok": true
+},
+"transform-stretch": {
+"sync": 0,
+"dur": 0.599,
+"lufs": -25,
+"uv": -3,
+"ok": true
+},
+"whoosh-fast-medium": {
+"sync": 0.096,
+"dur": 0.252,
+"lufs": -20.5,
+"uv": -3,
+"ok": true
+},
+"whoosh-fast-soft": {
+"sync": 0.099,
+"dur": 0.25,
+"lufs": -24,
+"uv": -2,
+"ok": true
+},
+"whoosh-medium-medium": {
+"sync": 0.209,
+"dur": 0.517,
+"lufs": -20.5,
+"uv": -3,
+"ok": true
+},
+"whoosh-slow-hard": {
+"sync": 0.403,
+"dur": 1.016,
+"lufs": -17,
+"uv": -4,
+"ok": true
+},
+"writing-pencil-tick": {
+"sync": 0.157,
+"dur": 0.242,
+"lufs": -26,
+"uv": -1,
+"ok": true
+},
+"zip-in-medium": {
+"sync": 0.233,
+"dur": 0.349,
+"lufs": -21,
+"uv": -3,
+"ok": true
+}
+}

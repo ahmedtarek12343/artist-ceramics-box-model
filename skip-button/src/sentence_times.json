@@ -1,0 +1,685 @@
+{
+ "duration": 40.6,
+ "sentences": [
+  {
+   "id": "hook",
+   "text": "I found a remote that skips the boring parts of life.",
+   "start": 0.0,
+   "end": 2.232,
+   "words": [
+    {
+     "w": "I",
+     "t": 0.0
+    },
+    {
+     "w": "found",
+     "t": 0.16
+    },
+    {
+     "w": "a",
+     "t": 0.32
+    },
+    {
+     "w": "remote",
+     "t": 0.4
+    },
+    {
+     "w": "that",
+     "t": 0.64
+    },
+    {
+     "w": "skips",
+     "t": 0.8
+    },
+    {
+     "w": "the",
+     "t": 1.12
+    },
+    {
+     "w": "boring",
+     "t": 1.2
+    },
+    {
+     "w": "parts",
+     "t": 1.52
+    },
+    {
+     "w": "of",
+     "t": 1.76
+    },
+    {
+     "w": "life.",
+     "t": 1.92
+    }
+   ]
+  },
+  {
+   "id": "hw",
+   "text": "Homework?",
+   "start": 2.582,
+   "end": 3.119,
+   "words": [
+    {
+     "w": "Homework?",
+     "t": 2.56
+    }
+   ]
+  },
+  {
+   "id": "hw2",
+   "text": "Skipped.",
+   "start": 3.419,
+   "end": 3.9,
+   "words": [
+    {
+     "w": "Skipped.",
+     "t": 3.44
+    }
+   ]
+  },
+  {
+   "id": "line",
+   "text": "Waiting in line?",
+   "start": 4.25,
+   "end": 5.147,
+   "words": [
+    {
+     "w": "Waiting",
+     "t": 4.16
+    },
+    {
+     "w": "in",
+     "t": 4.56
+    },
+    {
+     "w": "line?",
+     "t": 4.72
+    }
+   ]
+  },
+  {
+   "id": "line2",
+   "text": "Skipped.",
+   "start": 5.397,
+   "end": 5.793,
+   "words": [
+    {
+     "w": "Skipped.",
+     "t": 5.36
+    }
+   ]
+  },
+  {
+   "id": "broc",
+   "text": "Broccoli for dinner?",
+   "start": 6.143,
+   "end": 6.957,
+   "words": [
+    {
+     "w": "Broccoli",
+     "t": 6.0
+    },
+    {
+     "w": "for",
+     "t": 6.56
+    },
+    {
+     "w": "dinner?",
+     "t": 6.72
+    }
+   ]
+  },
+  {
+   "id": "broc2",
+   "text": "Skipped!",
+   "start": 7.257,
+   "end": 7.788,
+   "words": [
+    {
+     "w": "Skipped!",
+     "t": 7.28
+    }
+   ]
+  },
+  {
+   "id": "mont",
+   "text": "I skipped school, chores, bedtime, Mondays, the whole month of February.",
+   "start": 8.238,
+   "end": 11.221,
+   "words": [
+    {
+     "w": "I",
+     "t": 8.16
+    },
+    {
+     "w": "skipped",
+     "t": 8.24
+    },
+    {
+     "w": "school,",
+     "t": 8.64
+    },
+    {
+     "w": "chores,",
+     "t": 8.88
+    },
+    {
+     "w": "bedtime,",
+     "t": 9.28
+    },
+    {
+     "w": "Mondays,",
+     "t": 9.68
+    },
+    {
+     "w": "the",
+     "t": 10.16
+    },
+    {
+     "w": "whole",
+     "t": 10.24
+    },
+    {
+     "w": "month",
+     "t": 10.4
+    },
+    {
+     "w": "of",
+     "t": 10.56
+    },
+    {
+     "w": "February.",
+     "t": 10.72
+    }
+   ]
+  },
+  {
+   "id": "mirror",
+   "text": "Then I looked in the mirror.",
+   "start": 11.671,
+   "end": 12.629,
+   "words": [
+    {
+     "w": "Then",
+     "t": 11.6
+    },
+    {
+     "w": "I",
+     "t": 11.76
+    },
+    {
+     "w": "looked",
+     "t": 11.84
+    },
+    {
+     "w": "in",
+     "t": 12.08
+    },
+    {
+     "w": "the",
+     "t": 12.24
+    },
+    {
+     "w": "mirror.",
+     "t": 12.32
+    }
+   ]
+  },
+  {
+   "id": "beard",
+   "text": "I had a beard. A grandpa beard.",
+   "start": 13.179,
+   "end": 14.643,
+   "words": [
+    {
+     "w": "I",
+     "t": 13.04
+    },
+    {
+     "w": "had",
+     "t": 13.2
+    },
+    {
+     "w": "a",
+     "t": 13.36
+    },
+    {
+     "w": "beard.",
+     "t": 13.44
+    },
+    {
+     "w": "A",
+     "t": 13.84
+    },
+    {
+     "w": "grandpa",
+     "t": 13.92
+    },
+    {
+     "w": "beard.",
+     "t": 14.4
+    }
+   ]
+  },
+  {
+   "id": "knees",
+   "text": "Down to my knees.",
+   "start": 14.943,
+   "end": 15.79,
+   "words": [
+    {
+     "w": "Down",
+     "t": 14.96
+    },
+    {
+     "w": "to",
+     "t": 15.12
+    },
+    {
+     "w": "my",
+     "t": 15.28
+    },
+    {
+     "w": "knees.",
+     "t": 15.44
+    }
+   ]
+  },
+  {
+   "id": "leo",
+   "text": "My best friend Leo? A grown-up. With a tie.",
+   "start": 16.29,
+   "end": 18.563,
+   "words": [
+    {
+     "w": "My",
+     "t": 16.16
+    },
+    {
+     "w": "best",
+     "t": 16.32
+    },
+    {
+     "w": "friend",
+     "t": 16.56
+    },
+    {
+     "w": "Leo?",
+     "t": 16.8
+    },
+    {
+     "w": "A",
+     "t": 17.36
+    },
+    {
+     "w": "grown-up.",
+     "t": 17.44
+    },
+    {
+     "w": "With",
+     "t": 17.92
+    },
+    {
+     "w": "a",
+     "t": 18.08
+    },
+    {
+     "w": "tie.",
+     "t": 18.24
+    }
+   ]
+  },
+  {
+   "id": "good",
+   "text": "I skipped all the boring parts, and all the good parts with them.",
+   "start": 19.113,
+   "end": 22.009,
+   "words": [
+    {
+     "w": "I",
+     "t": 19.04
+    },
+    {
+     "w": "skipped",
+     "t": 19.2
+    },
+    {
+     "w": "all",
+     "t": 19.6
+    },
+    {
+     "w": "the",
+     "t": 19.68
+    },
+    {
+     "w": "boring",
+     "t": 19.76
+    },
+    {
+     "w": "parts,",
+     "t": 20.16
+    },
+    {
+     "w": "and",
+     "t": 20.64
+    },
+    {
+     "w": "all",
+     "t": 20.8
+    },
+    {
+     "w": "the",
+     "t": 20.96
+    },
+    {
+     "w": "good",
+     "t": 21.12
+    },
+    {
+     "w": "parts",
+     "t": 21.28
+    },
+    {
+     "w": "with",
+     "t": 21.6
+    },
+    {
+     "w": "them.",
+     "t": 21.84
+    }
+   ]
+  },
+  {
+   "id": "rew",
+   "text": "But the remote had one rewind left.",
+   "start": 22.609,
+   "end": 23.991,
+   "words": [
+    {
+     "w": "But",
+     "t": 22.48
+    },
+    {
+     "w": "the",
+     "t": 22.56
+    },
+    {
+     "w": "remote",
+     "t": 22.64
+    },
+    {
+     "w": "had",
+     "t": 23.04
+    },
+    {
+     "w": "one",
+     "t": 23.12
+    },
+    {
+     "w": "rewind",
+     "t": 23.28
+    },
+    {
+     "w": "left.",
+     "t": 23.76
+    }
+   ]
+  },
+  {
+   "id": "back",
+   "text": "So I went back.",
+   "start": 24.491,
+   "end": 25.094,
+   "words": [
+    {
+     "w": "So",
+     "t": 24.4
+    },
+    {
+     "w": "I",
+     "t": 24.56
+    },
+    {
+     "w": "went",
+     "t": 24.64
+    },
+    {
+     "w": "back.",
+     "t": 24.96
+    }
+   ]
+  },
+  {
+   "id": "did",
+   "text": "Did the homework. Ate the broccoli.",
+   "start": 25.494,
+   "end": 27.179,
+   "words": [
+    {
+     "w": "Did",
+     "t": 25.36
+    },
+    {
+     "w": "the",
+     "t": 25.6
+    },
+    {
+     "w": "homework.",
+     "t": 25.68
+    },
+    {
+     "w": "Ate",
+     "t": 26.32
+    },
+    {
+     "w": "the",
+     "t": 26.56
+    },
+    {
+     "w": "broccoli.",
+     "t": 26.64
+    }
+   ]
+  },
+  {
+   "id": "mostly",
+   "text": "Mostly.",
+   "start": 27.529,
+   "end": 28.025,
+   "words": [
+    {
+     "w": "Mostly.",
+     "t": 27.52
+    }
+   ]
+  },
+  {
+   "id": "wait",
+   "text": "And I waited in line with Leo. That's where we laughed the most.",
+   "start": 28.475,
+   "end": 31.309,
+   "words": [
+    {
+     "w": "And",
+     "t": 28.4
+    },
+    {
+     "w": "I",
+     "t": 28.56
+    },
+    {
+     "w": "waited",
+     "t": 28.64
+    },
+    {
+     "w": "in",
+     "t": 28.96
+    },
+    {
+     "w": "line",
+     "t": 29.12
+    },
+    {
+     "w": "with",
+     "t": 29.28
+    },
+    {
+     "w": "Leo.",
+     "t": 29.44
+    },
+    {
+     "w": "That's",
+     "t": 30.08
+    },
+    {
+     "w": "where",
+     "t": 30.32
+    },
+    {
+     "w": "we",
+     "t": 30.48
+    },
+    {
+     "w": "laughed",
+     "t": 30.56
+    },
+    {
+     "w": "the",
+     "t": 30.96
+    },
+    {
+     "w": "most.",
+     "t": 31.12
+    }
+   ]
+  },
+  {
+   "id": "lesson",
+   "text": "The boring parts are where the good stuff hides.",
+   "start": 31.859,
+   "end": 33.729,
+   "words": [
+    {
+     "w": "The",
+     "t": 31.68
+    },
+    {
+     "w": "boring",
+     "t": 31.84
+    },
+    {
+     "w": "parts",
+     "t": 32.24
+    },
+    {
+     "w": "are",
+     "t": 32.48
+    },
+    {
+     "w": "where",
+     "t": 32.64
+    },
+    {
+     "w": "the",
+     "t": 32.8
+    },
+    {
+     "w": "good",
+     "t": 32.88
+    },
+    {
+     "w": "stuff",
+     "t": 33.04
+    },
+    {
+     "w": "hides.",
+     "t": 33.28
+    }
+   ]
+  },
+  {
+   "id": "throw",
+   "text": "Anyway. I threw the remote away.",
+   "start": 34.429,
+   "end": 36.007,
+   "words": [
+    {
+     "w": "Anyway.",
+     "t": 34.4
+    },
+    {
+     "w": "I",
+     "t": 34.96
+    },
+    {
+     "w": "threw",
+     "t": 35.04
+    },
+    {
+     "w": "the",
+     "t": 35.28
+    },
+    {
+     "w": "remote",
+     "t": 35.36
+    },
+    {
+     "w": "away.",
+     "t": 35.76
+    }
+   ]
+  },
+  {
+   "id": "dog",
+   "text": "The dog found it.",
+   "start": 36.507,
+   "end": 37.184,
+   "words": [
+    {
+     "w": "The",
+     "t": 36.4
+    },
+    {
+     "w": "dog",
+     "t": 36.56
+    },
+    {
+     "w": "found",
+     "t": 36.88
+    },
+    {
+     "w": "it.",
+     "t": 37.28
+    }
+   ]
+  },
+  {
+   "id": "gpa",
+   "text": "Biscuit is a grandpa now.",
+   "start": 38.484,
+   "end": 39.504,
+   "words": [
+    {
+     "w": "Biscuit",
+     "t": 38.24
+    },
+    {
+     "w": "is",
+     "t": 38.8
+    },
+    {
+     "w": "a",
+     "t": 38.88
+    },
+    {
+     "w": "grandpa",
+     "t": 38.96
+    },
+    {
+     "w": "now.",
+     "t": 39.44
+    }
+   ]
+  }
+ ]
+}
