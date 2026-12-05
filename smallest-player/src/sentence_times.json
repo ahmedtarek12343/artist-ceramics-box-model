@@ -1,0 +1,621 @@
+{
+ "duration": 35.28,
+ "sentences": [
+  {
+   "id": "hook",
+   "text": "In this server, you grow one block taller for every friend you have.",
+   "start": 0.0,
+   "end": 3.172,
+   "words": [
+    {
+     "w": "In",
+     "t": 0.0
+    },
+    {
+     "w": "this",
+     "t": 0.0
+    },
+    {
+     "w": "server,",
+     "t": 0.236
+    },
+    {
+     "w": "you",
+     "t": 0.716
+    },
+    {
+     "w": "grow",
+     "t": 0.876
+    },
+    {
+     "w": "one",
+     "t": 1.116
+    },
+    {
+     "w": "block",
+     "t": 1.356
+    },
+    {
+     "w": "taller",
+     "t": 1.676
+    },
+    {
+     "w": "for",
+     "t": 1.996
+    },
+    {
+     "w": "every",
+     "t": 2.156
+    },
+    {
+     "w": "friend",
+     "t": 2.316
+    },
+    {
+     "w": "you",
+     "t": 2.716
+    },
+    {
+     "w": "have.",
+     "t": 2.876
+    }
+   ]
+  },
+  {
+   "id": "zero",
+   "text": "I had zero friends.",
+   "start": 3.472,
+   "end": 4.639,
+   "words": [
+    {
+     "w": "I",
+     "t": 3.472
+    },
+    {
+     "w": "had",
+     "t": 3.508
+    },
+    {
+     "w": "zero",
+     "t": 3.748
+    },
+    {
+     "w": "friends.",
+     "t": 4.148
+    }
+   ]
+  },
+  {
+   "id": "tall",
+   "text": "That made me this tall.",
+   "start": 4.889,
+   "end": 5.965,
+   "words": [
+    {
+     "w": "That",
+     "t": 4.889
+    },
+    {
+     "w": "made",
+     "t": 5.035
+    },
+    {
+     "w": "me",
+     "t": 5.195
+    },
+    {
+     "w": "this",
+     "t": 5.355
+    },
+    {
+     "w": "tall.",
+     "t": 5.595
+    }
+   ]
+  },
+  {
+   "id": "step",
+   "text": "People stepped on me.",
+   "start": 6.515,
+   "end": 7.47,
+   "words": [
+    {
+     "w": "People",
+     "t": 6.515
+    },
+    {
+     "w": "stepped",
+     "t": 6.707
+    },
+    {
+     "w": "on",
+     "t": 7.107
+    },
+    {
+     "w": "me.",
+     "t": 7.267
+    }
+   ]
+  },
+  {
+   "id": "chick",
+   "text": "Even the chickens bullied me.",
+   "start": 7.77,
+   "end": 9.075,
+   "words": [
+    {
+     "w": "Even",
+     "t": 7.77
+    },
+    {
+     "w": "the",
+     "t": 7.966
+    },
+    {
+     "w": "chickens",
+     "t": 8.046
+    },
+    {
+     "w": "bullied",
+     "t": 8.526
+    },
+    {
+     "w": "me.",
+     "t": 8.926
+    }
+   ]
+  },
+  {
+   "id": "max",
+   "text": "And at the top of the server was Max.",
+   "start": 9.625,
+   "end": 11.527,
+   "words": [
+    {
+     "w": "And",
+     "t": 9.625
+    },
+    {
+     "w": "at",
+     "t": 9.665
+    },
+    {
+     "w": "the",
+     "t": 9.825
+    },
+    {
+     "w": "top",
+     "t": 9.985
+    },
+    {
+     "w": "of",
+     "t": 10.145
+    },
+    {
+     "w": "the",
+     "t": 10.305
+    },
+    {
+     "w": "server",
+     "t": 10.385
+    },
+    {
+     "w": "was",
+     "t": 10.785
+    },
+    {
+     "w": "Max.",
+     "t": 10.945
+    }
+   ]
+  },
+  {
+   "id": "most",
+   "text": "He had more friends than anyone.",
+   "start": 11.727,
+   "end": 13.175,
+   "words": [
+    {
+     "w": "He",
+     "t": 11.727
+    },
+    {
+     "w": "had",
+     "t": 11.85
+    },
+    {
+     "w": "more",
+     "t": 12.01
+    },
+    {
+     "w": "friends",
+     "t": 12.17
+    },
+    {
+     "w": "than",
+     "t": 12.57
+    },
+    {
+     "w": "anyone.",
+     "t": 12.73
+    }
+   ]
+  },
+  {
+   "id": "cloud",
+   "text": "His head was literally in the clouds.",
+   "start": 13.425,
+   "end": 15.023,
+   "words": [
+    {
+     "w": "His",
+     "t": 13.425
+    },
+    {
+     "w": "head",
+     "t": 13.559
+    },
+    {
+     "w": "was",
+     "t": 13.719
+    },
+    {
+     "w": "literally",
+     "t": 13.879
+    },
+    {
+     "w": "in",
+     "t": 14.279
+    },
+    {
+     "w": "the",
+     "t": 14.439
+    },
+    {
+     "w": "clouds.",
+     "t": 14.519
+    }
+   ]
+  },
+  {
+   "id": "update",
+   "text": "Then one day, an update deleted every fake account.",
+   "start": 15.623,
+   "end": 17.974,
+   "words": [
+    {
+     "w": "Then",
+     "t": 15.623
+    },
+    {
+     "w": "one",
+     "t": 15.79
+    },
+    {
+     "w": "day,",
+     "t": 15.95
+    },
+    {
+     "w": "an",
+     "t": 16.19
+    },
+    {
+     "w": "update",
+     "t": 16.35
+    },
+    {
+     "w": "deleted",
+     "t": 16.75
+    },
+    {
+     "w": "every",
+     "t": 17.15
+    },
+    {
+     "w": "fake",
+     "t": 17.39
+    },
+    {
+     "w": "account.",
+     "t": 17.71
+    }
+   ]
+  },
+  {
+   "id": "bots",
+   "text": "Every single one of Max's friends was a bot.",
+   "start": 18.324,
+   "end": 20.375,
+   "words": [
+    {
+     "w": "Every",
+     "t": 18.324
+    },
+    {
+     "w": "single",
+     "t": 18.538
+    },
+    {
+     "w": "one",
+     "t": 18.858
+    },
+    {
+     "w": "of",
+     "t": 18.938
+    },
+    {
+     "w": "Max's",
+     "t": 19.098
+    },
+    {
+     "w": "friends",
+     "t": 19.658
+    },
+    {
+     "w": "was",
+     "t": 19.818
+    },
+    {
+     "w": "a",
+     "t": 19.978
+    },
+    {
+     "w": "bot.",
+     "t": 20.058
+    }
+   ]
+  },
+  {
+   "id": "shrink",
+   "text": "He shrank so fast, he fell out of the sky.",
+   "start": 20.825,
+   "end": 22.913,
+   "words": [
+    {
+     "w": "He",
+     "t": 20.825
+    },
+    {
+     "w": "shrank",
+     "t": 20.878
+    },
+    {
+     "w": "so",
+     "t": 21.358
+    },
+    {
+     "w": "fast,",
+     "t": 21.518
+    },
+    {
+     "w": "he",
+     "t": 21.838
+    },
+    {
+     "w": "fell",
+     "t": 21.998
+    },
+    {
+     "w": "out",
+     "t": 22.238
+    },
+    {
+     "w": "of",
+     "t": 22.318
+    },
+    {
+     "w": "the",
+     "t": 22.478
+    },
+    {
+     "w": "sky.",
+     "t": 22.558
+    }
+   ]
+  },
+  {
+   "id": "land",
+   "text": "And landed right next to me.",
+   "start": 23.163,
+   "end": 24.446,
+   "words": [
+    {
+     "w": "And",
+     "t": 23.163
+    },
+    {
+     "w": "landed",
+     "t": 23.281
+    },
+    {
+     "w": "right",
+     "t": 23.681
+    },
+    {
+     "w": "next",
+     "t": 23.841
+    },
+    {
+     "w": "to",
+     "t": 24.081
+    },
+    {
+     "w": "me.",
+     "t": 24.241
+    }
+   ]
+  },
+  {
+   "id": "over",
+   "text": "Now people stepped on him too.",
+   "start": 25.046,
+   "end": 26.378,
+   "words": [
+    {
+     "w": "Now",
+     "t": 25.046
+    },
+    {
+     "w": "people",
+     "t": 25.269
+    },
+    {
+     "w": "stepped",
+     "t": 25.509
+    },
+    {
+     "w": "on",
+     "t": 25.829
+    },
+    {
+     "w": "him",
+     "t": 25.989
+    },
+    {
+     "w": "too.",
+     "t": 26.149
+    }
+   ]
+  },
+  {
+   "id": "req",
+   "text": "So I sent him a friend request.",
+   "start": 26.928,
+   "end": 28.201,
+   "words": [
+    {
+     "w": "So",
+     "t": 26.928
+    },
+    {
+     "w": "I",
+     "t": 26.952
+    },
+    {
+     "w": "sent",
+     "t": 27.112
+    },
+    {
+     "w": "him",
+     "t": 27.352
+    },
+    {
+     "w": "a",
+     "t": 27.432
+    },
+    {
+     "w": "friend",
+     "t": 27.512
+    },
+    {
+     "w": "request.",
+     "t": 27.832
+    }
+   ]
+  },
+  {
+   "id": "grow",
+   "text": "We both grew one block.",
+   "start": 28.701,
+   "end": 29.707,
+   "words": [
+    {
+     "w": "We",
+     "t": 28.701
+    },
+    {
+     "w": "both",
+     "t": 28.76
+    },
+    {
+     "w": "grew",
+     "t": 29.0
+    },
+    {
+     "w": "one",
+     "t": 29.24
+    },
+    {
+     "w": "block.",
+     "t": 29.4
+    }
+   ]
+  },
+  {
+   "id": "still",
+   "text": "Still the two smallest players in the server.",
+   "start": 30.157,
+   "end": 32.137,
+   "words": [
+    {
+     "w": "Still",
+     "t": 30.157
+    },
+    {
+     "w": "the",
+     "t": 30.412
+    },
+    {
+     "w": "two",
+     "t": 30.572
+    },
+    {
+     "w": "smallest",
+     "t": 30.732
+    },
+    {
+     "w": "players",
+     "t": 31.212
+    },
+    {
+     "w": "in",
+     "t": 31.532
+    },
+    {
+     "w": "the",
+     "t": 31.612
+    },
+    {
+     "w": "server.",
+     "t": 31.772
+    }
+   ]
+  },
+  {
+   "id": "view",
+   "text": "But honestly? Best view in the game.",
+   "start": 32.487,
+   "end": 34.385,
+   "words": [
+    {
+     "w": "But",
+     "t": 32.487
+    },
+    {
+     "w": "honestly?",
+     "t": 32.565
+    },
+    {
+     "w": "Best",
+     "t": 33.365
+    },
+    {
+     "w": "view",
+     "t": 33.605
+    },
+    {
+     "w": "in",
+     "t": 33.925
+    },
+    {
+     "w": "the",
+     "t": 34.085
+    },
+    {
+     "w": "game.",
+     "t": 34.165
+    }
+   ]
+  }
+ ]
+}
