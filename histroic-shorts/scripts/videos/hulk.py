@@ -18,15 +18,16 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
     effects = [
-        ("impact", 0, .7, 0.0), ("boom", C["standing"], .5, 0.0),
-        ("stamp", C["beaten"] + 3, .45, 0.0), ("impact", C["iron"], .4, -0.3), ("impact", C["mister"], .4, 0.3), ("impact", C["doctor"], .45, 0.0),
-        ("boom", C["arenaWord"], .5, 0.0),
-        ("ping", C["afraid"], .35, 0.0),
-        ("blast", C["hit"], .55, 0.0), ("blast", C["exploding"], .5, 0.0),
-        ("impact", C["hitBack"], .7, 0.0), ("thunder", C["brk"], .5, 0.0),
-        ("impact", C["swinging"], .5, -0.3), ("impact", C["swinging"] + 9, .5, 0.3), ("impact", C["ran"], .4, 0.0),
-        ("pop", C["bruce"], .3, -0.2), ("pop", C["bob"], .3, 0.2),
-        ("boom", C["won"], .6, 0.0),
+        ("crackle", 0, .5, 0.0), ("impact", C["fought"], .75, 0.0),
+        ("impact", C["neither"] + 4, .4, 0.3), ("impact", C["neither"] + 12, .45, -0.3), ("boom", C["standing"] + 4, .5, 0.0),
+        ("stamp", C["world"], .45, 0.0), ("impact", C["iron"], .45, -0.3), ("impact", C["mister"], .55, 0.3), ("impact", C["doctor"], .45, 0.2),
+        ("boom", C["arenaWord"], .55, 0.0),
+        ("ping", C["called"] - 3, .4, 0.2), ("swell", C["afraid"] - 4, .4, 0.0),
+        ("blast", C["hit"], .6, 0.0), ("blast", C["exploding"], .55, 0.0),
+        ("impact", C["hitBack"], .8, 0.0), ("rip", C["ground"], .45, 0.0), ("thunder", C["brk"], .55, 0.0),
+        ("impact", C["swing"] + 6, .5, -0.3), ("impact", C["swinging"], .5, 0.3), ("impact", C["swinging"] + 12, .35, -0.3), ("impact", C["swinging"] + 24, .25, 0.3),
+        ("pop", C["bruce"] - 2, .3, -0.2), ("pop", C["bob"] - 2, .3, 0.2),
+        ("boom", C["won"], .55, 0.0),
     ]
 
     def section(t):

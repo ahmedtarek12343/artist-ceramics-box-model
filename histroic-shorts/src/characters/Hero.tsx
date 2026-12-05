@@ -11,7 +11,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob";
 
 export type HeroProps = {
   who: HeroWho;
@@ -843,6 +843,58 @@ const DEFS: Record<HeroWho, Def> = {
           c.detail([q(0.06, -0.15), q(0.17, -0.1), q(0.19, 0), q(0.13, 0), q(0.08, -0.07)], "#5E6480", "s-platesh", 0, 1),
         ];
       },
+    },
+  },
+  // Bruce Banner, just turned back: thin, bare-chested, the Hulk's torn trousers hanging off him.
+  banner: {
+    h: 0.9,
+    arms: [8, 8],
+    stance: { legR: [5, 0], legL: [-5, 0] },
+    look: { kind: "civ", torso: "#E0AE88", arm: "#E0AE88", fore: "#E0AE88", hand: "#E0AE88", leg: "#5B3C96", shin: "#5B3C96", foot: "#E0AE88", skin: "#E0AE88", hair: "#E0AE88", hairStyle: "bald", build: 0.8 },
+    mood: "sad",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#E0AE88"),
+        c.detail([sp(-0.2, 0.2), sp(0.2, 0.2), sp(0.17, -0.1), sp(0, -0.17), sp(-0.17, -0.1)], "#5B3C96", "trunks", 0.012, 1),
+        c.detail([sp(-0.215, 0.24), sp(0.215, 0.24), sp(0.2, 0.14), sp(-0.2, 0.14)], "#43297A", "waist", 0.012, 1),
+        c.stroke([sp(-0.1, 0.62), sp(0, 0.58), sp(0.1, 0.62)], 0.01, "ribs", "#B98862"),
+        c.stroke([sp(0.08, 0.86), sp(0.15, 0.8)], 0.012, "cut1", "#A4503C"),
+        c.stroke([sp(-0.16, 0.5), sp(-0.1, 0.45)], 0.012, "cut2", "#A4503C"),
+      ];
+    },
+    top: (c, x) => man(c, x, { skin: "#E0AE88", iris: "#5A3A1E", brow: "#2A1A14", hair: "part", hairColor: "#2E2018", beard: "stubble", beardColor: "#2A1A14", jaw: 0.3, tired: true }),
+    side: {
+      over: (c) => [...sideShade(c, "#E0AE88"), c.detail(band(c, 0.14, 0.24), "#43297A", "s-waist", 0.012)],
+      top: (c, x) => drawFaceSide(c, { skin: "#E0AE88", brow: "#2A1A14", iris: "#5A3A1E", mood: x.mood, blink: x.L.blink, hair: "crop", hairColor: "#2E2018" }),
+    },
+  },
+  // Bob Reynolds, the power gone: the Sentry's suit dull and torn, no cape, no glow.
+  bob: {
+    h: 1.0,
+    arms: [8, 8],
+    stance: { legR: [5, 0], legL: [-5, 0] },
+    look: { kind: "civ", torso: "#C9A636", arm: "#C9A636", fore: "#F0C09A", hand: "#F0C09A", leg: "#C9A636", shin: "#22408F", foot: "#22408F", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 0.98 },
+    mood: "sad",
+    over: (c) => {
+      const sp = c.S.sp;
+      const b = sp(0, 0.13);
+      return [
+        torsoShade(c, "#C9A636"),
+        ...boots(c, "#22408F", "#182E6A"),
+        c.detail([sp(-0.19, 0.2), sp(0.19, 0.2), sp(0.185, 0.07), sp(-0.185, 0.07)], "#22408F", "belt", 0.012, 1),
+        c.detail(ellipse(b[0], b[1], 0.08, 0.08, 14), "#BFA860", "buckle", 0.014),
+        // tears in the suit
+        c.detail([sp(0.06, 0.86), sp(0.2, 0.9), sp(0.16, 0.74), sp(0.1, 0.78)], "#F0C09A", "tear1", 0.01, 0),
+        c.detail([sp(-0.2, 0.56), sp(-0.08, 0.6), sp(-0.12, 0.46)], "#F0C09A", "tear2", 0.01, 0),
+        c.stroke([sp(-0.04, 0.9), sp(0.02, 0.8), sp(-0.03, 0.72)], 0.012, "rip", "#7A6420"),
+      ];
+    },
+    top: (c, x) => man(c, x, { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "long", hairColor: "#DCC260", beard: "stubble", beardColor: "#B08A2E", jaw: 0.7, tired: true }),
+    side: {
+      far: (c) => bootOf(c, "legL", dim("#22408F"), dim("#182E6A")),
+      over: (c) => [...sideShade(c, "#C9A636"), c.detail(band(c, 0.08, 0.2), "#22408F", "s-belt", 0.012), ...bootOf(c, "legR", "#22408F", "#182E6A")],
+      top: (c, x) => drawFaceSide(c, { skin: "#F0C09A", brow: "#B08A2E", iris: "#4A9AE8", mood: x.mood, blink: x.L.blink, hair: "long", hairColor: "#DCC260", swing: 0 }),
     },
   },
   // Cyclops: blue suit, yellow trunks, belt and gloves, the visor.

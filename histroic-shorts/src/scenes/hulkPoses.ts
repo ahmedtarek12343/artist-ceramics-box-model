@@ -48,3 +48,22 @@ export const BRAWL = {
   /** The same, folded right over. */
   slump: side({ lean: 52, head: 40, armR: [4, 0], armL: [14, 8], legR: [48, -94], legL: [38, -98], footR: 64, footL: 64 }),
 };
+
+/** The Hulk seen from the front. Angles from straight down, positive toward +x (his right arm is on +x). */
+export const HF = {
+  proud: { view: 0, armR: [44, -28], armL: [-44, 28], legR: [14, 0], legL: [-14, 0] } as Pose,
+  /** Fists up by the head, chest out: a roar. */
+  roar: { view: 0, head: -5, armR: [84, 166], armL: [-84, -166], legR: [16, 0], legL: [-16, 0] } as Pose,
+  /** Looking up at something coming down on him. */
+  lookUp: { view: 0, head: 0, armR: [26, 18], armL: [-26, -18], legR: [15, 0], legL: [-15, 0] } as Pose,
+  /** The left arm drawn across the chest, and the backhand it becomes. */
+  windL: { view: 0, head: 6, armL: [34, 78], armR: [30, 12], legR: [14, 0], legL: [-14, 0], armLFront: true } as Pose,
+  backL: { view: 0, head: -6, armL: [-116, -108], armR: [40, 20], legR: [16, 0], legL: [-18, 0] } as Pose,
+  /** The right fist high over the head, and brought down beside him. */
+  windR: { view: 0, head: -6, armR: [166, 176], armL: [-34, -20], legR: [14, 0], legL: [-14, 0] } as Pose,
+  slamR: { view: 0, head: 8, armR: [50, 38], armL: [-56, -30], legR: [18, 0], legL: [-16, 0] } as Pose,
+  /** The right fist low, and thrown straight up. */
+  windUp: { view: 0, head: 4, armR: [22, 74], armL: [-40, -20], legR: [16, 0], legL: [-14, 0] } as Pose,
+  upR: { view: 0, head: -8, armR: [152, 166], armL: [-62, -40], legR: [14, 0], legL: [-16, 0] } as Pose,
+};
+

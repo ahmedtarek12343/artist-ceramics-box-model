@@ -138,7 +138,9 @@ const TOWERS: Tower[] = (() => {
   return out;
 })();
 
-const Towers: React.FC = () => {
+/** The first tower on the right-hand row: with the third on the left, the two that go when the ground breaks. */
+const QR = TOWERS.findIndex((t) => t.x > 0);
+const Towers: React.FC<{ quake?: number }> = ({ quake = 0 }) => {
   const built = useMemo(() => {
     const F = getFacades();
     const roof = new THREE.MeshStandardMaterial({ color: "#1C1E28", roughness: 1 });
@@ -162,7 +164,7 @@ const Towers: React.FC = () => {
   return (
     <>
       {built.map(({ t, mats }, i) => (
-        <group key={i} position={[t.x, 0, t.z]}>
+        <group key={i} position={[t.x, i === 2 || i === QR ? -5 * quake * (i === 2 ? 1 : 0.6) : 0, t.z]} rotation={[0, 0, i === 2 ? 0.1 * quake : i === QR ? -0.07 * quake : 0]}>
           <mesh position={[0, t.h / 2 - 1, 0]} material={mats} castShadow receiveShadow>
             <boxGeometry args={[t.w, t.h + 2, t.d]} />
           </mesh>
@@ -244,7 +246,7 @@ const Rubble: React.FC = () => {
 };
 
 /** A wrecked car: body, cabin, wheels. */
-const Car: React.FC<{ at: V3; rot?: V3; color?: string; lamps?: boolean }> = ({ at, rot = [0, 0, 0], color = "#D9A21C", lamps = false }) => {
+export const Car: React.FC<{ at: V3; rot?: V3; color?: string; lamps?: boolean }> = ({ at, rot = [0, 0, 0], color = "#D9A21C", lamps = false }) => {
   const body = useMemo(() => new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.3 }), [color]);
   const glass = useMemo(() => new THREE.MeshStandardMaterial({ color: "#10141C", roughness: 0.2, metalness: 0.6 }), []);
   const tyre = useMemo(() => new THREE.MeshStandardMaterial({ color: "#101014", roughness: 1 }), []);
@@ -272,7 +274,7 @@ const Car: React.FC<{ at: V3; rot?: V3; color?: string; lamps?: boolean }> = ({ 
 };
 
 // ------------------------------------------------------------------ Madison Square Garden
-const Garden: React.FC<{ at: V3; frame: number }> = ({ at, frame }) => {
+const Garden: React.FC<{ at: V3; frame: number; arena?: number }> = ({ at, frame, arena = 0 }) => {
   const wall = useMemo(() => new THREE.MeshStandardMaterial({ color: "#8E8478", roughness: 0.9 }), []);
   const dark = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2A34", roughness: 0.8 }), []);
   const glow = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#FFD9A0").multiplyScalar(2.4), toneMapped: false }), []);
@@ -313,6 +315,7 @@ const Garden: React.FC<{ at: V3; frame: number }> = ({ at, frame }) => {
       <mesh position={[0, 8.6, R + 1.85]} material={sign}>
         <boxGeometry args={[13.6, 2.2, 0.1]} />
       </mesh>
+      {arena > 0 ? <Flare at={[0, 17, 0]} size={70} color="#8CFF5A" power={1.2} k={0.6 * arena} /> : null}
       {/* searchlights from the roof, sweeping the smoke */}
       {[-1, 1, 0.2].map((s, i) => {
         const sway = 0.34 * Math.sin(frame * 0.021 + i * 1.9) + s * 0.4;
@@ -374,6 +377,155 @@ const FIRES: { at: V3; size: number; light: number }[] = [
   { at: [-3, 0, -55], size: 1.6, light: 0 },
 ];
 
+/** The Hulk's ship from Sakaar: a slab of dark stone hanging over the Garden, green fire under it. */
+const StoneShip: React.FC<{ at: V3; frame: number; k?: number }> = ({ at, frame, k = 0 }) => {
+  const geo = useMemo(() => {
+    const R = rng(77);
+    let g: THREE.BufferGeometry = mergeVertices(new THREE.IcosahedronGeometry(1, 2));
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const y = p.getY(i);
+      const j = 0.82 + 0.36 * R();
+      p.setXYZ(i, p.getX(i) * j, (y > 0 ? y * 0.5 : y * 1.25) * j, p.getZ(i) * j);
+    }
+    g = g.toNonIndexed();
+    g.computeVertexNormals();
+    return g;
+  }, []);
+  const mat = useMemo(() => new THREE.MeshStandardMaterial({ color: "#3A3640", roughness: 1, flatShading: true }), []);
+  const bob = Math.sin(frame * 0.02) * 0.6;
+  return (
+    <group position={[at[0], at[1] + bob, at[2]]}>
+      <mesh geometry={geo} material={mat} scale={[34, 9, 17]} />
+      <mesh geometry={geo} material={mat} scale={[13, 6, 9]} position={[-20, 4, 3]} rotation={[0, 0.6, 0.2]} />
+      <mesh geometry={geo} material={mat} scale={[11, 5, 8]} position={[22, 3, -2]} rotation={[0, 2.1, -0.15]} />
+      {[-16, -5, 6, 17].map((x, i) => (
+        <Flare key={i} at={[x, -9, 2]} size={9 + 3 * Math.sin(frame * 0.3 + i)} color="#7CFF5A" power={2.2} k={0.45 + 0.45 * k} />
+      ))}
+      <Flare at={[0, -12, 4]} size={60} color="#4CD83A" power={0.6} k={0.25 + 0.5 * k} />
+      <pointLight position={[0, -14, 8]} color="#7CFF5A" intensity={900 * k} distance={90} decay={1.5} />
+    </group>
+  );
+};
+
+/** Where the ground breaks: fissures running from the fight down the avenue and out to the sides. */
+const CRACKS: { pts: [number, number][]; w: number }[] = (() => {
+  const R = rng(5150);
+  const out: { pts: [number, number][]; w: number }[] = [];
+  const run = (x: number, z: number, ang: number, len: number, w: number, depth: number) => {
+    const pts: [number, number][] = [[x, z]];
+    let a = ang;
+    for (let d = 0; d < len; d += 1.5) {
+      a += (R() - 0.5) * 0.7;
+      x += Math.sin(a) * 1.5;
+      z -= Math.cos(a) * 1.5;
+      pts.push([x, z]);
+      if (depth < 2 && R() < 0.2) run(x, z, a + (R() < 0.5 ? -1 : 1) * (0.6 + R() * 0.5), len * 0.3, w * 0.6, depth + 1);
+    }
+    out.push({ pts, w });
+  };
+  run(0.6, -0.5, 0.0, 70, 0.55, 0);
+  run(0.3, -0.3, -0.5, 26, 0.4, 1);
+  run(0.8, -0.4, 0.55, 24, 0.4, 1);
+  run(0.5, 0, 2.2, 9, 0.3, 2);
+  run(0.5, 0, -2.3, 9, 0.3, 2);
+  return out;
+})();
+const Cracks: React.FC<{ k: number }> = ({ k }) => {
+  const dark = useMemo(() => new THREE.MeshBasicMaterial({ color: "#050408", fog: false }), []);
+  const hot = useMemo(() => new THREE.MeshBasicMaterial({ color: new THREE.Color("#FF8A3A").multiplyScalar(2.2), toneMapped: false, fog: false }), []);
+  const slab = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2828", roughness: 0.9, flatShading: true }), []);
+  return (
+    <>
+      {CRACKS.flatMap((c, ci) =>
+        c.pts.slice(1).map((b, i) => {
+          const a = c.pts[i];
+          const along = (i + 1) / (c.pts.length - 1);
+          // the long one reaches the Garden last
+          const reach = k * (c.pts.length > 30 ? 1.15 : 1.6);
+          if (along > reach) return null;
+          const open = Math.min(1, (reach - along) * 5);
+          const mx = (a[0] + b[0]) / 2;
+          const mz = (a[1] + b[1]) / 2;
+          const len = Math.hypot(b[0] - a[0], b[1] - a[1]) + 0.12;
+          const ry = Math.atan2(b[0] - a[0], b[1] - a[1]);
+          const y = roadY(mx, mz) + 0.03;
+          const w = c.w * open * (1 - 0.55 * along);
+          const tilt = ((ci * 7 + i * 13) % 5) / 5 - 0.4;
+          return (
+            <group key={`${ci}-${i}`} position={[mx, y, mz]} rotation={[0, ry, 0]}>
+              <mesh material={dark}>
+                <boxGeometry args={[w, 0.04, len]} />
+              </mesh>
+              <mesh material={hot} position={[0, 0.012, 0]}>
+                <boxGeometry args={[w * 0.28, 0.04, len * 0.9]} />
+              </mesh>
+              {/* the road lifting along the edge */}
+              {i % 2 === 0 ? (
+                <mesh material={slab} position={[(i % 4 ? 1 : -1) * (w * 0.5 + 0.55), 0.12 * open, 0]} rotation={[0.1 * tilt, 0, (i % 4 ? -1 : 1) * 0.34 * open]} castShadow receiveShadow>
+                  <boxGeometry args={[1.1, 0.16, len * 0.9]} />
+                </mesh>
+              ) : null}
+            </group>
+          );
+        }),
+      )}
+      <pointLight position={[0.6, 1.2, -4]} color="#FF8A3A" intensity={50 * Math.min(1, k * 3)} distance={30} decay={1.6} />
+    </>
+  );
+};
+
+/** A rooftop high over the avenue, behind where the cameras for the street stand: tar, a parapet, a water tank. */
+export const ROOF: V3 = [0, 44, 46];
+const RoofTop: React.FC = () => {
+  const tar = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2A30", roughness: 0.95 }), []);
+  const brick = useMemo(() => new THREE.MeshStandardMaterial({ color: "#5E4038", roughness: 1 }), []);
+  const wood = useMemo(() => new THREE.MeshStandardMaterial({ color: "#6A4A30", roughness: 0.9 }), []);
+  const iron = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2C36", roughness: 0.6, metalness: 0.5 }), []);
+  return (
+    <group position={ROOF}>
+      <mesh position={[0, -11, 0]} material={brick} castShadow receiveShadow>
+        <boxGeometry args={[22, 22, 16]} />
+      </mesh>
+      <mesh position={[0, 0.06, 0]} material={tar} receiveShadow>
+        <boxGeometry args={[21.4, 0.12, 15.4]} />
+      </mesh>
+      {/* the parapet on the far edge and the two sides */}
+      <mesh position={[0, 0.45, -7.7]} material={brick} castShadow receiveShadow>
+        <boxGeometry args={[22, 0.9, 0.6]} />
+      </mesh>
+      {[-1, 1].map((sd) => (
+        <mesh key={sd} position={[sd * 10.7, 0.45, 0]} material={brick} castShadow receiveShadow>
+          <boxGeometry args={[0.6, 0.9, 16]} />
+        </mesh>
+      ))}
+      {/* the water tank on its legs */}
+      <group position={[-5.2, 0, -3.4]}>
+        {[-1, 1].flatMap((x) =>
+          [-1, 1].map((z) => (
+            <mesh key={`${x}${z}`} position={[x * 1.1, 1.5, z * 1.1]} material={iron} castShadow>
+              <boxGeometry args={[0.16, 3, 0.16]} />
+            </mesh>
+          )),
+        )}
+        <mesh position={[0, 4.3, 0]} material={wood} castShadow receiveShadow>
+          <cylinderGeometry args={[1.7, 1.85, 2.8, 16]} />
+        </mesh>
+        <mesh position={[0, 6.3, 0]} material={iron} castShadow>
+          <coneGeometry args={[1.95, 1.3, 16]} />
+        </mesh>
+      </group>
+      {/* a vent and a roof door */}
+      <mesh position={[5.6, 1.1, -4.6]} material={brick} castShadow receiveShadow>
+        <boxGeometry args={[2.6, 2.2, 2.2]} />
+      </mesh>
+      <mesh position={[2.2, 0.5, -5.6]} material={iron} castShadow>
+        <boxGeometry args={[1, 1, 1]} />
+      </mesh>
+    </group>
+  );
+};
+
 export type WarZoneProps = {
   frame: number;
   /** Direction to the moon (the cool key light). */
@@ -385,9 +537,15 @@ export type WarZoneProps = {
   embers?: boolean;
   /** 0..1 how hard the fires burn. */
   fire?: number;
+  /** 0..1 the ground giving way: cracks run down the avenue and two towers sink and lean. */
+  quake?: number;
+  /** The Hulk's stone ship hanging over the Garden. */
+  ship?: boolean;
+  /** 0..1 the Garden lit up as his arena. */
+  arena?: number;
 };
 
-export const WarZone: React.FC<WarZoneProps> = ({ frame, moon = [-0.45, 0.8, 0.35], moonPower = 1.7, fill = 1, embers = true, fire = 1 }) => {
+export const WarZone: React.FC<WarZoneProps> = ({ frame, moon = [-0.45, 0.8, 0.35], moonPower = 1.7, fill = 1, embers = true, fire = 1, quake = 0, ship = false, arena = 0 }) => {
   const road = useMemo(() => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0, normalMap: getGrit(), normalScale: new THREE.Vector2(0.22, 0.22) }), []);
   const pole = useMemo(() => new THREE.MeshStandardMaterial({ color: "#2A2C36", roughness: 0.6, metalness: 0.5 }), []);
   const l = Math.hypot(...moon);
@@ -401,9 +559,12 @@ export const WarZone: React.FC<WarZoneProps> = ({ frame, moon = [-0.45, 0.8, 0.3
       {/* the burning city behind: a warm light from down the avenue */}
       <directionalLight position={[3, 10, -40]} intensity={1.5 * fill * fire} color="#FF9A50" />
       <mesh geometry={getGround()} material={road} receiveShadow castShadow />
-      <Towers />
+      <Towers quake={quake} />
       <Rubble />
-      <Garden at={[0, 0, -92]} frame={frame} />
+      <Garden at={[0, 0, -92]} frame={frame} arena={arena} />
+      {ship ? <StoneShip at={[0, 46, -96]} frame={frame} k={arena} /> : null}
+      {quake > 0 ? <Cracks k={quake} /> : null}
+      <RoofTop />
       <Car at={[-5.4, roadY(-5.4, -8.2) + 0.2, -8.2]} rot={[0.1, 0.5, 2.6]} color="#D9A21C" />
       <Car at={[6.0, roadY(6, -14) - 0.05, -14]} rot={[0, -0.9, 0.08]} color="#3A4A6A" lamps />
       <Car at={[-4.2, 0, -30]} rot={[0, 1.4, 0]} color="#8A2A24" />
