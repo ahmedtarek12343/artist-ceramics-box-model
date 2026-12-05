@@ -2,10 +2,9 @@ import React from "react";
 import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import { mixPose, Pose } from "../characters/Figure";
 import { Hero, HeroProps, heroJoints, HeroWho } from "../characters/Hero";
-import { CameraShot, ComicStage } from "../comic3d/ComicStage";
-import { SunRig } from "../comic3d/env/CentralCity";
-import { CentralStreet } from "../comic3d/env/CentralStreet";
-import { Embers } from "../comic3d/env/Embers";
+import { Casts, CineStage, Flare, Puff } from "../comic3d/CineStage";
+import { CameraShot } from "../comic3d/ComicStage";
+import { moonHeight, MoonSet, MoonSetProps } from "../comic3d/env/MoonSet";
 import { Ribbon } from "../comic3d/InkShape";
 import { Bolt3D, V3 } from "../comic3d/InkTube";
 import { Caption } from "../comic3d/overlays/Caption";
@@ -61,19 +60,28 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
   const u = (a: number, b: number) => smooth01((F - a) / (b - a));
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
   const impactAt = (t: number) => F >= t && F < t + 2;
-  const stage = { palette: P, halftone: { dotSize: 7, angle: 45, strength: 0.28 }, keyLight: [-6, 9, 5] as V3, keyIntensity: 0, ambient: 0.14, fog: [30, 120] as [number, number] };
+  const stage = { sky: "#01020A", exposure: 1.0, bloom: 0.6, bloomRadius: 0.7 };
   const CAP_Y = 0.75;
   const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} shadowColor={P.shadow} name={who} {...p} />;
-  const city = () => (
-    <>
-      <SunRig from={[-5, 9, 6]} color="#FFF4E0" intensity={1.1} sky="#BFD8FF" bounce="#D8CCB0" fill={0.55} rim="#FFFFFF" rimFrom={[6, 4, -9]} rimIntensity={0.5} target={[0, 2, -4]} />
-      <CentralStreet palette={P} boil={boil} frame={F} day />
-    </>
-  );
+  // The fight is on the Moon: the Earth hangs behind them, the sun is low behind and to the left.
+  const moon = (o: Partial<MoonSetProps> = {}) => <MoonSet frame={F} {...o} />;
+  /** A ring of dust thrown out along the ground by a shock overhead. */
+  const dustRing = (start: number, size: number, life = 34) => {
+    const q = (F - start) / life;
+    if (q < 0 || q > 1) return null;
+    const e = 1 - (1 - q) ** 2.4;
+    return Array.from({ length: 30 }, (_, i) => {
+      const a = (i / 30) * Math.PI * 2 + random(`dr-a-${start}-${i}`) * 0.3;
+      const r = size * e * (0.82 + 0.3 * random(`dr-r-${start}-${i}`));
+      const x = Math.cos(a) * r;
+      const z = 0.6 + Math.sin(a) * r * 0.8;
+      return <Puff key={`${start}-${i}`} at={[x, moonHeight(x, z) + 0.25 + e * (0.5 + 0.9 * random(`dr-y-${start}-${i}`)), z]} size={(1.1 + 1.6 * random(`dr-s-${start}-${i}`)) * (0.5 + e)} color={i % 3 ? "#CFC6B8" : "#9E968A"} k={0.5 * (1 - q) ** 1.3} />;
+    });
+  };
 
   // ============================================================ HOOK
   // A: frame 0 is the two fists meeting in the air over the city. They push, the blast throws them apart.
-  const CLASH: V3 = [0, 5.4, 0];
+  const CLASH: V3 = [0, 4.3, 0];
   const SLOPE = 60; // the line they fly along, degrees above the horizontal
   const tApart = C.sentryH;
   const cutB = C.somebody;
@@ -97,19 +105,24 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     const gy = CLASH[1] - lerp(r[1], mid[1], k) + sd * (back + push) * d[1];
     const wind = track(F, [[0, 0.18], [tApart, 0.22], [tApart + 3, 0.0], [tApart + 10, 0.5, "out"], [cutB + 8, 0.15]]);
     return (
-      <group key={who} position={[gx, gy, sd < 0 ? 0.05 : 0]} rotation={[0, 0, turn * DEG]}>
-        {HR(who, { pose, facing: sd < 0 ? 1 : -1, glow, wind: wind + 0.05 * Math.sin(f2 * 0.6 + sd), mood: F >= tApart && F < tApart + 9 ? "wide" : "angry" })}
-      </group>
+      <Casts key={who}>
+        <group position={[gx, gy, sd < 0 ? 0.05 : 0]} rotation={[0, 0, turn * DEG]}>
+          {HR(who, { pose, facing: sd < 0 ? 1 : -1, glow, wind: wind + 0.05 * Math.sin(f2 * 0.6 + sd), mood: F >= tApart && F < tApart + 9 ? "wide" : "angry" })}
+        </group>
+      </Casts>
     );
   };
   const hookA = () => {
     const p = u(0, cutB);
-    const cam = orb([CLASH[0] - 0.35, CLASH[1] - 0.1, 0], lerp(-16, 13, p), lerp(10.1, 9.7, p), lerp(2.6, 3.4, p), 50, lerp(-4, 2, p));
+    const R = lerp(10.0, 9.5, p);
+    const cam = orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(-7, 5, p), R, lerp(2.0, 2.7, p), 50, lerp(-4, 2, p));
     const spark = 5 * Math.floor(F / 5);
+    const glare = 0.28 * hit(0, 5) + 1.0 * hit(tApart, 6) + (F < tApart ? 0.09 + 0.04 * Math.sin(F * 2.1) : 0);
     return (
       <>
-        <ComicStage {...stage} camera={cam} flash={0.7 * hit(0, 4) + 0.8 * hit(tApart, 5)} impact={impactAt(tApart)} shake={addShake(shake(F, 0, { amp: 16, dur: 10, seed: "c0" }), shake(F, tApart, { amp: 18, dur: 12, seed: "c1" }), F < tApart ? [(random(`pr-x-${F}`) - 0.5) * 5, (random(`pr-y-${F}`) - 0.5) * 5] : [0, 0])}>
-          {city()}
+        <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} flash={0.3 * hit(0, 4) + 0.6 * hit(tApart, 5)} flashColor="#FFF0C8" impact={impactAt(tApart)} shake={addShake(shake(F, 0, { amp: 16, dur: 10, seed: "c0" }), shake(F, tApart, { amp: 18, dur: 12, seed: "c1" }), F < tApart ? [(random(`pr-x-${F}`) - 0.5) * 5, (random(`pr-y-${F}`) - 0.5) * 5] : [0, 0])}>
+          {moon({ earth: { at: [-11, 70, -160], r: 19 } })}
+          <pointLight position={[CLASH[0], CLASH[1], 0.8]} color="#FFD98A" intensity={120 * glare} distance={46} decay={1.7} />
           {flier("superman", -1, 0.5)}
           {flier("sentry", 1, 0.6 + 0.3 * Math.sin(F * 0.5))}
           {F < tApart
@@ -121,11 +134,13 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
           <Burst frame={f2} fps={fps} start={-3} at={[CLASH[0], CLASH[1], -0.5]} size={0.95} color={SUN} life={14} />
           {F >= 6 && F < tApart ? <Burst frame={f2} fps={fps} start={spark} at={[CLASH[0], CLASH[1], 0.3]} size={0.5} color={SUN} life={6} /> : null}
           <Burst frame={f2} fps={fps} start={tApart} at={[CLASH[0], CLASH[1], -0.5]} size={1.25} color={SUN} life={12} />
+          <Flare at={[CLASH[0], CLASH[1], -0.35]} size={1.6 + 3.2 * glare} color="#FFE2A0" power={3} k={Math.min(0.9, Math.max(0, 2.4 * (glare - 0.07)))} />
           <AirRing frame={F} start={-2} at={[CLASH[0], CLASH[1], -0.2]} size={4.2} life={16} />
           <AirRing frame={F} start={tApart} at={[CLASH[0], CLASH[1], -0.2]} size={5.5} life={18} />
-          <Embers frame={F} fps={fps} count={26} color={SUN} area={[6, 6, 5]} center={[0, 5]} size={0.07} seed="sp" />
-        </ComicStage>
-        <SpeedLines cx={0.5} cy={0.44} seed={f2} color="#FFFFFF" inner={470} count={20} thickness={1.3} opacity={0.3 + 0.5 * hit(0, 6) + 0.5 * hit(tApart, 6)} />
+          {dustRing(-4, 7)}
+          {dustRing(tApart + 1, 11)}
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.44} seed={f2} color="#FFFFFF" inner={470} count={20} thickness={1.3} opacity={0.12 + 0.5 * hit(0, 6) + 0.5 * hit(tApart, 6)} />
         <Caption lines={["SUPERMAN", "*VS THE SENTRY*"]} start={-12} end={cutB} y={CAP_Y} size={124} highlight={SUN} />
       </>
     );
@@ -135,14 +150,15 @@ export const SupermanSentry: React.FC<{ audio?: boolean }> = ({ audio = true }) 
     const p = u(cutB, C.suns);
     const fire = spr(F, fps, C.lose - 2, { damping: 11, stiffness: 200, mass: 0.6 });
     const close = (who: HeroWho, sd: 1 | -1) => {
-      const at: V3 = [sd * 0.2, 5.2, -1];
+      const at: V3 = [sd * 0.2, 2.2, -1];
       const eye = at[1] + 2.42 * (who === "superman" ? 1.08 : 1.07);
       const cam: CameraShot = { position: [sd * lerp(-0.9, -0.3, p), eye - 0.25, lerp(3.4, 2.9, p)], lookAt: [at[0], eye - 0.12, at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) };
       return (
-        <ComicStage {...stage} camera={cam} flash={0.6 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
-          {city()}
+        <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
+          {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.8 } })}
           <group position={at}>{HR(who, { pose: FRONT.hover, head: sd * -3, mood: "angry", glow: 0.5 + 0.5 * fire })}</group>
-        </ComicStage>
+          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={0.4 * fire} />
+        </CineStage>
       );
     };
     return (
