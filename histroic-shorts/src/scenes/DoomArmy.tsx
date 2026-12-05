@@ -89,8 +89,10 @@ const cloudPts = (cw: number, ch: number, seed: number): Pt[] =>
   });
 const ROCKS: [number, number, number, number][] = [[-2.9, -1.9, 0.7, 0], [2.7, -2.3, 0.9, 1], [-1.3, -3.7, 0.5, 2], [1.6, -4.5, 0.6, 3], [-4.6, -3.2, 1.2, 4], [4.8, -3.5, 1.3, 5], [0.4, -6.9, 0.8, 6], [-2.3, -8.2, 1.1, 7], [2.5, -9.2, 1.0, 0]];
 
-export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const DoomArmy: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  const liveFrame = useCurrentFrame();
+  /** `thumb` freezes the moment Doom holds Stormbreaker in one hand and swaps the captions for the thumbnail text ("LINE|LINE"). */
+  const F = thumb ? C.doomT + 7 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const boil = boilStep(F);
@@ -625,10 +627,16 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const beamOn = F >= tBlast && F < tBlast + 9;
     const chest: V3 = [tp[0] + TJ.chest[0], TJ.chest[1], 0.14];
     const axeHead: [number, number] = [tp[0] + TJ.armR.ha[0] + ((TJ.armR.tip[0] - TJ.armR.ha[0]) / 0.13) * AXE_HEAD, TJ.armR.ha[1] + ((TJ.armR.tip[1] - TJ.armR.ha[1]) / 0.13) * AXE_HEAD];
-    const kHit = up(tHit, 14, 170);
+    const kHit = thumb ? 1 : up(tHit, 14, 170);
     const q = u(tRip, tBlast + 5);
     const camPos: V3 = part === 1 ? [lerp(-1.0, -0.4, kHit), lerp(1.4, 2.5, kHit), lerp(9.7, 6.9, kHit)] : [lerp(-0.1, -1.0, q), lerp(2.2, 1.45, q), lerp(7.0, 9.6, q)];
     const cam: CameraShot = part === 1 ? { position: camPos, lookAt: [lerp(-0.85, -0.38, kHit), lerp(1.75, 3.0, kHit), 0], fov: 50, roll: lerp(-2, -7, kHit) } : { position: camPos, lookAt: [lerp(-0.15, -0.95, q), lerp(2.75, 1.95, q), 0], fov: 50, roll: lerp(4, -2, q) };
+    if (thumb) {
+      // the thumbnail: both faces whole, the caught axe in the middle
+      cam.position = [0.0, 2.45, 7.5];
+      cam.lookAt = [0.02, 2.7, 0];
+      cam.roll = -6;
+    }
     const green = F >= tHit;
     return (
       <>
@@ -661,6 +669,15 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           <Burst frame={f2} fps={fps} start={tLand - 2} at={[-1.9, 0.25, -0.2]} size={0.55} color="#DCE6FF" squashY={0.45} life={8} />
           {debris(tLand - 2, [-1.8, 0.2, -0.6], 5, 77, stormPalette.stoneDark, 0.7, 0.4, true)}
         </ComicStage>
+        {thumb ? (
+          <>
+            <SpeedLines cx={0.52} cy={0.36} seed={3} color="#FFFFFF" opacity={0.5} inner={520} />
+            {thumb.split("|").map((line, i) => (
+              <ActionWord key={i} text={line} x={w * [0.3, 0.44][i % 2]} y={h * [0.655, 0.755][i % 2]} start={-40} size={[210, 250][i % 2]} rotate={[-7, -4][i % 2]} color={i % 2 ? GREEN : "#FFFFFF"} shadow={INK} stroke={i % 2 ? "#FFFFFF" : undefined} />
+            ))}
+          </>
+        ) : (
+          <>
         {part === 1 ? lines(tJump + 2, 0.56, 0.42, "#FFFFFF", 330, 8) : null}
         {part === 1 ? lines(tHit, 0.54, 0.4, "#FFFFFF", 300, 12) : null}
         {part === 1 ? <ActionWord text="KLANG!" x={w * 0.36} y={h * 0.24} start={tHit} duration={9} size={130} rotate={-10} color={GREEN} shadow={INK} /> : null}
@@ -668,6 +685,8 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         {part === 2 ? lines(tBlast, 0.4, 0.5, "#FFFFFF", 320, 10) : null}
         {part === 2 ? <ActionWord text="FZAAAK!" x={w * 0.5} y={h * 0.2} start={tBlast} duration={16} size={140} rotate={6} color={GREEN} shadow={INK} /> : null}
         {thorCap(green ? GREEN : YELLOW)}
+          </>
+        )}
       </>
     );
   };
@@ -866,7 +885,8 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
 
   return (
     <AbsoluteFill style={{ background: "#FFFFFF", fontFamily: COMIC_FONT }}>
-      {shots.map((s, i) => {
+      {thumb ? <AbsoluteFill>{thorShot(1)()}</AbsoluteFill> : null}
+      {(thumb ? [] : shots).map((s, i) => {
         const next = shots[i + 1];
         const to = next ? next.from + (next.push ? PUSH : 0) : C.end + 30;
         if (F < s.from || F >= to) return null;
@@ -891,7 +911,7 @@ export const DoomArmy: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       })}
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 55% at 28% 22%, rgba(255,250,235,0.26), rgba(255,250,235,0) 70%)", mixBlendMode: "soft-light", pointerEvents: "none" }} />
       <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 75% at 50% 46%, rgba(10,6,40,0) 52%, rgba(10,6,40,0.5) 100%)", mixBlendMode: "multiply", pointerEvents: "none" }} />
-      {audio ? <Audio src={staticFile("audio/army/mix.wav")} /> : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/army/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };
