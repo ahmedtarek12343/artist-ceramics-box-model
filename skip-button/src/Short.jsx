@@ -140,12 +140,12 @@ export const DURATION = times.duration;
 
 // ---------- thumbnail text: kept in the centre square, which grid views keep ----------
 const ThumbText = () => {
-  const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '26px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2, whiteSpace: 'nowrap'};
+  const big = {fontFamily: 'Montserrat', fontWeight: 900, textTransform: 'uppercase', WebkitTextStroke: '24px #1b1114', paintOrder: 'stroke fill', lineHeight: 0.98, letterSpacing: -2, whiteSpace: 'nowrap'};
   return (
     <AbsoluteFill>
-      <div style={{position: 'absolute', top: 640, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
-        <div style={{...big, fontSize: 150, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>0 friends</div>
-        <div style={{...big, fontSize: 150, color: '#ffe03a', textShadow: '0 14px 0 #1b1114', marginTop: 14}}>= this tall</div>
+      <div style={{position: 'absolute', top: 1000, left: 0, right: 0, textAlign: 'center', transform: 'rotate(-3deg)'}}>
+        <div style={{...big, fontSize: 112, color: '#ffffff', textShadow: '0 12px 0 #1b1114'}}>i skipped</div>
+        <div style={{...big, fontSize: 112, color: '#ffe03a', textShadow: '0 14px 0 #1b1114', marginTop: 10}}>my whole life</div>
       </div>
     </AbsoluteFill>
   );

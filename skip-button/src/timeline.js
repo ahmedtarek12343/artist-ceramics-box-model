@@ -299,6 +299,14 @@ const SHOT = {
     const u = ease(t, C.knees, C.leo);
     cam(W, [MR[0] + 1.9, 2.15, MR[2] + 3.1], mixv([MR[0] - 0.3, 1.75, MR[2] + 0.1], [MR[0] - 0.3, 0.85, MR[2] + 0.1], u), 54, {raw: true});
   },
+  // thumbnail: a kid with a grandpa beard down to his knees, the skip remote held up
+  thumb(W, t) {
+    env(W, 'golden', HP, 6); parts(W, t); chickens(W, t, 3, [0, 0, 0], 5);
+    const h = hero(W, t, [0, 0, 0], -0.15, {age: 1}); h.setFace('surprised'); remoteIn(W);
+    holdUp(h, 1.05); h.armR.rotation.z = 0.35; h.armL.rotation.x = -0.4; h.armL.rotation.z = -0.5;
+    W.remoteHand.drawScreen('SKIP|x9999', '#ffe03a');
+    cam(W, [0.5, 2.0, 5.2], [0.2, 1.2, 0], 46, {raw: true});
+  },
   // his best friend is a grown-up now: tie, briefcase, moustache, no time
   leo(W, t) {
     env(W, 'sunny', HP, 8); chickens(W, t, 3); parts(W, t); people(W, t, 'plaza');
