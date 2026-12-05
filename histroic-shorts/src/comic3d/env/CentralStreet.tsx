@@ -25,6 +25,8 @@ export type CentralStreetProps = {
   boil?: number;
   frame?: number;
   outline?: number;
+  /** Daylight: no stars, searchlights, lamp or neon light, and the disc in the sky is the sun. */
+  day?: boolean;
 };
 
 /**
@@ -33,7 +35,7 @@ export type CentralStreetProps = {
  * centre line is ever on screen, so the depth is all on that line: crosswalk, traffic light, lamps, parked
  * cars, neon blade signs and two rows of lit buildings closing on one vanishing point. Street is y = 0.
  */
-export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil = 0, frame = 0, outline = 0.045 }) => {
+export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil = 0, frame = 0, outline = 0.045, day = false }) => {
   const plane = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const T = (props: React.ComponentProps<typeof ToonMesh>) => <ToonMesh outlineWidth={outline} boil={boil} {...props} />;
   const flat = (color: string, position: V3, scale: V3, rotation?: V3, shade = 1, key?: string) => <mesh key={key} geometry={plane} material={getFlatMaterial(color, shade)} position={position} scale={scale} rotation={rotation} />;
@@ -96,7 +98,7 @@ export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil =
         <T shape="box" args={[1.3, 0.09, 0.09]} color={metalDark} outlineWidth={outline * 0.6} position={[sd * 0.6, 5.4, 0]} />
         <T shape="box" args={[0.62, 0.16, 0.3]} color={metalDark} position={[sd * 1.2, 5.3, 0]} />
         <T shape="sphere" args={[0.17, 8, 6]} color="#FFF3B0" outlineWidth={outline * 0.5} position={[sd * 1.2, 5.16, 0]} />
-        {lit ? <pointLight position={[sd * 1.2, 4.6, 0.4]} color="#FFC870" intensity={14} distance={9} decay={1.5} /> : null}
+        {lit && !day ? <pointLight position={[sd * 1.2, 4.6, 0.4]} color="#FFC870" intensity={14} distance={9} decay={1.5} /> : null}
       </group>
     );
   };
@@ -119,8 +121,8 @@ export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil =
       {flat(mixHex(p.sky, p.skyGlow, 0.56), [0, 5, -79.4], [300, 6, 1], undefined, 0.95)}
       {flat(mixHex(p.sky, p.skyGlow, 0.8), [0, 1, -79.2], [300, 5, 1])}
       {flat(p.skyGlow, [0, -8, -79], [300, 16, 1])}
-      {stars.map(([x, y, s], i) => flat(i % 5 ? "#DCE6FF" : p.flash, [x, y, -78.5], [s * 2, s * 2, 1], [0, 0, Math.PI / 4], 1, `s${i}`))}
-      {[-1, 1].map((sd) => (
+      {day ? null : stars.map(([x, y, s], i) => flat(i % 5 ? "#DCE6FF" : p.flash, [x, y, -78.5], [s * 2, s * 2, 1], [0, 0, Math.PI / 4], 1, `s${i}`))}
+      {(day ? [] : [-1, 1]).map((sd) => (
         <group key={sd} position={[sd * 11, -2, -77]} rotation={[0, 0, sd * (-0.32 + 0.1 * Math.sin(frame / 50 + sd))]}>
           <InkShape pts={[[-0.3, 0], [0.3, 0], [3.4, 44], [-3.4, 44]]} fill={mixHex(p.sky, p.skyGlow, 0.3)} ink={0} shade={0.85} seed={`beam${sd}`} />
         </group>
@@ -129,9 +131,9 @@ export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil =
         <InkShape pts={ellipse(0, 0, 8.2, 8.2, 40)} fill={mixHex(p.sky, p.moon, 0.14)} ink={0} seed="halo2" />
         <InkShape pts={ellipse(0, 0, 6.2, 6.2, 36)} fill={mixHex(p.sky, p.moon, 0.3)} ink={0} z={0.02} seed="halo1" />
         <InkShape pts={ellipse(0, 0, 4.6, 4.6, 36)} fill={p.moon} ink={0.16} boil={boil} boilAmp={0.03} z={0.04} seed="moon" />
-        <InkShape pts={ellipse(-1.3, 1.1, 1.0, 0.8, 14)} fill={mixHex(p.moon, p.sky, 0.2)} ink={0} z={0.06} />
-        <InkShape pts={ellipse(1.2, -1.4, 0.7, 0.55, 12)} fill={mixHex(p.moon, p.sky, 0.2)} ink={0} z={0.06} />
-        <InkShape pts={ellipse(1.6, 1.5, 0.4, 0.34, 10)} fill={mixHex(p.moon, p.sky, 0.16)} ink={0} z={0.06} />
+        {day ? null : <InkShape pts={ellipse(-1.3, 1.1, 1.0, 0.8, 14)} fill={mixHex(p.moon, p.sky, 0.2)} ink={0} z={0.06} />}
+        {day ? null : <InkShape pts={ellipse(1.2, -1.4, 0.7, 0.55, 12)} fill={mixHex(p.moon, p.sky, 0.2)} ink={0} z={0.06} />}
+        {day ? null : <InkShape pts={ellipse(1.6, 1.5, 0.4, 0.34, 10)} fill={mixHex(p.moon, p.sky, 0.16)} ink={0} z={0.06} />}
       </group>
       {(
         [
@@ -275,8 +277,8 @@ export const CentralStreet: React.FC<CentralStreetProps> = ({ palette: p, boil =
       {blade(1, -19.5, 6.6, 2.6, NEON[3], "bl3")}
       {blade(-1, -25, 7.4, 3.0, NEON[1], "bl4")}
       {blade(1, -29, 6.2, 2.4, NEON[0], "bl5")}
-      <pointLight position={[-3.6, 5.5, -8.6]} color={NEON[0]} intensity={12} distance={10} decay={1.5} />
-      <pointLight position={[3.6, 5.5, -10.5]} color={NEON[1]} intensity={12} distance={10} decay={1.5} />
+      {day ? null : <pointLight position={[-3.6, 5.5, -8.6]} color={NEON[0]} intensity={12} distance={10} decay={1.5} />}
+      {day ? null : <pointLight position={[3.6, 5.5, -10.5]} color={NEON[1]} intensity={12} distance={10} decay={1.5} />}
 
       {/* ---- street furniture on the centre line: lamps, a traffic light over the road, parked cars */}
       {lamp(-4.5, -6.9, true, "l0")}

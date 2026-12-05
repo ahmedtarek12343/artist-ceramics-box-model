@@ -27,6 +27,8 @@ export type ManOpts = {
   jaw?: number;
   /** 0..1 age lines. */
   age?: number;
+  /** A smooth face: no nose-to-mouth folds or cheek line, even when angry. */
+  young?: boolean;
   scar?: boolean;
   broadNose?: boolean;
   tired?: boolean;
@@ -70,7 +72,7 @@ export const drawFaceM = (c0: FigureCtx, o: ManOpts): React.ReactNode[] => {
   out.push(c.shape(c.H(HEAD), skin, "m-head", { smoothing: 1 }));
   // --- shadow: the whole right plane, a hollow under each cheekbone
   out.push(c.detail(c.H([[0.09, 0.47], [0.164, 0.4], [0.17, 0.27], [0.164, 0.17], [0.15 + jw, 0.07], [0.106 + jw, -0.01], [0.06, -0.036], [0.09, 0.04], [0.118, 0.12], [0.11, 0.2], [0.136, 0.27], [0.125, 0.38]]), sh(0.2), "m-side", 0, 1));
-  out.push(c.detail(c.H([[0.11, 0.2], [0.118, 0.12], [0.09, 0.04], [0.074, 0.1]]), sh(0.3), "m-hollowR", 0, 1));
+  out.push(c.detail(c.H([[0.11, 0.2], [0.118, 0.12], [0.09, 0.04], [0.074, 0.1]]), sh(o.young ? 0.24 : 0.3), "m-hollowR", 0, 1));
   out.push(c.detail(c.H([[-0.156, 0.18], [-0.114, 0.135], [-0.138, 0.075]]), sh(0.13), "m-hollowL", 0, 1));
   if (o.rim && (o.rimK ?? 0) > 0.03) out.push(c.detail(c.H([[-0.166, 0.3], [-0.16, 0.16], [-0.146 - jw, 0.07], [-0.106 - jw, -0.008], [-0.1, 0.03], [-0.135, 0.11], [-0.148, 0.22], [-0.15, 0.31]]), mixHex(skin, o.rim, 0.35 + 0.45 * (o.rimK ?? 0)), "m-rim", 0, 1));
   if (beard === "stubble") out.push(c.detail(c.H([[-0.16, 0.19], [-0.148 - jw, 0.06], [-0.1 - jw, -0.012], [-0.05, -0.038], [0.05, -0.038], [0.1 + jw, -0.012], [0.148 + jw, 0.06], [0.16, 0.19], [0.1, 0.13], [0.05, 0.12], [0, 0.128], [-0.05, 0.12], [-0.1, 0.13]]), mixHex(skin, beardC, 0.36), "m-stubble", 0, 1));
@@ -135,7 +137,7 @@ export const drawFaceM = (c0: FigureCtx, o: ManOpts): React.ReactNode[] => {
   out.push(c.stroke(c.H([[-0.012, 0.272], [-0.017, 0.2]]), 0.006, "m-bridge", sh(0.45)));
   out.push(c.stroke(c.H([[-0.032 * nw, 0.152], [-0.024 * nw, 0.136], [0, 0.128], [0.026 * nw, 0.136], [0.034 * nw, 0.152]]), 0.011, "m-nose"));
   if (!bearded) out.push(c.detail(c.H([[-0.026, 0.126], [0.03, 0.126], [0.018, 0.112], [-0.014, 0.112]]), sh(0.26), "m-undernose", 0, 1));
-  if (age > 0.3 || stern > 0.8) for (const s of [-1, 1]) out.push(c.stroke(c.H(mx(s, [[0.042 * nw, 0.148], [0.064, 0.112], [0.068, 0.09]])), 0.007, `m-fold${s}`, sh(0.55)));
+  if (age > 0.3 || (stern > 0.8 && !o.young)) for (const s of [-1, 1]) out.push(c.stroke(c.H(mx(s, [[0.042 * nw, 0.148], [0.064, 0.112], [0.068, 0.09]])), 0.007, `m-fold${s}`, sh(0.55)));
 
   // --- mouth: one firm line
   const up = mood === "smirk" ? 0.02 : 0;
@@ -146,7 +148,7 @@ export const drawFaceM = (c0: FigureCtx, o: ManOpts): React.ReactNode[] => {
     out.push(c.detail(c.H([[-0.03, 0.06], [0.03, 0.06], [0.018, 0.05], [-0.018, 0.05]]), sh(0.2), "m-underlip", 0, 1));
     out.push(c.stroke(c.H([[-0.034, 0.03], [0, 0.022], [0.034, 0.03]]), 0.007, "m-chin", sh(0.5)));
     if (o.cleft) out.push(c.stroke(c.H([[0, 0.02], [0, -0.022]]), 0.008, "m-cleft", sh(0.55)));
-    out.push(c.stroke(c.H([[0.152, 0.2], [0.128, 0.13]]), 0.007, "m-cheek", sh(0.5)));
+    if (!o.young) out.push(c.stroke(c.H([[0.152, 0.2], [0.128, 0.13]]), 0.007, "m-cheek", sh(0.5)));
   }
 
   // --- hair

@@ -9,6 +9,7 @@ import { SpideyTest } from "./scenes/SpideyTest";
 import { SpideyDoomsday, SPIDEY_TOTAL_FRAMES } from "./scenes/SpideyDoomsday";
 import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
 import { FLASH_TOTAL_FRAMES, FlashUnbeatable } from "./scenes/FlashUnbeatable";
+import { SUPERMAN_TOTAL_FRAMES, SupermanSentry } from "./scenes/SupermanSentry";
 import { CastSheet, PoseSheet } from "./scenes/CastSheet";
 import { ARMY_TOTAL_FRAMES, DoomArmy } from "./scenes/DoomArmy";
 import { DoomTony, TONY_TOTAL_FRAMES } from "./scenes/DoomTony";
@@ -30,6 +31,8 @@ export const Root: React.FC = () => (
     {/* Look test for the big-head cast (expression sheet). */}
     <Composition id="BuddySheet" component={BuddySheet} durationInFrames={30} fps={30} width={1080} height={1920} />
     {/* "Why the Flash is impossible to defeat" */}
+    {/* "Superman vs the Sentry: who wins?" */}
+    <Composition id="SupermanSentry" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="HeadSheet" component={CastSheet} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet" component={PoseSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
