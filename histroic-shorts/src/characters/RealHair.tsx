@@ -221,8 +221,8 @@ export const hairGeometry = (d: HeadData, who: string, style: HairStyle = STYLES
       return z;
     };
     const S: [number, number][] = [[1.1, 11.2], [0.7, 10.5], [0.0, 9.8], [-0.6, 9.2], [-0.55, 8.55], [0.05, 8.3], [0.5, 8.65], [0.3, 9.05]];
-    for (let j = 0; j < 9; j++) {
-      const o = (j - 4) * 0.15;
+    for (let j = 0; j < 6; j++) {
+      const o = (j - 2.5) * 0.11;
       const pts: V[] = [];
       const outs: V[] = [];
       const N = 22;
@@ -237,7 +237,7 @@ export const hairGeometry = (d: HeadData, who: string, style: HairStyle = STYLES
         pts.push([x, y, skinZ(x, y) + 0.28 + 0.5 * Math.sin((Math.PI * s) / N) + 0.06 * j]);
         outs.push([0, 0.15, 1]);
       }
-      ribbon(pts, outs.map(norm), 0.6, 0.8 + 0.06 * j, 6, rnd());
+      ribbon(pts, outs.map(norm), 0.4, 0.85 + 0.08 * j, 6, rnd());
     }
   }
   const geo = new THREE.BufferGeometry();
