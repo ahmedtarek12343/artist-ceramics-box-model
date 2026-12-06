@@ -19,19 +19,20 @@ def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
     fire0 = C["back"] + 7  # the frame the heat vision starts (the scene's `fire0`)
     beam = max(.25, (C["apart"] + 2 - fire0) / FPS)
+    # "laser" plays the recording in public/audio/superman/laser.wav (the user's own pick), not the synthesized beam
     effects = [
         # the opening fight (the scene's own clock in supermanFight.ts starts at frame 0): the two beams locked,
         # then only the blows that land, and the cross-counter on "lose"
-        ("laser", 0, .5, 0.0, dict(dur=28 / FPS)), ("burst", 28, .4, 0.0), ("impact", 47, .5, 0.2), ("impact", 67, .5, -0.2),
+        ("laser", 0, .2, 0.0, dict(dur=28 / FPS)), ("burst", 28, .4, 0.0), ("impact", 47, .5, 0.2), ("impact", 67, .5, -0.2),
         ("clash", C["lose"], .8, 0.0),
         ("stamp", C["suns"] + 3, .45, 0.0), ("blast", C["exploding"], .5, 0.0),
         ("ping", C["oneWord"], .35, 0.0),
         ("stamp", C["bench"] + 3, .45, 0.0), ("boom", C["earth"], .5, 0.0), ("impact", C["days"], .5, 0.0),
         ("rip", C["half"], .6, 0.0), ("burst", C["half"] + 1, .4, 0.0),
-        ("laser", fire0, .6, -0.2, dict(dur=beam)), ("burst", C["apart"], .65, 0.3), ("pop", C["together"], .4, 0.3),
+        ("laser", fire0, .26, -0.2, dict(dur=beam)), ("burst", C["apart"], .65, 0.3), ("pop", C["together"], .4, 0.3),
         ("thunder", C["voidWord"], .5, 0.0),
         # the ending runs the same clock from -89 to 0: a kick, an uppercut, then both fire and the video loops
-        ("impact", C["end"] - 76, .5, 0.0), ("impact", C["end"] - 64, .5, 0.1), ("laser", C["end"] - 16, .5, 0.0, dict(dur=16 / FPS)),
+        ("impact", C["end"] - 76, .5, 0.0), ("impact", C["end"] - 64, .5, 0.1), ("laser", C["end"] - 16, .34, 0.0, dict(dur=16 / FPS)),
     ]
 
     def section(t):
