@@ -266,7 +266,7 @@ const Rocks: React.FC = () => {
 };
 
 // ------------------------------------------------------------------ the sky
-const Stars: React.FC = () => {
+export const Stars: React.FC = () => {
   const [small, big] = useMemo(() => {
     const make = (count: number, seed: number, lo: number, hi: number) => {
       const R = rng(seed);

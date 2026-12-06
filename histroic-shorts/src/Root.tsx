@@ -12,6 +12,7 @@ import { SpideyDoomsday, SPIDEY_TOTAL_FRAMES } from "./scenes/SpideyDoomsday";
 import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
 import { FLASH_TOTAL_FRAMES, FlashUnbeatable } from "./scenes/FlashUnbeatable";
 import { SUPERMAN_TOTAL_FRAMES, SupermanSentry } from "./scenes/SupermanSentry";
+import { EMPEROR_TOTAL_FRAMES, EmperorDoom } from "./scenes/EmperorDoom";
 import { HULK_TOTAL_FRAMES, HulkSentry } from "./scenes/HulkSentry";
 import { CastSheet, PoseSheet } from "./scenes/CastSheet";
 import { ARMY_TOTAL_FRAMES, DoomArmy } from "./scenes/DoomArmy";
@@ -34,6 +35,8 @@ export const Root: React.FC = () => (
     {/* Look test for the big-head cast (expression sheet). */}
     <Composition id="BuddySheet" component={BuddySheet} durationInFrames={30} fps={30} width={1080} height={1920} />
     {/* "Why the Flash is impossible to defeat" */}
+    {/* "Emperor Doom: the day Doom ruled the world" */}
+    <Composition id="EmperorDoom" component={EmperorDoom} durationInFrames={EMPEROR_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* "Superman vs the Sentry: who wins?" */}
     <Composition id="HulkSentry" component={HulkSentry} durationInFrames={HULK_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SupermanSentry" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />

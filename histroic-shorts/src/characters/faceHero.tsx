@@ -41,6 +41,12 @@ export type HeroFace = {
   lift?: number;
   /** Profile: drawn over the neck and under the head (the suit's collar and shoulder slope). */
   between?: () => React.ReactNode[];
+  /** false: no curl on the forehead ("super" hair). */
+  curl?: boolean;
+  /** Pointed ears that sweep up (Namor). */
+  pointEars?: boolean;
+  /** Dark glasses over the eyes in this colour (front view). */
+  shades?: string;
 };
 
 const INK = "#14101A";
@@ -91,7 +97,8 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
 
   // --- ears, skull
   if (o.hair !== "mane") for (const s of [-1, 1]) {
-    out.push(c.shape(H(mx(s, [[0.158, 0.305], [0.19, 0.318], [0.206, 0.285], [0.202, 0.235], [0.186, 0.195], [0.16, 0.2]])), s > 0 ? sh(0.2) : skin, `h-ear${s}`, { smoothing: 1 }));
+    const EAR: Pt[] = o.pointEars ? [[0.158, 0.305], [0.2, 0.34], [0.262, 0.43], [0.226, 0.3], [0.206, 0.235], [0.186, 0.195], [0.16, 0.2]] : [[0.158, 0.305], [0.19, 0.318], [0.206, 0.285], [0.202, 0.235], [0.186, 0.195], [0.16, 0.2]];
+    out.push(c.shape(H(mx(s, EAR)), s > 0 ? sh(0.2) : skin, `h-ear${s}`, { smoothing: 1 }));
     out.push(line(mx(s, [[0.176, 0.292], [0.19, 0.27], [0.186, 0.235], [0.174, 0.222]]), 0.006, `h-earin${s}`, sh(0.5)));
   }
   const HEAD: Pt[] = [[0, 0.0], [0.05, 0.002], [0.094 + jw, 0.026], [0.134 + jw, 0.084], [0.154 + jw * 0.6, 0.16], [0.167, 0.24], [0.17, 0.32], [0.16, 0.4], [0.115, 0.468], [0, 0.495]];
@@ -132,6 +139,11 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   }
   if (mood === "angry" || mood === "neutral") for (const s of [-1, 1]) out.push(line([[s * 0.012, 0.31], [s * 0.009, 0.284]], 0.006, `h-frown${s}`, sh(0.6)));
 
+  if (o.shades) {
+    out.push(c.detail(H([[-0.158, 0.3], [-0.02, 0.296], [0, 0.284], [0.02, 0.296], [0.158, 0.3], [0.15, 0.25], [0.122, 0.226], [0.05, 0.226], [0.022, 0.252], [0, 0.262], [-0.022, 0.252], [-0.05, 0.226], [-0.122, 0.226], [-0.15, 0.25]]), o.shades, "h-shades", 0.01, 1));
+    out.push(c.detail(H([[-0.13, 0.285], [-0.07, 0.288], [-0.1, 0.262]]), mixHex(o.shades, "#FFFFFF", 0.35), "h-shadeshi", 0, 2));
+    out.push(c.detail(H([[0.06, 0.285], [0.12, 0.288], [0.09, 0.262]]), mixHex(o.shades, "#FFFFFF", 0.25), "h-shadeshi2", 0, 2));
+  }
   // --- nose: a shadow down its far side, the tip and one wing in line
   out.push(c.detail(H([[0.012, 0.29], [0.02, 0.22], [0.034, 0.178], [0.046, 0.16], [0.03, 0.146], [0.006, 0.15], [0.012, 0.19], [0.004, 0.24]]), sh(0.26), "h-nosesh", 0, 1));
   out.push(c.detail(H([[-0.026, 0.143], [0.03, 0.143], [0.018, 0.126], [-0.014, 0.126]]), sh(0.26), "h-undernose", 0, 1));
@@ -186,7 +198,7 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(line([[-0.04, 0.4], [-0.02, 0.46], [0.03, 0.512]], 0.006, "h-part", mixHex(hc, o.hairLite, 0.5)));
     out.push(line(LINE.slice(1, -1), 0.008, "h-hairline", INK, 1));
     // the curl
-    out.push(c.detail(H(brush([[0.03, 0.416], [-0.006, 0.4], [-0.03, 0.372], [-0.022, 0.347], [0.004, 0.348]], (t) => 0.019 * (1 - t) ** 0.7 + 0.005)), hc, "h-curl", 0.006));
+    if (o.curl !== false) out.push(c.detail(H(brush([[0.03, 0.416], [-0.006, 0.4], [-0.03, 0.372], [-0.022, 0.347], [0.004, 0.348]], (t) => 0.019 * (1 - t) ** 0.7 + 0.005)), hc, "h-curl", 0.006));
   } else {
     // a mane, parted in the middle, falling past the jaw on both sides
     const sv = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x + (o.sway ?? 0) * 0.07 * Math.max(0, 0.14 - y) + 0.012 * Math.sin((o.f ?? 0) * 0.22 + y * 9) * Math.max(0, 0.2 - y), y] as Pt);
