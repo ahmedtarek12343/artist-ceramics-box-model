@@ -24,7 +24,8 @@ import { ellipse } from "../comic3d/shapes";
 import { addShake, boilStep, clamp01, lerp, onTwos, punchIn, shake, smooth01, spr } from "../comic3d/timing";
 import timeline from "../data/superman.timeline.json";
 import { keyed, track } from "./armyPoses";
-import { Burst } from "./fx";
+import { HERO_EYE_SIDE } from "../characters/faceHero";
+import { HeatBeam, Impact, PressureArcs, Shard, Trail } from "./fightFx";
 import { FLY, FRONT } from "./supermanPoses";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
@@ -65,7 +66,6 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const F = thumb ? 2 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
-  const chip = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
   const boil = boilStep(F);
   const u = (a: number, b: number) => smooth01((F - a) / (b - a));
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
@@ -74,6 +74,8 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const CAP_Y = 0.75;
   const HR = (who: HeroWho, p: Partial<HeroProps> = {}) =>
     solid && has3D(who) ? <Hero3D who={who} frame={f2} fps={fps} name={who} {...p} /> : <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} shadowColor={P.shadow} name={who} {...p} />;
+  /** Eye height of a standing hero above his feet. */
+  const eyeY = (who: HeroWho) => (solid && has3D(who) ? 2.42 * (who === "superman" ? 1.08 : 1.07) : heroJoints(who, FRONT.hover).head(0, 0.258)[1]);
   // The fight is on the Moon: the Earth hangs behind them, the sun is low behind and to the left.
   const moon = (o: Partial<MoonSetProps> = {}) => <MoonSet frame={F} {...o} />;
   /** A ring of dust thrown out along the ground by a shock overhead. */
@@ -96,7 +98,8 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const SLOPE = 60; // the line they fly along, degrees above the horizontal
   const tApart = C.sentryH;
   const cutB = C.somebody;
-  type Fly = { pose: Pose; back: number; up: number; wind: number; glow: number; mood: FaceMood };
+  type Fly = { pose: Pose; back: number; up: number; wind: number; glow: number; mood: FaceMood; /** Speed streaks: above 0 he is being thrown back from the clash, below 0 he is flying into it. */ trail?: number };
+  const TRAIL: Partial<Record<HeroWho, string[]>> = { superman: ["#2458C8", "#D0202A", "#FFFFFF"], sentry: ["#F2C230", "#FFF6C0", "#2448B0"] };
   /**
    * One flier on the clash line: `sd` -1 comes up from the lower left, +1 dives from the upper right.
    * `back` = how far along the line from the clash the fist is; `up` = how far the body has swung upright.
@@ -113,21 +116,30 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const k = clamp01(o.back / 2.2);
     const gx = CLASH[0] - lerp(r[0], mid[0], k) + sd * o.back * d[0];
     const gy = CLASH[1] - lerp(r[1], mid[1], k) + sd * o.back * d[1];
+    const tr = o.trail ?? 0;
+    // streaks stream out behind him: toward the clash when he is thrown back, away from it when he flies in
+    const away = Math.atan2(sd * d[1], sd * d[0]);
     return (
-      <Casts key={who}>
-        <group position={[gx, gy, sd < 0 ? 0.05 : 0]} rotation={[0, 0, turn * DEG]}>
-          {HR(who, { pose: o.pose, facing: sd < 0 ? 1 : -1, glow: o.glow, wind: o.wind, mood: o.mood })}
-        </group>
-      </Casts>
+      <React.Fragment key={who}>
+        {Math.abs(tr) > 0.03 ? <Trail frame={f2} at={[gx + mid[0], gy + mid[1]]} angle={tr > 0 ? away + Math.PI : away} length={0.6 + 2.6 * Math.min(1, Math.abs(tr))} colors={TRAIL[who] ?? ["#FFFFFF"]} spread={0.95} k={Math.min(1, Math.abs(tr) * 1.4)} z={-0.12} seed={`tr-${who}`} /> : null}
+        <Casts>
+          <group position={[gx, gy, sd < 0 ? 0.05 : 0]} rotation={[0, 0, turn * DEG]}>
+            {HR(who, { pose: o.pose, facing: sd < 0 ? 1 : -1, glow: o.glow, wind: o.wind, mood: o.mood })}
+          </group>
+        </Casts>
+      </React.Fragment>
     );
   };
   const flier = (who: HeroWho, sd: 1 | -1, glow: number) => {
     const pose: Pose = keyed(F, [[-1, FLY.punch], [3, FLY.press, "snap"], [tApart - 5, FLY.press], [tApart - 1, mixPose(FLY.press, FLY.wind, 0.5), "out"], [tApart + 3, FLY.recoil, "snap"], [tApart + 9, FLY.recoil], [cutB + 4, FLY.hover, "io"]]);
     const push = F < tApart ? Math.sin(F * 1.7 + (sd < 0 ? 0 : 2)) * 0.02 : 0;
-    const back = track(F, [[-1, 0.0], [3, 0.03], [tApart - 1, 0.03], [tApart + 8, 2.3, "out"], [cutB + 10, 2.7]]) + push;
+    const backAt = (f: number) => track(f, [[-1, 0.0], [3, 0.03], [tApart - 1, 0.03], [tApart + 8, 2.3, "out"], [cutB + 10, 2.7]]);
+    const back = backAt(F) + push;
+    // frame 0: they have only just arrived, the streaks of the flight in are still behind them
+    const trail = F < 6 ? -(1 - F / 6) : Math.max(-1, Math.min(1, (backAt(F) - backAt(F - 1)) * 4));
     const up = track(F, [[0, 0], [tApart, 0], [tApart + 12, 1, "out"]]);
     const wind = track(F, [[0, 0.18], [tApart, 0.22], [tApart + 3, 0.0], [tApart + 10, 0.5, "out"], [cutB + 8, 0.15]]) + 0.05 * Math.sin(f2 * 0.6 + sd);
-    return flierAt(who, sd, { pose, back, up, wind, glow, mood: F >= tApart && F < tApart + 9 ? "wide" : "angry" });
+    return flierAt(who, sd, { pose, back, up, wind, glow, trail, mood: F >= tApart && F < tApart + 9 ? "wide" : "angry" });
   };
   const hookA = () => {
     const p = u(0, cutB);
@@ -148,9 +160,10 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
                 return <Bolt3D key={i} seed={`${f2}-${i}`} from={[CLASH[0], CLASH[1], 0.2]} to={[CLASH[0] + Math.cos(a) * 1.5, CLASH[1] + Math.sin(a) * 1.5, 0.3]} color={i % 2 ? SUN : "#FFFFFF"} radius={0.035} segments={6} jag={0.16} outlineWidth={0.016} />;
               })
             : null}
-          <Burst frame={f2} fps={fps} start={-3} at={[CLASH[0], CLASH[1], -0.5]} size={thumb ? 0.6 : 0.95} color={SUN} life={14} />
-          {F >= 6 && F < tApart ? <Burst frame={f2} fps={fps} start={spark} at={[CLASH[0], CLASH[1], 0.3]} size={0.5} color={SUN} life={6} /> : null}
-          <Burst frame={f2} fps={fps} start={tApart} at={[CLASH[0], CLASH[1], -0.5]} size={1.25} color={SUN} life={12} />
+          <Impact frame={f2} start={-2} at={[CLASH[0], CLASH[1], -0.5]} size={thumb ? 0.62 : 1.0} color={SUN} life={15} rays={thumb ? 10 : 16} sparks={thumb ? 0 : 12} />
+          {!thumb && F >= 2 && F < tApart ? <PressureArcs frame={F} at={[CLASH[0], CLASH[1], -0.25]} angle={SLOPE * DEG} size={1.05} /> : null}
+          {F >= 6 && F < tApart ? <Impact frame={f2} start={spark} at={[CLASH[0], CLASH[1], 0.3]} size={0.42} color={SUN} life={6} rays={7} sparks={5} /> : null}
+          <Impact frame={f2} start={tApart} at={[CLASH[0], CLASH[1], -0.5]} size={1.35} color={SUN} life={13} rays={20} sparks={18} />
           <Flare at={[CLASH[0], CLASH[1], -0.35]} size={1.6 + 3.2 * glare} color="#FFE2A0" power={3} k={Math.min(0.9, Math.max(0, 2.4 * (glare - 0.07)))} />
           {thumb ? null : <AirRing frame={F} start={-2} at={[CLASH[0], CLASH[1], -0.2]} size={4.2} life={16} />}
           <AirRing frame={F} start={tApart} at={[CLASH[0], CLASH[1], -0.2]} size={5.5} life={18} />
@@ -172,8 +185,10 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const fire = spr(F, fps, C.lose - 2, { damping: 11, stiffness: 200, mass: 0.6 });
     const close = (who: HeroWho, sd: 1 | -1) => {
       const at: V3 = [sd * 0.2, 2.2, -1];
-      const eye = at[1] + 2.42 * (who === "superman" ? 1.08 : 1.07);
-      const cam: CameraShot = { position: [sd * lerp(-0.9, -0.3, p), eye - 0.25, lerp(3.4, 2.9, p)], lookAt: [at[0], eye - 0.12, at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) };
+      const eye = at[1] + eyeY(who);
+      const cam: CameraShot = solid
+        ? { position: [sd * lerp(-0.9, -0.3, p), eye - 0.25, lerp(3.4, 2.9, p)], lookAt: [at[0], eye - 0.12, at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) }
+        : { position: [sd * lerp(-0.8, -0.25, p), eye - 0.2, lerp(2.9, 2.45, p)], lookAt: [at[0], eye + (sd < 0 ? 0.1 : -0.05), at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) };
       return (
         <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
           {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.6, k: 0.7 } })}
@@ -324,7 +339,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
             <group position={S}>{HR("sentry", { pose, mood: "angry", glow: 0.6 + 0.4 * u(C.ripped, C.half) })}</group>
           </Casts>
           <Flare at={[S[0], yA, -0.6]} size={2 + 5 * rip} color="#FFE2A0" power={3} k={Math.min(0.9, 1.6 * rip)} />
-          <Burst frame={f2} fps={fps} start={C.half} at={[S[0], yA, 0.0]} size={1.3} color={SUN} life={12} />
+          <Impact frame={f2} start={C.half} at={[S[0], yA, 0.0]} size={1.35} color={SUN} life={13} rays={18} sparks={14} />
           <Casts>
             {halfOf(-1)}
             {halfOf(1)}
@@ -354,7 +369,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const fire0 = C.back + 7;
     const firing = F >= fire0 && F < C.apart + 2;
     const sPose = keyed(F, [[C.back, FLY.hover], [fire0 - 3, mixPose(FLY.hover, FLY.recoil, 0.25), "io"], [fire0 + 2, mixPose(FLY.hover, FLY.wind, 0.3), "snap"], [C.apart + 4, mixPose(FLY.hover, FLY.wind, 0.3)], [C.puts, FLY.hover, "io"], [C.together + 3, mixPose(FLY.hover, FLY.recoil, 0.35), "snap"], [C.void, FLY.hover, "io"]]);
-    const eyeL = heroJoints("superman", sPose).head(solid ? EYE3D[0] : 0.16, solid ? EYE3D[1] : 0.255);
+    const eyeL = heroJoints("superman", sPose).head(solid ? EYE3D[0] : HERO_EYE_SIDE[0], solid ? EYE3D[1] : HERO_EYE_SIDE[1]);
     const eye: [number, number] = [A[0] + eyeL[0], A[1] + eyeL[1]];
     const JB = heroJoints("sentry", FLY.hover);
     const chest: [number, number] = [B[0] - JB.chest[0], B[1] + JB.chest[1]];
@@ -371,7 +386,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
         <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 9, k: 1.4, far: 0.3 }} flash={0.6 * hit(C.apart, 5) + 0.4 * hit(C.together, 5)} flashColor="#FFE9B0" shake={addShake(shake(F, C.apart, { amp: 20, dur: 14, seed: "bk" }), shake(F, C.together, { amp: 9, dur: 9, seed: "bt" }), firing ? [(random(`hv-x-${F}`) - 0.5) * 5, (random(`hv-y-${F}`) - 0.5) * 5] : [0, 0])}>
           {moon({ earth: { at: [-6, 66, -160], r: 16 } })}
           <Casts>
-            <group position={A}>{HR("superman", { pose: sPose, mood: F >= C.together ? "wide" : "angry", glow: firing ? 1 : 0.5, wind: 0.15 })}</group>
+            <group position={A}>{HR("superman", { pose: sPose, mood: F >= C.together ? "wide" : "angry", glow: firing ? 1 : 0.5 + 0.34 * u(fire0 - 6, fire0), wind: 0.15 })}</group>
           </Casts>
           {!gone ? (
             <Casts>
@@ -382,18 +397,17 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           ) : null}
           {firing ? (
             <>
-              <Ribbon pts={[eye, tipB]} width={0.13} color="#FF2A1A" z={0.12} />
-              <Ribbon pts={[eye, tipB]} width={0.05} color="#FFE0D0" z={0.13} />
-              <Flare at={[eye[0], eye[1], 0.2]} size={1.1} color={HEAT} power={4} k={0.8} />
-              <Flare at={[tipB[0], tipB[1], 0.2]} size={1.6 + 0.5 * Math.sin(F * 1.9)} color={HEAT} power={5} k={0.9} />
-              <pointLight position={[tipB[0], tipB[1], 1]} color={HEAT} intensity={60} distance={30} decay={1.7} />
+              <HeatBeam frame={F} from={eye} to={tipB} z={0.14} width={0.24} hitting={reach >= 1} />
+              <pointLight position={[tipB[0], tipB[1], 1]} color={HEAT} intensity={40} distance={30} decay={1.7} />
             </>
           ) : null}
-          <Burst frame={f2} fps={fps} start={C.apart} at={[B[0], B[1] + 1.6, -0.3]} size={1.1} color={SUN} life={10} />
+          {F >= fire0 - 6 && F < fire0 ? <Flare at={[eye[0], eye[1], 0.2]} size={0.3 + 1.1 * u(fire0 - 6, fire0)} color={HEAT} power={4} k={0.8 * u(fire0 - 6, fire0)} /> : null}
+          <Impact frame={f2} start={C.apart} at={[B[0], B[1] + 1.6, -0.3]} size={1.45} color={SUN} hot="#FFE27A" life={13} rays={22} sparks={18} ring />
+          <AirRing frame={F} start={C.together - 1} at={[B[0], B[1] + 1.6, -0.3]} size={3.4} life={14} />
           {gone ? (
             <>
               <Flare at={[B[0], B[1] + 1.6, -0.4]} size={2.5 + 3 * out * (1 - home) + 3 * home} color="#FFD23C" power={2} k={0.35 + 0.4 * home} />
-              {Array.from({ length: 96 }, (_, i) => {
+              {Array.from({ length: 84 }, (_, i) => {
                 const r = (k: string) => random(`sh-${k}-${i}`);
                 const hx = (r("hx") - 0.5) * 0.9;
                 const hy = 0.2 + r("hy") * 2.8;
@@ -402,8 +416,17 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
                 const swirl = Math.sin(home * 5 + i) * 0.5 * home * (1 - home) * 4;
                 const x = B[0] + lerp(hx + Math.cos(a) * dist, hx, home) + swirl * 0.4;
                 const y = B[1] + lerp(hy + Math.sin(a) * dist * 0.9 + 0.3 * out, hy, home) + swirl * 0.25;
-                const sz = (0.07 + 0.17 * r("s")) * (1 - 0.3 * home);
-                return <mesh key={i} geometry={chip} material={getFlatMaterial(i % 4 === 0 ? "#2448B0" : i % 9 === 0 ? "#F0C09A" : i % 3 === 0 ? "#FFE27A" : "#F2C230", 1)} position={[x, y, 0.05 + 0.3 * (r("z") - 0.5)]} rotation={[0, 0, r("r") * 6.28 + F * 0.3 * (r("w") - 0.5)]} scale={[sz, sz * (0.6 + 0.8 * r("q")), 1]} />;
+                // each piece is a shard of light: long while it flies, short while it hangs, long again on the way home
+                const fast = Math.max(1 - out, home * (1 - home) * 4);
+                const len = (0.16 + 0.3 * r("s")) * (1 + 2.2 * fast);
+                const wd = (0.05 + 0.07 * r("q")) * (1 - 0.3 * home);
+                const col = i % 5 === 0 ? "#3A64D8" : i % 3 === 0 ? "#FFE27A" : "#F2C230";
+                return (
+                  <React.Fragment key={i}>
+                    <Shard at={[x, y, 0.05 + 0.3 * (r("z") - 0.5)]} angle={a + 0.25 * Math.sin(F * 0.2 * (r("w") - 0.5) + i) * (1 - fast)} length={len} width={wd} color={col} core={i % 5 === 0 ? "#BFD0FF" : "#FFFFFF"} />
+                    {i % 7 === 0 ? <Flare at={[x, y, 0.3]} size={0.5 + 0.5 * r("f")} color="#FFD23C" power={3} k={0.5} /> : null}
+                  </React.Fragment>
+                );
               })}
             </>
           ) : null}
@@ -420,7 +443,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const voidA = () => {
     const p = u(C.void, C.voidWord);
     const at: V3 = [0, 1.8, 0];
-    const eye = at[1] + 2.42 * 1.08;
+    const eye = at[1] + eyeY("superman");
     const pose = keyed(F, [[C.void, FRONT.proud], [C.doesnt - 4, FRONT.proud], [C.doesnt + 5, FRONT.hover, "io"]]);
     const cam: CameraShot = { position: [lerp(1.3, 0.5, p), eye - 0.9, lerp(6.6, 5.4, p)], lookAt: [0, eye - 0.8, 0], fov: 45, roll: lerp(2, -1, p) };
     return (
@@ -466,7 +489,9 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const endShot = () => {
     const t1 = C.close - 17;
     const t2 = C.close;
-    const back = track(F, [[C.so, 2.7], [t1, 2.7], [t2, 3.0, "io"], [C.end, 0.02, "in"]]);
+    const backAt = (f: number) => track(f, [[C.so, 2.7], [t1, 2.7], [t2, 3.0, "io"], [C.end, 0.02, "in"]]);
+    const back = backAt(F);
+    const trail = F > t2 ? Math.max(-1, Math.min(0, (backAt(F) - backAt(F - 1)) * 4)) : 0;
     const up = track(F, [[t1, 1], [t2 - 2, 0, "io"]]);
     const pose = keyed(F, [[C.so, FLY.hover], [t1, FLY.hover], [t2 - 2, FLY.wind, "io"], [C.end - 3, FLY.punch, "in"]]);
     const wind = track(F, [[C.so, 0.15], [t2, 0.1], [C.end, 0.3]]);
@@ -475,7 +500,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const R = lerp(lerp(12.8, 11.8, p), 10.0, q);
     const cam = orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(lerp(10, 3, p), -7, q), R, lerp(2.7, 2.0, q), 50, lerp(3, -4, q));
     const rush = u(t2, C.end);
-    const o = (sd: number) => ({ pose, back: back + (F < t1 ? 0.04 * Math.sin(F * 0.12 + sd) : 0), up, wind: wind + 0.05 * Math.sin(f2 * 0.6 + sd), mood: "angry" as FaceMood });
+    const o = (sd: number) => ({ pose, back: back + (F < t1 ? 0.04 * Math.sin(F * 0.12 + sd) : 0), up, wind: wind + 0.05 * Math.sin(f2 * 0.6 + sd), trail, mood: "angry" as FaceMood });
     return (
       <>
         <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} shake={F >= t2 ? [(random(`en-x-${F}`) - 0.5) * 8 * rush, (random(`en-y-${F}`) - 0.5) * 8 * rush] : [0, 0]}>
