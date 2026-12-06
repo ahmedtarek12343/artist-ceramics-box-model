@@ -1,0 +1,16 @@
+{
+  "title": "Emperor Doom: the day Doom ruled the world",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    {"id": "hook", "speaker": "narrator", "text": "Doctor Doom once conquered the entire world... and made it better."},
+    {"id": "purple", "speaker": "narrator", "text": "He captured the Purple Man, a man who can make anyone obey,"},
+    {"id": "prism", "speaker": "narrator", "text": "and locked him inside a giant crystal that pushed his power across the whole planet."},
+    {"id": "vote", "speaker": "narrator", "text": "The world voted Doom its Emperor. Every single vote."},
+    {"id": "peace", "speaker": "narrator", "text": "Wars stopped. Armies went home. Even the Avengers obeyed him."},
+    {"id": "wonder", "speaker": "narrator", "text": "Only Wonder Man was immune. He doesn't breathe."},
+    {"id": "smash", "speaker": "narrator", "text": "He woke the Avengers, Namor smashed the crystal, and the world was free again."},
+    {"id": "end", "speaker": "narrator", "text": "Back to its wars. So... were the heroes right?"}
+  ]
+}
