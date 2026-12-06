@@ -98,10 +98,14 @@ export type HeatBeamProps = {
   /** true once the beam has reached what it is burning: the splash at the far end. */
   hitting?: boolean;
   seed?: string;
+  /** Size of the flash at the eye it leaves from; small keeps the face readable. */
+  eye?: number;
+  /** Size of the splash where it lands. */
+  splash?: number;
 };
 
 /** Heat vision: a drawn beam with a dark edge, a body that ripples, a white core, slugs of light running down it and a splash where it lands. */
-export const HeatBeam: React.FC<HeatBeamProps> = ({ frame, from, to, z = 0.12, width = 0.2, edge = "#7A0812", color = "#FF2A1A", hot = "#FF8A3A", core = "#FFF3E0", hitting = true, seed = "beam" }) => {
+export const HeatBeam: React.FC<HeatBeamProps> = ({ frame, from, to, z = 0.12, width = 0.2, edge = "#7A0812", color = "#FF2A1A", hot = "#FF8A3A", core = "#FFF3E0", hitting = true, seed = "beam", eye = 1, splash = 1 }) => {
   const dx = to[0] - from[0];
   const dy = to[1] - from[1];
   const L = Math.hypot(dx, dy);
@@ -146,13 +150,13 @@ export const HeatBeam: React.FC<HeatBeamProps> = ({ frame, from, to, z = 0.12, w
       {[0.15, 0.4, 0.65, 0.9].map((t) => (
         <Flare key={t} at={[at(t)[0], at(t)[1], z + 0.05]} size={width * 5} color={color} power={2} k={0.16} />
       ))}
-      <Flare at={[from[0], from[1], z + 0.06]} size={width * 4} color={color} power={3} k={0.6} />
-      <group position={[from[0], from[1], z + 0.014]} scale={width * 1.5}>
+      <Flare at={[from[0], from[1], z + 0.06]} size={width * 4 * eye} color={color} power={3} k={0.6 * Math.min(1, eye + 0.2)} />
+      <group position={[from[0], from[1], z + 0.014]} scale={width * 1.5 * eye}>
         <InkShape pts={starburst(0, 0, 0.5, 1.2, 8, `${seed}-eye-${two}`)} fill={core} ink={0} seed={`${seed}-eye`} />
       </group>
       {hitting ? (
         <>
-          <group position={[to[0], to[1], z + 0.016]} scale={width * 4.2}>
+          <group position={[to[0], to[1], z + 0.016]} scale={width * 4.2 * splash}>
             <InkShape pts={starburst(0, 0, 0.6, 1.4, 11, `${seed}-hit-${two}`)} fill={color} ink={0.03} inkColor={edge} seed={`${seed}-hit`} />
             <InkShape pts={starburst(0, 0, 0.4, 0.95, 9, `${seed}-hit2-${two}`)} fill={hot} ink={0} z={0.004} />
             <InkShape pts={starburst(0, 0, 0.22, 0.6, 8, `${seed}-hit3-${two}`)} fill={core} ink={0} z={0.008} />
@@ -167,7 +171,7 @@ export const HeatBeam: React.FC<HeatBeamProps> = ({ frame, from, to, z = 0.12, w
             const s = Math.sin(ang);
             return <Ribbon key={`k${i}`} pts={[[to[0] + c * r0, to[1] + s * r0], [to[0] + c * (r0 + len), to[1] + s * (r0 + len) - width * 1.2 * r("g")]]} width={(tt) => width * 0.34 * (1 - tt) + 0.004} color={i % 3 === 0 ? core : hot} z={z + 0.02} seed={`${seed}-sk${i}`} />;
           })}
-          <Flare at={[to[0], to[1], z + 0.08]} size={width * (7 + 2 * Math.sin(frame * 1.9))} color={color} power={3} k={0.5} />
+          <Flare at={[to[0], to[1], z + 0.08]} size={width * (7 + 2 * Math.sin(frame * 1.9)) * splash} color={color} power={3} k={0.5} />
         </>
       ) : null}
     </group>

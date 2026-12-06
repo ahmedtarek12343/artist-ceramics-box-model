@@ -5,7 +5,7 @@ import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { drawFace, FaceMood, FaceOpts, life } from "./face";
 import { drawFaceM, jawFit, ManOpts } from "./faceM";
 import { cowlSide, drawFaceSide } from "./faceSide";
-import { brush, drawHeroFront, drawHeroSide, HeroFace, maneBack } from "./faceHero";
+import { brush, drawHeroFront, drawHeroSide, eyeBurn, HeroExpr, HeroFace, maneBack } from "./faceHero";
 import { Figure, FigureCtx, headFit, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
@@ -27,6 +27,8 @@ export type HeroProps = {
   /** Extra pose values (legs, lift) merged over the standing pose. */
   pose?: Partial<Pose>;
   mood?: FaceMood;
+  /** Acting on top of the mood (the two leads): a shout, gritted teeth, a grin, pain. */
+  expr?: HeroExpr;
   /** 0..1 strength of the character's own glow (eyes, magic, visor, core). */
   glow?: number;
   glowColor?: string;
@@ -45,7 +47,7 @@ export type HeroProps = {
 };
 
 type Life = ReturnType<typeof life>;
-type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number };
+type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number; expr?: HeroExpr; /** The frame this card is drawn for. */ f: number };
 type Layer = (c: FigureCtx, x: X) => React.ReactNode[];
 type Def = { look: Look; gc?: string; mood?: FaceMood; under?: Layer; over?: Layer; top?: Layer; /** Height against the average hero. */ h?: number; /** The way this character stands when nothing else is asked: arm raise [left, right] and legs. */ arms?: [number, number]; stance?: Partial<Pose>; /** The same costume seen in profile (pose.view 1): used when the character has to face someone. */ side?: { look?: Partial<Look>; under?: Layer; far?: Layer; over?: Layer; top?: Layer; last?: Layer } };
 
@@ -477,7 +479,48 @@ const HEAD_FIT = { headScale: 0.82, headLift: 0.1, ownHead: true } as const;
 const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
-const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.85 ? { iris: core, sclera: burn } : {}) });
+const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, expr: x.expr, f: x.f, sway: x.L.sway, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.8 ? { iris: core, sclera: burn } : {}) });
+/** How hard the eyes burn for a glow value: nothing below 0.7, full at 1. */
+const burnK = (glow: number) => Math.max(0, Math.min(1, (glow - 0.7) / 0.3));
+/** A cape seen from the front that lives: the hem rolls, the edges breathe, the wind opens it. */
+const capeFlow = (c: FigureCtx, x: X, color: string, wide: number, inner: string): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const sw = x.L.sway * 0.035;
+  const t = x.f * 0.17;
+  const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.03 * a * (1 + 2 * x.wind);
+  const w = wide * (1 + 0.1 * x.wind);
+  const dark = shadeOf(color);
+  return [
+    c.shape([sp(-0.34, 0.98), sp(0.34, 0.98), [0.6 * w + sw + wv(0), 0.5], [0.68 * w + sw * 1.5 + wv(0.9, 1.6), 0.07 + wv(2, 0.6)], [0.48 + sw + wv(1.6), 0.0 + wv(2.6, 0.8)], [0.26 + sw, 0.05 + wv(3.3, 0.8)], [0, 0.0 + wv(4.1, 0.8)], [-0.26 + sw, 0.05 + wv(4.9, 0.8)], [-0.48 + sw + wv(5.6), 0.0 + wv(5.9, 0.8)], [-0.68 * w + sw * 1.5 + wv(6.6, 1.6), 0.07 + wv(7, 0.6)], [-0.6 * w + sw + wv(7.4), 0.5]], color, "cape", { smoothing: 2 }),
+    c.detail([sp(0.2, 0.9), [0.58 * w + sw + wv(0), 0.5], [0.66 * w + sw * 1.5 + wv(0.9, 1.6), 0.09 + wv(2, 0.6)], [0.4 + sw + wv(1.6), 0.04], [0.42, 0.5]], dark, "capesh", 0, 2),
+    c.detail([sp(-0.26, 0.3), sp(0.26, 0.3), [0.4 + sw, 0.3], [0.34 + sw, 0.045], [0, 0.1], [-0.34 + sw, 0.045], [-0.4 + sw, 0.3]], inner, "capein", 0, 2),
+    ln(c, [sp(-0.3, 0.9), [-0.5 * w + sw + wv(7), 0.5], [-0.56 * w + sw + wv(6.2, 1.4), 0.12]], 0.012, "capef1", dark),
+    ln(c, [sp(-0.33, 0.8), [-0.42 + sw + wv(5.2), 0.42], [-0.4 + sw + wv(5.6, 1.2), 0.1]], 0.009, "capef2", dark),
+    c.detail(brush([sp(-0.335, 0.95), [-0.585 * w + sw + wv(7.4), 0.5], [-0.655 * w + sw * 1.5 + wv(6.6, 1.6), 0.1]], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
+  ];
+};
+/** The cape in profile, alive: a wave runs down it to the tips, harder in the wind. */
+const capeSideFlow = (c: FigureCtx, x: X, color: string, dark: string): React.ReactNode[] => {
+  const [hx, hy] = c.S.hip;
+  const w = Math.max(0, x.wind);
+  const sw = x.L.sway * 0.05;
+  const t = x.f * 0.26;
+  const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.05 * a * (0.5 + 1.6 * w);
+  const a = tp(c, 0.55, 1.0);
+  const b0 = tp(c, -0.05, 0.97);
+  const tA: Pt = [hx - 0.46 - 1.0 * w + sw + wv(2.6, 1.2), lerp(hy - 1.12, hy + 0.62, w) + wv(3.4, 1.3)];
+  const tB: Pt = [hx - 0.1 - 0.72 * w + sw + wv(3.6, 1.1), lerp(hy - 1.16, hy + 0.02, w) + wv(4.4, 1.1)];
+  const m1: Pt = [lerp(b0[0], tA[0], 0.5) - 0.1 - 0.1 * w + wv(1.2), lerp(b0[1], tA[1], 0.5) + 0.05 + 0.14 * w + wv(1.9, 0.8)];
+  const m2: Pt = [lerp(tB[0], hx, 0.55) - 0.02 + wv(2.2, 0.6), lerp(tB[1], hy + 0.3, 0.55)];
+  const notch: Pt = [lerp(tA[0], tB[0], 0.5) + 0.05 + wv(4, 0.8), lerp(tA[1], tB[1], 0.5) + 0.08];
+  const in1: Pt = [lerp(b0[0], tA[0], 0.6), lerp(b0[1], tA[1], 0.6) - 0.06];
+  return [
+    c.shape([a, b0, m1, tA, notch, tB, m2, tp(c, 0.2, 0.5)], color, "s-cape", { smoothing: 2 }),
+    c.detail([in1, [lerp(in1[0], tA[0], 0.8), lerp(in1[1], tA[1], 0.8) + 0.03], notch, tB, m2, tp(c, 0.1, 0.6)], dark, "s-capesh", 0, 2),
+    ln(c, [b0, [lerp(b0[0], m1[0], 0.6) + 0.05, lerp(b0[1], m1[1], 0.6) - 0.04], [lerp(m1[0], tA[0], 0.7) + 0.06, lerp(m1[1], tA[1], 0.7)]], 0.011, "s-capef", dark),
+    c.detail(brush([b0, m1, tA], 0.022), mixHex(color, "#FFFFFF", 0.3), "s-capehi"),
+  ];
+};
 
 const DEFS: Record<HeroWho, Def> = {
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
@@ -770,7 +813,7 @@ const DEFS: Record<HeroWho, Def> = {
     stance: { legR: [9, 1], legL: [-9, -1] },
     look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: "#F0BE96", leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.17, ...HEAD_FIT },
     gc: "#FF3A2A",
-    under: (c, x) => cape(c, x, "#D0202A", 1.08, "#8E1226"),
+    under: (c, x) => capeFlow(c, x, "#D0202A", 1.08, "#8E1226"),
     over: (c) => {
       const sp = c.S.sp;
       const b = sp(0, 0.15);
@@ -790,9 +833,9 @@ const DEFS: Record<HeroWho, Def> = {
         ...shield(c, ([x, y]) => sp(x * 0.215, 0.725 + y * 0.2), "#D0202A", "#F5C518", "shield"),
       ];
     },
-    top: (c, x) => [...drawHeroFront(c, heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0")), ...eyeFlare(c, x.glow, "#FF3A2A", "#FFE0D0")],
+    top: (c, x) => [...drawHeroFront(c, heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0")), ...eyeBurn(c, burnK(x.glow), "#FF2A1A", "#FFF0E6", x.f, false)],
     side: {
-      under: (c, x) => capeSide(c, x, "#D0202A", "#8E1226"),
+      under: (c, x) => capeSideFlow(c, x, "#D0202A", "#8E1226"),
       far: (c) => [...bootOf(c, "legL", dim("#D0202A")), ...bootTop(c, "legL", dim("#2458C8"))],
       over: (c) => {
         const b = tp(c, 0.9, 0.15);
@@ -809,7 +852,7 @@ const DEFS: Record<HeroWho, Def> = {
           ...bootTop(c, "legR", "#2458C8"),
         ];
       },
-      top: (c, x) => drawHeroSide(c, { ...heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0"), between: () => trapSide(c, "#2458C8", "#D0202A") }),
+      top: (c, x) => [...drawHeroSide(c, { ...heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0"), between: () => trapSide(c, "#2458C8", "#D0202A") }), ...eyeBurn(c, burnK(x.glow), "#FF2A1A", "#FFF0E6", x.f, true)],
     },
   },
   // The Sentry: gold suit, blue cape, gloves, boots and belt with the S buckle, long blond hair. His eyes burn at glow 1.
@@ -819,7 +862,7 @@ const DEFS: Record<HeroWho, Def> = {
     stance: { legR: [9, 1], legL: [-9, -1] },
     look: { kind: "civ", torso: "#F2C230", arm: "#F2C230", fore: "#2448B0", hand: "#2448B0", leg: "#F2C230", shin: "#2448B0", foot: "#2448B0", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 1.15, ...HEAD_FIT },
     gc: "#FFE27A",
-    under: (c, x) => [...cape(c, x, "#2448B0", 1.08, "#16286A"), ...maneBack(c, SENTRY_FACE.hairColor, SENTRY_FACE.hairDark!, x.L.sway)],
+    under: (c, x) => [...capeFlow(c, x, "#2448B0", 1.08, "#16286A"), ...maneBack(c, SENTRY_FACE.hairColor, SENTRY_FACE.hairDark!, x.L.sway)],
     over: (c) => {
       const sp = c.S.sp;
       const b = sp(0, 0.14);
@@ -840,9 +883,9 @@ const DEFS: Record<HeroWho, Def> = {
         ...capeYoke(c, "#2448B0", "#1A3484"),
       ];
     },
-    top: (c, x) => [...drawHeroFront(c, heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0")), ...eyeFlare(c, x.glow, "#FFD23C", "#FFFFFF")],
+    top: (c, x) => [...drawHeroFront(c, heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0")), ...eyeBurn(c, burnK(x.glow), "#FFC81E", "#FFFFFF", x.f, false)],
     side: {
-      under: (c, x) => capeSide(c, x, "#2448B0", "#16286A"),
+      under: (c, x) => capeSideFlow(c, x, "#2448B0", "#16286A"),
       far: (c) => [...bootOf(c, "legL", dim("#2448B0")), flare(c, c.S.legL.knee, c.S.legL.ankle, 0.0, 0.16, 0.115, 0.1, dim("#3A64D8"), "bcL"), flare(c, c.S.armL.el, c.S.armL.ha, 0.02, 0.26, 0.1, 0.08, dim("#3A64D8"), "gcL")],
       over: (c) => {
         const b = tp(c, 0.88, 0.14);
@@ -856,7 +899,7 @@ const DEFS: Record<HeroWho, Def> = {
           flare(c, c.S.legR.knee, c.S.legR.ankle, 0.0, 0.16, 0.115, 0.1, "#3A64D8", "bcR"),
         ];
       },
-      top: (c, x) => drawHeroSide(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), between: () => trapSide(c, "#F2C230", "#2448B0") }),
+      top: (c, x) => [...drawHeroSide(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), between: () => trapSide(c, "#F2C230", "#2448B0") }), ...eyeBurn(c, burnK(x.glow), "#FFC81E", "#FFFFFF", x.f, true)],
       last: (c) => [flare(c, c.S.armR.el, c.S.armR.ha, 0.02, 0.26, 0.1, 0.08, "#3A64D8", "gcR")],
     },
   },
@@ -1359,12 +1402,12 @@ const DEFS: Record<HeroWho, Def> = {
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
 /** Any member of the cast, standing at the origin, facing the camera. */
-export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, glow = 0.5, glowColor, item = true, wind = 0, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
+export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, expr, glow = 0.5, glowColor, item = true, wind = 0, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
   const D = DEFS[who];
   const armL = aL ?? D.arms?.[0] ?? 8;
   const armR = aR ?? D.arms?.[1] ?? 8;
   const L = frame === undefined ? STILL : life(name, frame, fps);
-  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind };
+  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, expr, f: frame ?? 0 };
   // seen in profile the character wears the side cut of the costume
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;
   const Y = prof ?? D;

@@ -1,4 +1,6 @@
 import React from "react";
+import { random } from "remotion";
+import { Flare } from "../comic3d/CineStage";
 import { mixHex } from "../comic3d/palette";
 import { ellipse, Pt, smooth } from "../comic3d/shapes";
 import { FaceMood } from "./face";
@@ -9,6 +11,9 @@ import { FigureCtx } from "./Figure";
 // Light comes from the upper left: the right side of every form carries the shadow shape.
 
 export type HeroHair = "super" | "mane";
+/** Acting on top of the mood: a mouth (and the brows that go with it). */
+export type HeroExpr = "shout" | "grit" | "grin" | "pain";
+const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" ? "smirk" : e === "pain" ? "sad" : m);
 export type HeroFace = {
   skin: string;
   iris: string;
@@ -19,6 +24,10 @@ export type HeroFace = {
   hairLite: string;
   hairDark?: string;
   mood?: FaceMood;
+  expr?: HeroExpr;
+  /** The frame (on twos) and the idle sway: hair that moves. */
+  f?: number;
+  sway?: number;
   blink?: number;
   gaze?: [number, number];
   browLift?: number;
@@ -62,7 +71,8 @@ export const brush = (pts: Pt[], w: number | ((t: number) => number), it = 2): P
 // ------------------------------------------------------------------------------------------------ front
 export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   const H = c.H;
-  const { skin, mood = "neutral", blink = 0, gaze = [0, 0], browLift = 0, lift = 0 } = o;
+  const { skin, blink = 0, gaze = [0, 0], browLift = 0, lift = 0, expr } = o;
+  const mood = exprMood(expr, o.mood ?? "neutral");
   const sh = (k: number) => mixHex(skin, "#6A1E38", k);
   const out: React.ReactNode[] = [];
   const mx = (s: number, pts: Pt[]) => (s > 0 ? pts : mir(pts));
@@ -94,7 +104,7 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
 
   // --- brows and eyes
   const BROW: Record<FaceMood, [number, number]> = { neutral: [-0.006, 0], angry: [-0.024, 0.006], smirk: [-0.008, 0.002], wide: [0.018, 0.016], sad: [0.016, -0.012] };
-  const open = (mood === "wide" ? 1.2 : mood === "angry" ? 0.68 : mood === "smirk" ? 0.8 : 0.86) * (1 - 0.93 * blink);
+  const open = (expr === "pain" ? 0.42 : mood === "wide" ? 1.2 : mood === "angry" ? 0.68 : mood === "smirk" ? 0.8 : 0.86) * (1 - 0.93 * blink);
   const ey0 = 0.258;
   for (const s of [-1, 1]) {
     let [bi, bo] = BROW[mood];
@@ -130,7 +140,21 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
 
   // --- mouth
   const y0 = 0.094;
-  if (mood === "wide") {
+  if (expr === "shout") {
+    out.push(c.detail(H([[-0.046, 0.109], [0, 0.114], [0.046, 0.109], [0.043, 0.05], [0, 0.033], [-0.043, 0.05]]), "#3E0F1A", "h-mouth", 0.01, 1));
+    out.push(c.detail(H([[-0.036, 0.107], [0, 0.111], [0.036, 0.107], [0.034, 0.093], [-0.034, 0.093]]), "#FFFFFF", "h-teeth"));
+    out.push(c.detail(H(ellipse(0, 0.053, 0.024, 0.013, 10)), "#C8505A", "h-tongue"));
+    for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.064, 0.115], [0.062, 0.07]]), 0.007, `h-fold${s}`, sh(0.55)));
+  } else if (expr === "grit" || expr === "pain") {
+    const sk = expr === "pain" ? 0.008 : 0;
+    out.push(c.detail(H([[-0.052, 0.107 - sk], [0.052, 0.107 + sk], [0.056, 0.079 + sk], [-0.056, 0.079 - sk]]), "#FFFFFF", "h-mouth", 0.009, 1));
+    out.push(line([[-0.054, 0.093 - sk], [0.054, 0.093 + sk]], 0.005, "h-teethl"));
+    for (const x of [-0.03, -0.01, 0.01, 0.03]) out.push(line([[x, 0.105], [x, 0.081]], 0.004, `h-tooth${x}`, "#8A8090"));
+    for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.066, 0.118], [0.068, 0.086]]), 0.007, `h-fold${s}`, sh(0.55)));
+  } else if (expr === "grin") {
+    out.push(c.detail(H([[-0.05, 0.098], [0, 0.094], [0.056, 0.108], [0.044, 0.078], [0.004, 0.068], [-0.036, 0.078]]), "#FFFFFF", "h-mouth", 0.009, 1));
+    out.push(line([[-0.04, 0.088], [0.0, 0.082], [0.048, 0.094]], 0.004, "h-teethl", "#8A8090"));
+  } else if (mood === "wide") {
     out.push(c.detail(H([[-0.036, 0.103], [0, 0.108], [0.036, 0.103], [0.03, 0.068], [0, 0.058], [-0.03, 0.068]]), "#4A1420", "h-mouth", 0.009, 1));
     out.push(c.detail(H([[-0.028, 0.101], [0, 0.104], [0.028, 0.101], [0.026, 0.091], [-0.026, 0.091]]), "#FFFFFF", "h-teeth"));
   } else {
@@ -146,7 +170,7 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[-0.026, y0 - 0.03], [0, y0 - 0.034], [0.026, y0 - 0.03], [0.016, y0 - 0.04], [-0.016, y0 - 0.04]]), sh(0.24), "h-underlip", 0, 1));
     if (mood === "angry") for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.062, 0.118], [0.066, 0.094]]), 0.006, `h-fold${s}`, sh(0.5)));
   }
-  out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
+  if (expr !== "shout") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
   if (o.cleft) out.push(line([[0.001, 0.028], [0.001, 0.006]], 0.007, "h-cleft", sh(0.55)));
   out.push(line([[0.148, 0.198], [0.126, 0.14]], 0.006, "h-cheek", sh(0.5)));
 
@@ -165,12 +189,13 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H(brush([[0.03, 0.416], [-0.006, 0.4], [-0.03, 0.372], [-0.022, 0.347], [0.004, 0.348]], (t) => 0.019 * (1 - t) ** 0.7 + 0.005)), hc, "h-curl", 0.006));
   } else {
     // a mane, parted in the middle, falling past the jaw on both sides
+    const sv = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x + (o.sway ?? 0) * 0.07 * Math.max(0, 0.14 - y) + 0.012 * Math.sin((o.f ?? 0) * 0.22 + y * 9) * Math.max(0, 0.2 - y), y] as Pt);
     const R: Pt[] = [[0.03, 0.562], [0.13, 0.536], [0.2, 0.45], [0.232, 0.33], [0.246, 0.15], [0.242, -0.02], [0.214, -0.14], [0.168, -0.05], [0.142, 0.08], [0.152, 0.19], [0.143, 0.275], [0.11, 0.35], [0.05, 0.402], [0.0, 0.432]];
-    out.push(c.shape(H([...mir(R), ...R.slice(0, -1)]), hc, "h-hair", { smoothing: 2 }));
-    out.push(c.detail(H([[0.08, 0.545], [0.13, 0.53], [0.198, 0.447], [0.229, 0.33], [0.243, 0.15], [0.239, -0.02], [0.214, -0.13], [0.2, -0.04], [0.196, 0.12], [0.186, 0.3], [0.15, 0.43]]), hd, "h-hairsh", 0, 2));
+    out.push(c.shape(H(sv([...mir(R), ...R.slice(0, -1)])), hc, "h-hair", { smoothing: 2 }));
+    out.push(c.detail(H(sv([[0.08, 0.545], [0.13, 0.53], [0.198, 0.447], [0.229, 0.33], [0.243, 0.15], [0.239, -0.02], [0.214, -0.13], [0.2, -0.04], [0.196, 0.12], [0.186, 0.3], [0.15, 0.43]])), hd, "h-hairsh", 0, 2));
     for (const s of [-1, 1]) {
-      out.push(line(mx(s, [[0.0, 0.432], [0.05, 0.402], [0.11, 0.35], [0.143, 0.275], [0.152, 0.19], [0.142, 0.08], [0.168, -0.05]]), 0.009, `h-hairline${s}`, INK, 1));
-      out.push(line(mx(s, [[0.03, 0.5], [0.12, 0.43], [0.178, 0.3], [0.19, 0.14], [0.186, 0.0]]), 0.007, `h-strandA${s}`, s > 0 ? mixHex(hd, "#1A0A14", 0.25) : hd));
+      out.push(line(sv(mx(s, [[0.0, 0.432], [0.05, 0.402], [0.11, 0.35], [0.143, 0.275], [0.152, 0.19], [0.142, 0.08], [0.168, -0.05]])), 0.009, `h-hairline${s}`, INK, 1));
+      out.push(line(sv(mx(s, [[0.03, 0.5], [0.12, 0.43], [0.178, 0.3], [0.19, 0.14], [0.186, 0.0]])), 0.007, `h-strandA${s}`, s > 0 ? mixHex(hd, "#1A0A14", 0.25) : hd));
       out.push(line(mx(s, [[0.06, 0.535], [0.165, 0.44], [0.212, 0.28], [0.222, 0.1]]), 0.006, `h-strandB${s}`, s > 0 ? mixHex(hd, "#1A0A14", 0.25) : hd));
     }
     out.push(c.detail(H([[-0.2, 0.42], [-0.15, 0.5], [-0.07, 0.545], [-0.02, 0.548], [-0.09, 0.5], [-0.15, 0.42], [-0.19, 0.3], [-0.215, 0.3]]), o.hairLite, "h-hairhi", 0, 2));
@@ -193,14 +218,15 @@ export const HERO_EYE_SIDE: Pt = [0.158, 0.257];
 
 export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   const H = c.H;
-  const { skin, mood = "neutral", blink = 0, lift = 0 } = o;
+  const { skin, blink = 0, lift = 0, expr } = o;
+  const mood = exprMood(expr, o.mood ?? "neutral");
   const sh = (k: number) => mixHex(skin, "#6A1E38", k);
   const out: React.ReactNode[] = [];
   const hc = o.hairColor;
   const hd = o.hairDark ?? mixHex(hc, "#1A0A14", 0.38);
   const line = (pts: Pt[], w: number, key: string, color = INK, it = 2) => c.detail(H(brush(pts, w, it)), color, key);
   const nb = -lift - 0.03;
-  const wide = mood === "wide";
+  const wide = mood === "wide" || expr === "shout";
 
   // --- neck: set back under the skull, leaning forward to the jaw
   out.push(c.shape(H([[-0.122, 0.16], [-0.14, 0.02], [-0.16, nb], [0.03, nb - 0.02], [0.05, -0.02], [0.075, 0.05]]), skin, "s-neck", { smoothing: 1 }));
@@ -208,7 +234,7 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   if (o.between) out.push(...o.between());
 
   // --- skull and face in one outline
-  const drop = wide ? 0.02 : 0;
+  const drop = expr === "shout" ? 0.04 : wide ? 0.02 : 0;
   const P: Pt[] = [
     [-0.12, 0.085], [-0.168, 0.16], [-0.188, 0.28], [-0.166, 0.39], [-0.1, 0.465], [0.0, 0.495], [0.09, 0.476], [0.15, 0.425], [0.172, 0.355],
     [0.177, 0.31], [0.188, 0.292], [0.178, 0.264], [0.206, 0.205], [0.234, 0.166], [0.204, 0.147], [0.198, 0.134], [0.209, 0.118],
@@ -232,7 +258,8 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H(brush([[0.172, 0.392], [0.198, 0.376], [0.206, 0.35], [0.192, 0.336]], (t) => 0.02 * (1 - t) ** 0.7 + 0.005)), hc, "s-curl", 0.006));
   } else {
     const sg = Math.max(-0.4, Math.min(1, o.swing ?? 0));
-    const sw = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x - sg * Math.max(0, 0.2 - y) * 0.95, y + Math.abs(sg) * Math.max(0, 0.2 - y) * 0.5] as Pt);
+    const wave = (y: number, ph: number) => 0.05 * Math.sin((o.f ?? 0) * 0.3 + y * 15 + ph) * Math.max(0, 0.2 - y) * (0.5 + Math.abs(sg));
+    const sw = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x - sg * Math.max(0, 0.2 - y) * 0.95 + wave(y, 0), y + Math.abs(sg) * Math.max(0, 0.2 - y) * 0.5 + wave(y, 1.6) * 0.6] as Pt);
     const M: Pt[] = [[0.186, 0.362], [0.172, 0.44], [0.1, 0.51], [0.0, 0.532], [-0.11, 0.503], [-0.19, 0.42], [-0.226, 0.3], [-0.246, 0.14], [-0.268, -0.04], [-0.305, -0.22], [-0.255, -0.2], [-0.23, -0.285], [-0.185, -0.215], [-0.155, -0.26], [-0.12, -0.16], [-0.085, -0.04], [-0.04, 0.03], [0.004, -0.05], [0.036, -0.13], [0.064, 0.02], [0.06, 0.2], [0.072, 0.3], [0.124, 0.35]];
     out.push(c.shape(H(sw(M)), hc, "s-hair", { smoothing: 2 }));
     out.push(c.detail(H(sw([[-0.15, 0.36], [-0.21, 0.24], [-0.238, 0.1], [-0.26, -0.05], [-0.285, -0.2], [-0.22, -0.255], [-0.2, -0.1], [-0.17, 0.08], [-0.13, 0.2]])), hd, "s-hairsh", 0, 2));
@@ -247,7 +274,7 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   }
 
   // --- eye and brow
-  const k = mood === "wide" ? 1.22 : mood === "angry" ? 0.8 : 1;
+  const k = expr === "pain" ? 0.4 : mood === "wide" ? 1.22 : mood === "angry" ? 0.8 : 1;
   const open = k * (1 - 0.92 * blink);
   const ey0 = 0.256;
   const E = (pts: Pt[]): Pt[] => H(pts.map(([x, y]) => [x, ey0 + (y - ey0) * open] as Pt));
@@ -270,16 +297,54 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
 
   // --- nostril and mouth
   out.push(line([[0.198, 0.168], [0.208, 0.158], [0.22, 0.158]], 0.007, "s-nostril"));
-  if (mood === "angry") {
+  if (expr === "shout") {
+    out.push(c.detail(H([[0.152, 0.122], [0.207, 0.118], [0.203, 0.05], [0.16, 0.046]]), "#3E0F1A", "s-mouth", 0.009, 1));
+    out.push(c.detail(H([[0.162, 0.12], [0.206, 0.117], [0.206, 0.104], [0.162, 0.106]]), "#FFFFFF", "s-teeth"));
+    out.push(c.detail(H([[0.166, 0.064], [0.2, 0.066], [0.2, 0.054], [0.168, 0.051]]), "#C8505A", "s-tongue"));
+    out.push(line([[0.148, 0.146], [0.14, 0.1], [0.15, 0.05]], 0.006, "s-fold", sh(0.55)));
+  } else if (expr === "grit" || expr === "pain" || expr === "grin") {
     out.push(c.detail(H([[0.164, 0.119], [0.205, 0.116], [0.201, 0.09], [0.166, 0.094]]), "#FFFFFF", "s-teeth", 0.008, 1));
     out.push(line([[0.166, 0.107], [0.203, 0.104]], 0.004, "s-teethl"));
-    out.push(line([[0.15, 0.142], [0.143, 0.11], [0.15, 0.08]], 0.006, "s-fold", sh(0.55)));
+    if (expr !== "grin") out.push(line([[0.15, 0.142], [0.143, 0.11], [0.15, 0.08]], 0.006, "s-fold", sh(0.55)));
   } else if (wide) {
     out.push(c.detail(H([[0.158, 0.118], [0.206, 0.116], [0.203, 0.068], [0.164, 0.066]]), "#4A1420", "s-mouth", 0.009, 1));
     out.push(c.detail(H([[0.166, 0.116], [0.205, 0.115], [0.205, 0.104], [0.166, 0.105]]), "#FFFFFF", "s-teeth"));
   } else {
-    const M: Pt[] = mood === "smirk" ? [[0.146, 0.118], [0.176, 0.104], [0.2, 0.103]] : mood === "sad" ? [[0.15, 0.09], [0.178, 0.102], [0.2, 0.103]] : [[0.15, 0.098], [0.178, 0.103], [0.2, 0.103]];
+    const M: Pt[] = mood === "smirk" ? [[0.146, 0.118], [0.176, 0.104], [0.2, 0.103]] : mood === "sad" || mood === "angry" ? [[0.15, 0.09], [0.178, 0.102], [0.2, 0.103]] : [[0.15, 0.098], [0.178, 0.103], [0.2, 0.103]];
     out.push(line(M, 0.011, "s-mouth"));
+    if (mood === "angry") out.push(line([[0.15, 0.142], [0.143, 0.11], [0.15, 0.08]], 0.006, "s-fold", sh(0.55)));
   }
+  return out;
+};
+
+/**
+ * Eyes that burn: a hot shape over each eye with a white core, a streak of light through it, flames licking off it
+ * and a soft bloom. `k` 0..1 is how hard they burn; `f` is the frame (on twos) so the flames flicker.
+ */
+export const eyeBurn = (c: FigureCtx, k: number, color: string, core: string, f: number, side: boolean): React.ReactNode[] => {
+  if (k <= 0.02) return [];
+  const H = c.H;
+  const two = Math.floor(f / 2);
+  const out: React.ReactNode[] = [];
+  const hot = mixHex(color, core, 0.55);
+  // [x, y, the way the tail and the flames go: outward from the nose in front view, back over the temple in profile]
+  const eyes: [number, number, number][] = side ? [[HERO_EYE_SIDE[0], HERO_EYE_SIDE[1], -1]] : [[-0.086, 0.258, -1], [0.086, 0.258, 1]];
+  eyes.forEach(([x, y, t], n) => {
+    const r = (s: string) => random(`eb-${s}-${n}-${two}`);
+    const fl = 0.85 + 0.3 * r("f");
+    const halo = (m: number): Pt[] => [[x - t * (0.04 + 0.015 * k) * m, y], [x, y + (0.014 + 0.024 * k * fl) * m], [x + t * (0.07 + 0.1 * k) * fl * m, y + 0.012 * k], [x, y - (0.012 + 0.02 * k) * m]];
+    out.push(c.detail(H(halo(1)), color, `eb-a${n}`, 0, 1));
+    for (let i = 0; i < 3; i++) {
+      const base: Pt = [x + t * 0.022 * i, y + 0.012];
+      const tip: Pt = [x + t * (0.11 + 0.06 * i + 0.05 * r(`x${i}`)) * (0.5 + k), y + (0.026 + 0.04 * r(`y${i}`) + 0.014 * i) * (0.4 + k)];
+      const mid: Pt = [x + t * (0.03 + 0.025 * i), (base[1] + tip[1]) / 2 + 0.012];
+      out.push(c.detail(H(brush([base, mid, tip], (u) => 0.024 * k * (1 - u) ** 0.8 + 0.003)), i % 2 ? hot : color, `eb-w${n}${i}`));
+    }
+    out.push(c.detail(H(halo(0.62)), hot, `eb-b${n}`, 0, 1));
+    out.push(c.detail(H(brush([[x - t * 0.09 * k, y], [x, y + 0.002], [x + t * (0.2 + 0.12 * fl) * k, y + 0.012]], 0.016 * k)), core, `eb-s${n}`));
+    out.push(c.detail(H(ellipse(x + t * 0.004, y, 0.027, 0.0135, 12)), core, `eb-c${n}`));
+    const p = H([[x, y]])[0];
+    out.push(<Flare key={`eb-f${n}`} at={[p[0], p[1], 0.16]} size={(0.3 + 0.25 * k) * fl} color={color} power={3} k={0.4 * k} />);
+  });
   return out;
 };

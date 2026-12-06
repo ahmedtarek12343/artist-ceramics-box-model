@@ -26,6 +26,7 @@ import timeline from "../data/superman.timeline.json";
 import { keyed, track } from "./armyPoses";
 import { HERO_EYE_SIDE } from "../characters/faceHero";
 import { HeatBeam, Impact, PressureArcs, Shard, Trail } from "./fightFx";
+import { CHASE, Fighter, fighters, fightCam, HEATV, HITS, LOCK, lockAt } from "./supermanFight";
 import { FLY, FRONT } from "./supermanPoses";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
@@ -92,116 +93,147 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     });
   };
 
-  // ============================================================ HOOK
-  // A: frame 0 is the two fists meeting in the air over the city. They push, the blast throws them apart.
-  const CLASH: V3 = [0, 4.3, 0];
-  const SLOPE = 60; // the line they fly along, degrees above the horizontal
-  const tApart = C.sentryH;
-  const cutB = C.somebody;
-  type Fly = { pose: Pose; back: number; up: number; wind: number; glow: number; mood: FaceMood; /** Speed streaks: above 0 he is being thrown back from the clash, below 0 he is flying into it. */ trail?: number };
-  const TRAIL: Partial<Record<HeroWho, string[]>> = { superman: ["#2458C8", "#D0202A", "#FFFFFF"], sentry: ["#F2C230", "#FFF6C0", "#2448B0"] };
-  /**
-   * One flier on the clash line: `sd` -1 comes up from the lower left, +1 dives from the upper right.
-   * `back` = how far along the line from the clash the fist is; `up` = how far the body has swung upright.
-   */
-  const flierAt = (who: HeroWho, sd: 1 | -1, o: Fly) => {
-    const fly = sd < 0 ? -(90 - SLOPE) : 90 + SLOPE; // the body's turn while flying
-    const turn = lerp(fly, 0, o.up);
-    const J = heroJoints(who, o.pose);
-    const tip: [number, number] = [sd < 0 ? J.armR.tip[0] : -J.armR.tip[0], J.armR.tip[1]];
-    const d: [number, number] = [Math.cos(SLOPE * DEG), Math.sin(SLOPE * DEG)];
-    // while they press, the fist sits on the clash point; once thrown back, the body's middle rides the line
-    const r = rot(tip, turn);
-    const mid = rot([0, 1.5 * J.h], turn);
-    const k = clamp01(o.back / 2.2);
-    const gx = CLASH[0] - lerp(r[0], mid[0], k) + sd * o.back * d[0];
-    const gy = CLASH[1] - lerp(r[1], mid[1], k) + sd * o.back * d[1];
-    const tr = o.trail ?? 0;
-    // streaks stream out behind him: toward the clash when he is thrown back, away from it when he flies in
-    const away = Math.atan2(sd * d[1], sd * d[0]);
-    return (
-      <React.Fragment key={who}>
-        {Math.abs(tr) > 0.03 ? <Trail frame={f2} at={[gx + mid[0], gy + mid[1]]} angle={tr > 0 ? away + Math.PI : away} length={0.6 + 2.6 * Math.min(1, Math.abs(tr))} colors={TRAIL[who] ?? ["#FFFFFF"]} spread={0.95} k={Math.min(1, Math.abs(tr) * 1.4)} z={-0.12} seed={`tr-${who}`} /> : null}
-        <Casts>
-          <group position={[gx, gy, sd < 0 ? 0.05 : 0]} rotation={[0, 0, turn * DEG]}>
-            {HR(who, { pose: o.pose, facing: sd < 0 ? 1 : -1, glow: o.glow, wind: o.wind, mood: o.mood })}
-          </group>
-        </Casts>
-      </React.Fragment>
-    );
-  };
-  const flier = (who: HeroWho, sd: 1 | -1, glow: number) => {
-    const pose: Pose = keyed(F, [[-1, FLY.punch], [3, FLY.press, "snap"], [tApart - 5, FLY.press], [tApart - 1, mixPose(FLY.press, FLY.wind, 0.5), "out"], [tApart + 3, FLY.recoil, "snap"], [tApart + 9, FLY.recoil], [cutB + 4, FLY.hover, "io"]]);
-    const push = F < tApart ? Math.sin(F * 1.7 + (sd < 0 ? 0 : 2)) * 0.02 : 0;
-    const backAt = (f: number) => track(f, [[-1, 0.0], [3, 0.03], [tApart - 1, 0.03], [tApart + 8, 2.3, "out"], [cutB + 10, 2.7]]);
-    const back = backAt(F) + push;
-    // frame 0: they have only just arrived, the streaks of the flight in are still behind them
-    const trail = F < 6 ? -(1 - F / 6) : Math.max(-1, Math.min(1, (backAt(F) - backAt(F - 1)) * 4));
-    const up = track(F, [[0, 0], [tApart, 0], [tApart + 12, 1, "out"]]);
-    const wind = track(F, [[0, 0.18], [tApart, 0.22], [tApart + 3, 0.0], [tApart + 10, 0.5, "out"], [cutB + 8, 0.15]]) + 0.05 * Math.sin(f2 * 0.6 + sd);
-    return flierAt(who, sd, { pose, back, up, wind, glow, trail, mood: F >= tApart && F < tApart + 9 ? "wide" : "angry" });
-  };
-  const hookA = () => {
-    const p = u(0, cutB);
-    const R = thumb ? 7.7 : lerp(10.0, 9.5, p);
-    const cam = thumb ? orb([CLASH[0] + 0.1, CLASH[1] - 0.45, 0], -6, R, 2.2, 50, -5) : orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(-7, 5, p), R, lerp(2.0, 2.7, p), 50, lerp(-4, 2, p));
-    const spark = 5 * Math.floor(F / 5);
-    const glare = thumb ? 0.1 : 0.28 * hit(0, 5) + 1.0 * hit(tApart, 6) + (F < tApart ? 0.09 + 0.04 * Math.sin(F * 2.1) : 0);
-    return (
-      <>
-        <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} flash={thumb ? 0 : 0.3 * hit(0, 4) + 0.6 * hit(tApart, 5)} flashColor="#FFF0C8" impact={impactAt(tApart)} shake={thumb ? [0, 0] : addShake(shake(F, 0, { amp: 16, dur: 10, seed: "c0" }), shake(F, tApart, { amp: 18, dur: 12, seed: "c1" }), F < tApart ? [(random(`pr-x-${F}`) - 0.5) * 5, (random(`pr-y-${F}`) - 0.5) * 5] : [0, 0])}>
-          {moon({ earth: { at: [-11, 70, -160], r: 19 } })}
-          <pointLight position={[CLASH[0], CLASH[1], 0.8]} color="#FFD98A" intensity={120 * glare} distance={46} decay={1.7} />
-          {flier("superman", -1, 0.5)}
-          {flier("sentry", 1, 0.6 + 0.3 * Math.sin(F * 0.5))}
-          {F < tApart
-            ? [0, 1, 2].map((i) => {
-                const a = random(`bz-a-${f2}-${i}`) * Math.PI * 2;
-                return <Bolt3D key={i} seed={`${f2}-${i}`} from={[CLASH[0], CLASH[1], 0.2]} to={[CLASH[0] + Math.cos(a) * 1.5, CLASH[1] + Math.sin(a) * 1.5, 0.3]} color={i % 2 ? SUN : "#FFFFFF"} radius={0.035} segments={6} jag={0.16} outlineWidth={0.016} />;
-              })
-            : null}
-          <Impact frame={f2} start={-2} at={[CLASH[0], CLASH[1], -0.5]} size={thumb ? 0.62 : 1.0} color={SUN} life={15} rays={thumb ? 10 : 16} sparks={thumb ? 0 : 12} />
-          {!thumb && F >= 2 && F < tApart ? <PressureArcs frame={F} at={[CLASH[0], CLASH[1], -0.25]} angle={SLOPE * DEG} size={1.05} /> : null}
-          {F >= 6 && F < tApart ? <Impact frame={f2} start={spark} at={[CLASH[0], CLASH[1], 0.3]} size={0.42} color={SUN} life={6} rays={7} sparks={5} /> : null}
-          <Impact frame={f2} start={tApart} at={[CLASH[0], CLASH[1], -0.5]} size={1.35} color={SUN} life={13} rays={20} sparks={18} />
-          <Flare at={[CLASH[0], CLASH[1], -0.35]} size={1.6 + 3.2 * glare} color="#FFE2A0" power={3} k={Math.min(0.9, Math.max(0, 2.4 * (glare - 0.07)))} />
-          {thumb ? null : <AirRing frame={F} start={-2} at={[CLASH[0], CLASH[1], -0.2]} size={4.2} life={16} />}
-          <AirRing frame={F} start={tApart} at={[CLASH[0], CLASH[1], -0.2]} size={5.5} life={18} />
-          {dustRing(-4, 7)}
-          {dustRing(tApart + 1, 11)}
-        </CineStage>
-        <SpeedLines cx={0.5} cy={0.44} seed={f2} color="#FFFFFF" inner={470} count={20} thickness={1.3} opacity={0.12 + 0.5 * hit(0, 6) + 0.5 * hit(tApart, 6)} />
-        {thumb ? (
-          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.6, 0.66][i % 2]} y={h * [0.79, 0.885][i % 2]} start={-40} size={[190, 250][i % 2]} rotate={-7} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />)
-        ) : (
-          <Caption lines={["SUPERMAN", "*VS THE SENTRY*"]} start={-12} end={cutB} y={CAP_Y} size={124} highlight={SUN} />
-        )}
-      </>
-    );
-  };
-  // B: a split panel, eye to eye. On "lose" both pairs of eyes light up.
-  const hookB = () => {
-    const p = u(cutB, C.suns);
-    const fire = spr(F, fps, C.lose - 2, { damping: 11, stiffness: 200, mass: 0.6 });
-    const close = (who: HeroWho, sd: 1 | -1) => {
-      const at: V3 = [sd * 0.2, 2.2, -1];
-      const eye = at[1] + eyeY(who);
-      const cam: CameraShot = solid
-        ? { position: [sd * lerp(-0.9, -0.3, p), eye - 0.25, lerp(3.4, 2.9, p)], lookAt: [at[0], eye - 0.12, at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) }
-        : { position: [sd * lerp(-0.8, -0.25, p), eye - 0.2, lerp(2.9, 2.45, p)], lookAt: [at[0], eye + (sd < 0 ? 0.1 : -0.05), at[2]], fov: 40, roll: sd * lerp(4, 1.5, p) };
+  // ============================================================ THE FIGHT
+  // One piece of choreography on its own clock (see supermanFight.ts). The opening plays t = 0..124, the ending
+  // plays t = -89..0, so the last frame runs straight back into the first: the two beams locked on each other.
+  const TRAIL: Record<string, string[]> = { superman: ["#2458C8", "#D0202A", "#FFFFFF"], sentry: ["#F2C230", "#FFF6C0", "#2448B0"] };
+  const GOLD = { edge: "#8A5A0A", color: "#FFC81E", hot: "#FFE27A", core: "#FFFFFF" };
+  const fightShot = (ending: boolean) => () => {
+    const T0 = ending ? C.end : 0;
+    const t = thumb ? 2 : F - T0;
+    const t2 = Math.floor(t / 2) * 2;
+    const { S, N } = fighters(t);
+    const c0 = fightCam(t);
+    const hh = c0.R * Math.tan(25 * DEG);
+    const low = track(t, [[50, 0], [56, 1], [63, 1], [69, 0]]);
+    const lookY = lerp(c0.y - 0.09 * c0.R, 0.32 * hh, low);
+    const cam = orb([c0.x, lookY, 0], 5 * Math.sin(t * 0.045), c0.R, Math.max(0.9, lookY - 2.2), 50, 2.5 * Math.sin(t * 0.06 + 1));
+    const speedOf = (who: "S" | "N", tt: number) => {
+      const a = fighters(tt)[who].at;
+      const b = fighters(tt - 1)[who].at;
+      return [a[0] - b[0], a[1] - b[1]] as [number, number];
+    };
+    const draw = (f: Fighter, id: "S" | "N") => {
+      const v = speedOf(id, t);
+      const sp = Math.hypot(v[0], v[1]);
+      const v1 = speedOf(id, t - 1);
+      const v2 = speedOf(id, t - 2);
+      const wind = 0.14 + 0.7 * Math.min(1, (sp + Math.hypot(v1[0], v1[1]) + Math.hypot(v2[0], v2[1])) / 1.2) + 0.05 * Math.sin(t2 * 0.6 + (id === "S" ? 0 : 2));
+      const z = id === "S" ? 0.05 : 0;
       return (
-        <CineStage {...stage} camera={cam} lens={{ focus: cam.position[2] - at[2], blur: 15, k: 2.0, far: 0.8 }} flash={0.3 * hit(C.lose, 5)} flashColor={who === "superman" ? HEAT : SUN} shake={shake(F, C.lose, { amp: 10, dur: 9, seed: `l${sd}` })}>
-          {moon(who === "superman" ? { earth: { at: [-5, eye + 13, -150], r: 18 } } : { earth: false, sunDisc: { at: [9, eye + 15, -150], size: 0.6, k: 0.7 } })}
-          <group position={at}>{HR(who, { pose: FRONT.hover, head: sd * -3, mood: "angry", glow: 0.5 + 0.5 * fire })}</group>
-          <Flare at={[at[0], eye - 0.02, at[2] + 0.3]} size={1.0} color={who === "superman" ? HEAT : SUN} power={2.5} k={0.4 * fire} />
-        </CineStage>
+        <React.Fragment key={id}>
+          {sp > 0.2 ? <Trail frame={t2} at={f.at} angle={Math.atan2(-v[1], -v[0])} length={0.6 + 2.6 * Math.min(1, sp / 0.9)} colors={TRAIL[f.who]} spread={0.95} k={Math.min(1, sp * 1.6)} z={-0.12} seed={`tr-${f.who}`} /> : null}
+          <Casts>
+            <group position={[f.pos[0], f.pos[1], z]} rotation={[0, 0, f.turn * DEG]}>
+              {HR(f.who, { pose: f.pose, facing: f.face, glow: f.glow, mood: f.mood, expr: f.expr, wind })}
+            </group>
+          </Casts>
+        </React.Fragment>
       );
     };
+    const at2 = (a: [number, number], b: [number, number], k: number): [number, number] => [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+    // --- the beams
+    const fx: React.ReactNode[] = [];
+    let glare = 0;
+    let glareAt: [number, number] = [0, 5];
+    let rumble = 0;
+    if (t >= LOCK.from && t < LOCK.to) {
+      const r = clamp01((t - LOCK.from) / LOCK.reach);
+      const M = at2(S.eye, N.eye, lockAt(t));
+      const ang = Math.atan2(N.eye[1] - S.eye[1], N.eye[0] - S.eye[0]);
+      fx.push(<HeatBeam key="bs" eye={0.4} frame={t} from={S.eye} to={at2(S.eye, M, r)} z={0.14} width={0.24} hitting={false} seed="hb-s" />);
+      fx.push(<HeatBeam key="bn" eye={0.4} frame={t} from={N.eye} to={at2(N.eye, M, r)} z={0.13} width={0.24} hitting={false} seed="hb-n" {...GOLD} />);
+      if (r >= 1) {
+        glare = 0.3 + 0.08 * Math.sin(t * 2.1);
+        glareAt = M;
+        rumble = 5;
+        const sparkT = 4 * Math.floor(t / 4);
+        fx.push(<Impact key="lk-sp" frame={t} start={sparkT} at={[M[0], M[1], 0.3]} size={0.4} color={sparkT % 8 ? SUN : "#FF7A3A"} life={6} rays={8} sparks={7} />);
+        fx.push(<PressureArcs key="lk-pa" frame={t + 400} at={[M[0], M[1], -0.25]} angle={ang} size={1.0} />);
+        [0, 1, 2].forEach((i) => {
+          const a = random(`bz-a-${t2}-${i}`) * Math.PI * 2;
+          fx.push(<Bolt3D key={`bz${i}`} seed={`${t2}-${i}`} from={[M[0], M[1], 0.2]} to={[M[0] + Math.cos(a) * 1.3, M[1] + Math.sin(a) * 1.3, 0.3]} color={i % 2 ? SUN : "#FF9A6A"} radius={0.03} segments={6} jag={0.16} outlineWidth={0.014} />);
+        });
+      }
+      // the moment they first meet, and the burst the video opens on
+      fx.push(<Impact key="lk-0" frame={t} start={LOCK.from + LOCK.reach} at={[M[0], M[1], -0.3]} size={0.6} color={SUN} hot="#FF5A2A" life={10} rays={14} sparks={10} />);
+      fx.push(<Impact key="lk-1" frame={t} start={-2} at={[M[0], M[1], -0.3]} size={0.66} color={SUN} hot="#FF5A2A" life={11} rays={16} sparks={12} />);
+      fx.push(<AirRing key="lk-r" frame={t} start={-2} at={[M[0], M[1], -0.2]} size={2.6} life={13} />);
+    }
+    if (t >= CHASE.from && t < CHASE.to) {
+      const tg = fighters(t - 2.5).S.at;
+      const d: [number, number] = [tg[0] - N.eye[0], tg[1] - N.eye[1]];
+      const k = (N.eye[1] - 0.12) / Math.max(0.5, -d[1]);
+      const end: [number, number] = [N.eye[0] + d[0] * k, 0.12];
+      fx.push(<HeatBeam key="bc" eye={0.4} frame={t} from={N.eye} to={end} z={0.13} width={0.24} hitting seed="hb-n" {...GOLD} />);
+      fx.push(<Impact key="bc-i" frame={t} start={2 * Math.floor(t / 2)} at={[end[0], 0.2, 0.3]} size={0.55} color={SUN} life={6} rays={7} sparks={8} squashY={0.6} />);
+      glare = 0.3;
+      glareAt = end;
+      rumble = 4;
+    }
+    if (t >= HEATV.from && t < HEATV.to) {
+      const r = clamp01((t - HEATV.from + 1) / 2);
+      const to = at2(S.eye, N.chest, r);
+      fx.push(<HeatBeam key="bh" eye={0.4} splash={0.34} frame={t} from={S.eye} to={to} z={0.14} width={0.26} hitting={r >= 1} seed="hb-s" />);
+      glare = 0.25;
+      glareAt = to;
+      rumble = 5;
+    }
+    // --- the blows
+    let flash = 0;
+    let lines = 0;
+    const shakes: [number, number][] = [rumble ? [(random(`fr-x-${t}`) - 0.5) * 2 * rumble, (random(`fr-y-${t}`) - 0.5) * 2 * rumble] : [0, 0]];
+    for (const hx of HITS) {
+      const d = t - hx.t;
+      if (d < -1 || d > 40) continue;
+      const key = `h${hx.t}`;
+      const amp = hx.kind === "big" ? 22 : hx.kind === "ground" ? 18 : hx.kind === "block" ? 7 : 13;
+      shakes.push(shake(F, hx.t + T0, { amp, dur: hx.kind === "block" ? 6 : 11, seed: key }));
+      const e = d >= 0 ? Math.exp(-d / 5) : 0;
+      lines = Math.max(lines, e * (hx.kind === "block" ? 0.3 : 0.7));
+      if (hx.kind === "big") flash = Math.max(flash, 0.45 * e);
+      if (hx.kind === "block") {
+        fx.push(<Impact key={key} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], 0.3]} size={hx.size * 0.75} color="#DCEBFF" hot="#7FB0FF" life={5} rays={9} sparks={6} />);
+      } else if (hx.kind === "ground") {
+        fx.push(<Impact key={key} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], 0.3]} size={hx.size} color={SUN} life={13} rays={16} sparks={16} squashY={0.6} />);
+        fx.push(<React.Fragment key={`${key}d`}>{dustRing(hx.t + T0, 6.5, 30, hx.at[0], 0.2)}</React.Fragment>);
+      } else {
+        const big = hx.kind === "big";
+        fx.push(<Impact key={key} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.3]} size={big ? hx.size : hx.size * 0.66} color={SUN} life={big ? 15 : 9} rays={big ? 22 : 14} sparks={big ? 20 : 10} ring={big} />);
+        if (!big && d >= 0 && d < 4) fx.push(<Impact key={`${key}f`} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], 0.3]} size={hx.size * 0.26} color="#FFFFFF" hot={SUN} life={4} rays={8} sparks={0} />);
+        fx.push(<AirRing key={`${key}r`} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.2]} size={big ? 5.5 : 1.9} life={big ? 18 : 9} />);
+        if (big) fx.push(<React.Fragment key={`${key}d`}>{dustRing(hx.t + T0 + 1, 11)}</React.Fragment>);
+        if (d >= 0 && d < 8) {
+          glare = Math.max(glare, (big ? 0.5 : 0.4) * Math.exp(-d / 3));
+          glareAt = hx.at;
+        }
+      }
+    }
+    const bigT = 113 + T0;
     return (
       <>
-        {F < cutB + 9 ? hookA() : null}
-        <SplitPanel start={cutB} at={F} background="transparent" top={close("superman", -1)} bottom={close("sentry", 1)} topShift={-h * 0.21} bottomShift={h * 0.2} />
-        <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={0.5} highlight={SUN} />
+        <CineStage {...stage} camera={cam} lens={{ focus: c0.R, blur: 10, k: 1.4, far: 0.36 }} flash={thumb ? 0 : flash} flashColor="#FFF0C8" punch={ending ? 1 : punchIn(F, fps, bigT, 0.08, 10)} shake={thumb ? [0, 0] : addShake(...shakes)}>
+          {moon({ earth: { at: [-11, 70, -160], r: 19 } })}
+          <pointLight position={[glareAt[0], glareAt[1], 0.9]} color="#FFD98A" intensity={110 * glare} distance={46} decay={1.7} />
+          {draw(N, "N")}
+          {draw(S, "S")}
+          {fx}
+          <Flare at={[glareAt[0], glareAt[1], -0.35]} size={1.4 + 3 * glare} color="#FFE2A0" power={3} k={Math.min(0.85, 1.5 * glare)} />
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={480} count={20} thickness={1.3} opacity={0.1 + 0.6 * lines} />
+        {thumb ? (
+          thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * [0.6, 0.66][i % 2]} y={h * [0.79, 0.885][i % 2]} start={-40} size={[190, 250][i % 2]} rotate={-7} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />)
+        ) : ending ? (
+          <>
+            <Caption lines={["SO *WHO WINS?*"]} start={C.so} end={C.honestly} y={CAP_Y} size={150} highlight={SUN} />
+            <WordCaptions words={W("end", 3)} end={C.end + 2} emphasis={["close"]} y={CAP_Y} highlight={SUN} />
+          </>
+        ) : (
+          <>
+            <Caption lines={["SUPERMAN", "*VS THE SENTRY*"]} start={-12} end={C.sentryH + 3} y={CAP_Y} size={124} highlight={SUN} />
+            <WordCaptions words={W("hook", 4)} end={C.suns} emphasis={["favorite", "lose"]} y={CAP_Y} highlight={SUN} />
+          </>
+        )}
       </>
     );
   };
@@ -231,7 +263,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           })}
           <Flare at={[at[0], at[1] + 1.9, at[2] - 0.5]} size={5 + 4 * lit} color="#FFD23C" power={1.5} k={0.32 * lit} />
           <Casts>
-            <group position={at}>{HR("sentry", { pose, mood: "angry", glow: 0.55 + 0.45 * u(C.million - 4, C.million + 4) })}</group>
+            <group position={at}>{HR("sentry", { pose, mood: "angry", expr: F >= C.exploding - 1 && F < C.exploding + 16 ? "shout" : F >= C.million - 4 ? "grit" : undefined, wind: 0.1 + 0.08 * Math.sin(F * 0.09) + 0.6 * boom, head: -6 * boom, glow: 0.55 + 0.45 * u(C.million - 4, C.million + 4) })}</group>
           </Casts>
           {dustRing(C.exploding + 1, 10, 34, 0, 0)}
         </CineStage>
@@ -256,7 +288,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           <Flare at={[0, at[1] + 1.7, -0.4]} size={3 + 3 * up} color="#FFD23C" power={0.9} k={0.2 * up} />
           <pointLight position={[0, at[1] + 1.5, 1.2]} color="#FFD98A" intensity={34 * up} distance={30} decay={1.7} />
           <Casts>
-            <group position={at}>{HR("superman", { pose, mood: F < C.stronger ? "neutral" : "smirk", glow: 0.5 })}</group>
+            <group position={at}>{HR("superman", { pose, mood: F < C.stronger ? "neutral" : "smirk", expr: F >= C.stronger - 4 && F < C.stronger + 9 ? "grit" : F >= C.oneWord - 2 ? "grin" : undefined, wind: 0.1 + 0.08 * Math.sin(F * 0.08) + 0.35 * hit(C.stronger, 9), head: track(F, [[C.one, 0], [C.one + 14, -5, "io"], [C.stronger - 6, 3, "io"], [C.stronger + 3, -7, "out"], [C.oneWord + 6, -2, "io"]]), glow: 0.5 })}</group>
           </Casts>
           {dustRing(C.stronger + 1, 7, 30, 0, 0)}
         </CineStage>
@@ -285,7 +317,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           {moon({ earth: false })}
           <Earth at={eAt} r={ER} sun={[-0.5, 0.35, 0.8]} t={F * 0.0006} spin={(F - C.bench) * 0.035} cast />
           <Casts>
-            <group position={[0, 0, 0]}>{HR("superman", { pose, mood: "angry", glow: 0.5 })}</group>
+            <group position={[0, 0, 0]}>{HR("superman", { pose, mood: "angry", expr: low > 0.45 || F < C.pressed ? "grit" : "shout", wind: 0.08 + 0.1 * low, head: -4 - 5 * low, glow: 0.5 })}</group>
           </Casts>
           {dustRing(C.earth, 6, 30, 0, 0)}
         </CineStage>
@@ -336,7 +368,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           {moon({ earth: { at: [-34, 30, -160], r: 13 } })}
           <pointLight position={[0, yA, 1]} color="#FFD98A" intensity={130 * rip} distance={40} decay={1.7} />
           <Casts>
-            <group position={S}>{HR("sentry", { pose, mood: "angry", glow: 0.6 + 0.4 * u(C.ripped, C.half) })}</group>
+            <group position={S}>{HR("sentry", { pose, mood: "angry", expr: F >= C.half && F < C.half + 14 ? "shout" : F >= C.half + 14 ? "grin" : F >= C.ripped - 2 ? "grit" : undefined, wind: 0.1 + 0.08 * Math.sin(F * 0.1) + 0.5 * rip, glow: 0.6 + 0.4 * u(C.ripped, C.half) })}</group>
           </Casts>
           <Flare at={[S[0], yA, -0.6]} size={2 + 5 * rip} color="#FFE2A0" power={3} k={Math.min(0.9, 1.6 * rip)} />
           <Impact frame={f2} start={C.half} at={[S[0], yA, 0.0]} size={1.35} color={SUN} life={13} rays={18} sparks={14} />
@@ -386,18 +418,18 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
         <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 9, k: 1.4, far: 0.3 }} flash={0.6 * hit(C.apart, 5) + 0.4 * hit(C.together, 5)} flashColor="#FFE9B0" shake={addShake(shake(F, C.apart, { amp: 20, dur: 14, seed: "bk" }), shake(F, C.together, { amp: 9, dur: 9, seed: "bt" }), firing ? [(random(`hv-x-${F}`) - 0.5) * 5, (random(`hv-y-${F}`) - 0.5) * 5] : [0, 0])}>
           {moon({ earth: { at: [-6, 66, -160], r: 16 } })}
           <Casts>
-            <group position={A}>{HR("superman", { pose: sPose, mood: F >= C.together ? "wide" : "angry", glow: firing ? 1 : 0.5 + 0.34 * u(fire0 - 6, fire0), wind: 0.15 })}</group>
+            <group position={A}>{HR("superman", { pose: sPose, mood: F >= C.together ? "wide" : "angry", expr: firing ? "shout" : F < fire0 ? "grit" : undefined, glow: firing ? 1 : 0.5 + 0.46 * u(fire0 - 6, fire0), wind: 0.15 + 0.06 * Math.sin(f2 * 0.5) + (firing ? 0.15 : 0) })}</group>
           </Casts>
           {!gone ? (
             <Casts>
               <group position={[B[0] + (firing ? 0.03 * Math.sin(F * 2.3) : 0), B[1], B[2]]} scale={F >= C.together ? 0.75 + 0.25 * pop : 1}>
-                {HR("sentry", { pose: bPose, facing: -1, mood: F >= C.together ? "smirk" : "angry", glow: F >= C.together ? 1 : 0.6, wind: 0.15 })}
+                {HR("sentry", { pose: bPose, facing: -1, mood: F >= C.together ? "smirk" : "angry", expr: F >= C.together + 4 ? "grin" : firing && reach >= 1 ? "pain" : undefined, glow: F >= C.together && F < C.together + 12 ? 1 : 0.6, wind: 0.15 + 0.06 * Math.sin(f2 * 0.5 + 2) + (firing ? 0.4 * reach : 0) })}
               </group>
             </Casts>
           ) : null}
           {firing ? (
             <>
-              <HeatBeam frame={F} from={eye} to={tipB} z={0.14} width={0.24} hitting={reach >= 1} />
+              <HeatBeam frame={F} from={eye} to={tipB} z={0.14} width={0.24} hitting={reach >= 1} eye={0.45} />
               <pointLight position={[tipB[0], tipB[1], 1]} color={HEAT} intensity={40} distance={30} decay={1.7} />
             </>
           ) : null}
@@ -451,7 +483,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
         <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 13, k: 1.8, far: 0.5 }}>
           {moon({ earth: { at: [-17, eye + 20, -150], r: 17 } })}
           <Casts>
-            <group position={at}>{HR("superman", { pose, mood: "neutral", glow: 0.5, head: track(F, [[C.doesnt - 2, 0], [C.doesnt + 6, -5, "io"]]) })}</group>
+            <group position={at}>{HR("superman", { pose, mood: "neutral", glow: 0.5, wind: 0.14 + 0.1 * Math.sin(F * 0.07), head: track(F, [[C.doesnt - 2, 0], [C.doesnt + 6, -5, "io"]]) })}</group>
           </Casts>
         </CineStage>
         {words("void", C.voidWord - 2, ["doesn't"])}
@@ -477,7 +509,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
             <Flare key={sd} at={[sd * 0.32 * VS, 3.4 * rise * VS, -1.5 + 0.38 * VS + 0.25]} size={1.5} color="#FF2A3A" power={4} k={0.7 * rise} />
           ))}
           <Casts>
-            <group position={at}>{HR("sentry", { pose, mood: F < C.inside ? "wide" : "sad", glow: 0.4 })}</group>
+            <group position={at}>{HR("sentry", { pose, mood: F < C.inside ? "wide" : "sad", expr: F >= C.inside ? "pain" : undefined, wind: 0.1 + 0.3 * lash + 0.08 * Math.sin(F * 0.12), head: track(F, [[t0, 0], [t0 + 8, -8, "out"], [C.inside - 2, -6], [C.inside + 5, 10, "io"]]), glow: 0.4 })}</group>
           </Casts>
         </CineStage>
         <WordCaptions words={W("void", 3)} end={C.so} emphasis={["void"]} y={CAP_Y} highlight="#B38CFF" />
@@ -485,41 +517,8 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     );
   };
 
-  // ============================================================ "So who wins? Honestly... it's not even close." Then straight back into the opening blow.
-  const endShot = () => {
-    const t1 = C.close - 17;
-    const t2 = C.close;
-    const backAt = (f: number) => track(f, [[C.so, 2.7], [t1, 2.7], [t2, 3.0, "io"], [C.end, 0.02, "in"]]);
-    const back = backAt(F);
-    const trail = F > t2 ? Math.max(-1, Math.min(0, (backAt(F) - backAt(F - 1)) * 4)) : 0;
-    const up = track(F, [[t1, 1], [t2 - 2, 0, "io"]]);
-    const pose = keyed(F, [[C.so, FLY.hover], [t1, FLY.hover], [t2 - 2, FLY.wind, "io"], [C.end - 3, FLY.punch, "in"]]);
-    const wind = track(F, [[C.so, 0.15], [t2, 0.1], [C.end, 0.3]]);
-    const p = u(C.so, C.end);
-    const q = u(t1 - 8, C.end); // the camera settles into the first frame of the video
-    const R = lerp(lerp(12.8, 11.8, p), 10.0, q);
-    const cam = orb([CLASH[0] - 0.3, CLASH[1] - 0.25, 0], lerp(lerp(10, 3, p), -7, q), R, lerp(2.7, 2.0, q), 50, lerp(3, -4, q));
-    const rush = u(t2, C.end);
-    const o = (sd: number) => ({ pose, back: back + (F < t1 ? 0.04 * Math.sin(F * 0.12 + sd) : 0), up, wind: wind + 0.05 * Math.sin(f2 * 0.6 + sd), trail, mood: "angry" as FaceMood });
-    return (
-      <>
-        <CineStage {...stage} camera={cam} lens={{ focus: R, blur: 11, k: 1.5, far: 0.36 }} shake={F >= t2 ? [(random(`en-x-${F}`) - 0.5) * 8 * rush, (random(`en-y-${F}`) - 0.5) * 8 * rush] : [0, 0]}>
-          {moon({ earth: { at: [-11, 70, -160], r: 19 } })}
-          {flierAt("superman", -1, { ...o(-1), glow: 0.5 + 0.5 * u(t1, t2) })}
-          {flierAt("sentry", 1, { ...o(1), glow: 0.6 + 0.4 * u(t1, t2) })}
-          <Flare at={[CLASH[0], CLASH[1], -0.35]} size={1 + 3 * rush} color="#FFE2A0" power={3} k={0.7 * u(C.end - 6, C.end)} />
-          {dustRing(t2, 6, 26, 0, 0.6)}
-        </CineStage>
-        <SpeedLines cx={0.5} cy={0.44} seed={f2} color="#FFFFFF" inner={470} count={20} thickness={1.3} opacity={0.12 + 0.6 * rush} />
-        <Caption lines={["SO *WHO WINS?*"]} start={C.so} end={C.honestly} y={CAP_Y} size={150} highlight={SUN} />
-        <WordCaptions words={W("end", 3)} end={C.end + 2} emphasis={["close"]} y={CAP_Y} highlight={SUN} />
-      </>
-    );
-  };
-
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
-    { from: 0, render: hookA },
-    { from: cutB, render: hookB },
+    { from: 0, render: fightShot(false) },
     { from: C.suns, push: "left", render: sunsShot },
     { from: C.one, push: "up", render: oneShot },
     { from: C.bench, push: "left", render: benchShot },
@@ -527,7 +526,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     { from: C.back, push: "left", render: backShot },
     { from: C.void, push: "up", render: voidA },
     { from: C.voidWord - 2, render: voidB },
-    { from: C.so, push: "left", render: endShot },
+    { from: C.so, push: "left", render: fightShot(true) },
   ];
   const PUSH = 10;
   const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
