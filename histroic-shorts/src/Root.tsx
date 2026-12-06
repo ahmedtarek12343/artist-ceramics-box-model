@@ -43,7 +43,7 @@ export const Root: React.FC = () => (
     <Composition id="SupermanSentry3D" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ solid: true }} />
     <Composition id="HeroLook" component={HeroLook} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="HeadLab" component={HeadLab} durationInFrames={1} fps={30} width={1080} height={1920} />
-    <Composition id="SupermanThumbnail" component={SupermanSentry} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO|WINS?" }} />
+    <Composition id="SupermanThumbnail" component={SupermanSentry} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "none" }} />
     <Composition id="HeadSheet" component={CastSheet} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet" component={PoseSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet2" component={PoseSheet} defaultProps={{ part: 1 }} durationInFrames={1} fps={30} width={1080} height={1920} />
