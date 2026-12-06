@@ -1,0 +1,132 @@
+---
+name: histroic-hero-cards
+description: Create and edit the Histroic channel's comic-book hero characters, which are flat ink-outlined 2D "hero cards" with rigged joints, heroic faces, expressions, capes, glowing eyes and idle life, drawn in Remotion + three.js and placed in 3D sets. Use this whenever the user wants a new character (a superhero, villain or civilian) for a Histroic Short, wants to change how a character looks (costume, face, hair, ears, glasses, build, cape, glow), needs a character posed or acting in a scene, or says things like "make Namor", "add Purple Man", "the face looks off", "make him more muscular", even if they don't say "hero card".
+---
+
+# Histroic hero cards
+
+Every character in the Histroic Shorts is a **hero card**: a flat 2D drawing on joints (shoulders,
+elbows, hips, knees, neck) standing in a 3D world. One function call draws the whole character from a
+**look** (the base colours of each body part) plus three costume **layers** you write in code. The
+faces are shared, so a new character mostly means choosing colours and drawing costume details.
+
+`assets/code/` holds the working code: 25 characters are already defined (Doom, Thor, Captain
+America, Sam Wilson, Superman, Sentry, Hulk, Bruce Banner, Ares, Purple Man, Wonder Man, Namor,
+Cyclops, Gambit, Mystique, Magneto, the Fantastic Four, Yelena, Bucky, Guardian, Sentinel, Bob).
+Copy what you need from them. `references/recipes.md` has full worked examples and a helper list.
+
+## Setup
+
+If the project already has `src/characters/Hero.tsx`, work there. Otherwise copy `assets/code/src/*`
+into the Remotion project's `src/`. It needs `remotion`, `@remotion/three`, `@react-three/fiber` and
+`three` (tested with remotion 4.0.548, three 0.187, react 19). Register `CharacterLineup.tsx` as a
+1920x1080 composition to see a model sheet of any characters.
+
+Rendering on a machine without a GPU needs `--gl=swangle`, and often `--browser-executable=<chrome-headless-shell>`.
+
+## How a character is built
+
+`src/characters/Hero.tsx` has a table `DEFS: Record<HeroWho, Def>`. To add a character:
+
+1. Add the id to the `HeroWho` union at the top of `Hero.tsx`.
+2. If it has a face, add a `HeroFace` constant next to `SUPER_FACE` (skin, iris, brow, hair style and colours, jaw).
+3. Add an entry to `DEFS`:
+
+```ts
+namor: {
+  h: 1.05,                                   // height against the average hero
+  arms: [12, 12],                            // resting arm raise [left, right] in degrees
+  stance: { legR: [9, 1], legL: [-9, -1] },  // how he stands
+  look: { kind: "civ", torso, arm, fore, hand, leg, shin, foot, skin, hair: skin, hairStyle: "bald", build: 1.12, ...HEAD_FIT },
+  gc: "#5AE0B0",                             // his glow colour (eyes, powers)
+  under: (c, x) => [...],                    // behind the body: capes, long hair, wings
+  over: (c, x) => [...],                     // on the body: muscles, belts, emblems, trunks, boots
+  top: (c, x) => drawHeroFront(c, heroFace(NAMOR_FACE, x, burn, core)),  // the head
+  side: { ... },                             // optional: the costume in profile
+},
+```
+
+- **look** paints the base body: each limb segment gets its own colour. `build` is the bulk (0.7
+  slim civilian, 0.92 Purple Man, 1.1-1.17 Superman and Sentry, 1.3 big brutes). Use
+  `...HEAD_FIT` with `hairStyle: "bald"` and `hair: <skin>` for the modern heroic head, which is
+  drawn by the `top` layer.
+- **under / over / top** return arrays of drawn shapes using the context `c` (see the drawing API
+  below). `x` carries the frame, glow, mood, expression and wind, so details can move.
+- **side** is only needed if the character must be seen in profile (`pose.view: 1`). Without it,
+  keep the character in front view (`view: 0`).
+
+## The face (`faceHero.tsx`)
+
+`drawHeroFront(c, face)` draws the neck, ears, head, brows, eyes, nose, mouth and hair.
+`drawHeroSide` is the profile. Options on `HeroFace`:
+
+| field | what it does |
+|---|---|
+| `skin`, `iris`, `brow` | colours |
+| `hair` | `"super"` (short and neat, side part) or `"mane"` (long, parted, sways) |
+| `hairColor`, `hairLite`, `hairDark` | the hair and its sheen and shadow |
+| `jaw` | 0..1 jaw width (0.4 narrow and sly, 1 square hero) |
+| `cleft` | chin cleft |
+| `curl: false` | no forehead curl on `"super"` hair (only Superman has it) |
+| `pointEars` | Namor's pointed ears |
+| `shades` | dark glasses in that colour (Wonder Man) |
+
+Mood (`neutral`, `angry`, `smirk`, `wide`, `sad`) sets the brows, eyes and mouth. Expression
+(`shout`, `grit`, `grin`, `pain`) overrides the mouth for acting beats. Pass both through the `Hero`
+props `mood` and `expr`; `heroFace()` copies them, plus blinks, gaze and sway, from `x`.
+
+Glowing eyes: `...eyeBurn(c, burnK(x.glow), color, core, x.f, false)` after the face. They burn at
+`glow` 0.7 to 1 (flames, halo and a light flare). Masked characters (Doom, Cap) use their own heads;
+copy theirs.
+
+## The drawing API (`FigureCtx` as `c`)
+
+- `c.S.sp(x, t)`: a point on the torso, `x` across in world units (about ±0.2), `t` from 0 at the hip to 1 at the shoulders.
+- `fp(c, u, t)`: the same, but `u` is a fraction of the torso's width at that height (-1 left edge, 1 right edge). Best for chest emblems and shirt Vs.
+- `c.S.armR.sh / el / ha / tip`, `c.S.legL.hip / knee / ankle / toe`, `c.S.neck`, `c.S.hip`: joints, for things fixed to limbs (cuffs, ankle wings, shackles).
+- `c.H(pts)`: head space (x across, y up from the neck; the face is about x ±0.17, y 0 to 0.5).
+- `c.shape(pts, fill, key, {smoothing})`: a filled shape with the ink outline.
+- `c.detail(pts, fill, key, line?, smoothing?)`: a shape drawn on the body (line = outline width, 0 = none).
+- `c.stroke(pts, width, key, color)` and `ln(c, pts, width, key, color)`: lines (`ln` is brush-tapered).
+- Every `key` must be unique inside one character.
+
+Ready-made helpers in `Hero.tsx`: `physique` (pecs, abs, serratus), `muscles`, `limbLight` (light streaks down the limbs),
+`torsoShade`, `boots`, `bootTop`, `cuffs`, `belt`, `capeFlow` / `capeSideFlow` (capes that stream with `wind`),
+`capeYoke`, `shield`, `star`, `ellipse`, `mixHex`, `shadeOf`. The examples in `references/recipes.md` use them.
+
+## Posing and placing
+
+```tsx
+<Casts>
+  <group position={[x, y, z]} scale={1}>
+    <Hero who="namor" frame={onTwos(F)} fps={fps} boil={boilStep(F)} shadow={false} name="namor"
+      pose={{ view: 0, armR: [92, 92], armL: [-40, -110], legR: [22, 40], legL: [-6, 20] }}
+      facing={-1} mood="angry" expr="shout" glow={0.5} wind={0.3} />
+  </group>
+</Casts>
+```
+
+- Pose angles are degrees from straight down: `armR: [upper, forearm]`. In front view `armR` is on
+  screen right, positive goes out and up; `armL` uses negative numbers. 90 is straight out, 165 is overhead.
+- `head` positive bows the head; `lean` tilts the spine. `facing={-1}` mirrors the card.
+- Characters are about 2.9 units tall at scale 1 with their feet at the group origin.
+- `heroJoints(who, pose)` gives joint positions without drawing, e.g. `J.head(±0.086, 0.262)` for the eyes (to put glows or beams there) and `J.armR.tip` for the fist.
+- Animate on twos (`onTwos(F)`) while the camera moves every frame; `boilStep(F)` makes the ink lines wobble.
+- `mono="#05030C"` draws the whole card in one colour (a shadow version of the character).
+
+## Rules the channel owner set (keep them)
+
+- No block or silhouette characters: real faces, costumes, muscles.
+- Arms must never draw over the body by mistake. Front view decides from the pose; force it with `armRFront` / `armLFront` in the pose.
+- Characters always have idle life (breathing, blinks, cape and hair sway). `Hero` does this when you pass `frame`.
+- Each character gets a distinct silhouette: build, height, hair, cape or no cape.
+- Everything is deterministic: frame in, seeded `random()`, never `Math.random()`.
+- Marvel and DC characters are fan content: say once that videos can be claimed, then carry on.
+
+## Workflow for a new character
+
+1. Look up the character's classic costume (colours, emblem, hair, signature item). Pick the closest existing character in `DEFS` and copy it.
+2. Write the face constant and the `DEFS` entry. Start with the look colours, then `over` details, then extras (cape, wings, glasses).
+3. `npx tsc --noEmit`.
+4. Render the lineup still with the new character next to two known ones and look at it. Check the face reads at small size, nothing pokes through the body, colours match the costume, and the height and build feel right next to the others.
+5. Show the still to the user before using the character in a scene.
