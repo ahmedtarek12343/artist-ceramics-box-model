@@ -5,7 +5,7 @@ import { FaceMood } from "../characters/face";
 import { mixPose, Pose } from "../characters/Figure";
 import { Hero, HeroProps, heroJoints, HeroWho } from "../characters/Hero";
 import { VoidShadow } from "../characters/VoidShadow";
-import { has3D, Hero3D } from "../characters/Hero3D";
+import { EYE3D, has3D, Hero3D } from "../characters/Hero3D";
 import { Casts, CineStage, Clip, Flare, Puff } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Earth, moonHeight, MoonSet, MoonSetProps, SunDisc } from "../comic3d/env/MoonSet";
@@ -354,7 +354,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const fire0 = C.back + 7;
     const firing = F >= fire0 && F < C.apart + 2;
     const sPose = keyed(F, [[C.back, FLY.hover], [fire0 - 3, mixPose(FLY.hover, FLY.recoil, 0.25), "io"], [fire0 + 2, mixPose(FLY.hover, FLY.wind, 0.3), "snap"], [C.apart + 4, mixPose(FLY.hover, FLY.wind, 0.3)], [C.puts, FLY.hover, "io"], [C.together + 3, mixPose(FLY.hover, FLY.recoil, 0.35), "snap"], [C.void, FLY.hover, "io"]]);
-    const eyeL = heroJoints("superman", sPose).head(0.16, 0.255);
+    const eyeL = heroJoints("superman", sPose).head(solid ? EYE3D[0] : 0.16, solid ? EYE3D[1] : 0.255);
     const eye: [number, number] = [A[0] + eyeL[0], A[1] + eyeL[1]];
     const JB = heroJoints("sentry", FLY.hover);
     const chest: [number, number] = [B[0] - JB.chest[0], B[1] + JB.chest[1]];
