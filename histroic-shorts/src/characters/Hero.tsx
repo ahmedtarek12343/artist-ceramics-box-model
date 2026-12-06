@@ -5,7 +5,8 @@ import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { drawFace, FaceMood, FaceOpts, life } from "./face";
 import { drawFaceM, jawFit, ManOpts } from "./faceM";
 import { cowlSide, drawFaceSide } from "./faceSide";
-import { Figure, FigureCtx, Look, Pose, solve } from "./Figure";
+import { brush, drawHeroFront, drawHeroSide, HeroFace, maneBack } from "./faceHero";
+import { Figure, FigureCtx, headFit, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
@@ -380,6 +381,104 @@ const PLUM = "#6A2E7E";
 const PLUM_D = "#3E1A52";
 const PLUM_L = "#9A5AB0";
 
+// ---- the leads' suits: drawn muscle, light and shadow shapes, real emblems -----------------------------------
+/** A point on the chest, front view: u -1..1 across the torso at that height, t along the spine. */
+const fp = (c: FigureCtx, u: number, t: number): Pt => c.S.sp(u * c.edge(t)[1], t);
+const ln = (c: FigureCtx, pts: Pt[], w: number, key: string, color = INKC) => c.detail(brush(pts, w), color, key);
+/** A tight suit's body, front view: a shadow under each pec, the stomach in line, light on the lit (left) side. */
+const physique = (c: FigureCtx, color: string): React.ReactNode[] => {
+  const d = shadeOf(color, 0.52);
+  const l = mixHex(color, "#FFFFFF", 0.26);
+  const out: React.ReactNode[] = [
+    c.detail([fp(c, -0.86, 0.88), fp(c, -0.42, 0.93), fp(c, -0.2, 0.83), fp(c, -0.5, 0.73), fp(c, -0.86, 0.77)], l, "ph-lit1", 0, 2),
+    c.detail([fp(c, -0.9, 0.56), fp(c, -0.7, 0.57), fp(c, -0.66, 0.27), fp(c, -0.86, 0.26)], l, "ph-lit2", 0, 2),
+    ln(c, [fp(c, 0, 0.9), fp(c, 0, 0.66)], 0.008, "ph-stern", d),
+    ln(c, [fp(c, 0, 0.6), fp(c, 0, 0.2)], 0.009, "ph-abm", d),
+  ];
+  for (const s of [-1, 1]) {
+    out.push(c.detail([fp(c, s * 0.95, 0.75), fp(c, s * 0.62, 0.637), fp(c, s * 0.22, 0.617), fp(c, s * 0.03, 0.662), fp(c, s * 0.03, 0.632), fp(c, s * 0.22, 0.582), fp(c, s * 0.62, 0.598)], d, `ph-pec${s}`, 0, 1));
+    out.push(ln(c, [fp(c, s * 0.6, 0.57), fp(c, s * 0.57, 0.4), fp(c, s * 0.5, 0.22)], 0.008, `ph-abo${s}`, d));
+    out.push(ln(c, [fp(c, s * 0.9, 0.56), fp(c, s * 0.68, 0.52)], 0.007, `ph-ser1${s}`, d));
+    out.push(ln(c, [fp(c, s * 0.86, 0.47), fp(c, s * 0.67, 0.44)], 0.007, `ph-ser2${s}`, d));
+    for (const [i, t] of [0.5, 0.4, 0.3].entries()) out.push(ln(c, [fp(c, s * 0.52, t + 0.014), fp(c, s * 0.26, t), fp(c, s * 0.02, t + 0.008)], 0.007, `ph-ab${i}${s}`, d));
+  }
+  return out;
+};
+/** A streak of light down one limb segment (front view: on its left side). */
+const streak = (c: FigureCtx, a: Pt, b: Pt, t0: number, t1: number, off: number, w: number, color: string, key: string): React.ReactNode => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const L = Math.hypot(dx, dy) || 1;
+  let n: Pt = [-dy / L, dx / L];
+  if (n[0] > 0) n = [-n[0], -n[1]];
+  const at = (t: number): Pt => [a[0] + dx * t + n[0] * off, a[1] + dy * t + n[1] * off];
+  return ln(c, [at(t0), at((t0 + t1) / 2), at(t1)], w, key, color);
+};
+/** Light on the thighs and shins, and on the lit arm. Front view only. */
+const limbLight = (c: FigureCtx, leg: string, shin: string, arm: string, fore: string): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const li = (col: string) => mixHex(col, "#FFFFFF", 0.3);
+  const out: React.ReactNode[] = [];
+  for (const k of ["legL", "legR"] as const) {
+    out.push(streak(c, c.S[k].hip, c.S[k].knee, 0.22, 0.8, 0.075, 0.03, li(leg), `ll-th${k}`));
+    out.push(streak(c, c.S[k].knee, c.S[k].ankle, 0.3, 0.86, 0.04, 0.022, li(shin), `ll-sh${k}`));
+  }
+  out.push(streak(c, c.S.armL.sh, c.S.armL.el, 0.1, 0.8, 0.05, 0.024, li(arm), "ll-up"));
+  out.push(streak(c, c.S.armL.el, c.S.armL.ha, 0.12, 0.8, 0.032, 0.018, li(fore), "ll-fo"));
+  return out;
+};
+/** The top of a boot at the knee: cut in a V at the front, the leg's colour showing in the cut. */
+const bootTop = (c: FigureCtx, k: "legL" | "legR", leg: string): React.ReactNode[] => {
+  const G = c.S[k];
+  const L = Math.hypot(G.ankle[0] - G.knee[0], G.ankle[1] - G.knee[1]) || 1;
+  const d: Pt = [(G.ankle[0] - G.knee[0]) / L, (G.ankle[1] - G.knee[1]) / L];
+  const q = (a: number, b: number): Pt => [G.knee[0] + d[0] * a - d[1] * b, G.knee[1] + d[1] * a + d[0] * b];
+  return [c.detail([q(-0.05, -0.09), q(-0.05, 0.09), q(0.0, 0.094), q(0.085, 0), q(0.0, -0.094)], leg, `bt${k}`, 0, 0), ln(c, [q(0.0, -0.094), q(0.085, 0), q(0.0, 0.094)], 0.011, `btl${k}`)];
+};
+/** A flared cuff round a limb: the top of a boot or a gauntlet. */
+const flare = (c: FigureCtx, a: Pt, b: Pt, t0: number, t1: number, r0: number, r1: number, color: string, key: string): React.ReactNode => {
+  const at = (t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  return c.detail(seg(at(t0), at(t1), r0, r1), color, key, 0.012, 1);
+};
+/** The cape coming over both shoulders into the collar (front view). */
+const capeYoke = (c: FigureCtx, color: string, dark: string): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const b = c.edge(0.9)[1] / 0.3;
+  return [-1, 1].flatMap((s) => [
+    c.detail([sp(s * 0.085 * b, 1.058), sp(s * 0.205 * b, 0.99), sp(s * 0.3 * b, 0.915), sp(s * 0.275 * b, 0.885), sp(s * 0.16 * b, 0.945), sp(s * 0.08 * b, 1.0)], s > 0 ? dark : color, `yoke${s}`, 0.012, 1),
+    
+  ]);
+};
+/** The S of the House of El as a brush path, in a box -1..1 (the shield's own space: flat top at y 1, point at y -1). */
+const S_PATH: Pt[] = [[0.5, 0.36], [0.57, 0.6], [0.32, 0.77], [-0.2, 0.78], [-0.58, 0.61], [-0.63, 0.33], [-0.32, 0.11], [0.14, -0.02], [0.31, -0.2], [0.21, -0.42], [0.02, -0.56], [-0.17, -0.48], [-0.27, -0.3]];
+const sWide = (t: number) => (0.2 + 0.13 * Math.sin(Math.PI * Math.min(1, t * 1.08)) ** 1.4) * (t > 0.78 ? lerp(1, 0.3, (t - 0.78) / 0.22) : 1);
+const SHIELD_OUT: Pt[] = [[-0.64, 1], [0.64, 1], [1, 0.56], [0, -1], [-1, 0.56]];
+const SHIELD_IN: Pt[] = [[-0.55, 0.85], [0.55, 0.85], [0.8, 0.54], [0, -0.76], [-0.8, 0.54]];
+/** Superman's shield: red border, yellow field, the red S. `at` places a shield-space point on the chest. */
+const shield = (c: FigureCtx, at: (p: Pt) => Pt, red: string, yellow: string, key: string): React.ReactNode[] => [
+  c.detail(SHIELD_OUT.map(at), red, `${key}A`, 0.014),
+  c.detail(SHIELD_IN.map(at), yellow, `${key}B`),
+  c.detail(brush(S_PATH, sWide, 2).map(at), red, `${key}S`),
+  c.detail(([[0.39, 0.4], [0.66, 0.46], [0.6, 0.22]] as Pt[]).map(at), red, `${key}T`),
+];
+/** Profile: the suit's collar and the slope from the neck to the shoulders, over the bottom of the neck. `cape` lays a cape over the back of it. */
+const trapSide = (c: FigureCtx, suit: string, cape?: string): React.ReactNode[] => {
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const [bk, fr, md, m2] = c.H([[-0.172, 0.03], [0.045, nb + 0.045], [-0.06, nb + 0.09], [-0.11, nb + 0.11]]);
+  return [
+    c.shape([bk, fr, tp(c, 1.0, 0.97), tp(c, 0.5, 0.88), tp(c, -0.04, 0.93)], suit, "trap", { smoothing: 1 }),
+    c.detail([bk, m2, tp(c, 0.22, 0.9), tp(c, -0.05, 0.88)], cape ?? shadeOf(suit, 0.42), "trapb", 0, 1),
+    ln(c, [bk, md, fr], 0.012, "trapl"),
+  ];
+};
+
+/** The two leads: a smaller head on a neck that shows, drawn whole by faceHero.tsx. */
+const HEAD_FIT = { headScale: 0.82, headLift: 0.1, ownHead: true } as const;
+const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
+const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
+/** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
+const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.85 ? { iris: core, sclera: burn } : {}) });
+
 const DEFS: Record<HeroWho, Def> = {
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
   doom: {
@@ -669,50 +768,48 @@ const DEFS: Record<HeroWho, Def> = {
     h: 1.08,
     arms: [12, 12],
     stance: { legR: [9, 1], legL: [-9, -1] },
-    look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: "#F0BE96", leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.17 },
+    look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: "#F0BE96", leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.17, ...HEAD_FIT },
     gc: "#FF3A2A",
     under: (c, x) => cape(c, x, "#D0202A", 1.08, "#8E1226"),
     over: (c) => {
       const sp = c.S.sp;
-      const e = sp(0, 0.735);
-      const b = sp(0, 0.12);
+      const b = sp(0, 0.15);
       return [
-        torsoShade(c, "#2458C8"),
-        ...muscles(c, "#2458C8"),
-        ...boots(c, "#D0202A", "#A01624"),
-        c.detail([sp(-0.18, 0.14), sp(0.18, 0.14), sp(0.14, -0.1), sp(0, -0.18), sp(-0.14, -0.1)], "#D0202A", "trunks", 0.012, 1),
-        c.detail([sp(-0.19, 0.19), sp(0.19, 0.19), sp(0.185, 0.09), sp(-0.185, 0.09)], "#F5C518", "belt", 0.012, 1),
-        c.detail(ellipse(b[0], b[1] + 0.02, 0.05, 0.04, 12), "#F5C518", "buckle", 0.012),
-        // the shield: red border, yellow field, red S
-        c.detail([sp(-0.19, 0.9), sp(0.19, 0.9), sp(0.235, 0.79), sp(0, 0.51), sp(-0.235, 0.79)], "#D0202A", "shieldA", 0.014),
-        c.detail([sp(-0.155, 0.87), sp(0.155, 0.87), sp(0.19, 0.79), sp(0, 0.57), sp(-0.19, 0.79)], "#F5C518", "shieldB"),
-        c.stroke(sLine(e[0], e[1] + 0.012, 0.1), 0.04, "shieldS", "#D0202A"),
+        ...physique(c, "#2458C8"),
+        ...limbLight(c, "#2458C8", "#D0202A", "#2458C8", "#2458C8"),
+        ...boots(c, "#D0202A"),
+        ...bootTop(c, "legL", "#2458C8"),
+        ...bootTop(c, "legR", "#2458C8"),
+        c.detail([sp(-0.19, 0.14), sp(0.19, 0.14), sp(0.215, 0.03), sp(0.17, -0.07), sp(0.05, -0.165), sp(-0.05, -0.165), sp(-0.17, -0.07), sp(-0.215, 0.03)], "#D0202A", "trunks", 0.012, 1),
+        c.detail([sp(0.08, 0.12), sp(0.19, 0.12), sp(0.213, 0.03), sp(0.17, -0.068), sp(0.06, -0.155), sp(0.1, -0.03)], "#A01624", "trunksh", 0, 1),
+        c.detail([sp(-0.195, 0.2), sp(0.195, 0.2), sp(0.19, 0.1), sp(-0.19, 0.1)], "#F5C518", "belt", 0.012, 1),
+        c.detail([sp(0.09, 0.195), sp(0.193, 0.195), sp(0.188, 0.105), sp(0.09, 0.105)], "#D39A12", "beltsh", 0, 1),
+        c.detail(ellipse(b[0], b[1], 0.062, 0.05, 14), "#F5C518", "buckle", 0.012),
+        c.detail(ellipse(b[0], b[1], 0.036, 0.027, 12), "#D39A12", "buckle2", 0.006),
+        ...capeYoke(c, "#D0202A", "#A01624"),
+        ...shield(c, ([x, y]) => sp(x * 0.215, 0.725 + y * 0.2), "#D0202A", "#F5C518", "shield"),
       ];
     },
-    top: (c, x) => [
-      ...man(c, x, { skin: "#F0BE96", iris: x.glow > 0.85 ? "#FFE0D0" : "#3A7AD8", sclera: x.glow > 0.85 ? "#FF3A2A" : undefined, brow: "#16121E", hair: "part", hairColor: "#1A1626", jaw: 1, cleft: true, young: true }),
-      c.stroke(c.H([[-0.035, 0.4], [-0.005, 0.345], [0.03, 0.36], [0.02, 0.395]]), 0.02, "curl", "#1A1626"),
-      ...eyeFlare(c, x.glow, "#FF3A2A", "#FFE0D0"),
-    ],
+    top: (c, x) => [...drawHeroFront(c, heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0")), ...eyeFlare(c, x.glow, "#FF3A2A", "#FFE0D0")],
     side: {
       under: (c, x) => capeSide(c, x, "#D0202A", "#8E1226"),
-      far: (c) => bootOf(c, "legL", dim("#D0202A"), dim("#A01624")),
+      far: (c) => [...bootOf(c, "legL", dim("#D0202A")), ...bootTop(c, "legL", dim("#2458C8"))],
       over: (c) => {
-        const b = tp(c, 0.9, 0.14);
-        const e = tp(c, 0.82, 0.74);
+        const b = tp(c, 0.9, 0.15);
         const [e0, e1] = c.edge(0);
         return [
           ...sideShade(c, "#2458C8"),
+          ln(c, [tp(c, 0.55, 0.68), tp(c, 0.8, 0.615), tp(c, 1.0, 0.65)], 0.01, "s-pec", shadeOf("#2458C8", 0.52)),
+          ln(c, [tp(c, 0.72, 0.56), tp(c, 0.7, 0.24)], 0.008, "s-abs", shadeOf("#2458C8", 0.52)),
           c.detail([tp(c, 0, 0.15), tp(c, 1, 0.15), c.S.sp(e1 + 0.02, 0.0), c.S.sp(0.03, -0.16), c.S.sp(e0 - 0.015, 0.0)], "#D0202A", "s-trunks", 0.012, 1),
-          c.detail(band(c, 0.09, 0.19), "#F5C518", "s-belt", 0.012),
-          c.detail(ellipse(b[0], b[1], 0.04, 0.04, 10), "#F5C518", "s-buckle", 0.012),
-          c.detail([tp(c, 0.52, 0.9), tp(c, 1.03, 0.88), tp(c, 1.04, 0.74), tp(c, 0.84, 0.54), tp(c, 0.5, 0.76)], "#D0202A", "s-shieldA", 0.014),
-          c.detail([tp(c, 0.58, 0.87), tp(c, 1.0, 0.855), tp(c, 1.0, 0.75), tp(c, 0.84, 0.59), tp(c, 0.57, 0.765)], "#F5C518", "s-shieldB"),
-          c.stroke(sLine(e[0], e[1], 0.075), 0.03, "s-shieldS", "#D0202A"),
-          ...bootOf(c, "legR", "#D0202A", "#A01624"),
+          c.detail(band(c, 0.1, 0.2), "#F5C518", "s-belt", 0.012),
+          c.detail(ellipse(b[0], b[1], 0.04, 0.05, 10), "#F5C518", "s-buckle", 0.012),
+          ...shield(c, ([x, y]) => tp(c, 0.79 + x * 0.25, 0.725 + y * 0.2), "#D0202A", "#F5C518", "s-shield"),
+          ...bootOf(c, "legR", "#D0202A"),
+          ...bootTop(c, "legR", "#2458C8"),
         ];
       },
-      top: (c, x) => drawFaceSide(c, { skin: "#F0BE96", brow: "#16121E", iris: x.glow > 0.85 ? "#FFE0D0" : "#3A7AD8", sclera: x.glow > 0.85 ? "#FF3A2A" : undefined, mood: x.mood, blink: x.L.blink, hair: "crop", hairColor: "#1A1626" }),
+      top: (c, x) => drawHeroSide(c, { ...heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0"), between: () => trapSide(c, "#2458C8", "#D0202A") }),
     },
   },
   // The Sentry: gold suit, blue cape, gloves, boots and belt with the S buckle, long blond hair. His eyes burn at glow 1.
@@ -720,41 +817,47 @@ const DEFS: Record<HeroWho, Def> = {
     h: 1.07,
     arms: [12, 12],
     stance: { legR: [9, 1], legL: [-9, -1] },
-    look: { kind: "civ", torso: "#F2C230", arm: "#F2C230", fore: "#2448B0", hand: "#2448B0", leg: "#F2C230", shin: "#2448B0", foot: "#2448B0", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 1.15 },
+    look: { kind: "civ", torso: "#F2C230", arm: "#F2C230", fore: "#2448B0", hand: "#2448B0", leg: "#F2C230", shin: "#2448B0", foot: "#2448B0", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 1.15, ...HEAD_FIT },
     gc: "#FFE27A",
-    under: (c, x) => cape(c, x, "#2448B0", 1.08, "#16286A"),
+    under: (c, x) => [...cape(c, x, "#2448B0", 1.08, "#16286A"), ...maneBack(c, SENTRY_FACE.hairColor, SENTRY_FACE.hairDark!, x.L.sway)],
     over: (c) => {
       const sp = c.S.sp;
-      const b = sp(0, 0.13);
+      const b = sp(0, 0.14);
+      const S = c.S;
       return [
-        torsoShade(c, "#F2C230"),
-        ...muscles(c, "#F2C230"),
-        ...boots(c, "#2448B0", "#1A3484"),
-        ...cuffs(c, "#1A3484"),
-        c.detail([sp(-0.19, 0.2), sp(0.19, 0.2), sp(0.185, 0.07), sp(-0.185, 0.07)], "#2448B0", "belt", 0.012, 1),
-        c.detail(ellipse(b[0], b[1], 0.085, 0.085, 16), "#F5E08A", "buckle", 0.014),
-        c.stroke(sLine(b[0], b[1], 0.05), 0.022, "buckleS", "#2448B0"),
-        // blue shoulders running into the cape
-        c.detail([sp(-0.3, 0.98), sp(-0.1, 1.04), sp(-0.06, 0.93), sp(-0.27, 0.86)], "#2448B0", "yokeL", 0.012, 1),
-        c.detail([sp(0.3, 0.98), sp(0.1, 1.04), sp(0.06, 0.93), sp(0.27, 0.86)], "#2448B0", "yokeR", 0.012, 1),
+        ...physique(c, "#F2C230"),
+        ...limbLight(c, "#F2C230", "#2448B0", "#F2C230", "#2448B0"),
+        ...boots(c, "#2448B0"),
+        flare(c, S.legL.knee, S.legL.ankle, 0.0, 0.16, 0.128, 0.105, "#3A64D8", "bcL"),
+        flare(c, S.legR.knee, S.legR.ankle, 0.0, 0.16, 0.128, 0.105, "#3A64D8", "bcR"),
+        flare(c, S.armL.el, S.armL.ha, 0.02, 0.26, 0.105, 0.082, "#3A64D8", "gcL"),
+        flare(c, S.armR.el, S.armR.ha, 0.02, 0.26, 0.105, 0.082, "#3A64D8", "gcR"),
+        c.detail([sp(-0.195, 0.21), sp(0.195, 0.21), sp(0.19, 0.08), sp(-0.19, 0.08)], "#2448B0", "belt", 0.012, 1),
+        c.detail([sp(0.1, 0.205), sp(0.193, 0.205), sp(0.188, 0.085), sp(0.1, 0.085)], "#1A3484", "beltsh", 0, 1),
+        c.detail(ellipse(b[0], b[1], 0.092, 0.092, 18), "#F5E08A", "buckle", 0.014),
+        c.detail(ellipse(b[0], b[1], 0.07, 0.07, 16), "#F2C230", "buckle2", 0.006),
+        c.detail(brush(S_PATH, sWide, 2).map(([x, y]) => [b[0] + x * 0.062, b[1] + (y - 0.1) * 0.062] as Pt), "#2448B0", "buckleS"),
+        ...capeYoke(c, "#2448B0", "#1A3484"),
       ];
     },
-    top: (c, x) => [...man(c, x, { skin: "#F0C09A", iris: x.glow > 0.85 ? "#FFF6C0" : "#4A9AE8", sclera: x.glow > 0.85 ? "#FFE27A" : undefined, brow: "#B08A2E", hair: "long", hairColor: "#F2D668", jaw: 0.85, young: true }), ...eyeFlare(c, x.glow, "#FFD23C", "#FFFFFF")],
+    top: (c, x) => [...drawHeroFront(c, heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0")), ...eyeFlare(c, x.glow, "#FFD23C", "#FFFFFF")],
     side: {
       under: (c, x) => capeSide(c, x, "#2448B0", "#16286A"),
-      far: (c) => [...bootOf(c, "legL", dim("#2448B0"), dim("#1A3484")), cuffOf(c, "armL", dim("#1A3484"))],
+      far: (c) => [...bootOf(c, "legL", dim("#2448B0")), flare(c, c.S.legL.knee, c.S.legL.ankle, 0.0, 0.16, 0.115, 0.1, dim("#3A64D8"), "bcL"), flare(c, c.S.armL.el, c.S.armL.ha, 0.02, 0.26, 0.1, 0.08, dim("#3A64D8"), "gcL")],
       over: (c) => {
         const b = tp(c, 0.88, 0.14);
         return [
           ...sideShade(c, "#F2C230"),
+          ln(c, [tp(c, 0.55, 0.68), tp(c, 0.8, 0.615), tp(c, 1.0, 0.65)], 0.01, "s-pec", shadeOf("#F2C230", 0.52)),
+          ln(c, [tp(c, 0.72, 0.56), tp(c, 0.7, 0.24)], 0.008, "s-abs", shadeOf("#F2C230", 0.52)),
           c.detail(band(c, 0.08, 0.2), "#2448B0", "s-belt", 0.012),
           c.detail(ellipse(b[0], b[1], 0.06, 0.075, 12), "#F5E08A", "s-buckle", 0.014),
-          c.detail([tp(c, 0.05, 1.04), tp(c, 0.95, 1.03), tp(c, 1.0, 0.92), tp(c, 0.0, 0.9)], "#2448B0", "s-yoke", 0.012, 1),
-          ...bootOf(c, "legR", "#2448B0", "#1A3484"),
+          ...bootOf(c, "legR", "#2448B0"),
+          flare(c, c.S.legR.knee, c.S.legR.ankle, 0.0, 0.16, 0.115, 0.1, "#3A64D8", "bcR"),
         ];
       },
-      top: (c, x) => drawFaceSide(c, { skin: "#F0C09A", brow: "#B08A2E", iris: x.glow > 0.85 ? "#FFF6C0" : "#4A9AE8", sclera: x.glow > 0.85 ? "#FFE27A" : undefined, mood: x.mood, blink: x.L.blink, hair: "long", hairColor: "#F2D668", swing: x.wind }),
-      last: (c) => [cuffOf(c, "armR", "#1A3484")],
+      top: (c, x) => drawHeroSide(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), between: () => trapSide(c, "#F2C230", "#2448B0") }),
+      last: (c) => [flare(c, c.S.armR.el, c.S.armR.ha, 0.02, 0.26, 0.1, 0.08, "#3A64D8", "gcR")],
     },
   },
   // Ares, god of war: black armour with a skull on the chest, bare arms, bracers, a crested helmet.
@@ -1321,6 +1424,7 @@ export const heroJoints = (who: HeroWho, pose: Partial<Pose>) => {
   const arm = (A: typeof S.armR) => ({ sh: m(A.sh), el: m(A.el), ha: m(A.ha), tip: m(A.tip) });
   const leg = (G: typeof S.legR) => ({ hip: m(G.hip), knee: m(G.knee), ankle: m(G.ankle), toe: m(G.toe) });
   const hd = ((-S.lean - (pose.head ?? 0)) * Math.PI) / 180;
-  const head = (hx: number, hy: number): Pt => m([S.neck[0] + 1.3 * (hx * Math.cos(hd) - hy * Math.sin(hd)), S.neck[1] + 1.3 * (hx * Math.sin(hd) + hy * Math.cos(hd))]);
+  const { hs, lift } = headFit(D.look);
+  const head = (hx: number, hy: number): Pt => m([S.neck[0] + hs * (hx * Math.cos(hd) - (hy + lift) * Math.sin(hd)), S.neck[1] + hs * (hx * Math.sin(hd) + (hy + lift) * Math.cos(hd))]);
   return { h, armR: arm(S.armR), armL: arm(S.armL), legR: leg(S.legR), legL: leg(S.legL), neck: m(S.neck), hip: m(S.hip), chest: m(S.sp(S.view > 0.5 ? 0.06 : 0, 0.7)), head };
 };

@@ -90,7 +90,16 @@ export type Look = {
   /** 1 = heroic build, lower = slimmer. */
   build?: number;
   skirt?: string;
+  /** Head size against the rig's own (1). Below 1 = taller, more heroic proportions. */
+  headScale?: number;
+  /** Lifts the head off the shoulders, in head units: a neck that shows. */
+  headLift?: number;
+  /** true = the rig draws no head at all (front or profile): the costume's `top` layer draws the whole head and neck. */
+  ownHead?: boolean;
 };
+
+/** Head-space scale and lift for a look: `H` in the figure, `head()` in heroJoints. */
+export const headFit = (look: Look) => ({ hs: (look.kind === "civ" ? 1.3 : 1.2) * (look.headScale ?? 1), lift: look.headLift ?? 0 });
 
 const SKIN = "#F0B48A";
 export const LOOKS: Record<string, Look> = {
@@ -281,8 +290,8 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
 
   // ---- head
   const hd = -S.lean + (pose.head ?? 0) * -1;
-  const hs = look.kind === "civ" ? 1.3 : 1.2;
-  const H = (pts: Pt[]) => pts.map((p) => add(S.neck, rot([p[0] * hs, p[1] * hs], hd)));
+  const { hs, lift: hl } = headFit(look);
+  const H = (pts: Pt[]) => pts.map((p) => add(S.neck, rot([p[0] * hs, (p[1] + hl) * hs], hd)));
   // costume behind the body is drawn first, so it takes the lowest layers (the head is built next)
   const edge = (t: number): [number, number] => {
     const at = (arr: [number, number][]) => {
@@ -302,7 +311,9 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const skin = tone(look.skin);
   const lens = look.kind === "reverse" ? "#E0202A" : "#FFFFFF";
   const head: React.ReactNode[] = [];
-  if (side) {
+  if (look.ownHead) {
+    // the costume draws the head
+  } else if (side) {
     // profile, facing +x
     head.push(shape(H([[-0.1, -0.04], [0.085, -0.04], [0.075, 0.08], [-0.085, 0.1]]), cowl, "neck", { smoothing: 1 }));
     head.push(shape(H([[-0.1, 0.04], [-0.165, 0.16], [-0.175, 0.3], [-0.13, 0.41], [-0.03, 0.47], [0.07, 0.455], [0.145, 0.4], [0.175, 0.31], [0.182, 0.27], [0.2, 0.235], [0.245, 0.185], [0.21, 0.165], [0.212, 0.135], [0.2, 0.115], [0.205, 0.095], [0.185, 0.045], [0.13, 0.005], [0.05, 0.01]]), cowl, "skull", { smoothing: 2 }));
