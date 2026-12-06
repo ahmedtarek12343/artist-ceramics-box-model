@@ -4,7 +4,6 @@ import * as THREE from "three";
 import { FaceMood } from "../characters/face";
 import { mixPose, Pose } from "../characters/Figure";
 import { Hero, HeroProps, heroJoints, HeroWho } from "../characters/Hero";
-import { VoidShadow } from "../characters/VoidShadow";
 import { EYE3D, has3D, Hero3D } from "../characters/Hero3D";
 import { Casts, CineStage, Clip, Flare, Puff } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
@@ -12,7 +11,7 @@ import { Earth, moonHeight, MoonSet, MoonSetProps, SunDisc } from "../comic3d/en
 import { getFlatMaterial } from "../comic3d/materials";
 import { ActionWord } from "../comic3d/overlays/ActionWord";
 import { CaptionBox } from "../comic3d/overlays/CaptionBox";
-import { Ribbon } from "../comic3d/InkShape";
+import { InkShape, Ribbon } from "../comic3d/InkShape";
 import { Bolt3D, V3 } from "../comic3d/InkTube";
 import { Caption } from "../comic3d/overlays/Caption";
 import { COMIC_FONT } from "../comic3d/overlays/fonts";
@@ -26,7 +25,7 @@ import timeline from "../data/superman.timeline.json";
 import { keyed, track } from "./armyPoses";
 import { HERO_EYE_SIDE } from "../characters/faceHero";
 import { HeatBeam, Impact, PressureArcs, Shard, Trail } from "./fightFx";
-import { CHASE, Fighter, fighters, fightCam, HEATV, HITS, LOCK, lockAt } from "./supermanFight";
+import { CHASE, Fighter, fighters, fightCam, HITS, LOCK, lockAt } from "./supermanFight";
 import { FLY, FRONT } from "./supermanPoses";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
@@ -105,7 +104,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const { S, N } = fighters(t);
     const c0 = fightCam(t);
     const hh = c0.R * Math.tan(25 * DEG);
-    const low = track(t, [[50, 0], [56, 1], [63, 1], [69, 0]]);
+    const low = track(t, [[51, 0], [58, 1], [74, 1], [86, 0]]);
     const lookY = lerp(c0.y - 0.09 * c0.R, 0.32 * hh, low);
     const cam = orb([c0.x, lookY, 0], 5 * Math.sin(t * 0.045), c0.R, Math.max(0.9, lookY - 2.2), 50, 2.5 * Math.sin(t * 0.06 + 1));
     const speedOf = (who: "S" | "N", tt: number) => {
@@ -170,14 +169,6 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
       glare = 0.3;
       glareAt = end;
       rumble = 4;
-    }
-    if (t >= HEATV.from && t < HEATV.to) {
-      const r = clamp01((t - HEATV.from + 1) / 2);
-      const to = at2(S.eye, N.chest, r);
-      fx.push(<HeatBeam key="bh" eye={0.4} splash={0.34} frame={t} from={S.eye} to={to} z={0.14} width={0.26} hitting={r >= 1} seed="hb-s" />);
-      glare = 0.25;
-      glareAt = to;
-      rumble = 5;
     }
     // --- the blows
     let flash = 0;
@@ -490,27 +481,121 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
       </>
     );
   };
+  // The Void is not something beside him: the dark climbs up his own body, he swells into a shadow of himself
+  // with the cape spread like wings, and on "inside" two eyes open in it.
   const voidB = () => {
     const t0 = C.voidWord - 2;
     const p = u(t0, C.so);
-    const at: V3 = [0, 1.7, 0];
-    const rise = spr(F, fps, t0, { damping: 13, stiffness: 70, mass: 1 });
-    const lash = spr(F, fps, C.inside - 2, { damping: 9, stiffness: 150, mass: 0.7 });
-    const pose = keyed(F, [[t0, FRONT.hover], [C.inside - 6, mixPose(FRONT.hover, FRONT.cower, 0.35), "io"], [C.inside + 3, FRONT.cower, "back"]]);
-    const cam: CameraShot = { position: [lerp(-1.2, 0.4, p), lerp(1.2, 1.5, p), lerp(10.6, 8.8, p)], lookAt: [0, lerp(4.4, 5.2, p), -0.8], fov: 52, roll: lerp(-4, 2, p) };
-    const VS = 2.25;
+    const creep = track(F, [[t0 + 1, 0], [t0 + 15, 1, "io"]]);
+    const grow = spr(F, fps, t0 + 11, { damping: 15, stiffness: 55, mass: 1 });
+    const wake = spr(F, fps, C.inside - 1, { damping: 10, stiffness: 170, mass: 0.6 });
+    const DARK = "#05030C";
+    const RIM = "#5A2CD0";
+    const sc = 1 + 0.34 * grow;
+    const at: V3 = [0, 1.7 + 0.45 * grow + 0.05 * Math.sin(F * 0.11), 0];
+    const LOOM: Pose = { view: 0, lean: 0, head: 13, armR: [46, 24], armL: [-46, -24], legR: [8, 4], legL: [-9, -6] };
+    const pose = keyed(F, [[t0, FRONT.hover], [t0 + 9, mixPose(FRONT.hover, FRONT.cower, 0.55), "io"], [C.inside - 5, mixPose(FRONT.cower, LOOM, 0.45), "io"], [C.inside + 4, LOOM, "back"]]);
+    const J = heroJoints("sentry", pose);
+    const top = J.head(0, 0.56)[1];
+    const cut = at[1] - 0.1 + sc * (top + 0.25) * creep;
+    const wind = 0.12 + 0.75 * grow + 0.06 * Math.sin(f2 * 0.4);
+    const mid = 1.5 * J.h;
+    const cam: CameraShot = { position: [lerp(-1.0, 0.35, p), lerp(1.5, 1.2, p), lerp(8.9, 7.3, p)], lookAt: [0, lerp(3.3, 3.95, p), 0], fov: 50, roll: lerp(-4, 2, p) };
+    const eyeAt = (sd: number) => {
+      const e = J.head(sd * 0.086, 0.262);
+      return [at[0] + sc * e[0], at[1] + sc * e[1]] as [number, number];
+    };
+    // the shadow that burns off him: a ragged flame of darkness, taller and wider as he swells
+    const flame = (k: number, ph: number) =>
+      Array.from({ length: 44 }, (_, i) => {
+        const a = (i / 44) * Math.PI * 2;
+        const up = Math.max(0, Math.sin(a));
+        const r = 1 + (0.1 + 0.3 * up) * Math.sin(a * 7 + f2 * 0.33 + ph) + (0.06 + 0.2 * up) * Math.sin(a * 11 - f2 * 0.47 + ph * 2);
+        return [Math.cos(a) * 1.15 * k * r, mid + Math.sin(a) * (1.9 + 0.9 * up) * k * r] as [number, number];
+      });
+    const dark = creep > 0.02;
     return (
       <>
-        <CineStage {...stage} exposure={lerp(0.95, 0.66, rise)} saturation={0.92} shadowTint="#3A1A80" camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 9, k: 1.4, far: 0.3 }} flash={0.3 * hit(C.voidWord, 5)} flashColor="#8A5AFF" shake={shake(F, C.voidWord, { amp: 14, dur: 12, seed: "vd" })}>
-          {moon({ sunPower: lerp(5, 2.8, rise), fill: lerp(1, 0.5, rise), earth: { at: [22, 36, -160], r: 9 } })}
-          <pointLight position={[0, 5, 1]} color="#7A4AE0" intensity={45 * rise} distance={32} decay={1.6} />
-          <VoidShadow frame={f2} fps={fps} position={[0, 0, -1.5]} scale={VS} rise={rise} lash={lash} rim="#7A4AE0" />
-          {[-1, 1].map((sd) => (
-            <Flare key={sd} at={[sd * 0.32 * VS, 3.4 * rise * VS, -1.5 + 0.38 * VS + 0.25]} size={1.5} color="#FF2A3A" power={4} k={0.7 * rise} />
-          ))}
-          <Casts>
-            <group position={at}>{HR("sentry", { pose, mood: F < C.inside ? "wide" : "sad", expr: F >= C.inside ? "pain" : undefined, wind: 0.1 + 0.3 * lash + 0.08 * Math.sin(F * 0.12), head: track(F, [[t0, 0], [t0 + 8, -8, "out"], [C.inside - 2, -6], [C.inside + 5, 10, "io"]]), glow: 0.4 })}</group>
-          </Casts>
+        <CineStage {...stage} exposure={lerp(0.95, 0.6, grow)} saturation={lerp(0.95, 0.8, grow)} shadowTint="#2A1470" camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 9, k: 1.4, far: 0.3 }} flash={0.22 * hit(C.inside, 5)} flashColor="#8A5AFF" shake={addShake(shake(F, C.inside, { amp: 12, dur: 12, seed: "vd" }), creep > 0 && creep < 1 ? [(random(`vc-x-${F}`) - 0.5) * 3, (random(`vc-y-${F}`) - 0.5) * 3] : [0, 0])}>
+          {moon({ sunPower: lerp(5, 1.8, grow), fill: lerp(1, 0.4, grow), earth: { at: [22, 36, -160], r: 9 } })}
+          <pointLight position={[0, at[1] + 2, 1.4]} color="#7A4AE0" intensity={30 * grow} distance={30} decay={1.6} />
+          {/* a cold glow behind, so the black shape reads against the black sky */}
+          <Flare at={[0, at[1] + sc * mid, -1.2]} size={5 + 4 * grow} color="#6A3AFF" power={1.6} k={0.5 * creep + 0.2 * wake} />
+          {dark ? (
+            <group position={[at[0], at[1], -0.4]} scale={sc * (0.35 + 0.65 * grow)}>
+              <InkShape pts={flame(1.07, 0.7)} fill="#24125C" ink={0} seed="vfl-r" />
+              <InkShape pts={flame(1.0, 0)} fill={DARK} ink={0} z={0.01} seed="vfl-d" />
+            </group>
+          ) : null}
+          {/* tendrils of it reaching out from his back */}
+          {grow > 0.03
+            ? Array.from({ length: 6 }, (_, i) => {
+                const sd = i % 2 ? 1 : -1;
+                const r = (k: string) => random(`vt-${k}-${i}`);
+                const len = (1.3 + 1.2 * r("l")) * grow * sc;
+                const a0 = (0.25 + 1.0 * r("a")) * sd;
+                const base: [number, number] = [at[0] + sd * 0.25 * sc, at[1] + sc * (1.3 + 1.4 * r("y"))];
+                const pts = Array.from({ length: 9 }, (_, j) => {
+                  const q = j / 8;
+                  const a = Math.PI / 2 - a0 - sd * 0.9 * q + 0.35 * Math.sin(f2 * 0.24 + i * 1.7 + q * 4) * q;
+                  return [base[0] + Math.cos(a) * len * q + sd * 0.5 * q * q * grow, base[1] + Math.sin(a) * len * q * 0.9] as [number, number];
+                });
+                const wd = 0.5 + 0.3 * r("w");
+                return (
+                  <React.Fragment key={i}>
+                    <Ribbon pts={pts} width={(q) => (wd + 0.08) * (1 - q) ** 0.7 + 0.03} color="#3A1C8A" z={-0.32} seed={`vt-r${i}`} />
+                    <Ribbon pts={pts} width={(q) => wd * (1 - q) ** 0.7 + 0.008} color={DARK} z={-0.3} seed={`vt-d${i}`} />
+                  </React.Fragment>
+                );
+              })
+            : null}
+          {/* the man, above the line the dark has reached */}
+          {creep < 0.995 ? (
+            <Casts>
+              <Clip normal={[0, 1, 0]} point={[0, cut, 0]}>
+                <group position={at} scale={sc}>{HR("sentry", { pose, mood: creep > 0.25 ? "sad" : "wide", expr: creep > 0.25 ? "pain" : undefined, wind, head: track(F, [[t0, 0], [t0 + 7, -9, "out"], [t0 + 14, 6, "io"]]), glow: 0.4 })}</group>
+              </Clip>
+            </Casts>
+          ) : null}
+          {/* ...and the shadow of him below it, edged in violet */}
+          {dark ? (
+            <Clip normal={[0, -1, 0]} point={[0, cut, 0]}>
+              <group position={[at[0], at[1] - 0.045 * sc * mid, at[2] - 0.05]} scale={sc * 1.045}>
+                <Hero who="sentry" pose={pose} mono={RIM} ink={0} wind={wind} glow={0} frame={f2} fps={fps} shadow={false} name="void-rim" />
+              </group>
+              <group position={at} scale={sc}>
+                <Hero who="sentry" pose={pose} mono={DARK} ink={0} wind={wind} glow={0} frame={f2} fps={fps} shadow={false} name="void-dark" />
+              </group>
+            </Clip>
+          ) : null}
+          {creep > 0.02 && creep < 0.99 ? <Flare at={[0, cut, 0.3]} size={2.2} color="#8A5AFF" power={3} k={0.55} /> : null}
+          {/* wisps of it lifting off him */}
+          {dark
+            ? Array.from({ length: 16 }, (_, i) => {
+                const r = (k: string) => random(`vw-${k}-${i}`);
+                const life = 26 + 20 * r("l");
+                const q = ((F + r("o") * life) % life) / life;
+                const x = at[0] + (r("x") - 0.5) * 2.6 * sc + 0.2 * Math.sin(q * 6 + i);
+                const y = at[1] + sc * (0.2 + 2.6 * r("y")) + q * 2.2;
+                if (y > cut + 2.4) return null;
+                return <Ribbon key={i} pts={[[x, y], [x + 0.08 * Math.sin(q * 9 + i), y + 0.22], [x - 0.05, y + 0.46]]} width={(tt) => (0.05 + 0.05 * r("w")) * Math.sin(Math.PI * tt) * (1 - q) + 0.004} color={i % 3 ? DARK : RIM} z={0.12} seed={`vw${i}`} />;
+              })
+            : null}
+          {/* two eyes open in the dark */}
+          {wake > 0.02
+            ? [-1, 1].map((sd) => {
+                const e = eyeAt(sd);
+                const fl = 0.85 + 0.15 * Math.sin(F * 0.9 + sd);
+                return (
+                  <group key={sd}>
+                    <group position={[e[0], e[1], 0.2]} scale={[sc * sd, sc * Math.min(1, wake), 1]} rotation={[0, 0, sd * -0.2]}>
+                      <InkShape pts={[[-0.085, 0.014], [-0.01, 0.036], [0.08, 0.004], [0.0, -0.02]]} fill="#FFFFFF" ink={0} seed={`veye${sd}`} />
+                    </group>
+                    <Flare at={[e[0], e[1], 0.26]} size={0.26 * sc * fl} color="#C8A8FF" power={4} k={0.6 * Math.min(1, wake)} />
+                  </group>
+                );
+              })
+            : null}
         </CineStage>
         <WordCaptions words={W("void", 3)} end={C.so} emphasis={["void"]} y={CAP_Y} highlight="#B38CFF" />
       </>

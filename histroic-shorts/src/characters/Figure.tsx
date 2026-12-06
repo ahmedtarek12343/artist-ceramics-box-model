@@ -229,7 +229,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     layer += 1;
     const z = layer * 0.0016;
     const p = opts.smoothing ? smooth(pts, opts.smoothing) : pts;
-    return <InkShape key={key} pts={p} fill={fill} ink={opts.line === false ? 0 : ink} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} seed={`${name}-${key}`} />;
+    return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} seed={`${name}-${key}`} />;
   };
   const detail = (pts: Pt[], fill: string, key: string, line = 0, smoothing = 0) => {
     layer += 1;
