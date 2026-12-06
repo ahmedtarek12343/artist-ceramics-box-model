@@ -5,6 +5,7 @@ import { FaceMood } from "../characters/face";
 import { mixPose, Pose } from "../characters/Figure";
 import { Hero, HeroProps, heroJoints, HeroWho } from "../characters/Hero";
 import { VoidShadow } from "../characters/VoidShadow";
+import { has3D, Hero3D } from "../characters/Hero3D";
 import { Casts, CineStage, Clip, Flare, Puff } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Earth, moonHeight, MoonSet, MoonSetProps, SunDisc } from "../comic3d/env/MoonSet";
@@ -58,7 +59,7 @@ export const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: nu
   );
 };
 
-export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?: boolean }> = ({ audio = true, thumb, solid = false }) => {
   /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the two fists meeting in the air over the Moon, close. */
   const liveFrame = useCurrentFrame();
   const F = thumb ? 2 : liveFrame;
@@ -71,7 +72,8 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string }> = ({ 
   const impactAt = (t: number) => F >= t && F < t + 2;
   const stage = { sky: "#01020A", exposure: 1.0, bloom: 0.6, bloomRadius: 0.7 };
   const CAP_Y = 0.75;
-  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} shadowColor={P.shadow} name={who} {...p} />;
+  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) =>
+    solid && has3D(who) ? <Hero3D who={who} frame={f2} fps={fps} name={who} {...p} /> : <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} shadowColor={P.shadow} name={who} {...p} />;
   // The fight is on the Moon: the Earth hangs behind them, the sun is low behind and to the left.
   const moon = (o: Partial<MoonSetProps> = {}) => <MoonSet frame={F} {...o} />;
   /** A ring of dust thrown out along the ground by a shock overhead. */

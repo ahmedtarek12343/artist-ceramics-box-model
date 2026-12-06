@@ -38,6 +38,7 @@ export const Root: React.FC = () => (
     <Composition id="FlashUnbeatable" component={FlashUnbeatable} durationInFrames={FLASH_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* Still thumbnails ("|" splits the text into two lines). */}
     <Composition id="FlashThumbnail" component={FlashUnbeatable} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "HE ALREADY|WON" }} />
+    <Composition id="SupermanSentry3D" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ solid: true }} />
     <Composition id="SupermanThumbnail" component={SupermanSentry} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "NOT EVEN|CLOSE" }} />
     <Composition id="HeadSheet" component={CastSheet} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="PoseSheet" component={PoseSheet} durationInFrames={1} fps={30} width={1080} height={1920} />
