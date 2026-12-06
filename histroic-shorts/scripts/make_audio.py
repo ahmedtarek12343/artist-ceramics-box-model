@@ -116,6 +116,32 @@ def stamp():
 vo, sr = sf.read(f"{AUDIO}/vo.wav", dtype="float64"); assert sr == SR
 N = len(vo) + int(.25 * SR)
 voice = np.zeros((N, 2)); voice[:len(vo), 0] = vo; voice[:len(vo), 1] = vo
+def laser(dur=1.0):
+    """Heat vision: a short charge chirp, then a harsh buzzing beam with a hot sizzle that burns out"""
+    t = tt(dur + .25); u = np.minimum(1, t / dur)
+    chirp = np.sin(sweep(500 + 2600 * np.minimum(1, t / .07) ** 2)) * np.exp(-((t - .05) / .035) ** 2) * .5
+    on = np.minimum(1, t / .05) * np.where(t < dur, 1, np.exp(-(t - dur) * 22))
+    f0 = 118 - 14 * u
+    saw = sum(2 * ((f0 * k * t) % 1) - 1 for k in (1, 1.007, 2.01)) / 3
+    buzz = bp(saw, 300, 3800) * (.75 + .25 * np.sin(2 * np.pi * 43 * t))
+    scream = np.sin(sweep(2350 - 500 * u + 60 * np.sin(2 * np.pi * 31 * t))) * (.5 + .5 * np.sin(2 * np.pi * 86 * t)) * .22
+    sizzle = bp(rng.standard_normal(len(t)), 3500, 11000) * (.6 + .4 * (rng.random(len(t)) > .4)) * .2
+    low = np.sin(sweep(58 + 0 * t)) * .5
+    body = (buzz * .9 + scream + sizzle + low) * on
+    return norm(chirp + body)
+def clash():
+    """Two heavy bodies meeting: a deep hit, a hard crack on top, a short metallic ring"""
+    t = tt(1.3); sub = np.sin(sweep(34 + 90 * np.exp(-t * 16))) * np.exp(-t * 4.2)
+    body = lp(rng.standard_normal(len(t)), 700) * np.exp(-t * 13) * .9
+    crack = hp(rng.standard_normal(len(t)), 1800) * np.exp(-t * 60) * .7
+    ring = sum(np.sin(2 * np.pi * f * t) for f in (523, 787, 1181, 1570)) * np.exp(-t * 9) * .06
+    return norm(sub * 1.2 + body + crack + ring)
+def burst():
+    """A body blown apart: a flat crack, a spray of grit, a low push of air"""
+    t = tt(.9); crack = hp(rng.standard_normal(len(t)), 1200) * np.exp(-t * 38) * .8
+    grit = bp(rng.standard_normal(len(t)), 900, 6000) * (rng.random(len(t)) > .7) * np.exp(-t * 5) * .5
+    push = np.sin(sweep(48 + 110 * np.exp(-t * 14))) * np.exp(-t * 6)
+    return norm(crack + grit + push)
 def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
     y = stereo(x, pan, width) if x.ndim == 1 else x
     i = max(0, int(t * SR)); j = min(N, i + len(y))
@@ -124,7 +150,7 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
 LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
-           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish)
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, laser=laser, clash=clash, burst=burst)
 for ev in PLAN["effects"]:   # (sound, frame, gain, pan[, {keyword arguments for the sound}])
     name, fr, g, pan = ev[:4]; kw = ev[4] if len(ev) > 4 else {}
     place(fx, LIB[name](**kw), sec(fr), g, pan)

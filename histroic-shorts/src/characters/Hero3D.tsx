@@ -5,6 +5,8 @@ import { mixHex } from "../comic3d/palette";
 import { life } from "./face";
 import { Pose, solve } from "./Figure";
 import type { HeroProps, HeroWho } from "./Hero";
+import { HairMesh } from "./RealHair";
+import { HeadData, HeadMesh, headPoint, useHeadData } from "./RealHead";
 import { raise } from "./Witch";
 
 // The same heroes as Hero.tsx, sculpted for a comic-book look: heroic proportions (a small head on a real
@@ -58,7 +60,7 @@ type Kit = {
 
 const KITS: Partial<Record<HeroWho, Kit>> = {
   superman: { h: 1.08, build: 1.17, suit: "#1A4FD2", fore: "#1A4FD2", hand: "#E9B088", shin: "#D01C28", cuff: "#A31220", skin: "#E9B088", hair: "#14121E", brow: "#14121E", iris: "#2F6FD0", cape: "#D01C28", capeIn: "#96121E", glow: "#FF3A2A", jaw: 1, long: false, glove: 1, boot: 0.26 },
-  sentry: { h: 1.07, build: 1.15, suit: "#F0BC1E", fore: "#2142A8", hand: "#2142A8", shin: "#2142A8", cuff: "#19327E", skin: "#EDBB94", hair: "#F1C63A", brow: "#8E6A1C", iris: "#3F8FE0", cape: "#2142A8", capeIn: "#172E7A", glow: "#FFD23C", jaw: 0.92, long: true, glove: 0.34, boot: 0.2 },
+  sentry: { h: 1.07, build: 1.15, suit: "#F0BC1E", fore: "#2142A8", hand: "#2142A8", shin: "#2142A8", cuff: "#19327E", skin: "#EDBB94", hair: "#E9B44A", brow: "#8E6A1C", iris: "#3F8FE0", cape: "#2142A8", capeIn: "#172E7A", glow: "#FFD23C", jaw: 0.92, long: true, glove: 0.34, boot: 0.2 },
 };
 /** Whether this character has a sculpted version. */
 export const has3D = (who: HeroWho) => !!KITS[who];
@@ -71,7 +73,7 @@ const MATS = new Map<string, THREE.MeshPhysicalMaterial>();
  * that travels with the camera (a lit side and an inked shadow side, as a comic colourist would cut it)
  * and a thin rim, so a figure reads against a dark sky from any angle.
  */
-const mat = (color: string, finish: Finish = "suit", emissive?: string, power = 0, map?: THREE.Texture): THREE.MeshPhysicalMaterial => {
+export const mat = (color: string, finish: Finish = "suit", emissive?: string, power = 0, map?: THREE.Texture): THREE.MeshPhysicalMaterial => {
   const key = `${color}|${finish}|${emissive ?? ""}|${power.toFixed(2)}|${map?.uuid ?? ""}`;
   let m = MATS.get(key);
   if (m) return m;
@@ -780,10 +782,19 @@ const hairTex = (color: string): THREE.CanvasTexture => {
 };
 
 /** The head, facing +z, in head units (the chin at the origin). */
-const Head: React.FC<{ kit: Kit; who: HeroWho; mood: string; glow: number; blink: number }> = ({ kit, who, mood, glow, blink }) => {
+const Head: React.FC<{ kit: Kit; who: HeroWho; mood: string; glow: number; blink: number; data: HeadData | null }> = ({ kit, who, mood, glow, blink, data }) => {
   const J = kit.jaw;
   const skin = mat(kit.skin, "skin");
   const burn = Math.round(clamp01((glow - 0.8) / 0.2) * 5) / 5;
+  if (data) {
+    return (
+      <>
+        <HeadMesh data={data} who={who} mood={mood} blink={blink} iris={kit.iris} mk={mat} />
+        <HairMesh data={data} who={who} color={kit.hair} mk={mat} />
+        {burn > 0.05 ? [-1, 1].map((s) => <Flare key={s} at={headPoint([s * 3.15, 3.62, 11.2])} size={0.13 + 0.09 * burn} color={kit.glow} power={3} k={0.75 * burn} />) : null}
+      </>
+    );
+  }
   const face = mat("#FFFFFF", "skin", undefined, 0, faceTex(kit, who, mood, blink > 0.5, burn));
   const hair = mat("#FFFFFF", "hair", undefined, 0, hairTex(kit.hair));
   const z0 = headZ(0.066, 0.257, J);
@@ -811,6 +822,7 @@ const Head: React.FC<{ kit: Kit; who: HeroWho; mood: string; glow: number; blink
 /** A sculpted hero: the same props as `Hero`. */
 export const Hero3D: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, glow = 0.5, wind = 0, frame, fps = 30, name = who }) => {
   const kit = KITS[who]!;
+  const headData = useHeadData();
   const b = kit.build;
   const L = frame === undefined ? { blink: 0, tilt: 0, breath: 1 } : life(name, frame, fps);
   const breathe = (L.breath - 1) * 90;
@@ -973,7 +985,7 @@ export const Hero3D: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale =
       {arm(S.armR, "R")}
       <group position={[S.neck[0], S.neck[1], 0]} rotation={[0, 0, hd * D]}>
         <group rotation={[0, yaw, 0]} position={[0, NECK3D, 0]} scale={HEAD3D}>
-          <Head kit={kit} who={who} mood={mood ?? "neutral"} glow={glow} blink={L.blink} />
+          <Head kit={kit} who={who} mood={mood ?? "neutral"} glow={glow} blink={L.blink} data={headData} />
         </group>
       </group>
     </group>
