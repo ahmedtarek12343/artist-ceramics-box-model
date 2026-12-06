@@ -25,7 +25,7 @@ import timeline from "../data/superman.timeline.json";
 import { keyed, track } from "./armyPoses";
 import { HERO_EYE_SIDE } from "../characters/faceHero";
 import { HeatBeam, Impact, PressureArcs, Shard, Trail } from "./fightFx";
-import { CHASE, Fighter, fighters, fightCam, HITS, LOCK, lockAt } from "./supermanFight";
+import { CHASE, FIGHT, Fighter, fighters, fightCam, HITS, LOCK, lockAt } from "./supermanFight";
 import { FLY, FRONT } from "./supermanPoses";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
@@ -61,7 +61,7 @@ export const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: nu
 };
 
 export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?: boolean }> = ({ audio = true, thumb, solid = false }) => {
-  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the two fists meeting in the air over the Moon, close. */
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): the two of them close, eye beams locked. */
   const liveFrame = useCurrentFrame();
   const F = thumb ? 2 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
@@ -615,6 +615,42 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     );
   };
 
+  // ============================================================ the thumbnail: the two of them close, eye beams locked between them
+  const thumbShot = (text: string) => {
+    const sPose = FIGHT.beamUpPush;
+    const nPose = FIGHT.beamDown;
+    const eS: [number, number] = [-0.92, 3.75];
+    const eN: [number, number] = [0.78, 6.8];
+    const a = heroJoints("superman", sPose).head(HERO_EYE_SIDE[0], HERO_EYE_SIDE[1]);
+    const b = heroJoints("sentry", nPose).head(HERO_EYE_SIDE[0], HERO_EYE_SIDE[1]);
+    const M: [number, number] = [lerp(eS[0], eN[0], 0.5), lerp(eS[1], eN[1], 0.5)];
+    const ang = Math.atan2(eN[1] - eS[1], eN[0] - eS[0]);
+    const cam: CameraShot = { position: [-0.5, 3.6, 7.5], lookAt: [0, 4.75, 0], fov: 50, roll: -3 };
+    return (
+      <>
+        <CineStage {...stage} camera={cam} lens={{ focus: 7.6, blur: 11, k: 1.5, far: 0.36 }}>
+          {moon({ earth: { at: [-30, 74, -160], r: 20 } })}
+          <pointLight position={[M[0], M[1], 1.0]} color="#FFD98A" intensity={46} distance={40} decay={1.7} />
+          <group position={[eN[0] + b[0], eN[1] - b[1], 0]}>{HR("sentry", { pose: nPose, facing: -1, glow: 0.9, mood: "angry", expr: "shout", wind: 0.55 })}</group>
+          <group position={[eS[0] - a[0], eS[1] - a[1], 0.05]}>{HR("superman", { pose: sPose, glow: 0.9, mood: "angry", expr: "shout", wind: 0.5 })}</group>
+          <HeatBeam frame={6} from={eS} to={M} z={0.14} width={0.3} hitting={false} eye={0.22} seed="hb-s" />
+          <HeatBeam frame={6} from={eN} to={M} z={0.13} width={0.3} hitting={false} eye={0.22} seed="hb-n" {...GOLD} />
+          <Impact frame={5} start={0} at={[M[0], M[1], 0.3]} size={0.44} color={SUN} hot="#FF5A2A" life={12} rays={18} sparks={14} />
+          <PressureArcs frame={3} at={[M[0], M[1], -0.25]} angle={ang} size={0.95} />
+          {[0, 1, 2, 3].map((i) => {
+            const q = random(`th-bz-${i}`) * Math.PI * 2;
+            return <Bolt3D key={i} seed={`th-${i}`} from={[M[0], M[1], 0.2]} to={[M[0] + Math.cos(q) * 1.5, M[1] + Math.sin(q) * 1.5, 0.3]} color={i % 2 ? SUN : "#FF9A6A"} radius={0.034} segments={6} jag={0.16} outlineWidth={0.016} />;
+          })}
+          <Flare at={[M[0], M[1], -0.35]} size={2.6} color="#FFE2A0" power={3} k={0.35} />
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.42} seed={3} color="#FFFFFF" inner={520} count={22} thickness={1.4} opacity={0.3} />
+        {text.split("|").map((line, i) => (
+          <ActionWord key={i} text={line} x={w * [0.52, 0.56][i % 2]} y={h * [0.8, 0.895][i % 2]} start={-40} size={[210, 270][i % 2]} rotate={-6} color={i % 2 ? SUN : "#FFFFFF"} shadow="#14101E" />
+        ))}
+      </>
+    );
+  };
+
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
     { from: 0, render: fightShot(false) },
     { from: C.suns, push: "left", render: sunsShot },
@@ -631,6 +667,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
   const GUT = 26;
 
+  if (thumb) return <AbsoluteFill style={{ background: "#000000", fontFamily: COMIC_FONT }}>{thumbShot(thumb)}</AbsoluteFill>;
   return (
     <AbsoluteFill style={{ background: "#FFFFFF", fontFamily: COMIC_FONT }}>
       {shots.map((s, i) => {
