@@ -211,24 +211,24 @@ const SUPER: FKey[] = [
   // "...it's not even close": both fire, the beams lock. t = 0 is frame 0 of the video.
   { t: -16, pose: P.beamUp, at: SB, ease: "snap", glow: 1, expr: "shout" },
   { t: 0, pose: P.beamUp, at: SB },
-  { t: 7, pose: P.beamUpPush, at: [SB[0] + 0.14, SB[1] + 0.16] },
-  { t: 14, pose: P.beamUpBack, at: [SB[0] - 0.2, SB[1] - 0.22], expr: "grit" },
-  // he breaks off, goes under the beam and comes up beneath him
-  { t: 18, pose: P.punch, at: [0.0, 1.95], fly: -12, ease: "in", glow: 0.6 },
-  { t: 20, pose: P.cock, at: [0.45, 2.6], face: 1, turn: -6, ease: "out", glow: 0.5 },
-  { t: 25, pose: P.upper, fist: [1.14, 7.34], face: 1, turn: -8, ease: "in", expr: "shout" }, // the uppercut lands
-  { t: 31, pose: P.upper, fist: [1.2, 7.6], turn: -8, ease: "out" }, // ...and he hangs there on it
-  { t: 38, pose: P.hover, at: [0.8, 6.3], turn: 0, face: -1, mood: "angry", expr: "grit" }, // "Sentry": looks up for him
-  { t: 44, pose: P.block, at: [0.75, 6.2], face: -1 },
-  { t: 49, pose: P.block, at: [0.75, 6.15] },
-  { t: 50, pose: P.hammerDown, at: [0.72, 5.9], turn: 30, face: -1, ease: "snap", expr: "pain" }, // hammered
-  { t: 56, pose: P.fall, at: [0.3, 1.5], turn: 150, face: -1, ease: "in" },
-  { t: 57, pose: P.crouch, ground: 0.3, turn: 0, face: 1, ease: "snap" }, // "Somebody's": into the ground
-  { t: 66, pose: P.crouch, ground: 0.3 },
-  { t: 76, pose: P.rise, ground: 0.3, expr: "grit" }, // gets up, eyes on him
-  { t: 86, pose: P.hover, at: [-0.9, 3.3], turn: 0 },
-  { t: 100, pose: P.hover, at: [-1.4, 4.7], expr: null, glow: 0.6 },
-  { t: 107, pose: P.wind, at: [-1.55, 4.55], turn: XA - 90, glow: 1, expr: "grit" },
+  { t: 9, pose: P.beamUpPush, at: [SB[0] + 0.14, SB[1] + 0.16] },
+  { t: 18, pose: P.beamUpBack, at: [SB[0] - 0.2, SB[1] - 0.22], expr: "grit" },
+  { t: 27, pose: P.beamUp, at: SB, expr: "shout" },
+  // the beams burst apart
+  { t: 28, pose: P.beamUpBack, at: [SB[0] - 0.12, SB[1] - 0.1], ease: "snap", glow: 0.6, expr: "grit" },
+  { t: 33, pose: mix(P.hover, P.beamUpBack, 0.4), at: [SB[0] - 0.3, SB[1] - 0.1], ease: "out", glow: 0.5 },
+  // "Sentry": he comes in and lands one
+  { t: 41, pose: P.cock, at: [-1.4, 4.3] },
+  { t: 47, pose: P.jab, fist: [0.86, 5.62], ease: "in", expr: "shout" },
+  { t: 54, pose: P.jab, fist: [0.9, 5.64] },
+  { t: 62, pose: P.hover, at: [-0.6, 4.9], expr: "grit" },
+  { t: 66, pose: P.hover, at: [-0.6, 4.9], mood: "wide", expr: null },
+  // ...and takes one back
+  { t: 67, pose: P.recoil, at: [-0.66, 4.95], turn: 20, ease: "snap", expr: "pain", mood: "angry" },
+  { t: 75, pose: P.recoil, at: [-1.5, 4.55], turn: 34, ease: "out" },
+  { t: 85, pose: P.hover, at: [-1.45, 4.6], turn: 0, expr: "grit" },
+  { t: 100, pose: P.hover, at: [-1.4, 4.7], glow: 0.6 },
+  { t: 107, pose: P.wind, at: [-1.55, 4.55], turn: XA - 90, glow: 1 },
   // "...has to lose": the cross-counter
   { t: 113, pose: P.cross, fist: xS, fly: XA, ease: "in", expr: "shout" },
   { t: 114, pose: P.crossHit, fist: [xS[0] - 0.02, xS[1] - 0.02], turn: XA - 90, expr: "pain", ease: "snap" },
@@ -251,21 +251,20 @@ const SENTRY: FKey[] = [
   { t: -19, pose: mix(P.hover, P.beamDownBack, 0.6), at: [NB[0] + 0.08, NB[1] + 0.06], glow: 0.97, expr: "grit" },
   { t: -16, pose: P.beamDown, at: NB, ease: "snap", glow: 1, expr: "shout" },
   { t: 0, pose: P.beamDown, at: NB },
-  { t: 7, pose: P.beamDownBack, at: [NB[0] + 0.14, NB[1] + 0.16], expr: "grit" },
-  { t: 14, pose: P.beamDownPush, at: [NB[0] - 0.16, NB[1] - 0.18], expr: "shout" },
-  { t: 21, pose: P.beamDownPush, at: [NB[0] - 0.1, NB[1] - 0.1] },
-  { t: 23, pose: P.beamDown, at: [NB[0] - 0.06, NB[1] - 0.1], mood: "wide", expr: null, glow: 0.6 },
-  { t: 25, pose: P.recoil, at: [1.5, 6.75], turn: -26, ease: "snap", expr: "pain", mood: "angry" }, // uppercut
-  { t: 33, pose: P.recoil, at: [0.5, 8.3], turn: -64, ease: "out" },
-  { t: 38, pose: P.hover, at: [0.6, 8.6], turn: 0, expr: "grit" }, // "Sentry": rights himself above
-  { t: 44, pose: P.hammerUp, at: [1.75, 8.5], face: -1, turn: 0, expr: "shout" }, // both fists up
-  { t: 48, pose: P.hammerUp, at: [1.75, 8.6] },
-  { t: 50, pose: P.hammerDown, fist: [0.58, 7.1], ease: "in" }, // the hammer
-  { t: 55, pose: P.hammerDown, fist: [0.56, 7.0], expr: "grit" },
-  { t: 64, pose: P.hover, at: [1.5, 5.2], turn: 0 },
-  { t: 78, pose: P.hover, at: [1.55, 5.0], expr: "grin" }, // waits for him
-  { t: 92, pose: P.hover, at: [1.65, 7.6], expr: null },
-  { t: 100, pose: P.hover, at: [1.7, 8.4] },
+  { t: 9, pose: P.beamDownBack, at: [NB[0] + 0.14, NB[1] + 0.16], expr: "grit" },
+  { t: 18, pose: P.beamDownPush, at: [NB[0] - 0.16, NB[1] - 0.18], expr: "shout" },
+  { t: 27, pose: P.beamDown, at: NB },
+  { t: 28, pose: P.beamDownBack, at: [NB[0] + 0.12, NB[1] + 0.1], ease: "snap", glow: 0.6, expr: "grit" },
+  { t: 33, pose: mix(P.hover, P.beamDownBack, 0.4), at: [NB[0] + 0.25, NB[1] + 0.1], ease: "out" },
+  { t: 42, pose: P.hover, at: [1.15, 4.6], mood: "angry" },
+  { t: 46, pose: P.hover, at: [1.12, 4.6], mood: "wide", expr: null },
+  { t: 47, pose: P.recoil, at: [1.18, 4.66], turn: -20, ease: "snap", expr: "pain", mood: "angry" }, // punched
+  { t: 55, pose: P.recoil, at: [1.75, 5.25], turn: -34, ease: "out" },
+  { t: 61, pose: P.cock, at: [1.7, 5.2], turn: 0, expr: "grit" },
+  { t: 67, pose: P.jab, fist: [-0.34, 5.92], ease: "in", expr: "shout" }, // lands his own
+  { t: 74, pose: P.jab, fist: [-0.38, 5.94] },
+  { t: 84, pose: P.hover, at: [1.2, 5.9], expr: "grin" },
+  { t: 100, pose: P.hover, at: [1.7, 8.4], expr: null },
   { t: 107, pose: P.wind, at: [1.75, 8.55], turn: 110, expr: "shout", glow: 1 },
   { t: 113, pose: P.cross, fist: xN, fly: XA + 180, face: 1, ease: "in" },
   { t: 114, pose: P.crossHit, fist: [xN[0] + 0.02, xN[1] + 0.02], turn: XA + 90, face: 1, expr: "pain", ease: "snap" },
@@ -281,20 +280,19 @@ export type Hit = { t: number; at: Pt; kind: "hit" | "block" | "ground" | "big" 
 export const HITS: Hit[] = [
   { t: -76, at: [-0.64, 5.32], kind: "hit", size: 0.9 },
   { t: -64, at: [0.52, 5.84], kind: "hit", size: 1.0 },
-  { t: 25, at: [1.16, 7.38], kind: "hit", size: 1.05 },
-  { t: 50, at: [0.6, 7.1], kind: "hit", size: 1.1 },
-  { t: 57, at: [0.3, 0.2], kind: "ground", size: 1.3 },
+  { t: 47, at: [0.88, 5.64], kind: "hit", size: 1.0 },
+  { t: 67, at: [-0.36, 5.94], kind: "hit", size: 1.0 },
   { t: 113, at: XC, kind: "big", size: 1.5 },
 ];
 
 /** The two beams locked on each other: when they are firing and where along the line between the eyes they meet. */
-export const LOCK = { from: -16, to: 14, reach: 3 };
+export const LOCK = { from: -16, to: 28, reach: 3 };
 export const lockAt = (t: number) => {
-  const k = t <= 0 ? 0.5 : t <= 7 ? 0.5 + 0.13 * EZ.io(t / 7) : 0.63 - 0.36 * EZ.in((t - 7) / 7);
+  const k = t <= 0 ? 0.5 : t <= 9 ? 0.5 + 0.13 * EZ.io(t / 9) : t <= 18 ? 0.63 - 0.3 * EZ.io((t - 9) / 9) : 0.33 + 0.17 * EZ.io((t - 18) / 9);
   return k + 0.012 * Math.sin(t * 2.3) + 0.008 * Math.sin(t * 3.7 + 1);
 };
 /** After the lock breaks the Sentry's beam rakes after Superman along the ground. */
-export const CHASE = { from: 14, to: 22 };
+export const CHASE = { from: 0, to: 0 };
 /** The camera follows the two of them: what it looks at and how far back it sits. */
 export const fightCam = (t: number) => {
   let x = 0;

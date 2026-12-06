@@ -104,7 +104,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     const { S, N } = fighters(t);
     const c0 = fightCam(t);
     const hh = c0.R * Math.tan(25 * DEG);
-    const low = track(t, [[51, 0], [58, 1], [74, 1], [86, 0]]);
+    const low = 0;
     const lookY = lerp(c0.y - 0.09 * c0.R, 0.32 * hh, low);
     const cam = orb([c0.x, lookY, 0], 5 * Math.sin(t * 0.045), c0.R, Math.max(0.9, lookY - 2.2), 50, 2.5 * Math.sin(t * 0.06 + 1));
     const speedOf = (who: "S" | "N", tt: number) => {
@@ -136,6 +136,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     let glare = 0;
     let glareAt: [number, number] = [0, 5];
     let rumble = 0;
+    const shakes0: [number, number][] = [];
     if (t >= LOCK.from && t < LOCK.to) {
       const r = clamp01((t - LOCK.from) / LOCK.reach);
       const M = at2(S.eye, N.eye, lockAt(t));
@@ -159,6 +160,18 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
       fx.push(<Impact key="lk-1" frame={t} start={-2} at={[M[0], M[1], -0.3]} size={0.66} color={SUN} hot="#FF5A2A" life={11} rays={16} sparks={12} />);
       fx.push(<AirRing key="lk-r" frame={t} start={-2} at={[M[0], M[1], -0.2]} size={2.6} life={13} />);
     }
+    if (t >= LOCK.to && t < LOCK.to + 22) {
+      // the lock breaks: one burst where the beams met
+      const sn = fighters(LOCK.to - 1);
+      const M = at2(sn.S.eye, sn.N.eye, lockAt(LOCK.to - 1));
+      fx.push(<Impact key="lk-b" frame={t} start={LOCK.to} at={[M[0], M[1], -0.3]} size={1.0} color={SUN} hot="#FF5A2A" life={12} rays={18} sparks={16} />);
+      fx.push(<AirRing key="lk-br" frame={t} start={LOCK.to} at={[M[0], M[1], -0.2]} size={3.4} life={14} />);
+      shakes0.push(shake(F, LOCK.to + T0, { amp: 14, dur: 10, seed: "lkb" }));
+      if (t < LOCK.to + 8) {
+        glare = 0.5 * Math.exp(-(t - LOCK.to) / 3);
+        glareAt = M;
+      }
+    }
     if (t >= CHASE.from && t < CHASE.to) {
       const tg = fighters(t - 2.5).S.at;
       const d: [number, number] = [tg[0] - N.eye[0], tg[1] - N.eye[1]];
@@ -173,7 +186,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     // --- the blows
     let flash = 0;
     let lines = 0;
-    const shakes: [number, number][] = [rumble ? [(random(`fr-x-${t}`) - 0.5) * 2 * rumble, (random(`fr-y-${t}`) - 0.5) * 2 * rumble] : [0, 0]];
+    const shakes: [number, number][] = [...shakes0, rumble ? [(random(`fr-x-${t}`) - 0.5) * 2 * rumble, (random(`fr-y-${t}`) - 0.5) * 2 * rumble] : [0, 0]];
     for (const hx of HITS) {
       const d = t - hx.t;
       if (d < -1 || d > 40) continue;

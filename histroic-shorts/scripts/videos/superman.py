@@ -22,7 +22,7 @@ def audio(C, FPS):
     effects = [
         # the opening fight (the scene's own clock in supermanFight.ts starts at frame 0): the two beams locked,
         # then only the blows that land, and the cross-counter on "lose"
-        ("laser", 0, .5, 0.0, dict(dur=21 / FPS)), ("impact", 25, .5, 0.2), ("impact", 50, .45, 0.1), ("boom", 57, .55, 0.0),
+        ("laser", 0, .5, 0.0, dict(dur=28 / FPS)), ("burst", 28, .4, 0.0), ("impact", 47, .5, 0.2), ("impact", 67, .5, -0.2),
         ("clash", C["lose"], .8, 0.0),
         ("stamp", C["suns"] + 3, .45, 0.0), ("blast", C["exploding"], .5, 0.0),
         ("ping", C["oneWord"], .35, 0.0),
