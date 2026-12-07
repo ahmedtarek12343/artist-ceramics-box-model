@@ -3,8 +3,10 @@ import { ThreeCanvas } from "@remotion/three";
 import React, { useEffect, useMemo, useRef } from "react";
 import { useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
+import { GTAOPass } from "three/examples/jsm/postprocessing/GTAOPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { CameraShot } from "./ComicStage";
+import { CARD_MARK } from "./materials";
 
 const NEAR = 0.2;
 const FAR = 900;
@@ -56,9 +58,66 @@ export type CinePostProps = {
   contrast?: number;
   /** Colour the shadows lean to. */
   shadowTint?: string;
+  /**
+   * "lit": the production look. AgX colour, ambient occlusion in the corners and under the feet, and the flat
+   * character cards lit by the set (its light colour, a soft key that rounds them, a rim that lifts them off the
+   * background). Off by default so older videos render as they were.
+   */
+  look?: "lit";
+  cardLight?: CardLight;
+  /** Ambient occlusion strength (lit look). */
+  ao?: number;
+};
+
+/** How the set's light falls on the character cards. Directions are in world space, pointing toward the light. */
+export type CardLight = {
+  /** The colour of the light on the characters (multiplies their drawn colours; can go above 1). */
+  tint?: string;
+  tintK?: number;
+  key?: [number, number, number];
+  /** How much the key rounds the cards (0 = flat). */
+  keyK?: number;
+  rim?: string;
+  rimDir?: [number, number, number];
+  rimK?: number;
 };
 
 const VERT = "varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }";
+
+// The lit look: ambient occlusion on everything, then the character cards (alpha 0 in the scene buffer) get the set's
+// light. A soft disc of the card mask round each pixel gives a 2D normal: it rounds the cards toward the key light and
+// puts a thin rim on the edges that face the rim light.
+const LIT_FRAG = /* glsl */ `
+  uniform sampler2D tScene; uniform sampler2D tAO; uniform vec2 uRes; uniform float uR;
+  uniform float uAO; uniform vec3 uTint; uniform vec2 uKey; uniform float uKeyK; uniform vec3 uRim; uniform vec2 uRimDir; uniform float uRimK;
+  varying vec2 vUv;
+  void main(){
+    vec4 s = texture2D(tScene, vUv);
+    float m = clamp(1.0 - s.a, 0.0, 1.0);
+    float ao = texture2D(tAO, vUv).r;
+    vec3 col = s.rgb * mix(1.0, ao, uAO * (1.0 - 0.45 * m));
+    if (m < 0.004) { gl_FragColor = vec4(col, 1.0); return; }
+    vec2 g = vec2(0.0); float sum = 0.0;
+    const int N = 28;
+    for (int i = 0; i < N; i++) {
+      float fi = float(i) + 0.5;
+      float a = fi * 2.39996323;
+      vec2 o = vec2(cos(a), sin(a)) * sqrt(fi / float(N));
+      float mi = clamp(1.0 - texture2D(tScene, vUv + o * uR / uRes).a, 0.0, 1.0);
+      g += o * mi; sum += mi;
+    }
+    float cover = sum / float(N);
+    vec2 out2 = -g / float(N) * 2.2;
+    vec3 n = normalize(vec3(out2 * 1.5, 1.0));
+    vec3 L = normalize(vec3(uKey, 0.55));
+    float lam = dot(n, L);
+    float form = 1.0 + uKeyK * (lam - dot(vec3(0.0, 0.0, 1.0), L));
+    float edge = smoothstep(0.8, 0.5, cover);
+    float rd = length(out2) > 1e-4 ? max(dot(normalize(out2), normalize(uRimDir + 1e-5)), 0.0) : 0.0;
+    float rim = edge * rd * rd;
+    vec3 lit = col * uTint * form + uRim * uRimK * rim;
+    gl_FragColor = vec4(mix(col, lit, m), 1.0);
+  }`;
 
 // Depth of field in one gather pass: each tap counts only if its own blur circle reaches this pixel.
 const DOF_FRAG = /* glsl */ `
@@ -98,7 +157,26 @@ const OUT_FRAG = /* glsl */ `
   uniform sampler2D tColor; uniform vec2 uRes;
   uniform float uExposure; uniform float uFlash; uniform vec3 uFlashColor;
   uniform float uVig; uniform float uGrain; uniform float uGrainSeed; uniform float uSat; uniform float uContrast; uniform vec3 uShadowTint;
+  uniform float uAgx;
   varying vec2 vUv;
+  // AgX (the view transform Blender uses), with its "punchy" look so the cartoon colours keep their life
+  vec3 agxContrast(vec3 x){ vec3 x2 = x * x; vec3 x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
+  vec3 agx(vec3 color){
+    const mat3 toRec2020 = mat3(vec3(0.6274, 0.0691, 0.0164), vec3(0.3293, 0.9195, 0.0880), vec3(0.0433, 0.0113, 0.8956));
+    const mat3 fromRec2020 = mat3(vec3(1.6605, -0.1246, -0.0182), vec3(-0.5876, 1.1329, -0.1006), vec3(-0.0728, -0.0083, 1.1187));
+    const mat3 inset = mat3(vec3(0.856627153315983, 0.137318972929847, 0.11189821299995), vec3(0.0951212405381588, 0.761241990602591, 0.0767994186031903), vec3(0.0482516061458583, 0.101439036467562, 0.811302368396859));
+    const mat3 outset = mat3(vec3(1.1271005818144368, -0.1413297634984383, -0.14132976349843826), vec3(-0.11060664309660323, 1.157823702216272, -0.11060664309660294), vec3(-0.016493938717834573, -0.016493938717834257, 1.2519364065950405));
+    const float minEv = -12.47393; const float maxEv = 4.026069;
+    color = inset * (toRec2020 * color);
+    color = clamp((log2(max(color, 1e-10)) - minEv) / (maxEv - minEv), 0.0, 1.0);
+    color = agxContrast(color);
+    float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+    color = pow(max(color, 0.0), vec3(1.35));
+    color = luma + 1.4 * (color - luma);
+    color = outset * color;
+    color = pow(max(vec3(0.0), color), vec3(2.2));
+    return clamp(fromRec2020 * color, 0.0, 1.0);
+  }
   float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx) * 0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
   // Khronos neutral tone map: colours below ~0.76 pass untouched, highlights roll off without going grey
   vec3 neutral(vec3 color){
@@ -122,7 +200,7 @@ const OUT_FRAG = /* glsl */ `
     vec3 col = vec3(texture2D(tColor, vUv + ca).r, texture2D(tColor, vUv).g, texture2D(tColor, vUv - ca).b);
     col *= uExposure * (1.0 + uFlash * 0.6);
     col = mix(col, uFlashColor * 1.4, uFlash * 0.16);
-    col = neutral(col);
+    col = uAgx > 0.5 ? agx(col) : neutral(col);
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
     col = mix(vec3(l), col, uSat);
     col = mix(col, col * col * (3.0 - 2.0 * col), uContrast);
@@ -152,24 +230,35 @@ const CinePost: React.FC<CinePostProps> = (props) => {
       depthWrite: false,
     });
     const out = new THREE.ShaderMaterial({
-      uniforms: { tColor: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uExposure: { value: 1 }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color("#FFFFFF") }, uVig: { value: 0.3 }, uGrain: { value: 0 }, uGrainSeed: { value: 0 }, uSat: { value: 1 }, uContrast: { value: 0 }, uShadowTint: { value: new THREE.Color("#000000") } },
+      uniforms: { tColor: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uExposure: { value: 1 }, uFlash: { value: 0 }, uFlashColor: { value: new THREE.Color("#FFFFFF") }, uVig: { value: 0.3 }, uGrain: { value: 0 }, uGrainSeed: { value: 0 }, uSat: { value: 1 }, uContrast: { value: 0 }, uShadowTint: { value: new THREE.Color("#000000") }, uAgx: { value: 0 } },
       vertexShader: VERT,
       fragmentShader: OUT_FRAG,
       depthTest: false,
       depthWrite: false,
     });
+    const lit = new THREE.ShaderMaterial({
+      uniforms: { tScene: { value: null }, tAO: { value: null }, uRes: { value: new THREE.Vector2(1, 1) }, uR: { value: 20 }, uAO: { value: 1 }, uTint: { value: new THREE.Color("#FFFFFF") }, uKey: { value: new THREE.Vector2(-0.5, 0.8) }, uKeyK: { value: 0.4 }, uRim: { value: new THREE.Color("#FFFFFF") }, uRimDir: { value: new THREE.Vector2(1, 0.3) }, uRimK: { value: 0.6 } },
+      vertexShader: VERT,
+      fragmentShader: LIT_FRAG,
+      depthTest: false,
+      depthWrite: false,
+    });
+    const rtLit = new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, depthBuffer: false });
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), dof);
     quad.frustumCulled = false;
     const s = new THREE.Scene();
     s.add(quad);
     const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.6, 0.6, 1.0);
-    return { depth, rtScene, rtA, rtB, dof, out, quad, scene: s, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), bloom };
+    return { depth, rtScene, rtA, rtB, rtLit, dof, out, lit, quad, scene: s, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), bloom, gtao: null as GTAOPass | null };
   }, []);
   useEffect(
     () => () => {
       kit.rtScene.dispose();
       kit.rtA.dispose();
       kit.rtB.dispose();
+      kit.rtLit.dispose();
+      kit.lit.dispose();
+      kit.gtao?.dispose();
       kit.depth.dispose();
       kit.dof.dispose();
       kit.out.dispose();
@@ -185,17 +274,54 @@ const CinePost: React.FC<CinePostProps> = (props) => {
       kit.rtScene.setSize(size.x, size.y);
       kit.rtA.setSize(size.x, size.y);
       kit.rtB.setSize(size.x, size.y);
+      kit.rtLit.setSize(size.x, size.y);
       kit.bloom.setSize(size.x, size.y);
+      kit.gtao?.setSize(size.x, size.y);
     }
-    const { lens, exposure = 1, bloom = 0.55, bloomRadius = 0.6, bloomThreshold = 1.0, flash = 0, flashColor = "#FFFFFF", vignette = 0.34, grain = 0.012, grainSeed = 0, saturation = 1.06, contrast = 0.22, shadowTint = "#2A3A7A" } = p.current;
+    const { lens, exposure = 1, bloom = 0.55, bloomRadius = 0.6, bloomThreshold = 1.0, flash = 0, flashColor = "#FFFFFF", vignette = 0.34, grain = 0.012, grainSeed = 0, saturation = 1.06, contrast = 0.22, shadowTint = "#2A3A7A", look, cardLight, ao = 1 } = p.current;
     const px = size.x / 1080;
-    // 1: the scene, in linear HDR, with its depth
+    const lit = look === "lit";
+    // 1: the scene, in linear HDR, with its depth (in the lit look the cards mark themselves with alpha 0)
+    CARD_MARK.value = lit ? 1 : 0;
     gl.setRenderTarget(kit.rtScene);
     gl.clear();
     gl.render(scene, camera);
+    CARD_MARK.value = 0;
+    let colorTex = kit.rtScene.texture;
+    if (lit) {
+      // 1b: ambient occlusion from the depth, then the set's light on the cards
+      if (!kit.gtao) {
+        kit.gtao = new GTAOPass(scene, camera, size.x, size.y, { depthTexture: kit.depth });
+        kit.gtao.output = GTAOPass.OUTPUT.Off;
+        kit.gtao.updateGtaoMaterial({ radius: 0.7, distanceExponent: 1.4, thickness: 1.2, scale: 1.0, samples: 16, distanceFallOff: 0.6 });
+        kit.gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 6, rings: 2, samples: 16 });
+      }
+      kit.gtao.render(gl, kit.rtLit, kit.rtScene, 0, false);
+      const l = kit.lit.uniforms;
+      const cl = cardLight ?? {};
+      const toView = (v: [number, number, number] | undefined, def: [number, number, number]) => {
+        const w = new THREE.Vector3(...(v ?? def)).normalize().transformDirection(camera.matrixWorldInverse);
+        return new THREE.Vector2(w.x, w.y);
+      };
+      l.tScene.value = kit.rtScene.texture;
+      l.tAO.value = kit.gtao.pdRenderTarget.texture;
+      l.uRes.value.copy(size);
+      l.uR.value = 16 * px;
+      l.uAO.value = ao;
+      l.uTint.value.set(cl.tint ?? "#FFFFFF").multiplyScalar(cl.tintK ?? 1);
+      l.uKey.value.copy(toView(cl.key, [-0.5, 0.8, 0.6]));
+      l.uKeyK.value = cl.keyK ?? 0.45;
+      l.uRim.value.set(cl.rim ?? "#FFFFFF");
+      l.uRimDir.value.copy(toView(cl.rimDir, [0.6, 0.4, -0.7]));
+      l.uRimK.value = cl.rimK ?? 0.7;
+      kit.quad.material = kit.lit;
+      gl.setRenderTarget(kit.rtLit);
+      gl.render(kit.scene, kit.cam);
+      colorTex = kit.rtLit.texture;
+    }
     // 2: the lens blur
     const d = kit.dof.uniforms;
-    d.tScene.value = kit.rtScene.texture;
+    d.tScene.value = colorTex;
     d.tDepth.value = kit.depth;
     d.uRes.value.copy(size);
     d.uFocus.value = lens?.focus ?? 10;
@@ -225,6 +351,7 @@ const CinePost: React.FC<CinePostProps> = (props) => {
     o.uSat.value = saturation;
     o.uContrast.value = contrast;
     o.uShadowTint.value.set(shadowTint);
+    o.uAgx.value = lit ? 1 : 0;
     kit.quad.material = kit.out;
     gl.setRenderTarget(null);
     gl.render(kit.scene, kit.cam);
@@ -357,4 +484,28 @@ export const Clip: React.FC<{ normal: [number, number, number]; point: [number, 
     });
   }, -2);
   return <group ref={ref}>{children}</group>;
+};
+
+/**
+ * Image-based light from a sky material: the sky is baked once into a prefiltered environment map, so every standard
+ * material gets soft fill from the sky's colours and real reflections (car paint, metal, glass), as in Blender's world light.
+ */
+export const SkyEnv: React.FC<{ material: THREE.Material; intensity?: number; name: string }> = ({ material, intensity = 0.6, name }) => {
+  const { gl, scene } = useThree();
+  const tex = useMemo(() => {
+    const pm = new THREE.PMREMGenerator(gl);
+    const s = new THREE.Scene();
+    s.add(new THREE.Mesh(new THREE.SphereGeometry(20, 48, 24), material));
+    const rt = pm.fromScene(s, 0, 0.1, 100);
+    pm.dispose();
+    return rt;
+    // one bake per sky
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gl, name]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  useFrame(() => {
+    scene.environment = tex.texture;
+    scene.environmentIntensity = intensity;
+  }, -3);
+  return null;
 };

@@ -179,8 +179,28 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
   if (cuff) out.push(c.detail(seg(up(0.1), up(0.175), 0.088, 0.092), cuff, `cuff${k}`, 0.012, 1));
   return out;
 };
-/** Boots on the legs this layer covers: both from the front, the near leg in side view (the far one goes in the `far` layer). */
-const boots = (c: FigureCtx, color: string, cuff?: string): React.ReactNode[] => (isSide(c) ? bootOf(c, "legR", color, cuff) : [...bootOf(c, "legL", color, cuff), ...bootOf(c, "legR", color, cuff)]);
+/** Trousers worn over the boots: the hem flares a little and covers the boot shaft, so only the foot shows under it. */
+const hemOf = (c: FigureCtx, k: "legL" | "legR", color: string): React.ReactNode[] => {
+  const Lg = c.S[k];
+  const [ax, ay] = Lg.ankle;
+  const dl = Math.hypot(Lg.knee[0] - ax, Lg.knee[1] - ay) || 1;
+  const d: Pt = [(Lg.knee[0] - ax) / dl, (Lg.knee[1] - ay) / dl];
+  const up = (t: number): Pt => [ax + d[0] * t, ay + d[1] * t];
+  const n: Pt = [-d[1], d[0]];
+  const at = (t: number, w: number): Pt => [ax + d[0] * t + n[0] * w, ay + d[1] * t + n[1] * w];
+  return [
+    c.shape(seg(up(0.045), up(0.34), 0.092, 0.058), color, `hem${k}`, { smoothing: 1 }),
+    // the fold where the hem breaks over the boot, and a soft shadow under it
+    c.detail(seg(up(0.05), up(0.1), 0.09, 0.086), shadeOf(color, 0.25), `hemsh${k}`, 0, 1),
+    c.stroke([at(0.06, -0.085), at(0.052, 0), at(0.06, 0.085)], 0.014, `hemln${k}`, shadeOf(color, 0.55)),
+    c.stroke([at(0.2, -0.05), at(0.14, -0.02)], 0.008, `hemcr${k}`, shadeOf(color, 0.4)),
+  ];
+};
+/** Boots on the legs this layer covers: both from the front, the near leg in side view (the far one goes in the `far` layer). `hem` puts the trousers over them. */
+const boots = (c: FigureCtx, color: string, cuff?: string, hem?: string): React.ReactNode[] => {
+  const legs: ("legL" | "legR")[] = isSide(c) ? ["legR"] : ["legL", "legR"];
+  return legs.flatMap((k) => [...bootOf(c, k, color, hem ? undefined : cuff), ...(hem ? hemOf(c, k, hem) : [])]);
+};
 const cuffOf = (c: FigureCtx, k: "armL" | "armR", color: string): React.ReactNode => {
   const A = c.S[k];
   const t = 0.72;
@@ -1658,7 +1678,7 @@ const DEFS: Record<HeroWho, Def> = {
         ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.02), sp(sd * 0.22, 0.94), sp(sd * 0.12, 0.72)], "#22262E", `lapel${sd}`, 0.01, 1)),
         ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.1, 1.0), sp(sd * 0.1, 0.06)], 0.01, `edge${sd}`, "#14101A")),
         c.detail([sp(-0.1, 0.12), sp(0.1, 0.12), sp(0.1, 0.05), sp(-0.1, 0.05)], "#4A3624", "belt", 0.008, 1),
-        ...boots(c, "#5A3A22", "#3A2414"),
+        ...boots(c, "#5A3A22", undefined, "#2E3A52"),
       ];
     },
     top: (c, x) => [...drawHeroFront(c, heroFace(STEVE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? hammer(c, c.S.armR.ha, c.S.armR.tip) : [])],
@@ -1697,7 +1717,7 @@ const DEFS: Record<HeroWho, Def> = {
         c.stroke([sp(0.11, 0.465), sp(0.155, 0.465)], 0.006, "idl2", "#5A4A3A"),
         c.stroke([sp(0.055, 0.41), sp(0.155, 0.41)], 0.006, "idl3", "#5A4A3A"),
         c.detail([sp(-0.2, 0.12), sp(0.2, 0.12), sp(0.2, 0.06), sp(-0.2, 0.06)], JD, "hem", 0.008, 1),
-        ...boots(c, "#221A14"),
+        ...boots(c, "#221A14", undefined, "#4E3C2C"),
         ...cuffs(c, JD),
       ];
     },

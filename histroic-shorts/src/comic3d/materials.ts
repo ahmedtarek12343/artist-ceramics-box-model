@@ -39,6 +39,11 @@ export const getToonMaterial = (color: string) => {
   return mat;
 };
 
+/**
+ * Set to 1 while a CineStage with the lit look renders: every card pixel then writes alpha 0, so the post pass
+ * can find the characters on screen and light them (form, rim, colour of the set's light). 0 everywhere else.
+ */
+export const CARD_MARK = { value: 0 };
 const inkCache = new Map<string, THREE.MeshBasicMaterial>();
 /**
  * Flat unlit colour for 2D cards. `shade` (0..1) is written to alpha: 1 = clean, lower = halftone dots.
@@ -50,10 +55,10 @@ export const getFlatMaterial = (color: string, shade = 1) => {
   const mat = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, toneMapped: false, fog: false });
   mat.opacity = shade; // carried to the shader's `opacity` uniform; the material stays opaque
   mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace(
-      "#include <dithering_fragment>",
-      "#include <dithering_fragment>\n  gl_FragColor.a = opacity;",
-    );
+    shader.uniforms.uCardMark = CARD_MARK;
+    shader.fragmentShader =
+      "uniform float uCardMark;\n" +
+      shader.fragmentShader.replace("#include <dithering_fragment>", "#include <dithering_fragment>\n  gl_FragColor.a = opacity * (1.0 - uCardMark);");
   };
   inkCache.set(key, mat);
   return mat;

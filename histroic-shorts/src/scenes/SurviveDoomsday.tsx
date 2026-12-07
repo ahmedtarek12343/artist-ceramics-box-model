@@ -5,7 +5,9 @@ import { Doom, DoomProps } from "../characters/Doom";
 import { mixPose, Pose } from "../characters/Figure";
 import { Hero, HeroProps, heroJoints, HeroWho, Mjolnir } from "../characters/Hero";
 import { raise } from "../characters/Witch";
-import { Casts, CineStage, Flare, Puff } from "../comic3d/CineStage";
+import { Casts, CineStage, Flare, Puff, SkyEnv } from "../comic3d/CineStage";
+import { dirtTex, grassTex, plankTex, shingleTex, sidingTex, stoneTex } from "../comic3d/textures";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Bolt3D, V3 } from "../comic3d/InkTube";
 import { ActionWord } from "../comic3d/overlays/ActionWord";
@@ -86,11 +88,55 @@ const Brazier: React.FC<{ at: V3; frame: number; k?: number; seed: string }> = (
   );
 };
 
+// a dark sky for the hall's world light: cold moonlight above, green firelight low down
+const hallSky = new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 vP; void main() { vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec3 vP; void main() { float y = vP.y; vec3 c = mix(vec3(0.05, 0.16, 0.06), vec3(0.16, 0.2, 0.34), smoothstep(-0.3, 0.6, y)); c += vec3(0.5, 0.6, 0.9) * pow(max(0.0, dot(vP, normalize(vec3(0.1, 0.5, -1.0)))), 12.0); gl_FragColor = vec4(c, 1.0); }`,
+  side: THREE.BackSide,
+  depthWrite: false,
+  fog: false,
+});
+let hallDressed = false;
+/** Stone blocks on the walls, pillars and dais, polished flags on the floor (made on first use: they need a canvas). */
+const dressHall = () => {
+  if (hallDressed) return;
+  hallDressed = true;
+  const st = stoneTex();
+  STONE.map = st;
+  STONE.bumpMap = st;
+  STONE.bumpScale = 2;
+  STONE.color.set("#FFFFFF");
+  const sd = st.clone();
+  sd.repeat.set(10, 5);
+  sd.needsUpdate = true;
+  STONE_D.map = sd;
+  STONE_D.bumpMap = sd;
+  STONE_D.bumpScale = 2;
+  STONE_D.color.set("#9A9AA8");
+  const fl = st.clone();
+  fl.repeat.set(10, 14);
+  fl.needsUpdate = true;
+  FLOOR.map = fl;
+  FLOOR.color.set("#B8B8C4");
+  FLOOR.roughness = 0.28;
+  FLOOR.metalness = 0.2;
+  const pt = st.clone();
+  pt.repeat.set(1.5, 6);
+  pt.needsUpdate = true;
+  PILLAR.map = pt;
+  PILLAR.bumpMap = pt;
+  PILLAR.bumpScale = 2;
+  [STONE, STONE_D, FLOOR, PILLAR].forEach((m) => (m.needsUpdate = true));
+};
+const PILLAR = new THREE.MeshStandardMaterial({ color: "#FFFFFF", roughness: 0.82 });
+
 const Hall: React.FC<{ frame: number; flash?: number; fire?: number }> = ({ frame, flash = 0, fire = 1 }) => {
+  dressHall();
   const dust = useMemo(() => Array.from({ length: 26 }, (_, i) => ({ x: (random(`hd-x${i}`) - 0.5) * 9, y: random(`hd-y${i}`) * 7, z: 3 - random(`hd-z${i}`) * 12, s: 0.03 + random(`hd-s${i}`) * 0.05 })), []);
   return (
     <>
-      <hemisphereLight args={["#5A6A9A", "#1A1016", 0.55 + 1.6 * flash]} />
+      <SkyEnv material={hallSky} name="hall" intensity={0.7} />
+      <hemisphereLight args={["#5A6A9A", "#1A1016", 0.3 + 1.6 * flash]} />
       {/* moonlight through the window behind Doom, and a cold key from the front */}
       <directionalLight position={[2, 9, -14]} intensity={2.4} color="#9AB4FF" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
         <orthographicCamera attach="shadow-camera" args={[-12, 12, 12, -12, 1, 50]} />
@@ -132,7 +178,7 @@ const Hall: React.FC<{ frame: number; flash?: number; fire?: number }> = ({ fram
       {/* two rows of pillars */}
       {[-1, 1].flatMap((sd) =>
         [-6.5, -2.5, 1.5, 5.5].map((z, i) => (
-          <mesh key={`p${sd}${i}`} position={[sd * 4.6, 7, z]} geometry={PILLAR_GEO} material={STONE} castShadow receiveShadow />
+          <mesh key={`p${sd}${i}`} position={[sd * 4.6, 7, z]} geometry={PILLAR_GEO} material={PILLAR} castShadow receiveShadow />
         )),
       )}
       {[-1, 1].flatMap((sd) => [-4.5, -0.5].map((z, i) => <Brazier key={`br${sd}${i}`} at={[sd * 3.3, 0, z]} frame={frame} k={fire} seed={`br${sd}${i}`} />))}
@@ -190,7 +236,7 @@ const goldenSky = new THREE.ShaderMaterial({
       float y = vP.y;
       vec3 hor = vec3(1.0, 0.66, 0.36); vec3 mid = vec3(0.95, 0.48, 0.42); vec3 top = vec3(0.24, 0.22, 0.46);
       vec3 c = y < 0.0 ? hor * 0.8 : mix(mix(hor, mid, smoothstep(0.0, 0.12, y)), top, smoothstep(0.1, 0.55, y));
-      float sun = max(0.0, dot(vP, normalize(vec3(-0.55, 0.06, -1.0))));
+      float sun = max(0.0, dot(vP, normalize(vec3(-0.83, 0.1, -0.55))));
       c += vec3(1.0, 0.78, 0.5) * (pow(sun, 60.0) * 1.6 + pow(sun, 8.0) * 0.35) * (0.7 + 0.3 * uWarm);
       gl_FragColor = vec4(c, 1.0);
     }`,
@@ -198,19 +244,6 @@ const goldenSky = new THREE.ShaderMaterial({
   depthWrite: false,
   fog: false,
 });
-const WALL = new THREE.MeshStandardMaterial({ color: "#E8DCC8", roughness: 0.85 });
-const ROOF = new THREE.MeshStandardMaterial({ color: "#6A2E2A", roughness: 0.8 });
-const WOOD = new THREE.MeshStandardMaterial({ color: "#8A6440", roughness: 0.85 });
-const GRASS = new THREE.MeshStandardMaterial({ color: "#8A9A4A", roughness: 0.95 });
-const TRUCK = new THREE.MeshStandardMaterial({ color: "#2E5E9A", roughness: 0.4, metalness: 0.3 });
-const TYRE = new THREE.MeshStandardMaterial({ color: "#1A1A1E", roughness: 0.9 });
-const LEAF = new THREE.MeshStandardMaterial({ color: "#4E6A2E", roughness: 0.9 });
-const ROOF_GEO = (() => {
-  const g = new THREE.CylinderGeometry(1, 1, 1, 3, 1);
-  g.rotateZ(Math.PI / 2);
-  return g;
-})();
-
 // the same farm under Doom's storm: slate clouds rolling, a sick green glow on the horizon, lightning
 const stormSky = new THREE.ShaderMaterial({
   uniforms: { uFlash: { value: 0 }, uT: { value: 0 } },
@@ -237,110 +270,254 @@ const stormSky = new THREE.ShaderMaterial({
   fog: false,
 });
 
-type FarmProps = { frame: number; warm?: number; storm?: boolean; flash?: number; truck?: { at: V3; ry: number; jolt?: number } };
-const Farm: React.FC<FarmProps> = ({ frame, warm = 1, storm = false, flash = 0, truck = { at: [-3.3, 0, -5.2], ry: 0.7, jolt: 0 } }) => {
+// materials for the farm, made on first use (their painted textures need the browser canvas)
+let FM: ReturnType<typeof makeFarmMats> | null = null;
+const makeFarmMats = () => {
+  const grass = grassTex(60);
+  const plank = plankTex();
+  const siding = sidingTex();
+  const shingle = shingleTex();
+  return {
+    ground: new THREE.MeshStandardMaterial({ map: grass, bumpMap: grass, bumpScale: 1.2, roughness: 0.96 }),
+    dirt: new THREE.MeshStandardMaterial({ map: dirtTex(), roughness: 0.98 }),
+    wall: new THREE.MeshStandardMaterial({ map: siding, bumpMap: siding, bumpScale: 2, roughness: 0.82 }),
+    roof: new THREE.MeshStandardMaterial({ map: shingle, bumpMap: shingle, bumpScale: 2, roughness: 0.85 }),
+    wood: new THREE.MeshStandardMaterial({ map: plank, bumpMap: plank, bumpScale: 1.5, roughness: 0.8 }),
+    trim: new THREE.MeshStandardMaterial({ color: "#F4EEE4", roughness: 0.55 }),
+    shutter: new THREE.MeshStandardMaterial({ color: "#3E5A46", roughness: 0.6 }),
+    door: new THREE.MeshStandardMaterial({ map: plankTex("#5A3A24"), roughness: 0.7 }),
+    brick: new THREE.MeshStandardMaterial({ color: "#8A4A3A", roughness: 0.9 }),
+    stone: new THREE.MeshStandardMaterial({ color: "#8E8A84", roughness: 0.95 }),
+    paint: new THREE.MeshPhysicalMaterial({ color: "#2E64A8", roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12 }),
+    glass: new THREE.MeshPhysicalMaterial({ color: "#1C2634", roughness: 0.05, metalness: 0.4, clearcoat: 1 }),
+    chrome: new THREE.MeshStandardMaterial({ color: "#D8DCE4", roughness: 0.18, metalness: 1 }),
+    tyre: new THREE.MeshStandardMaterial({ color: "#1A1A1E", roughness: 0.92 }),
+    grille: new THREE.MeshStandardMaterial({ color: "#16181E", roughness: 0.5, metalness: 0.6 }),
+    leaf: [new THREE.MeshStandardMaterial({ color: "#4E6A2E", roughness: 0.92 }), new THREE.MeshStandardMaterial({ color: "#5E7A34", roughness: 0.92 }), new THREE.MeshStandardMaterial({ color: "#3E5A28", roughness: 0.92 })],
+    blade: [new THREE.MeshStandardMaterial({ color: "#7E9440", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#6A8236", roughness: 0.9 }), new THREE.MeshStandardMaterial({ color: "#94A64C", roughness: 0.9 })],
+    hay: new THREE.MeshStandardMaterial({ color: "#D8B062", roughness: 0.95 }),
+  };
+};
+const farmMats = () => (FM ??= makeFarmMats());
+const RB = (w: number, h: number, d: number, r = 0.05) => new RoundedBoxGeometry(w, h, d, 3, r);
+const geoCache = new Map<string, THREE.BufferGeometry>();
+/** A bevelled box, cached by size: soft edges that catch the light. */
+const rbox = (w: number, h: number, d: number, r = 0.05) => {
+  const k = `${w}|${h}|${d}|${r}`;
+  let g = geoCache.get(k);
+  if (!g) {
+    g = RB(w, h, d, r);
+    geoCache.set(k, g);
+  }
+  return g;
+};
+const ROOF_GEO = (() => {
+  const g = new THREE.CylinderGeometry(1, 1, 1, 3, 1);
+  g.rotateZ(Math.PI / 2);
+  return g;
+})();
+const BLADE_GEO = new THREE.ConeGeometry(0.035, 1, 4);
+BLADE_GEO.translate(0, 0.5, 0);
+
+/** A clump of grass blades: used along the set and close to the lens as a soft foreground. */
+const Tuft: React.FC<{ at: V3; s?: number; frame: number; seed: string; gust?: number }> = ({ at, s = 1, frame, seed, gust = 0.15 }) => {
+  const M = farmMats();
+  return (
+    <group position={at} scale={s}>
+      {Array.from({ length: 11 }, (_, i) => {
+        const a = (i / 11) * Math.PI * 2 + random(`${seed}a${i}`);
+        const tilt = 0.15 + random(`${seed}t${i}`) * 0.35;
+        const sway = gust * Math.sin(frame * 0.12 + i * 0.7 + random(`${seed}p`) * 6);
+        return <mesh key={i} geometry={BLADE_GEO} material={M.blade[i % 3]} position={[Math.cos(a) * 0.05, 0, Math.sin(a) * 0.05]} rotation={[Math.sin(a) * tilt, 0, -Math.cos(a) * tilt + sway]} scale={[1, 0.35 + random(`${seed}h${i}`) * 0.45, 1]} castShadow />;
+      })}
+    </group>
+  );
+};
+
+/** A blue 1970s pickup: bevelled body, cab with glass, chrome bumpers, headlights, tyres with hubcaps, an open bed. */
+const Pickup: React.FC<{ at: V3; ry: number; jolt: number; lamps?: number }> = ({ at, ry, jolt, lamps = 0.3 }) => {
+  const M = farmMats();
+  return (
+    <group position={[at[0] - 0.14 * jolt, at[1], at[2]]} rotation={[0, ry, 0.035 * jolt]}>
+      <mesh position={[0, 0.86, 0]} geometry={rbox(1.9, 0.74, 4.6, 0.12)} material={M.paint} castShadow receiveShadow />
+      <mesh position={[0, 1.62, 0.5]} geometry={rbox(1.82, 0.84, 1.65, 0.16)} material={M.paint} castShadow />
+      {/* glass: windscreen, back and side windows */}
+      <mesh position={[0, 1.66, 1.33]} rotation={[-0.12, 0, 0]}>
+        <planeGeometry args={[1.58, 0.58]} />
+        <primitive object={M.glass} attach="material" />
+      </mesh>
+      {[-1, 1].map((sx) => (
+        <mesh key={`sw${sx}`} position={[sx * 0.915, 1.68, 0.5]} rotation={[0, (sx * Math.PI) / 2, 0]}>
+          <planeGeometry args={[1.3, 0.52]} />
+          <primitive object={M.glass} attach="material" />
+        </mesh>
+      ))}
+      {/* the open bed */}
+      <mesh position={[0, 1.235, -1.15]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[1.62, 2.1]} />
+        <meshStandardMaterial color="#1E2A3A" roughness={0.7} />
+      </mesh>
+      {/* grille, bumpers, lamps */}
+      <mesh position={[0, 0.88, 2.31]} geometry={rbox(1.5, 0.42, 0.04, 0.015)} material={M.grille} />
+      {[2.36, -2.36].map((z) => (
+        <mesh key={`bp${z}`} position={[0, 0.56, z]} geometry={rbox(1.98, 0.2, 0.16, 0.06)} material={M.chrome} castShadow />
+      ))}
+      {[-1, 1].map((sx) => (
+        <group key={`hl${sx}`}>
+          <mesh position={[sx * 0.72, 0.92, 2.32]} rotation={[Math.PI / 2, 0, 0]}>
+            <cylinderGeometry args={[0.12, 0.12, 0.04, 20]} />
+            <meshStandardMaterial color="#FFF4D8" emissive="#FFE8B0" emissiveIntensity={0.6 + 2 * lamps} roughness={0.2} />
+          </mesh>
+          <mesh position={[sx * 0.78, 0.92, -2.32]} geometry={rbox(0.18, 0.24, 0.04, 0.02)}>
+            <meshStandardMaterial color="#8A1A1A" emissive="#FF2A1A" emissiveIntensity={0.4} roughness={0.3} />
+          </mesh>
+          <mesh position={[sx * 0.98, 1.55, 1.28]} geometry={rbox(0.08, 0.16, 0.22, 0.03)} material={M.chrome} />
+        </group>
+      ))}
+      {[-1, 1].flatMap((sx) =>
+        [-1.5, 1.5].map((z) => (
+          <group key={`t${sx}${z}`} position={[sx * 0.9, 0.42, z]} rotation={[0, 0, Math.PI / 2]}>
+            <mesh material={M.tyre} castShadow>
+              <cylinderGeometry args={[0.42, 0.42, 0.32, 24]} />
+            </mesh>
+            <mesh position={[0, sx * 0.165, 0]} material={M.chrome}>
+              <cylinderGeometry args={[0.2, 0.22, 0.02, 20]} />
+            </mesh>
+          </group>
+        )),
+      )}
+    </group>
+  );
+};
+
+/** The farmhouse: lap siding, shingled roof, a porch with rail and steps, framed windows with shutters, a chimney. */
+const Farmhouse: React.FC<{ warm: number }> = ({ warm }) => {
+  const M = farmMats();
+  const win = (x: number, y: number, key: string) => (
+    <group key={key} position={[x, y, 2.52]}>
+      <mesh position={[0, 0, 0.03]} geometry={rbox(1.3, 1.6, 0.08, 0.03)} material={M.trim} castShadow />
+      <mesh position={[0, 0, 0.075]}>
+        <planeGeometry args={[1.08, 1.38]} />
+        <meshBasicMaterial color={hot("#FFC870", 0.8 + 0.6 * warm)} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.09]} geometry={rbox(0.06, 1.38, 0.03, 0.01)} material={M.trim} />
+      <mesh position={[0, 0.1, 0.09]} geometry={rbox(1.08, 0.06, 0.03, 0.01)} material={M.trim} />
+      {[-1, 1].map((sd) => (
+        <mesh key={sd} position={[sd * 0.92, 0, 0.05]} geometry={rbox(0.42, 1.58, 0.05, 0.02)} material={M.shutter} castShadow />
+      ))}
+    </group>
+  );
+  return (
+    <group position={[0.3, 0, -10.5]}>
+      <mesh position={[0, 0.25, 0]} geometry={rbox(8.2, 0.5, 5.2, 0.04)} material={M.stone} receiveShadow />
+      <mesh position={[0, 2.45, 0]} geometry={rbox(8, 4.0, 5, 0.06)} material={M.wall} castShadow receiveShadow />
+      <mesh position={[0, 5.1, 0]} scale={[8.7, 1.7, 3.25]} geometry={ROOF_GEO} material={M.roof} castShadow />
+      {/* eaves trim */}
+      <mesh position={[0, 4.48, 2.62]} geometry={rbox(8.8, 0.16, 0.1, 0.03)} material={M.trim} />
+      <mesh position={[2.4, 5.6, -0.6]} geometry={rbox(0.7, 2.2, 0.7, 0.04)} material={M.brick} castShadow />
+      {/* porch: deck, roof, posts, rail, steps */}
+      <mesh position={[0, 0.25, 3.3]} geometry={rbox(8.2, 0.5, 1.8, 0.04)} material={M.wood} receiveShadow castShadow />
+      <mesh position={[0, 2.98, 3.35]} rotation={[0.18, 0, 0]} geometry={rbox(8.5, 0.12, 2.0, 0.03)} material={M.roof} castShadow />
+      {[-3.8, -1.3, 1.3, 3.8].map((x) => (
+        <mesh key={x} position={[x, 1.68, 4.05]} geometry={rbox(0.18, 2.4, 0.18, 0.03)} material={M.trim} castShadow />
+      ))}
+      {[-1, 1].map((sd) => (
+        <group key={`rl${sd}`}>
+          <mesh position={[sd * 2.55, 1.35, 4.05]} geometry={rbox(2.5, 0.08, 0.08, 0.02)} material={M.trim} castShadow />
+          {Array.from({ length: 9 }, (_, i) => (
+            <mesh key={i} position={[sd * (1.45 + i * 0.27), 0.92, 4.05]} geometry={rbox(0.05, 0.84, 0.05, 0.01)} material={M.trim} castShadow />
+          ))}
+        </group>
+      ))}
+      {[0, 1, 2].map((i) => (
+        <mesh key={`stp${i}`} position={[0, 0.08 + i * 0.12 - 0.12 * 0, 4.45 + (2 - i) * 0.0 + (0.6 - i * 0.25)]} geometry={rbox(2.2, 0.16 + i * 0.12, 0.3, 0.02)} material={M.wood} receiveShadow castShadow />
+      ))}
+      {win(-2.6, 2.3, "wl")}
+      {win(2.6, 2.3, "wr")}
+      <group position={[0, 1.55, 2.52]}>
+        <mesh position={[0, 0, 0.03]} geometry={rbox(1.3, 2.4, 0.08, 0.03)} material={M.trim} />
+        <mesh position={[0, -0.05, 0.08]} geometry={rbox(1.05, 2.2, 0.06, 0.02)} material={M.door} />
+        <mesh position={[0.38, -0.05, 0.13]} material={M.chrome}>
+          <sphereGeometry args={[0.045, 12, 8]} />
+        </mesh>
+      </group>
+    </group>
+  );
+};
+
+type FarmProps = { frame: number; warm?: number; storm?: boolean; flash?: number; truck?: { at: V3; ry: number; jolt?: number }; fg?: V3[] };
+const SUN_DIR: V3 = [-14, 4.2, -9];
+const Farm: React.FC<FarmProps> = ({ frame, warm = 1, storm = false, flash = 0, truck = { at: [-3.3, 0, -5.2], ry: 0.7, jolt: 0 }, fg = [] }) => {
   goldenSky.uniforms.uWarm.value = warm;
   stormSky.uniforms.uFlash.value = flash;
   stormSky.uniforms.uT.value = frame;
-  const grass = useMemo(() => Array.from({ length: 40 }, (_, i) => ({ x: (random(`gx${i}`) - 0.5) * 14, z: 3 - random(`gz${i}`) * 10, h: 0.25 + random(`gh${i}`) * 0.35 })), []);
-  const jolt = truck.jolt ?? 0;
-  const gust = storm ? 0.35 : 0.15;
+  const M = farmMats();
+  const tufts = useMemo(() => Array.from({ length: 34 }, (_, i) => ({ x: (random(`gx${i}`) - 0.5) * 16, z: 3.5 - random(`gz${i}`) * 12, s: 0.6 + random(`gs${i}`) * 0.7 })), []);
+  const gust = storm ? 0.3 : 0.1;
+  const fence = Array.from({ length: 9 }, (_, i): V3 => [5.2 + i * 0.9, 0, -2 - i * 0.6]);
   return (
     <>
       <mesh geometry={SUNSET_GEO} material={storm ? stormSky : goldenSky} />
+      <SkyEnv material={storm ? stormSky : goldenSky} name={storm ? "storm" : "golden"} intensity={storm ? 0.5 + 1.5 * flash : 0.55} />
       {storm ? (
         <>
-          <hemisphereLight args={["#8090B0", "#2A2A30", 0.75 + 2.2 * flash]} />
+          <hemisphereLight args={["#8090B0", "#2A2A30", 0.35 + 2.2 * flash]} />
           <directionalLight position={[-7, 9, 8]} intensity={1.5 + 3 * flash} color="#B8C8E8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
             <orthographicCamera attach="shadow-camera" args={[-14, 14, 14, -14, 1, 60]} />
           </directionalLight>
-          <directionalLight position={[8, 3, -10]} intensity={0.9} color="#7AE06A" />
+          <directionalLight position={[8, 3, -10]} intensity={1.0} color="#7AE06A" />
         </>
       ) : (
         <>
-          <hemisphereLight args={["#FFD0A8", "#5A4A3A", 0.9]} />
-          <directionalLight position={[-9, 4.5, 9]} intensity={2.4 + 0.6 * warm} color="#FFB878" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
-            <orthographicCamera attach="shadow-camera" args={[-14, 14, 14, -14, 1, 60]} />
+          <hemisphereLight args={["#FFD6B4", "#4A3A34", 0.3]} />
+          {/* the low sun, from the same place as the glow in the sky: long raking shadows */}
+          <directionalLight position={SUN_DIR} intensity={3.4 + 0.6 * warm} color="#FFB070" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.04}>
+            <orthographicCamera attach="shadow-camera" args={[-16, 16, 16, -16, 1, 70]} />
           </directionalLight>
-          <directionalLight position={[8, 6, -10]} intensity={1.6} color="#FF9A6A" />
+          {/* a cool fill from the open sky on the camera side */}
+          <directionalLight position={[6, 6, 10]} intensity={0.65} color="#B4A8DC" />
         </>
       )}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={GRASS}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow material={M.ground}>
         <planeGeometry args={[200, 200]} />
       </mesh>
-      {/* the dirt path to the porch */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.01, -1.5]} receiveShadow>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0.2, 0.012, -1.5]} receiveShadow material={M.dirt}>
         <planeGeometry args={[2.2, 9]} />
-        <meshStandardMaterial color="#B08A5E" roughness={0.95} />
       </mesh>
-      {/* the farmhouse: walls, a pitched roof, a porch with posts and steps, warm windows */}
-      <group position={[0.3, 0, -10.5]}>
-        <mesh position={[0, 2.2, 0]} material={WALL} castShadow receiveShadow>
-          <boxGeometry args={[8, 4.4, 5]} />
-        </mesh>
-        <mesh position={[0, 5.1, 0]} scale={[8.6, 1.7, 3.2]} geometry={ROOF_GEO} material={ROOF} castShadow />
-        <mesh position={[0, 2.95, 3.3]} material={ROOF} castShadow>
-          <boxGeometry args={[8.4, 0.16, 1.8]} />
-        </mesh>
-        <mesh position={[0, 0.25, 3.3]} material={WOOD} receiveShadow castShadow>
-          <boxGeometry args={[8.2, 0.5, 1.8]} />
-        </mesh>
-        {[-3.8, -1.3, 1.3, 3.8].map((x) => (
-          <mesh key={x} position={[x, 1.6, 4.05]} material={WOOD} castShadow>
-            <boxGeometry args={[0.16, 2.7, 0.16]} />
-          </mesh>
-        ))}
-        {[-2.6, 2.6].map((x) => (
-          <mesh key={`w${x}`} position={[x, 2.0, 2.52]}>
-            <planeGeometry args={[1.1, 1.4]} />
-            <meshBasicMaterial color={hot("#FFC870", 0.9 + 0.5 * warm)} toneMapped={false} />
-          </mesh>
-        ))}
-        <mesh position={[0, 1.4, 2.52]}>
-          <planeGeometry args={[1.1, 2.2]} />
-          <meshStandardMaterial color="#5A3A24" roughness={0.8} />
-        </mesh>
-      </group>
-      {/* the blue pickup */}
-      <group position={[truck.at[0] - 0.14 * jolt, truck.at[1], truck.at[2]]} rotation={[0, truck.ry, 0.035 * jolt]}>
-        <mesh position={[0, 0.85, 0]} material={TRUCK} castShadow>
-          <boxGeometry args={[1.9, 0.8, 4.6]} />
-        </mesh>
-        <mesh position={[0, 1.6, 0.6]} material={TRUCK} castShadow>
-          <boxGeometry args={[1.8, 0.8, 1.6]} />
-        </mesh>
-        <mesh position={[0, 1.62, 1.42]}>
-          <planeGeometry args={[1.6, 0.6]} />
-          <meshStandardMaterial color="#9AB8D8" roughness={0.1} metalness={0.6} />
-        </mesh>
-        {[-1, 1].flatMap((sx) =>
-          [-1.5, 1.5].map((z) => (
-            <mesh key={`t${sx}${z}`} position={[sx * 0.95, 0.42, z]} rotation={[0, 0, Math.PI / 2]} material={TYRE}>
-              <cylinderGeometry args={[0.42, 0.42, 0.3, 16]} />
-            </mesh>
-          )),
-        )}
-      </group>
-      {/* a fence, trees on the horizon */}
-      {Array.from({ length: 9 }, (_, i) => (
-        <mesh key={`f${i}`} position={[5.2 + i * 0.9, 0.55, -2 - i * 0.6]} material={WOOD} castShadow>
-          <boxGeometry args={[0.1, 1.1, 0.1]} />
+      <Farmhouse warm={warm} />
+      <Pickup at={truck.at} ry={truck.ry} jolt={truck.jolt ?? 0} lamps={storm ? 0.2 : 0.1} />
+      {/* a fence with two rails, a couple of round hay bales */}
+      {fence.map((p, i) => (
+        <mesh key={`f${i}`} position={[p[0], 0.6, p[2]]} geometry={rbox(0.12, 1.2, 0.12, 0.02)} material={M.wood} castShadow />
+      ))}
+      {fence.slice(1).flatMap((p, i) => {
+        const q = fence[i];
+        const len = Math.hypot(p[0] - q[0], p[2] - q[2]);
+        const ang = Math.atan2(p[2] - q[2], p[0] - q[0]);
+        return [0.45, 0.9].map((y) => <mesh key={`r${i}${y}`} position={[(p[0] + q[0]) / 2, y, (p[2] + q[2]) / 2]} rotation={[0, -ang, 0]} geometry={rbox(len, 0.08, 0.05, 0.015)} material={M.wood} castShadow />);
+      })}
+      {[[5.6, -6.2, 0.4], [7.0, -7.4, -0.3]].map(([x, z, r], i) => (
+        <mesh key={`hb${i}`} position={[x, 0.62, z]} rotation={[0, r, Math.PI / 2]} material={M.hay} castShadow receiveShadow>
+          <cylinderGeometry args={[0.62, 0.62, 1.2, 28]} />
         </mesh>
       ))}
       {[[-12, -18, 3.2], [-8, -24, 4], [9, -20, 3.6], [14, -14, 3], [-16, -10, 2.6]].map(([x, z, r], i) => (
         <group key={`tr${i}`} position={[x, 0, z]}>
-          <mesh position={[0, r * 0.8, 0]} material={WOOD}>
-            <cylinderGeometry args={[0.2, 0.3, r * 1.6, 8]} />
+          <mesh position={[0, r * 0.8, 0]} material={M.wood} castShadow>
+            <cylinderGeometry args={[0.18, 0.32, r * 1.6, 10]} />
           </mesh>
-          <mesh position={[0, r * 1.9, 0]} material={LEAF} castShadow>
-            <sphereGeometry args={[r, 16, 12]} />
-          </mesh>
+          {[[0, 1.9, 0, 1], [0.55, 1.6, 0.3, 0.72], [-0.6, 1.7, -0.2, 0.7], [0.1, 2.35, -0.2, 0.62]].map(([dx, dy, dz, k], j) => (
+            <mesh key={j} position={[dx * r, dy * r, dz * r]} material={M.leaf[(i + j) % 3]} castShadow>
+              <icosahedronGeometry args={[r * k, 2]} />
+            </mesh>
+          ))}
         </group>
       ))}
-      {grass.map((g, i) => (
-        <mesh key={`g${i}`} position={[g.x, g.h / 2, g.z]} rotation={[0, i, gust * Math.sin(frame * (storm ? 0.16 : 0.05) + i)]} material={GRASS}>
-          <coneGeometry args={[0.06, g.h, 4]} />
-        </mesh>
+      {tufts.map((g, i) => (
+        <Tuft key={`g${i}`} at={[g.x, 0, g.z]} s={g.s} frame={frame} seed={`tf${i}`} gust={gust} />
+      ))}
+      {fg.map((p, i) => (
+        <Tuft key={`fg${i}`} at={p} s={1.6} frame={frame} seed={`fg${i}`} gust={gust} />
       ))}
       {/* sun dust drifting in the light */}
       {Array.from({ length: storm ? 0 : 16 }, (_, i) => (
@@ -433,7 +610,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     };
     return (
       <>
-        <CineStage {...stage} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: lerp(cam.dist, Math.hypot(pos[0], pos[1] - 2.4, pos[2] - ROW_Z), pull), blur: 4, k: 1.1, far: 0.12 }} flash={0.06 * hit(0, 3) + 0.1 * hit(tDd, 4)} flashColor="#E8FFE0" punch={easePunch(F, tDd - 1, 0.045)} shake={addShake(addShake(shake(F, 0, { amp: 7, dur: 10, seed: "h0" }), shake(F, tAv, { amp: 4, dur: 8, seed: "h1" })), shake(F, tDd, { amp: 11, dur: 12, seed: "h2" }))}>
+        <CineStage {...stage} look="lit" cardLight={{ tint: "#C8CEE8", key: [-5, 6, 10], keyK: 0.4, rim: "#A8C0FF", rimDir: [2, 9, -14], rimK: 0.65 }} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: lerp(cam.dist, Math.hypot(pos[0], pos[1] - 2.4, pos[2] - ROW_Z), pull), blur: 4, k: 1.1, far: 0.12 }} flash={0.06 * hit(0, 3) + 0.1 * hit(tDd, 4)} flashColor="#E8FFE0" punch={easePunch(F, tDd - 1, 0.045)} shake={addShake(addShake(shake(F, 0, { amp: 7, dur: 10, seed: "h0" }), shake(F, tAv, { amp: 4, dur: 8, seed: "h1" })), shake(F, tDd, { amp: 11, dur: 12, seed: "h2" }))}>
           <Hall frame={F} flash={flash} fire={1 + 0.8 * hit(tDd, 8)} />
           {DM({ armR, foreR, armL, foreL, eyeGlow: 0.85 + 0.15 * hit(0, 8) + 0.15 * hit(tDd, 8), magic: 0.85 + 0.15 * Math.sin(F * 0.6), wind: 0.3 + 0.7 * hit(tDd, 10) }, D0)}
           <Flare at={handR} size={1.0 + 0.25 * Math.sin(F * 1.1) + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8} />
@@ -474,8 +651,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const smile = F >= tFam - 2;
     return (
       <>
-        <CineStage sky="#2A1A30" exposure={1.05} bloom={0.6} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[18, 90]} fogColor="#D89070" lens={{ focus: Math.hypot(pos[0] - ST[0], pos[2] - ST[2]), blur: 4, k: 1.0, far: 0.2 }} flash={0.05 * hit(tFam, 6)} flashColor="#FFE8C8" punch={easePunch(F, tFam - 2, 0.03)}>
-          <Farm frame={F} warm={warm} />
+        <CineStage sky="#2A1A30" look="lit" cardLight={{ tint: "#FFE6D0", key: [-0.4, 0.6, 1], keyK: 0.35, rim: "#FFB060", rimDir: [-14, 4.2, -9], rimK: 0.75 }} exposure={1.05} bloom={0.6} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[18, 90]} fogColor="#D89070" lens={{ focus: Math.hypot(pos[0] - ST[0], pos[2] - ST[2]), blur: 4, k: 1.0, far: 0.2 }} flash={0.05 * hit(tFam, 6)} flashColor="#FFE8C8" punch={easePunch(F, tFam - 2, 0.03)}>
+          <Farm frame={F} warm={warm} fg={[[-2.1, 0, 4.3], [1.0, 0, 4.8], [2.2, 0, 3.9]]} />
           {man("steveciv", ST, { item: false, mood: smile ? "smirk" : "neutral", armR: 10, armL: 12, frame: f2 })}
           {man("son", SON, { mood: smile ? "smirk" : "neutral", armR: 8, armL: 10, frame: f2 + 5 })}
         </CineStage>
@@ -597,8 +774,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const charge = F >= tS && F < tH ? 0.5 + 0.5 * hit(tS, 6) : 0;
     return (
       <>
-        <CineStage sky="#0A0C12" exposure={1.05} bloom={0.75} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[16, 70]} fogColor="#3A4250" lens={{ focus, blur: 3.5, k: 1.0, far: 0.15 }} flash={0.06 * hit(tC, 3) + 0.1 * hit(tS, 4) + 0.1 * hit(tB, 4)} flashColor="#DDEBFF" punch={easePunch(F, tT - 1, 0.035) * easePunch(F, tB - 1, 0.03)} shake={shk}>
-          <Farm frame={F} warm={0.4} storm flash={skyFlash} truck={{ at: TRUCK, ry: Math.PI / 2, jolt: hit(tT, 5) }} />
+        <CineStage sky="#0A0C12" look="lit" cardLight={{ tint: "#BCC6DE", tintK: 1 + 0.6 * skyFlash, key: [-7, 9, 8], keyK: 0.45, rim: "#8CFF7A", rimDir: [8, 3, -10], rimK: 0.55 }} exposure={1.05} bloom={0.75} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[16, 70]} fogColor="#3A4250" lens={{ focus, blur: 3.5, k: 1.0, far: 0.15 }} flash={0.06 * hit(tC, 3) + 0.1 * hit(tS, 4) + 0.1 * hit(tB, 4)} flashColor="#DDEBFF" punch={easePunch(F, tT - 1, 0.035) * easePunch(F, tB - 1, 0.03)} shake={shk}>
+          <Farm frame={F} warm={0.4} storm flash={skyFlash} truck={{ at: TRUCK, ry: Math.PI / 2, jolt: hit(tT, 5) }} fg={[[1.5, 0, 3.0], [-0.9, 0, 3.3], [-2.6, 0, 3.6]]} />
           {/* storm clouds low over the field */}
           {[0, 1, 2, 3, 4, 5].map((i) => (
             <Puff key={`cl${i}`} at={[-7 + i * 3.2 + Math.sin(F * 0.01 + i) * 0.6, 9 + (i % 2) * 1.6, -9 - (i % 3) * 3]} size={7} color="#1C2028" k={0.7} />
