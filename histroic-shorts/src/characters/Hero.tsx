@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang";
 
 export type HeroProps = {
   who: HeroWho;
@@ -479,6 +479,7 @@ const HEAD_FIT = { headScale: 0.82, headLift: 0.1, ownHead: true } as const;
 const PURPLE_FACE: HeroFace = { skin: "#9C6CD2", iris: "#F2B8FF", brow: "#24103A", hair: "super", hairColor: "#24103A", hairLite: "#5A3A8A", hairDark: "#140820", jaw: 0.4, curl: false };
 const WONDER_FACE: HeroFace = { skin: "#E8B48A", iris: "#3A2A1A", brow: "#17121A", hair: "super", hairColor: "#17121A", hairLite: "#4A4258", hairDark: "#0A080E", jaw: 0.8, curl: false, shades: "#101018" };
 const NAMOR_FACE: HeroFace = { skin: "#E2B488", iris: "#2A8A6A", brow: "#0E0C14", hair: "super", hairColor: "#0E0C14", hairLite: "#3A3A5A", hairDark: "#060508", jaw: 0.9, curl: false, pointEars: true };
+const SHANG_FACE: HeroFace = { skin: "#E6B48C", iris: "#2A1A12", brow: "#0C0A10", hair: "super", hairColor: "#0E0C12", hairLite: "#3A3A4E", hairDark: "#050408", jaw: 0.75, curl: false };
 const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
@@ -890,6 +891,55 @@ const DEFS: Record<HeroWho, Def> = {
       return out;
     },
     top: (c, x) => drawHeroFront(c, heroFace(NAMOR_FACE, x, "#5AE0B0", "#FFFFFF")),
+  },
+  // Shang-Chi: red tunic with a gold mandarin collar and a gold-edged diagonal closure, black trousers and boots.
+  // The Ten Rings sit five to a forearm and glow blue with `glow`.
+  shang: {
+    h: 0.98,
+    arms: [14, 14],
+    stance: { legR: [10, 1], legL: [-10, -1] },
+    look: { kind: "civ", torso: "#9A1E24", arm: "#9A1E24", fore: "#9A1E24", hand: "#E6B48C", leg: "#17141C", shin: "#17141C", foot: "#0C0A10", skin: "#E6B48C", hair: "#E6B48C", hairStyle: "bald", build: 1.0, ...HEAD_FIT },
+    gc: "#5AD2FF",
+    over: (c) => {
+      const sp = c.S.sp;
+      const G = "#E2B23C";
+      return [
+        torsoShade(c, "#9A1E24"),
+        ...physique(c, "#7A141A").slice(0, 2),
+        c.detail([fp(c, -0.05, 1.0), fp(c, 0.42, 0.86), fp(c, 0.5, 0.5), fp(c, 0.36, 0.5), fp(c, 0.3, 0.8)], "#6A1016", "flap", 0, 1),
+        ln(c, [fp(c, -0.05, 1.0), fp(c, 0.42, 0.86), fp(c, 0.5, 0.5)], 0.016, "edge", G),
+        ...[0.86, 0.72, 0.58].map((t, i) => { const q = fp(c, 0.43 + i * 0.03, t); return c.detail(ellipse(q[0], q[1], 0.018, 0.018, 10), G, `knot${i}`, 0.006); }),
+        c.detail([fp(c, -0.5, 1.0), fp(c, 0.5, 1.0), fp(c, 0.46, 1.08), fp(c, -0.46, 1.08)], G, "collar", 0.01, 1),
+        ...limbLight(c, "#17141C", "#17141C", "#9A1E24", "#9A1E24"),
+        ...belt(c, "#17141C", G),
+        c.detail([sp(-0.2, 0.08), sp(-0.12, -0.12), sp(-0.04, 0.08)], "#7A141A", "tailL", 0.01, 1),
+        c.detail([sp(0.2, 0.08), sp(0.12, -0.12), sp(0.04, 0.08)], "#7A141A", "tailR", 0.01, 1),
+        ...boots(c, "#0C0A10"),
+        ...cuffs(c, G),
+      ];
+    },
+    top: (c, x) => {
+      const out: React.ReactNode[] = [...drawHeroFront(c, heroFace(SHANG_FACE, { ...x, glow: 0 }, "#5AD2FF", "#FFFFFF"))];
+      if (isSide(c) || !x.item) return out;
+      const g = Math.max(0, Math.min(1, x.glow));
+      const col = mixHex("#8E9AAE", "#9EEBFF", g);
+      for (const k of ["armL", "armR"] as const) {
+        const A = c.S[k];
+        const dx = A.ha[0] - A.el[0], dy = A.ha[1] - A.el[1];
+        const L = Math.hypot(dx, dy) || 1;
+        const u: Pt = [dx / L, dy / L];
+        const n: Pt = [-u[1], u[0]];
+        for (let i = 0; i < 5; i++) {
+          const t = 0.2 + i * 0.15;
+          const p: Pt = [A.el[0] + dx * t, A.el[1] + dy * t];
+          const w = 0.07 - i * 0.004;
+          const pts: Pt[] = [[p[0] - n[0] * w, p[1] - n[1] * w], [p[0] + u[0] * 0.014, p[1] + u[1] * 0.014], [p[0] + n[0] * w, p[1] + n[1] * w]];
+          out.push(c.stroke(pts, 0.032, `rk${k}${i}`, "#08080E"));
+          out.push(c.stroke(pts, 0.018, `rc${k}${i}`, col));
+        }
+      }
+      return out;
+    },
   },
   // Superman: blue suit, red cape, trunks and boots, the yellow shield with the red S. Heat vision at glow 1.
   superman: {
