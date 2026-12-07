@@ -669,16 +669,18 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
     { from: C.steve - 4, push: "left", render: steveHome },
-    { from: C.brutal, push: "up", render: brutal },
+    { from: C.brutal, push: "down", render: brutal },
     { from: C.loki, push: "left", render: rest },
   ];
-  // panel pushes: longer and softer, the outgoing panel sinks back a little while the new one settles in
+  // Panel pushes, no gap between the panels. One direction for every change of scene ("left"); "down" (top to bottom)
+  // only when something falls into the next shot, "up" only when something rises. Both panels stay at or above full
+  // size, so no background ever shows round them.
   const PUSH = 14;
   const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
-  const GUT = 26;
+  const GUT = 0;
   return (
-    <AbsoluteFill style={{ background: "#FFFFFF", fontFamily: COMIC_FONT }}>
+    <AbsoluteFill style={{ background: "#000000", fontFamily: COMIC_FONT }}>
       {shots.map((s, i) => {
         const next = shots[i + 1];
         const to = next ? next.from + (next.push ? PUSH : 0) : C.end + 30;
@@ -691,13 +693,13 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           const [dx, dy] = vec(s.push);
           tx = -dx * e * (w + GUT);
           ty = -dy * e * (h + GUT);
-          sc = 1 + 0.05 * e;
+          sc = 1 + 0.04 * e;
         } else if (next?.push && F >= next.from) {
           const e = ease((F - next.from) / PUSH);
           const [dx, dy] = vec(next.push);
           tx = dx * e * (w + GUT);
           ty = dy * e * (h + GUT);
-          sc = 1 - 0.06 * e;
+          sc = 1 + 0.04 * e;
         }
         return (
           <AbsoluteFill key={i} style={{ transform: tx || ty ? `translate(${tx}px, ${ty}px) scale(${sc})` : undefined, overflow: "hidden" }}>
