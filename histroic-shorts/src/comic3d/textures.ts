@@ -238,3 +238,60 @@ export const windowGlowTex = (seed: string, lit = 0.45, warm = "#FFD08A", base =
     },
     [1, 1],
   );
+
+/** A chessboard: 8 x 8 ivory and walnut squares inside a dark frame. */
+export const checkerTex = () =>
+  make("checker", 512, 512, (g, r) => {
+    g.fillStyle = "#2A1A12";
+    g.fillRect(0, 0, 512, 512);
+    const m = 24;
+    const s = (512 - 2 * m) / 8;
+    for (let j = 0; j < 8; j++)
+      for (let i = 0; i < 8; i++) {
+        const light = (i + j) % 2 === 0;
+        const k = 0.94 + r(`k${i}${j}`) * 0.1;
+        g.fillStyle = light ? `rgb(${Math.round(232 * k)}, ${Math.round(214 * k)}, ${Math.round(178 * k)})` : `rgb(${Math.round(110 * k)}, ${Math.round(70 * k)}, ${Math.round(42 * k)})`;
+        g.fillRect(m + i * s, m + j * s, s, s);
+      }
+    g.strokeStyle = "#C8A060";
+    g.lineWidth = 3;
+    g.strokeRect(m - 2, m - 2, 512 - 2 * m + 4, 512 - 2 * m + 4);
+  });
+
+/** Shelves of books: rows of spines in leather colours, some with gold bands, dark gaps between the shelves. */
+export const booksTex = () =>
+  make(
+    "books",
+    512,
+    512,
+    (g, r) => {
+      g.fillStyle = "#1E140E";
+      g.fillRect(0, 0, 512, 512);
+      const cols = ["#6A1E1E", "#2A3A5A", "#3A4A2A", "#5A3A1E", "#7A5A2A", "#2A2A2A", "#4A2A3A", "#8A6A4A"];
+      const rows = 4;
+      const rh = 512 / rows;
+      for (let j = 0; j < rows; j++) {
+        let x = 4;
+        let i = 0;
+        while (x < 508) {
+          const w = 10 + r(`w${j}-${i}`) * 16;
+          const h = rh * (0.68 + r(`h${j}-${i}`) * 0.22);
+          const y = (j + 1) * rh - 10 - h;
+          g.fillStyle = cols[Math.floor(r(`c${j}-${i}`) * cols.length)];
+          g.fillRect(x, y, w - 1.5, h);
+          g.fillStyle = "rgba(255,255,255,0.08)";
+          g.fillRect(x + 1, y, 2, h);
+          if (r(`g${j}-${i}`) > 0.5) {
+            g.fillStyle = "#C8A050";
+            g.fillRect(x, y + h * 0.15, w - 1.5, 2);
+            g.fillRect(x, y + h * 0.8, w - 1.5, 2);
+          }
+          x += w;
+          i++;
+        }
+        g.fillStyle = "#4A3020";
+        g.fillRect(0, (j + 1) * rh - 10, 512, 10);
+      }
+    },
+    [3, 1],
+  );

@@ -4,7 +4,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { Flare, SkyEnv } from "../comic3d/CineStage";
 import { V3 } from "../comic3d/InkTube";
-import { stoneTex, windowGlowTex, windowTex } from "../comic3d/textures";
+import { booksTex, checkerTex, plankTex, stoneTex, windowGlowTex, windowTex } from "../comic3d/textures";
 
 // The two multiverse sets of "Who might not survive Avengers: Doomsday?": the end of time where Loki holds the
 // timelines, and a city at dusk with other worlds coming into its sky.
@@ -539,6 +539,193 @@ export const SkyCity: React.FC<{ frame: number; eerie?: number }> = ({ frame, ee
       {towers.map((t, i) => (
         <TowerMesh key={`tw${i}`} t={t} blink={blink(i)} />
       ))}
+    </>
+  );
+};
+
+// ================================================================== the study: Magneto and Xavier over a game of chess
+/** The evening outside the study windows, and the light it gives the room. */
+export const studySky = new THREE.ShaderMaterial({
+  vertexShader: VSKY,
+  fragmentShader: `varying vec3 vP;
+    void main() {
+      float y = vP.y;
+      vec3 c = mix(vec3(1.0, 0.62, 0.38), vec3(0.36, 0.3, 0.5), smoothstep(-0.05, 0.5, y));
+      c = mix(c, vec3(0.16, 0.12, 0.12), smoothstep(0.0, -0.3, y));
+      float w = smoothstep(0.6, 0.95, max(dot(vP, normalize(vec3(-1.0, 0.15, 0.2))), 0.0));
+      gl_FragColor = vec4(c + vec3(1.0, 0.7, 0.4) * w * 0.8, 1.0);
+    }`,
+  side: THREE.BackSide,
+  depthWrite: false,
+  fog: false,
+});
+const lathe = (pts: [number, number][], seg = 28) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+const BASE: [number, number][] = [[0, 0], [0.034, 0], [0.034, 0.008], [0.028, 0.014], [0.03, 0.02], [0.02, 0.026]];
+export type PieceKind = "pawn" | "rook" | "bishop" | "queen" | "king";
+const PIECES: Record<PieceKind, THREE.BufferGeometry> = {
+  pawn: lathe([...BASE, [0.012, 0.05], [0.017, 0.054], [0.012, 0.058], [0.016, 0.066], [0.016, 0.074], [0.01, 0.082], [0, 0.084]]),
+  rook: lathe([...BASE, [0.016, 0.06], [0.022, 0.066], [0.022, 0.084], [0.016, 0.084], [0.016, 0.078], [0, 0.078]]),
+  bishop: lathe([...BASE, [0.012, 0.07], [0.018, 0.074], [0.012, 0.078], [0.017, 0.09], [0.012, 0.102], [0.004, 0.108], [0.006, 0.112], [0, 0.116]]),
+  queen: lathe([...BASE, [0.012, 0.08], [0.02, 0.086], [0.013, 0.09], [0.02, 0.11], [0.014, 0.114], [0.008, 0.118], [0, 0.122]]),
+  king: lathe([...BASE, [0.013, 0.086], [0.021, 0.092], [0.014, 0.096], [0.019, 0.116], [0.012, 0.12], [0, 0.12]]),
+};
+const CROSS_V = new THREE.BoxGeometry(0.006, 0.026, 0.006);
+const CROSS_H = new THREE.BoxGeometry(0.018, 0.006, 0.006);
+let SM: ReturnType<typeof makeStudyMats> | null = null;
+const makeStudyMats = () => {
+  const pl = plankTex("#7A5234").clone();
+  pl.repeat.set(5, 5);
+  pl.needsUpdate = true;
+  const panel = plankTex("#5A3A26").clone();
+  panel.repeat.set(4, 1);
+  panel.needsUpdate = true;
+  return {
+    floor: new THREE.MeshStandardMaterial({ map: pl, bumpMap: pl, bumpScale: 1.5, roughness: 0.42, metalness: 0.05 }),
+    panel: new THREE.MeshStandardMaterial({ map: panel, roughness: 0.6 }),
+    wood: new THREE.MeshPhysicalMaterial({ color: "#4A2A18", roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.2 }),
+    trim: new THREE.MeshStandardMaterial({ color: "#2E1A10", roughness: 0.5 }),
+    books: new THREE.MeshStandardMaterial({ map: booksTex(), roughness: 0.8 }),
+    board: new THREE.MeshPhysicalMaterial({ map: checkerTex(), roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    ivory: new THREE.MeshPhysicalMaterial({ color: "#EFE4CC", roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.15 }),
+    ebony: new THREE.MeshPhysicalMaterial({ color: "#1A1416", roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    leather: new THREE.MeshPhysicalMaterial({ color: "#5A1A16", roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.4 }),
+    rug: new THREE.MeshStandardMaterial({ color: "#6A1E22", roughness: 1 }),
+    rugEdge: new THREE.MeshStandardMaterial({ color: "#C8A060", roughness: 1 }),
+    stone: new THREE.MeshStandardMaterial({ map: stoneTex("#6A625C"), roughness: 0.9 }),
+    sky: new THREE.MeshBasicMaterial({ color: "#FFFFFF", toneMapped: false, fog: false }),
+    brass: new THREE.MeshStandardMaterial({ color: "#C8A050", roughness: 0.3, metalness: 1 }),
+    shade: new THREE.MeshStandardMaterial({ color: "#F0D8A8", emissive: new THREE.Color("#FFB860"), emissiveIntensity: 1.2, roughness: 0.8, side: THREE.DoubleSide }),
+  };
+};
+export const studyMats = () => (SM ??= makeStudyMats());
+/** A chess piece standing at `at` (feet on the board), ivory or ebony. `glow` lights it with Magneto's power. */
+export const Piece: React.FC<{ kind: PieceKind; at: V3; white: boolean; s?: number; ry?: number; tilt?: number }> = ({ kind, at, white, s = 1, ry = 0, tilt = 0 }) => {
+  const M = studyMats();
+  const m = white ? M.ivory : M.ebony;
+  return (
+    <group position={at} rotation={[tilt, ry, 0]} scale={s}>
+      <mesh geometry={PIECES[kind]} material={m} castShadow />
+      {kind === "king" ? (
+        <>
+          <mesh position={[0, 0.132, 0]} geometry={CROSS_V} material={m} castShadow />
+          <mesh position={[0, 0.136, 0]} geometry={CROSS_H} material={m} />
+        </>
+      ) : null}
+    </group>
+  );
+};
+export const TABLE_Y = 0.78;
+export const SQ = 0.1;
+/** The centre of a square on the board (file 0..7 across x, rank 0..7 along z from Xavier's side to Magneto's). */
+export const square = (file: number, rank: number): V3 => [(file - 3.5) * SQ, TABLE_Y + 0.012, (3.5 - rank) * SQ];
+/** A game in the middle: [kind, file, rank, white]. White is Xavier's (near, +z), black is Magneto's. */
+export const GAME: [PieceKind, number, number, boolean][] = [
+  ["king", 6, 0, true], ["rook", 5, 0, true], ["pawn", 5, 1, true], ["pawn", 6, 1, true], ["pawn", 7, 2, true], ["bishop", 3, 2, true], ["pawn", 4, 3, true], ["queen", 3, 0, true], ["pawn", 0, 1, true], ["rook", 0, 0, true],
+  ["king", 4, 7, false], ["rook", 7, 7, false], ["pawn", 5, 6, false], ["pawn", 6, 6, false], ["pawn", 7, 6, false], ["pawn", 4, 4, false], ["bishop", 2, 5, false], ["queen", 3, 6, false], ["pawn", 0, 5, false], ["rook", 0, 7, false],
+];
+/** A wing armchair in oxblood leather, its seat front at the origin, facing +z. */
+export const WingChair: React.FC<{ at: V3; ry?: number }> = ({ at, ry = 0 }) => {
+  const M = studyMats();
+  return (
+    <group position={at} rotation={[0, ry, 0]}>
+      <mesh position={[0, 0.42, -0.3]} geometry={rbox(0.86, 0.22, 0.66, 0.08)} material={M.leather} castShadow receiveShadow />
+      <mesh position={[0, 1.0, -0.62]} rotation={[-0.08, 0, 0]} geometry={rbox(0.86, 1.25, 0.2, 0.09)} material={M.leather} castShadow receiveShadow />
+      {[-1, 1].map((sd) => (
+        <React.Fragment key={sd}>
+          <mesh position={[sd * 0.4, 0.62, -0.28]} geometry={rbox(0.14, 0.32, 0.7, 0.06)} material={M.leather} castShadow />
+          <mesh position={[sd * 0.4, 1.22, -0.5]} rotation={[0, sd * -0.35, 0]} geometry={rbox(0.12, 0.6, 0.36, 0.05)} material={M.leather} castShadow />
+          {[-1, 1].map((fz) => (
+            <mesh key={fz} position={[sd * 0.36, 0.15, -0.3 + fz * 0.26]} geometry={rbox(0.07, 0.3, 0.07, 0.02)} material={M.wood} />
+          ))}
+        </React.Fragment>
+      ))}
+      <mesh position={[0, 0.25, -0.3]} geometry={rbox(0.84, 0.12, 0.64, 0.04)} material={M.wood} castShadow />
+    </group>
+  );
+};
+
+/** Xavier's study at dusk: plank floor and a rug, bookshelves, tall windows full of evening, a fire, the chess table. */
+export const Study: React.FC<{ frame: number; pieces?: boolean; skip?: number }> = ({ frame, pieces = true, skip = -1 }) => {
+  const M = studyMats();
+  const fl = 0.85 + 0.15 * Math.sin(frame * 0.9) * Math.sin(frame * 0.37 + 1);
+  return (
+    <>
+      <mesh geometry={SKY_GEO} material={studySky} />
+      <SkyEnv material={studySky} name="study" intensity={0.45} />
+      <hemisphereLight args={["#C8B0A0", "#2A1A14", 0.3]} />
+      {/* evening sun through the windows on the left */}
+      <directionalLight position={[-9, 4, 2.5]} intensity={2.6} color="#FFB070" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}>
+        <orthographicCamera attach="shadow-camera" args={[-5, 5, 5, -5, 1, 30]} />
+      </directionalLight>
+      <directionalLight position={[5, 3, 6]} intensity={0.5} color="#9AA8E0" />
+      <pointLight position={[2.6, 0.7, 3.2]} color="#FF8A3A" intensity={9 * fl} distance={7} decay={1.6} />
+      <pointLight position={[2.7, 1.75, -2.6]} color="#FFC070" intensity={5} distance={6} decay={1.6} />
+      {/* floor, rug, walls */}
+      <mesh position={[0, -0.05, 0]} geometry={rbox(7.4, 0.1, 7.4, 0.02)} material={M.floor} receiveShadow />
+      <mesh position={[0, 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.rugEdge} receiveShadow>
+        <planeGeometry args={[3.6, 3.0]} />
+      </mesh>
+      <mesh position={[0, 0.008, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.rug} receiveShadow>
+        <planeGeometry args={[3.4, 2.8]} />
+      </mesh>
+      {/* the back wall (behind Magneto): floor-to-ceiling books */}
+      <mesh position={[0, 1.8, -3.7]} geometry={rbox(7.4, 3.6, 0.2, 0.02)} material={M.panel} receiveShadow />
+      <mesh position={[0, 1.85, -3.55]} material={M.books} receiveShadow>
+        <planeGeometry args={[6.6, 3.2]} />
+      </mesh>
+      {[-3.35, -1.1, 1.1, 3.35].map((x) => (
+        <mesh key={`up${x}`} position={[x, 1.8, -3.5]} geometry={rbox(0.16, 3.6, 0.3, 0.02)} material={M.trim} castShadow />
+      ))}
+      {/* the front wall (behind Xavier): panelling and a stone fireplace */}
+      <mesh position={[0, 1.8, 3.7]} geometry={rbox(7.4, 3.6, 0.2, 0.02)} material={M.panel} receiveShadow />
+      <group position={[2.4, 0, 3.45]}>
+        <mesh position={[0, 0.75, 0]} geometry={rbox(1.9, 1.5, 0.4, 0.04)} material={M.stone} castShadow receiveShadow />
+        <mesh position={[0, 0.5, -0.19]} geometry={rbox(1.0, 0.8, 0.05, 0.02)} material={M.trim} />
+        <mesh position={[0, 1.56, -0.05]} geometry={rbox(2.1, 0.12, 0.55, 0.03)} material={M.wood} castShadow />
+        <Flare at={[0, 0.4, -0.25]} size={0.9 * fl} color="#FF8A3A" power={2.2} k={0.9} />
+        <Flare at={[0.15, 0.3, -0.26]} size={0.5 * fl} color="#FFD070" power={2.4} k={0.9} />
+      </group>
+      {/* the left wall: two tall windows full of evening */}
+      <mesh position={[-3.7, 1.8, 0]} geometry={rbox(0.2, 3.6, 7.4, 0.02)} material={M.panel} receiveShadow />
+      {[-1.4, 1.4].map((z) => (
+        <group key={`win${z}`} position={[-3.58, 1.75, z]}>
+          <mesh rotation={[0, Math.PI / 2, 0]} material={M.sky}>
+            <planeGeometry args={[1.3, 2.5]} />
+          </mesh>
+          <mesh position={[0.03, 0, 0]} geometry={rbox(0.08, 2.6, 0.08, 0.01)} material={M.trim} />
+          {[-0.6, 0, 0.6].map((y) => (
+            <mesh key={y} position={[0.03, y, 0]} geometry={rbox(0.08, 0.06, 1.3, 0.01)} material={M.trim} />
+          ))}
+          <mesh position={[0.05, 0, 0]} geometry={rbox(0.1, 2.7, 1.45, 0.02)} material={M.trim} visible={false} />
+          {[-1, 1].map((sd) => (
+            <mesh key={sd} position={[0.06, 0, sd * 0.7]} geometry={rbox(0.12, 2.7, 0.1, 0.02)} material={M.wood} castShadow />
+          ))}
+          <mesh position={[0.08, -1.3, 0]} geometry={rbox(0.2, 0.08, 1.5, 0.02)} material={M.wood} />
+        </group>
+      ))}
+      {/* the right wall and a brass floor lamp */}
+      <mesh position={[3.7, 1.8, 0]} geometry={rbox(0.2, 3.6, 7.4, 0.02)} material={M.panel} receiveShadow />
+      <group position={[2.7, 0, -2.6]}>
+        <mesh position={[0, 0.8, 0]} material={M.brass} castShadow>
+          <cylinderGeometry args={[0.025, 0.03, 1.6, 8]} />
+        </mesh>
+        <mesh position={[0, 0.02, 0]} material={M.brass}>
+          <cylinderGeometry args={[0.2, 0.22, 0.04, 20]} />
+        </mesh>
+        <mesh position={[0, 1.72, 0]} material={M.shade}>
+          <cylinderGeometry args={[0.18, 0.3, 0.32, 24, 1, true]} />
+        </mesh>
+      </group>
+      <mesh position={[0, 3.65, 0]} geometry={rbox(7.4, 0.1, 7.4, 0.02)} material={M.trim} />
+      {/* the chess table: a solid walnut pedestal with the board inlaid on top */}
+      <mesh position={[0, TABLE_Y / 2 - 0.03, 0]} geometry={rbox(0.78, TABLE_Y - 0.06, 0.78, 0.04)} material={M.wood} castShadow receiveShadow />
+      <mesh position={[0, TABLE_Y - 0.02, 0]} geometry={rbox(1.02, 0.05, 1.02, 0.02)} material={M.wood} castShadow receiveShadow />
+      <mesh position={[0, TABLE_Y + 0.006, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.board} receiveShadow>
+        <planeGeometry args={[0.86, 0.86]} />
+      </mesh>
+      {pieces ? GAME.map(([k, f, r, w], i) => (i === skip ? null : <Piece key={`pc${i}`} kind={k} at={square(f, r)} white={w} s={1.2} ry={i} />)) : null}
+      <WingChair at={[0, 0, -0.98]} />
+      <WingChair at={[0, 0, 0.98]} ry={Math.PI} />
     </>
   );
 };

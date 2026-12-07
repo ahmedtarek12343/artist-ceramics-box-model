@@ -38,6 +38,16 @@ def audio(C, FPS):
         ("boom", C["worlds"], .45, -0.2),              # a red world
         ("impact", C["filling"], .3, 0.3),             # a ringed world
         ("thunder", C["skyW"], .4, 0.0),               # the sky fills
+        ("stamp", C["magnetoW"] - 2, .5, 0.0),         # MAGNETO
+        ("pop", C["chess"] + 10, .3, 0.1),             # the queen sets down on its square
+        ("stamp", C["rumorW"] - 2, .5, 0.0),           # the RUMOR stamp
+        ("blast", C["dies"], .5, -0.2),                # Doom's blast breaks on the iron shield
+        ("clash", C["fighting"] + 6, .45, 0.1),        # the iron breaks on Doom's force field
+        ("boom", C["doom"], .6, 0.0),                  # the blast that ends it
+        ("ping", C["father"], .25, 0.0),               # A FATHER
+        ("crackle", C["guardian"], .25, 0.0, dict(dur=.5)),  # A GUARDIAN
+        ("impact", C["villain"], .35, 0.0),            # AN OLD VILLAIN
+        ("thunder", C["who"], .35, 0.0),               # SO WHO DOESN'T MAKE IT OUT?
     ]
 
     def section(t):

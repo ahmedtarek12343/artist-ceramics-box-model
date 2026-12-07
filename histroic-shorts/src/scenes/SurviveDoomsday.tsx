@@ -17,7 +17,7 @@ import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { addShake, boilStep, lerp, onTwos, punchIn, shake, smooth01 } from "../comic3d/timing";
 import timeline from "../data/survive.timeline.json";
 import { keyed, track } from "./armyPoses";
-import { EndOfTime, Planet, SkyCity, Timelines } from "./surviveSets";
+import { EndOfTime, GAME, Piece, Planet, SkyCity, square, Study, Timelines } from "./surviveSets";
 import { Impact } from "./fightFx";
 
 // "Who might not survive Avengers: Doomsday?": the formula of the witches Short (one hook, three names, a recap,
@@ -226,6 +226,10 @@ const BUBBLE = new THREE.ShaderMaterial({
 const BUBBLE_WIRE = BUBBLE.clone();
 BUBBLE_WIRE.wireframe = true;
 const BUBBLE_GEO = new THREE.IcosahedronGeometry(1, 3);
+// the iron Magneto pulls out of the hall: a girder, a torn plate, a bar
+const IRON_GIRDER = new RoundedBoxGeometry(0.9, 0.12, 0.16, 2, 0.03);
+const IRON_PLATE = new RoundedBoxGeometry(0.45, 0.35, 0.05, 2, 0.02);
+const IRON_BAR = new RoundedBoxGeometry(0.6, 0.07, 0.07, 2, 0.02);
 
 // ================================================================== the farm: golden hour, a farmhouse, a blue pickup
 const SUNSET_GEO = new THREE.SphereGeometry(300, 32, 16);
@@ -583,32 +587,48 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     ["magneto2", [1.25, 0, ROW_Z]],
   ];
   const hook = () => {
-    // Doom: one hand up full of green fire, then both arms up on "Doomsday"
-    const armR = track(F, [[0, 118], [tDd - 4, 118], [tDd, 162, "out"]]);
-    const foreR = track(F, [[0, 26], [tDd - 4, 26], [tDd, 8, "out"]]);
-    const armL = track(F, [[0, 18], [tDd - 4, 22], [tDd, 158, "out"]]);
-    const foreL = track(F, [[0, 12], [tDd - 4, 12], [tDd, 8, "out"]]);
+    // the end comes back to this hall: the same three in the fire, and the camera climbs back up to Doom's face so the
+    // last frame meets the first (the Short loops)
+    const ending = F >= C.endL - PUSH;
+    const tE = C.endL;
+    // Doom: one hand up full of green fire, then both arms up on "Doomsday"; at the end he lowers them back to the first pose
+    const armR = ending ? track(F, [[tE, 162], [C.make - 6, 162], [C.out + 4, 118, "io"]]) : track(F, [[0, 118], [tDd - 4, 118], [tDd, 162, "out"]]);
+    const foreR = ending ? track(F, [[tE, 8], [C.make - 6, 8], [C.out + 4, 26, "io"]]) : track(F, [[0, 26], [tDd - 4, 26], [tDd, 8, "out"]]);
+    const armL = ending ? track(F, [[tE, 158], [C.make - 6, 158], [C.out + 4, 18, "io"]]) : track(F, [[0, 18], [tDd - 4, 22], [tDd, 158, "out"]]);
+    const foreL = ending ? track(F, [[tE, 8], [C.make - 6, 8], [C.out + 4, 12, "io"]]) : track(F, [[0, 12], [tDd - 4, 12], [tDd, 8, "out"]]);
     const handR = dHand(D0, 1, armR, foreR, 0.62);
     const handL = dHand(D0, -1, armL, foreL, 0.62);
     // the camera: close on Doom and creeping in, then one long eased crane back over the three, then a slow orbit
     const FACE: V3 = [0.4, DAIS_H + 2.11 * DS - 1.0, DAIS_Z];
     const ROW: V3 = [0, 3.68, -0.5];
-    const cam = orbCam(F, [
-      { f: 0, at: FACE, yaw: 7, dist: 4.7, h: 0.7, roll: -2.5 },
-      { f: tSv - 8, at: add3(FACE, [-0.05, 0, 0]), yaw: 4, dist: 4.2, h: 0.62, roll: -1.5 },
-      { f: tSv + 26, at: ROW, yaw: -5, dist: 11.0, h: -0.68, roll: 1 },
-      { f: C.steve + 12, at: add3(ROW, [0, -0.1, 0]), yaw: 4, dist: 10.1, h: -0.62, roll: -0.5 },
-    ]);
-    const pull = e5((F - (tSv - 8)) / 34);
+    const cam = ending
+      ? orbCam(F, [
+          { f: tE, at: add3(ROW, [0, -0.1, 0]), yaw: -9, dist: 10.8, h: -0.7, roll: 1.5 },
+          { f: C.make - 4, at: add3(ROW, [0, 0, 0]), yaw: -3, dist: 10.2, h: -0.66, roll: 0.5 },
+          { f: C.end, at: FACE, yaw: 7, dist: 4.7, h: 0.7, roll: -2.5 },
+        ])
+      : orbCam(F, [
+          { f: 0, at: FACE, yaw: 7, dist: 4.7, h: 0.7, roll: -2.5 },
+          { f: tSv - 8, at: add3(FACE, [-0.05, 0, 0]), yaw: 4, dist: 4.2, h: 0.62, roll: -1.5 },
+          { f: tSv + 26, at: ROW, yaw: -5, dist: 11.0, h: -0.68, roll: 1 },
+          { f: C.steve + 12, at: add3(ROW, [0, -0.1, 0]), yaw: 4, dist: 10.1, h: -0.62, roll: -0.5 },
+        ]);
+    const pull = ending ? 1 - e5((F - (C.make - 4)) / (C.end - C.make + 4)) : e5((F - (tSv - 8)) / 34);
     const pos = cam.position;
     const la = cam.lookAt;
     const ring = u(tAv - 1, tAv + 5) * (1 + 0.6 * hit(tAv, 5));
     const flash = 0.3 * hit(0, 6) + 0.25 * hit(tAv, 5) + 0.45 * hit(tDd, 6);
-    const moods: Record<string, Partial<HeroProps>> = {
-      steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12, expr: F >= tDd && F < tDd + 14 ? "grit" : undefined },
-      loki: { mood: F >= tAv ? "wide" : "neutral", armR: 12, armL: 12 },
-      magneto2: { mood: "angry", armR: 22 + 28 * u(tDd, tDd + 8), armL: 22 + 28 * u(tDd, tDd + 8), wind: 0.3 + 0.5 * hit(tDd, 8) },
-    };
+    const moods: Record<string, Partial<HeroProps>> = ending
+      ? {
+          steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12 },
+          loki: { mood: F >= C.who ? "wide" : "neutral", armR: 12, armL: 12 },
+          magneto2: { mood: "angry", armR: 30, armL: 30, wind: 0.3 },
+        }
+      : {
+          steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12, expr: F >= tDd && F < tDd + 14 ? "grit" : undefined },
+          loki: { mood: F >= tAv ? "wide" : "neutral", armR: 12, armL: 12 },
+          magneto2: { mood: "angry", armR: 22 + 28 * u(tDd, tDd + 8), armL: 22 + 28 * u(tDd, tDd + 8), wind: 0.3 + 0.5 * hit(tDd, 8) },
+        };
     return (
       <>
         <CineStage {...stage} look="lit" cardLight={{ tint: "#C8CEE8", key: [-5, 6, 10], keyK: 0.4, rim: "#A8C0FF", rimDir: [2, 9, -14], rimK: 0.65 }} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: lerp(cam.dist, Math.hypot(pos[0], pos[1] - 2.4, pos[2] - ROW_Z), pull), blur: 4, k: 1.1, far: 0.12 }} flash={0.06 * hit(0, 3) + 0.1 * hit(tDd, 4)} flashColor="#E8FFE0" punch={easePunch(F, tDd - 1, 0.045)} shake={addShake(addShake(shake(F, 0, { amp: 7, dur: 10, seed: "h0" }), shake(F, tAv, { amp: 4, dur: 8, seed: "h1" })), shake(F, tDd, { amp: 11, dur: 12, seed: "h2" }))}>
@@ -616,7 +636,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           {DM({ armR, foreR, armL, foreL, eyeGlow: 0.85 + 0.15 * hit(0, 8) + 0.15 * hit(tDd, 8), magic: 0.85 + 0.15 * Math.sin(F * 0.6), wind: 0.3 + 0.7 * hit(tDd, 10) }, D0)}
           <Flare at={handR} size={1.0 + 0.25 * Math.sin(F * 1.1) + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8} />
           <pointLight position={add3(handR, [0, 0, 0.8])} color={GREEN} intensity={14 + 30 * hit(tDd, 8)} distance={8} decay={1.5} />
-          {F >= tDd ? <Flare at={handL} size={1.0 + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8} /> : null}
+          {F >= tDd ? <Flare at={handL} size={1.0 + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8 * (ending ? 1 - e5((F - C.make) / 10) : 1)} /> : null}
           {THREE_AT.map(([who, at]) => man(who, at, { ...moods[who], glow: 0.4, frame: f2 }))}
           <FireRing c={[0, 0, ROW_Z + 0.1]} r={2.3} k={ring} frame={F} />
           {/* on "Doomsday": green lightning from both hands up into the dark */}
@@ -630,6 +650,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         </CineStage>
         <SpeedLines cx={0.5} cy={0.38} seed={f2} color="#E8FFE0" inner={440} count={20} thickness={1.3} opacity={0.6 * hit(tDd, 7)} />
         <Caption lines={["WHO MIGHT NOT", "*SURVIVE*", "*DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={0.5} size={104} highlight={GREEN} />
+        <Caption lines={["SO WHO", "DOESN'T MAKE", "IT *OUT?*"]} start={C.who - 2} end={C.end - 3} y={0.5} size={104} highlight={GREEN} />
       </>
     );
   };
@@ -963,6 +984,266 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     );
   };
 
+
+  // ============================================================ MAGNETO: the teaser brings him back to Xavier, over a chess game
+  const SEAT = 0.55;
+  const seated = (who: HeroWho, pose: Pose) => {
+    const J = heroJoints(who, pose);
+    const y = SEAT - J.hip[1];
+    return { y, face: y + J.head(0, 0.25)[1] };
+  };
+  const MP = {
+    sit: fp({ lean: 0, head: -4, armR: raise(20, 1), armL: raise(24, -1) }),
+    lift: fp({ lean: -3, head: 6, armR: raise(70, 1), armL: raise(24, -1) }),
+  };
+  const XP = {
+    sit: fp({ lean: 0, head: 3, armR: raise(18, 1), armL: raise(20, -1) }),
+  };
+  const QUEEN = GAME.findIndex(([k, , , w]) => k === "queen" && !w);
+  /** The study, with Magneto sitting across the board (facing +z) and Xavier opposite (facing -z). */
+  const studyCast = (mPose: Pose, mProps: Partial<HeroProps> | null, xProps: Partial<HeroProps> | null, skip = -1) => {
+    const m = seated("magneto2", mPose);
+    const x = seated("xavier", XP.sit);
+    return (
+      <>
+        <Study frame={F} skip={skip} />
+        {mProps ? man("magneto2", [0, m.y, -1.22], { pose: mPose, glow: 0.3, wind: 0.15, frame: f2, ...mProps }) : null}
+        {xProps ? <group rotation={[0, Math.PI, 0]}>{man("xavier", [0, x.y, -1.22], { pose: XP.sit, glow: 0.3, frame: f2 + 3, ...xProps })}</group> : null}
+      </>
+    );
+  };
+  const studyLight = { tint: "#FFE2C8", key: [-1, 0.35, 0.4] as V3, keyK: 0.4, rim: "#FFB070", rimDir: [-9, 4, 2.5] as V3, rimK: 0.7 };
+  const magneto = () => {
+    const t0 = C.magneto;
+    const tT = C.teaser;
+    const m = seated("magneto2", MP.sit);
+    const cam = orbCam(F, [
+      { f: t0, at: [0.05, m.face - 0.5, -1.0], yaw: 22, dist: 3.4, h: -0.1, roll: -1.5 },
+      { f: tT - 4, at: [0.03, m.face - 0.48, -1.05], yaw: 19, dist: 3.05, h: -0.05, roll: -0.5 },
+      { f: C.xavier + 10, at: [0.02, m.face - 0.46, -1.1], yaw: 17, dist: 2.8, h: 0, roll: 0.5 },
+    ]);
+    const pos = cam.position;
+    return (
+      <>
+        <CineStage sky="#1A1210" look="lit" cardLight={studyLight} exposure={1.05} bloom={0.55} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: Math.hypot(pos[0], pos[1] - m.face, pos[2] + 1.22), blur: 4.5, k: 1.1, far: 0.3 }} punch={easePunch(F, C.magnetoW - 1, 0.03)}>
+          {studyCast(MP.sit, { mood: F >= tT ? "smirk" : "neutral" }, null)}
+        </CineStage>
+        <Caption lines={["*MAGNETO*"]} start={C.magnetoW - 2} end={tT - 4} y={0.5} size={132} highlight="#C8A8FF" />
+        <Caption lines={["THE TEASER BRINGS", "HIM *BACK*"]} start={tT - 4} end={C.xavier + 6} y={0.5} size={100} highlight="#C8A8FF" />
+      </>
+    );
+  };
+  const xavierShot = () => {
+    const tX = C.xavier;
+    const tG = C.game;
+    const tC = C.chess;
+    const x = seated("xavier", XP.sit);
+    const cam = orbCam(F, [
+      { f: tX - 2, at: [-0.02, x.face - 0.5, 1.0], yaw: 153, dist: 3.2, h: -0.08, roll: 1.5 },
+      { f: tC - 4, at: [-0.02, x.face - 0.5, 1.05], yaw: 156, dist: 2.95, h: -0.04, roll: 0.5 },
+      { f: C.rumor + 14, at: [0, x.face - 0.48, 1.1], yaw: 158, dist: 2.75, h: 0, roll: -0.5 },
+    ]);
+    const pos = cam.position;
+    // on "chess": Magneto's queen lifts off the board on its own, glides across and sets down
+    const q0 = square(3, 6);
+    const q1 = square(6, 3);
+    const qt = e5((F - (tC - 6)) / 16);
+    const qAt: V3 = add3(mix3(q0, q1, qt), [0, 0.22 * Math.sin(Math.PI * qt), 0]);
+    const qGlow = F >= tC - 8 ? Math.sin(Math.PI * Math.min(1, (F - tC + 8) / 24)) : 0;
+    return (
+      <>
+        <CineStage sky="#1A1210" look="lit" cardLight={studyLight} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: Math.hypot(pos[0], pos[1] - x.face, pos[2] - 1.22), blur: 4.5, k: 1.1, far: 0.3 }} punch={easePunch(F, tC + 9, 0.02)}>
+          {studyCast(MP.sit, null, { mood: F >= tG ? "smirk" : "neutral" }, QUEEN)}
+          <Piece kind="queen" at={qAt} white={false} s={1.2} ry={QUEEN} tilt={0.25 * Math.sin(Math.PI * qt)} />
+          {qGlow > 0.01 ? <Flare at={add3(qAt, [0, 0.08, 0])} size={0.35 + 0.1 * Math.sin(F * 1.3)} color="#C8A8FF" power={2.2} k={0.85 * qGlow} /> : null}
+          {qGlow > 0.01 ? <pointLight position={add3(qAt, [0, 0.15, 0])} color="#B890FF" intensity={3 * qGlow} distance={2} decay={1.5} /> : null}
+        </CineStage>
+        <Caption lines={["TO *XAVIER*"]} start={tX + 6} end={tG - 2} y={0.5} size={124} highlight="#8AD8FF" />
+        <Caption lines={["FOR A GAME", "OF *CHESS*"]} start={tG - 2} end={C.rumor + 10} y={0.5} size={110} highlight="#8AD8FF" />
+      </>
+    );
+  };
+
+  // ============================================================ THE RUMOR: Magneto dies fighting Doom (no gore: he is beaten and falls)
+  const MF: V3 = [-1.55, 2.2, 0.5];
+  const rumorScene = () => {
+    const t0 = C.rumor;
+    const tD = C.dies;
+    const tF = C.fighting;
+    const tM = C.doom;
+    const fall = e5((F - tM - 2) / 9);
+    const bob = 0.08 * Math.sin(F * 0.12);
+    const mAt: V3 = [lerp(MF[0], -1.1, fall), lerp(MF[1] + bob, -0.62, fall), lerp(MF[2], 0.6, fall)];
+    const mPose = keyed(F, [
+      [t0, fp({ lean: 0, head: -4, armR: raise(118, 1), armL: raise(124, -1) })],
+      [tD - 2, fp({ lean: 0, head: -4, armR: raise(118, 1), armL: raise(124, -1) })],
+      [tD + 2, fp({ lean: -6, head: 6, armR: raise(96, 1), armL: raise(150, -1) }), "snap"],
+      [tF - 2, fp({ lean: -6, head: 6, armR: raise(96, 1), armL: raise(150, -1) })],
+      [tF + 2, fp({ lean: 8, head: -6, armR: raise(80, 1), armL: raise(88, -1) }), "snap"],
+      [tM, fp({ lean: 8, head: -6, armR: raise(80, 1), armL: raise(88, -1) })],
+      [tM + 3, fp({ lean: -14, head: 16, armR: raise(130, 1), armL: raise(140, -1) }), "snap"],
+      [tM + 12, fp({ lean: 4, head: 24, armR: raise(14, 1), armL: raise(18, -1) }), "in"],
+    ]);
+    // Doom on his dais, his left hand (screen left, toward Magneto) doing the work
+    const armL = track(F, [[t0, 40], [tD - 5, 40], [tD - 1, 78, "out"], [tF, 78], [tF + 4, 60, "io"], [tM - 4, 60], [tM, 92, "snap"], [tM + 14, 70, "io"]]);
+    const foreL = track(F, [[t0, 20], [tD - 1, 4, "out"], [tM, 0], [tM + 14, 10]]);
+    const armR = track(F, [[t0, 30], [tF, 30], [tF + 3, 66, "out"], [tM + 10, 40, "io"]]);
+    const foreR = track(F, [[t0, 14], [tF + 3, 30], [tM + 10, 16]]);
+    const hL = dHand(D0, -1, armL, foreL, 0.62);
+    // the iron Magneto holds: girders and plates turning round him; on "dies" they close into a shield toward Doom,
+    // on "fighting" they fly at Doom and break on his force field, on "Doom" they drop
+    const chest: V3 = add3(mAt, [0, 1.55, 0.1]);
+    const toD: V3 = [D0[0] - chest[0], D0[1] + 1.8 * DS - chest[1], D0[2] - chest[2]];
+    const tdl = Math.hypot(...toD);
+    const u3: V3 = [toD[0] / tdl, toD[1] / tdl, toD[2] / tdl];
+    const shieldC = add3(chest, u3, 0.95);
+    const bubC: V3 = add3(D0, [0, 1.45 * DS, 0]);
+    const bubR = 1.3 * DS;
+    const bubK = e5((F - (tF - 2)) / 5) * (1 - e5((F - (tM - 2)) / 5));
+    BUBBLE.uniforms.uK.value = bubK * (0.9 + 0.4 * hit(tF + 6, 5));
+    BUBBLE_WIRE.uniforms.uK.value = bubK * 0.5;
+    const iron = Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 11) * Math.PI * 2 + F * (0.05 + 0.01 * (i % 3));
+      const r = 1.05 + 0.35 * random(`ir${i}`);
+      const orbit: V3 = add3(chest, [Math.cos(a) * r, 0.35 * Math.sin(a * 2 + i) - 0.2, Math.sin(a) * r * 0.6]);
+      const ang = (i / 11) * Math.PI * 2;
+      const shield: V3 = add3(shieldC, [Math.cos(ang) * 0.5 * (i % 2 ? 1 : 0.55), Math.sin(ang) * 0.5 * (i % 2 ? 1 : 0.55), 0]);
+      const k1 = e5((F - (tD - 3)) / 6);
+      let p = mix3(orbit, shield, k1);
+      const go = Math.max(0, Math.min(1, (F - tF - i * 0.6) / 9));
+      if (go > 0) {
+        const hitP = add3(bubC, [(random(`ih${i}`) - 0.5) * 1.6, (random(`iv${i}`) - 0.3) * 1.4, bubR * 0.9]);
+        p = mix3(shield, hitP, go * go);
+      }
+      if (F >= tF + 10) {
+        const g = (F - tF - 10) / 30;
+        const hitP = add3(bubC, [(random(`ih${i}`) - 0.5) * 1.6, (random(`iv${i}`) - 0.3) * 1.4, bubR * 0.9]);
+        const floorY = D0[1] * (random(`if${i}`) > 0.5 ? 1 : 0) + 0.08;
+        p = [hitP[0] + (random(`ix${i}`) - 0.5) * 2.4 * Math.min(1, g * 2), Math.max(floorY, hitP[1] - 9 * g * g), hitP[2] + 1.2 * Math.min(1, g * 2)];
+      }
+      return { p, rot: F * (0.04 + 0.02 * (i % 4)) + i, kind: i % 3 };
+    });
+    const aura = F < tM + 2 ? 1 : Math.max(0, 1 - (F - tM - 2) / 6);
+    const cam = orbCam(F, [
+      { f: t0, at: [-0.7, 3.6, -0.9], yaw: 18, dist: 8.4, h: -1.0, roll: -1.5 },
+      { f: tD - 4, at: [-0.7, 3.65, -0.9], yaw: 14, dist: 7.8, h: -1.0, roll: -1 },
+      { f: tM - 2, at: [-0.7, 3.7, -0.9], yaw: 11, dist: 7.3, h: -1.05, roll: 0 },
+      { f: tM + 12, at: [-0.6, 3.85, -0.8], yaw: 9, dist: 7.4, h: -0.85, roll: 0.5 },
+      { f: C.three + 16, at: [-0.55, 3.9, -0.8], yaw: 7, dist: 7.2, h: -0.8, roll: 1 },
+    ]);
+    const pos = cam.position;
+    const flash = 0.25 * hit(tD, 5) + 0.3 * hit(tF + 6, 5) + 0.6 * hit(tM, 7);
+    return (
+      <>
+        <CineStage {...stage} look="lit" cardLight={{ tint: "#C8CEE8", tintK: 1 + 0.5 * hit(tM, 6), key: [-5, 6, 10], keyK: 0.4, rim: "#A8C0FF", rimDir: [2, 9, -14], rimK: 0.65 }} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: Math.hypot(pos[0] - mAt[0], pos[1] - 2.4, pos[2] - mAt[2]), blur: 3.5, k: 1.0, far: 0.12 }} flash={0.06 * hit(tD, 3) + 0.08 * hit(tF + 6, 3) + 0.14 * hit(tM, 5)} flashColor="#E8FFE0" punch={easePunch(F, tM - 1, 0.04)} shake={addShake(addShake(shake(F, tD, { amp: 5, dur: 8, seed: "r0" }), shake(F, tF + 6, { amp: 6, dur: 9, seed: "r1" })), shake(F, tM, { amp: 12, dur: 12, seed: "r2" }))}>
+          <Hall frame={F} flash={flash} fire={1 + 0.6 * hit(tM, 8)} />
+          {DM({ armR, foreR, armL, foreL, eyeGlow: 0.85 + 0.3 * hit(tD, 8) + 0.5 * hit(tM, 10), magic: 0.6 + 0.4 * hit(tM, 8), wind: 0.4 + 0.6 * hit(tM, 10) }, D0)}
+          {bubK > 0.01 ? (
+            <group position={bubC} scale={bubR}>
+              <mesh geometry={BUBBLE_GEO} material={BUBBLE} />
+              <mesh geometry={BUBBLE_GEO} material={BUBBLE_WIRE} scale={1.01} />
+            </group>
+          ) : null}
+          {man("magneto2", mAt, { pose: mPose, mood: F < tM ? "angry" : "sad", expr: F < tD ? undefined : F < tM ? "grit" : "pain", glow: 0.3 + 0.7 * aura, glowColor: "#C8A8FF", wind: 0.5 + 0.4 * hit(tM, 10), frame: f2 })}
+          {aura > 0.01 ? <Flare at={chest} size={2.6 + 0.3 * Math.sin(F * 0.7)} color="#B890FF" power={1.4} k={0.35 * aura} /> : null}
+          {aura > 0.01 ? <pointLight position={add3(chest, [0, 0, 1])} color="#B890FF" intensity={10 * aura} distance={6} decay={1.5} /> : null}
+          {iron.map((it, i) => (
+            <mesh key={`ir${i}`} position={it.p} rotation={[it.rot, it.rot * 1.3, it.rot * 0.7]} geometry={it.kind === 0 ? IRON_GIRDER : it.kind === 1 ? IRON_PLATE : IRON_BAR} material={IRON} castShadow />
+          ))}
+          {/* "dies": Doom's green blast breaks on the shield of iron */}
+          {F >= tD - 1 && F < tD + 7 ? <Bolt3D from={hL} to={shieldC} seed={`rd-${f2}`} color={GREEN} radius={0.11} jag={0.06} /> : null}
+          <Impact frame={f2} start={tD} at={shieldC} size={0.6} color="#E8FFE0" hot={GREEN} life={10} rays={12} sparks={10} />
+          <Impact frame={f2} start={tF + 6} at={add3(bubC, [0, 0, bubR * 0.9])} size={0.7} color="#F0E8FF" hot="#B890FF" life={10} rays={12} sparks={12} />
+          {/* "Doom": the blast that ends it */}
+          {F >= tM - 1 && F < tM + 8 ? <Bolt3D from={hL} to={chest} seed={`rm-${f2}`} color={GREEN} radius={0.2} jag={0.05} /> : null}
+          {F >= tM - 3 && F < tM + 6 ? <Flare at={hL} size={1.6 + 0.3 * (F - tM + 3)} color={GREEN} power={2.6} k={0.9} /> : null}
+          <Impact frame={f2} start={tM} at={chest} size={1.0} color="#D8FFC8" hot={GREEN} life={12} rays={16} sparks={14} />
+          {F >= tM ? <pointLight position={add3(hL, [0, 0, 1])} color={GREEN} intensity={20 * hit(tM, 8) + 6} distance={9} decay={1.5} /> : null}
+          {F >= tM + 9
+            ? [0, 1, 2].map((i) => {
+                const g = (F - tM - 9) / 20;
+                return <Puff key={`kd${i}`} at={[mAt[0] + (i - 1) * 0.5 * (1 + g), 0.25, mAt[2] + 0.2]} size={0.9 + 1.2 * g} color="#5A5E68" k={0.5 * Math.max(0, 1 - g)} />;
+              })
+            : null}
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#E8FFE0" inner={420} count={20} thickness={1.3} opacity={0.6 * hit(tM, 7)} />
+        {/* the rumor is labelled as one for the whole scene */}
+        {F >= C.rumorW - 2 ? (
+          <div style={{ position: "absolute", left: w * 0.5, top: h * 0.12, transform: `translate(-50%, -50%) rotate(-8deg) scale(${1 + 0.6 * hit(C.rumorW - 2, 3)})`, border: "10px solid #E8202A", borderRadius: 18, padding: "6px 34px", color: "#E8202A", fontFamily: COMIC_FONT, fontSize: 92, letterSpacing: 6, background: "rgba(20,8,10,0.55)", textShadow: "0 0 2px #000" }}>RUMOR</div>
+        ) : null}
+        <Caption lines={["AND ONE", "*RUMOR* SAYS"]} start={t0 + 4} end={tD - 2} y={0.5} size={104} highlight="#FF3A3A" />
+        <Caption lines={["HE *DIES*"]} start={tD - 2} end={tF - 2} y={0.5} size={128} highlight="#FF3A3A" />
+        <Caption lines={["FIGHTING *DOOM*"]} start={tF - 2} end={C.three + 10} y={0.5} size={112} highlight={GREEN} />
+      </>
+    );
+  };
+
+  // ============================================================ THE RECAP: a father, a guardian, an old villain
+  const father = () => {
+    const cam = orbCam(F, [
+      { f: C.three, at: [-0.1, 1.6, 0.05], yaw: 8, dist: 4.6, h: 0.15, roll: 1.5 },
+      { f: C.guardian + 14, at: [-0.1, 1.62, 0.05], yaw: 2, dist: 4.2, h: 0.15, roll: 0 },
+    ]);
+    const pos = cam.position;
+    return (
+      <>
+        <CineStage sky="#2A1A30" look="lit" cardLight={{ tint: "#FFE6D0", key: [-0.4, 0.6, 1], keyK: 0.35, rim: "#FFB060", rimDir: [-14, 4.2, -9], rimK: 0.75 }} exposure={1.05} bloom={0.6} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[18, 90]} fogColor="#D89070" lens={{ focus: Math.hypot(pos[0] - ST[0], pos[2] - ST[2]), blur: 4, k: 1.0, far: 0.2 }} punch={easePunch(F, C.father - 1, 0.025)}>
+          <Farm frame={F} warm={1} fg={[[-2.1, 0, 4.3], [1.0, 0, 4.8], [2.2, 0, 3.9]]} />
+          {man("steveciv", ST, { item: false, mood: "smirk", armR: 10, armL: 22, frame: f2 })}
+          {man("son", SON, { mood: "smirk", armR: 8, armL: 10, frame: f2 + 5 })}
+        </CineStage>
+        <Caption lines={["A *FATHER*."]} start={C.father - 2} end={C.guardian + 4} y={0.5} size={124} highlight="#FFC83A" />
+      </>
+    );
+  };
+  const guardian = () => {
+    const pose = mixPose(LP.strain, LP.pull, 0.5);
+    const J = heroJoints("loki", pose);
+    const handR: V3 = add3(LK, [J.armR.ha[0], J.armR.ha[1], 0.1]);
+    const handL: V3 = add3(LK, [J.armL.ha[0], J.armL.ha[1], 0.1]);
+    const cam = orbCam(F, [
+      { f: C.guardian - 4, at: [0, 5.3, -2.5], yaw: 10, dist: 12.6, h: -2.1, roll: -1.5 },
+      { f: C.old + 10, at: [0, 5.3, -2.5], yaw: 3, dist: 11.8, h: -2.1, roll: 0 },
+    ]);
+    const pos = cam.position;
+    const k = 0.9 + 0.3 * hit(C.guardian, 8);
+    return (
+      <>
+        <CineStage sky="#04050A" look="lit" cardLight={{ tint: "#D8E4F0", key: [-0.5, 0.5, 1], keyK: 0.35, rim: "#8CFFB0", rimDir: [0, 6, -5], rimK: 0.9 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[18, 60]} fogColor="#0A0C18" lens={{ focus: Math.hypot(pos[0] - LK[0], pos[1] - 2.4, pos[2] - LK[2]), blur: 3.5, k: 1.0, far: 0.1 }} punch={easePunch(F, C.guardian - 1, 0.025)}>
+          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} />
+          <Timelines handL={handL} handR={handR} grow={1} wave={F >= C.guardian - 2 ? -0.15 + 1.5 * ((F - C.guardian + 2) / 22) : -1} k={k} t={F} />
+          {man("loki", LK, { pose, mood: "neutral", glow: 0.7, wind: 0.25, frame: f2 })}
+          {[handR, handL].map((hp, i) => (
+            <Flare key={`gh${i}`} at={add3(hp, [0, 0, 0.12])} size={0.55 + 0.15 * Math.sin(F * 1.3 + i)} color="#B8FFD0" power={2.2} k={0.85} />
+          ))}
+        </CineStage>
+        <Caption lines={["A *GUARDIAN*."]} start={C.guardian - 2} end={C.old - 4} y={0.5} size={120} highlight="#8CFFB0" />
+      </>
+    );
+  };
+  const villain = () => {
+    const m = seated("magneto2", MP.lift);
+    const cam = orbCam(F, [
+      { f: C.old - 8, at: [0.05, m.face - 0.55, -1.05], yaw: -22, dist: 3.0, h: 0.05, roll: 1.5 },
+      { f: C.endL + 14, at: [0.03, m.face - 0.52, -1.1], yaw: -17, dist: 2.6, h: 0.05, roll: 0 },
+    ]);
+    const pos = cam.position;
+    const palm: V3 = [0.42, m.face - 0.98, -0.8];
+    const kq = e5((F - C.old + 10) / 12);
+    return (
+      <>
+        <CineStage sky="#1A1210" look="lit" cardLight={studyLight} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: Math.hypot(pos[0], pos[1] - m.face, pos[2] + 1.22), blur: 4.5, k: 1.1, far: 0.3 }} punch={easePunch(F, C.villain - 1, 0.03)}>
+          {studyCast(MP.lift, { mood: "smirk", glow: 0.3 + 0.5 * kq }, null)}
+          {/* the black king turning over his palm */}
+          <Piece kind="king" at={add3(palm, [0, 0.04 * Math.sin(F * 0.15), 0])} white={false} s={1.6 * kq} ry={F * 0.06} />
+          <Flare at={add3(palm, [0, 0.1, 0.05])} size={0.4 + 0.08 * Math.sin(F * 1.2)} color="#C8A8FF" power={2.2} k={0.8 * kq} />
+          <pointLight position={add3(palm, [0, 0.1, 0.3])} color="#B890FF" intensity={4 * kq} distance={2.5} decay={1.5} />
+        </CineStage>
+        <Caption lines={["AND AN OLD", "*VILLAIN*."]} start={C.old - 4} end={C.endL + 8} y={0.5} size={110} highlight="#C8A8FF" />
+      </>
+    );
+  };
+
   const rest = () => <AbsoluteFill style={{ background: "#000" }} />;
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
@@ -970,7 +1251,13 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     { from: C.brutal, push: "down", render: brutal },
     { from: C.loki, push: "left", render: loki },
     { from: C.sky, push: "left", render: sky },
-    { from: C.magneto, push: "left", render: rest },
+    { from: C.magneto, push: "left", render: magneto },
+    { from: C.xavier - 2, push: "left", render: xavierShot },
+    { from: C.rumor, push: "left", render: rumorScene },
+    { from: C.three, push: "left", render: father },
+    { from: C.guardian - 4, push: "left", render: guardian },
+    { from: C.old - 8, push: "left", render: villain },
+    { from: C.endL, push: "left", render: hook },
   ];
   // Panel pushes, no gap between the panels. One direction for every change of scene ("left"); "down" (top to bottom)
   // only when something falls into the next shot, "up" only when something rises. Both panels stay at or above full
