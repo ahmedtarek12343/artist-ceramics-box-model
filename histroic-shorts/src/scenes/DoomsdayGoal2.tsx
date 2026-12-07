@@ -73,7 +73,7 @@ const Gauntlet: React.FC<{ at: V3; s: number; curl: number; lit: number; boil: n
     return (
       <group key={`g${i}`} position={pos}>
         <ToonMesh shape="sphere" args={[r, 14, 10]} color={mixHex("#3A3040", GEMS[i], 0.35 + 0.65 * on)} outlineWidth={0.02} boil={boil} />
-        {on > 0.02 ? <InkShape pts={starburst(0, 0, r * 1.4 * on, r * 2.6 * on, 8, `gm${i}`)} fill={GEMS[i]} ink={0} z={-0.05} /> : null}
+        {on > 0.02 ? <InkShape pts={starburst(0, 0, r * 1.4 * on, r * 2.6 * on, 8, `gm${i}`)} fill={GEMS[i]} ink={0} z={0.05} /> : null}
       </group>
     );
   };
@@ -85,20 +85,20 @@ const Gauntlet: React.FC<{ at: V3; s: number; curl: number; lit: number; boil: n
         const len = i === 0 || i === 3 ? 0.36 : 0.42;
         const c = curl * (i === 2 ? 1.25 : 1);
         return (
-          <group key={x} position={[x, 0.5, 0]} rotation={[c * 1.4, 0, 0]}>
+          <group key={x} position={[x, 0.5, 0]} rotation={[-c * 1.4, 0, 0]}>
             <ToonMesh shape="box" args={[0.19, len, 0.22]} color={GOLD} outlineWidth={0.025} boil={boil} position={[0, len / 2, 0]} />
-            <group position={[0, len, 0]} rotation={[c * 1.2, 0, 0]}>
+            <group position={[0, len, 0]} rotation={[-c * 1.2, 0, 0]}>
               <ToonMesh shape="box" args={[0.17, len * 0.8, 0.2]} color={GOLD} outlineWidth={0.025} boil={boil} position={[0, len * 0.4, 0]} />
             </group>
           </group>
         );
       })}
-      <group position={[0.5, -0.1, 0]} rotation={[curl * 0.6, 0, -0.8 + curl * 0.5]}>
+      <group position={[0.5, -0.1, 0]} rotation={[-curl * 0.6, 0, -0.8 + curl * 0.5]}>
         <ToonMesh shape="box" args={[0.2, 0.45, 0.22]} color={GOLD} outlineWidth={0.025} boil={boil} position={[0, 0.22, 0]} />
       </group>
-      {gem(0, [0, 0.02, -0.19], 0.14)}
-      {fingers.map((x, i) => gem(i + 1, [x, 0.66, -0.13], 0.07))}
-      {gem(5, [0.52, 0.12, -0.13], 0.07)}
+      {gem(0, [0, 0.02, 0.19], 0.14)}
+      {fingers.map((x, i) => gem(i + 1, [x, 0.66, 0.13], 0.07))}
+      {gem(5, [0.52, 0.12, 0.13], 0.07)}
     </group>
   );
 };
@@ -324,7 +324,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
   const DAT: V3 = [0.95, 0, 0];
   const TX0 = -1.55;
   const TH = heroHeight("thor");
-  const HOOK_CAM: CameraShot = { position: [-0.3, 1.9, 7.4], lookAt: [-0.45, 2.3, 0], fov: 50, roll: 3 };
+  const HOOK_CAM: CameraShot = { position: [-0.7, 1.9, 7.6], lookAt: [-0.85, 2.2, 0], fov: 50, roll: 3 };
   /** Thor being blasted from frame t0 (the hook) - or standing, waiting for it (the ending). */
   const thorBlast = (t0: number) => {
     const pose = keyed(F, [[t0, THOR.blasted], [t0 + 8, THOR.blasted], [t0 + 12, THOR.skid, "in"], [t0 + 18, THOR.kneel, "out"]]);
@@ -339,7 +339,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
     const dArm = track(F, [[0, 90], [10, 90], [22, 40, "io"]]);
     const dFore = track(F, [[0, 2], [10, 2], [22, 20, "io"]]);
     const hand = doomHand(DAT, -1, dArm, dFore, 0.5);
-    const cam: CameraShot = { position: [lerp(-0.3, -1.0, p), lerp(1.9, 1.5, p), lerp(7.4, 8.8, p)], lookAt: [lerp(-0.45, -0.7, p), lerp(2.3, 2.0, p), 0], fov: 50, roll: lerp(3, -1, p) };
+    const cam: CameraShot = { position: [lerp(-0.7, -1.0, p), lerp(1.9, 1.5, p), lerp(7.6, 8.6, p)], lookAt: [lerp(-0.85, -0.7, p), lerp(2.2, 2.0, p), 0], fov: 50, roll: lerp(3, -1, p) };
     const TJ = heroJoints("thor", T.pose);
     const chest: V3 = [T.x + TJ.chest[0], TJ.chest[1], 0.14];
     return (
@@ -414,8 +414,8 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
         <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} shake={shake(F, C.who + 4, { amp: 8, dur: 7, seed: "wl" })}>
           {battle(warPalette, GREEN)}
           {HR("thor", [-0.9, 0, 0], { mood: "wide", item: false, pose: { ...THOR.kneel, head: lerp(14, -6, look) } })}
-          {HR("sam", [0.9, sY, 0.2], { mood: look > 0.5 ? "wide" : "angry", facing: -1, pose: F < C.who + 6 ? SAM.block : { ...SAM.ready, head: lerp(0, 6, look) } })}
-          <Burst frame={f2} fps={fps} start={C.who + 4} at={[0.9, 0.2, 0.1]} size={0.5} color="#DCE6FF" squashY={0.45} life={8} />
+          {HR("sam", [1.55, sY, 0.2], { mood: look > 0.5 ? "wide" : "angry", facing: -1, pose: F < C.who + 6 ? SAM.block : { ...SAM.ready, head: lerp(0, 6, look) } })}
+          <Burst frame={f2} fps={fps} start={C.who + 4} at={[1.55, 0.2, 0.1]} size={0.5} color="#DCE6FF" squashY={0.45} life={8} />
         </ComicStage>
         <CaptionBox text="STOLEN FROM WHO?" x={w * 0.5} y={h * 0.15} start={C.who + 2} end={C.heist + 10} size={88} />
       </>
@@ -457,15 +457,15 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
     const near = F >= C.paid - 3;
     const p = near ? u(C.paid - 3, C.child) : u(C.cost, C.paid - 3);
     const strike = C.broke2;
-    const tower: V3 = [-6.5, 9, -12];
+    const tower: V3 = [-5.6, 10.6, -8];
     const hitK = up(C.paid, 10, 260);
     const kneel = up(C.price + 2, 13, 160);
     const cam: CameraShot = near
       ? { position: [lerp(1.2, 0.4, p), lerp(1.3, 1.6, p), lerp(6.0, 5.0, p)], lookAt: [0, lerp(2.4, 2.0, p), 0], fov: 50, roll: lerp(4, -2, p) }
-      : { position: [lerp(2.5, 1.0, p), lerp(2.2, 3.2, p), lerp(10.5, 9.0, p)], lookAt: [lerp(-1.5, -3.5, p), lerp(4.0, 6.0, p), -6], fov: 52, roll: lerp(-3, 2, p) };
+      : { position: [lerp(2.2, 1.2, p), lerp(1.5, 2.2, p), lerp(6.6, 6.0, p)], lookAt: [lerp(-2.0, -3.8, p), lerp(4.6, 7.0, p), -8], fov: 52, roll: lerp(-3, 2, p) };
     const crackOn = F >= C.cost + 4 && F < C.paid + 4;
     const reach = u(C.cost + 4, strike);
-    const from: [number, number] = [14, 16];
+    const from: [number, number] = [9, 19];
     const to: [number, number] = [lerp(from[0], tower[0], reach), lerp(from[1], tower[1], reach)];
     const light = 1 - 0.75 * u(C.paid, C.price + 8);
     return (
@@ -476,7 +476,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
           <Burst frame={f2} fps={fps} start={strike} at={tower} size={2.4} color="#DCE6FF" core="#FFFFFF" life={12} />
           {debris(strike, tower, 9, 31, P.stoneDark, 1.4, 1.6)}
           {DM({ eyeGlow: 0.9 * light + 0.3 * hit(C.paid, 8), armL: 14 + 70 * hitK * (1 - kneel), armR: 14 + 50 * hitK * (1 - kneel), foreL: 40 * hitK, foreR: 40 * hitK, lean: -10 * hitK * (1 - kneel), head: 14 * kneel, squash: [1 + 0.05 * kneel, 1 - 0.1 * kneel], wind: 0.9 * hitK }, [0, -0.6 * kneel, 0])}
-          <Burst frame={f2} fps={fps} start={C.paid} at={[0, 2.2, 0.6]} size={0.9} color="#DCE6FF" core="#FFFFFF" life={10} />
+          <Burst frame={f2} fps={fps} start={C.paid} at={[0.1, 1.6, 0.6]} size={0.7} color="#DCE6FF" core="#FFFFFF" life={10} />
         </ComicStage>
         {lines(C.paid, 0.5, 0.45, "#FFFFFF", 380, 10)}
         {words("cost", C.child, ["broke", "paid", "price"])}
@@ -492,11 +492,11 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
     const fade = u(C.lost - 2, C.childW + 8);
     const kneel = up(C.childW - 2, 12, 170) * (1 - up(C.rdj + 2, 12, 200));
     const rise = up(C.rdj + 2, 12, 200);
-    const K: V3 = [-1.05, 0, 0.5];
-    const close = u(C.personal - 6, C.personal + 10);
+    const K: V3 = [-0.75, 0, 0.6];
+    const close = u(C.personal - 6, C.personal + 8) * (1 - u(C.lost - 10, C.lost - 1));
     const cam: CameraShot = {
-      position: [lerp(lerp(-1.6, -0.8, p), 0.2, close * (1 - fade)), lerp(1.2, 2.2, close) - 0.4 * fade, lerp(lerp(6.4, 5.6, p), 4.4, close) + 1.6 * fade],
-      lookAt: [lerp(-0.5, 0.05, close) - 0.4 * fade, lerp(2.0, 2.9, close) - 0.7 * fade, 0],
+      position: [lerp(lerp(-0.9, -0.4, p), 0.4, close), lerp(1.3, 3.0, close) - 0.2 * fade, lerp(lerp(5.6, 5.0, p), 3.6, close) + 0.8 * fade],
+      lookAt: [lerp(-0.2, 0.45, close), lerp(1.8, 3.45, close) - 0.2 * fade, 0],
       fov: 48,
       roll: lerp(-2, 2, p),
     };
@@ -507,14 +507,14 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
       <>
         <ComicStage {...stageOf(pal)} fog={[24, 90]} camera={cam} flash={0.6 * hit(C.rdj + 4, 6)} flashColor={GREEN} punch={punchIn(F, fps, C.rdj + 4, 0.06, 9)} shake={shake(F, C.rdj + 4, { amp: 14, dur: 12, seed: "rs" })}>
           {castle(pal, GREEN, lerp(1, 0.35, fade) + 0.8 * rise)}
-          {DM({ eyeGlow: lerp(0.85, 0.35, fade) + 0.9 * rise, armL: lerp(lerp(22, 54, reach), 120, rise), foreL: lerp(lerp(30, 10, reach), 30, rise), armR: 14 + 106 * rise, foreR: 30 * rise, magic: 1.2 * rise, head: lerp(8, 4, fade) + 16 * kneel - 6 * rise, squash: [1 + 0.05 * kneel, 1 - 0.1 * kneel], wind: 0.3 + 0.8 * rise }, [0.15, -0.6 * kneel, 0])}
+          {DM({ eyeGlow: lerp(0.85, 0.35, fade) + 0.9 * rise, armL: lerp(lerp(22, 54, reach), 120, rise), foreL: lerp(lerp(30, 10, reach), 30, rise), armR: 14 + 106 * rise, foreR: 30 * rise, magic: 1.2 * rise, head: lerp(8, 4, fade) + 16 * kneel - 6 * rise, squash: [1 + 0.05 * kneel, 1 - 0.1 * kneel], wind: 0.3 + 0.8 * rise }, [0.45, -0.6 * kneel, 0])}
           {fade < 1 ? (
             <Clip normal={[0, -1, 0]} point={[0, kidCut, 0]}>
-              {HR("kid", K, { mood: fade > 0.05 ? "wide" : "neutral", pose: { view: 0, head: -10, armR: [lerp(40, 70, fade), 20], armL: [-10, -6], legR: [5, 0], legL: [-5, 0] } })}
+              {HR("kid", K, { scale: 0.8, mood: fade > 0.05 ? "wide" : "neutral", pose: { view: 0, head: -10, armR: [lerp(40, 70, fade), 20], armL: [-10, -6], legR: [5, 0], legL: [-5, 0] } })}
             </Clip>
           ) : null}
           {dust([K[0], 0, K[2]], C.lost - 2, 46, 70, 1.6, "kd")}
-          <Burst frame={f2} fps={fps} start={C.rdj + 4} at={[0.15, 0.4, 0.3]} size={1.2} color={GREEN} core={GREEN_HOT} squashY={0.5} life={12} />
+          <Burst frame={f2} fps={fps} start={C.rdj + 4} at={[0.45, 0.4, 0.3]} size={1.2} color={GREEN} core={GREEN_HOT} squashY={0.5} life={12} />
           {debris(C.rdj + 4, [0.15, 0.2, 0], 8, 13, P.stoneDark, 0.9, 0.5)}
         </ComicStage>
         {F < C.rdj ? words("child", C.rdj, ["personal", "lost", "child"]) : words("rdj", C.downey, ["heroes"], 0, 4)}
@@ -559,7 +559,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
     const fire = (i: number) => (i === 0 ? C.revenge : C.revenge + 12 + i * 12);
     const blastOn = F >= C.revenge - 1 && F < C.revenge + 8;
     const orbit = lerp(-30, 40, p);
-    const R = 9;
+    const R = 10;
     const camPos: V3 = [Math.sin((orbit * Math.PI) / 180) * R, lerp(2.2, 3.4, p) + 4 * u(C.possible - 10, C.thanos), Math.cos((orbit * Math.PI) / 180) * R];
     const cam: CameraShot = { position: camPos, lookAt: [0, 2.4, 0], fov: 52, roll: lerp(-3, 3, p) };
     const handR = doomHand([0, 0, 0], 1, 96, 4, 0.5);
@@ -575,10 +575,10 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
           {heroes.map((who, i) => {
             const a = ring(i, 6) + F * 0.004;
             const come = up(C.downey + i * 3, 13, 120);
-            const r = lerp(9, 3.6, come);
+            const r = lerp(10, 3.9, come);
             const at: V3 = [Math.sin(a) * r, 3.0 + 0.6 * Math.sin(F * 0.05 + i) + (i % 2 ? 0.8 : -0.3), Math.cos(a) * r];
             const burn = clamp01((F - fire(i)) / 34);
-            return <Page key={i} at={at} ry={a} burn={burn} boil={boil} tint={tints[i]} seed={i} hero={HR(who, [0, 0.12, 0], { scale: 0.36, item: true, mood: burn > 0 ? "wide" : "angry" }, `pg${i}`)} />;
+            return <Page key={i} at={at} ry={(orbit * Math.PI) / 180} burn={burn} boil={boil} tint={tints[i]} seed={i} hero={HR(who, [0, 0.12, 0], { scale: 0.36, item: true, mood: burn > 0 ? "wide" : "angry" }, `pg${i}`)} />;
           })}
           {blastOn ? beam([handR[0] + 0.1, handR[1], handR[2]], page0, camPos, 0.24 * (f2 % 4 < 2 ? 1 : 0.75), GREEN, "pb") : null}
           <Burst frame={f2} fps={fps} start={C.revenge} at={page0} size={1.0} color={GREEN} core={GREEN_HOT} life={10} />
@@ -598,14 +598,14 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
     const cup = up(C.save - 4, 14, 120);
     const doomUp = up(C.doomW - 3, 13, 150);
     const gone = up(C.remake, 10, 200);
-    const GX: V3 = [0, 2.2, 0];
+    const GX: V3 = [0, 2.6, 0.5];
     const cam: CameraShot = { position: [lerp(-0.8, 0.8, p), lerp(1.6, 2.4, p), lerp(9.5, 11.5, p)], lookAt: [0, lerp(2.6, 3.6, p), 0], fov: 52, roll: lerp(3, -3, p) };
     const spin = F * 0.02 + 0.3 * green * (F - C.remake) * 0.1;
     const pts = Array.from({ length: 110 }, (_, i) => {
       const arm = i % 3;
       const d = Math.pow(random(`gx-d-${i}`), 0.7);
       const a = arm * ((Math.PI * 2) / 3) + d * 4.2 + (random(`gx-a-${i}`) - 0.5) * 0.5 + spin;
-      return { x: Math.cos(a) * d * 2.4, y: Math.sin(a) * d * 2.4 * 0.45, s: 0.05 + 0.09 * random(`gx-s-${i}`), d, i };
+      return { x: Math.cos(a) * d * 3.6, y: Math.sin(a) * d * 3.6 * 0.45, s: 0.05 + 0.09 * random(`gx-s-${i}`), d, i };
     });
     return (
       <>
@@ -613,7 +613,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
           <SunRig from={[-5, 7, 8]} color="#FFF2DC" intensity={1.15} sky="#6A5AC8" bounce={green > 0.5 ? GREEN : GOLD} fill={0.4} rim={green > 0.5 ? GREEN : "#FFD89A"} rimFrom={[5, 4, -6]} rimIntensity={1.2} target={[0, 2, 0]} />
           {stars()}
           {/* Doom, huge, rising behind the universe */}
-          {doomUp > 0.01 ? DM({ eyeGlow: 1, armL: 60 + 50 * green, armR: 60 + 50 * green, foreL: 50, foreR: 50, magic: 0.3 + green, head: 6 - 8 * green, wind: 0.6 }, [0, lerp(-9, -2.2, doomUp), -5], "doomBig") : null}
+          {doomUp > 0.01 ? DM({ scale: 3.8, eyeGlow: 1, armL: 60 + 50 * green, armR: 60 + 50 * green, foreL: 50, foreR: 50, magic: 0.3 + green, head: 6 - 8 * green, wind: 0.6 }, [0, lerp(-14, -3.2, doomUp), -4.5], "doomBig") : null}
           {/* the universe */}
           <group position={GX} rotation={[0.25, 0, 0.18]}>
             {pts.map((q) => (
@@ -623,7 +623,7 @@ export const DoomsdayGoal2: React.FC<{ audio?: boolean }> = ({ audio = true }) =
             <InkShape pts={ellipse(0, 0, 0.32, 0.32, 20)} fill="#FFFFFF" ink={0} z={0.4} />
           </group>
           {/* Thanos's gauntlet, cupped under it to save it - knocked spinning away on "remake" */}
-          <Gauntlet at={[lerp(1.6, 7, gone), lerp(lerp(-0.6, 0.4, cup), -4, gone), 1.2]} s={1.0} curl={0.35 + 0.35 * cup} lit={1} boil={boil} tilt={lerp(-0.5, -0.25, cup) - 6 * gone} />
+          <Gauntlet at={[lerp(1.5, 7, gone), lerp(lerp(0.2, 0.9, cup), -4, gone), 2.2]} s={1.05} curl={0.35 + 0.35 * cup} lit={1} boil={boil} tilt={lerp(-0.5, -0.25, cup) - 6 * gone} />
           <Burst frame={f2} fps={fps} start={C.remake} at={[GX[0], GX[1], 0.8]} size={2.6} color={GREEN} core={GREEN_HOT} life={14} />
         </ComicStage>
         {lines(C.remake, 0.5, 0.4, "#FFFFFF", 360, 12)}
