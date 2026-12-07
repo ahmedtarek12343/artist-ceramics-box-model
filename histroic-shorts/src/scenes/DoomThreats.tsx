@@ -244,12 +244,12 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
   /** Where the shield sits for Doom standing at `at` with his left (screen-left) arm out. */
   const shieldAt = (at: V3, arm: number, fore: number): V3 => {
     const hd = doomHand(at, -1, arm, fore, 0.5);
-    return [hd[0] - 0.5, hd[1] + 0.05, at[2] + 0.5];
+    return [hd[0] - 0.22, hd[1] + 0.05, at[2] + 0.5];
   };
 
   // ============================================================ HOOK: Doom's shield takes a lightning bolt on frame 0
   const HD: V3 = [0.5, 0, 0];
-  const HOOK_CAM: CameraShot = { position: [-0.35, 2.0, 5.2], lookAt: [-0.25, 2.25, 0], fov: 50, roll: 3 };
+  const HOOK_CAM: CameraShot = { position: [-0.45, 2.0, 5.2], lookAt: [-0.4, 2.25, 0], fov: 50, roll: 3 };
   const BOLT_FROM: Pt = [-3.4, 6.4];
   const tDoomsday = wf("hook", 4);
   const hookA = () => {
@@ -259,10 +259,10 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const arm = 96 + 3 * Math.sin(f2 * 0.1);
     const S = shieldAt(at, arm, 4);
     const crack = F >= C.hurt ? 1 : F < 12 ? 0.5 * (1 - F / 12) : 0;
-    const cam: CameraShot = { position: [lerp(-0.35, -0.75, p), lerp(2.0, 2.15, p), lerp(5.2, 4.6, p)], lookAt: [lerp(-0.25, -0.1, p), lerp(2.25, 2.35, p), 0], fov: 50, roll: lerp(3, -1, p) };
+    const cam: CameraShot = { position: [lerp(-0.45, -0.8, p), lerp(2.0, 2.15, p), lerp(5.2, 4.7, p)], lookAt: [lerp(-0.4, -0.2, p), lerp(2.25, 2.35, p), 0], fov: 50, roll: lerp(3, -1, p) };
     return (
       <>
-        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.85 * hit(0, 6) + 0.35 * hit(tDoomsday, 5) + 0.7 * hit(C.hurt, 6)} flashColor="#FFFFFF" impact={impactAt(0) || impactAt(C.hurt)} punch={punchIn(F, fps, 0, 0.05, 8) * punchIn(F, fps, C.hurt, 0.07, 10)} shake={addShake(addShake(shake(F, 0, { amp: 16, dur: 12, seed: "h0" }), shake(F, tDoomsday, { amp: 8, dur: 8, seed: "h1" })), shake(F, C.hurt, { amp: 16, dur: 11, seed: "h2" }))}>
+        <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.25 * hit(0, 5) + 0.35 * hit(tDoomsday, 5) + 0.7 * hit(C.hurt, 6)} flashColor="#FFFFFF" impact={impactAt(C.hurt)} punch={punchIn(F, fps, 0, 0.05, 8) * punchIn(F, fps, C.hurt, 0.07, 10)} shake={addShake(addShake(shake(F, 0, { amp: 16, dur: 12, seed: "h0" }), shake(F, tDoomsday, { amp: 8, dur: 8, seed: "h1" })), shake(F, C.hurt, { amp: 16, dur: 11, seed: "h2" }))}>
           {battle(warPalette, GREEN)}
           {glowLight([S[0], S[1], 1.2], GREEN, 0.7 + 0.5 * hit(0, 10) + 0.5 * hit(C.hurt, 10), 7)}
           {DM({ eyeGlow: F >= C.hurt ? 1 : 0.75 + 0.25 * amp, armL: arm, foreL: 4, armR: 18 + 10 * hit(C.hurt, 10), lean: 5 * hit(0, 10) - 7 * hit(C.hurt, 9) + 3 * hit(tDoomsday, 8), head: -4 * hit(C.hurt, 10), magic: 0.5 + 0.5 * hit(tDoomsday, 10) }, at)}
@@ -287,7 +287,7 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const t3 = C.three;
     const at: V3 = [0.15, 0, -0.5];
     const raise = up(C.doom - 2, 12, 150);
-    const cam: CameraShot = { position: [lerp(1.7, 0.7, p), lerp(0.7, 1.35, p), lerp(7.6, 7.0, p)], lookAt: [0.15, lerp(2.7, 2.3, p), -0.5], fov: 50, roll: lerp(-5, -1, p) };
+    const cam: CameraShot = { position: [lerp(1.4, 0.6, p), lerp(0.75, 1.3, p), lerp(6.4, 5.8, p)], lookAt: [0.15, lerp(2.6, 2.2, p), -0.5], fov: 50, roll: lerp(-5, -1, p) };
     const ringY = F < t3 + 8 ? lerp(4, 0.3, clamp01((F - (t3 + 3)) / 5) ** 2) : 0.3;
     return (
       <>
@@ -295,20 +295,20 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {battle(warPalette, GREEN)}
           {glowLight([0.15, 3.6, 0.6], GREEN, 0.5 + 0.6 * raise, 7)}
           {DM({ eyeGlow: 0.8 + 0.2 * amp, armL: lerp(30, 150, raise), foreL: lerp(14, 20, raise), armR: lerp(18, 150, raise), foreR: lerp(10, 20, raise), magic: 0.3 + 0.9 * raise, lean: 6 * hit(t3, 8) - 6 * hit(t3 + 8, 8), head: -6 * raise }, at)}
-          {F >= t3 - 1 && F < t3 + 7 ? bolt([-2.1 + 0.3 * Math.sin(F), 10], [-2.1, 0.05], 0.6, "s1", BOLT, BOLT_HOT, 0.1, 3) : null}
-          {F >= t3 + 3 && F < t3 + 11 ? beam([2.2, 14, -1.4], [2.2, 0, -1.4], cam.position as V3, 0.55, GOLD, "s2", GOLD_HOT) : null}
-          {F >= t3 + 3 ? ring([1.05, ringY, 1.4], [0, 0.4 + F * 0.12, 0], F >= t3 + 8 ? 1 : 0.6, "s3", 1.3) : null}
-          {glowLight([-2.1, 1.0, 0.8], BOLT, 1.2 * hit(t3, 8), 6)}
-          {glowLight([2.2, 1.0, -1.0], GOLD, 1.2 * hit(t3 + 4, 8), 6)}
-          {glowLight([1.05, 0.8, 1.6], BLUE, F >= t3 + 8 ? 0.6 + 0.6 * hit(t3 + 8, 8) : 0, 5)}
-          <Burst frame={f2} fps={fps} start={t3} at={[-2.1, 0.2, 0.6]} size={0.7} color={BOLT} core={BOLT_HOT} squashY={0.5} life={9} />
-          <Burst frame={f2} fps={fps} start={t3 + 4} at={[2.2, 0.2, -1.2]} size={0.8} color={GOLD} core={GOLD_HOT} squashY={0.5} life={9} />
-          <Burst frame={f2} fps={fps} start={t3 + 8} at={[1.05, 0.2, 1.5]} size={0.6} color={BLUE} core={BLUE_HOT} squashY={0.5} life={9} />
-          {shock(t3, [-2.1, 0, 0.6], BOLT, 3, 10)}
-          {shock(t3 + 4, [2.2, 0, -1.4], GOLD, 3.5, 10)}
-          {shock(t3 + 8, [1.05, 0, 1.4], BLUE, 2.5, 10)}
-          {debris(t3, [-2.1, 0.2, 0.4], 5, 11, warPalette.stoneDark, 0.7, 0.4)}
-          {debris(t3 + 4, [2.2, 0.2, -1.4], 5, 21, warPalette.stoneDark, 0.8, 0.45)}
+          {F >= t3 - 1 && F < t3 + 7 ? bolt([-1.15 + 0.3 * Math.sin(F), 10], [-1.15, 0.05], 0.8, "s1", BOLT, BOLT_HOT, 0.1, 3) : null}
+          {F >= t3 + 3 && F < t3 + 11 ? beam([1.4, 14, -1.2], [1.4, 0, -1.2], cam.position as V3, 0.5, GOLD, "s2", GOLD_HOT) : null}
+          {F >= t3 + 3 ? ring([0.8, ringY, 1.5], [0, 0.4 + F * 0.12, 0], F >= t3 + 8 ? 1 : 0.6, "s3", 1.3) : null}
+          {glowLight([-1.15, 1.0, 1.0], BOLT, 1.2 * hit(t3, 8), 6)}
+          {glowLight([1.4, 1.0, -0.8], GOLD, 1.2 * hit(t3 + 4, 8), 6)}
+          {glowLight([0.8, 0.8, 1.7], BLUE, F >= t3 + 8 ? 0.6 + 0.6 * hit(t3 + 8, 8) : 0, 5)}
+          <Burst frame={f2} fps={fps} start={t3} at={[-1.15, 0.2, 0.8]} size={0.7} color={BOLT} core={BOLT_HOT} squashY={0.5} life={9} />
+          <Burst frame={f2} fps={fps} start={t3 + 4} at={[1.4, 0.2, -1.0]} size={0.8} color={GOLD} core={GOLD_HOT} squashY={0.5} life={9} />
+          <Burst frame={f2} fps={fps} start={t3 + 8} at={[0.8, 0.2, 1.6]} size={0.6} color={BLUE} core={BLUE_HOT} squashY={0.5} life={9} />
+          {shock(t3, [-1.15, 0, 0.8], BOLT, 3, 10)}
+          {shock(t3 + 4, [1.4, 0, -1.2], GOLD, 3.5, 10)}
+          {shock(t3 + 8, [0.8, 0, 1.5], BLUE, 2.5, 10)}
+          {debris(t3, [-1.15, 0.2, 0.6], 5, 11, warPalette.stoneDark, 0.7, 0.4)}
+          {debris(t3 + 4, [1.4, 0.2, -1.2], 5, 21, warPalette.stoneDark, 0.8, 0.45)}
         </ComicStage>
         {lines(t3, 0.5, 0.45, "#FFFFFF", 360, 12)}
         <Caption lines={["ONE OF", "*THESE THREE*"]} start={wf("hook", 11) - 3} end={C.thor + 12} y={CAP_Y} size={118} highlight={GREEN} />
@@ -412,7 +412,7 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
         <ComicStage {...stageOf(dayPalette)} fog={[24, 90]} camera={cam} flash={0.4 * hit(tF, 6) + 0.7 * hit(C.strongest, 6)} flashColor={GOLD_HOT} impact={impactAt(C.strongest)} punch={punchIn(F, fps, C.strongest, 0.07, 10)} shake={addShake(shake(F, tF, { amp: 5, dur: 6, seed: "sf" }), shake(F, C.strongest, { amp: 17, dur: 12, seed: "ss" }))}>
           {battle(dayPalette, GOLD, "#FFF2B0")}
           {glowLight([sx, sy + 2.0, 1.0], GOLD, 0.9 + 0.8 * hit(C.strongest, 10), 8)}
-          {HR("thor", [tX, 0, 0.6], { mood: "wide", item: true, glow: 0.2, pose: front(F >= C.strongest ? { head: 4, armR: [120, 140], armL: [-20, -14], legR: [14, 2], legL: [-16, -4] } : { head: -14 * look - 4, armR: [16, 20], armL: [-14, -10], legR: [10, 2], legL: [-10, -2] }) })}
+          {HR("thor", [tX, 0, 0.6], { mood: "wide", item: true, glow: 0.2, pose: front(F >= C.strongest ? { lean: -8, head: 6, armR: [40, 70], armL: [-30, -40], legR: [16, 2], legL: [-16, -4] } : { head: -14 * look - 4, armR: [16, 20], armL: [-14, -10], legR: [10, 2], legL: [-10, -2] }) })}
           {HR("sentry", [sx, sy, -0.2], { glow: F >= tF ? 1 : 0.6, mood: F >= C.strongest ? "angry" : "neutral", wind: 0.9, shadow: sy < 0.6, pose: F < C.strongest - 5 ? FLY : LAND })}
           {F < tF + 6 ? beam([sx, sy + 12, -0.4], [sx, sy + 2.4, -0.4], cam.position as V3, 0.5 * (1 - u(tF, tF + 6)) + 0.08, GOLD, "st", GOLD_HOT) : null}
           <Burst frame={f2} fps={fps} start={tF} at={[sx, sy + 2.5, 0.3]} size={0.6} color={GOLD} core={GOLD_HOT} life={9} />
@@ -438,8 +438,8 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const charge = smooth01((F - tW) / 12);
     const tau = Math.max(0, (F - tH) / fps);
     const flung = (x: number, dir: number, s: number, z: number, y0 = 0) => ({ x: x + dir * 8 * tau * s, y: y0 + Math.max(0, 4.5 * tau - 7 * tau * tau) * s, rot: dir * -tau * 5 });
-    const yel = F < tH ? { x: lerp(-2.0, -0.55, charge), y: 0, rot: 0 } : flung(-0.55, -1, 1, 0.6);
-    const gua = F < tH ? { x: lerp(2.3, 1.45, charge), y: 0, rot: 0 } : flung(1.45, 1, 1, 0.4);
+    const yel = F < tH ? { x: lerp(-1.6, -0.55, charge), y: 0, rot: 0 } : flung(-0.55, -1, 1, 0.6);
+    const gua = F < tH ? { x: lerp(1.85, 1.3, charge), y: 0, rot: 0 } : flung(1.3, 1, 1, 0.4);
     const bj = clamp01((F - tW) / 18);
     const buc = F < tH ? { x: lerp(-1.4, -0.3, bj), y: Math.sin(bj * Math.PI * 0.85) * 1.6, rot: 0 } : flung(-0.3, -1, 0.8, -1.2, 1.4);
     const yPose = F < tW ? YEL.guard : F < tH ? keyed(F, [[tW, YEL.wind], [tW + 10, YEL.punch, "snap"]]) : YEL.block;
@@ -578,7 +578,7 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
       const st = clamp01((F - (tFrom - 6)) / 12);
       const stack: V3 = [0, 3.55 + i * 0.2, 0];
       const pos: V3 = [lerp(lerp(from[0], orbit[0], k), stack[0], st), lerp(lerp(from[1], orbit[1], k), stack[1], st), lerp(lerp(from[2], orbit[2], k), stack[2], st)];
-      const rot: V3 = [lerp(0, Math.PI / 2, st), -ang + Math.PI / 2, 0];
+      const rot: V3 = [lerp(0, Math.PI / 2, st), (-ang + Math.PI / 2) * (1 - st), 0];
       return ring(pos, rot, 0.7 + 0.3 * Math.sin(F * 0.4 + i), `o${i}`, lerp(1, 1.5 - i * 0.04, st));
     });
     return (
@@ -615,7 +615,7 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
     const thorIn = F >= C.thorE;
     const senY = F < C.sentryE ? 9 : lerp(9, 4.3, clamp01((F - C.sentryE) / 6) ** 0.5) + 0.08 * Math.sin(F * 0.2);
     const shY = F < C.ringsE ? 4 * clamp01((C.ringsE - F) / 4) ** 2 : 0;
-    const cam: CameraShot = { position: [lerp(0.5, -0.3, p), lerp(1.4, 2.0, p), lerp(8.6, 7.7, p)], lookAt: [0, lerp(2.6, 3.1, p), -1.0], fov: 50, roll: lerp(-2, 2, p) };
+    const cam: CameraShot = { position: [lerp(0.4, -0.2, p), lerp(1.4, 1.9, p), lerp(7.6, 6.9, p)], lookAt: [0, lerp(2.7, 3.2, p), -1.0], fov: 50, roll: lerp(-2, 2, p) };
     return (
       <>
         <ComicStage {...stageOf(warPalette)} fog={[24, 90]} camera={cam} flash={0.4 * hit(C.taking, 5) + 0.5 * hit(C.thorE, 5) + 0.5 * hit(C.sentryE, 5) + 0.5 * hit(C.ringsE, 5)} flashColor="#FFFFFF" impact={impactAt(C.thorE)} punch={punchIn(F, fps, C.taking, 0.05, 8) * punchIn(F, fps, C.ringsE, 0.04, 8)} shake={addShake(addShake(shake(F, C.taking, { amp: 8, dur: 8, seed: "e0" }), shake(F, C.thorE, { amp: 12, dur: 9, seed: "e1" })), addShake(shake(F, C.sentryE, { amp: 10, dur: 8, seed: "e2" }), shake(F, C.ringsE, { amp: 10, dur: 8, seed: "e3" })))}>
@@ -623,18 +623,18 @@ export const DoomThreats: React.FC<{ audio?: boolean }> = ({ audio = true }) => 
           {glowLight([0, 3.6, -1.4], GREEN, 0.6 + 0.6 * fist, 8)}
           {DM({ eyeGlow: 0.8 + 0.2 * amp, armR: lerp(20, 160, fist), foreR: lerp(10, 10, fist), armL: 24, magic: 0.4 + 0.8 * fist, head: -3 * fist }, DA)}
           {F >= C.sentryE ? HR("sentry", [0.15, senY, -2.2], { glow: 1, mood: "angry", wind: 0.8, shadow: false, pose: FLY }) : null}
-          {thorIn ? HR("thor", [-1.55, 0, 0.5], { glow: 0.9, mood: "angry", item: true, wind: 0.4, pose: THOR.stand }) : null}
-          {F >= C.ringsE - 4 ? HR("shang", [1.5, shY, 0.5], { glow: 0.9, mood: "angry", item: true, shadow: shY < 0.5, facing: -1, pose: STANCE }) : null}
-          {F >= C.thorE - 2 && F < C.thorE + 5 ? bolt([-1.2, 12], [-1.55, 0.05], 1.0, "eb", BOLT, BOLT_HOT, 0.11, 3) : null}
+          {thorIn ? HR("thor", [-1.6, 0, 0.6], { glow: 0.9, mood: "angry", item: true, wind: 0.4, pose: front({ armR: [22, 30], armL: [-24, -40], legR: [12, 2], legL: [-12, -2] }) }) : null}
+          {F >= C.ringsE - 4 ? HR("shang", [1.25, shY, 0.8], { glow: 0.9, mood: "angry", item: true, shadow: shY < 0.5, facing: -1, pose: STANCE }) : null}
+          {F >= C.thorE - 2 && F < C.thorE + 5 ? bolt([-1.3, 12], [-1.6, 0.05], 1.0, "eb", BOLT, BOLT_HOT, 0.11, 3) : null}
           {F >= C.sentryE - 2 && F < C.sentryE + 6 ? beam([0.15, 20, -2.4], [0.15, senY + 2.4, -2.4], cam.position as V3, 0.4, GOLD, "es", GOLD_HOT) : null}
-          {glowLight([-1.55, 2.0, 1.2], BOLT, thorIn ? 0.6 + 0.8 * hit(C.thorE, 10) : 0, 5)}
-          {glowLight([1.5, 1.4, 1.2], BLUE, F >= C.ringsE ? 0.6 + 0.8 * hit(C.ringsE, 10) : 0, 5)}
+          {glowLight([-1.6, 2.0, 1.2], BOLT, thorIn ? 0.6 + 0.8 * hit(C.thorE, 10) : 0, 5)}
+          {glowLight([1.25, 1.4, 1.4], BLUE, F >= C.ringsE ? 0.6 + 0.8 * hit(C.ringsE, 10) : 0, 5)}
           <Burst frame={f2} fps={fps} start={C.taking} at={[0.9, 4.2, -2.2]} size={0.7} color={GREEN} core={GREEN_HOT} life={9} />
-          <Burst frame={f2} fps={fps} start={C.thorE} at={[-1.55, 0.2, 0.7]} size={0.8} color={BOLT} core={BOLT_HOT} squashY={0.45} life={9} />
+          <Burst frame={f2} fps={fps} start={C.thorE} at={[-1.6, 0.2, 0.8]} size={0.8} color={BOLT} core={BOLT_HOT} squashY={0.45} life={9} />
           <Burst frame={f2} fps={fps} start={C.sentryE} at={[0.15, senY + 2.6, -2.0]} size={0.7} color={GOLD} core={GOLD_HOT} life={9} />
-          <Burst frame={f2} fps={fps} start={C.ringsE} at={[1.5, 0.2, 0.7]} size={0.7} color={BLUE} core={BLUE_HOT} squashY={0.45} life={9} />
-          {shock(C.thorE, [-1.55, 0, 0.5], BOLT, 3, 10)}
-          {shock(C.ringsE, [1.5, 0, 0.5], BLUE, 3, 10)}
+          <Burst frame={f2} fps={fps} start={C.ringsE} at={[1.25, 0.2, 1.0]} size={0.7} color={BLUE} core={BLUE_HOT} squashY={0.45} life={9} />
+          {shock(C.thorE, [-1.6, 0, 0.6], BOLT, 3, 10)}
+          {shock(C.ringsE, [1.25, 0, 0.8], BLUE, 3, 10)}
         </ComicStage>
         {words("end", LOOP0, ["taking", "thor", "sentry", "rings"], 0, undefined, GREEN)}
       </>
