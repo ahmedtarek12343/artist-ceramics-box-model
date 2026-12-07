@@ -142,6 +142,20 @@ def burst():
     grit = bp(rng.standard_normal(len(t)), 900, 6000) * (rng.random(len(t)) > .7) * np.exp(-t * 5) * .5
     push = np.sin(sweep(48 + 110 * np.exp(-t * 14))) * np.exp(-t * 6)
     return norm(crack + grit + push)
+def shatter():
+    """An energy shield breaking like glass: a hard crack, then a spray of bright shards ringing out"""
+    t = tt(1.4); crack = hp(rng.standard_normal(len(t)), 2200) * np.exp(-t * 50) * .8
+    thump = np.sin(sweep(55 + 120 * np.exp(-t * 25))) * np.exp(-t * 7) * .8
+    shards = np.zeros(len(t))
+    for k in range(26):
+        t0 = .02 + .5 * rng.random() ** 1.6; f = 2400 + 4200 * rng.random(); q = np.clip(t - t0, 0, None)
+        shards += np.sin(2 * np.pi * f * q) * np.exp(-q * (30 + 30 * rng.random())) * (t >= t0) * (.25 + .3 * rng.random())
+    return norm(crack + thump + shards * .7)
+def clang():
+    """A heavy metal ring landing on stone: a thud, then an inharmonic ring that hangs"""
+    t = tt(1.6); thud = np.sin(sweep(60 + 140 * np.exp(-t * 30))) * np.exp(-t * 10)
+    ring = sum(np.sin(2 * np.pi * f * t) * a for f, a in ((392, .5), (1047, .35), (1712, .25), (2590, .12))) * np.exp(-t * 3.2)
+    return norm(thud + ring * .8 + hp(rng.standard_normal(len(t)), 3000) * np.exp(-t * 70) * .4)
 def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
     y = stereo(x, pan, width) if x.ndim == 1 else x
     i = max(0, int(t * SR)); j = min(N, i + len(y))
@@ -150,7 +164,7 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
 LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
-           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, laser=laser, clash=clash, burst=burst)
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang)
 # A recorded sound can stand in for a synthesized one: public/audio/<id>/<name>.wav (e.g. laser.wav). It is trimmed
 # to its first loud moment, cut to the length asked for, and kept out of the per-video low-pass so it sounds as recorded.
 def sample(name, dur=None):

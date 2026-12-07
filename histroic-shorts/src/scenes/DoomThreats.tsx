@@ -35,7 +35,7 @@ const L = Object.fromEntries(timeline.lines.map((l) => [l.id, l])) as Record<str
 const W = (id: string, a = 0, b?: number) => L[id].words.slice(a, b);
 /** The frame a word starts on (line id, word index). */
 const wf = (id: string, i: number) => Math.round(L[id].words[i].t * timeline.fps);
-const C = timeline.cues;
+const C = timeline.cues as unknown as Record<string, number>; // v1 was timed to the first Thor line
 export const THREATS_TOTAL_FRAMES = C.end;
 
 type Dir = "left" | "right" | "up" | "down";

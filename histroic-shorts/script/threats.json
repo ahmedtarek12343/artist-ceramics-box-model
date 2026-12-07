@@ -1,38 +1,38 @@
 {
-  "title": "Which Avengers could actually threaten Doctor Doom?",
-  "tempo": 1.1,
-  "maxPause": 0.17,
-  "characterVoiceFx": false,
-  "lines": [
-    {
-      "id": "hook",
-      "speaker": "narrator",
-      "text": "If anyone in Avengers: Doomsday can actually hurt Doctor Doom, it's one of these three."
-    },
-    {
-      "id": "thor",
-      "speaker": "narrator",
-      "text": "Thor. The last time he faced the big villain, one throw of his axe almost ended it."
-    },
-    {
-      "id": "sentry",
-      "speaker": "narrator",
-      "text": "But Thor might not even be the strongest. In Thunderbolts, the Sentry took down the whole team by himself..."
-    },
-    {
-      "id": "void",
-      "speaker": "narrator",
-      "text": "and his dark side swallowed New York in shadow."
-    },
-    {
-      "id": "shang",
-      "speaker": "narrator",
-      "text": "And the wild card? Shang-Chi. Nobody knows where the Ten Rings really came from... and they're sending a signal."
-    },
-    {
-      "id": "end",
-      "speaker": "narrator",
-      "text": "So who's taking Doom down... Thor, the Sentry, or the rings?"
-    }
-  ]
+ "title": "Which Avengers could actually threaten Doctor Doom?",
+ "tempo": 1.1,
+ "maxPause": 0.17,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "id": "hook",
+   "speaker": "narrator",
+   "text": "If anyone in Avengers: Doomsday can actually hurt Doctor Doom, it's one of these three."
+  },
+  {
+   "id": "thor",
+   "speaker": "narrator",
+   "text": "Thor. In Infinity War, his axe went straight into Thanos's chest... he just didn't go for the head."
+  },
+  {
+   "id": "sentry",
+   "speaker": "narrator",
+   "text": "But Thor might not even be the strongest. In Thunderbolts, the Sentry took down the whole team by himself..."
+  },
+  {
+   "id": "void",
+   "speaker": "narrator",
+   "text": "and his dark side swallowed New York in shadow."
+  },
+  {
+   "id": "shang",
+   "speaker": "narrator",
+   "text": "And the wild card? Shang-Chi. Nobody knows where the Ten Rings really came from... and they're sending a signal."
+  },
+  {
+   "id": "end",
+   "speaker": "narrator",
+   "text": "So who's taking Doom down... Thor, the Sentry, or the rings?"
+  }
+ ]
 }
