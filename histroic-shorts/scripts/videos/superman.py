@@ -28,7 +28,7 @@ def audio(C, FPS):
         ("stamp", C["suns"] + 3, .45, 0.0), ("blast", C["exploding"], .5, 0.0),
         ("ping", C["oneWord"], .35, 0.0),
         ("stamp", C["bench"] + 3, .45, 0.0), ("boom", C["earth"], .5, 0.0), ("impact", C["days"], .5, 0.0),
-        ("rip", C["half"], .6, 0.0), ("burst", C["half"] + 1, .4, 0.0),
+        ("impact", C["half"], .55, 0.0), ("burst", C["half"] + 1, .4, 0.0),
         ("laser", fire0, .26, -0.2, dict(dur=beam)), ("burst", C["apart"], .65, 0.3), ("pop", C["together"], .4, 0.3),
         ("thunder", C["voidWord"], .5, 0.0),
         # the ending runs the same clock from -89 to 0: a kick, an uppercut, then both fire and the video loops

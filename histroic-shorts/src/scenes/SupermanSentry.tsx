@@ -388,66 +388,60 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
   };
 
   // ============================================================ "ripped Ares in half with his bare hands"
+  // Shown without gore: the Sentry lifts Ares overhead and hurls him off the moon toward the Earth, until he is a twinkle.
   const aresShot = () => {
     const p = u(C.ares, C.back);
     const S: V3 = [0, 2.0 + 0.5 * u(C.ares, C.ripped), -0.3];
-    const pose = keyed(F, [[C.ares, FRONT.grip], [C.ripped, FRONT.grip], [C.half - 4, FRONT.gripIn, "io"], [C.half + 2, FRONT.tear, "snap"], [C.back, mixPose(FRONT.tear, FRONT.grip, 0.12), "io"]]);
+    const THROWN = mixPose(FRONT.lift, FRONT.wide, 0.45);
+    const pose = keyed(F, [[C.ares, FRONT.grip], [C.ripped, FRONT.grip], [C.half - 5, FRONT.liftLow, "io"], [C.half + 1, FRONT.lift, "snap"], [C.half + 12, THROWN, "io"], [C.back, mixPose(THROWN, FRONT.hover, 0.3), "io"]]);
     const J0 = heroJoints("sentry", FRONT.grip);
     const J = heroJoints("sentry", pose);
-    const torn = F >= C.half;
-    const tk = track(F, [[C.half - 1, 0], [C.half + 3, 1, "snap"]]);
+    const gone = F >= C.half;
     const rip = hit(C.half, 6);
-    const leftIsL = J0.armL.tip[0] < 0;
-    const hand = (sd: -1 | 1): [number, number] => {
-      const a = (sd < 0) === leftIsL ? "armL" : "armR";
-      return [J[a].tip[0] - J0[a].tip[0], J[a].tip[1] - J0[a].tip[1]];
-    };
     const yA = S[1] + J0.armR.tip[1] + 0.3;
-    const live = torn ? 0.15 : 1;
+    const live = gone ? 0.4 : 1;
     const aPose: Pose = { view: 0, head: 7 * Math.sin(f2 * 0.5) * live, armR: [72 + 24 * Math.sin(f2 * 0.6) * live, 112], armL: [-80 + 24 * Math.sin(f2 * 0.6 + 2) * live, -122], legR: [14 + 12 * Math.sin(f2 * 0.7) * live, 6], legL: [-14 + 12 * Math.sin(f2 * 0.7 + 2.4) * live, -8] };
     const waist = heroJoints("ares", aPose).hip[1] + 0.2;
-    // Ares lies across the Sentry's hands, head to the left; each half is the same figure cut at the waist
-    const halfOf = (sd: -1 | 1) => {
-      const d = hand(sd);
-      const tilt = sd * 13 * tk;
-      const at: V3 = [S[0] + d[0], yA + d[1] + 0.25 * tk, 0.25];
-      return (
-        <Clip key={sd} normal={[sd * Math.cos(tilt * DEG), sd * Math.sin(tilt * DEG), 0]} point={at}>
-          <group position={at} rotation={[0, 0, tilt * DEG]}>
-            <group position={[waist, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
-              {HR("ares", { pose: aPose, mood: torn || F >= C.ripped ? "wide" : "angry", name: "ares" })}
-            </group>
-          </group>
-        </Clip>
-      );
-    };
+    // Ares lies across the Sentry's hands and goes up and back with them, then flies off whole
+    const held: V3 = [S[0] + (J.armR.tip[0] + J.armL.tip[0] - J0.armR.tip[0] - J0.armL.tip[0]) / 2, yA + (J.armR.tip[1] + J.armL.tip[1] - J0.armR.tip[1] - J0.armL.tip[1]) / 2, 0.25];
+    const release: V3 = [S[0], yA + (heroJoints("sentry", FRONT.lift).armR.tip[1] - J0.armR.tip[1]), 0.25];
+    const FAR: V3 = [-22, 21, -105];
+    const mixV = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+    const q = gone ? clamp01((F - C.half) / 26) : 0;
+    const e = q ** 1.15;
+    const at: V3 = gone ? [lerp(release[0], FAR[0], e), lerp(release[1], FAR[1], e) + Math.sin(q * Math.PI) * 3, lerp(release[2], FAR[2], e)] : held;
+    const spin = gone ? q * Math.PI * 5 : 0;
+    const twinkle = F >= C.half + 26 ? hit(C.half + 26, 6) : 0;
     const cam = orb([0, S[1] + 2.6, 0], lerp(-9, 7, p), lerp(8.7, 7.7, p), lerp(1.5, 2.1, p), 50, lerp(3, -2, p));
     return (
       <>
-        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 10, k: 1.6, far: 0.3 }} flash={0.55 * hit(C.half, 5)} flashColor="#FFE9B0" punch={punchIn(F, fps, C.half, 0.1, 12)} shake={addShake(shake(F, C.half, { amp: 20, dur: 14, seed: "ar" }), F >= C.ripped && F < C.half ? [(random(`ar-x-${F}`) - 0.5) * 6, (random(`ar-y-${F}`) - 0.5) * 6] : [0, 0])}>
+        <CineStage {...stage} camera={cam} lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 10, k: 1.6, far: 0.3 }} flash={0.35 * hit(C.half, 5)} flashColor="#FFE9B0" punch={punchIn(F, fps, C.half, 0.08, 12)} shake={addShake(shake(F, C.half, { amp: 16, dur: 12, seed: "ar" }), F >= C.ripped && F < C.half ? [(random(`ar-x-${F}`) - 0.5) * 6, (random(`ar-y-${F}`) - 0.5) * 6] : [0, 0])}>
           {moon({ earth: { at: [-34, 30, -160], r: 13 } })}
-          <pointLight position={[0, yA, 1]} color="#FFD98A" intensity={130 * rip} distance={40} decay={1.7} />
+          <pointLight position={[0, yA, 1]} color="#FFD98A" intensity={110 * rip} distance={40} decay={1.7} />
           <Casts>
-            <group position={S}>{HR("sentry", { pose, mood: "angry", expr: F >= C.half && F < C.half + 14 ? "shout" : F >= C.half + 14 ? "grin" : F >= C.ripped - 2 ? "grit" : undefined, wind: 0.1 + 0.08 * Math.sin(F * 0.1) + 0.5 * rip, glow: 0.6 + 0.4 * u(C.ripped, C.half) })}</group>
+            <group position={S}>{HR("sentry", { pose, mood: "angry", expr: F >= C.half - 2 && F < C.half + 14 ? "shout" : F >= C.half + 14 ? "grin" : F >= C.ripped - 2 ? "grit" : undefined, wind: 0.1 + 0.08 * Math.sin(F * 0.1) + 0.5 * rip, glow: 0.6 + 0.4 * u(C.ripped, C.half) })}</group>
           </Casts>
-          <Flare at={[S[0], yA, -0.6]} size={2 + 5 * rip} color="#FFE2A0" power={3} k={Math.min(0.9, 1.6 * rip)} />
-          <Impact frame={f2} start={C.half} at={[S[0], yA, 0.0]} size={1.35} color={SUN} life={13} rays={18} sparks={14} />
-          <Casts>
-            {halfOf(-1)}
-            {halfOf(1)}
-          </Casts>
-          {torn
-            ? Array.from({ length: 16 }, (_, i) => {
-                const r = (k: string) => random(`ich-${k}-${i}`);
-                const t = (F - C.half) / 30;
-                const vx = (r("x") - 0.5) * 3.2;
-                return <Flare key={i} at={[S[0] + vx * t, yA + (0.8 + 1.4 * r("y")) * t - 2.6 * t * t, 0.4]} size={0.12 + 0.2 * r("s")} color="#FFD23C" power={4} k={Math.max(0, 1 - t * 0.9)} />;
-              })
-            : null}
+          <Flare at={[S[0], release[1], -0.6]} size={2 + 3 * rip} color="#FFE2A0" power={3} k={Math.min(0.8, 1.4 * rip)} />
+          <Impact frame={f2} start={C.half} at={[S[0], release[1], 0.0]} size={1.1} color={SUN} life={12} rays={16} sparks={12} />
+          {q < 1 ? (
+            <Casts>
+              <group position={at} rotation={[0, 0, spin]}>
+                <group position={[waist, 0, 0]} rotation={[0, 0, Math.PI / 2]}>
+                  {HR("ares", { pose: aPose, mood: gone || F >= C.ripped ? "wide" : "angry", name: "ares" })}
+                </group>
+              </group>
+            </Casts>
+          ) : null}
+          {/* a gold streak behind him as he goes */}
+          {gone && q < 1 ? <Flare at={at} size={2.2 * (1 - q) + 1.2} color="#FFE2A0" power={2} k={0.6} /> : null}
+          {gone && q > 0.04 && q < 1 ? <Bolt3D from={mixV(release, at, Math.max(0, 1 - 0.5 / Math.max(q, 0.05)))} to={at} seed="atr" color="#FFD23C" radius={0.1 + 0.25 * q} jag={0.004} segments={3} outlineWidth={0} /> : null}
+          {/* gone: a twinkle out by the Earth */}
+          {twinkle > 0.02 ? <Flare at={FAR} size={2 + 6 * twinkle} color="#FFFFFF" power={4} k={twinkle} /> : null}
+          {twinkle > 0.02 ? <Impact frame={f2} start={C.half + 26} at={FAR} size={3} color="#FFFFFF" hot={SUN} life={8} rays={8} sparks={0} /> : null}
           {dustRing(C.half + 1, 9, 34, 0, 0)}
         </CineStage>
-        <SpeedLines cx={0.5} cy={0.36} seed={f2} color="#FFFFFF" inner={500} count={22} thickness={1.4} opacity={0.7 * hit(C.half, 7)} />
-        <ActionWord text="RRRIP!" x={w * 0.5} y={h * 0.14} start={C.half} duration={18} size={210} rotate={-6} color={SUN} />
+        <SpeedLines cx={0.5} cy={0.36} seed={f2} color="#FFFFFF" inner={500} count={22} thickness={1.4} opacity={0.6 * hit(C.half, 7)} />
+        <ActionWord text="WHAM!" x={w * 0.5} y={h * 0.14} start={C.half} duration={18} size={210} rotate={-6} color={SUN} />
         {words("ares", C.back, ["ripped", "half"])}
       </>
     );
