@@ -13,6 +13,7 @@ import { SpideyThumbnail } from "./scenes/SpideyThumbnail";
 import { FLASH_TOTAL_FRAMES, FlashUnbeatable } from "./scenes/FlashUnbeatable";
 import { SUPERMAN_TOTAL_FRAMES, SupermanSentry } from "./scenes/SupermanSentry";
 import { EMPEROR_TOTAL_FRAMES, EmperorDoom } from "./scenes/EmperorDoom";
+import { DOOMSDAY_TOTAL_FRAMES, DoomsdayGoal } from "./scenes/DoomsdayGoal";
 import { HULK_TOTAL_FRAMES, HulkSentry } from "./scenes/HulkSentry";
 import { CastSheet, PoseSheet } from "./scenes/CastSheet";
 import { ARMY_TOTAL_FRAMES, DoomArmy } from "./scenes/DoomArmy";
@@ -37,6 +38,8 @@ export const Root: React.FC = () => (
     {/* "Why the Flash is impossible to defeat" */}
     {/* "Emperor Doom: the day Doom ruled the world" */}
     <Composition id="EmperorDoom" component={EmperorDoom} durationInFrames={EMPEROR_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    {/* "What Doom wants in Avengers: Doomsday" */}
+    <Composition id="DoomsdayGoal" component={DoomsdayGoal} durationInFrames={DOOMSDAY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* "Superman vs the Sentry: who wins?" */}
     <Composition id="HulkSentry" component={HulkSentry} durationInFrames={HULK_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SupermanSentry" component={SupermanSentry} durationInFrames={SUPERMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
