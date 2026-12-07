@@ -339,10 +339,11 @@ const EARTH_FRAG = /* glsl */ `
     alb = mix(alb, vec3(0.97), cl * 0.92);
     float ndl = dot(vN, uSun);
     float day = smoothstep(-0.15, 0.3, ndl);
-    vec3 col = alb * day * (0.3 + 1.2 * max(ndl, 0.0));
-    float fres = pow(1.0 - max(dot(vN, vView), 0.0), 2.4);
-    col += vec3(0.22, 0.5, 1.0) * fres * (0.08 + 1.3 * day);
-    gl_FragColor = vec4(clamp(col * 1.25, 0.0, 3.0), 1.0);
+    // soft, even daylight: no hot spot where the sun is straight on, nothing bright enough to bloom
+    vec3 col = alb * day * (0.42 + 0.62 * smoothstep(0.0, 1.0, max(ndl, 0.0)));
+    float fres = pow(1.0 - max(dot(vN, vView), 0.0), 2.8);
+    col += vec3(0.22, 0.5, 1.0) * fres * (0.05 + 0.55 * day);
+    gl_FragColor = vec4(clamp(col * 1.12, 0.0, 0.96), 1.0);
   }`;
 const AIR_FRAG = /* glsl */ `
   uniform vec3 uSun;
@@ -350,7 +351,7 @@ const AIR_FRAG = /* glsl */ `
   void main(){
     float rim = pow(1.0 - abs(dot(vN, vView)), 2.2);
     float day = smoothstep(-0.25, 0.35, dot(vN, uSun));
-    gl_FragColor = vec4(vec3(0.25, 0.55, 1.0) * rim * (0.1 + 1.5 * day), 1.0);
+    gl_FragColor = vec4(vec3(0.25, 0.55, 1.0) * rim * (0.08 + 0.8 * day), 1.0);
   }`;
 
 export const Earth: React.FC<{ at: V3; r: number; sun: V3; t?: number; spin?: number; tilt?: number; cast?: boolean }> = ({ at, r, sun, t = 0, spin = 0, tilt = 0.4, cast = false }) => {

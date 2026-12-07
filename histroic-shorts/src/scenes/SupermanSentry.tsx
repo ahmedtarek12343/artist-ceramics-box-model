@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { AbsoluteFill, Audio, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
 import * as THREE from "three";
 import { FaceMood } from "../characters/face";
 import { mixPose, Pose } from "../characters/Figure";
@@ -25,7 +25,7 @@ import timeline from "../data/superman.timeline.json";
 import { keyed, track } from "./armyPoses";
 import { HERO_EYE_SIDE } from "../characters/faceHero";
 import { HeatBeam, Impact, PressureArcs, Shard, Trail } from "./fightFx";
-import { CHASE, FIGHT, Fighter, fighters, fightCam, HITS, LOCK, lockAt } from "./supermanFight";
+import { CHASE, FIGHT, Fighter, fighters, fightCam, HITS, LOCK, lockAt, MEET } from "./supermanFight";
 import { FLY, FRONT } from "./supermanPoses";
 
 // ------------------------------------------------------------------ timing (all from the voiceover)
@@ -57,6 +57,49 @@ export const AirRing: React.FC<{ frame: number; start: number; at: V3; size?: nu
       <Ribbon pts={ellipse(0, 0, size * e, size * e, 34)} closed width={0.3 * (1 - q) + 0.02} color={color} seed="aring" />
       <Ribbon pts={ellipse(0, 0, size * e * 0.7, size * e * 0.7, 28)} closed width={0.14 * (1 - q) + 0.01} color={SUN} seed="aring2" />
     </group>
+  );
+};
+
+/**
+ * The day count over the bench press, in Superman's colours: a slanted red plate with a navy ink edge, "DAY" in
+ * yellow, the number big in white, and five little worlds that fill in one by one. Each new day knocks it in.
+ */
+const NAVY = "#0E1440";
+export const DayCounter: React.FC<{ day: number; dayStart: number; start: number; end: number; x: number; y: number; total?: number }> = ({ day, dayStart, start, end, x, y, total = 5 }) => {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  if (frame < start || frame >= end) return null;
+  const inS = spring({ frame: frame - start, fps, config: { damping: 11, stiffness: 200, mass: 0.7 } });
+  const hitS = spring({ frame: frame - dayStart, fps, config: { damping: 8, stiffness: 320, mass: 0.5 } });
+  const kick = frame >= dayStart ? 1 - hitS : 0;
+  const out = frame >= end - 5 ? (frame - (end - 5)) / 5 : 0;
+  const stroke = (wd: number) => `${wd}px ${NAVY}`;
+  return (
+    <div style={{ position: "absolute", left: x, top: y, width: 0, height: 0, opacity: 1 - out }}>
+      <div style={{ position: "absolute", transform: `translate(-50%, -50%) rotate(-5deg) scale(${inS * (1 + 0.16 * kick)}, ${inS * (1 - 0.1 * kick)})`, display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
+        <div style={{ position: "relative", padding: "6px 54px 2px 54px" }}>
+          {/* the plate: shadow, ink edge, red face, yellow stripe */}
+          <div style={{ position: "absolute", inset: 0, transform: "translate(14px, 14px) skewX(-12deg)", background: NAVY }} />
+          <div style={{ position: "absolute", inset: 0, transform: "skewX(-12deg)", background: "#D0202A", border: `9px solid ${NAVY}` }} />
+          <div style={{ position: "absolute", left: 9, right: 9, top: 9, height: 22, transform: "skewX(-12deg)", background: "#F05A4A" }} />
+          <div style={{ position: "absolute", left: 9, right: 9, bottom: 9, height: 12, transform: "skewX(-12deg)", background: "#F5C518" }} />
+          <div style={{ position: "relative", display: "flex", alignItems: "baseline", gap: 22, fontFamily: COMIC_FONT }}>
+            <span style={{ fontSize: 74, color: "#F5C518", WebkitTextStroke: stroke(5), paintOrder: "stroke fill", letterSpacing: 3 }}>DAY</span>
+            <span style={{ fontSize: 168, lineHeight: 1, color: "#FFFFFF", WebkitTextStroke: stroke(8), paintOrder: "stroke fill", display: "inline-block", transform: `scale(${1 + 0.35 * kick}) rotate(${-8 * kick}deg)` }}>{day}</span>
+          </div>
+        </div>
+        {/* five worlds: the days gone by filled in */}
+        <div style={{ display: "flex", gap: 16 }}>
+          {Array.from({ length: total }, (_, i) => {
+            const on = i < day;
+            const now = i === day - 1;
+            return (
+              <div key={i} style={{ width: 38, height: 38, borderRadius: "50%", border: `6px solid ${NAVY}`, background: on ? "radial-gradient(circle at 35% 35%, #8FD0FF 0%, #2F7FE6 45%, #1B3A8A 100%)" : "#1A2050", transform: `scale(${now ? 1 + 0.5 * kick : 1})`, boxShadow: on ? "0 0 14px rgba(120,190,255,0.8)" : "none" }} />
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -203,15 +246,28 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
         fx.push(<React.Fragment key={`${key}d`}>{dustRing(hx.t + T0, 6.5, 30, hx.at[0], 0.2)}</React.Fragment>);
       } else {
         const big = hx.kind === "big";
-        fx.push(<Impact key={key} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.3]} size={big ? hx.size : hx.size * 0.66} color={SUN} life={big ? 15 : 9} rays={big ? 22 : 14} sparks={big ? 20 : 10} ring={big} />);
+        fx.push(<Impact key={key} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.3]} size={big ? hx.size * 0.6 : hx.size * 0.66} color={SUN} life={big ? 10 : 9} rays={big ? 16 : 14} sparks={big ? 16 : 10} />);
         if (!big && d >= 0 && d < 4) fx.push(<Impact key={`${key}f`} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], 0.3]} size={hx.size * 0.26} color="#FFFFFF" hot={SUN} life={4} rays={8} sparks={0} />);
-        fx.push(<AirRing key={`${key}r`} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.2]} size={big ? 5.5 : 1.9} life={big ? 18 : 9} />);
+        fx.push(<AirRing key={`${key}r`} frame={t} start={hx.t} at={[hx.at[0], hx.at[1], -0.2]} size={big ? 3.2 : 1.9} life={big ? 14 : 9} />);
         if (big) fx.push(<React.Fragment key={`${key}d`}>{dustRing(hx.t + T0 + 1, 11)}</React.Fragment>);
         if (d >= 0 && d < 8) {
           glare = Math.max(glare, (big ? 0.5 : 0.4) * Math.exp(-d / 3));
           glareAt = hx.at;
         }
       }
+    }
+    // the clash: fist against fist, both pushing; the air shakes and sparks spit out where the fists meet
+    if (t >= 115 && t < 140) {
+      const sparkT = 113 + 3 * Math.floor((t - 113) / 3);
+      const k = Math.min(1, (t - 113) / 4);
+      fx.push(<Impact key="cl-sp" frame={t} start={sparkT} at={[MEET[0], MEET[1], 0.3]} size={0.34} color={sparkT % 2 ? SUN : "#FFFFFF"} hot="#FF7A3A" life={4} rays={8} sparks={6} />);
+      [0, 1].forEach((i) => {
+        const a = random(`cl-a-${t2}-${i}`) * Math.PI * 2;
+        fx.push(<Bolt3D key={`cl${i}`} seed={`cl-${t2}-${i}`} from={[MEET[0], MEET[1], 0.2]} to={[MEET[0] + Math.cos(a) * 1.1, MEET[1] + Math.sin(a) * 1.1, 0.3]} color={i ? SUN : "#BFE0FF"} radius={0.028} segments={6} jag={0.16} outlineWidth={0.012} />);
+      });
+      shakes.push([(random(`cl-x-${t}`) - 0.5) * 8 * k, (random(`cl-y-${t}`) - 0.5) * 8 * k]);
+      glare = Math.max(glare, 0.3 * k + 0.06 * Math.sin(t * 2.2));
+      glareAt = MEET;
     }
     const bigT = 113 + T0;
     return (
@@ -325,7 +381,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
           </Casts>
           {dustRing(C.earth, 6, 30, 0, 0)}
         </CineStage>
-        {F >= d0 ? <CaptionBox key={day} text={`DAY ${day}`} x={w * 0.5} y={h * 0.13} start={dayStart} end={C.ares} size={92} /> : null}
+        {F >= d0 ? <DayCounter day={day} dayStart={dayStart} start={d0} end={C.ares + 4} x={w * 0.5} y={h * 0.115} /> : null}
         {words("bench", C.ares, ["earth", "five", "days"], 108, 2)}
       </>
     );

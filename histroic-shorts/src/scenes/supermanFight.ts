@@ -181,18 +181,10 @@ const sample = (who: HeroWho, K: RKey[], t: number): Fighter => {
 /** Where each hovers while the beams are locked: Superman low on the left, the Sentry high on the right. */
 const SB: Pt = [-1.55, 2.7];
 const NB: Pt = [1.55, 6.7];
-/** The last blow: both fly along one line and each fist lands on the other's face. */
-const XC: Pt = [0.15, 6.7];
-const XA = 50;
-const crossOff = (() => {
-  // from his own head to his own fist, as he flies up the line
-  const J = heroJoints("superman", FIGHT.cross);
-  const h = J.head(0.1, 0.17);
-  return rot([J.armR.tip[0] - h[0], J.armR.tip[1] - h[1]], XA - 90);
-})();
-const xS: Pt = [XC[0] + crossOff[0] / 2, XC[1] + crossOff[1] / 2];
-const xN: Pt = [XC[0] - crossOff[0] / 2, XC[1] - crossOff[1] / 2];
-const xd: Pt = [Math.cos(XA * DEG), Math.sin(XA * DEG)];
+/** The last clash: both fly in fist first and their fists meet here, then they push against each other. */
+export const MEET: Pt = [0.15, 5.4];
+const MS: Pt = [MEET[0] - 0.05, MEET[1]];
+const MN: Pt = [MEET[0] + 0.05, MEET[1]];
 
 const SUPER: FKey[] = [
   // ---- the ending: "So who wins?"
@@ -217,22 +209,28 @@ const SUPER: FKey[] = [
   // the beams burst apart
   { t: 28, pose: P.beamUpBack, at: [SB[0] - 0.12, SB[1] - 0.1], ease: "snap", glow: 0.6, expr: "grit" },
   { t: 33, pose: mix(P.hover, P.beamUpBack, 0.4), at: [SB[0] - 0.3, SB[1] - 0.1], ease: "out", glow: 0.5 },
-  // "Sentry": he comes in and lands one
-  { t: 41, pose: P.cock, at: [-1.4, 4.3] },
-  { t: 47, pose: P.jab, fist: [0.86, 5.62], ease: "in", expr: "shout" },
-  { t: 54, pose: P.jab, fist: [0.9, 5.64] },
-  { t: 62, pose: P.hover, at: [-0.6, 4.9], expr: "grit" },
+  // "Sentry": he pulls back... and lands one, the fist driving through after the hit
+  { t: 37, pose: P.hover, at: [-1.3, 4.45] },
+  { t: 43, pose: P.cock, at: [-1.75, 4.25], turn: -8, ease: "out", expr: "grit" },
+  { t: 47, pose: P.jab, fist: [0.86, 5.62], turn: 4, ease: "in", expr: "shout" },
+  { t: 49, pose: P.jab, fist: [0.9, 5.63], turn: 4, ease: "lin" }, // the hit holds for a beat
+  { t: 53, pose: P.jab, fist: [1.12, 5.6], turn: 8, ease: "out" }, // ...and follows through
+  { t: 61, pose: P.hover, at: [-0.6, 4.9], turn: 0, expr: "grit" },
   { t: 66, pose: P.hover, at: [-0.6, 4.9], mood: "wide", expr: null },
   // ...and takes one back
   { t: 67, pose: P.recoil, at: [-0.66, 4.95], turn: 20, ease: "snap", expr: "pain", mood: "angry" },
-  { t: 75, pose: P.recoil, at: [-1.5, 4.55], turn: 34, ease: "out" },
-  { t: 85, pose: P.hover, at: [-1.45, 4.6], turn: 0, expr: "grit" },
-  { t: 100, pose: P.hover, at: [-1.4, 4.7], glow: 0.6 },
-  { t: 107, pose: P.wind, at: [-1.55, 4.55], turn: XA - 90, glow: 1 },
-  // "...has to lose": the cross-counter
-  { t: 113, pose: P.cross, fist: xS, fly: XA, ease: "in", expr: "shout" },
-  { t: 114, pose: P.crossHit, fist: [xS[0] - 0.02, xS[1] - 0.02], turn: XA - 90, expr: "pain", ease: "snap" },
-  { t: 126, pose: P.crossHit, fist: [xS[0] - 0.24 * xd[0], xS[1] - 0.24 * xd[1]], turn: XA - 96, ease: "out" },
+  { t: 69, pose: P.recoil, at: [-0.7, 4.94], turn: 23, ease: "lin" },
+  { t: 77, pose: P.recoil, at: [-1.6, 4.5], turn: 36, ease: "out" },
+  { t: 88, pose: P.hover, at: [-1.45, 4.6], turn: 0, expr: "grit" },
+  { t: 100, pose: P.hover, at: [-1.5, 4.8], glow: 0.6 },
+  // "...has to lose": both draw back and fly in fist first; the fists meet and they push
+  { t: 107, pose: P.wind, at: [-2.05, 5.05], turn: -90, glow: 1, expr: "grit" },
+  { t: 113, pose: P.punch, fist: MS, fly: 0, ease: "in", expr: "shout" },
+  { t: 115, pose: P.press, fist: MS, ease: "lin" },
+  { t: 119, pose: P.press, fist: [MS[0] + 0.14, MS[1] + 0.02], expr: "grit" },
+  { t: 124, pose: P.press, fist: [MS[0] - 0.1, MS[1] - 0.02], expr: "shout" },
+  { t: 129, pose: P.press, fist: [MS[0] + 0.05, MS[1]] },
+  { t: 136, pose: P.press, fist: [MS[0] + 0.02, MS[1]] },
 ];
 
 const SENTRY: FKey[] = [
@@ -259,16 +257,22 @@ const SENTRY: FKey[] = [
   { t: 42, pose: P.hover, at: [1.15, 4.6], mood: "angry" },
   { t: 46, pose: P.hover, at: [1.12, 4.6], mood: "wide", expr: null },
   { t: 47, pose: P.recoil, at: [1.18, 4.66], turn: -20, ease: "snap", expr: "pain", mood: "angry" }, // punched
-  { t: 55, pose: P.recoil, at: [1.75, 5.25], turn: -34, ease: "out" },
-  { t: 61, pose: P.cock, at: [1.7, 5.2], turn: 0, expr: "grit" },
-  { t: 67, pose: P.jab, fist: [-0.34, 5.92], ease: "in", expr: "shout" }, // lands his own
-  { t: 74, pose: P.jab, fist: [-0.38, 5.94] },
-  { t: 84, pose: P.hover, at: [1.2, 5.9], expr: "grin" },
-  { t: 100, pose: P.hover, at: [1.7, 8.4], expr: null },
-  { t: 107, pose: P.wind, at: [1.75, 8.55], turn: 110, expr: "shout", glow: 1 },
-  { t: 113, pose: P.cross, fist: xN, fly: XA + 180, face: 1, ease: "in" },
-  { t: 114, pose: P.crossHit, fist: [xN[0] + 0.02, xN[1] + 0.02], turn: XA + 90, face: 1, expr: "pain", ease: "snap" },
-  { t: 126, pose: P.crossHit, fist: [xN[0] + 0.24 * xd[0], xN[1] + 0.24 * xd[1]], turn: XA + 84, face: 1, ease: "out" },
+  { t: 49, pose: P.recoil, at: [1.22, 4.67], turn: -23, ease: "lin" },
+  { t: 57, pose: P.recoil, at: [1.85, 5.3], turn: -36, ease: "out" },
+  // he pulls back... and hits back
+  { t: 62, pose: P.cock, at: [1.9, 5.3], turn: 8, ease: "out", expr: "grit" },
+  { t: 67, pose: P.jab, fist: [-0.34, 5.92], turn: -4, ease: "in", expr: "shout" },
+  { t: 69, pose: P.jab, fist: [-0.38, 5.93], turn: -4, ease: "lin" },
+  { t: 73, pose: P.jab, fist: [-0.6, 5.9], turn: -8, ease: "out" },
+  { t: 84, pose: P.hover, at: [1.3, 5.6], turn: 0, expr: "grin" },
+  { t: 100, pose: P.hover, at: [1.8, 5.7], expr: null },
+  { t: 107, pose: P.wind, at: [2.35, 5.75], turn: 90, face: -1, glow: 1, expr: "grit" },
+  { t: 113, pose: P.punch, fist: MN, fly: 180, ease: "in", expr: "shout" },
+  { t: 115, pose: P.press, fist: MN, ease: "lin" },
+  { t: 119, pose: P.press, fist: [MN[0] + 0.14, MN[1] + 0.02], expr: "pain" },
+  { t: 124, pose: P.press, fist: [MN[0] - 0.1, MN[1] - 0.02], expr: "shout" },
+  { t: 129, pose: P.press, fist: [MN[0] + 0.05, MN[1]], expr: "grit" },
+  { t: 136, pose: P.press, fist: [MN[0] + 0.02, MN[1]] },
 ];
 
 const RS = resolve("superman", SUPER);
@@ -282,7 +286,7 @@ export const HITS: Hit[] = [
   { t: -64, at: [0.52, 5.84], kind: "hit", size: 1.0 },
   { t: 47, at: [0.88, 5.64], kind: "hit", size: 1.0 },
   { t: 67, at: [-0.36, 5.94], kind: "hit", size: 1.0 },
-  { t: 113, at: XC, kind: "big", size: 1.5 },
+  { t: 113, at: MEET, kind: "big", size: 1.3 },
 ];
 
 /** The two beams locked on each other: when they are firing and where along the line between the eyes they meet. */

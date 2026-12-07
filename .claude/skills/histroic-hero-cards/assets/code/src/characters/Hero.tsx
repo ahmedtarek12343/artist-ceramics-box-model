@@ -435,7 +435,7 @@ const bootTop = (c: FigureCtx, k: "legL" | "legR", leg: string): React.ReactNode
   const L = Math.hypot(G.ankle[0] - G.knee[0], G.ankle[1] - G.knee[1]) || 1;
   const d: Pt = [(G.ankle[0] - G.knee[0]) / L, (G.ankle[1] - G.knee[1]) / L];
   const q = (a: number, b: number): Pt => [G.knee[0] + d[0] * a - d[1] * b, G.knee[1] + d[1] * a + d[0] * b];
-  return [c.detail([q(-0.05, -0.09), q(-0.05, 0.09), q(0.0, 0.094), q(0.085, 0), q(0.0, -0.094)], leg, `bt${k}`, 0, 0), ln(c, [q(0.0, -0.094), q(0.085, 0), q(0.0, 0.094)], 0.011, `btl${k}`)];
+  return [c.detail([q(-0.16, -0.085), q(-0.16, 0.085), q(-0.05, 0.095), q(0.0, 0.094), q(0.085, 0), q(0.0, -0.094), q(-0.05, -0.095)], leg, `bt${k}`, 0, 0), ln(c, [q(0.0, -0.094), q(0.085, 0), q(0.0, 0.094)], 0.011, `btl${k}`)];
 };
 /** A flared cuff round a limb: the top of a boot or a gauntlet. */
 const flare = (c: FigureCtx, a: Pt, b: Pt, t0: number, t1: number, r0: number, r1: number, color: string, key: string): React.ReactNode => {
