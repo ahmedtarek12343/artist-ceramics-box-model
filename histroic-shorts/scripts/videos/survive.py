@@ -22,6 +22,8 @@ def audio(C, FPS):
         ("impact", 0, .55, 0.0),                       # frame 0: Doom's eyes and hand blaze
         ("crackle", C["avengers"], .35, 0.0, dict(dur=.8)),  # the ring of green fire round the three
         ("boom", C["doomsday"], .6, 0.0),              # both arms up, lightning
+        ("stamp", C["steveW"] - 2, .5, 0.0),           # STEVE ROGERS
+        ("ping", C["family"], .3, 0.2),                # the family, the warm light
     ]
 
     def section(t):

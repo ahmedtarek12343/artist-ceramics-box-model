@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son";
 
 export type HeroProps = {
   who: HeroWho;
@@ -498,6 +498,7 @@ const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E"
 const STEVE_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#7A5A30", hair: "slick", hairColor: "#8C6A3A", hairLite: "#C8A66A", hairDark: "#5E4424", locks: 0.42, beard: "#B08C66", jaw: 1 };
 const LOKI_FACE: HeroFace = { skin: "#F0CFB8", iris: "#3A8A72", brow: "#141018", hair: "slick", hairColor: "#18141E", hairLite: "#4E4E6A", hairDark: "#08060C", jaw: 0.35, curl: false };
 const MAG_FACE: HeroFace = { skin: "#EAC2A6", iris: "#6A8AB8", brow: "#E4E4EC", hair: "none", hairColor: "#E8E8F0", hairLite: "#FFFFFF", hairDark: "#A8A8B8", jaw: 0.4, age: 1 };
+const SON_FACE: HeroFace = { skin: "#F0C4A0", iris: "#4A7AB8", brow: "#5A3A20", hair: "super", hairColor: "#6A4A28", hairLite: "#A07E52", hairDark: "#3A2814", jaw: 0.2, curl: false };
 const XAV_FACE: HeroFace = { skin: "#EDC6AA", iris: "#5A7AA8", brow: "#C8C4CC", hair: "none", hairColor: "#EDC6AA", hairLite: "#FFFFFF", jaw: 0.5, age: 1 };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
@@ -1743,6 +1744,26 @@ const DEFS: Record<HeroWho, Def> = {
       out.push(c.stroke(c.H([[-0.12, 0.52], [-0.05, 0.56]]), 0.012, "helmhi", "#D06070"));
       return out;
     },
+  },
+  // Steve's teenage son (the final trailer): a green hoodie, jeans, white sneakers.
+  son: {
+    h: 0.9,
+    arms: [9, 9],
+    stance: { legR: [7, 0], legL: [-7, 0] },
+    look: { kind: "civ", torso: "#3E6A5A", arm: "#3E6A5A", fore: "#3E6A5A", hand: "#F0C4A0", leg: "#3A4A6A", shin: "#3A4A6A", foot: "#E6E6EA", skin: "#F0C4A0", hair: "#F0C4A0", hairStyle: "bald", build: 0.84, ...HEAD_FIT },
+    over: (c) => {
+      const sp = c.S.sp;
+      const pk = sp(0, 0.3);
+      return [
+        torsoShade(c, "#3E6A5A"),
+        c.detail([sp(-0.17, 1.02), sp(0.17, 1.02), sp(0.12, 0.9), sp(0, 0.86), sp(-0.12, 0.9)], "#33584A", "hood", 0.01, 1),
+        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.05, 0.9), sp(sd * 0.055, 0.68)], 0.008, `cord${sd}`, "#E8E8EC")),
+        c.detail([[pk[0] - 0.13, pk[1] + 0.09], [pk[0] + 0.13, pk[1] + 0.09], [pk[0] + 0.16, pk[1] - 0.06], [pk[0] - 0.16, pk[1] - 0.06]], "#36604F", "pocket", 0.008, 0),
+        c.detail([sp(-0.19, 0.12), sp(0.19, 0.12), sp(0.19, 0.06), sp(-0.19, 0.06)], "#33584A", "rib", 0.008, 1),
+        ...boots(c, "#E6E6EA", "#C8CCD4"),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(SON_FACE, { ...x, glow: 0 }, "#8AD8FF", "#FFFFFF"))],
   },
   // Professor X: bald, a dark suit, white shirt, dark tie (seated at the chess table).
   xavier: {

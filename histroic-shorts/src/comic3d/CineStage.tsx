@@ -242,6 +242,8 @@ export type CineStageProps = CinePostProps & {
   punch?: number;
   /** Impact frame: a harsh negative for a frame or two. */
   impact?: boolean;
+  /** A constant zoom margin so shakes never show the edge (set it and the picture never jumps in scale when a shake starts). */
+  overscan?: number;
   style?: React.CSSProperties;
   children: React.ReactNode;
 };
@@ -250,12 +252,12 @@ export type CineStageProps = CinePostProps & {
  * The cinematic stage: a physically lit 3D world (soft cast shadows, HDR, bloom, depth of field, filmic grade).
  * No ink lines or halftone on the world; the flat character cards drawn inside keep their own ink.
  */
-export const CineStage: React.FC<CineStageProps> = ({ camera, sky = "#000000", fog = false, fogColor, shake = [0, 0], punch = 1, impact = false, style, children, ...post }) => {
+export const CineStage: React.FC<CineStageProps> = ({ camera, sky = "#000000", fog = false, fogColor, shake = [0, 0], punch = 1, impact = false, overscan, style, children, ...post }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   return (
     <div style={{ position: "absolute", inset: 0, overflow: "hidden", background: sky, ...style }}>
-      <div style={{ position: "absolute", inset: 0, transform: `translate(${shake[0]}px, ${shake[1]}px) scale(${punch * (shake[0] || shake[1] ? 1.03 : 1)})`, filter: impact ? "invert(1) saturate(0.35) contrast(1.4) brightness(0.82)" : undefined }}>
+      <div style={{ position: "absolute", inset: 0, transform: `translate(${shake[0]}px, ${shake[1]}px) scale(${punch * (overscan ?? (shake[0] || shake[1] ? 1.03 : 1))})`, filter: impact ? "invert(1) saturate(0.35) contrast(1.4) brightness(0.82)" : undefined }}>
         <ThreeCanvas
           width={width}
           height={height}
