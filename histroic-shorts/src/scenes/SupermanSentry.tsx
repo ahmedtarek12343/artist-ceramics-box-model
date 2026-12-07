@@ -387,7 +387,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
     );
   };
 
-  // ============================================================ "ripped Ares in half with his bare hands"
+  // ============================================================ "The Sentry took down Ares with his bare hands"
   // Shown without gore: the Sentry lifts Ares overhead and hurls him off the moon toward the Earth, until he is a twinkle.
   const aresShot = () => {
     const p = u(C.ares, C.back);
@@ -442,7 +442,7 @@ export const SupermanSentry: React.FC<{ audio?: boolean; thumb?: string; solid?:
         </CineStage>
         <SpeedLines cx={0.5} cy={0.36} seed={f2} color="#FFFFFF" inner={500} count={22} thickness={1.4} opacity={0.6 * hit(C.half, 7)} />
         <ActionWord text="WHAM!" x={w * 0.5} y={h * 0.14} start={C.half} duration={18} size={210} rotate={-6} color={SUN} />
-        {words("ares", C.back, ["ripped", "half"])}
+        {words("ares", C.back, ["took", "down"])}
       </>
     );
   };

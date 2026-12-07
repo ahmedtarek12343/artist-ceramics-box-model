@@ -4,13 +4,45 @@
   "maxPause": 0.17,
   "characterVoiceFx": false,
   "lines": [
-    {"id": "hook", "speaker": "narrator", "text": "Superman versus the Sentry. Somebody's favorite hero has to lose."},
-    {"id": "suns", "speaker": "narrator", "text": "The Sentry has the power of a million exploding suns."},
-    {"id": "one", "speaker": "narrator", "text": "Superman gets stronger from just one."},
-    {"id": "bench", "speaker": "narrator", "text": "Superman bench-pressed the weight of the Earth... for five days."},
-    {"id": "ares", "speaker": "narrator", "text": "The Sentry ripped Ares in half with his bare hands."},
-    {"id": "back", "speaker": "narrator", "text": "Blow the Sentry apart, and he puts himself back together."},
-    {"id": "void", "speaker": "narrator", "text": "But Superman doesn't have the Void hiding inside him."},
-    {"id": "end", "speaker": "narrator", "text": "So who wins? Honestly... it's not even close."}
+    {
+      "id": "hook",
+      "speaker": "narrator",
+      "text": "Superman versus the Sentry. Somebody's favorite hero has to lose."
+    },
+    {
+      "id": "suns",
+      "speaker": "narrator",
+      "text": "The Sentry has the power of a million exploding suns."
+    },
+    {
+      "id": "one",
+      "speaker": "narrator",
+      "text": "Superman gets stronger from just one."
+    },
+    {
+      "id": "bench",
+      "speaker": "narrator",
+      "text": "Superman bench-pressed the weight of the Earth... for five days."
+    },
+    {
+      "id": "ares",
+      "speaker": "narrator",
+      "text": "The Sentry took down Ares with his bare hands."
+    },
+    {
+      "id": "back",
+      "speaker": "narrator",
+      "text": "Blow the Sentry apart, and he puts himself back together."
+    },
+    {
+      "id": "void",
+      "speaker": "narrator",
+      "text": "But Superman doesn't have the Void hiding inside him."
+    },
+    {
+      "id": "end",
+      "speaker": "narrator",
+      "text": "So who wins? Honestly... it's not even close."
+    }
   ]
 }

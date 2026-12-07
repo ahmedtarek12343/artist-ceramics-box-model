@@ -7,7 +7,7 @@ def cues(wf, st, L, FPS, x):
         suns=st("suns") - 3, power=wf("suns", "power"), million=wf("suns", "million"), exploding=wf("suns", "exploding"), sunsWord=wf("suns", "suns"),
         one=st("one") - 3, stronger=wf("one", "stronger"), oneWord=wf("one", "one"),
         bench=st("bench") - 3, pressed=wf("bench", "benchpressed"), earth=wf("bench", "earth"), five=wf("bench", "five"), days=wf("bench", "days"),
-        ares=st("ares") - 3, ripped=wf("ares", "ripped"), half=wf("ares", "half"), hands=wf("ares", "hands"),
+        ares=st("ares") - 3, ripped=wf("ares", "took"), half=wf("ares", "ares"), hands=wf("ares", "hands"),
         back=st("back") - 3, apart=wf("back", "apart"), puts=wf("back", "puts") - 3, together=wf("back", "together"),
         void=st("void") - 3, doesnt=wf("void", "doesn't"), voidWord=wf("void", "void"), inside=wf("void", "inside"),
         so=st("end") - 3, wins=wf("end", "wins"), honestly=wf("end", "honestly") - 3, close=wf("end", "close"),

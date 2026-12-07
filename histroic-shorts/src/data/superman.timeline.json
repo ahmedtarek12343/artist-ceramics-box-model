@@ -185,9 +185,9 @@
   {
    "id": "ares",
    "speaker": "narrator",
-   "text": "The Sentry ripped Ares in half with his bare hands.",
+   "text": "The Sentry took down Ares with his bare hands.",
    "start": 13.2,
-   "end": 16.3,
+   "end": 15.92,
    "words": [
     {
      "w": "The",
@@ -198,36 +198,32 @@
      "t": 13.36
     },
     {
-     "w": "ripped",
+     "w": "took",
      "t": 13.84
     },
     {
+     "w": "down",
+     "t": 14.08
+    },
+    {
      "w": "Ares",
-     "t": 14.16
-    },
-    {
-     "w": "in",
-     "t": 14.64
-    },
-    {
-     "w": "half",
-     "t": 14.8
+     "t": 14.24
     },
     {
      "w": "with",
-     "t": 15.04
+     "t": 14.72
     },
     {
      "w": "his",
-     "t": 15.2
+     "t": 14.88
     },
     {
      "w": "bare",
-     "t": 15.36
+     "t": 15.04
     },
     {
      "w": "hands.",
-     "t": 15.68
+     "t": 15.44
     }
    ]
   },
@@ -387,8 +383,8 @@
   "days": 377,
   "ares": 393,
   "ripped": 415,
-  "half": 444,
-  "hands": 470,
+  "half": 427,
+  "hands": 463,
   "back": 486,
   "apart": 513,
   "puts": 529,
