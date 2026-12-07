@@ -7,32 +7,37 @@
     {
       "id": "hook",
       "speaker": "narrator",
-      "text": "Only three heroes in Avengers: Doomsday stand a real chance against Doctor Doom. And number one isn't even an Avenger."
+      "text": "Doctor Doom could beat almost every Avenger in Doomsday. Almost."
     },
     {
-      "id": "three",
+      "id": "thor",
       "speaker": "narrator",
-      "text": "Number three: Thor. The trailer already shows him taking Doom on."
+      "text": "Thor is the first problem. The trailer already shows him taking Doom on."
     },
     {
-      "id": "two",
+      "id": "panther",
       "speaker": "narrator",
-      "text": "Number two: Black Panther. In the comics, Doom invaded Wakanda to steal its vibranium..."
+      "text": "But Black Panther is worse. In the comics, Doom invaded Wakanda to steal its vibranium..."
     },
     {
       "id": "inert",
       "speaker": "narrator",
-      "text": "so Black Panther made it all useless. Doom left with nothing."
+      "text": "and Black Panther made all of it useless. Doom left with nothing."
     },
     {
-      "id": "one",
+      "id": "fear",
       "speaker": "narrator",
-      "text": "Number one: Reed Richards. Doom blames him for the accident that scarred his face. He's spent his life trying to beat him."
+      "text": "Still, neither of them is the one Doom fears most. He isn't even an Avenger."
+    },
+    {
+      "id": "reed",
+      "speaker": "narrator",
+      "text": "It's Reed Richards. Doom blames him for the accident that scarred his face, and he's spent his whole life trying to beat him."
     },
     {
       "id": "end",
       "speaker": "narrator",
-      "text": "So could Reed actually beat Doom... or is he just the one Doom fears?"
+      "text": "So could Reed actually beat Doom... or is Doom just obsessed?"
     }
   ]
 }
