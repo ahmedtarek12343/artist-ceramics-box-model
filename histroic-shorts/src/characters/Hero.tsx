@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid";
 
 export type HeroProps = {
   who: HeroWho;
@@ -1099,6 +1099,24 @@ const DEFS: Record<HeroWho, Def> = {
       over: (c) => [...sideShade(c, "#E0AE88"), c.detail(band(c, 0.14, 0.24), "#43297A", "s-waist", 0.012)],
       top: (c, x) => drawFaceSide(c, { skin: "#E0AE88", brow: "#2A1A14", iris: "#5A3A1E", mood: x.mood, blink: x.L.blink, hair: "crop", hairColor: "#2E2018" }),
     },
+  },
+  // Doom's child: a small boy in a Latverian green tunic, big head and eyes (child proportions).
+  kid: {
+    h: 0.56,
+    arms: [8, 8],
+    stance: { legR: [5, 0], legL: [-5, 0] },
+    look: { kind: "civ", torso: "#2E8A4E", arm: "#2E8A4E", fore: "#2E8A4E", hand: "#EDBE96", leg: "#3A3248", shin: "#3A3248", foot: "#2A2234", skin: "#EDBE96", hair: "#EDBE96", hairStyle: "bald", build: 0.74, headScale: 1.4 },
+    mood: "neutral",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#2E8A4E"),
+        c.detail([sp(-0.08, 1.0), sp(0.08, 1.0), sp(0, 0.86)], "#EDBE96", "collar", 0.01, 1),
+        c.detail([sp(-0.22, 0.2), sp(0.22, 0.2), sp(0.21, 0.12), sp(-0.21, 0.12)], "#6A4A24", "belt", 0.01, 1),
+        c.detail([sp(-0.035, 0.205), sp(0.035, 0.205), sp(0.035, 0.115), sp(-0.035, 0.115)], "#E0B84A", "buckle", 0.008, 0),
+      ];
+    },
+    top: (c, x) => man(c, x, { skin: "#EDBE96", iris: "#3A7A3A", brow: "#3A2418", hair: "part", hairColor: "#3A2418", jaw: 0.1 }),
   },
   // Bob Reynolds, the power gone: the Sentry's suit dull and torn, no cape, no glow.
   bob: {

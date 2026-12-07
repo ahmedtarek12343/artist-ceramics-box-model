@@ -17,21 +17,29 @@ def cues(wf, st, L, FPS, x):
 
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
-    effects = [  # one sound per big story beat, no whooshes
-        ("impact", C["stolen"], .55, 0.0),
-        ("ping", C["fromW"], .3, 0.0),
-        ("thunder", C["broke"], .55, 0.0),
-        ("boom", C["paid"], .45, 0.0),
-        ("burst", C["revenge"], .6, 0.0),
-        ("stamp", C["remake"], .55, 0.0),
-        ("impact", C["villain"], .5, 0.0),
+    effects = [  # v2: one sound per big story beat, no whooshes
+        ("blast", 0, .7, 0.0),
+        ("impact", 16, .35, -0.4),
+        ("stamp", C["stolen"], .6, 0.0),
+        ("impact", C["who"] + 4, .3, 0.3),
+        ("burst", C["snap"], .6, 0.0),
+        ("thunder", C["broke"], .6, 0.0),
+        ("boom", C["broke2"], .5, -0.3),
+        ("impact", C["paid"], .6, 0.0),
+        ("blast", C["rdj"] + 4, .55, 0.0),
+        ("impact", C["heroes"], .55, 0.0),
+        ("blast", C["revenge"], .6, 0.0),
+        ("crackle", C["possible"], .35, 0.0, dict(dur=.8)),
+        ("stamp", C["doomW"], .45, 0.0),
+        ("boom", C["remake"], .6, 0.0),
+        ("riser", C["end"] - 18, .35, 0.0, dict(dur=.6)),
     ]
 
     def section(t):
         if t < S["who"]: return (0.75, "drive", 0.5)
         if t < S["heist"]: return (0.3, None, 0.7)
         if t < S["child"]: return (0.9, "drive", 0.45)
-        if t < S["rdj"]: return (0.35, None, 0.7)
+        if t < S["rdj"] + 0.4: return (0.2, None, 0.8)
         if t < S["endL"]: return (1.0, "drive", 0.4)
         return (0.5, None, 0.6)
 
