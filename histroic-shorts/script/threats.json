@@ -4,11 +4,35 @@
   "maxPause": 0.17,
   "characterVoiceFx": false,
   "lines": [
-    {"id": "hook", "speaker": "narrator", "text": "Only three heroes in Avengers: Doomsday stand a real chance against Doctor Doom. And number one isn't even an Avenger."},
-    {"id": "three", "speaker": "narrator", "text": "Number three: Thor. A god of thunder, and the trailer already shows him taking Doom on."},
-    {"id": "two", "speaker": "narrator", "text": "Number two: Black Panther. In the comics, Doom invaded Wakanda to steal its vibranium..."},
-    {"id": "inert", "speaker": "narrator", "text": "so Black Panther made it all useless. Doom walked away with nothing."},
-    {"id": "one", "speaker": "narrator", "text": "Number one: Reed Richards. Doom blames him for the accident that scarred his face, and he's spent his whole life trying to beat him."},
-    {"id": "end", "speaker": "narrator", "text": "So could Reed actually beat Doom... or is he just the one Doom fears?"}
+    {
+      "id": "hook",
+      "speaker": "narrator",
+      "text": "Only three heroes in Avengers: Doomsday stand a real chance against Doctor Doom. And number one isn't even an Avenger."
+    },
+    {
+      "id": "three",
+      "speaker": "narrator",
+      "text": "Number three: Thor. The trailer already shows him taking Doom on."
+    },
+    {
+      "id": "two",
+      "speaker": "narrator",
+      "text": "Number two: Black Panther. In the comics, Doom invaded Wakanda to steal its vibranium..."
+    },
+    {
+      "id": "inert",
+      "speaker": "narrator",
+      "text": "so Black Panther made it all useless. Doom left with nothing."
+    },
+    {
+      "id": "one",
+      "speaker": "narrator",
+      "text": "Number one: Reed Richards. Doom blames him for the accident that scarred his face. He's spent his life trying to beat him."
+    },
+    {
+      "id": "end",
+      "speaker": "narrator",
+      "text": "So could Reed actually beat Doom... or is he just the one Doom fears?"
+    }
   ]
 }
