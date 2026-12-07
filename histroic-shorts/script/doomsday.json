@@ -4,12 +4,13 @@
   "maxPause": 0.17,
   "characterVoiceFx": false,
   "lines": [
-    {"id": "hook", "speaker": "narrator", "text": "To Doctor Doom, the Avengers aren't heroes. They're thieves."},
-    {"id": "stolen", "speaker": "narrator", "text": "In the final trailer, he says it to their faces. They're living stolen lives."},
-    {"id": "heist", "speaker": "narrator", "text": "Stolen how? Fans think he means the Time Heist, when the Avengers broke time to undo the Snap."},
-    {"id": "rdj", "speaker": "narrator", "text": "And Robert Downey Junior says Doom wants revenge on the very thing that made every Marvel movie possible."},
-    {"id": "thanos", "speaker": "narrator", "text": "Thanos wanted to save the universe. The Russos say Doom runs on ego."},
-    {"id": "child", "speaker": "narrator", "text": "But Joe Russo says it's also personal. Doom lost his child."},
-    {"id": "end", "speaker": "narrator", "text": "So who's the real villain... Doom, or the Avengers?"}
+    {"id": "hook", "speaker": "narrator", "text": "Doctor Doom looks the Avengers in the eye and says: you're living stolen lives."},
+    {"id": "who", "speaker": "narrator", "text": "Stolen from who?"},
+    {"id": "heist", "speaker": "narrator", "text": "To undo the Snap, the Avengers broke time itself."},
+    {"id": "cost", "speaker": "narrator", "text": "And fans think something broke with it... and Doom paid the price."},
+    {"id": "child", "speaker": "narrator", "text": "Because Joe Russo says this is personal. Doom lost his child."},
+    {"id": "rdj", "speaker": "narrator", "text": "So he's not just coming for the heroes. Downey says he wants revenge on the very thing that made their stories possible."},
+    {"id": "remake", "speaker": "narrator", "text": "Thanos wanted to save the universe. Doom wants to remake it."},
+    {"id": "end", "speaker": "narrator", "text": "So if the Avengers' happy ending cost Doom his child... who's the real villain?"}
   ]
 }
