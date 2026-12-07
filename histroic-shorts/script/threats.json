@@ -7,37 +7,32 @@
     {
       "id": "hook",
       "speaker": "narrator",
-      "text": "Doctor Doom could beat almost every Avenger in Doomsday. Almost."
+      "text": "If anyone in Avengers: Doomsday can actually hurt Doctor Doom, it's one of these three."
     },
     {
       "id": "thor",
       "speaker": "narrator",
-      "text": "Thor is the first problem. The trailer already shows him taking Doom on."
+      "text": "Thor. The last time he faced the big villain, one throw of his axe almost ended it."
     },
     {
-      "id": "panther",
+      "id": "sentry",
       "speaker": "narrator",
-      "text": "But Black Panther is worse. In the comics, Doom invaded Wakanda to steal its vibranium..."
+      "text": "But Thor might not even be the strongest. In Thunderbolts, the Sentry took down the whole team by himself..."
     },
     {
-      "id": "inert",
+      "id": "void",
       "speaker": "narrator",
-      "text": "and Black Panther made all of it useless. Doom left with nothing."
+      "text": "and his dark side swallowed New York in shadow."
     },
     {
-      "id": "fear",
+      "id": "shang",
       "speaker": "narrator",
-      "text": "Still, neither of them is the one Doom fears most. He isn't even an Avenger."
-    },
-    {
-      "id": "reed",
-      "speaker": "narrator",
-      "text": "It's Reed Richards. Doom blames him for the accident that scarred his face, and he's spent his whole life trying to beat him."
+      "text": "And the wild card? Shang-Chi. Nobody knows where the Ten Rings really came from... and they're sending a signal."
     },
     {
       "id": "end",
       "speaker": "narrator",
-      "text": "So could Reed actually beat Doom... or is Doom just obsessed?"
+      "text": "So who's taking Doom down... the god, the Sentry, or the rings?"
     }
   ]
 }
