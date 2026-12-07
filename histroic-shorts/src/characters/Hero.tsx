@@ -156,6 +156,19 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
   }
   const q = (a: number, b: number): Pt => [ax + fx[0] * a + fn[0] * b, ay + fx[1] * a + fn[1] * b];
   const up = (t: number): Pt => [ax + d[0] * t, ay + d[1] * t];
+  if (!isSide(c)) {
+    // from the front the foot points at the viewer: a rounded toe cap under the shaft, the sole showing at the bottom
+    const r = (a: number, b: number): Pt => [ax + d[1] * a + d[0] * b, ay - d[0] * a + d[1] * b];
+    const front: React.ReactNode[] = [
+      c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
+      c.shape([r(-0.072, 0.03), r(0.072, 0.03), r(0.086, -0.015), r(0.08, -0.055), r(0.045, -0.078), r(-0.045, -0.078), r(-0.08, -0.055), r(-0.086, -0.015)], color, `boot${k}`, { smoothing: 1 }),
+      c.detail([r(0.02, 0.025), r(0.072, 0.028), r(0.086, -0.015), r(0.078, -0.052), r(0.04, -0.07), r(0.03, -0.02)], shadeOf(color, 0.35), `bootsh${k}`, 0, 1),
+      c.detail([r(-0.078, -0.058), r(0.078, -0.058), r(0.045, -0.084), r(-0.045, -0.084)], "#1A1420", `sole${k}`, 0, 1),
+      c.detail(ellipse(r(-0.028, -0.03)[0], r(-0.028, -0.03)[1], 0.022, 0.012, 8), mixHex(color, "#FFFFFF", 0.45), `toe${k}`),
+    ];
+    if (cuff) front.push(c.detail(seg(up(0.1), up(0.175), 0.088, 0.092), cuff, `cuff${k}`, 0.012, 1));
+    return front;
+  }
   const out: React.ReactNode[] = [
     c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
     c.shape([q(-0.085, 0.03), q(0.075, 0.035), q(0.165, 0.0), q(0.215, -0.04), q(0.212, -0.075), q(-0.09, -0.075), q(-0.1, -0.03)], color, `boot${k}`, { smoothing: 1 }),
@@ -482,7 +495,7 @@ const NAMOR_FACE: HeroFace = { skin: "#E2B488", iris: "#2A8A6A", brow: "#0E0C14"
 const SHANG_FACE: HeroFace = { skin: "#E6B48C", iris: "#2A1A12", brow: "#0C0A10", hair: "spike", hairColor: "#0E0C12", hairLite: "#3A3A4E", hairDark: "#050408", jaw: 0.75, curl: false };
 const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
 // Avengers: Doomsday trailer looks
-const STEVE_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#9A7238", hair: "super", hairColor: "#C8963C", hairLite: "#F4DA8C", hairDark: "#8A6226", jaw: 1, curl: false };
+const STEVE_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#7A5A30", hair: "slick", hairColor: "#8C6A3A", hairLite: "#C8A66A", hairDark: "#5E4424", locks: 0.42, beard: "#B08C66", jaw: 1 };
 const LOKI_FACE: HeroFace = { skin: "#F0CFB8", iris: "#3A8A72", brow: "#141018", hair: "slick", hairColor: "#18141E", hairLite: "#4E4E6A", hairDark: "#08060C", jaw: 0.35, curl: false };
 const MAG_FACE: HeroFace = { skin: "#EAC2A6", iris: "#6A8AB8", brow: "#E4E4EC", hair: "none", hairColor: "#E8E8F0", hairLite: "#FFFFFF", hairDark: "#A8A8B8", jaw: 0.4, age: 1 };
 const XAV_FACE: HeroFace = { skin: "#EDC6AA", iris: "#5A7AA8", brow: "#C8C4CC", hair: "none", hairColor: "#EDC6AA", hairLite: "#FFFFFF", jaw: 0.5, age: 1 };
@@ -1627,18 +1640,19 @@ const DEFS: Record<HeroWho, Def> = {
       return out;
     },
   },
-  // Steve Rogers at home: a dark jacket over a grey henley, jeans, work boots.
+  // Steve Rogers as the trailers show him: longer hair swept back, a light beard, dark civilian clothes, Mjolnir in his hand.
   steveciv: {
     h: 1.0,
     arms: [10, 10],
     stance: { legR: [8, 1], legL: [-8, -1] },
-    look: { kind: "civ", torso: "#2C3038", arm: "#2C3038", fore: "#2C3038", hand: "#F0BE96", leg: "#3A4C6E", shin: "#3A4C6E", foot: "#5A3A22", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.08, ...HEAD_FIT },
+    look: { kind: "civ", torso: "#262A32", arm: "#262A32", fore: "#262A32", hand: "#F0BE96", leg: "#2E3A52", shin: "#2E3A52", foot: "#4A3220", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.08, ...HEAD_FIT },
+    gc: "#A8DCFF",
     over: (c) => {
       const sp = c.S.sp;
       return [
-        torsoShade(c, "#2C3038"),
-        c.detail([sp(-0.12, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(-0.1, 0.12)], "#A8ADB8", "shirt", 0.01, 1),
-        c.detail([sp(0.03, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(0.03, 0.12)], "#8A909E", "shirtsh", 0, 1),
+        torsoShade(c, "#262A32"),
+        c.detail([sp(-0.12, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(-0.1, 0.12)], "#565B66", "shirt", 0.01, 1),
+        c.detail([sp(0.03, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(0.03, 0.12)], "#43474F", "shirtsh", 0, 1),
         ...[0.92, 0.84, 0.76].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.01, 0.01, 6), "#5A606E", `btn${i}`)),
         ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.02), sp(sd * 0.22, 0.94), sp(sd * 0.12, 0.72)], "#22262E", `lapel${sd}`, 0.01, 1)),
         ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.1, 1.0), sp(sd * 0.1, 0.06)], 0.01, `edge${sd}`, "#14101A")),
@@ -1646,7 +1660,7 @@ const DEFS: Record<HeroWho, Def> = {
         ...boots(c, "#5A3A22", "#3A2414"),
       ];
     },
-    top: (c, x) => [...drawHeroFront(c, heroFace(STEVE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"))],
+    top: (c, x) => [...drawHeroFront(c, heroFace(STEVE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? hammer(c, c.S.armR.ha, c.S.armR.tip) : [])],
   },
   // Loki in his TVA jacket (the trailer): brown work jacket with the TVA patch, white shirt, dark tie, an ID card.
   loki: {
@@ -1752,6 +1766,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
 };
 
+/** Front-view foot length under the ankle: just under the boot sole, so the rig's own foot never shows below it. */
+const TOE_FRONT = 0.02;
+
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
 /** Any member of the cast, standing at the origin, facing the camera. */
@@ -1765,7 +1782,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;
   const Y = prof ?? D;
   const breathe = (L.breath - 1) * 90;
-  const p: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], ...D.stance, ...pose };
+  const p: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...pose };
   return (
     <Figure
       pose={p}
@@ -1815,7 +1832,7 @@ export const heroJoints = (who: HeroWho, pose: Partial<Pose>) => {
   const D = DEFS[who];
   const h = D.h ?? 1;
   const b = D.look.build ?? 1;
-  const S = solve({ view: 0, legR: [6, 2], legL: [-6, -2], ...D.stance, ...pose, shoulders: 0.78 + 0.22 * ((b - 0.7) / 0.3) });
+  const S = solve({ view: 0, legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...pose, shoulders: 0.78 + 0.22 * ((b - 0.7) / 0.3) });
   const m = (q: Pt): Pt => [q[0] * h, q[1] * h];
   const arm = (A: typeof S.armR) => ({ sh: m(A.sh), el: m(A.el), ha: m(A.ha), tip: m(A.tip) });
   const leg = (G: typeof S.legR) => ({ hip: m(G.hip), knee: m(G.knee), ankle: m(G.ankle), toe: m(G.toe) });

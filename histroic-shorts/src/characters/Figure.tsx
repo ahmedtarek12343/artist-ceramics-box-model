@@ -69,6 +69,8 @@ export type Pose = {
   shoulders?: number;
   /** Extra lift off the ground. */
   lift?: number;
+  /** Front-view foot length below the ankle (0.12 default). Short when the costume draws its own boots, so no shoe pokes out under the sole. */
+  toeFront?: number;
   /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
   armRFront?: boolean;
   armLFront?: boolean;
@@ -183,7 +185,7 @@ export const solve = (pose: Pose) => {
     const ankle = reach(knee, s, B.shin);
     // the foot points forward in side view and down-ish toward the viewer from the front
     const dir = lerp(8 * Math.sign(hipOff || 1), s + 90 - pitch, view);
-    const toe = reach(ankle, dir, lerp(0.12, 0.2, view));
+    const toe = reach(ankle, dir, lerp(pose.toeFront ?? 0.12, 0.2, view));
     return { hip, knee, ankle, toe };
   };
   const R = legPts(hw, legR, pose.footR ?? 0);

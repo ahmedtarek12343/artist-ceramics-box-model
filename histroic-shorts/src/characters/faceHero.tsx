@@ -49,6 +49,10 @@ export type HeroFace = {
   shades?: string;
   /** 0..1 age lines: forehead, crow's feet, the folds from nose to mouth, bags under the eyes. */
   age?: number;
+  /** A short beard and moustache in this colour (front view). */
+  beard?: string;
+  /** "slick" hair: how far the side locks fall, 1 = to the shoulders, 0.45 = to the jaw. */
+  locks?: number;
 };
 
 const INK = "#14101A";
@@ -101,8 +105,10 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   if (o.hair === "slick")
     for (const s of [-1, 1]) {
       const sw = (o.sway ?? 0) * 0.02;
-      out.push(c.shape(H(mx(s, [[0.13, 0.4], [0.19, 0.37], [0.222, 0.26], [0.232, 0.12], [0.244 + sw, -0.02], [0.262 + sw, -0.15], [0.228 + sw, -0.13], [0.21 + sw, -0.19], [0.182, -0.07], [0.16, 0.08], [0.148, 0.22]])), s > 0 ? hd : hc, `h-lock${s}`, { smoothing: 1 }));
-      out.push(line(mx(s, [[0.2, 0.3], [0.212, 0.14], [0.226 + sw, -0.04], [0.238 + sw, -0.12]]), 0.006, `h-lockln${s}`, s > 0 ? mixHex(hd, "#000000", 0.3) : hd));
+      const lk = o.locks ?? 1;
+      const L = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x, y >= 0.2 ? y : 0.2 + (y - 0.2) * lk] as Pt);
+      out.push(c.shape(H(mx(s, L([[0.13, 0.4], [0.19, 0.37], [0.222, 0.26], [0.232, 0.12], [0.244 + sw, -0.02], [0.262 + sw, -0.15], [0.228 + sw, -0.13], [0.21 + sw, -0.19], [0.182, -0.07], [0.16, 0.08], [0.148, 0.22]]))), s > 0 ? hd : hc, `h-lock${s}`, { smoothing: 1 }));
+      out.push(line(mx(s, L([[0.2, 0.3], [0.212, 0.14], [0.226 + sw, -0.04], [0.238 + sw, -0.12]])), 0.006, `h-lockln${s}`, s > 0 ? mixHex(hd, "#000000", 0.3) : hd));
     }
   // --- ears, skull
   if (o.hair !== "mane") for (const s of [-1, 1]) {
@@ -158,6 +164,19 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   out.push(c.detail(H([[-0.026, 0.143], [0.03, 0.143], [0.018, 0.126], [-0.014, 0.126]]), sh(0.26), "h-undernose", 0, 1));
   out.push(line([[-0.034, 0.163], [-0.03, 0.148], [-0.012, 0.146], [0, 0.139], [0.014, 0.146], [0.032, 0.148], [0.038, 0.164]], 0.009, "h-nose"));
   out.push(line([[-0.012, 0.275], [-0.016, 0.21]], 0.005, "h-bridge", sh(0.42)));
+
+  // --- a short beard along the jaw and round the chin, a moustache; the lips stay clear
+  if (o.beard) {
+    const bc = o.beard;
+    const OUT: Pt[] = [[0.172, 0.25], [0.168, 0.17], [0.148 + jw, 0.086], [0.104 + jw, 0.02], [0.052, -0.008], [0, -0.014]];
+    const IN: Pt[] = [[0.15, 0.25], [0.134, 0.18], [0.104, 0.13], [0.074, 0.094], [0.056, 0.06], [0.024, 0.05], [0, 0.05]];
+    // left side top to chin, right side chin to top, right cheek line down to the lip, left cheek line back up
+    const ring: Pt[] = [...OUT.map(([x, y]) => [-x, y] as Pt), ...OUT.slice(0, -1).reverse(), ...IN.slice(0, -1), ...IN.slice(0, -1).reverse().map(([x, y]) => [-x, y] as Pt)];
+    out.push(c.detail(H(ring), bc, "h-beard", 0, 1));
+    out.push(c.detail(H([[0.06, 0.06], [0.11, 0.13], [0.14, 0.2], [0.168, 0.17], [0.148 + jw, 0.086], [0.104 + jw, 0.02], [0.052, -0.008], [0.03, 0.03]]), mixHex(bc, "#1A0A14", 0.18), "h-beardsh", 0, 1));
+    out.push(c.detail(H([[-0.072, 0.1], [-0.05, 0.124], [-0.02, 0.13], [0, 0.126], [0.02, 0.13], [0.05, 0.124], [0.072, 0.1], [0.046, 0.108], [0, 0.112], [-0.046, 0.108]]), bc, "h-stache", 0, 1));
+    for (const [i, x] of [-0.11, -0.07, -0.03, 0.03, 0.07, 0.11].entries()) out.push(line([[x * 1.05, 0.05 - Math.abs(x) * 0.2], [x, 0.02 - Math.abs(x) * 0.25]], 0.004, `h-bh${i}`, mixHex(bc, "#1A0A14", 0.45)));
+  }
 
   // --- mouth
   const y0 = 0.094;

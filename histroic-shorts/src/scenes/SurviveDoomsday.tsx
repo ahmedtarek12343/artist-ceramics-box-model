@@ -181,7 +181,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
   const D0: V3 = [0, DAIS_H, DAIS_Z];
   const ROW_Z = 1.6;
   const THREE_AT: [HeroWho, V3][] = [
-    ["cap", [-1.25, 0, ROW_Z]],
+    ["steveciv", [-1.25, 0, ROW_Z]],
     ["loki", [0, 0, ROW_Z + 0.35]],
     ["magneto2", [1.25, 0, ROW_Z]],
   ];
@@ -206,7 +206,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const ring = u(tAv - 1, tAv + 5) * (1 + 0.6 * hit(tAv, 5));
     const flash = 0.3 * hit(0, 6) + 0.25 * hit(tAv, 5) + 0.45 * hit(tDd, 6);
     const moods: Record<string, Partial<HeroProps>> = {
-      cap: { mood: "angry", armR: 30, armL: 14, expr: F >= tDd && F < tDd + 14 ? "grit" : undefined },
+      steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12, expr: F >= tDd && F < tDd + 14 ? "grit" : undefined },
       loki: { mood: F >= tAv ? "wide" : "neutral", armR: 12, armL: 12 },
       magneto2: { mood: "angry", armR: 22 + 28 * u(tDd, tDd + 8), armL: 22 + 28 * u(tDd, tDd + 8), wind: 0.3 + 0.5 * hit(tDd, 8) },
     };
