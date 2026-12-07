@@ -479,7 +479,7 @@ const HEAD_FIT = { headScale: 0.82, headLift: 0.1, ownHead: true } as const;
 const PURPLE_FACE: HeroFace = { skin: "#9C6CD2", iris: "#F2B8FF", brow: "#24103A", hair: "super", hairColor: "#24103A", hairLite: "#5A3A8A", hairDark: "#140820", jaw: 0.4, curl: false };
 const WONDER_FACE: HeroFace = { skin: "#E8B48A", iris: "#3A2A1A", brow: "#17121A", hair: "super", hairColor: "#17121A", hairLite: "#4A4258", hairDark: "#0A080E", jaw: 0.8, curl: false, shades: "#101018" };
 const NAMOR_FACE: HeroFace = { skin: "#E2B488", iris: "#2A8A6A", brow: "#0E0C14", hair: "super", hairColor: "#0E0C14", hairLite: "#3A3A5A", hairDark: "#060508", jaw: 0.9, curl: false, pointEars: true };
-const SHANG_FACE: HeroFace = { skin: "#E6B48C", iris: "#2A1A12", brow: "#0C0A10", hair: "super", hairColor: "#0E0C12", hairLite: "#3A3A4E", hairDark: "#050408", jaw: 0.75, curl: false };
+const SHANG_FACE: HeroFace = { skin: "#E6B48C", iris: "#2A1A12", brow: "#0C0A10", hair: "spike", hairColor: "#0E0C12", hairLite: "#3A3A4E", hairDark: "#050408", jaw: 0.75, curl: false };
 const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
@@ -892,37 +892,71 @@ const DEFS: Record<HeroWho, Def> = {
     },
     top: (c, x) => drawHeroFront(c, heroFace(NAMOR_FACE, x, "#5AE0B0", "#FFFFFF")),
   },
-  // Shang-Chi: red tunic with a gold mandarin collar and a gold-edged diagonal closure, black trousers and boots.
-  // The Ten Rings sit five to a forearm and glow blue with `glow`.
+  // Shang-Chi in the dragon-scale suit: crimson scales over the chest and arms, black side panels, shoulders and legs,
+  // a high crimson collar edged in gold, spiky swept-up hair. The Ten Rings sit five to a forearm and burn blue with `glow`.
   shang: {
     h: 0.98,
     arms: [14, 14],
     stance: { legR: [10, 1], legL: [-10, -1] },
-    look: { kind: "civ", torso: "#9A1E24", arm: "#9A1E24", fore: "#9A1E24", hand: "#E6B48C", leg: "#17141C", shin: "#17141C", foot: "#0C0A10", skin: "#E6B48C", hair: "#E6B48C", hairStyle: "bald", build: 1.0, ...HEAD_FIT },
+    look: { kind: "civ", torso: "#A8121E", arm: "#A8121E", fore: "#A8121E", hand: "#E6B48C", leg: "#16121A", shin: "#16121A", foot: "#0A080C", skin: "#E6B48C", hair: "#E6B48C", hairStyle: "bald", build: 1.02, ...HEAD_FIT },
     gc: "#5AD2FF",
     over: (c) => {
-      const sp = c.S.sp;
       const G = "#E2B23C";
-      return [
-        torsoShade(c, "#9A1E24"),
-        ...physique(c, "#7A141A").slice(0, 2),
-        c.detail([fp(c, -0.05, 1.0), fp(c, 0.42, 0.86), fp(c, 0.5, 0.5), fp(c, 0.36, 0.5), fp(c, 0.3, 0.8)], "#6A1016", "flap", 0, 1),
-        ln(c, [fp(c, -0.05, 1.0), fp(c, 0.42, 0.86), fp(c, 0.5, 0.5)], 0.016, "edge", G),
-        ...[0.86, 0.72, 0.58].map((t, i) => { const q = fp(c, 0.43 + i * 0.03, t); return c.detail(ellipse(q[0], q[1], 0.018, 0.018, 10), G, `knot${i}`, 0.006); }),
-        c.detail([fp(c, -0.5, 1.0), fp(c, 0.5, 1.0), fp(c, 0.46, 1.08), fp(c, -0.46, 1.08)], G, "collar", 0.01, 1),
-        ...limbLight(c, "#17141C", "#17141C", "#9A1E24", "#9A1E24"),
-        ...belt(c, "#17141C", G),
-        c.detail([sp(-0.2, 0.08), sp(-0.12, -0.12), sp(-0.04, 0.08)], "#7A141A", "tailL", 0.01, 1),
-        c.detail([sp(0.2, 0.08), sp(0.12, -0.12), sp(0.04, 0.08)], "#7A141A", "tailR", 0.01, 1),
-        ...boots(c, "#0C0A10"),
-        ...cuffs(c, G),
-      ];
+      const BK = "#17121A";
+      const SC = "#6E0A14";
+      const out: React.ReactNode[] = [torsoShade(c, "#A8121E"), ...physique(c, "#7E0C16").slice(0, 2)];
+      // the scales: overlapping rows of little arcs, offset every other row
+      for (let r = 0; r < 8; r++) {
+        const t = 0.16 + r * 0.1;
+        const n = 6;
+        for (let i = 0; i < n; i++) {
+          const u0 = -0.62 + (i + (r % 2 ? 0.5 : 0)) * (1.24 / n);
+          if (u0 > 0.66) continue;
+          const q = fp(c, u0, t);
+          const wd = 0.026;
+          out.push(c.stroke([[q[0] - wd, q[1] + 0.012], [q[0] - wd * 0.6, q[1] - 0.008], [q[0], q[1] - 0.016], [q[0] + wd * 0.6, q[1] - 0.008], [q[0] + wd, q[1] + 0.012]], 0.007, `sc${r}-${i}`, SC));
+        }
+      }
+      // black side panels and a black V from the collar
+      for (const sd of [-1, 1]) {
+        const P = (u: number, t: number) => fp(c, sd * u, t);
+        out.push(c.detail([P(1.02, 0.06), P(0.66, 0.06), P(0.56, 0.42), P(0.68, 0.8), P(1.02, 0.94)], BK, `side${sd}`, 0.01, 1));
+        out.push(ln(c, [P(0.66, 0.06), P(0.56, 0.42), P(0.68, 0.8), P(0.98, 0.94)], 0.01, `sideg${sd}`, G));
+      }
+      out.push(c.detail([fp(c, -0.36, 1.0), fp(c, 0.36, 1.0), fp(c, 0.0, 0.74)], BK, "vee", 0.01, 0));
+      out.push(ln(c, [fp(c, -0.36, 1.0), fp(c, 0.0, 0.74), fp(c, 0.36, 1.0)], 0.012, "veeg", G));
+      out.push(...limbLight(c, BK, BK, "#A8121E", "#A8121E"));
+      // black shoulder guards with a gold rim
+      if (!isSide(c))
+        for (const k of ["armL", "armR"] as const) {
+          const A = c.S[k];
+          const dx = A.el[0] - A.sh[0], dy = A.el[1] - A.sh[1];
+          const L = Math.hypot(dx, dy) || 1;
+          const u: Pt = [dx / L, dy / L];
+          const n: Pt = [-u[1], u[0]];
+          const at = (k2: number, w: number): Pt => [A.sh[0] + dx * k2 + n[0] * w, A.sh[1] + dy * k2 + n[1] * w];
+          out.push(c.detail([at(-0.12, -0.085), at(-0.12, 0.085), at(0.36, 0.1), at(0.42, 0), at(0.36, -0.1)], BK, `pad${k}`, 0.012, 1));
+          out.push(ln(c, [at(0.36, 0.1), at(0.42, 0), at(0.36, -0.1)], 0.01, `padg${k}`, G));
+        }
+      out.push(...belt(c, BK, G));
+      out.push(...boots(c, "#0A080C"));
+      out.push(...cuffs(c, BK));
+      return out;
     },
     top: (c, x) => {
       const out: React.ReactNode[] = [...drawHeroFront(c, heroFace(SHANG_FACE, { ...x, glow: 0 }, "#5AD2FF", "#FFFFFF"))];
+      if (!isSide(c)) {
+        // the high collar, open at the front
+        const nb = -HEAD_FIT.headLift - 0.03;
+        for (const sd of [-1, 1]) {
+          const M = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [px * sd, py] as Pt);
+          out.push(c.detail(c.H(M([[0.16, nb + 0.03], [0.14, -0.035], [0.09, -0.028], [0.034, -0.05], [0.03, nb - 0.024]])), "#8E0E1A", `collar${sd}`, 0.012, 1));
+          out.push(ln(c, c.H(M([[0.14, -0.035], [0.09, -0.028], [0.034, -0.05]])), 0.009, `collarg${sd}`, "#E2B23C"));
+        }
+      }
       if (isSide(c) || !x.item) return out;
       const g = Math.max(0, Math.min(1, x.glow));
-      const col = mixHex("#8E9AAE", "#9EEBFF", g);
+      const col = mixHex("#B4BFD2", "#8AF0FF", g);
       for (const k of ["armL", "armR"] as const) {
         const A = c.S[k];
         const dx = A.ha[0] - A.el[0], dy = A.ha[1] - A.el[1];
@@ -932,10 +966,11 @@ const DEFS: Record<HeroWho, Def> = {
         for (let i = 0; i < 5; i++) {
           const t = 0.2 + i * 0.15;
           const p: Pt = [A.el[0] + dx * t, A.el[1] + dy * t];
-          const w = 0.07 - i * 0.004;
+          const w = 0.074 - i * 0.004;
           const pts: Pt[] = [[p[0] - n[0] * w, p[1] - n[1] * w], [p[0] + u[0] * 0.014, p[1] + u[1] * 0.014], [p[0] + n[0] * w, p[1] + n[1] * w]];
+          if (g > 0.2) out.push(c.stroke(pts, 0.03 + 0.03 * g, `rg${k}${i}`, mixHex("#1A6A9A", "#4AD8FF", g)));
           out.push(c.stroke(pts, 0.032, `rk${k}${i}`, "#08080E"));
-          out.push(c.stroke(pts, 0.018, `rc${k}${i}`, col));
+          out.push(c.stroke(pts, 0.02, `rc${k}${i}`, col));
         }
       }
       return out;

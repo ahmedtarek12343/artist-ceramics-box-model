@@ -10,7 +10,7 @@ import { FigureCtx } from "./Figure";
 // Head space: x across (front view) or forward (profile), y up; the chin is at 0, the top of the skull at 0.5.
 // Light comes from the upper left: the right side of every form carries the shadow shape.
 
-export type HeroHair = "super" | "mane";
+export type HeroHair = "super" | "mane" | "spike";
 /** Acting on top of the mood: a mouth (and the brows that go with it). */
 export type HeroExpr = "shout" | "grit" | "grin" | "pain";
 const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" ? "smirk" : e === "pain" ? "sad" : m);
@@ -199,6 +199,20 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(line(LINE.slice(1, -1), 0.008, "h-hairline", INK, 1));
     // the curl
     if (o.curl !== false) out.push(c.detail(H(brush([[0.03, 0.416], [-0.006, 0.4], [-0.03, 0.372], [-0.022, 0.347], [0.004, 0.348]], (t) => 0.019 * (1 - t) ** 0.7 + 0.005)), hc, "h-curl", 0.006));
+  } else if (o.hair === "spike") {
+    // short and spiky, swept up and back, two locks falling onto the forehead
+    const OUTER: Pt[] = [[-0.156, 0.228], [-0.185, 0.31], [-0.198, 0.4], [-0.222, 0.462], [-0.176, 0.47], [-0.168, 0.54], [-0.13, 0.598], [-0.098, 0.548], [-0.06, 0.628], [-0.018, 0.562], [0.03, 0.645], [0.058, 0.568], [0.116, 0.62], [0.118, 0.54], [0.188, 0.556], [0.172, 0.478], [0.218, 0.432], [0.19, 0.372], [0.184, 0.3], [0.156, 0.228]];
+    const LINE: Pt[] = [[0.146, 0.262], [0.147, 0.325], [0.128, 0.372], [0.09, 0.392], [0.058, 0.352], [0.042, 0.402], [0.0, 0.412], [-0.036, 0.37], [-0.056, 0.405], [-0.1, 0.392], [-0.136, 0.36], [-0.148, 0.32], [-0.147, 0.262]];
+    out.push(c.shape(H([...OUTER, ...LINE]), hc, "h-hair"));
+    out.push(c.detail(H([[0.07, 0.56], [0.116, 0.6], [0.12, 0.535], [0.18, 0.54], [0.168, 0.476], [0.205, 0.432], [0.18, 0.372], [0.175, 0.3], [0.154, 0.236], [0.147, 0.265], [0.148, 0.325], [0.13, 0.372], [0.1, 0.39], [0.14, 0.45], [0.11, 0.5]]), hd, "h-hairsh"));
+    for (const [i, pts] of ([
+      [[-0.15, 0.4], [-0.16, 0.47], [-0.13, 0.57]],
+      [[-0.09, 0.42], [-0.08, 0.5], [-0.06, 0.6]],
+      [[-0.02, 0.43], [0.0, 0.52], [0.026, 0.615]],
+      [[0.05, 0.43], [0.08, 0.5], [0.108, 0.59]],
+    ] as Pt[][]).entries())
+      out.push(line(pts, 0.008, `h-spk${i}`, o.hairLite, 1));
+    out.push(line(LINE.slice(1, -1), 0.008, "h-hairline", INK, 1));
   } else {
     // a mane, parted in the middle, falling past the jaw on both sides
     const sv = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x + (o.sway ?? 0) * 0.07 * Math.max(0, 0.14 - y) + 0.012 * Math.sin((o.f ?? 0) * 0.22 + y * 9) * Math.max(0, 0.2 - y), y] as Pt);
@@ -261,7 +275,7 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   out.push(line([[0.094, 0.215], [0.066, 0.16], [0.08, 0.115]], 0.006, "s-cheek", sh(0.5)));
 
   // --- hair
-  if (o.hair === "super") {
+  if (o.hair !== "mane") {
     out.push(c.shape(H([[0.172, 0.378], [0.13, 0.386], [0.096, 0.356], [0.072, 0.31], [0.048, 0.276], [0.042, 0.216], [0.014, 0.21], [0.012, 0.275], [-0.015, 0.296], [-0.05, 0.27], [-0.06, 0.2], [-0.076, 0.13], [-0.126, 0.086], [-0.18, 0.16], [-0.2, 0.28], [-0.176, 0.4], [-0.108, 0.482], [0.0, 0.516], [0.1, 0.498], [0.163, 0.447], [0.187, 0.402]]), hc, "s-hair", { smoothing: 1 }));
     out.push(c.detail(H([[-0.128, 0.085], [-0.182, 0.16], [-0.202, 0.28], [-0.178, 0.4], [-0.13, 0.46], [-0.15, 0.33], [-0.13, 0.2], [-0.08, 0.13]]), hd, "s-hairsh", 0, 2));
     out.push(c.detail(H([[-0.1, 0.455], [-0.02, 0.5], [0.08, 0.492], [0.15, 0.44], [0.08, 0.462], [0.0, 0.47], [-0.07, 0.435]]), o.hairLite, "s-hairhi", 0, 2));
@@ -280,7 +294,7 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(line(sw([[0.03, 0.4], [-0.03, 0.26], [-0.075, 0.1], [-0.1, -0.04]]), 0.007, "s-strandB", hd));
     out.push(line(sw([[0.124, 0.35], [0.072, 0.3], [0.06, 0.2], [0.064, 0.02], [0.036, -0.13]]), 0.008, "s-hairline", INK, 1));
   }
-  if (o.hair === "super") {
+  if (o.hair !== "mane") {
     out.push(c.detail(H([[-0.04, 0.268], [-0.024, 0.29], [0.002, 0.284], [0.008, 0.25], [-0.004, 0.205], [-0.024, 0.192], [-0.034, 0.215]]), skin, "s-ear", 0.01, 1));
     out.push(line([[-0.026, 0.268], [-0.006, 0.262], [-0.004, 0.236], [-0.02, 0.214]], 0.007, "s-earin", sh(0.5)));
   }

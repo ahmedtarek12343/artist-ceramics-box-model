@@ -3,7 +3,7 @@ import { AbsoluteFill, Audio, random, staticFile, useCurrentFrame, useVideoConfi
 import * as THREE from "three";
 import { Doom, DoomProps } from "../characters/Doom";
 import { Pose } from "../characters/Figure";
-import { Hero, HeroProps, heroJoints, HeroWho } from "../characters/Hero";
+import { AXE_HEAD, Hero, heroHeight, HeroProps, heroJoints, HeroWho, Stormbreaker } from "../characters/Hero";
 import { Casts, CineStage, Flare, Puff } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
@@ -99,7 +99,7 @@ const A_GEO = (() => {
  * tower and lying cracked on the deck, other towers far below and around, a warm haze and a low sun behind.
  * `flash` lights everything (lightning, blasts).
  */
-const TowerTop: React.FC<{ frame: number; flash?: number }> = ({ frame, flash = 0 }) => {
+const TowerTop: React.FC<{ frame: number; flash?: number; aShake?: V3 }> = ({ frame, flash = 0, aShake = [0, 0, 0] }) => {
   const city = useMemo(
     () =>
       Array.from({ length: 46 }, (_, i) => {
@@ -198,7 +198,7 @@ const TowerTop: React.FC<{ frame: number; flash?: number }> = ({ frame, flash = 
         )),
       )}
       {/* the fallen A: its ring and the letter, cracked, leaning back on the deck */}
-      <group position={[-1.5, 2.1, -8.8]} rotation={[-0.3, 0.22, 0.1]}>
+      <group position={[-1.5 + aShake[0], 2.1 + aShake[1], -8.8 + aShake[2]]} rotation={[-0.3, 0.22, 0.1]}>
         <mesh castShadow receiveShadow>
           <torusGeometry args={[2.35, 0.2, 14, 64, Math.PI * 1.78]} />
           <meshStandardMaterial color="#C8CCD8" metalness={0.85} roughness={0.28} />
@@ -413,135 +413,432 @@ export const DoomThreats2: React.FC<{ audio?: boolean }> = ({ audio = true }) =>
     );
   };
 
-  // ============================================================ HOOK A: a bolt slams Doom's dome on frame 0
-  const H1 = norm3([-0.55, 0.72, 0.42]);
-  const H2 = norm3([0.6, 0.68, 0.42]);
-  const tDoomsday = wf("hook", 4);
-  const tShatter = C.doom;
-  const hookA = () => {
-    const p = u(0, tShatter + 8);
-    const cam = orb([0, 1.85, 0], lerp(26, -14, p), lerp(5.4, 4.6, p), lerp(1.0, 1.45, p), 50, lerp(4, -2, p));
-    const pose = dkeys([[0, BRACE], [tDoomsday - 4, BRACE], [tDoomsday + 2, SHOVE, "snap"], [tDoomsday + 14, BRACE, "io"], [C.hurt, BRACE], [C.hurt + 4, { ...BRACE, head: 6, lean: -6 }, "snap"], [tShatter - 2, BRACE, "io"], [tShatter + 6, PROUD, "back"]]);
-    const shattered = F >= tShatter;
-    const p1 = add3(DC, H1, DR);
-    const p2 = add3(DC, H2, DR);
-    const sky1: V3 = [-4.6, 15, 3.6];
-    const sky2: V3 = [4.8, 15, 3.4];
-    const energy = 0.35 + 0.65 * Math.max(hit(0, 10), F < 24 ? 1 : 0, hit(tDoomsday, 8), hit(C.hurt, 10));
-    const crack = F >= C.hurt ? smooth01((F - C.hurt) / 6) * (0.55 + 0.45 * u(C.hurt + 6, tShatter)) : 0;
-    const flash = 0.7 * hit(0, 6) + 0.3 * hit(tDoomsday, 4) + 0.5 * hit(C.hurt, 5) + 0.4 * hit(tShatter, 5) + 0.12;
-    const q = shattered ? (F - tShatter) / fps : 0;
+  // ============================================================ THE HOOK: all three hit Doom, one after another, then he breaks free
+  const sideP = (p: Partial<Pose>): Pose => ({ view: 1, ...p, footR: p.footR ?? p.legR?.[1] ?? 0, footL: p.footL ?? p.legL?.[1] ?? 0 });
+  // Thor, in profile facing +x
+  const T_FOLLOW = sideP({ lean: 18, head: -6, armR: [72, 80], armL: [-30, 10], legR: [44, 6], legL: [-26, -36] });
+  const T_CATCH = sideP({ lean: 2, head: -10, armR: [118, 128], armL: [-20, 30], legR: [24, 2], legL: [-20, -24] });
+  const T_RAISE = sideP({ lean: -6, head: -24, armR: [166, 174], armL: [30, 60], legR: [26, 0], legL: [-22, -26] });
+  const T_POINT = sideP({ lean: 16, head: -4, armR: [98, 94], armL: [-30, 6], legR: [44, 6], legL: [-26, -36] });
+  // the Sentry, in profile facing -x
+  const S_COMET = sideP({ lean: 46, head: -14, armR: [112, 112], armL: [20, 40], legR: [-30, -40], legL: [-46, -60], footR: 40, footL: 40 });
+  const S_PUNCH = sideP({ lean: 24, head: -6, armR: [88, 90], armL: [8, 100], legR: [-24, -46], legL: [-44, -70], footR: 40, footL: 40 });
+  const S_HOVER = sideP({ lean: 8, head: -4, armR: [40, 90], armL: [20, 70], legR: [-6, -24], legL: [-20, -40], footR: 40, footL: 40 });
+  const S_BLAST = sideP({ lean: 12, head: -2, armR: [92, 90], armL: [84, 86], legR: [-10, -30], legL: [-26, -46], footR: 40, footL: 40 });
+  // front views
+  const SH_THROW: Pose = { view: 0, lean: 6, head: 0, armR: [124, 134], armL: [-50, -80], legR: [26, 6], legL: [-24, -6] };
+  const SH_GUARD: Pose = { view: 0, lean: 0, head: 0, armR: [64, 140], armL: [-56, -130], legR: [24, 4], legL: [-24, -4] };
+  const TH_FRONT: Pose = { view: 0, armR: [62, 120], armL: [-26, -14], legR: [18, 4], legL: [-18, -4] };
+  const SE_FRONT: Pose = { view: 0, armR: [34, 22], armL: [-34, -22], legR: [6, 14], legL: [-4, 18] };
+
+  const tAv = C.avengers;
+  const tDd = C.doomsday;
+  const tCan = C.can;
+  const tIts = wf("hook", 10);
+  const tCatch = 16;
+  const tSwing = tAv + 7;
+  const tCrash = tDd + 12;
+  const tBurst = C.doom;
+  const AS = heroHeight("thor");
+
+  /** Where Doom's hand is (side -1 = his left, on screen left), leaning with him. */
+  const dHand = (at: V3, sd: 1 | -1, arm: number, fore: number, lean = 0, along = 0.5): V3 => {
+    const a = arm * DEG;
+    const b = (arm + fore) * DEG;
+    const x = DS * sd * (0.48 + 0.35 * Math.sin(a) + along * Math.sin(b));
+    const y = DS * (1.72 - 0.35 * Math.cos(a) - along * Math.cos(b));
+    const l = lean * DEG;
+    return [at[0] + x * Math.cos(l) - y * Math.sin(l), at[1] + x * Math.sin(l) + y * Math.cos(l), at[2] + 0.06];
+  };
+  /** Doom's green shield: a glowing lens of force with a lattice, turned toward the attacker. */
+  const gShield = (at: V3, k: number, energy: number, ry: number) => {
+    if (k <= 0.01) return null;
+    const s = fresnelMat("shs", false);
+    s.uniforms.uK.value = 0.9 + 1.4 * energy;
+    s.uniforms.uPow.value = 2.2;
+    s.uniforms.uBase.value = 0.06;
+    const l = fresnelMat("shl", true);
+    l.uniforms.uK.value = 0.5 + 1.0 * energy;
+    l.uniforms.uPow.value = 1.6;
+    l.uniforms.uBase.value = 0.05;
+    return (
+      <group key="gsh" position={at} rotation={[0, ry, 0]} scale={k}>
+        <mesh scale={[0.12, 0.7, 0.7]} material={s}>
+          <sphereGeometry args={[1, 32, 24]} />
+        </mesh>
+        <mesh scale={[0.125, 0.71, 0.71]} geometry={DOME_GEO} material={l} />
+        <pointLight color={GREEN} intensity={10 + 30 * energy} distance={6} decay={1.6} />
+      </group>
+    );
+  };
+  const thorHand = (pose: Pose, at: V3): V3 => {
+    const J = heroJoints("thor", pose);
+    return [at[0] + J.armR.ha[0], at[1] + J.armR.ha[1], at[2] + 0.06];
+  };
+  const thorAxeHead = (pose: Pose, at: V3): V3 => {
+    const J = heroJoints("thor", pose);
+    const k = AXE_HEAD / 0.13;
+    return [at[0] + J.armR.ha[0] + (J.armR.tip[0] - J.armR.ha[0]) * k, at[1] + J.armR.ha[1] + (J.armR.tip[1] - J.armR.ha[1]) * k, at[2] + 0.06];
+  };
+  const camOf = (pos: V3, la: V3, roll = 0, fov = 50): CameraShot => ({ position: pos, lookAt: la, fov, roll });
+  const caps = () => (
+    <>
+      <Caption lines={["WHO CAN HURT", "*DOCTOR DOOM?*"]} start={-12} end={C.doom + 8} y={CAP_Y} size={118} highlight={GREEN} />
+      <Caption lines={["ONE OF", "*THESE THREE*"]} start={C.one - 3} end={C.thor + 12} y={0.88} size={118} highlight={GREEN} />
+    </>
+  );
+
+  // ---- 1: frame 0, Stormbreaker slams into Doom's shield; it flies back to Thor, lightning hits it, he throws the lightning
+  const TH: V3 = [-2.4, 0, 0];
+  const D1: V3 = [1.0, 0, -2.6];
+  const hook1 = () => {
+    const skid = track(F, [[0, 0], [8, 0.45, "out"], [tSwing + 1, 0.45], [tSwing + 8, 0.8, "out"]]);
+    const D: V3 = [D1[0] + skid, 0, D1[2]];
+    const recoil = hit(0, 6) + hit(tSwing + 1, 6);
+    const dp = { armL: 100 - 16 * recoil, foreL: 4 + 20 * recoil, armR: 22 + 10 * recoil, foreR: 14, head: -4 + 8 * recoil, lean: -10 * recoil };
+    const S = add3(dHand(D, -1, dp.armL, dp.foreL, dp.lean), [-0.24, 0.04, 0.3]);
+    const tpose = keyed(F, [[0, T_FOLLOW], [7, T_FOLLOW], [tCatch - 3, T_CATCH, "io"], [tCatch + 3, T_CATCH], [tAv - 3, T_RAISE, "io"], [tSwing - 2, T_RAISE], [tSwing, T_POINT, "snap"]]);
+    // the axe: pressed into the shield, then spinning back to his hand
+    let axe: { at: V3; rot: number } | null = null;
+    const gripOf = (head: V3, rot: number): V3 => [head[0] + 0.62 * AS * Math.sin(rot), head[1] - 0.62 * AS * Math.cos(rot), head[2]];
+    const g0rot = -Math.PI / 2;
+    const g0 = gripOf(add3(S, [-0.1, 0, 0]), g0rot);
+    if (F < 5) {
+      const rot = g0rot + 0.06 * Math.sin(F * 2.7);
+      axe = { at: gripOf(add3(S, [-0.1 + 0.03 * Math.sin(F * 3), 0, 0]), rot), rot };
+    } else if (F < tCatch) {
+      const q = (F - 5) / (tCatch - 5);
+      const H0 = thorHand(T_CATCH, TH);
+      const at = mix3(g0, H0, q);
+      axe = { at: [at[0], at[1] + Math.sin(q * Math.PI) * 1.0, at[2] + 0.3 * Math.sin(q * Math.PI)], rot: g0rot + q * Math.PI * 5 };
+    }
+    const head = thorAxeHead(T_RAISE, TH);
+    const point = thorAxeHead(T_POINT, TH);
+    const w1 = u(7, 14);
+    const w2 = u(tSwing - 2, tSwing + 6);
+    const LA_D: V3 = [0.3, 2.35, -2.4];
+    const P_D: V3 = [1.0, 2.2, 3.4];
+    const LA_T: V3 = [TH[0] + 0.5, 2.4, TH[2]];
+    const P_T: V3 = [TH[0] + 0.9, 2.0, TH[2] + 5.0];
+    let la = mix3(add3(LA_D, [0.1 * u(0, 7), 0, 0]), add3(LA_T, [0, 0.45 * u(tCatch, tAv), 0]), w1);
+    let pos = mix3(add3(P_D, [0, 0, -0.3 * u(0, 7)]), add3(P_T, [0, -0.25 * u(tCatch, tAv), -0.5 * u(tCatch, tSwing)]), w1);
+    la = mix3(la, [-0.6, 2.3, -1.3], w2);
+    pos = mix3(pos, [-0.3, 2.1, 8.4 - 0.5 * u(tSwing + 6, tDd)], w2);
+    const flash = 0.35 * hit(0, 6) + 0.3 * hit(tAv, 5) + 0.25 * hit(tSwing + 1, 5) + 0.12;
+    const crackle = F >= tAv && F < tSwing + 10;
     return (
       <>
-        <CineStage {...stage} camera={cam} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(cam.position[0], cam.position[2]), blur: 6, k: 1.1, far: 0.1 }} flash={0.12 * hit(0, 3) + 0.15 * hit(C.hurt, 3) + 0.25 * hit(tShatter, 4)} flashColor="#E8FFE0" punch={punchIn(F, fps, C.hurt, 0.05, 10) * punchIn(F, fps, tShatter, 0.07, 12)} shake={addShake(addShake(shake(F, 0, { amp: 16, dur: 12, seed: "h0" }), shake(F, tDoomsday, { amp: 8, dur: 8, seed: "h1" })), addShake(shake(F, C.hurt, { amp: 15, dur: 11, seed: "h2" }), shake(F, tShatter, { amp: 20, dur: 14, seed: "h3" })))}>
+        <CineStage {...stage} camera={camOf(pos, la, lerp(4, -2, w1) + 2 * w2)} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(pos[0] - la[0], pos[2] - la[2]), blur: 5, k: 1.0, far: 0.08 }} flash={0.08 * hit(0, 3) + 0.08 * hit(tAv, 3) + 0.06 * hit(tSwing + 1, 3)} flashColor="#E8F0FF" punch={punchIn(F, fps, 0, 0.06, 10) * punchIn(F, fps, tAv, 0.04, 8)} shake={addShake(addShake(shake(F, 0, { amp: 18, dur: 12, seed: "a0" }), shake(F, tAv, { amp: 10, dur: 9, seed: "a1" })), shake(F, tSwing + 1, { amp: 12, dur: 10, seed: "a2" }))}>
           <TowerTop frame={F} flash={flash} />
-          {DM({ ...pose, eyeGlow: 0.85 + 0.15 * hit(tShatter, 12), magic: 0.3 + 0.7 * hit(tShatter, 14), wind: 0.25 + 0.5 * hit(0, 14) + 0.6 * hit(tShatter, 14) })}
-          {!shattered ? dome(1, energy, [{ t: 0, dir: H1, color: BOLT }, { t: tDoomsday, dir: H1, color: GREEN }, ...(F >= C.hurt ? [{ t: C.hurt, dir: H2, color: GOLD }] : [])], crack) : null}
-          {/* the bolt pressing on the dome, then thrown back up */}
-          {F < 24 ? <Bolt3D from={sky1} to={p1} seed={`b1-${f2}`} color={BOLT} radius={0.1} jag={0.06} /> : null}
-          {F < 24 ? <Flare at={p1} size={1.4 + 0.3 * Math.sin(F * 2)} color={BOLT} power={3} k={0.85} /> : null}
-          {F < 24 ? <pointLight position={add3(p1, H1, 0.5)} color={BOLT} intensity={40} distance={10} decay={1.6} /> : null}
-          {F >= tDoomsday && F < tDoomsday + 9 ? <Bolt3D from={p1} to={sky1} seed={`b2-${f2}`} color={GREEN} radius={0.12} jag={0.05} /> : null}
-          {F >= tDoomsday && F < tDoomsday + 9 ? <Flare at={p1} size={2.4} color={GREEN} power={4} k={1 - (F - tDoomsday) / 9} /> : null}
-          {/* the gold blast */}
-          {F >= C.hurt - 3 && F < C.hurt + 6 ? <Bolt3D from={sky2} to={p2} seed="gb" color={GOLD} radius={0.22} jag={0.008} segments={3} /> : null}
-          {F >= C.hurt - 3 && F < C.hurt + 10 ? <Flare at={p2} size={1.8} color={GOLD} power={3} k={F < C.hurt + 6 ? 1 : 1 - (F - C.hurt - 6) / 4} /> : null}
-          {F >= C.hurt && F < C.hurt + 14 ? <pointLight position={add3(p2, H2, 0.6)} color={GOLD} intensity={50 * hit(C.hurt, 8)} distance={10} decay={1.6} /> : null}
-          <Impact frame={f2} start={0} at={add3(p1, H1, 0.15)} size={0.6} color={BOLT} hot="#6A9AFF" life={10} rays={12} sparks={12} />
-          <Impact frame={f2} start={C.hurt} at={add3(p2, H2, 0.15)} size={0.7} color={GOLD_HOT} hot={GOLD} life={11} rays={14} sparks={14} />
-          {/* the dome breaks into shards that fly off and fall */}
-          {shattered
-            ? Array.from({ length: 70 }, (_, i) => {
-                const r = (k: string) => random(`sd-${k}-${i}`);
-                const dir = norm3([r("x") - 0.5, r("y") * 0.9 + 0.05, r("z") - 0.5]);
-                const v = 3.5 + 4 * r("v");
-                const at = add3(add3(DC, dir, DR + v * q), [0, -5 * q * q, 0]);
-                if (at[1] < 0.05) return null;
-                return <Shard key={`sh${i}`} at={at} angle={r("a") * 6 + F * 0.3 * (r("w") - 0.5)} length={0.25 + 0.4 * r("s")} width={0.12 + 0.14 * r("q")} color={i % 3 ? "#7DFF5A" : "#C8FFB0"} core="#FFFFFF" />;
-              })
-            : null}
-          {shattered ? <Flare at={DC} size={5 * hit(tShatter, 6) + 0.1} color={GREEN} power={2} k={0.7 * hit(tShatter, 6)} /> : null}
-          {shattered ? <pointLight position={[0, 2.2, 1.4]} color={GREEN} intensity={60 * hit(tShatter, 8)} distance={14} decay={1.5} /> : null}
+          {DM({ ...dp, eyeGlow: 0.9 + 0.1 * recoil, wind: 0.3 + 0.6 * recoil }, D)}
+          {gShield(S, 1 + 0.12 * recoil, 0.4 + 0.6 * recoil, 0.785)}
+          {man("thor", TH, { pose: tpose, glow: F >= tAv ? 1 : 0.5, eyes: F >= tAv ? 1 : 0, eyeColor: BOLT, mood: "angry", expr: (F >= tAv - 2 && F < tAv + 12) || (F >= tSwing && F < tSwing + 10) ? "shout" : undefined, item: F >= tCatch, wind: 0.5 + 0.4 * u(tAv, tAv + 6) })}
+          {axe ? <Stormbreaker position={axe.at} rotation={axe.rot} scale={AS} boil={boil} glow={1} seed={f2} /> : null}
+          {axe && F >= 5 ? <Flare at={axe.at} size={0.8} color={BOLT} power={2} k={0.45} /> : null}
+          {/* the hit on frame 0: lightning crawling between the axe and the shield */}
+          {F < 7 ? <Bolt3D from={add3(S, [-0.9, 0.5, 0])} to={S} seed={`g0-${f2}`} color={BOLT} radius={0.07} jag={0.12} /> : null}
+          {F < 7 ? <Bolt3D from={add3(S, [-0.7, -0.6, 0.1])} to={S} seed={`g1-${f2}`} color={BOLT} radius={0.05} jag={0.14} /> : null}
+          <Flare at={S} size={1.1 * hit(0, 5) + 0.7 * hit(tSwing + 1, 5) + 0.45} color={F < 8 ? "#CFE0FF" : GREEN} power={2} k={0.6} />
+          <Impact frame={f2} start={0} at={add3(S, [-0.15, 0, 0.1])} size={0.65} color="#E0ECFF" hot={BOLT} life={11} rays={14} sparks={16} />
+          {/* lightning on "Avengers" */}
+          {F >= tAv - 1 && F < tAv + 7 ? <Bolt3D from={[TH[0] + 1.8, 18, TH[2] - 5]} to={head} seed={`la-${f2}`} color={BOLT} radius={0.11} jag={0.07} /> : null}
+          {crackle && F < tSwing ? <Bolt3D from={head} to={add3(head, [0.4 * Math.sin(F * 1.7), 0.7, 0.2])} seed={`ck-${f2}`} color={BOLT} radius={0.04} jag={0.14} /> : null}
+          {crackle ? <Flare at={F < tSwing ? head : point} size={0.9 + 0.3 * Math.sin(F * 2.1) + 1.0 * hit(tAv, 6)} color={BOLT} power={2} k={0.55} /> : null}
+          {crackle ? <pointLight position={add3(F < tSwing ? head : point, [0, 0, 0.6])} color={BOLT} intensity={14 + 22 * hit(tAv, 8)} distance={9} decay={1.5} /> : null}
+          {/* he throws the lightning */}
+          {F >= tSwing && F < tSwing + 10 ? <Bolt3D from={point} to={S} seed={`bm-${f2}`} color={BOLT} radius={0.15 * (1 - (F - tSwing) / 12)} jag={0.05} /> : null}
+          <Impact frame={f2} start={tSwing + 1} at={add3(S, [-0.12, 0, 0.1])} size={0.8} color="#E0ECFF" hot={BOLT} life={10} rays={12} sparks={12} />
+          <Impact frame={f2} start={tAv} at={head} size={0.45} color="#E0ECFF" hot={BOLT} life={9} rays={10} sparks={10} />
         </CineStage>
-        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={460} count={20} thickness={1.3} opacity={0.6 * hit(0, 6) + 0.6 * hit(tShatter, 7)} />
-        <Caption lines={["WHO CAN HURT", "*DOCTOR DOOM?*"]} start={-12} end={C.doom + 6} y={CAP_Y} size={118} highlight={GREEN} />
+        <SpeedLines cx={0.5} cy={0.42} seed={f2} color="#FFFFFF" inner={460} count={20} thickness={1.3} opacity={0.7 * hit(0, 6) + 0.5 * hit(tAv, 6)} />
+        {caps()}
       </>
     );
   };
 
-  // ============================================================ HOOK B: three things fall out of the storm behind him
-  const hookB = () => {
-    const t3 = C.three;
-    const p = u(C.doom + 6, C.thor);
-    const cam: CameraShot = { position: [lerp(0.9, 0.2, p), lerp(1.3, 1.7, p), lerp(8.0, 7.2, p)], lookAt: [lerp(0.3, 0, p), lerp(4.0, 4.6, p), -6], fov: 50, roll: lerp(-4, 1, p) };
-    const LZ: V3[] = [
-      [-3.0, 0, -6.0],
-      [1.4, 0, -12.5],
-      [2.9, 0, -6.5],
-    ];
-    const land = [t3, t3 + 4, t3 + 8];
-    const fall = (i: number, from: V3, dur: number) => {
-      const k = clamp01((F - (land[i] - dur)) / dur);
-      return { k, at: mix3(from, LZ[i], k * k) as V3 };
-    };
-    const comet = fall(1, [7, 22, -20], 22);
-    const rings = fall(2, [5.5, 15, -7], 22);
-    const flash = 0.7 * hit(t3, 5) + 0.4 * hit(t3 + 4, 5) + 0.3 * hit(t3 + 8, 5) + 0.12;
-    const look = dkeys([[C.doom, PROUD], [C.doom + 10, IDLE, "io"], [t3 - 6, IDLE], [t3, LOOK_UP, "snap"]]);
+  // ---- 2: on "Doomsday" the Sentry comes down like a comet and punches Doom into the fallen A; on "can" he blasts him
+  const D2: V3 = [D1[0] + 0.8, 0, D1[2]];
+  const DCR: V3 = [-0.7, 0, -7.4];
+  const SP: V3 = [D2[0] + 1.2, 0.35, D2[2] + 0.3];
+  const SHV: V3 = [1.9, 0.75, -3.2];
+  const SE_FROM: V3 = [3.9, 10.4, -7.2];
+  const hook2 = () => {
+    const fq = clamp01((F - tDd) / (tCrash - tDd));
+    const fe = 1 - (1 - fq) ** 1.6;
+    const D: V3 = F < tDd ? D2 : F < tCrash ? [lerp(D2[0], DCR[0], fe), Math.sin(fq * Math.PI) * 1.3, lerp(D2[2], DCR[2], fe)] : DCR;
+    const dp = dkeys([
+      [tDd - 6, { armL: 100, foreL: 4, armR: 22, foreR: 14, head: -4, lean: 0 }],
+      [tDd, { armL: 120, foreL: 30, armR: 110, foreR: 30, head: 14, lean: -28 }, "snap"],
+      [tCrash, { armL: 130, foreL: 20, armR: 120, foreR: 20, head: 18, lean: -18 }],
+      [tCrash + 4, { armL: 30, foreL: 20, armR: 40, foreR: 20, head: 16, lean: -6 }, "out"],
+      [tCan - 3, { armL: 24, foreL: 16, armR: 30, foreR: 20, head: 10, lean: -4 }],
+      [tCan + 2, { armL: 20, foreL: 10, armR: 100, foreR: 4, head: -4, lean: 4 }, "snap"],
+    ]);
+    const squash: [number, number] = F >= tCrash && F < tCrash + 6 ? [1 + 0.1 * hit(tCrash, 2), 1 - 0.12 * hit(tCrash, 2)] : [1, 1];
+    // the Sentry
+    const sq = clamp01((F - (tDd - 7)) / 7);
+    const after = add3(SP, [-0.4, 0.2, 0]);
+    let SA: V3 = F < tDd ? mix3(SE_FROM, SP, sq * sq) : F < tDd + 10 ? add3(SP, [-0.4 * u(tDd, tDd + 6), 0.2 * u(tDd, tDd + 10), 0]) : mix3(after, SHV, u(tDd + 10, tCan - 4));
+    if (F >= tDd + 10) SA = add3(SA, [0, 0.06 * Math.sin(F * 0.2), 0]);
+    const spose = keyed(F, [[tDd - 7, S_COMET], [tDd - 2, S_COMET], [tDd, S_PUNCH, "snap"], [tDd + 10, S_PUNCH], [tDd + 18, S_HOVER, "io"], [tCan - 3, S_HOVER], [tCan, S_BLAST, "snap"]]);
+    const SJ = heroJoints("sentry", S_BLAST);
+    const sHands: V3 = [SA[0] - (SJ.armR.ha[0] + SJ.armL.ha[0]) / 2, SA[1] + (SJ.armR.ha[1] + SJ.armL.ha[1]) / 2, SA[2] + 0.1];
+    const shield = add3(dHand(DCR, 1, dp.armR, dp.foreR, dp.lean), [0.24, 0.04, 0.3]);
+    const blasting = F >= tCan && F < tCan + 10;
+    const chest: V3 = [D2[0], 2.0, D2[2] + 0.3];
+    const c1 = u(tDd, tCrash + 2);
+    const c2 = u(tCrash, C.hurt - 8);
+    const la = add3(mix3([2.4, 2.7, -2.6], [0.3, 2.0, -5.4], c1), [0.2 * c2, 0, 0.2 * c2]);
+    const pos = add3(mix3([5.4, 2.2, 3.4], [1.6, 2.3, 3.4], c1), [-0.2 * c2, -0.1 * c2, -0.6 * c2]);
+    const aJ = hit(tCrash, 5) * 0.14 * Math.sin(F * 3.1);
+    const flash = 0.35 * hit(tDd, 5) + 0.3 * hit(tCrash, 5) + 0.12 * (blasting ? 1 : 0) + 0.12;
     return (
       <>
-        <CineStage {...stage} camera={cam} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: 7.5, blur: 4, k: 1.0, far: 0.08 }} flash={0.25 * hit(t3, 4)} flashColor="#FFFFFF" punch={punchIn(F, fps, t3, 0.04, 8)} shake={addShake(shake(F, t3, { amp: 12, dur: 9, seed: "t1" }), addShake(shake(F, t3 + 4, { amp: 9, dur: 8, seed: "t2" }), shake(F, t3 + 8, { amp: 9, dur: 8, seed: "t3" })))}>
-          <TowerTop frame={F} flash={flash} />
-          {DM({ ...look, eyeGlow: 1, magic: 0.4 })}
-          {/* Thor's lightning: it crawls through the clouds first, then strikes */}
-          {F >= t3 - 12 && F < t3 - 1 && (F - t3) % 4 < 2 ? <Bolt3D from={[LZ[0][0] - 6, 24, LZ[0][2] - 8]} to={[LZ[0][0] + 3, 21 + 2 * Math.sin(F), LZ[0][2] - 6]} seed={`cc-${f2}`} color={BOLT} radius={0.12} jag={0.1} /> : null}
-          {land.map((t, i) => (F >= t && F < t + 10 ? <Bolt3D key={`pl${i}`} from={[LZ[i][0], 0, LZ[i][2]]} to={[LZ[i][0], 30, LZ[i][2]]} seed={`pl${i}`} color={["#E0ECFF", GOLD_HOT, "#C8F4FF"][i]} radius={0.7 * (1 - (F - t) / 10) + 0.05} jag={0.004} segments={2} outlineWidth={0} /> : null))}
-          {/* Thor's lightning */}
-          {F >= t3 - 1 && F < t3 + 7 ? <Bolt3D from={[LZ[0][0] + 1.5, 26, LZ[0][2] - 2]} to={LZ[0]} seed={`s1-${f2}`} color={BOLT} radius={0.16} jag={0.07} /> : null}
-          {F >= t3 ? <Flare at={[LZ[0][0], 1.2, LZ[0][2]]} size={3 + 3 * hit(t3, 6)} color={BOLT} power={3} k={0.4 + 0.6 * hit(t3, 8)} /> : null}
-          {/* the Sentry's gold comet */}
-          {F >= land[1] - 22 && F < land[1] ? <Bolt3D from={mix3([7, 22, -20], LZ[1], clamp01(comet.k - 0.25) ** 2)} to={comet.at} seed="cm" color={GOLD} radius={0.2} jag={0.01} segments={3} /> : null}
-          {F >= land[1] - 22 ? <Flare at={F < land[1] ? comet.at : [LZ[1][0], 1.6, LZ[1][2]]} size={F < land[1] ? 3 : 4 + 4 * hit(land[1], 6)} color={GOLD} power={4} k={F < land[1] ? 1 : 0.45 + 0.55 * hit(land[1], 8)} /> : null}
-          {/* the Ten Rings, spinning down */}
-          {F >= land[2] - 22
-            ? Array.from({ length: 10 }, (_, i) => {
-                const a = (i / 10) * Math.PI * 2 + F * 0.25;
-                const spread = F < land[2] ? 0.5 : 0.5 + 1.2 * (1 - hit(land[2], 8));
-                const at: V3 = [rings.at[0] + Math.cos(a) * spread, rings.at[1] + 0.4 + Math.sin(a * 2) * 0.1 + (F >= land[2] ? 0.6 : 0), rings.at[2] + Math.sin(a) * spread];
+        <CineStage {...stage} camera={camOf(pos, la, lerp(-4, 2, c1))} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(pos[0] - la[0], pos[2] - la[2]), blur: 4, k: 1.0, far: 0.08 }} flash={0.08 * hit(tDd, 3) + 0.06 * hit(tCrash, 3)} flashColor="#FFF4D8" punch={punchIn(F, fps, tDd, 0.06, 10) * punchIn(F, fps, tCrash, 0.04, 8)} shake={addShake(addShake(shake(F, tDd, { amp: 20, dur: 12, seed: "b0" }), shake(F, tCrash, { amp: 14, dur: 10, seed: "b1" })), shake(F, tCan, { amp: 6, dur: 10, seed: "b2" }))}>
+          <TowerTop frame={F} flash={flash} aShake={[aJ, aJ * 0.4, 0]} />
+          {DM({ ...dp, squash, eyeGlow: F >= tCan ? 1 : 0.8, wind: 0.3 + 0.6 * hit(tDd, 10), magic: F >= tCan ? 0.6 : 0 }, D)}
+          {F < tDd ? gShield(add3(dHand(D, -1, dp.armL, dp.foreL, dp.lean), [-0.24, 0.04, 0.3]), 1 - u(tDd - 6, tDd - 1), 0.4, 0.785) : null}
+          {F >= tCan - 1 ? gShield(shield, 0.4 + 0.6 * u(tCan - 1, tCan + 2), blasting ? 1 : 0.5, -0.785) : null}
+          {man("sentry", SA, { pose: spose, facing: -1, glow: 1, mood: "angry", expr: F >= tDd - 2 && F < tDd + 10 ? "shout" : F >= tCan && F < tCan + 10 ? "grit" : undefined, wind: 0.9 })}
+          {/* the comet trail on the way down */}
+          {F < tDd ? <Bolt3D from={mix3(SE_FROM, SP, clamp01(sq - 0.35) ** 2)} to={SA} seed="sct" color={GOLD} radius={0.22} jag={0.01} segments={3} /> : null}
+          {F < tDd + 4 ? <Flare at={add3(SA, [0, 1.5, 0.2])} size={F < tDd ? 2.2 : 2 * hit(tDd, 3)} color={GOLD} power={2} k={0.7} /> : null}
+          <pointLight position={add3(SA, [0, 1.6, 0.8])} color={GOLD} intensity={18 + 30 * hit(tDd, 8) + (blasting ? 18 : 0)} distance={9} decay={1.5} />
+          <Impact frame={f2} start={tDd} at={chest} size={0.75} color={GOLD_HOT} hot={GOLD} life={11} rays={14} sparks={16} />
+          <Impact frame={f2} start={tCrash} at={[DCR[0], 1.4, DCR[2] + 0.3]} size={1.2} color="#E8E0D8" hot="#A89880" life={12} rays={10} sparks={14} />
+          {F >= tCrash
+            ? Array.from({ length: 10 }, (_, j) => {
+                const q2 = (F - tCrash) / 36;
+                if (q2 > 1) return null;
+                const a = (j / 10) * Math.PI * 2;
+                return <Puff key={`dp${j}`} at={[DCR[0] + Math.cos(a) * (0.6 + 2.2 * q2), 0.6 + 1.6 * q2 + 0.5 * Math.sin(a * 3), DCR[2] + 0.3 + Math.sin(a) * (0.4 + 1.2 * q2)]} size={1.6 + 2.6 * q2} color="#7A7280" k={0.65 * (1 - q2)} />;
+              })
+            : null}
+          {F >= tCrash
+            ? Array.from({ length: 12 }, (_, j) => {
+                const r = (k: string) => random(`cr-${k}-${j}`);
+                const t = (F - tCrash) / fps;
+                const at: V3 = [DCR[0] + (r("x") - 0.5) * 7 * t, 1.4 + (2 + 3 * r("y")) * t - 7 * t * t, DCR[2] + 0.4 + r("z") * 3 * t];
+                if (at[1] < 0.05) return null;
                 return (
-                  <mesh key={`rg${i}`} position={at} rotation={[Math.PI / 2 + 0.4 * Math.sin(a), a, 0]}>
-                    <torusGeometry args={[0.32, 0.07, 10, 32]} />
-                    <meshStandardMaterial color="#9AA4B8" metalness={0.9} roughness={0.25} emissive={hot(BLUE, 1)} emissiveIntensity={1.4} toneMapped={false} />
+                  <mesh key={`rk${j}`} position={at} rotation={[t * 9 * r("a"), t * 7, 0]} scale={0.08 + 0.12 * r("s")} castShadow>
+                    <dodecahedronGeometry args={[1, 0]} />
+                    <meshStandardMaterial color="#8E8890" roughness={1} flatShading />
                   </mesh>
                 );
               })
             : null}
-          {F >= land[2] - 22 ? <Flare at={[rings.at[0], rings.at[1] + 0.6, rings.at[2]]} size={2.6 + 3 * hit(land[2], 6)} color={BLUE} power={3} k={0.7} /> : null}
-          {land.map((t, i) => (
-            <React.Fragment key={`ld${i}`}>
-              {F >= t ? <pointLight position={[LZ[i][0], 1.5, LZ[i][2] + 1]} color={[BOLT, GOLD, BLUE][i]} intensity={45 * hit(t, 10) + 8} distance={14} decay={1.5} /> : null}
-              <Impact frame={f2} start={t} at={[LZ[i][0], 0.6, LZ[i][2]]} size={1.6} color={["#E0ECFF", GOLD_HOT, "#C8F4FF"][i]} hot={[BOLT, GOLD, BLUE][i]} life={11} rays={12} sparks={12} squashY={0.6} />
-              {F >= t
-                ? Array.from({ length: 8 }, (_, j) => {
-                    const q2 = (F - t) / 40;
-                    if (q2 > 1) return null;
-                    const a = (j / 8) * Math.PI * 2;
-                    return <Puff key={j} at={[LZ[i][0] + Math.cos(a) * (0.5 + 3 * q2), 0.5 + q2 * 1.4, LZ[i][2] + Math.sin(a) * (0.5 + 2 * q2)]} size={2 + 3 * q2} color="#6A6A78" k={0.6 * (1 - q2)} />;
-                  })
-                : null}
-            </React.Fragment>
+          {/* "can": a gold blast from both hands, caught on the green shield */}
+          {blasting ? <Bolt3D from={sHands} to={shield} seed={`gb-${f2}`} color={GOLD} radius={0.16} jag={0.01} segments={3} outlineWidth={0} /> : null}
+          {blasting ? <Bolt3D from={sHands} to={shield} seed={`gc-${f2}`} color={GOLD_HOT} radius={0.06} jag={0.005} segments={3} outlineWidth={0} /> : null}
+          {blasting ? <Flare at={shield} size={1.4 + 0.3 * Math.sin(F * 2.3)} color={GOLD} power={2} k={0.6} /> : null}
+          {blasting ? <Flare at={sHands} size={1.0} color={GOLD_HOT} power={2} k={0.6} /> : null}
+          <Impact frame={f2} start={tCan + 1} at={shield} size={0.8} color={GOLD_HOT} hot={GREEN} life={9} rays={12} sparks={14} />
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.4} seed={f2} color="#FFFFFF" inner={440} count={20} thickness={1.3} opacity={0.8 * hit(tDd, 7)} />
+        {caps()}
+      </>
+    );
+  };
+
+  // ---- 3: on "hurt" Shang-Chi sends the Ten Rings in, one after another; they lock round Doom
+  const SG: V3 = [-3.3, 0, -4.4];
+  const RING_FLY = 7;
+  const tRing = (i: number) => C.hurt - RING_FLY + i * 1.6;
+  const lockY = (i: number) => DS * (0.36 + i * 0.15);
+  const lockR = (i: number) => DS * (0.75 - 0.05 * (i / 9));
+  const ringMat = (k: number, key: string) => <meshStandardMaterial key={key} color="#A8B2C8" metalness={0.9} roughness={0.22} emissive={hot(BLUE, 0.7)} emissiveIntensity={0.25 + 0.5 * k} toneMapped={false} />;
+  /** One ring: in flight from Shang's hand, locked round Doom, or (after the burst) thrown off. */
+  const ring = (i: number, hand: V3, D: V3) => {
+    const q = clamp01((F - tRing(i)) / RING_FLY);
+    if (F < tRing(i)) return null;
+    const lock: V3 = [D[0], D[1] + lockY(i), D[2]];
+    const tight = F >= tBurst - 6 ? 0.92 + 0.02 * Math.sin(F * 2.5 + i) : 1;
+    let at: V3;
+    let r: number;
+    let rot: [number, number, number];
+    if (F >= tBurst) {
+      const t = (F - tBurst) / fps;
+      const a = i * 2.4 + 0.5;
+      const v = 5 + 3 * random(`rv${i}`);
+      at = [lock[0] + Math.cos(a) * v * t, lock[1] + (2 + 2 * random(`ry${i}`)) * t - 4.9 * t * t, lock[2] - Math.abs(Math.sin(a)) * v * t * 0.8];
+      r = lockR(i) * 0.6;
+      rot = [Math.PI / 2 + t * 8 * (random(`rx${i}`) - 0.5), t * 12, t * 6];
+    } else if (q < 1) {
+      const e = q * (2 - q);
+      at = mix3(hand, lock, e);
+      at[1] += Math.sin(q * Math.PI) * 0.9;
+      r = lerp(0.3, lockR(i), q * q);
+      rot = [Math.PI / 2 - 0.25 + (1 - q) * F * 0.6, (1 - q) * F * 0.9, 0];
+    } else {
+      at = add3(lock, [0.02 * Math.sin(F * 3 + i), 0, 0]);
+      r = lockR(i) * tight;
+      rot = [Math.PI / 2 - 0.22, F * 0.15, 0];
+    }
+    const glow = q >= 1 ? 0.6 + 0.4 * hit(tRing(i) + RING_FLY, 6) + (F >= tBurst - 6 ? 0.4 : 0) : 0.5;
+    return (
+      <mesh key={`ring${i}`} position={at} rotation={rot} castShadow>
+        <torusGeometry args={[r, 0.05, 10, 48]} />
+        {ringMat(glow, `rm${i}`)}
+      </mesh>
+    );
+  };
+  const PINNED: DP = { armL: 10, foreL: 4, armR: 12, foreR: 4, head: 6, lean: 3 };
+  const hook3 = () => {
+    const shieldPose: DP = { armL: 20, foreL: 10, armR: 100, foreR: 4, head: -4, lean: 4 };
+    const dp0 = dkeys([[C.hurt - 8, shieldPose], [C.hurt - 2, shieldPose], [C.hurt + 1, PINNED, "snap"]]);
+    const strain = F >= C.hurt + 6 ? 1 : 0;
+    const dp = { ...dp0, lean: dp0.lean + strain * 3 * Math.sin(F * 1.3), head: dp0.head + strain * 3 * Math.sin(F * 1.9) };
+    const throwing = F >= tRing(0) - 2;
+    const spose = throwing ? SH_THROW : SH_GUARD;
+    const J = heroJoints("shang", SH_THROW);
+    const hand: V3 = [SG[0] + J.armR.ha[0], SG[1] + J.armR.ha[1], SG[2] + 0.1];
+    const p = u(C.hurt - 8, C.doom - 4);
+    const pos = mix3([-4.4, 2.0, 1.6], [-4.0, 2.05, 0.6], p);
+    const la = mix3([-2.0, 2.0, -6.6], [-1.7, 2.1, -7.0], p);
+    const locked = Array.from({ length: 10 }, (_, i) => (F >= tRing(i) + RING_FLY ? 1 : 0)).reduce((a: number, b) => a + b, 0);
+    const lastLock = Math.max(...Array.from({ length: 10 }, (_, i) => (F >= tRing(i) + RING_FLY ? tRing(i) + RING_FLY : -99)));
+    return (
+      <>
+        <CineStage {...stage} camera={camOf(pos, la, lerp(3, -2, p))} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(pos[0] - DCR[0], pos[2] - DCR[2]), blur: 2, k: 1.0, far: 0.06 }} flash={0.06 * hit(C.hurt, 3)} flashColor="#C8F4FF" punch={punchIn(F, fps, C.hurt, 0.03, 8)} shake={addShake(shake(F, C.hurt, { amp: 8, dur: 8, seed: "c0" }), shake(F, lastLock, { amp: 4, dur: 5, seed: `c${locked}` }))}>
+          <TowerTop frame={F} flash={0.12 + 0.2 * hit(C.hurt, 5)} />
+          {DM({ ...dp, eyeGlow: 0.9 + 0.1 * strain, wind: 0.4, magic: F < C.hurt ? 0.5 : 0 }, DCR)}
+          {F < C.hurt ? gShield(add3(dHand(DCR, 1, dp.armR, dp.foreR, dp.lean), [0.24, 0.04, 0.3]), 1 - u(C.hurt - 3, C.hurt), 0.5, -0.785) : null}
+          {man("shang", SG, { pose: spose, glow: 1, mood: "angry", expr: throwing && F < C.hurt + 10 ? "shout" : undefined, item: !throwing, wind: 0.4 })}
+          <pointLight position={[hand[0], hand[1], hand[2] + 0.6]} color={BLUE} intensity={4 + 4 * Math.sin(F * 0.7) ** 2} distance={5} decay={1.5} />
+          {throwing ? <Flare at={hand} size={0.6 + 0.15 * Math.sin(F * 1.4)} color={BLUE} power={2} k={0.5} /> : null}
+          {Array.from({ length: 10 }, (_, i) => ring(i, hand, DCR))}
+          {locked > 0 ? <pointLight position={[DCR[0], 1.6, DCR[2] + 1.2]} color={BLUE} intensity={3 + 0.8 * locked} distance={6} decay={1.5} /> : null}
+          {Array.from({ length: 10 }, (_, i) => (i % 3 ? null :
+            <Impact key={`ri${i}`} frame={F} start={Math.round(tRing(i) + RING_FLY)} at={[DCR[0] + lockR(i) * 0.9, lockY(i), DCR[2] + 0.4]} size={0.16} color="#C8F4FF" hot={BLUE} life={6} rays={8} sparks={6} />
           ))}
         </CineStage>
-        <SpeedLines cx={0.5} cy={0.25} seed={f2} color="#FFFFFF" inner={420} count={18} thickness={1.2} opacity={0.5 * hit(t3, 7)} />
-        <Caption lines={["ONE OF", "*THESE THREE*"]} start={wf("hook", 11) - 3} end={C.thor + 12} y={CAP_Y} size={118} highlight={GREEN} />
+        {caps()}
+      </>
+    );
+  };
+
+  // ---- 4: on "Doom" he bursts the rings off in a green explosion
+  const hook4 = () => {
+    const dp = dkeys([[tBurst - 5, PINNED], [tBurst - 1, { ...PINNED, armL: 18, armR: 20, head: 10 }], [tBurst + 3, { armL: 124, foreL: 30, armR: 124, foreR: 30, head: -10, lean: 0 }, "back"], [tIts, { armL: 110, foreL: 34, armR: 110, foreR: 34, head: -6, lean: 0 }, "io"]]);
+    const strain = F < tBurst ? 1 : 0;
+    const dpj = { ...dp, lean: dp.lean + strain * 4 * Math.sin(F * 1.7), head: dp.head + strain * 3 * Math.sin(F * 2.3) };
+    const q = F >= tBurst ? (F - tBurst) / 12 : -1;
+    const burst = fresnelMat("burst", false);
+    burst.uniforms.uK.value = q >= 0 && q < 1 ? 1.4 * (1 - q) : 0;
+    burst.uniforms.uPow.value = 1.8;
+    burst.uniforms.uBase.value = 0.0;
+    const p = u(tBurst, tIts);
+    const pos = add3(DCR, [lerp(0.5, 0.9, p), lerp(1.6, 1.5, p), lerp(3.4 - 0.4 * u(tBurst - 4, tBurst), 5.6, p)]);
+    const la = add3(DCR, [0, lerp(2.35, 2.1, p), 0]);
+    const center: V3 = [DCR[0], 1.9, DCR[2] + 0.1];
+    return (
+      <>
+        <CineStage {...stage} camera={camOf(pos, la, lerp(-3, 2, p))} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(pos[0] - la[0], pos[2] - la[2]), blur: 7, k: 1.1, far: 0.1 }} flash={0.12 * hit(tBurst, 4)} flashColor="#E8FFE0" punch={punchIn(F, fps, tBurst, 0.09, 12)} shake={addShake(shake(F, tBurst - 5, { amp: 3, dur: 5, seed: "d0" }), shake(F, tBurst, { amp: 24, dur: 14, seed: "d1" }))}>
+          <TowerTop frame={F} flash={0.12 + 0.35 * hit(tBurst, 6)} />
+          {DM({ ...dpj, eyeGlow: 1, wind: 0.4 + 0.8 * hit(tBurst, 14), magic: F >= tBurst ? 0.4 + 0.6 * hit(tBurst, 14) : 0 }, DCR)}
+          {Array.from({ length: 10 }, (_, i) => ring(i, DCR, DCR))}
+          {F < tBurst ? <Bolt3D from={add3(center, [-0.6, 0.4 * Math.sin(F), 0.3])} to={add3(center, [0.6, 0.5 * Math.cos(F * 1.3), 0.3])} seed={`dc-${f2}`} color={GREEN} radius={0.04} jag={0.16} /> : null}
+          {q >= 0 && q < 1 ? (
+            <mesh position={[center[0], 1.2, center[2]]} rotation={[Math.PI / 2 - 0.2, 0, 0]}>
+              <torusGeometry args={[0.6 + 5 * (1 - (1 - q) ** 3), 0.08 * (1 - q) + 0.02, 8, 72]} />
+              <meshBasicMaterial color={hot(GREEN, 2.5)} transparent opacity={1 - q} toneMapped={false} />
+            </mesh>
+          ) : null}
+          <Flare at={center} size={F >= tBurst ? 1.5 * hit(tBurst, 6) + 0.1 : 0.7 + 0.3 * u(tBurst - 5, tBurst)} color={GREEN} power={2} k={F >= tBurst ? 0.7 * hit(tBurst, 6) : 0.35} />
+          <pointLight position={add3(center, [0, 0.3, 1.4])} color={GREEN} intensity={F >= tBurst ? 45 * hit(tBurst, 10) + 10 : 12} distance={14} decay={1.5} />
+          <Impact frame={f2} start={tBurst} at={add3(center, [0, 0, -0.2])} size={0.8} color={GREEN_HOT} hot={GREEN} life={12} rays={18} sparks={20} />
+          {F >= tBurst
+            ? Array.from({ length: 26 }, (_, i) => {
+                const r = (k: string) => random(`bs-${k}-${i}`);
+                const t = (F - tBurst) / fps;
+                const dir = norm3([(r("x") - 0.5) * 2, r("y") * 0.8 - 0.1, -0.2 - r("z")]);
+                const at = add3(add3(center, dir, 0.4 + (4 + 4 * r("v")) * t), [0, -3 * t * t, 0]);
+                if (at[1] < 0.05) return null;
+                return <Shard key={`bs${i}`} at={at} angle={r("a") * 6 + F * 0.3 * (r("w") - 0.5)} length={0.2 + 0.3 * r("s")} width={0.1 + 0.1 * r("q")} color={i % 3 ? GREEN : "#C8FFB0"} core="#FFFFFF" />;
+              })
+            : null}
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.38} seed={f2} color="#FFFFFF" inner={420} count={22} thickness={1.4} opacity={0.85 * hit(tBurst, 8)} />
+        {caps()}
+      </>
+    );
+  };
+
+  // ---- 5: the three land in front of him, one on each word: Thor in lightning, the Sentry in gold, Shang-Chi with the rings
+  const P_TH: V3 = [-1.35, 0, -3.0];
+  const P_SE: V3 = [0.05, 0.35, -3.6];
+  const P_SG: V3 = [1.35, 0, -3.0];
+  const hook5 = () => {
+    const land = [C.one, C.these, C.three];
+    const drop = (t: number, from: number, dur = 6) => (F < t - dur ? null : F < t ? from * (1 - ((F - (t - dur)) / dur) ** 2) : 0);
+    const sq = (t: number): [number, number, number] => (F >= t && F < t + 6 ? [1 + 0.1 * hit(t, 2), 1 - 0.12 * hit(t, 2), 1] : [1, 1, 1]);
+    const yT = drop(land[0], 3, 3);
+    const yS = drop(land[1], 9, 7);
+    const yG = drop(land[2], 6);
+    const lift = 0.4 + 2.3 * u(tIts, C.thor);
+    const D: V3 = [-0.1, lift, DCR[2]];
+    const p = u(tIts, C.thor);
+    const pos: V3 = [lerp(0.3, 0.1, p), lerp(1.0, 1.15, p), lerp(8.8, 8.0, p)];
+    const la: V3 = [-0.1, lerp(2.7, 2.9, p), -4];
+    const flash = 0.35 * hit(land[0], 5) + 0.25 * hit(land[1], 5) + 0.2 * hit(land[2], 5) + 0.12;
+    return (
+      <>
+        <CineStage {...stage} camera={camOf(pos, la, lerp(-3, 1, p))} fog={[30, 170]} fogColor="#6A2E4E" lens={{ focus: Math.hypot(pos[0] - P_SE[0], pos[2] - P_SE[2]), blur: 4, k: 1.0, far: 0.1 }} flash={0.08 * hit(land[0], 4)} flashColor="#FFFFFF" punch={punchIn(F, fps, land[0], 0.04, 8)} shake={addShake(shake(F, land[0], { amp: 12, dur: 9, seed: "e1" }), addShake(shake(F, land[1], { amp: 10, dur: 8, seed: "e2" }), shake(F, land[2], { amp: 9, dur: 8, seed: "e3" })))}>
+          <TowerTop frame={F} flash={flash} />
+          {DM({ armL: 70, foreL: 40, armR: 70, foreR: 40, head: -4, lean: 0, eyeGlow: 1, magic: 0.5 + 0.2 * Math.sin(F * 0.3), wind: 0.6 }, D)}
+          <Flare at={[D[0], D[1] + 1.4, D[2] - 0.2]} size={3} color={GREEN} power={1.2} k={0.4} />
+          <pointLight position={[D[0], D[1] + 1.5, D[2] + 1.2]} color={GREEN} intensity={25} distance={10} decay={1.5} />
+          {yT !== null ? <group scale={sq(land[0])}>{man("thor", [P_TH[0], yT, P_TH[2]], { pose: TH_FRONT, glow: 1, eyes: 1, eyeColor: BOLT, mood: "angry", item: true, wind: 0.5 })}</group> : null}
+          {yS !== null ? man("sentry", [P_SE[0], P_SE[1] + yS + 0.06 * Math.sin(F * 0.2), P_SE[2]], { pose: SE_FRONT, glow: 1, mood: "angry", wind: 0.6 }) : null}
+          {yG !== null ? <group scale={sq(land[2])}>{man("shang", [P_SG[0], yG, P_SG[2]], { pose: SH_GUARD, glow: 1, mood: "angry", item: true, wind: 0.4 })}</group> : null}
+          {/* Thor's lightning, the Sentry's gold, the rings' blue */}
+          {F >= land[0] - 2 && F < land[0] + 6 ? <Bolt3D from={[P_TH[0] + 1.2, 24, P_TH[2] - 3]} to={[P_TH[0], 0.1, P_TH[2]]} seed={`lt-${f2}`} color={BOLT} radius={0.18} jag={0.07} /> : null}
+          {F >= land[1] - 7 && F < land[1] ? <Bolt3D from={[P_SE[0] + 2, 22, P_SE[2] - 6]} to={[P_SE[0], P_SE[1] + (yS ?? 0) + 1.5, P_SE[2]]} seed="ls" color={GOLD} radius={0.22} jag={0.01} segments={3} /> : null}
+          {land.map((t, i) => (F >= t && F < t + 7 ? <Bolt3D key={`pl${i}`} from={[[P_TH, P_SE, P_SG][i][0], 0, [P_TH, P_SE, P_SG][i][2]]} to={[[P_TH, P_SE, P_SG][i][0], 30, [P_TH, P_SE, P_SG][i][2]]} seed={`pl${i}`} color={["#E0ECFF", GOLD_HOT, "#C8F4FF"][i]} radius={0.22 * (1 - (F - t) / 7) + 0.02} jag={0.004} segments={2} outlineWidth={0} /> : null))}
+          {F >= land[2] - 6 && F < land[2] + 4
+            ? Array.from({ length: 10 }, (_, i) => {
+                const a = (i / 10) * Math.PI * 2 + F * 0.4;
+                const yy = (yG ?? 0) + 1.4 + Math.sin(a * 2) * 0.2;
+                return (
+                  <mesh key={`lr${i}`} position={[P_SG[0] + Math.cos(a) * 0.8, yy, P_SG[2] + Math.sin(a) * 0.8]} rotation={[Math.PI / 2 + 0.4 * Math.sin(a), a, 0]}>
+                    <torusGeometry args={[0.3, 0.06, 10, 32]} />
+                    {ringMat(1, `lrm${i}`)}
+                  </mesh>
+                );
+              })
+            : null}
+          {land.map((t, i) => {
+            const P = [P_TH, P_SE, P_SG][i];
+            return (
+              <React.Fragment key={`ld${i}`}>
+                {F >= t ? <pointLight position={[P[0], 1.6, P[2] + 1.2]} color={[BOLT, GOLD, BLUE][i]} intensity={40 * hit(t, 10) + 10} distance={10} decay={1.5} /> : null}
+                <Impact frame={f2} start={t} at={[P[0], 0.5, P[2] + 0.3]} size={1.0} color={["#E0ECFF", GOLD_HOT, "#C8F4FF"][i]} hot={[BOLT, GOLD, BLUE][i]} life={10} rays={12} sparks={12} squashY={0.6} />
+                {F >= t
+                  ? Array.from({ length: 8 }, (_, j) => {
+                      const q2 = (F - t) / 34;
+                      if (q2 > 1) return null;
+                      const a = (j / 8) * Math.PI * 2;
+                      return <Puff key={j} at={[P[0] + Math.cos(a) * (0.4 + 2.2 * q2), 0.35 + q2 * 1.0, P[2] + Math.sin(a) * (0.4 + 1.4 * q2)]} size={1.4 + 2.4 * q2} color="#6A6A78" k={0.55 * (1 - q2)} />;
+                    })
+                  : null}
+              </React.Fragment>
+            );
+          })}
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.45} seed={f2} color="#FFFFFF" inner={420} count={18} thickness={1.2} opacity={0.5 * hit(land[0], 7)} />
+        {caps()}
       </>
     );
   };
 
   const rest = () => <AbsoluteFill style={{ background: "#000" }} />;
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
-    { from: 0, render: hookA },
-    { from: C.doom + 6, render: hookB },
+    { from: 0, render: hook1 },
+    { from: tDd - 6, render: hook2 },
+    { from: C.hurt - 8, render: hook3 },
+    { from: C.doom - 4, render: hook4 },
+    { from: tIts, render: hook5 },
     { from: C.thor, push: "left", render: rest },
   ];
   const PUSH = 10;

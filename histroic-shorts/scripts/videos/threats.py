@@ -3,7 +3,7 @@
 
 def cues(wf, st, L, FPS, x):
     return dict(
-        anyone=wf("hook", "anyone"), hurt=wf("hook", "hurt"), doom=wf("hook", "doom"), three=wf("hook", "three"),
+        anyone=wf("hook", "anyone"), avengers=wf("hook", "avengers"), doomsday=wf("hook", "doomsday"), can=wf("hook", "can"), hurt=wf("hook", "hurt"), doom=wf("hook", "doom"), one=wf("hook", "one"), these=wf("hook", "these"), three=wf("hook", "three"),
         thor=st("thor") - 3, thorW=wf("thor", "thor"), infinity=wf("thor", "infinity"), axe=wf("thor", "axe"), chest=wf("thor", "chest"), head=wf("thor", "head"),
         sentry=st("sentry") - 3, strongest=wf("sentry", "strongest"), thunderbolts=wf("sentry", "thunderbolts"), sentryW=wf("sentry", "sentry"), whole=wf("sentry", "whole"), himself=wf("sentry", "himself"),
         void=st("void") - 3, dark=wf("void", "dark"), swallowed=wf("void", "swallowed"), york=wf("void", "york"), shadow=wf("void", "shadow"),
@@ -16,10 +16,18 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
     effects = [  # one sound per big story beat, no whooshes
-        ("thunder", 0, .5, -0.2),                      # the bolt hits Doom's shield on frame 0
-        ("clash", C["hurt"], .5, 0.1),                 # the gold blast cracks it
-        ("shatter", C["doom"], .55, 0.0),              # the shield breaks
-        ("boom", C["three"], .5, 0.0),                 # three strikes land round him
+        ("clash", 0, .6, -0.1),                        # Stormbreaker slams into Doom's shield on frame 0
+        ("thunder", C["avengers"], .45, -0.3),         # lightning strikes the axe
+        ("impact", C["avengers"] + 7, .4, -0.1),       # Thor throws the lightning at Doom
+        ("boom", C["doomsday"], .55, 0.1),             # the Sentry's punch
+        ("impact", C["doomsday"] + 12, .5, -0.1),      # Doom crashes into the fallen A
+        ("laser", C["can"], .4, 0.1, dict(dur=.3)),    # the Sentry's blast (the user's laser recording)
+        ("clang", C["hurt"], .4, -0.2),                # the first ring locks round Doom
+        ("clang", C["hurt"] + 8, .3, 0.1),
+        ("shatter", C["doom"], .55, 0.0),              # Doom bursts the rings
+        ("thunder", C["one"], .45, -0.3),              # Thor lands in lightning
+        ("boom", C["these"], .45, 0.0),                # the Sentry lands
+        ("clang", C["three"], .4, 0.3),                # Shang-Chi lands with the rings
         ("thunder", C["thorW"], .5, -0.3),             # Thor lands in lightning
         ("clash", C["chest"], .6, 0.1),                # the axe hits Thanos
         ("boom", C["strongest"], .55, 0.0),            # the Sentry lands
