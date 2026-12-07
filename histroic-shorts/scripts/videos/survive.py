@@ -24,6 +24,12 @@ def audio(C, FPS):
         ("boom", C["doomsday"], .6, 0.0),              # both arms up, lightning
         ("stamp", C["steveW"] - 2, .5, 0.0),           # STEVE ROGERS
         ("ping", C["family"], .3, 0.2),                # the family, the warm light
+        ("thunder", C["chris"] + 13, .45, -0.2),       # Mjolnir slaps into his hand
+        ("crackle", C["says"], .45, 0.1, dict(dur=.6)),  # lightning from the storm into the hammer
+        ("clash", C["what"] + 1, .4, 0.2),             # his lightning breaks on Doom's force bubble
+        ("laser", C["steve2"] - 1, .5, 0.1),           # Doom's blast
+        ("impact", C["time"], .6, -0.3),               # into the pickup
+        ("boom", C["brutalW"], .6, 0.0),               # Doom drops over him: "brutal"
     ]
 
     def section(t):
