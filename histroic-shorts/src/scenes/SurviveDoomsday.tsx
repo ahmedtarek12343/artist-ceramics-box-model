@@ -17,6 +17,7 @@ import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { addShake, boilStep, lerp, onTwos, punchIn, shake, smooth01 } from "../comic3d/timing";
 import timeline from "../data/survive.timeline.json";
 import { keyed, track } from "./armyPoses";
+import { EndOfTime, Planet, SkyCity, Timelines } from "./surviveSets";
 import { Impact } from "./fightFx";
 
 // "Who might not survive Avengers: Doomsday?": the formula of the witches Short (one hook, three names, a recap,
@@ -842,12 +843,134 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     );
   };
 
+  // ============================================================ LOKI: at the end of time, holding every timeline together
+  const LK: V3 = [0, 0.6, -0.3];
+  const lp = (p: Pose): Pose => ({ view: 0, ...p });
+  const LP = {
+    hold: lp({ lean: 0, head: -3, armR: raise(98, 1), armL: raise(98, -1), legR: [9, 1], legL: [-9, -1] }),
+    strain: lp({ lean: 0, head: -9, armR: raise(118, 1), armL: raise(118, -1), legR: [13, 3], legL: [-13, -3] }),
+    pull: lp({ lean: 2, head: 5, armR: raise(104, 1), armL: raise(104, -1), legR: [15, 4], legL: [-15, -4] }),
+  };
+  const loki = () => {
+    const t0 = C.loki;
+    const tH = C.holding;
+    const tL = C.timeline;
+    const tG = C.together;
+    const pose = keyed(F, [
+      [t0, LP.hold],
+      [tH - 3, LP.hold],
+      [tH + 4, LP.strain, "out"],
+      [tG - 2, LP.strain],
+      [tG + 3, LP.pull, "snap"],
+      [tG + 12, mixPose(LP.pull, LP.strain, 0.4)],
+    ]);
+    const J = heroJoints("loki", pose);
+    const handR: V3 = add3(LK, [J.armR.ha[0], J.armR.ha[1], 0.1]);
+    const handL: V3 = add3(LK, [J.armL.ha[0], J.armL.ha[1], 0.1]);
+    // the strands run back from his hands into one trunk; on "timeline" they branch out across the void
+    const grow = 0.36 + 0.08 * e5((F - t0) / 28) + 0.56 * e5((F - tL + 2) / 22);
+    const wave = F >= tG - 1 ? -0.15 + 1.5 * ((F - tG + 1) / 18) : -1;
+    const strain = F >= tH ? 0.15 * Math.sin(F * 1.7) * (1 - e5((F - tG) / 10)) : 0;
+    const k = 0.85 + 0.25 * hit(tH, 6) + 0.35 * hit(tL, 10) + 0.6 * hit(tG, 8) + strain;
+    const cam = orbCam(F, [
+      { f: t0, at: [0.05, 3.85, -0.6], yaw: 10, dist: 3.7, h: -1.3, roll: -2 },
+      { f: tH - 6, at: [0, 3.95, -0.6], yaw: 5, dist: 3.4, h: -1.4, roll: -1 },
+      { f: tH + 14, at: [0, 3.9, -1.0], yaw: -6, dist: 8.0, h: -1.3, roll: 1 },
+      { f: tL + 14, at: [0, 5.4, -2.5], yaw: -8, dist: 13, h: -2.2, roll: 1.5 },
+      { f: C.sky + 16, at: [0, 5.5, -2.6], yaw: -12, dist: 12.4, h: -2.2, roll: 2 },
+    ]);
+    const pos = cam.position;
+    const focus = Math.hypot(pos[0] - LK[0], pos[1] - 2.4, pos[2] - LK[2]);
+    const lMood: Partial<HeroProps> = F < tH ? { mood: "neutral" } : F < tG ? { mood: "angry", expr: "grit" } : { mood: "angry", expr: "shout" };
+    return (
+      <>
+        <CineStage sky="#04050A" look="lit" cardLight={{ tint: "#D8E4F0", tintK: 1 + 0.4 * hit(tG, 8), key: [-0.5, 0.5, 1], keyK: 0.35, rim: "#8CFFB0", rimDir: [0, 6, -5], rimK: 0.9 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[18, 60]} fogColor="#0A0C18" lens={{ focus, blur: 3.5, k: 1.0, far: 0.1 }} flash={0.05 * hit(tL, 5) + 0.1 * hit(tG, 5)} flashColor="#E0FFE8" punch={easePunch(F, tG - 1, 0.035)} shake={addShake(shake(F, tH, { amp: 3, dur: 8, seed: "l0" }), shake(F, tG, { amp: 9, dur: 11, seed: "l1" }))}>
+          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} />
+          <Timelines handL={handL} handR={handR} grow={grow} wave={wave} k={k} t={F} />
+          {man("loki", LK, { pose, ...lMood, glow: 0.4 + 0.4 * k, wind: 0.25 + 0.5 * hit(tG, 10), frame: f2 })}
+          {[handR, handL].map((hp, i) => (
+            <Flare key={`lh${i}`} at={add3(hp, [0, 0, 0.12])} size={0.55 + 0.15 * Math.sin(F * 1.3 + i) + 0.5 * hit(tG, 8)} color="#B8FFD0" power={2.2} k={0.85} />
+          ))}
+          {F >= tG && F < tG + 16 ? <Flare at={[0, 6.5, -3.8]} size={6 + 10 * ((F - tG) / 16)} color="#9AFFC8" power={1.6} k={0.6 * (1 - (F - tG) / 16)} /> : null}
+        </CineStage>
+        <SpeedLines cx={0.5} cy={0.45} seed={f2} color="#E0FFE8" inner={420} count={18} thickness={1.2} opacity={0.5 * hit(tG, 7)} />
+        <Caption lines={["*LOKI*"]} start={C.lokiW - 2} end={tH - 3} y={0.5} size={140} highlight="#8CFFB0" />
+        <Caption lines={["HOLDING EVERY", "*TIMELINE*"]} start={tH - 3} end={tG - 2} y={0.5} size={104} highlight="#8CFFB0" />
+        <Caption lines={["*TOGETHER*"]} start={tG - 2} end={C.sky + 10} y={0.5} size={124} highlight="#8CFFB0" />
+      </>
+    );
+  };
+
+  // ============================================================ "...other worlds are filling the sky": a rooftop at dusk
+  const ROOF_EYE: V3 = [-0.6, 1.5, 4.4];
+  /** A point far out along a direction from the rooftop: `az` degrees right of straight ahead, `el` degrees up. */
+  const skyAt = (az: number, el: number, d: number): V3 => {
+    const a = (az * Math.PI) / 180;
+    const e = (el * Math.PI) / 180;
+    return [ROOF_EYE[0] + Math.sin(a) * Math.cos(e) * d, ROOF_EYE[1] + Math.sin(e) * d, ROOF_EYE[2] - Math.cos(a) * Math.cos(e) * d];
+  };
+  const panCam = (keys: { f: number; pos: V3; az: number; el: number; roll?: number }[]): CameraShot => {
+    let i = 0;
+    while (i < keys.length - 2 && F >= keys[i + 1].f) i++;
+    const A = keys[i];
+    const B = keys[Math.min(i + 1, keys.length - 1)];
+    const t = B.f === A.f ? 1 : e5((F - A.f) / (B.f - A.f));
+    const pos = mix3(A.pos, B.pos, t);
+    const az = lerp(A.az, B.az, t);
+    const el = lerp(A.el, B.el, t);
+    const a = (az * Math.PI) / 180;
+    const e = (el * Math.PI) / 180;
+    return { position: pos, lookAt: [pos[0] + Math.sin(a) * Math.cos(e) * 20, pos[1] + Math.sin(e) * 20, pos[2] - Math.cos(a) * Math.cos(e) * 20], roll: lerp(A.roll ?? 0, B.roll ?? 0, t), fov: 50 };
+  };
+  const sky = () => {
+    const t0 = C.sky;
+    const tTr = C.trailer;
+    const tW = C.worlds;
+    const tF = C.filling;
+    const tS = C.skyW;
+    const cam = panCam([
+      { f: t0, pos: [-1.3, 1.6, 5.2], az: 12, el: 6, roll: -1.5 },
+      { f: tTr - 4, pos: [-1.2, 1.6, 4.9], az: 10, el: 7, roll: -1 },
+      { f: tW - 2, pos: ROOF_EYE, az: 3, el: 15, roll: 0.5 },
+      { f: tF + 2, pos: add3(ROOF_EYE, [0, -0.05, -0.2]), az: -1, el: 22, roll: 1 },
+      { f: tS + 4, pos: add3(ROOF_EYE, [0, -0.1, -0.4]), az: 0.5, el: 25.5, roll: 1.5 },
+      { f: C.magneto + 16, pos: add3(ROOF_EYE, [0, -0.1, -0.55]), az: 1, el: 27, roll: 2 },
+    ]);
+    const kE = e5((F - (tTr - 2)) / 16);
+    const kR = e5((F - (tW - 1)) / 12);
+    const kP = e5((F - (tF - 1)) / 12);
+    const surge = hit(tS, 10);
+    const eerie = Math.min(1, 0.55 * kE + 0.25 * kR + 0.2 * kP + 0.2 * surge);
+    return (
+      <>
+        <CineStage sky="#1A1426" look="lit" cardLight={{ tint: "#F0D8E0" }} exposure={1.05} bloom={0.75} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[40, 200]} fogColor="#B87890" flash={0.06 * hit(tW, 4) + 0.06 * hit(tF, 4) + 0.12 * surge} flashColor="#F0E0FF" punch={easePunch(F, tW - 1, 0.025) * easePunch(F, tS - 1, 0.03)} shake={addShake(shake(F, tW, { amp: 3, dur: 8, seed: "s0" }), shake(F, tS, { amp: 6, dur: 10, seed: "s1" }))}>
+          <SkyCity frame={F} eerie={eerie} />
+          <Planet kind="earth" at={skyAt(4, 18, 300)} r={57} k={kE * (1 + 0.3 * surge)} frame={F} spin={0.4} />
+          <Planet kind="red" at={skyAt(-8, 37, 300)} r={27} k={kR} frame={F} spin={1.2} />
+          <Planet kind="ringed" at={skyAt(7, 45, 300)} r={19} k={kP} frame={F} spin={2.1} />
+          {/* each world arrives with a ripple of light where it pushes through */}
+          {[
+            [tTr - 2, skyAt(4, 18, 290), 140],
+            [tW - 1, skyAt(-8, 37, 290), 70],
+            [tF - 1, skyAt(7, 45, 290), 55],
+          ].map(([t, at, sz], i) =>
+            F >= (t as number) && F < (t as number) + 18 ? <Flare key={`ar${i}`} at={at as V3} size={(sz as number) * (0.6 + 0.8 * ((F - (t as number)) / 18))} color="#E8D8FF" power={1.6} k={0.7 * (1 - (F - (t as number)) / 18)} /> : null,
+          )}
+        </CineStage>
+        <Caption lines={["IN THE TRAILER,"]} start={t0 - 2} end={tW - 2} y={0.5} size={104} highlight="#C8A8FF" />
+        <Caption lines={["OTHER *WORLDS*", "FILL THE *SKY*"]} start={tW - 2} end={C.magneto + 10} y={0.5} size={110} highlight="#C8A8FF" />
+      </>
+    );
+  };
+
   const rest = () => <AbsoluteFill style={{ background: "#000" }} />;
   const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
     { from: C.steve - 4, push: "left", render: steveHome },
     { from: C.brutal, push: "down", render: brutal },
-    { from: C.loki, push: "left", render: rest },
+    { from: C.loki, push: "left", render: loki },
+    { from: C.sky, push: "left", render: sky },
+    { from: C.magneto, push: "left", render: rest },
   ];
   // Panel pushes, no gap between the panels. One direction for every change of scene ("left"); "down" (top to bottom)
   // only when something falls into the next shot, "up" only when something rises. Both panels stay at or above full

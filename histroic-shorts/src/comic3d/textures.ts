@@ -194,3 +194,47 @@ export const stoneTex = (base = "#3A3A44") =>
     },
     [2, 2],
   );
+
+/** A city facade: dark panels with a grid of windows, some lit. Use as both map and emissive map (lit windows glow). */
+export const windowTex = (seed: string, lit = 0.45, base = "#2A2E3A", warm = "#FFD08A") =>
+  make(
+    `win${seed}${lit}${base}`,
+    256,
+    512,
+    (g, r) => {
+      g.fillStyle = base;
+      g.fillRect(0, 0, 256, 512);
+      const cols = 6;
+      const rows = 16;
+      for (let j = 0; j < rows; j++)
+        for (let i = 0; i < cols; i++) {
+          const on = r(`o${i}-${j}`) < lit;
+          g.fillStyle = on ? warm : "#11141C";
+          g.globalAlpha = on ? 0.7 + r(`b${i}-${j}`) * 0.3 : 1;
+          g.fillRect(10 + i * 41, 8 + j * 31.5, 26, 20);
+        }
+      g.globalAlpha = 1;
+    },
+    [1, 1],
+  );
+
+/** The same facade with only the lit windows (black elsewhere): the emissive map that goes with windowTex. */
+export const windowGlowTex = (seed: string, lit = 0.45, warm = "#FFD08A", base = "#2A2E3A") =>
+  make(
+    `wing${seed}${lit}${base}`,
+    256,
+    512,
+    (g) => {
+      g.fillStyle = "#000000";
+      g.fillRect(0, 0, 256, 512);
+      for (let j = 0; j < 16; j++)
+        for (let i = 0; i < 6; i++) {
+          // same draws as windowTex, so the same windows light up
+          const on = random(`win${seed}${lit}${base}-o${i}-${j}`) < lit;
+          if (!on) continue;
+          g.fillStyle = warm;
+          g.fillRect(10 + i * 41, 8 + j * 31.5, 26, 20);
+        }
+    },
+    [1, 1],
+  );

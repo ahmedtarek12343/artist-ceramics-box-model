@@ -27,9 +27,17 @@ def audio(C, FPS):
         ("thunder", C["chris"] + 13, .45, -0.2),       # Mjolnir slaps into his hand
         ("crackle", C["says"], .45, 0.1, dict(dur=.6)),  # lightning from the storm into the hammer
         ("clash", C["what"] + 1, .4, 0.2),             # his lightning breaks on Doom's force bubble
-        ("laser", C["steve2"] - 1, .5, 0.1),           # Doom's blast
+        ("laser", C["steve2"] - 2, .55, 0.1, dict(dur=1.2)),  # Doom's blast (the Homelander heat-ray sample)
         ("impact", C["time"], .6, -0.3),               # into the pickup
         ("boom", C["brutalW"], .6, 0.0),               # Doom drops over him: "brutal"
+        ("stamp", C["lokiW"] - 2, .5, 0.0),            # LOKI
+        ("crackle", C["holding"], .3, 0.0, dict(dur=.7)),  # the timelines strain in his hands
+        ("swell", C["timeline"] - 20, .4, 0.0, dict(dur=.7)),  # the tree of timelines branches across the void
+        ("boom", C["together"], .55, 0.0),             # the wave of light: "together"
+        ("ping", C["trailer"], .28, -0.2),             # the other Earth fades into the sky
+        ("boom", C["worlds"], .45, -0.2),              # a red world
+        ("impact", C["filling"], .3, 0.3),             # a ringed world
+        ("thunder", C["skyW"], .4, 0.0),               # the sky fills
     ]
 
     def section(t):
