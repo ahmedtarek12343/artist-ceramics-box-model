@@ -334,7 +334,8 @@ export const Clip: React.FC<{ normal: [number, number, number]; point: [number, 
   const plane = useMemo(() => new THREE.Plane(), []);
   const clones = useMemo(() => new Map<THREE.Material, THREE.Material>(), []);
   useEffect(() => () => clones.forEach((m) => m.dispose()), [clones]);
-  useFrame(() => {
+  useFrame(({ gl }) => {
+    gl.localClippingEnabled = true; // ComicStage does not switch it on by itself
     plane.normal.set(...normal).normalize();
     plane.constant = -plane.normal.dot(new THREE.Vector3(...point));
     ref.current?.traverse((o) => {
