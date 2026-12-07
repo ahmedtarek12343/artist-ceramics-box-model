@@ -69,6 +69,8 @@ export type Pose = {
   shoulders?: number;
   /** Extra lift off the ground. */
   lift?: number;
+  /** Thigh length factor: below 1 the thighs point at the viewer (sitting, seen from the front). */
+  thighK?: number;
   /** Front-view foot length below the ankle (0.12 default). Short when the costume draws its own boots, so no shoe pokes out under the sole. */
   toeFront?: number;
   /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
@@ -183,7 +185,7 @@ export const solve = (pose: Pose) => {
   const sw = lerp(0.27, 0.035, view) * (pose.shoulders ?? 1);
   const legPts = (hipOff: number, [t, s]: [number, number], pitch: number) => {
     const hip: Pt = [hipOff, 0];
-    const knee = reach(hip, t, B.thigh);
+    const knee = reach(hip, t, B.thigh * (pose.thighK ?? 1));
     const ankle = reach(knee, s, B.shin);
     // the foot points forward in side view and down-ish toward the viewer from the front
     const dir = lerp(8 * Math.sign(hipOff || 1), s + 90 - pitch, view);
@@ -499,5 +501,5 @@ export const sprint = (ph: number, amount = 1, lean = 24): Pose => {
 export const mixPose = (a: Pose, b: Pose, t: number): Pose => {
   const m = (x: number | undefined, y: number | undefined) => lerp(x ?? 0, y ?? 0, t);
   const m2 = (x?: [number, number], y?: [number, number]): [number, number] | undefined => (x && y ? [lerp(x[0], y[0], t), lerp(x[1], y[1], t)] : (y ?? x));
-  return { view: lerp(a.view ?? 1, b.view ?? 1, t), lean: m(a.lean, b.lean), head: m(a.head, b.head), armR: m2(a.armR, b.armR), armL: m2(a.armL, b.armL), legR: m2(a.legR, b.legR), legL: m2(a.legL, b.legL), footR: m(a.footR, b.footR), footL: m(a.footL, b.footL), lift: m(a.lift, b.lift) };
+  return { view: lerp(a.view ?? 1, b.view ?? 1, t), lean: m(a.lean, b.lean), head: m(a.head, b.head), armR: m2(a.armR, b.armR), armL: m2(a.armL, b.armL), legR: m2(a.legR, b.legR), legL: m2(a.legL, b.legL), footR: m(a.footR, b.footR), footL: m(a.footL, b.footL), lift: m(a.lift, b.lift), thighK: lerp(a.thighK ?? 1, b.thighK ?? 1, t) };
 };

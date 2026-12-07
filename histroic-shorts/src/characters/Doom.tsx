@@ -10,12 +10,13 @@ const TUNIC = smooth([[-0.46, 1.8], [-0.2, 1.88], [0.2, 1.88], [0.46, 1.8], [0.4
 const TUNIC_SHADE = smooth([[0.1, 1.84], [0.44, 1.78], [0.4, 1.3], [0.36, 0.74], [0.22, 0.62], [0.24, 1.2]], 2);
 const BELT = smooth(rect(-0.42, 1.04, 0.42, 1.17), 1);
 const LEG_L = smooth([[-0.3, 0.78], [-0.04, 0.78], [-0.05, 0.3], [-0.28, 0.3]], 1);
-// an armoured boot: a shaft, and a foot that turns outward with a toe cap and a dark sole
-const BOOT_L = smooth([[-0.315, 0.4], [-0.025, 0.4], [-0.03, 0.2], [-0.02, 0.0], [-0.56, 0.0], [-0.6, 0.055], [-0.56, 0.13], [-0.43, 0.185], [-0.32, 0.24]], 1);
-const BOOT_SHADE_L = smooth([[-0.12, 0.39], [-0.03, 0.39], [-0.035, 0.2], [-0.03, 0.045], [-0.16, 0.045], [-0.14, 0.2]], 1);
+// an armoured boot seen from the front: the shaft, and the foot pointing at the viewer (a rounded toe box, a steel toe
+// cap, a dark sole)
+const BOOT_L = smooth([[-0.315, 0.4], [-0.025, 0.4], [-0.03, 0.2], [-0.005, 0.12], [0.0, 0.04], [-0.03, 0.0], [-0.31, 0.0], [-0.34, 0.04], [-0.335, 0.12], [-0.31, 0.2]], 1);
+const BOOT_SHADE_L = smooth([[-0.12, 0.39], [-0.03, 0.39], [-0.035, 0.2], [-0.012, 0.11], [-0.025, 0.045], [-0.12, 0.045], [-0.11, 0.2]], 1);
 const BOOT_CUFF_L = smooth([[-0.33, 0.43], [-0.015, 0.43], [-0.02, 0.34], [-0.325, 0.34]], 1);
-const TOE_L = smooth([[-0.42, 0.17], [-0.55, 0.12], [-0.59, 0.055], [-0.42, 0.045]], 1);
-const SOLE_L: Pt[] = [[-0.59, 0.045], [-0.02, 0.045], [-0.02, 0.0], [-0.56, 0.0]];
+const TOE_L = smooth([[-0.26, 0.15], [-0.09, 0.15], [-0.055, 0.09], [-0.09, 0.05], [-0.26, 0.05], [-0.295, 0.09]], 1);
+const SOLE_L: Pt[] = [[-0.335, 0.045], [-0.005, 0.045], [-0.03, 0.0], [-0.31, 0.0]];
 const PAULDRON = ellipse(0, 0.02, 0.15, 0.13, 14);
 const UPPER = smooth([[-0.11, 0.06], [0.11, 0.06], [0.1, -0.38], [-0.1, -0.38]], 2);
 const LOWER = smooth([[-0.1, 0.04], [0.1, 0.04], [0.085, -0.22], [-0.085, -0.22]], 2);
@@ -131,8 +132,7 @@ export const Doom: React.FC<DoomProps> = ({
                 <InkShape pts={BOOT_SHADE_L} fill={C.steelShade} ink={0} z={0.0052} />
                 <InkShape pts={TOE_L} fill="#E4E8F2" ink={0.012} boil={boil} z={0.0056} seed={`${name}-toe${s}`} />
                 <InkShape pts={SOLE_L} fill={C.steelDark} ink={0} z={0.006} />
-                <Ribbon pts={[[-0.32, 0.235], [-0.2, 0.2], [-0.04, 0.2]]} width={0.014} z={0.0064} />
-                <Ribbon pts={[[-0.42, 0.175], [-0.4, 0.05]]} width={0.012} z={0.0064} />
+                <Ribbon pts={[[-0.315, 0.205], [-0.17, 0.185], [-0.03, 0.205]]} width={0.014} z={0.0064} />
               </>
             ) : null}
             <InkShape pts={BOOT_CUFF_L} fill={col(C.steelShade)} z={0.0068} {...sh(`bootcuff${s}`)} />

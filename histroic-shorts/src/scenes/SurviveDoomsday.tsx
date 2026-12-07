@@ -27,6 +27,8 @@ export const SURVIVE_TOTAL_FRAMES = C.end;
 
 type Dir = "left" | "right" | "up" | "down";
 const GREEN = "#7DFF5A";
+/** Captions sit a little below the middle of the frame. */
+const CAP_Y = 0.6;
 const hot = (col: string, k: number) => new THREE.Color(col).multiplyScalar(k);
 const add3 = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const mix3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
@@ -583,7 +585,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
   const ROW_Z = 1.6;
   const THREE_AT: [HeroWho, V3][] = [
     ["steveciv", [-1.25, 0, ROW_Z]],
-    ["loki", [0, 0, ROW_Z + 0.35]],
+    ["lokigod", [0, 0, ROW_Z + 0.35]],
     ["magneto2", [1.25, 0, ROW_Z]],
   ];
   const hook = () => {
@@ -600,20 +602,21 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const handL = dHand(D0, -1, armL, foreL, 0.62);
     // the camera: close on Doom and creeping in, then one long eased crane back over the three, then a slow orbit
     const FACE: V3 = [0.4, DAIS_H + 2.11 * DS - 1.0, DAIS_Z];
-    const ROW: V3 = [0, 3.68, -0.5];
+    const ROW: V3 = [0, 4.45, -0.6];
     const cam = ending
       ? orbCam(F, [
-          { f: tE, at: add3(ROW, [0, -0.1, 0]), yaw: -9, dist: 10.8, h: -0.7, roll: 1.5 },
-          { f: C.make - 4, at: add3(ROW, [0, 0, 0]), yaw: -3, dist: 10.2, h: -0.66, roll: 0.5 },
-          { f: C.end, at: FACE, yaw: 7, dist: 4.7, h: 0.7, roll: -2.5 },
+          { f: tE, at: add3(ROW, [0, -0.1, 0]), yaw: -8, dist: 12.4, h: -1.0, roll: 1.5 },
+          { f: C.make - 4, at: ROW, yaw: -2, dist: 11.6, h: -1.0, roll: 0.5 },
+          { f: C.end, at: FACE, yaw: 10, dist: 5.3, h: 0.8, roll: -4 },
         ])
       : orbCam(F, [
-          { f: 0, at: FACE, yaw: 7, dist: 4.7, h: 0.7, roll: -2.5 },
-          { f: tSv - 8, at: add3(FACE, [-0.05, 0, 0]), yaw: 4, dist: 4.2, h: 0.62, roll: -1.5 },
-          { f: tSv + 26, at: ROW, yaw: -5, dist: 11.0, h: -0.68, roll: 1 },
-          { f: C.steve + 12, at: add3(ROW, [0, -0.1, 0]), yaw: 4, dist: 10.1, h: -0.62, roll: -0.5 },
+          { f: 0, at: FACE, yaw: 10, dist: 5.3, h: 0.8, roll: -4 },
+          { f: tSv - 6, at: add3(FACE, [-0.05, 0, 0]), yaw: 4, dist: 4.0, h: 0.6, roll: -1 },
+          { f: tSv + 10, at: ROW, yaw: -4, dist: 11.8, h: -1.0, roll: 1 },
+          { f: tDd, at: ROW, yaw: 1, dist: 11.2, h: -1.0, roll: 0 },
+          { f: C.steve + 12, at: add3(ROW, [0, -0.1, 0]), yaw: 6, dist: 10.4, h: -0.95, roll: -1 },
         ]);
-    const pull = ending ? 1 - e5((F - (C.make - 4)) / (C.end - C.make + 4)) : e5((F - (tSv - 8)) / 34);
+    const pull = ending ? 1 - e5((F - (C.make - 4)) / (C.end - C.make + 4)) : e5((F - (tSv - 6)) / 16);
     const pos = cam.position;
     const la = cam.lookAt;
     const ring = u(tAv - 1, tAv + 5) * (1 + 0.6 * hit(tAv, 5));
@@ -621,12 +624,12 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const moods: Record<string, Partial<HeroProps>> = ending
       ? {
           steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12 },
-          loki: { mood: F >= C.who ? "wide" : "neutral", armR: 12, armL: 12 },
+          lokigod: { mood: F >= C.who ? "wide" : "neutral", armR: 12, armL: 12 },
           magneto2: { mood: "angry", armR: 30, armL: 30, wind: 0.3 },
         }
       : {
           steveciv: { mood: "angry", facing: -1, armR: 34, armL: 12, expr: F >= tDd && F < tDd + 14 ? "grit" : undefined },
-          loki: { mood: F >= tAv ? "wide" : "neutral", armR: 12, armL: 12 },
+          lokigod: { mood: F >= tAv ? "wide" : "neutral", armR: 12, armL: 12 },
           magneto2: { mood: "angry", armR: 22 + 28 * u(tDd, tDd + 8), armL: 22 + 28 * u(tDd, tDd + 8), wind: 0.3 + 0.5 * hit(tDd, 8) },
         };
     return (
@@ -634,7 +637,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         <CineStage {...stage} look="lit" cardLight={{ tint: "#C8CEE8", key: [-5, 6, 10], keyK: 0.4, rim: "#A8C0FF", rimDir: [2, 9, -14], rimK: 0.65 }} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: lerp(cam.dist, Math.hypot(pos[0], pos[1] - 2.4, pos[2] - ROW_Z), pull), blur: 4, k: 1.1, far: 0.12 }} flash={0.06 * hit(0, 3) + 0.1 * hit(tDd, 4)} flashColor="#E8FFE0" punch={easePunch(F, tDd - 1, 0.045)} shake={addShake(addShake(shake(F, 0, { amp: 7, dur: 10, seed: "h0" }), shake(F, tAv, { amp: 4, dur: 8, seed: "h1" })), shake(F, tDd, { amp: 11, dur: 12, seed: "h2" }))}>
           <Hall frame={F} flash={flash} fire={1 + 0.8 * hit(tDd, 8)} />
           {DM({ armR, foreR, armL, foreL, eyeGlow: 0.85 + 0.15 * hit(0, 8) + 0.15 * hit(tDd, 8), magic: 0.85 + 0.15 * Math.sin(F * 0.6), wind: 0.3 + 0.7 * hit(tDd, 10) }, D0)}
-          <Flare at={handR} size={1.0 + 0.25 * Math.sin(F * 1.1) + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8} />
+          <Flare at={handR} size={1.0 + 0.25 * Math.sin(F * 1.1) + 1.2 * hit(tDd, 8) + 1.4 * hit(0, 7)} color={GREEN} power={2.4} k={0.8} />
           <pointLight position={add3(handR, [0, 0, 0.8])} color={GREEN} intensity={14 + 30 * hit(tDd, 8)} distance={8} decay={1.5} />
           {F >= tDd ? <Flare at={handL} size={1.0 + 1.2 * hit(tDd, 8)} color={GREEN} power={2.4} k={0.8 * (ending ? 1 - e5((F - C.make) / 10) : 1)} /> : null}
           {THREE_AT.map(([who, at]) => man(who, at, { ...moods[who], glow: 0.4, frame: f2 }))}
@@ -649,8 +652,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           ))}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.38} seed={f2} color="#E8FFE0" inner={440} count={20} thickness={1.3} opacity={0.6 * hit(tDd, 7)} />
-        <Caption lines={["WHO MIGHT NOT", "*SURVIVE*", "*DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={0.5} size={104} highlight={GREEN} />
-        <Caption lines={["SO WHO", "DOESN'T MAKE", "IT *OUT?*"]} start={C.who - 2} end={C.end - 3} y={0.5} size={104} highlight={GREEN} />
+        <Caption lines={["WHO MIGHT NOT", "*SURVIVE DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={CAP_Y} size={96} highlight={GREEN} />
+        <Caption lines={["SO WHO DOESN'T", "MAKE IT *OUT?*"]} start={C.who - 2} end={C.end - 3} y={CAP_Y} size={100} highlight={GREEN} />
       </>
     );
   };
@@ -678,8 +681,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           {man("steveciv", ST, { item: false, mood: smile ? "smirk" : "neutral", armR: 10, armL: 12, frame: f2 })}
           {man("son", SON, { mood: smile ? "smirk" : "neutral", armR: 8, armL: 10, frame: f2 + 5 })}
         </CineStage>
-        <Caption lines={["*STEVE ROGERS*"]} start={C.steveW - 2} end={tCame - 2} y={0.5} size={118} highlight="#FFC83A" />
-        <Caption lines={["CAME BACK", "WITH A *FAMILY*"]} start={tCame - 2} end={C.brutal + 10} y={0.5} size={106} highlight="#FFC83A" />
+        <Caption lines={["*STEVE ROGERS*"]} start={C.steveW - 2} end={tCame - 2} y={CAP_Y} size={118} highlight="#FFC83A" />
+        <Caption lines={["CAME BACK", "WITH A *FAMILY*"]} start={tCame - 2} end={C.brutal + 10} y={CAP_Y} size={106} highlight="#FFC83A" />
       </>
     );
   };
@@ -786,8 +789,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       { f: tW + 8, at: [1.15, 2.85, -0.9], yaw: -6, dist: 7.8, h: -0.85, roll: -1.5 },
       { f: tH, at: [1.1, 2.8, -0.9], yaw: -8, dist: 7.5, h: -0.85, roll: -1.5 },
       { f: tT, at: [-1.3, 1.5, -0.4], yaw: -12, dist: 6.9, h: -0.55, roll: 1.5 },
-      { f: tB - 2, at: [-1.4, 2.4, -0.6], yaw: -16, dist: 7.2, h: -0.9, roll: 1 },
-      { f: C.loki + 16, at: [-1.38, 2.45, -0.6], yaw: -19, dist: 6.7, h: -0.95, roll: 2 },
+      { f: tB - 2, at: [-1.4, 3.25, -0.6], yaw: -16, dist: 7.4, h: -1.3, roll: 1 },
+      { f: C.loki + 16, at: [-1.38, 3.3, -0.6], yaw: -19, dist: 6.9, h: -1.35, roll: 2 },
     ]);
     const pos = cam.position;
     const focusAt = F < tS ? S0 : F < tT ? mix3(S0, dAt, 0.4) : mix3([HX, 0, -0.25], dAt, 0.5);
@@ -857,21 +860,23 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         </CineStage>
         <SpeedLines cx={0.5} cy={0.45} seed={f2} color="#E8F6FF" inner={420} count={18} thickness={1.2} opacity={0.5 * hit(tH, 6) + 0.5 * hit(tB, 7)} />
         <ActionWord text="WHAM!" x={w * 0.3} y={h * 0.2} start={tT} duration={16} size={180} rotate={-7} color="#FFD84A" />
-        <Caption lines={["CHRIS EVANS", "SAYS..."]} start={C.chris - 2} end={tW - 2} y={0.5} size={104} highlight="#A8DCFF" />
-        <Caption lines={["WHAT THEY DO", "TO *STEVE*"]} start={tW - 2} end={tT + 3} y={0.5} size={104} highlight="#A8DCFF" />
-        <Caption lines={["IS *BRUTAL*"]} start={tB - 6} end={C.loki + 10} y={0.5} size={132} highlight="#FF3A3A" />
+        <Caption lines={["CHRIS EVANS", "SAYS..."]} start={C.chris - 2} end={tW - 2} y={CAP_Y} size={104} highlight="#A8DCFF" />
+        <Caption lines={["WHAT THEY DO", "TO *STEVE*"]} start={tW - 2} end={tT + 3} y={CAP_Y} size={104} highlight="#A8DCFF" />
+        <Caption lines={["IS *BRUTAL*"]} start={tB - 6} end={C.loki + 10} y={CAP_Y} size={132} highlight="#FF3A3A" />
       </>
     );
   };
 
   // ============================================================ LOKI: at the end of time, holding every timeline together
-  const LK: V3 = [0, 0.6, -0.3];
-  const lp = (p: Pose): Pose => ({ view: 0, ...p });
+  // Loki sits on the throne (the last shot of Loki season 2): thighs toward us, shins down to the platform
+  const LK: V3 = [0, 0.6, -1.22];
+  const lp = (p: Pose): Pose => ({ view: 0, thighK: 0.3, legR: [7, 1], legL: [-7, -1], ...p });
   const LP = {
-    hold: lp({ lean: 0, head: -3, armR: raise(98, 1), armL: raise(98, -1), legR: [9, 1], legL: [-9, -1] }),
-    strain: lp({ lean: 0, head: -9, armR: raise(118, 1), armL: raise(118, -1), legR: [13, 3], legL: [-13, -3] }),
-    pull: lp({ lean: 2, head: 5, armR: raise(104, 1), armL: raise(104, -1), legR: [15, 4], legL: [-15, -4] }),
+    hold: lp({ lean: 0, head: -3, armR: raise(98, 1), armL: raise(98, -1) }),
+    strain: lp({ lean: 0, head: -9, armR: raise(118, 1), armL: raise(118, -1), legR: [10, 2], legL: [-10, -2] }),
+    pull: lp({ lean: 2, head: 5, armR: raise(104, 1), armL: raise(104, -1), legR: [11, 2], legL: [-11, -2] }),
   };
+  const LSEAT = heroJoints("lokigod", LP.hold).hip[1] - 0.01;
   const loki = () => {
     const t0 = C.loki;
     const tH = C.holding;
@@ -885,7 +890,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       [tG + 3, LP.pull, "snap"],
       [tG + 12, mixPose(LP.pull, LP.strain, 0.4)],
     ]);
-    const J = heroJoints("loki", pose);
+    const J = heroJoints("lokigod", pose);
     const handR: V3 = add3(LK, [J.armR.ha[0], J.armR.ha[1], 0.1]);
     const handL: V3 = add3(LK, [J.armL.ha[0], J.armL.ha[1], 0.1]);
     // the strands run back from his hands into one trunk; on "timeline" they branch out across the void
@@ -894,11 +899,11 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const strain = F >= tH ? 0.15 * Math.sin(F * 1.7) * (1 - e5((F - tG) / 10)) : 0;
     const k = 0.85 + 0.25 * hit(tH, 6) + 0.35 * hit(tL, 10) + 0.6 * hit(tG, 8) + strain;
     const cam = orbCam(F, [
-      { f: t0, at: [0.05, 3.85, -0.6], yaw: 10, dist: 3.7, h: -1.3, roll: -2 },
-      { f: tH - 6, at: [0, 3.95, -0.6], yaw: 5, dist: 3.4, h: -1.4, roll: -1 },
-      { f: tH + 14, at: [0, 3.9, -1.0], yaw: -6, dist: 8.0, h: -1.3, roll: 1 },
-      { f: tL + 14, at: [0, 5.4, -2.5], yaw: -8, dist: 13, h: -2.2, roll: 1.5 },
-      { f: C.sky + 16, at: [0, 5.5, -2.6], yaw: -12, dist: 12.4, h: -2.2, roll: 2 },
+      { f: t0, at: [0.05, 2.3, -1.5], yaw: 10, dist: 3.6, h: -0.5, roll: -2 },
+      { f: tH - 6, at: [0, 2.35, -1.5], yaw: 5, dist: 3.3, h: -0.55, roll: -1 },
+      { f: tH + 6, at: [0, 4.9, -2.4], yaw: -6, dist: 9.5, h: -2.6, roll: 1 },
+      { f: tL + 14, at: [0, 5.6, -3.0], yaw: -8, dist: 13, h: -3.6, roll: 1.5 },
+      { f: C.sky + 16, at: [0, 5.7, -3.0], yaw: -12, dist: 12.4, h: -3.6, roll: 2 },
     ]);
     const pos = cam.position;
     const focus = Math.hypot(pos[0] - LK[0], pos[1] - 2.4, pos[2] - LK[2]);
@@ -906,18 +911,18 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     return (
       <>
         <CineStage sky="#04050A" look="lit" cardLight={{ tint: "#D8E4F0", tintK: 1 + 0.4 * hit(tG, 8), key: [-0.5, 0.5, 1], keyK: 0.35, rim: "#8CFFB0", rimDir: [0, 6, -5], rimK: 0.9 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[18, 60]} fogColor="#0A0C18" lens={{ focus, blur: 3.5, k: 1.0, far: 0.1 }} flash={0.05 * hit(tL, 5) + 0.1 * hit(tG, 5)} flashColor="#E0FFE8" punch={easePunch(F, tG - 1, 0.035)} shake={addShake(shake(F, tH, { amp: 3, dur: 8, seed: "l0" }), shake(F, tG, { amp: 9, dur: 11, seed: "l1" }))}>
-          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} />
+          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} seat={LSEAT} />
           <Timelines handL={handL} handR={handR} grow={grow} wave={wave} k={k} t={F} />
-          {man("loki", LK, { pose, ...lMood, glow: 0.4 + 0.4 * k, wind: 0.25 + 0.5 * hit(tG, 10), frame: f2 })}
+          {man("lokigod", LK, { pose, ...lMood, glow: 0.4 + 0.4 * k, wind: 0.25 + 0.5 * hit(tG, 10), frame: f2 })}
           {[handR, handL].map((hp, i) => (
             <Flare key={`lh${i}`} at={add3(hp, [0, 0, 0.12])} size={0.55 + 0.15 * Math.sin(F * 1.3 + i) + 0.5 * hit(tG, 8)} color="#B8FFD0" power={2.2} k={0.85} />
           ))}
           {F >= tG && F < tG + 16 ? <Flare at={[0, 6.5, -3.8]} size={6 + 10 * ((F - tG) / 16)} color="#9AFFC8" power={1.6} k={0.6 * (1 - (F - tG) / 16)} /> : null}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.45} seed={f2} color="#E0FFE8" inner={420} count={18} thickness={1.2} opacity={0.5 * hit(tG, 7)} />
-        <Caption lines={["*LOKI*"]} start={C.lokiW - 2} end={tH - 3} y={0.5} size={140} highlight="#8CFFB0" />
-        <Caption lines={["HOLDING EVERY", "*TIMELINE*"]} start={tH - 3} end={tG - 2} y={0.5} size={104} highlight="#8CFFB0" />
-        <Caption lines={["*TOGETHER*"]} start={tG - 2} end={C.sky + 10} y={0.5} size={124} highlight="#8CFFB0" />
+        <Caption lines={["*LOKI*"]} start={C.lokiW - 2} end={tH - 4} y={CAP_Y} size={140} highlight="#8CFFB0" />
+        <Caption lines={["HOLDING EVERY", "*TIMELINE*"]} start={tH + 4} end={tG - 2} y={CAP_Y} size={104} highlight="#8CFFB0" />
+        <Caption lines={["*TOGETHER*"]} start={tG - 2} end={C.sky + 10} y={CAP_Y} size={124} highlight="#8CFFB0" />
       </>
     );
   };
@@ -978,8 +983,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
             F >= (t as number) && F < (t as number) + 18 ? <Flare key={`ar${i}`} at={at as V3} size={(sz as number) * (0.6 + 0.8 * ((F - (t as number)) / 18))} color="#E8D8FF" power={1.6} k={0.7 * (1 - (F - (t as number)) / 18)} /> : null,
           )}
         </CineStage>
-        <Caption lines={["IN THE TRAILER,"]} start={t0 - 2} end={tW - 2} y={0.5} size={104} highlight="#C8A8FF" />
-        <Caption lines={["OTHER *WORLDS*", "FILL THE *SKY*"]} start={tW - 2} end={C.magneto + 10} y={0.5} size={110} highlight="#C8A8FF" />
+        <Caption lines={["IN THE TRAILER,"]} start={t0 - 2} end={tW - 2} y={CAP_Y} size={104} highlight="#C8A8FF" />
+        <Caption lines={["OTHER *WORLDS*", "FILL THE *SKY*"]} start={tW - 2} end={C.magneto + 10} y={CAP_Y} size={110} highlight="#C8A8FF" />
       </>
     );
   };
@@ -1028,8 +1033,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         <CineStage sky="#1A1210" look="lit" cardLight={studyLight} exposure={1.05} bloom={0.55} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: Math.hypot(pos[0], pos[1] - m.face, pos[2] + 1.22), blur: 4.5, k: 1.1, far: 0.3 }} punch={easePunch(F, C.magnetoW - 1, 0.03)}>
           {studyCast(MP.sit, { mood: F >= tT ? "smirk" : "neutral" }, null)}
         </CineStage>
-        <Caption lines={["*MAGNETO*"]} start={C.magnetoW - 2} end={tT - 4} y={0.5} size={132} highlight="#C8A8FF" />
-        <Caption lines={["THE TEASER BRINGS", "HIM *BACK*"]} start={tT - 4} end={C.xavier + 6} y={0.5} size={100} highlight="#C8A8FF" />
+        <Caption lines={["*MAGNETO*"]} start={C.magnetoW - 2} end={tT - 4} y={CAP_Y} size={132} highlight="#C8A8FF" />
+        <Caption lines={["THE TEASER BRINGS", "HIM *BACK*"]} start={tT - 4} end={C.xavier + 6} y={CAP_Y} size={100} highlight="#C8A8FF" />
       </>
     );
   };
@@ -1058,8 +1063,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           {qGlow > 0.01 ? <Flare at={add3(qAt, [0, 0.08, 0])} size={0.35 + 0.1 * Math.sin(F * 1.3)} color="#C8A8FF" power={2.2} k={0.85 * qGlow} /> : null}
           {qGlow > 0.01 ? <pointLight position={add3(qAt, [0, 0.15, 0])} color="#B890FF" intensity={3 * qGlow} distance={2} decay={1.5} /> : null}
         </CineStage>
-        <Caption lines={["TO *XAVIER*"]} start={tX + 6} end={tG - 2} y={0.5} size={124} highlight="#8AD8FF" />
-        <Caption lines={["FOR A GAME", "OF *CHESS*"]} start={tG - 2} end={C.rumor + 10} y={0.5} size={110} highlight="#8AD8FF" />
+        <Caption lines={["TO *XAVIER*"]} start={tX + 6} end={tG - 2} y={CAP_Y} size={124} highlight="#8AD8FF" />
+        <Caption lines={["FOR A GAME", "OF *CHESS*"]} start={tG - 2} end={C.rumor + 10} y={CAP_Y} size={110} highlight="#8AD8FF" />
       </>
     );
   };
@@ -1171,9 +1176,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         {F >= C.rumorW - 2 ? (
           <div style={{ position: "absolute", left: w * 0.5, top: h * 0.12, transform: `translate(-50%, -50%) rotate(-8deg) scale(${1 + 0.6 * hit(C.rumorW - 2, 3)})`, border: "10px solid #E8202A", borderRadius: 18, padding: "6px 34px", color: "#E8202A", fontFamily: COMIC_FONT, fontSize: 92, letterSpacing: 6, background: "rgba(20,8,10,0.55)", textShadow: "0 0 2px #000" }}>RUMOR</div>
         ) : null}
-        <Caption lines={["AND ONE", "*RUMOR* SAYS"]} start={t0 + 4} end={tD - 2} y={0.5} size={104} highlight="#FF3A3A" />
-        <Caption lines={["HE *DIES*"]} start={tD - 2} end={tF - 2} y={0.5} size={128} highlight="#FF3A3A" />
-        <Caption lines={["FIGHTING *DOOM*"]} start={tF - 2} end={C.three + 10} y={0.5} size={112} highlight={GREEN} />
+        <Caption lines={["AND ONE", "*RUMOR* SAYS"]} start={t0 + 4} end={tD - 2} y={CAP_Y} size={104} highlight="#FF3A3A" />
+        <Caption lines={["HE *DIES*"]} start={tD - 2} end={tF - 2} y={CAP_Y} size={128} highlight="#FF3A3A" />
+        <Caption lines={["FIGHTING *DOOM*"]} start={tF - 2} end={C.three + 10} y={CAP_Y} size={112} highlight={GREEN} />
       </>
     );
   };
@@ -1192,32 +1197,32 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           {man("steveciv", ST, { item: false, mood: "smirk", armR: 10, armL: 22, frame: f2 })}
           {man("son", SON, { mood: "smirk", armR: 8, armL: 10, frame: f2 + 5 })}
         </CineStage>
-        <Caption lines={["A *FATHER*."]} start={C.father - 2} end={C.guardian + 4} y={0.5} size={124} highlight="#FFC83A" />
+        <Caption lines={["A *FATHER*."]} start={C.father - 2} end={C.guardian + 4} y={CAP_Y} size={124} highlight="#FFC83A" />
       </>
     );
   };
   const guardian = () => {
     const pose = mixPose(LP.strain, LP.pull, 0.5);
-    const J = heroJoints("loki", pose);
+    const J = heroJoints("lokigod", pose);
     const handR: V3 = add3(LK, [J.armR.ha[0], J.armR.ha[1], 0.1]);
     const handL: V3 = add3(LK, [J.armL.ha[0], J.armL.ha[1], 0.1]);
     const cam = orbCam(F, [
-      { f: C.guardian - 4, at: [0, 5.3, -2.5], yaw: 10, dist: 12.6, h: -2.1, roll: -1.5 },
-      { f: C.old + 10, at: [0, 5.3, -2.5], yaw: 3, dist: 11.8, h: -2.1, roll: 0 },
+      { f: C.guardian - 4, at: [0, 5.6, -3.0], yaw: 10, dist: 13, h: -3.6, roll: -1.5 },
+      { f: C.old + 10, at: [0, 5.6, -3.0], yaw: 3, dist: 12.4, h: -3.6, roll: 0 },
     ]);
     const pos = cam.position;
     const k = 0.9 + 0.3 * hit(C.guardian, 8);
     return (
       <>
         <CineStage sky="#04050A" look="lit" cardLight={{ tint: "#D8E4F0", key: [-0.5, 0.5, 1], keyK: 0.35, rim: "#8CFFB0", rimDir: [0, 6, -5], rimK: 0.9 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[18, 60]} fogColor="#0A0C18" lens={{ focus: Math.hypot(pos[0] - LK[0], pos[1] - 2.4, pos[2] - LK[2]), blur: 3.5, k: 1.0, far: 0.1 }} punch={easePunch(F, C.guardian - 1, 0.025)}>
-          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} />
+          <EndOfTime frame={F} glow={0.75 + 0.25 * k} fg={[[-2.7, 1.5, 4.4], [3.1, 3.6, 5.2]]} seat={LSEAT} />
           <Timelines handL={handL} handR={handR} grow={1} wave={F >= C.guardian - 2 ? -0.15 + 1.5 * ((F - C.guardian + 2) / 22) : -1} k={k} t={F} />
-          {man("loki", LK, { pose, mood: "neutral", glow: 0.7, wind: 0.25, frame: f2 })}
+          {man("lokigod", LK, { pose, mood: "neutral", glow: 0.7, wind: 0.25, frame: f2 })}
           {[handR, handL].map((hp, i) => (
             <Flare key={`gh${i}`} at={add3(hp, [0, 0, 0.12])} size={0.55 + 0.15 * Math.sin(F * 1.3 + i)} color="#B8FFD0" power={2.2} k={0.85} />
           ))}
         </CineStage>
-        <Caption lines={["A *GUARDIAN*."]} start={C.guardian - 2} end={C.old - 4} y={0.5} size={120} highlight="#8CFFB0" />
+        <Caption lines={["A *GUARDIAN*."]} start={C.guardian - 2} end={C.old - 4} y={CAP_Y} size={120} highlight="#8CFFB0" />
       </>
     );
   };
@@ -1239,7 +1244,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           <Flare at={add3(palm, [0, 0.1, 0.05])} size={0.4 + 0.08 * Math.sin(F * 1.2)} color="#C8A8FF" power={2.2} k={0.8 * kq} />
           <pointLight position={add3(palm, [0, 0.1, 0.3])} color="#B890FF" intensity={4 * kq} distance={2.5} decay={1.5} />
         </CineStage>
-        <Caption lines={["AND AN OLD", "*VILLAIN*."]} start={C.old - 4} end={C.endL + 8} y={0.5} size={110} highlight="#C8A8FF" />
+        <Caption lines={["AND AN OLD", "*VILLAIN*."]} start={C.old - 4} end={C.endL + 8} y={CAP_Y} size={110} highlight="#C8A8FF" />
       </>
     );
   };

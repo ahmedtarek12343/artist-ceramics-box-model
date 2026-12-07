@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod";
 
 export type HeroProps = {
   who: HeroWho;
@@ -1722,6 +1722,79 @@ const DEFS: Record<HeroWho, Def> = {
       ];
     },
     top: (c, x) => [...drawHeroFront(c, heroFace(LOKI_FACE, { ...x, glow: 0 }, "#6AFF8A", "#FFFFFF"))],
+  },
+  // Loki as the last shot of Loki season 2 leaves him on the throne at the end of time: black and green leather with gold
+  // trim, a long green cape, the golden horned helmet, his hair long and slicked back under it.
+  lokigod: {
+    h: 1.0,
+    arms: [10, 10],
+    stance: { legR: [7, 0], legL: [-7, 0] },
+    look: { kind: "civ", torso: "#1C3424", arm: "#16191A", fore: "#1E3A28", hand: "#141416", leg: "#141618", shin: "#141618", foot: "#0C0C0E", skin: "#F0CFB8", hair: "#F0CFB8", hairStyle: "bald", build: 0.94, ...HEAD_FIT },
+    gc: "#6AFF8A",
+    under: (c, x) => [...capeFlow(c, x, "#1E5A30", 1.08, "#0E2A16"), ...maneBack(c, LOKI_FACE.hairColor, LOKI_FACE.hairDark!, x.L.sway)],
+    over: (c) => {
+      const sp = c.S.sp;
+      const G = "#D4A830";
+      const GD = "#8A6A18";
+      const GR = "#2A6A3A";
+      const BK = "#121416";
+      const kR = c.S.legR.knee;
+      const kL = c.S.legL.knee;
+      const hip = c.S.hip;
+      const b = sp(0, 0.16);
+      return [
+        torsoShade(c, "#1C3424"),
+        // black leather over the green: a deep V of black down the chest, framed in gold
+        c.detail([sp(-0.2, 1.0), sp(-0.07, 1.02), sp(0, 0.66), sp(0.07, 1.02), sp(0.2, 1.0), sp(0.2, 0.62), sp(0, 0.4), sp(-0.2, 0.62)], BK, "vest", 0.01, 1),
+        c.detail([sp(-0.07, 1.02), sp(0.07, 1.02), sp(0, 0.66)], GR, "chestv", 0.008, 1),
+        ln(c, [sp(-0.07, 1.02), sp(0, 0.66), sp(0.07, 1.02)], 0.016, "vgold", G),
+        ln(c, [sp(-0.2, 0.62), sp(0, 0.4), sp(0.2, 0.62)], 0.014, "vlow", G),
+        // gold studs down the leather
+        ...[0.86, 0.72].flatMap((t, i) => [-1, 1].map((sd) => c.detail(ellipse(sp(sd * 0.13, t)[0], sp(sd * 0.13, t)[1], 0.014, 0.014, 8), G, `stud${i}${sd}`, 0.004))),
+        // the belt and its buckle
+        c.detail([sp(-0.2, 0.22), sp(0.2, 0.22), sp(0.198, 0.11), sp(-0.198, 0.11)], BK, "belt", 0.01, 1),
+        c.detail([[b[0] - 0.055, b[1] + 0.045], [b[0] + 0.055, b[1] + 0.045], [b[0] + 0.04, b[1] - 0.045], [b[0] - 0.04, b[1] - 0.045]], G, "buckle", 0.008, 0),
+        c.detail([[b[0] - 0.03, b[1] + 0.022], [b[0] + 0.03, b[1] + 0.022], [b[0] + 0.02, b[1] - 0.022], [b[0] - 0.02, b[1] - 0.022]], GD, "buckin", 0, 0),
+        // the long coat skirt split down the middle, two green tails over the thighs edged in gold
+        ...[-1, 1].map((sd) => {
+          const k = sd > 0 ? kR : kL;
+          return c.detail([sp(sd * 0.01, 0.11), sp(sd * 0.205, 0.11), [k[0] + sd * 0.12, k[1] - 0.06], [k[0] - sd * 0.02, k[1] - 0.1], [hip[0] + sd * 0.02, hip[1] - 0.12]], GR, `tail${sd}`, 0.01, 1);
+        }),
+        ...[-1, 1].map((sd) => {
+          const k = sd > 0 ? kR : kL;
+          return ln(c, [[k[0] + sd * 0.12, k[1] - 0.06], [k[0] - sd * 0.02, k[1] - 0.1]], 0.012, `tailg${sd}`, G);
+        }),
+        ...capeYoke(c, "#1E5A30", "#123A1E"),
+        // gold pauldron edges on the shoulders
+        ...[-1, 1].map((sd) => ln(c, [sp(sd * 0.14, 1.04), sp(sd * 0.25, 1.0), sp(sd * 0.29, 0.9)], 0.016, `paul${sd}`, G)),
+        ...boots(c, "#0C0C0E", undefined, "#141618"),
+        ...cuffs(c, G),
+      ];
+    },
+    top: (c, x) => {
+      const out: React.ReactNode[] = [...drawHeroFront(c, heroFace(LOKI_FACE, { ...x, glow: 0 }, "#6AFF8A", "#FFFFFF"))];
+      if (isSide(c)) return out;
+      const G = "#D4A830";
+      const GS = "#9A7418";
+      const GL = "#F4D870";
+      // the horns first (behind the helmet's edge), sweeping up and out, the tips turning in
+      for (const sd of [-1, 1]) {
+        const M = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [px * sd, py] as Pt);
+        out.push(c.shape(c.H(M([[0.07, 0.55], [0.17, 0.52], [0.25, 0.6], [0.32, 0.74], [0.35, 0.9], [0.33, 1.06], [0.27, 1.18], [0.265, 1.05], [0.27, 0.92], [0.24, 0.78], [0.18, 0.68], [0.1, 0.62]])), G, `horn${sd}`, { smoothing: 1 }));
+        out.push(c.detail(c.H(M([[0.17, 0.52], [0.25, 0.6], [0.32, 0.74], [0.35, 0.9], [0.33, 1.06], [0.27, 1.18], [0.3, 1.02], [0.3, 0.88], [0.26, 0.74], [0.19, 0.62]])), sd > 0 ? GS : mixHex(G, GS, 0.4), `hornsh${sd}`, 0, 1));
+        out.push(c.stroke(c.H(M([[0.12, 0.6], [0.2, 0.68], [0.25, 0.8], [0.27, 0.94]])), 0.01, `hornhi${sd}`, GL));
+      }
+      // the helmet: a gold cap to a point between the brows, guards down over the temples
+      out.push(c.shape(c.H([[-0.2, 0.33], [-0.214, 0.43], [-0.18, 0.52], [-0.1, 0.578], [0, 0.592], [0.1, 0.578], [0.18, 0.52], [0.214, 0.43], [0.2, 0.33], [0.16, 0.36], [0.07, 0.385], [0, 0.33], [-0.07, 0.385], [-0.16, 0.36]]), G, "helm", { smoothing: 0 }));
+      out.push(c.detail(c.H([[0.1, 0.578], [0.18, 0.52], [0.214, 0.43], [0.2, 0.33], [0.16, 0.36], [0.175, 0.45], [0.14, 0.53]]), GS, "helmsh"));
+      out.push(c.detail(c.H([[-0.03, 0.588], [0.03, 0.588], [0.014, 0.37], [0, 0.345], [-0.014, 0.37]]), GL, "ridge", 0.006));
+      for (const sd of [-1, 1]) {
+        const M = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [px * sd, py] as Pt);
+        out.push(c.shape(c.H(M([[0.2, 0.34], [0.16, 0.36], [0.165, 0.24], [0.15, 0.14], [0.19, 0.12], [0.215, 0.22]])), sd > 0 ? GS : G, `guard${sd}`, { smoothing: 0 }));
+      }
+      out.push(c.stroke(c.H([[-0.12, 0.52], [-0.05, 0.56]]), 0.012, "helmhi", GL));
+      return out;
+    },
   },
   // Ian McKellen's Magneto, the Doomsday suit: maroon tunic, a grey cape lined in burgundy, the comic-book helmet, an X buckle.
   magneto2: {

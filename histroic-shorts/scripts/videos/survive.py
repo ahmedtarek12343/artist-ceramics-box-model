@@ -27,7 +27,7 @@ def audio(C, FPS):
         ("thunder", C["chris"] + 13, .45, -0.2),       # Mjolnir slaps into his hand
         ("crackle", C["says"], .45, 0.1, dict(dur=.6)),  # lightning from the storm into the hammer
         ("clash", C["what"] + 1, .4, 0.2),             # his lightning breaks on Doom's force bubble
-        ("laser", C["steve2"] - 2, .55, 0.1, dict(dur=1.2)),  # Doom's blast (the Homelander heat-ray sample)
+        ("laser", C["steve2"] - 2, .3, 0.1, dict(dur=.45)),  # Doom's blast (the Homelander heat-ray sample)
         ("impact", C["time"], .6, -0.3),               # into the pickup
         ("boom", C["brutalW"], .6, 0.0),               # Doom drops over him: "brutal"
         ("stamp", C["lokiW"] - 2, .5, 0.0),            # LOKI
