@@ -91,6 +91,8 @@ export type Look = {
   hairStyle?: "short" | "long" | "bun" | "bald";
   /** 1 = heroic build, lower = slimmer. */
   build?: number;
+  /** Thigh width against the default (1). Below 1 the legs line up with the waist instead of bulging past it (front view). */
+  legW?: number;
   skirt?: string;
   /** Head size against the rig's own (1). Below 1 = taller, more heroic proportions. */
   headScale?: number;
@@ -247,11 +249,12 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const footDir: Pt = [L.toe[0] - L.ankle[0], L.toe[1] - L.ankle[1]];
     const heel: Pt = [L.ankle[0] - footDir[0] * 0.3, L.ankle[1] - footDir[1] * 0.3 - 0.02];
     const calfSide = side ? -1 : 0;
+    const lw = lerp(look.legW ?? 1, 1, view);
     return [
       shape(limb(heel, L.toe, 0.07, 0.05), c(look.foot), `${key}ft`),
-      shape(limb(L.hip, L.knee, 0.135 * b, 0.085 * b, 0.022 * b), c(look.leg), `${key}th`),
-      shape(limb(L.knee, L.ankle, 0.088 * b, 0.052, 0.03 * b, calfSide * 0.12), c(look.shin), `${key}sh`),
-      far && side ? null : detail(limb(L.hip, L.knee, 0.06 * b, 0.04 * b, 0.01, side ? -0.55 : 0.5), dark(look.leg), `${key}ths`),
+      shape(limb(L.hip, L.knee, 0.135 * b * lw, 0.085 * b * lerp(lw, 1, 0.3), 0.022 * b), c(look.leg), `${key}th`),
+      shape(limb(L.knee, L.ankle, 0.088 * b * lerp(lw, 1, 0.45), 0.052, 0.03 * b, calfSide * 0.12), c(look.shin), `${key}sh`),
+      far && side ? null : detail(limb(L.hip, L.knee, 0.06 * b * lw, 0.04 * b * lw, 0.01, side ? -0.55 : 0.5), dark(look.leg), `${key}ths`),
       far && side ? null : detail(limb(L.knee, L.ankle, 0.04 * b, 0.02, 0.012, side ? -0.6 : 0.5), dark(look.shin), `${key}shs`),
       look.kind !== "civ" && !mono ? detail(limb(reach(L.knee, 0, 0), add(L.knee, [(L.ankle[0] - L.knee[0]) * 0.16, (L.ankle[1] - L.knee[1]) * 0.16]), 0.09 * b, 0.086 * b, 0, calfSide * 0.1), c(look.leg), `${key}cuff`) : null,
     ];

@@ -1706,8 +1706,8 @@ const DEFS: Record<HeroWho, Def> = {
   magneto2: {
     h: 1.0,
     arms: [16, 16],
-    stance: { legR: [7, 0], legL: [-7, 0] },
-    look: { kind: "civ", torso: "#7A1A28", arm: "#7A1A28", fore: "#5A0E1C", hand: "#5A0E1C", leg: "#6A1622", shin: "#5A0E1C", foot: "#4A0A16", skin: "#EAC2A6", hair: "#EAC2A6", hairStyle: "bald", build: 0.95, ...HEAD_FIT },
+    stance: { legR: [10, 1], legL: [-10, -1] },
+    look: { kind: "civ", torso: "#7A1A28", arm: "#7A1A28", fore: "#5A0E1C", hand: "#5A0E1C", leg: "#4E1220", shin: "#4E1220", foot: "#3A0A14", skin: "#EAC2A6", hair: "#EAC2A6", hairStyle: "bald", build: 0.95, ...HEAD_FIT },
     gc: "#C8A8FF",
     under: (c, x) => capeFlow(c, x, "#6E6E7A", 1.12, "#5A1222"),
     over: (c) => {
@@ -1732,14 +1732,13 @@ const DEFS: Record<HeroWho, Def> = {
       if (isSide(c)) return out;
       const RD = "#8E1C2C";
       const RS = "#5A0E1A";
-      // the helmet: a dome down to a point between the brows, guards over the cheeks, two fins at the temples
+      // the helmet: a dome down to a point between the brows, guards over the cheeks
       out.push(c.shape(c.H([[-0.205, 0.29], [-0.218, 0.41], [-0.186, 0.515], [-0.1, 0.582], [0, 0.598], [0.1, 0.582], [0.186, 0.515], [0.218, 0.41], [0.205, 0.29], [0.152, 0.302], [0.14, 0.34], [0.064, 0.352], [0, 0.306], [-0.064, 0.352], [-0.14, 0.34], [-0.152, 0.302]]), RD, "helm", { smoothing: 0 }));
       out.push(c.detail(c.H([[0.1, 0.582], [0.186, 0.515], [0.218, 0.41], [0.205, 0.29], [0.152, 0.302], [0.17, 0.42], [0.13, 0.52]]), RS, "helmsh"));
       out.push(c.detail(c.H([[-0.03, 0.594], [0.03, 0.594], [0.016, 0.36], [0, 0.33], [-0.016, 0.36]]), "#B8384A", "ridge", 0.008));
       for (const sd of [-1, 1]) {
         const M = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [px * sd, py] as Pt);
         out.push(c.shape(c.H(M([[0.205, 0.3], [0.152, 0.302], [0.15, 0.2], [0.134, 0.1], [0.112, 0.04], [0.17, 0.03], [0.214, 0.12], [0.226, 0.22]])), sd > 0 ? RS : RD, `guard${sd}`, { smoothing: 0 }));
-        out.push(c.shape(c.H(M([[0.205, 0.44], [0.29, 0.5], [0.3, 0.46], [0.236, 0.36]])), RD, `fin${sd}`, { smoothing: 0 }));
       }
       out.push(c.stroke(c.H([[-0.12, 0.52], [-0.05, 0.56]]), 0.012, "helmhi", "#D06070"));
       return out;
@@ -1768,6 +1767,8 @@ const DEFS: Record<HeroWho, Def> = {
 
 /** Front-view foot length under the ankle: just under the boot sole, so the rig's own foot never shows below it. */
 const TOE_FRONT = 0.02;
+/** Thighs that line up with the waist (front view), not wider than the hips. */
+const LEG_W = 0.66;
 
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
@@ -1786,7 +1787,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   return (
     <Figure
       pose={p}
-      look={prof?.look ? { ...D.look, ...prof.look } : D.look}
+      look={{ legW: LEG_W, ...(prof?.look ? { ...D.look, ...prof.look } : D.look) }}
       position={position}
       scale={scale * (D.h ?? 1)}
       facing={facing}

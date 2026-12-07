@@ -36,7 +36,7 @@ const IRON = new THREE.MeshStandardMaterial({ color: "#6A6E7A", roughness: 0.45,
 const PILLAR_GEO = new THREE.CylinderGeometry(0.55, 0.62, 14, 16);
 const BOWL_GEO = new THREE.CylinderGeometry(0.42, 0.22, 0.32, 16);
 const DAIS_Z = -2.6;
-const DAIS_H = 1.15;
+const DAIS_H = 2.5;
 
 /** A brazier of green fire: an iron bowl on a stand, a flickering flame, and the light it throws. */
 const Brazier: React.FC<{ at: V3; frame: number; k?: number; seed: string }> = ({ at, frame, k = 1, seed }) => {
@@ -152,7 +152,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     );
   };
   // the witches' Doom (the drawn Doom card), lit by the set
-  const DS = 1.25;
+  const DS = 1.6;
   const DM = (p: Partial<DoomProps> = {}, at: V3 = [0, 0, 0]) => {
     const eg = p.eyeGlow ?? 0.85;
     const fl = 0.85 + 0.15 * Math.sin(F * 0.8);
@@ -195,10 +195,10 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const handL = dHand(D0, -1, armL, foreL, 0.62);
     // the camera: close on Doom, then pulled back over the three on "survive"
     const pull = u(tSv - 2, tSv + 16);
-    const P0: V3 = [0.55, 3.15 + DAIS_H - 0.6, 0.9];
-    const L0: V3 = [0.35, 3.25 + DAIS_H - 0.6, DAIS_Z];
+    const P0: V3 = [0.5, DAIS_H + 2.11 * DS - 0.3, 1.9];
+    const L0: V3 = [0.4, DAIS_H + 2.11 * DS - 1.0, DAIS_Z];
     const P1: V3 = [0, 3.0, 10.5];
-    const L1: V3 = [0, 1.9, -0.5];
+    const L1: V3 = [0, 3.68, -0.5];
     let pos = mix3(add3(P0, [0, 0, -0.35 * u(0, tSv)]), P1, pull);
     pos = add3(pos, [0, 0.9 * Math.sin(Math.PI * pull), 0]);
     pos = add3(pos, [0.25 * u(tSv + 16, C.steve), -0.1 * u(tSv + 16, C.steve), -0.5 * u(tSv + 16, C.steve)]);
@@ -230,7 +230,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           ))}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.38} seed={f2} color="#E8FFE0" inner={440} count={20} thickness={1.3} opacity={0.6 * hit(tDd, 7)} />
-        <Caption lines={["WHO MIGHT NOT", "*SURVIVE*", "*DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={0.845} size={112} highlight={GREEN} />
+        <Caption lines={["WHO MIGHT NOT", "*SURVIVE*", "*DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={0.5} size={104} highlight={GREEN} />
       </>
     );
   };
