@@ -894,7 +894,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const handR: V3 = add3(LK, [J.armR.ha[0], J.armR.ha[1], 0.1]);
     const handL: V3 = add3(LK, [J.armL.ha[0], J.armL.ha[1], 0.1]);
     // the strands run back from his hands into one trunk; on "timeline" they branch out across the void
-    const grow = 0.36 + 0.08 * e5((F - t0) / 28) + 0.56 * e5((F - tL + 2) / 22);
+    // already joined into one trunk behind the throne from the first frame; the crown of branches grows on "timeline"
+    const grow = 0.52 + 0.48 * e5((F - tL + 2) / 22);
     const wave = F >= tG - 1 ? -0.15 + 1.5 * ((F - tG + 1) / 18) : -1;
     const strain = F >= tH ? 0.15 * Math.sin(F * 1.7) * (1 - e5((F - tG) / 10)) : 0;
     const k = 0.85 + 0.25 * hit(tH, 6) + 0.35 * hit(tL, 10) + 0.6 * hit(tG, 8) + strain;

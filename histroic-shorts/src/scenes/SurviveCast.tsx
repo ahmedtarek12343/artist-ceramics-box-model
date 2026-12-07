@@ -21,7 +21,7 @@ export const SurviveCast: React.FC<{ heads?: boolean }> = ({ heads = false }) =>
     <group position={[-1.6, heads ? -3.3 : -0.3, 0]}>
       <Hero who="xavier" frame={60} fps={30} scale={1.0} shadow={false} />
     </group>
-    <group position={[1.4, heads ? -3.3 : -0.3, 0]}>
+    <group position={[1.4, heads ? -3.3 : 0.02, 0.5]}>
       <Doom frame={60} fps={30} scale={1.0} eyeGlow={0.9} shadow={false} />
     </group>
   </CineStage>

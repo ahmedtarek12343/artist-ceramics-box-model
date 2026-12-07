@@ -12,8 +12,9 @@ const BELT = smooth(rect(-0.42, 1.04, 0.42, 1.17), 1);
 const LEG_L = smooth([[-0.3, 0.78], [-0.04, 0.78], [-0.05, 0.3], [-0.28, 0.3]], 1);
 // an armoured boot seen from the front: the shaft, and the foot pointing at the viewer (a rounded toe box, a steel toe
 // cap, a dark sole)
-const BOOT_L = smooth([[-0.315, 0.4], [-0.025, 0.4], [-0.03, 0.2], [-0.005, 0.12], [0.0, 0.04], [-0.03, 0.0], [-0.31, 0.0], [-0.34, 0.04], [-0.335, 0.12], [-0.31, 0.2]], 1);
-const BOOT_SHADE_L = smooth([[-0.12, 0.39], [-0.03, 0.39], [-0.035, 0.2], [-0.012, 0.11], [-0.025, 0.045], [-0.12, 0.045], [-0.11, 0.2]], 1);
+// One armoured leg from under the tunic down to the toe, so the boot never sits on the leg as a separate block.
+const BOOT_L = smooth([[-0.3, 0.78], [-0.04, 0.78], [-0.045, 0.36], [-0.03, 0.2], [-0.005, 0.12], [0.0, 0.04], [-0.03, 0.0], [-0.31, 0.0], [-0.34, 0.04], [-0.335, 0.12], [-0.31, 0.2], [-0.295, 0.36]], 1);
+const BOOT_SHADE_L = smooth([[-0.12, 0.76], [-0.045, 0.76], [-0.05, 0.36], [-0.035, 0.2], [-0.012, 0.11], [-0.025, 0.045], [-0.12, 0.045], [-0.11, 0.2], [-0.115, 0.36]], 1);
 const BOOT_CUFF_L = smooth([[-0.33, 0.43], [-0.015, 0.43], [-0.02, 0.34], [-0.325, 0.34]], 1);
 const TOE_L = smooth([[-0.26, 0.15], [-0.09, 0.15], [-0.055, 0.09], [-0.09, 0.05], [-0.26, 0.05], [-0.295, 0.09]], 1);
 const SOLE_L: Pt[] = [[-0.335, 0.045], [-0.005, 0.045], [-0.03, 0.0], [-0.31, 0.0]];
@@ -122,8 +123,6 @@ export const Doom: React.FC<DoomProps> = ({
       {shadow ? <BlobShadow radius={0.85} color={shadowColor} /> : null}
       <group rotation={[0, 0, (lean * Math.PI) / 180]} scale={[squash[0], squash[1] * id.breath, 1]}>
         <InkShape pts={cloak} fill={col(C.cloak)} z={silhouette ? 0.05 : -0.03} {...sh("cloak")} />
-        <InkShape pts={LEG_L} fill={col(C.steelShade)} z={0} {...sh("legl")} />
-        <InkShape pts={mirror(LEG_L)} fill={col(C.steelShade)} z={0} {...sh("legr")} />
         {[-1, 1].map((s) => (
           <group key={`boot${s}`} scale={[-s, 1, 1]}>
             <InkShape pts={BOOT_L} fill={col(C.steel)} z={0.004} {...sh(`boot${s}`)} />
@@ -132,10 +131,10 @@ export const Doom: React.FC<DoomProps> = ({
                 <InkShape pts={BOOT_SHADE_L} fill={C.steelShade} ink={0} z={0.0052} />
                 <InkShape pts={TOE_L} fill="#E4E8F2" ink={0.012} boil={boil} z={0.0056} seed={`${name}-toe${s}`} />
                 <InkShape pts={SOLE_L} fill={C.steelDark} ink={0} z={0.006} />
-                <Ribbon pts={[[-0.315, 0.205], [-0.17, 0.185], [-0.03, 0.205]]} width={0.014} z={0.0064} />
+                <Ribbon pts={[[-0.31, 0.205], [-0.17, 0.185], [-0.03, 0.205]]} width={0.014} z={0.0064} />
+                <Ribbon pts={[[-0.3, 0.42], [-0.17, 0.4], [-0.045, 0.42]]} width={0.012} z={0.0064} />
               </>
             ) : null}
-            <InkShape pts={BOOT_CUFF_L} fill={col(C.steelShade)} z={0.0068} {...sh(`bootcuff${s}`)} />
           </group>
         ))}
         <InkShape pts={TUNIC} fill={col(C.tunic)} z={0.008} {...sh("tunic")} />
