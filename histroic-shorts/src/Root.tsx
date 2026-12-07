@@ -26,6 +26,8 @@ import { WitchLook } from "./scenes/WitchLook";
 import { FlashLook } from "./scenes/FlashLook";
 import { BuddySheet } from "./scenes/BuddySheet";
 import { COST_TOTAL_FRAMES, SpideyCost } from "./scenes/SpideyCost";
+import { SurviveCast } from "./scenes/SurviveCast";
+import { SurviveDoomsday, SURVIVE_TOTAL_FRAMES } from "./scenes/SurviveDoomsday";
 
 export const Root: React.FC = () => (
   <>
@@ -45,6 +47,9 @@ export const Root: React.FC = () => (
     <Composition id="DoomsdayGoal" component={DoomsdayGoal} durationInFrames={DOOMSDAY_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomsdayGoal2" component={DoomsdayGoal2} durationInFrames={DOOMSDAY2_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomThreats" component={DoomThreats} durationInFrames={THREATS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="SurviveDoomsday" component={SurviveDoomsday} durationInFrames={SURVIVE_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="SurviveCast" component={SurviveCast} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="SurviveHeads" component={SurviveCast} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="DoomThreats2" component={DoomThreats2} durationInFrames={THREATS2_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     {/* "Superman vs the Sentry: who wins?" */}
     <Composition id="HulkSentry" component={HulkSentry} durationInFrames={HULK_TOTAL_FRAMES} fps={30} width={1080} height={1920} />

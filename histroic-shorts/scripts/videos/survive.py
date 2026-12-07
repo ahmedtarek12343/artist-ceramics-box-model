@@ -1,0 +1,42 @@
+"""Cue frames and sound for "Who might not survive Avengers: Doomsday?"."""
+
+
+def cues(wf, st, L, FPS, x):
+    return dict(
+        survive=wf("hook", "survive"), avengers=wf("hook", "avengers"), doomsday=wf("hook", "doomsday"),
+        steve=st("steve") - 3, steveW=wf("steve", "steve"), came=wf("steve", "came"), family=wf("steve", "family"),
+        brutal=st("brutal") - 3, chris=wf("brutal", "chris"), says=wf("brutal", "says"), what=wf("brutal", "what"), steve2=wf("brutal", "steve"), time=wf("brutal", "time"), brutalW=wf("brutal", "brutal"),
+        loki=st("loki") - 3, lokiW=wf("loki", "loki"), holding=wf("loki", "holding"), timeline=wf("loki", "timeline"), together=wf("loki", "together"),
+        sky=st("sky") - 3, trailer=wf("sky", "trailer"), worlds=wf("sky", "worlds"), filling=wf("sky", "filling"), skyW=wf("sky", "sky"),
+        magneto=st("magneto") - 3, magnetoW=wf("magneto", "magneto"), teaser=wf("magneto", "teaser"), xavier=wf("magneto", "xavier"), game=wf("magneto", "game"), chess=wf("magneto", "chess"),
+        rumor=st("rumor") - 3, rumorW=wf("rumor", "rumor"), dies=wf("rumor", "dies"), fighting=wf("rumor", "fighting"), doom=wf("rumor", "doom"),
+        three=st("three") - 3, father=wf("three", "father"), guardian=wf("three", "guardian"), old=wf("three", "old"), villain=wf("three", "villain"),
+        endL=st("end") - 3, who=wf("end", "who"), make=wf("end", "make"), out=wf("end", "out"),
+        end=round(x["total"] * FPS),
+    )
+
+
+def audio(C, FPS):
+    S = {k: v / FPS for k, v in C.items()}
+    effects = [  # one sound per big story beat, no whooshes (placeholder until the scenes are built)
+        ("impact", 0, .55, 0.0),                       # frame 0: Doom's eyes and hand blaze
+        ("crackle", C["avengers"], .35, 0.0, dict(dur=.8)),  # the ring of green fire round the three
+        ("boom", C["doomsday"], .6, 0.0),              # both arms up, lightning
+    ]
+
+    def section(t):
+        if t < S["steve"]: return (0.85, "drive", 0.5)
+        if t < S["loki"]: return (0.8, "drive", 0.45)
+        if t < S["magneto"]: return (0.6, None, 0.6)
+        if t < S["three"]: return (0.9, "drive", 0.45)
+        if t < S["endL"]: return (1.0, "drive", 0.4)
+        return (0.4, None, 0.6)
+
+    pads = [
+        ([38, 45, 50], 0, S["steve"], 800, .1, .3),
+        ([41, 48, 53], S["steve"], S["loki"] - S["steve"], 1000, .2, .26),
+        ([43, 50, 55], S["loki"], S["magneto"] - S["loki"], 1100, .2, .26),
+        ([36, 43, 48], S["magneto"], S["three"] - S["magneto"], 900, .2, .28),
+        ([38, 45, 50, 53], S["three"], S["end"] - S["three"], 700, .3, .3),
+    ]
+    return dict(effects=effects, section=section, pads=pads, growls=[], bpm=104, fx_lowpass=6500, fx_peak=.6)

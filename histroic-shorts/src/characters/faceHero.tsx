@@ -10,7 +10,7 @@ import { FigureCtx } from "./Figure";
 // Head space: x across (front view) or forward (profile), y up; the chin is at 0, the top of the skull at 0.5.
 // Light comes from the upper left: the right side of every form carries the shadow shape.
 
-export type HeroHair = "super" | "mane" | "spike";
+export type HeroHair = "super" | "mane" | "spike" | "slick" | "none";
 /** Acting on top of the mood: a mouth (and the brows that go with it). */
 export type HeroExpr = "shout" | "grit" | "grin" | "pain";
 const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" ? "smirk" : e === "pain" ? "sad" : m);
@@ -47,6 +47,8 @@ export type HeroFace = {
   pointEars?: boolean;
   /** Dark glasses over the eyes in this colour (front view). */
   shades?: string;
+  /** 0..1 age lines: forehead, crow's feet, the folds from nose to mouth, bags under the eyes. */
+  age?: number;
 };
 
 const INK = "#14101A";
@@ -95,6 +97,13 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   out.push(line([[0.088, -0.005], [0.05, nb + 0.035], [0.016, nb - 0.012]], 0.007, "h-cordR", sh(0.55)));
   out.push(line([[-0.126, nb + 0.038], [-0.075, nb - 0.004], [0, nb - 0.028], [0.075, nb - 0.004], [0.126, nb + 0.038]], 0.011, "h-collar", INK, 1));
 
+  // --- slicked-back long hair: the locks fall behind the ears to the shoulders
+  if (o.hair === "slick")
+    for (const s of [-1, 1]) {
+      const sw = (o.sway ?? 0) * 0.02;
+      out.push(c.shape(H(mx(s, [[0.13, 0.4], [0.19, 0.37], [0.222, 0.26], [0.232, 0.12], [0.244 + sw, -0.02], [0.262 + sw, -0.15], [0.228 + sw, -0.13], [0.21 + sw, -0.19], [0.182, -0.07], [0.16, 0.08], [0.148, 0.22]])), s > 0 ? hd : hc, `h-lock${s}`, { smoothing: 1 }));
+      out.push(line(mx(s, [[0.2, 0.3], [0.212, 0.14], [0.226 + sw, -0.04], [0.238 + sw, -0.12]]), 0.006, `h-lockln${s}`, s > 0 ? mixHex(hd, "#000000", 0.3) : hd));
+    }
   // --- ears, skull
   if (o.hair !== "mane") for (const s of [-1, 1]) {
     const EAR: Pt[] = o.pointEars ? [[0.158, 0.305], [0.2, 0.34], [0.262, 0.43], [0.226, 0.3], [0.206, 0.235], [0.186, 0.195], [0.16, 0.2]] : [[0.158, 0.305], [0.19, 0.318], [0.206, 0.285], [0.202, 0.235], [0.186, 0.195], [0.16, 0.2]];
@@ -185,9 +194,38 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   if (expr !== "shout") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
   if (o.cleft) out.push(line([[0.001, 0.028], [0.001, 0.006]], 0.007, "h-cleft", sh(0.55)));
   out.push(line([[0.148, 0.198], [0.126, 0.14]], 0.006, "h-cheek", sh(0.5)));
+  if (o.age) {
+    const a = Math.min(1, o.age);
+    const w = 0.004 + 0.003 * a;
+    for (const [i, y] of [0.36, 0.385, 0.41].entries()) out.push(line([[-0.1, y - 0.006], [-0.05, y + 0.004], [0, y], [0.05, y + 0.004], [0.1, y - 0.006]], w, `h-fh${i}`, sh(0.42)));
+    for (const s of [-1, 1]) {
+      out.push(line(mx(s, [[0.04, 0.16], [0.07, 0.12], [0.076, 0.07]]), w + 0.001, `h-nl${s}`, sh(0.5)));
+      out.push(line(mx(s, [[0.06, 0.222], [0.095, 0.214], [0.13, 0.228]]), w, `h-bag${s}`, sh(0.42)));
+      out.push(line(mx(s, [[0.15, 0.27], [0.165, 0.262]]), w, `h-crow${s}a`, sh(0.45)));
+      out.push(line(mx(s, [[0.148, 0.252], [0.162, 0.24]]), w, `h-crow${s}b`, sh(0.45)));
+      out.push(line(mx(s, [[0.1, 0.03], [0.118, 0.06]]), w, `h-jowl${s}`, sh(0.4)));
+    }
+  }
 
   // --- hair
-  if (o.hair === "super") {
+  if (o.hair === "none") {
+    // bald: a shine on the crown
+    out.push(c.detail(H([[-0.11, 0.42], [-0.05, 0.47], [0.03, 0.478], [-0.02, 0.455], [-0.08, 0.425], [-0.1, 0.39]]), mixHex(skin, "#FFFFFF", 0.4), "h-shine", 0, 2));
+  } else if (o.hair === "slick") {
+    // swept straight back off a widow's peak, comb lines running to the crown
+    const OUTER: Pt[] = [[-0.152, 0.25], [-0.184, 0.32], [-0.19, 0.41], [-0.164, 0.49], [-0.09, 0.538], [0.0, 0.55], [0.09, 0.538], [0.164, 0.49], [0.19, 0.41], [0.184, 0.32], [0.152, 0.25]];
+    const LINE: Pt[] = [[0.148, 0.27], [0.15, 0.335], [0.13, 0.392], [0.078, 0.418], [0.032, 0.414], [0.0, 0.392], [-0.032, 0.414], [-0.078, 0.418], [-0.13, 0.392], [-0.15, 0.335], [-0.148, 0.27]];
+    out.push(c.shape(H([...OUTER, ...LINE]), hc, "h-hair", { smoothing: 1 }));
+    out.push(c.detail(H([[0.05, 0.54], [0.09, 0.536], [0.162, 0.488], [0.188, 0.41], [0.182, 0.32], [0.152, 0.254], [0.148, 0.272], [0.15, 0.335], [0.13, 0.392], [0.12, 0.45]]), hd, "h-hairsh", 0, 1));
+    for (const [i, pts] of ([
+      [[-0.12, 0.41], [-0.13, 0.46], [-0.1, 0.515]],
+      [[-0.06, 0.425], [-0.06, 0.48], [-0.04, 0.535]],
+      [[0.0, 0.405], [0.006, 0.47], [0.02, 0.54]],
+      [[0.06, 0.425], [0.07, 0.48], [0.07, 0.53]],
+    ] as Pt[][]).entries())
+      out.push(line(pts, 0.006, `h-comb${i}`, i < 2 ? o.hairLite : mixHex(hc, o.hairLite, 0.5), 1));
+    out.push(line(LINE.slice(1, -1), 0.008, "h-hairline", INK, 1));
+  } else if (o.hair === "super") {
     // short and neat, a side part, sideburns, the curl on the forehead
     const OUTER: Pt[] = [[-0.156, 0.228], [-0.18, 0.3], [-0.19, 0.4], [-0.166, 0.485], [-0.09, 0.536], [0.02, 0.55], [0.112, 0.527], [0.174, 0.47], [0.192, 0.39], [0.181, 0.3], [0.156, 0.228]];
     const LINE: Pt[] = [[0.146, 0.262], [0.147, 0.325], [0.128, 0.372], [0.086, 0.4], [0.04, 0.39], [0.012, 0.412], [-0.04, 0.405], [-0.1, 0.39], [-0.136, 0.36], [-0.148, 0.32], [-0.147, 0.262]];
@@ -275,7 +313,9 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   out.push(line([[0.094, 0.215], [0.066, 0.16], [0.08, 0.115]], 0.006, "s-cheek", sh(0.5)));
 
   // --- hair
-  if (o.hair !== "mane") {
+  if (o.hair === "none") {
+    out.push(c.detail(H([[-0.1, 0.44], [-0.02, 0.485], [0.06, 0.48], [0.0, 0.462], [-0.07, 0.43]]), mixHex(skin, "#FFFFFF", 0.4), "s-shine", 0, 2));
+  } else if (o.hair !== "mane") {
     out.push(c.shape(H([[0.172, 0.378], [0.13, 0.386], [0.096, 0.356], [0.072, 0.31], [0.048, 0.276], [0.042, 0.216], [0.014, 0.21], [0.012, 0.275], [-0.015, 0.296], [-0.05, 0.27], [-0.06, 0.2], [-0.076, 0.13], [-0.126, 0.086], [-0.18, 0.16], [-0.2, 0.28], [-0.176, 0.4], [-0.108, 0.482], [0.0, 0.516], [0.1, 0.498], [0.163, 0.447], [0.187, 0.402]]), hc, "s-hair", { smoothing: 1 }));
     out.push(c.detail(H([[-0.128, 0.085], [-0.182, 0.16], [-0.202, 0.28], [-0.178, 0.4], [-0.13, 0.46], [-0.15, 0.33], [-0.13, 0.2], [-0.08, 0.13]]), hd, "s-hairsh", 0, 2));
     out.push(c.detail(H([[-0.1, 0.455], [-0.02, 0.5], [0.08, 0.492], [0.15, 0.44], [0.08, 0.462], [0.0, 0.47], [-0.07, 0.435]]), o.hairLite, "s-hairhi", 0, 2));

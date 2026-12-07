@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier";
 
 export type HeroProps = {
   who: HeroWho;
@@ -481,6 +481,11 @@ const WONDER_FACE: HeroFace = { skin: "#E8B48A", iris: "#3A2A1A", brow: "#17121A
 const NAMOR_FACE: HeroFace = { skin: "#E2B488", iris: "#2A8A6A", brow: "#0E0C14", hair: "super", hairColor: "#0E0C14", hairLite: "#3A3A5A", hairDark: "#060508", jaw: 0.9, curl: false, pointEars: true };
 const SHANG_FACE: HeroFace = { skin: "#E6B48C", iris: "#2A1A12", brow: "#0C0A10", hair: "spike", hairColor: "#0E0C12", hairLite: "#3A3A4E", hairDark: "#050408", jaw: 0.75, curl: false };
 const SUPER_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#16121E", hair: "super", hairColor: "#17142A", hairLite: "#3D4FA6", hairDark: "#0C0A16", jaw: 1, cleft: true };
+// Avengers: Doomsday trailer looks
+const STEVE_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A7AD8", brow: "#9A7238", hair: "super", hairColor: "#C8963C", hairLite: "#F4DA8C", hairDark: "#8A6226", jaw: 1, curl: false };
+const LOKI_FACE: HeroFace = { skin: "#F0CFB8", iris: "#3A8A72", brow: "#141018", hair: "slick", hairColor: "#18141E", hairLite: "#4E4E6A", hairDark: "#08060C", jaw: 0.35, curl: false };
+const MAG_FACE: HeroFace = { skin: "#EAC2A6", iris: "#6A8AB8", brow: "#E4E4EC", hair: "none", hairColor: "#E8E8F0", hairLite: "#FFFFFF", hairDark: "#A8A8B8", jaw: 0.4, age: 1 };
+const XAV_FACE: HeroFace = { skin: "#EDC6AA", iris: "#5A7AA8", brow: "#C8C4CC", hair: "none", hairColor: "#EDC6AA", hairLite: "#FFFFFF", jaw: 0.5, age: 1 };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
 const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, expr: x.expr, f: x.f, sway: x.L.sway, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.8 ? { iris: core, sclera: burn } : {}) });
@@ -1584,6 +1589,166 @@ const DEFS: Record<HeroWho, Def> = {
       }
       return out;
     },
+  },
+
+  // ---------------------------------------------------------------- Avengers: Doomsday, as the trailers show them
+  // Steve Rogers back in the suit (the white star he rests his hand on in the teaser), holding Mjolnir (final trailer).
+  cap: {
+    h: 1.0,
+    arms: [12, 12],
+    stance: { legR: [9, 1], legL: [-9, -1] },
+    look: { kind: "civ", torso: "#22346C", arm: "#22346C", fore: "#22346C", hand: "#6A4426", leg: "#1E2C5C", shin: "#1E2C5C", foot: "#4E321E", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.1, ...HEAD_FIT },
+    gc: "#A8DCFF",
+    over: (c) => {
+      const sp = c.S.sp;
+      const e = sp(0, 0.74);
+      return [
+        ...physique(c, "#22346C"),
+        ...limbLight(c, "#1E2C5C", "#1E2C5C", "#22346C", "#22346C"),
+        // red and white stripes down the stomach, the white star on the chest
+        ...[-0.15, -0.075, 0, 0.075, 0.15].map((dx, i) => c.detail([sp(dx - 0.0375, 0.5), sp(dx + 0.0375, 0.5), sp(dx + 0.0375, 0.2), sp(dx - 0.0375, 0.2)], i % 2 ? "#ECECF2" : "#B8202C", `st${i}`, 0.008)),
+        c.stroke([sp(-0.19, 0.5), sp(0.19, 0.5)], 0.012, "stline", "#14101A"),
+        c.detail(ellipse(e[0], e[1], 0.13, 0.13, 22), "#C8CCD8", "starring", 0.012),
+        c.detail(star(e[0], e[1] + 0.004, 0.115), "#F4F4FA", "star", 0.012),
+        // brown leather: belt, harness straps, gloves, boots
+        ...belt(c, "#5A3A20", "#C9D0E0"),
+        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.2, 0.98), sp(sd * 0.17, 0.62)], 0.022, `strap${sd}`, "#5A3A20")),
+        ...boots(c, "#4E321E", "#3A2414"),
+        ...cuffs(c, "#5A3A20"),
+      ];
+    },
+    top: (c, x) => {
+      const out: React.ReactNode[] = [...drawHeroFront(c, heroFace(STEVE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"))];
+      if (!isSide(c)) {
+        const nb = -HEAD_FIT.headLift - 0.03;
+        out.push(c.detail(c.H([[-0.15, nb + 0.02], [-0.13, -0.03], [-0.06, -0.06], [0, -0.065], [0.06, -0.06], [0.13, -0.03], [0.15, nb + 0.02]]), "#22346C", "collar", 0.012, 1));
+      }
+      if (x.item && !isSide(c)) out.push(...hammer(c, c.S.armR.ha, c.S.armR.tip));
+      return out;
+    },
+  },
+  // Steve Rogers at home: a dark jacket over a grey henley, jeans, work boots.
+  steveciv: {
+    h: 1.0,
+    arms: [10, 10],
+    stance: { legR: [8, 1], legL: [-8, -1] },
+    look: { kind: "civ", torso: "#2C3038", arm: "#2C3038", fore: "#2C3038", hand: "#F0BE96", leg: "#3A4C6E", shin: "#3A4C6E", foot: "#5A3A22", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.08, ...HEAD_FIT },
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#2C3038"),
+        c.detail([sp(-0.12, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(-0.1, 0.12)], "#A8ADB8", "shirt", 0.01, 1),
+        c.detail([sp(0.03, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(0.03, 0.12)], "#8A909E", "shirtsh", 0, 1),
+        ...[0.92, 0.84, 0.76].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.01, 0.01, 6), "#5A606E", `btn${i}`)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.02), sp(sd * 0.22, 0.94), sp(sd * 0.12, 0.72)], "#22262E", `lapel${sd}`, 0.01, 1)),
+        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.1, 1.0), sp(sd * 0.1, 0.06)], 0.01, `edge${sd}`, "#14101A")),
+        c.detail([sp(-0.1, 0.12), sp(0.1, 0.12), sp(0.1, 0.05), sp(-0.1, 0.05)], "#4A3624", "belt", 0.008, 1),
+        ...boots(c, "#5A3A22", "#3A2414"),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(STEVE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"))],
+  },
+  // Loki in his TVA jacket (the trailer): brown work jacket with the TVA patch, white shirt, dark tie, an ID card.
+  loki: {
+    h: 1.0,
+    arms: [10, 10],
+    stance: { legR: [7, 0], legL: [-7, 0] },
+    look: { kind: "civ", torso: "#7A5A3E", arm: "#7A5A3E", fore: "#7A5A3E", hand: "#F0CFB8", leg: "#4E3C2C", shin: "#4E3C2C", foot: "#221A14", skin: "#F0CFB8", hair: "#F0CFB8", hairStyle: "bald", build: 0.94, ...HEAD_FIT },
+    gc: "#6AFF8A",
+    under: (c, x) => [...maneBack(c, LOKI_FACE.hairColor, LOKI_FACE.hairDark!, x.L.sway)],
+    over: (c) => {
+      const sp = c.S.sp;
+      const JK = "#7A5A3E";
+      const JD = "#5A4028";
+      const pt = sp(-0.13, 0.76);
+      return [
+        torsoShade(c, JK),
+        // white shirt and the dark tie in the open collar
+        c.detail([sp(-0.1, 1.02), sp(0.1, 1.02), sp(0.05, 0.8), sp(-0.05, 0.8)], "#ECE8E2", "shirt", 0.01, 1),
+        c.detail([sp(-0.025, 0.99), sp(0.025, 0.99), sp(0.03, 0.86), sp(0, 0.8), sp(-0.03, 0.86)], "#2A2226", "tie", 0.008, 1),
+        // the jacket: a front placket, collar points, two chest pockets with flaps
+        c.stroke([sp(0.02, 0.8), sp(0.02, 0.06)], 0.012, "placket", "#14101A"),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.04), sp(sd * 0.24, 0.98), sp(sd * 0.1, 0.84)], JD, `col${sd}`, 0.01, 1)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.07, 0.72), sp(sd * 0.2, 0.72), sp(sd * 0.2, 0.56), sp(sd * 0.07, 0.56)], JK, `pk${sd}`, 0.008, 1)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.065, 0.735), sp(sd * 0.205, 0.735), sp(sd * 0.2, 0.68), sp(sd * 0.07, 0.68)], JD, `flap${sd}`, 0.008, 1)),
+        // the TVA patch: an amber badge with the three letters as bars
+        c.detail(ellipse(pt[0], pt[1] + 0.07, 0.055, 0.032, 12), "#E09A2A", "patch", 0.008),
+        ...[-0.022, 0, 0.022].map((dx, i) => c.stroke([[pt[0] + dx, pt[1] + 0.085], [pt[0] + dx, pt[1] + 0.055]], 0.008, `tva${i}`, "#3A2414")),
+        // ID card on a lanyard
+        c.stroke([sp(-0.06, 0.98), sp(0.1, 0.5), sp(0.16, 0.98)], 0.006, "lanyard", "#C8A23A"),
+        c.detail([sp(0.04, 0.52), sp(0.17, 0.52), sp(0.17, 0.38), sp(0.04, 0.38)], "#F4F0E6", "id", 0.008, 0),
+        c.detail([sp(0.055, 0.505), sp(0.1, 0.505), sp(0.1, 0.44), sp(0.055, 0.44)], "#C87A2A", "idph", 0, 0),
+        c.stroke([sp(0.11, 0.49), sp(0.16, 0.49)], 0.006, "idl1", "#5A4A3A"),
+        c.stroke([sp(0.11, 0.465), sp(0.155, 0.465)], 0.006, "idl2", "#5A4A3A"),
+        c.stroke([sp(0.055, 0.41), sp(0.155, 0.41)], 0.006, "idl3", "#5A4A3A"),
+        c.detail([sp(-0.2, 0.12), sp(0.2, 0.12), sp(0.2, 0.06), sp(-0.2, 0.06)], JD, "hem", 0.008, 1),
+        ...boots(c, "#221A14"),
+        ...cuffs(c, JD),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(LOKI_FACE, { ...x, glow: 0 }, "#6AFF8A", "#FFFFFF"))],
+  },
+  // Ian McKellen's Magneto, the Doomsday suit: maroon tunic, a grey cape lined in burgundy, the comic-book helmet, an X buckle.
+  magneto2: {
+    h: 1.0,
+    arms: [16, 16],
+    stance: { legR: [7, 0], legL: [-7, 0] },
+    look: { kind: "civ", torso: "#7A1A28", arm: "#7A1A28", fore: "#5A0E1C", hand: "#5A0E1C", leg: "#6A1622", shin: "#5A0E1C", foot: "#4A0A16", skin: "#EAC2A6", hair: "#EAC2A6", hairStyle: "bald", build: 0.95, ...HEAD_FIT },
+    gc: "#C8A8FF",
+    under: (c, x) => capeFlow(c, x, "#6E6E7A", 1.12, "#5A1222"),
+    over: (c) => {
+      const sp = c.S.sp;
+      const b = sp(0, 0.13);
+      return [
+        torsoShade(c, "#7A1A28"),
+        ...physique(c, "#5E1220").slice(0, 2),
+        // a V of darker plates down the chest
+        c.detail([sp(-0.2, 1.0), sp(0.2, 1.0), sp(0, 0.6)], "#5E1220", "vee", 0.01, 1),
+        c.detail([sp(-0.2, 0.2), sp(0.2, 0.2), sp(0.195, 0.07), sp(-0.195, 0.07)], "#3A0A14", "belt", 0.01, 1),
+        c.detail(ellipse(b[0], b[1], 0.07, 0.07, 16), "#C8CCD8", "buckle", 0.01),
+        c.stroke([[b[0] - 0.04, b[1] + 0.04], [b[0] + 0.04, b[1] - 0.04]], 0.016, "x1", "#14101A"),
+        c.stroke([[b[0] - 0.04, b[1] - 0.04], [b[0] + 0.04, b[1] + 0.04]], 0.016, "x2", "#14101A"),
+        ...capeYoke(c, "#6E6E7A", "#4E4E5A"),
+        ...boots(c, "#4A0A16", "#7A1A28"),
+        ...cuffs(c, "#3A0A14"),
+      ];
+    },
+    top: (c, x) => {
+      const out: React.ReactNode[] = [...drawHeroFront(c, heroFace(MAG_FACE, { ...x, glow: 0 }, "#C8A8FF", "#FFFFFF"))];
+      if (isSide(c)) return out;
+      const RD = "#8E1C2C";
+      const RS = "#5A0E1A";
+      // the helmet: a dome down to a point between the brows, guards over the cheeks, two fins at the temples
+      out.push(c.shape(c.H([[-0.205, 0.29], [-0.218, 0.41], [-0.186, 0.515], [-0.1, 0.582], [0, 0.598], [0.1, 0.582], [0.186, 0.515], [0.218, 0.41], [0.205, 0.29], [0.152, 0.302], [0.14, 0.34], [0.064, 0.352], [0, 0.306], [-0.064, 0.352], [-0.14, 0.34], [-0.152, 0.302]]), RD, "helm", { smoothing: 0 }));
+      out.push(c.detail(c.H([[0.1, 0.582], [0.186, 0.515], [0.218, 0.41], [0.205, 0.29], [0.152, 0.302], [0.17, 0.42], [0.13, 0.52]]), RS, "helmsh"));
+      out.push(c.detail(c.H([[-0.03, 0.594], [0.03, 0.594], [0.016, 0.36], [0, 0.33], [-0.016, 0.36]]), "#B8384A", "ridge", 0.008));
+      for (const sd of [-1, 1]) {
+        const M = (pts: Pt[]): Pt[] => pts.map(([px, py]) => [px * sd, py] as Pt);
+        out.push(c.shape(c.H(M([[0.205, 0.3], [0.152, 0.302], [0.15, 0.2], [0.134, 0.1], [0.112, 0.04], [0.17, 0.03], [0.214, 0.12], [0.226, 0.22]])), sd > 0 ? RS : RD, `guard${sd}`, { smoothing: 0 }));
+        out.push(c.shape(c.H(M([[0.205, 0.44], [0.29, 0.5], [0.3, 0.46], [0.236, 0.36]])), RD, `fin${sd}`, { smoothing: 0 }));
+      }
+      out.push(c.stroke(c.H([[-0.12, 0.52], [-0.05, 0.56]]), 0.012, "helmhi", "#D06070"));
+      return out;
+    },
+  },
+  // Professor X: bald, a dark suit, white shirt, dark tie (seated at the chess table).
+  xavier: {
+    h: 0.98,
+    arms: [8, 8],
+    stance: { legR: [6, 0], legL: [-6, 0] },
+    look: { kind: "civ", torso: "#2E3038", arm: "#2E3038", fore: "#2E3038", hand: "#EDC6AA", leg: "#26282E", shin: "#26282E", foot: "#141218", skin: "#EDC6AA", hair: "#EDC6AA", hairStyle: "bald", build: 0.9, ...HEAD_FIT },
+    gc: "#8AD8FF",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#2E3038"),
+        c.detail([sp(-0.1, 1.02), sp(0.1, 1.02), sp(0.04, 0.66), sp(-0.04, 0.66)], "#F0EEEA", "shirt", 0.01, 1),
+        c.detail([sp(-0.025, 0.99), sp(0.025, 0.99), sp(0.03, 0.74), sp(0, 0.68), sp(-0.03, 0.74)], "#3A1E2A", "tie", 0.008, 1),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.02), sp(sd * 0.22, 0.94), sp(sd * 0.05, 0.62)], "#24262C", `lapel${sd}`, 0.01, 1)),
+        ...boots(c, "#141218"),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(XAV_FACE, { ...x, glow: 0 }, "#8AD8FF", "#FFFFFF"))],
   },
 };
 
