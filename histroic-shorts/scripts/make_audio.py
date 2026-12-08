@@ -167,18 +167,19 @@ LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crack
            thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang)
 # A recorded sound can stand in for a synthesized one: public/audio/<id>/<name>.wav (e.g. laser.wav). It is trimmed
 # to its first loud moment, cut to the length asked for, and kept out of the per-video low-pass so it sounds as recorded.
-def sample(name, dur=None):
+def sample(name, dur=None, lpf=None):
     x, sr = sf.read(f"{AUDIO}/{name}.wav", dtype="float64"); assert sr == SR
     if x.ndim == 1: x = np.stack([x, x], 1)
     env = np.abs(x).max(1); on = int(np.argmax(env > .1 * env.max())); x = x[max(0, on - int(.01 * SR)):]
     if dur: x = x[:int((dur + .15) * SR)]
     n = len(x); fi = int(.008 * SR); fo = min(n, int(.15 * SR))
     x = x.copy(); x[:fi] *= np.linspace(0, 1, fi)[:, None]; x[n - fo:] *= np.linspace(1, 0, fo)[:, None]
+    if lpf: x = lp(x, lpf)   # take the harsh top end off a recorded sound
     return x / np.abs(x).max()
 late = []
 for ev in PLAN["effects"]:   # (sound, frame, gain, pan[, {keyword arguments for the sound}])
     name, fr, g, pan = ev[:4]; kw = ev[4] if len(ev) > 4 else {}
-    if os.path.exists(f"{AUDIO}/{name}.wav"): late.append((sample(name, kw.get("dur")), sec(fr), g)); continue
+    if os.path.exists(f"{AUDIO}/{name}.wav"): late.append((sample(name, kw.get("dur"), kw.get("lp")), sec(fr), g)); continue
     place(fx, LIB[name](**kw), sec(fr), g, pan)
 if PLAN.get("fx_lowpass"): fx = lp(fx, PLAN["fx_lowpass"])   # take the edge off every effect for this video
 for x, t, g in late: place(fx, x, t, g)

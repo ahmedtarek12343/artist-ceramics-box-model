@@ -1682,8 +1682,11 @@ const DEFS: Record<HeroWho, Def> = {
         c.detail([sp(0.03, 1.0), sp(0.12, 1.0), sp(0.1, 0.12), sp(0.03, 0.12)], "#43474F", "shirtsh", 0, 1),
         ...[0.92, 0.84, 0.76].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.01, 0.01, 6), "#5A606E", `btn${i}`)),
         ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.02), sp(sd * 0.22, 0.94), sp(sd * 0.12, 0.72)], "#22262E", `lapel${sd}`, 0.01, 1)),
-        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.1, 1.0), sp(sd * 0.1, 0.06)], 0.01, `edge${sd}`, "#14101A")),
         c.detail([sp(-0.1, 0.12), sp(0.1, 0.12), sp(0.1, 0.05), sp(-0.1, 0.05)], "#4A3624", "belt", 0.008, 1),
+        // the open jacket hangs down past the belt over his hips, so the trousers start under its hem (the base figure
+        // paints its lower torso in the trouser colour)
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 0.4), sp(sd * 0.205, 0.4), sp(sd * 0.215, 0.16), sp(sd * 0.225, -0.08), sp(sd * 0.1, -0.06)], sd > 0 ? shadeOf("#262A32", 0.3) : "#262A32", `jhem${sd}`, 0.01, 1)),
+        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.1, 1.0), sp(sd * 0.1, -0.06)], 0.01, `edge${sd}`, "#14101A")),
         ...boots(c, "#5A3A22", undefined, "#2E3A52"),
       ];
     },

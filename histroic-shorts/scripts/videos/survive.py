@@ -24,12 +24,11 @@ def audio(C, FPS):
         ("boom", C["doomsday"], .6, 0.0),              # both arms up, lightning
         ("stamp", C["steveW"] - 2, .5, 0.0),           # STEVE ROGERS
         ("ping", C["family"], .3, 0.2),                # the family, the warm light
-        ("thunder", C["chris"] + 13, .45, -0.2),       # Mjolnir slaps into his hand
-        ("crackle", C["says"], .45, 0.1, dict(dur=.6)),  # lightning from the storm into the hammer
-        ("clash", C["what"] + 1, .4, 0.2),                 # the thrown hammer slams into Doom's force bubble
-        ("laser", C["steve2"] - 2, .3, 0.1, dict(dur=.45)),  # Doom's blast (the Homelander heat-ray sample)
-        ("impact", C["time"] + 12, .6, -0.3),          # into the pickup (thrown off his feet on "time")
-        ("boom", max(C["brutalW"] + 6, C["time"] + 24), .6, 0.0),  # Doom drops over him: "brutal"
+        ("crackle", C["chris"] + 6, .3, -0.1, dict(dur=.7)),  # Mjolnir crackles with the storm in his hand
+        ("clash", C["what"] + 1, .45, 0.2),                 # the thrown hammer slams into Doom's force bubble
+        ("laser", C["steve2"] - 1, .12, 0.1, dict(dur=.35, lp=2400)),  # Doom's blast (the heat-ray sample: quiet, top end filtered off)
+        ("impact", C["time"] + 1, .6, -0.3),           # into the pickup on "time"
+        ("boom", C["brutalW"] + 4, .6, 0.0),            # Doom drops in front of him: "brutal"
         ("stamp", C["lokiW"] - 2, .5, 0.0),            # LOKI
         ("crackle", C["holding"], .3, 0.0, dict(dur=.7)),  # the timelines strain in his hands
         ("swell", C["timeline"] - 20, .4, 0.0, dict(dur=.7)),  # the tree of timelines branches across the void
@@ -41,10 +40,9 @@ def audio(C, FPS):
         ("stamp", C["magnetoW"] - 2, .5, 0.0),         # MAGNETO
         ("pop", C["chess"] + 10, .3, 0.1),             # the queen sets down on its square
         ("stamp", C["rumorW"] - 2, .5, 0.0),           # the RUMOR stamp
-        ("clash", C["rumorW"] + 12, .45, 0.1),         # Magneto's iron spearhead breaks on Doom's force bubble
-        ("blast", C["dies"], .5, -0.2),                # Doom's beam hits the iron shield
-        ("impact", C["fighting"], .35, 0.1),           # the shield is blown apart
-        ("boom", C["doom"], .6, 0.0),                  # the blast that ends it
+        ("clang", C["rumorW"] + 2, .45, 0.1),          # Magneto seizes Doom's armour and lifts him
+        ("blast", C["dies"], .5, -0.2),                # Doom's blast hits Magneto: "dies"
+        ("boom", C["doom"] + 2, .55, -0.1),            # he hits the floor: "Doom"
         ("ping", C["father"], .25, 0.0),               # A FATHER
         ("crackle", C["guardian"], .25, 0.0, dict(dur=.5)),  # A GUARDIAN
         ("impact", C["villain"], .35, 0.0),            # AN OLD VILLAIN

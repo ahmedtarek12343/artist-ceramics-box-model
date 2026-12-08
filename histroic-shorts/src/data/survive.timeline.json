@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "duration": 25.1,
+ "duration": 26.1,
  "lines": [
   {
    "id": "hook",
@@ -145,32 +145,32 @@
    "id": "loki",
    "speaker": "narrator",
    "text": "Loki. He's holding every timeline together.",
-   "start": 9.06,
-   "end": 11.57,
+   "start": 9.56,
+   "end": 12.07,
    "words": [
     {
      "w": "Loki.",
-     "t": 9.06
+     "t": 9.56
     },
     {
      "w": "He's",
-     "t": 9.7
+     "t": 10.2
     },
     {
      "w": "holding",
-     "t": 9.94
+     "t": 10.44
     },
     {
      "w": "every",
-     "t": 10.34
+     "t": 10.84
     },
     {
      "w": "timeline",
-     "t": 10.58
+     "t": 11.08
     },
     {
      "w": "together.",
-     "t": 11.22
+     "t": 11.72
     }
    ]
   },
@@ -178,48 +178,48 @@
    "id": "sky",
    "speaker": "narrator",
    "text": "And in the trailer, other worlds are filling the sky.",
-   "start": 11.62,
-   "end": 14.31,
+   "start": 12.12,
+   "end": 14.81,
    "words": [
     {
      "w": "And",
-     "t": 11.62
+     "t": 12.12
     },
     {
      "w": "in",
-     "t": 11.78
+     "t": 12.28
     },
     {
      "w": "the",
-     "t": 11.94
+     "t": 12.44
     },
     {
      "w": "trailer,",
-     "t": 12.02
+     "t": 12.52
     },
     {
      "w": "other",
-     "t": 12.58
+     "t": 13.08
     },
     {
      "w": "worlds",
-     "t": 12.82
+     "t": 13.32
     },
     {
      "w": "are",
-     "t": 13.22
+     "t": 13.72
     },
     {
      "w": "filling",
-     "t": 13.38
+     "t": 13.88
     },
     {
      "w": "the",
-     "t": 13.78
+     "t": 14.28
     },
     {
      "w": "sky.",
-     "t": 13.86
+     "t": 14.36
     }
    ]
   },
@@ -227,60 +227,60 @@
    "id": "magneto",
    "speaker": "narrator",
    "text": "Magneto. The teaser brings him back to Xavier for a game of chess.",
-   "start": 14.34,
-   "end": 17.87,
+   "start": 14.84,
+   "end": 18.37,
    "words": [
     {
      "w": "Magneto.",
-     "t": 14.34
+     "t": 14.84
     },
     {
      "w": "The",
-     "t": 14.98
+     "t": 15.48
     },
     {
      "w": "teaser",
-     "t": 15.34
+     "t": 15.84
     },
     {
      "w": "brings",
-     "t": 15.74
+     "t": 16.24
     },
     {
      "w": "him",
-     "t": 15.9
+     "t": 16.4
     },
     {
      "w": "back",
-     "t": 16.06
+     "t": 16.56
     },
     {
      "w": "to",
-     "t": 16.353
+     "t": 16.853
     },
     {
      "w": "Xavier",
-     "t": 16.647
+     "t": 17.147
     },
     {
      "w": "for",
-     "t": 16.94
+     "t": 17.44
     },
     {
      "w": "a",
-     "t": 17.02
+     "t": 17.52
     },
     {
      "w": "game",
-     "t": 17.1
+     "t": 17.6
     },
     {
      "w": "of",
-     "t": 17.26
+     "t": 17.76
     },
     {
      "w": "chess.",
-     "t": 17.42
+     "t": 17.92
     }
    ]
   },
@@ -288,40 +288,40 @@
    "id": "rumor",
    "speaker": "narrator",
    "text": "And one rumor says he dies fighting Doom.",
-   "start": 17.98,
-   "end": 20.25,
+   "start": 18.48,
+   "end": 20.75,
    "words": [
     {
      "w": "And",
-     "t": 17.98
+     "t": 18.48
     },
     {
      "w": "one",
-     "t": 18.14
+     "t": 18.64
     },
     {
      "w": "rumor",
-     "t": 18.3
+     "t": 18.8
     },
     {
      "w": "says",
-     "t": 18.7
+     "t": 19.2
     },
     {
      "w": "he",
-     "t": 19.02
+     "t": 19.52
     },
     {
      "w": "dies",
-     "t": 19.18
+     "t": 19.68
     },
     {
      "w": "fighting",
-     "t": 19.58
+     "t": 20.08
     },
     {
      "w": "Doom.",
-     "t": 19.9
+     "t": 20.4
     }
    ]
   },
@@ -329,40 +329,40 @@
    "id": "three",
    "speaker": "narrator",
    "text": "A father. A guardian. And an old villain.",
-   "start": 20.96,
-   "end": 23.35,
+   "start": 21.96,
+   "end": 24.35,
    "words": [
     {
      "w": "A",
-     "t": 20.96
+     "t": 21.96
     },
     {
      "w": "father.",
-     "t": 21.12
+     "t": 22.12
     },
     {
      "w": "A",
-     "t": 21.6
+     "t": 22.6
     },
     {
      "w": "guardian.",
-     "t": 21.76
+     "t": 22.76
     },
     {
      "w": "And",
-     "t": 22.4
+     "t": 23.4
     },
     {
      "w": "an",
-     "t": 22.56
+     "t": 23.56
     },
     {
      "w": "old",
-     "t": 22.72
+     "t": 23.72
     },
     {
      "w": "villain.",
-     "t": 22.96
+     "t": 23.96
     }
    ]
   },
@@ -370,32 +370,32 @@
    "id": "end",
    "speaker": "narrator",
    "text": "So who doesn't make it out?",
-   "start": 23.6,
-   "end": 24.91,
+   "start": 24.6,
+   "end": 25.91,
    "words": [
     {
      "w": "So",
-     "t": 23.6
+     "t": 24.6
     },
     {
      "w": "who",
-     "t": 23.84
+     "t": 24.84
     },
     {
      "w": "doesn't",
-     "t": 24.08
+     "t": 25.08
     },
     {
      "w": "make",
-     "t": 24.4
+     "t": 25.4
     },
     {
      "w": "it",
-     "t": 24.56
+     "t": 25.56
     },
     {
      "w": "out?",
-     "t": 24.64
+     "t": 25.64
     }
    ]
   }
@@ -415,37 +415,37 @@
   "steve2": 202,
   "time": 221,
   "brutalW": 238,
-  "loki": 269,
-  "lokiW": 272,
-  "holding": 298,
-  "timeline": 317,
-  "together": 337,
-  "sky": 346,
-  "trailer": 361,
-  "worlds": 385,
-  "filling": 401,
-  "skyW": 416,
-  "magneto": 427,
-  "magnetoW": 430,
-  "teaser": 460,
-  "xavier": 499,
-  "game": 513,
-  "chess": 523,
-  "rumor": 536,
-  "rumorW": 549,
-  "dies": 575,
-  "fighting": 587,
-  "doom": 597,
-  "three": 626,
-  "father": 634,
-  "guardian": 653,
-  "old": 682,
-  "villain": 689,
-  "endL": 705,
-  "who": 715,
-  "make": 732,
-  "out": 739,
-  "end": 753
+  "loki": 284,
+  "lokiW": 287,
+  "holding": 313,
+  "timeline": 332,
+  "together": 352,
+  "sky": 361,
+  "trailer": 376,
+  "worlds": 400,
+  "filling": 416,
+  "skyW": 431,
+  "magneto": 442,
+  "magnetoW": 445,
+  "teaser": 475,
+  "xavier": 514,
+  "game": 528,
+  "chess": 538,
+  "rumor": 551,
+  "rumorW": 564,
+  "dies": 590,
+  "fighting": 602,
+  "doom": 612,
+  "three": 656,
+  "father": 664,
+  "guardian": 683,
+  "old": 712,
+  "villain": 719,
+  "endL": 735,
+  "who": 745,
+  "make": 762,
+  "out": 769,
+  "end": 783
  },
  "amp": [
   0.031,
@@ -704,6 +704,21 @@
   0.029,
   0.015,
   0.004,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
   0.0,
   0.0,
   0.0,
@@ -1058,6 +1073,21 @@
   0.032,
   0.009,
   0.002,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
   0.0,
   0.0,
   0.0,
