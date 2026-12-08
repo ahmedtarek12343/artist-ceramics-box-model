@@ -26,7 +26,7 @@ def audio(C, FPS):
         ("ping", C["family"], .3, 0.2),                # the family, the warm light
         ("thunder", C["chris"] + 13, .45, -0.2),       # Mjolnir slaps into his hand
         ("crackle", C["says"], .45, 0.1, dict(dur=.6)),  # lightning from the storm into the hammer
-        ("clash", C["what"] + 6, .4, 0.2),             # the thrown hammer slams into Doom's force bubble
+        ("clash", C["what"], .4, 0.2),                 # the thrown hammer slams into Doom's force bubble
         ("laser", C["steve2"] - 2, .3, 0.1, dict(dur=.45)),  # Doom's blast (the Homelander heat-ray sample)
         ("impact", C["time"], .6, -0.3),               # into the pickup
         ("boom", C["brutalW"], .6, 0.0),               # Doom drops over him: "brutal"
@@ -42,7 +42,7 @@ def audio(C, FPS):
         ("pop", C["chess"] + 10, .3, 0.1),             # the queen sets down on its square
         ("stamp", C["rumorW"] - 2, .5, 0.0),           # the RUMOR stamp
         ("blast", C["dies"], .5, -0.2),                # Doom's blast breaks on the iron shield
-        ("clash", C["fighting"] + 3, .45, 0.1),        # the iron spearhead breaks on Doom's force bubble
+        ("clash", C["fighting"] + 6, .45, 0.1),        # the iron spearhead breaks on Doom's force bubble
         ("boom", C["doom"], .6, 0.0),                  # the blast that ends it
         ("ping", C["father"], .25, 0.0),               # A FATHER
         ("crackle", C["guardian"], .25, 0.0, dict(dur=.5)),  # A GUARDIAN
