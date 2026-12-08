@@ -352,11 +352,16 @@ const ringMat = () =>
     fog: false,
   });
 const PLANET_GEO = new THREE.SphereGeometry(1, 96, 64);
-const PLANETS: Record<PlanetKind, THREE.ShaderMaterial> = {} as never;
+const PLANETS = new Map<string, THREE.ShaderMaterial>();
 let RING: THREE.ShaderMaterial | null = null;
 /** A world hanging in the sky, lit by the setting sun, with a glowing rim of atmosphere. `k` fades it in. */
-export const Planet: React.FC<{ kind: PlanetKind; at: V3; r: number; k: number; frame: number; spin?: number }> = ({ kind, at, r, k, frame, spin = 0 }) => {
-  const m = (PLANETS[kind] ??= planetMat(kind));
+export const Planet: React.FC<{ kind: PlanetKind; at: V3; r: number; k: number; frame: number; spin?: number; /** One material per id, so several worlds of a kind fade in on their own. */ id?: string }> = ({ kind, at, r, k, frame, spin = 0, id = "" }) => {
+  const key = `${kind}${id}`;
+  let m = PLANETS.get(key);
+  if (!m) {
+    m = planetMat(kind);
+    PLANETS.set(key, m);
+  }
   m.uniforms.uK.value = Math.min(1, k);
   m.uniforms.uT.value = frame;
   if (k <= 0.001) return null;
