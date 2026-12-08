@@ -703,9 +703,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
   // ============================================================ STEVE: home at the farm with his son, golden hour
   const ST: V3 = [0.55, 0, 0];
   // the son stands just behind Steve's line, so Steve's arm reaches over his shoulder in front of him
-  const SON: V3 = [-0.74, 0, -0.1];
-  /** Two-bone reach: the angles (degrees from straight down, + toward +x) that put the wrist of `side` on `to` (card space). The higher elbow wins. */
-  const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: [number, number]): [number, number] => {
+  const SON: V3 = [-0.7, 0, -0.1];
+  /** Two-bone reach: the angles (degrees from straight down, + toward +x) that put the wrist of `side` on `to` (card space), with the elbow up or down. */
+  const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: [number, number], elbow: "up" | "down" = "up"): [number, number] => {
     const A = heroJoints(who, pose)[side];
     const a = Math.hypot(A.el[0] - A.sh[0], A.el[1] - A.sh[1]);
     const b = Math.hypot(A.ha[0] - A.el[0], A.ha[1] - A.el[1]);
@@ -721,8 +721,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     let by = -Infinity;
     for (const up of [phi + al, phi - al]) {
       const el = [A.sh[0] + a * Math.sin(up), A.sh[1] - a * Math.cos(up)];
-      if (el[1] > by) {
-        by = el[1];
+      const score = elbow === "up" ? el[1] : -el[1];
+      if (score > by) {
+        by = score;
         best = [(up * 180) / Math.PI, (Math.atan2(tx - el[0], -(ty - el[1])) * 180) / Math.PI];
       }
     }
@@ -739,29 +740,35 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
    * boy's shoulder; the boy looks up at his dad, smiles on the touch and leans into him. `tLook`, `tReach`, `tTouch` time it.
    */
   const farmPair = (tLook: number, tReach: number, tTouch: number, smile: boolean) => {
-    const sonLean = 5 * e5((F - tTouch - 2) / 10);
-    const sonPose: Partial<Pose> = { view: 0, lean: sonLean, head: 4 * e5((F - tTouch) / 8) };
+    // the boy only leans in a touch, and his head barely tips toward his dad
+    const sonLean = 1.5 * e5((F - tTouch - 2) / 10);
+    const sonPose: Partial<Pose> = { view: 0, lean: sonLean, head: 2.5 * e5((F - tTouch) / 8) };
     const sJ = heroJoints("son", sonPose);
-    const shW = add3(SON, [sJ.armR.sh[0] * 0.92, sJ.armR.sh[1] + 0.02, 0]);
-    const target: [number, number] = [shW[0] - ST[0] + 0.05, shW[1] - ST[1] + 0.1];
-    const onIt = reachArm("steveciv", { view: 0 }, "armL", target);
-    // the hand comes in from above and is set down on the shoulder (it never sweeps across the boy's chest)
-    const above = reachArm("steveciv", { view: 0 }, "armL", [target[0] + 0.04, target[1] + 0.2]);
+    const shW = add3(SON, [sJ.armR.sh[0], sJ.armR.sh[1], 0]);
+    // the arm goes out with a soft bend (elbow just below the line), the wrist on top of the boy's shoulder, and the
+    // hand bends over it, fingers down the front of the shoulder
+    const target: [number, number] = [shW[0] - ST[0] + 0.04, shW[1] - ST[1] + 0.08];
+    const onIt = reachArm("steveciv", { view: 0 }, "armL", target, "down");
+    // it lifts a little above the shoulder first, then is set down on it
+    const above = reachArm("steveciv", { view: 0 }, "armL", [target[0] + 0.07, target[1] + 0.07], "down");
+    const DRAPE = -28;
     // prepare (the arm lifts out a little), reach over (eased), set down, a small press on the touch, settle
-    const ready: [number, number] = [S_REST[0] - 14, S_REST[1] - 8];
+    const ready: [number, number] = [S_REST[0] - 8, S_REST[1] - 20];
     const kR = e5((F - tReach) / 4);
     const tOver = tTouch - 4;
     const kO = 1 - (1 - Math.max(0, Math.min(1, (F - tReach - 3) / (tOver - tReach - 3)))) ** 3;
     const kD = e5((F - tOver) / 4);
-    const press = 3 * bump(tTouch, 2, 8);
+    const press = 2 * bump(tTouch, 2, 8);
     const step = (i: 0 | 1) => lerp(lerp(lerp(S_REST[i], ready[i], kR), above[i], kO), onIt[i], kD);
     const armL: [number, number] = [step(0), step(1) - press];
+    // the wrist starts to turn the hand down while it is still on its way, so the fingers never point at his face
+    const handL = lerp(armL[1], DRAPE, Math.max(0.6 * kO, kD));
     const sEye = eyeOf("steveciv", ST);
     const kEye = eyeOf("son", SON, sonPose);
     const steve: Partial<HeroProps> = {
       item: false,
       mood: smile ? "smirk" : "neutral",
-      pose: { view: 0, armR: raise(10, 1), armL, head: -6 * e5((F - tLook - 3) / 8) },
+      pose: { view: 0, armR: raise(10, 1), armL, handL, head: -3 * e5((F - tLook - 3) / 8) },
       gaze: gz([[tLook - 30, [0.3, 0.2]], [tLook - 18, [0, 0.1]], [tLook, lookAt(sEye, kEye, 2.6, 2.6)]]),
       brow: 0.4 * bump(tTouch, 3, 14),
       frame: f2,

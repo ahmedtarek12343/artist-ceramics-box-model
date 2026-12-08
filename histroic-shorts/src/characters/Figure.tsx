@@ -71,6 +71,9 @@ export type Pose = {
   lift?: number;
   /** Thigh length factor: below 1 the thighs point at the viewer (sitting, seen from the front). */
   thighK?: number;
+  /** Hand angle (degrees from straight down, like the limbs): bends the wrist, e.g. a hand laid over a shoulder. Omit to follow the forearm. */
+  handR?: number;
+  handL?: number;
   /** Front-view foot length below the ankle (0.12 default). Short when the costume draws its own boots, so no shoe pokes out under the sole. */
   toeFront?: number;
   /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
@@ -199,11 +202,11 @@ export const solve = (pose: Pose) => {
   const up = (p: Pt): Pt => [p[0], p[1] + hipY];
   const hip: Pt = [0, hipY];
   const sp = (x: number, t: number): Pt => add(hip, rot([x, t * B.spine], -lean));
-  const armPts = (off: number, [u, f]: [number, number]) => {
+  const armPts = (off: number, [u, f]: [number, number], hand?: number) => {
     const sh = sp(off, 0.9);
     const el = reach(sh, u, B.upper);
     const ha = reach(el, f, B.fore);
-    return { sh, el, ha, tip: reach(ha, f, 0.13) };
+    return { sh, el, ha, tip: reach(ha, hand ?? f, 0.13) };
   };
   return {
     view,
@@ -213,8 +216,8 @@ export const solve = (pose: Pose) => {
     neck: sp(lerp(0, 0.02, view), 1.04),
     legR: { hip: up(R.hip), knee: up(R.knee), ankle: up(R.ankle), toe: up(R.toe) },
     legL: { hip: up(Lg.hip), knee: up(Lg.knee), ankle: up(Lg.ankle), toe: up(Lg.toe) },
-    armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)]),
-    armL: armPts(-sw, pose.armL ?? [lerp(-12, 0, view), lerp(-6, 14, view)]),
+    armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)], pose.handR),
+    armL: armPts(-sw, pose.armL ?? [lerp(-12, 0, view), lerp(-6, 14, view)], pose.handL),
   };
 };
 
@@ -501,5 +504,5 @@ export const sprint = (ph: number, amount = 1, lean = 24): Pose => {
 export const mixPose = (a: Pose, b: Pose, t: number): Pose => {
   const m = (x: number | undefined, y: number | undefined) => lerp(x ?? 0, y ?? 0, t);
   const m2 = (x?: [number, number], y?: [number, number]): [number, number] | undefined => (x && y ? [lerp(x[0], y[0], t), lerp(x[1], y[1], t)] : (y ?? x));
-  return { view: lerp(a.view ?? 1, b.view ?? 1, t), lean: m(a.lean, b.lean), head: m(a.head, b.head), armR: m2(a.armR, b.armR), armL: m2(a.armL, b.armL), legR: m2(a.legR, b.legR), legL: m2(a.legL, b.legL), footR: m(a.footR, b.footR), footL: m(a.footL, b.footL), lift: m(a.lift, b.lift), thighK: lerp(a.thighK ?? 1, b.thighK ?? 1, t) };
+  return { view: lerp(a.view ?? 1, b.view ?? 1, t), lean: m(a.lean, b.lean), head: m(a.head, b.head), armR: m2(a.armR, b.armR), armL: m2(a.armL, b.armL), legR: m2(a.legR, b.legR), legL: m2(a.legL, b.legL), footR: m(a.footR, b.footR), footL: m(a.footL, b.footL), lift: m(a.lift, b.lift), thighK: lerp(a.thighK ?? 1, b.thighK ?? 1, t), ...(a.handR !== undefined || b.handR !== undefined ? { handR: lerp(a.handR ?? a.armR?.[1] ?? 0, b.handR ?? b.armR?.[1] ?? 0, t) } : {}), ...(a.handL !== undefined || b.handL !== undefined ? { handL: lerp(a.handL ?? a.armL?.[1] ?? 0, b.handL ?? b.armL?.[1] ?? 0, t) } : {}) };
 };
