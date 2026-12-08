@@ -62,26 +62,6 @@ for i, ln in enumerate(script["lines"]):
     for l in lines[i + 1:]:
         l["start"] = round(l["start"] + pad, 3); l["end"] = round(l["end"] + pad, 3)
         for wd in l["words"]: wd["t"] = round(wd["t"] + pad, 3)
-# ---- optional pauses inside a line: "pauses": [["word", seconds], ...] puts silence after that word, at the quietest
-# point before the next word (a dramatic beat the visuals need room for)
-_cl = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())
-for li, ln in enumerate(script["lines"]):
-    for word, pad in ln.get("pauses", []):
-        W = lines[li]["words"]
-        k = next(j for j, w in enumerate(W) if _cl(w["w"]) == word)
-        ta = W[k]["t"]; tb = W[k + 1]["t"] if k + 1 < len(W) else lines[li]["end"]
-        a_ = int((ta + 0.55 * (tb - ta)) * SR); b_ = int((tb + 0.02) * SR); hop = int(0.005 * SR)
-        e = [float(np.sqrt(np.mean(x0[j:j + hop] ** 2))) for j in range(a_, b_ - hop, hop)]
-        cut = a_ + int(np.argmin(e)) * hop + hop // 2
-        f = int(0.004 * SR); x0[cut - f:cut] *= np.linspace(1, 0, f, dtype=np.float32); x0[cut:cut + f] *= np.linspace(0, 1, f, dtype=np.float32)
-        x0 = np.concatenate([x0[:cut], np.zeros(int(pad * SR), np.float32), x0[cut:]])
-        tc = cut / SR
-        for l in lines:
-            if l["start"] > tc: l["start"] = round(l["start"] + pad, 3)
-            if l["end"] > tc: l["end"] = round(l["end"] + pad, 3)
-            for wd in l["words"]:
-                if wd["t"] > tc: wd["t"] = round(wd["t"] + pad, 3)
-        print(f"pause {pad:.2f}s after '{word}' at {tc:.2f}s")
 sf.write(raw, x0, SR)
 L = {l["id"]: l for l in lines}
 

@@ -6,11 +6,11 @@
   "lines": [
     { "id": "hook", "speaker": "narrator", "text": "Here's who might not survive Avengers: Doomsday." },
     { "id": "steve", "speaker": "narrator", "text": "Steve Rogers. He came back with a family." },
-    { "id": "brutal", "speaker": "narrator", "text": "And Chris Evans says what they do to Steve this time is brutal.", "pauses": [["says", 0.4], ["steve", 0.6]] },
+    { "id": "brutal", "speaker": "narrator", "text": "And Chris Evans says what they do to Steve this time is brutal.", "padAfter": 0.5 },
     { "id": "loki", "speaker": "narrator", "text": "Loki. He's holding every timeline together." },
     { "id": "sky", "speaker": "narrator", "text": "And in the trailer, other worlds are filling the sky." },
     { "id": "magneto", "speaker": "narrator", "text": "Magneto. The teaser brings him back to Xavier for a game of chess." },
-    { "id": "rumor", "speaker": "narrator", "text": "And one rumor says he dies fighting Doom.", "pauses": [["dies", 0.6], ["fighting", 0.45]] },
+    { "id": "rumor", "speaker": "narrator", "text": "And one rumor says he dies fighting Doom.", "padAfter": 0.5 },
     { "id": "three", "speaker": "narrator", "text": "A father. A guardian. And an old villain." },
     { "id": "end", "speaker": "narrator", "text": "So who doesn't make it out?" }
   ]
