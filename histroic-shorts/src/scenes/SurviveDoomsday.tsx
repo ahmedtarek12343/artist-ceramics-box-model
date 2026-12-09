@@ -1709,7 +1709,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean; thumb?: string }> = ({
           </AbsoluteFill>
         );
       })}
-      {thumb
+      {thumb && thumb !== "none"
         ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.497, 0.6][i % 2]} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GREEN : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />)
         : null}
       {audio && !thumb ? <Audio src={staticFile("audio/survive/mix.wav")} /> : null}

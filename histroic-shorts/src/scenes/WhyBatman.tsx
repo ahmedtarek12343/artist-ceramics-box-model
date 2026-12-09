@@ -879,7 +879,7 @@ export const WhyBatman: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio
         }
         return null;
       })}
-      {thumb
+      {thumb && thumb !== "none"
         ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.655, 0.775][i % 2]} start={-40} size={Math.min([150, 290][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />)
         : null}
       {audio && !thumb ? <Audio src={staticFile("audio/batman/mix.wav")} /> : null}
