@@ -1273,7 +1273,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const cam = orbCam(F, [
       { f: t0, at: [0.05, m.face - 0.5, -1.0], yaw: 22, dist: 3.4, h: -0.1, roll: -1.5 },
       { f: tT - 4, at: [0.03, m.face - 0.48, -1.05], yaw: 19, dist: 3.05, h: -0.05, roll: -0.5 },
-      { f: C.xavier + 10, at: [0.02, m.face - 0.46, -1.1], yaw: 17, dist: 2.8, h: 0, roll: 0.5 },
+      // after the smirk the lens keeps pushing in and turning round him, so the hold never stops
+      { f: C.xavier + 10, at: [0.02, m.face - 0.42, -1.1], yaw: 11, dist: 2.45, h: 0.02, roll: 1 },
     ]);
     const pos = cam.position;
     return (
