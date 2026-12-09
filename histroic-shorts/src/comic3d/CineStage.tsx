@@ -95,6 +95,8 @@ const LIT_FRAG = /* glsl */ `
     vec4 s = texture2D(tScene, vUv);
     float m = clamp(1.0 - s.a, 0.0, 1.0);
     float ao = texture2D(tAO, vUv).r;
+    // the AO denoise can divide by zero on a depth edge for one frame: keep it a plain 0..1 shade
+    ao = (ao == ao) ? clamp(ao, 0.0, 1.0) : 1.0;
     vec3 col = s.rgb * mix(1.0, ao, uAO * (1.0 - 0.45 * m));
     if (m < 0.004) { gl_FragColor = vec4(col, 1.0); return; }
     vec2 g = vec2(0.0); float sum = 0.0;
@@ -131,8 +133,15 @@ const DOF_FRAG = /* glsl */ `
     if (z > uFocus) c = min(c, uFarK);
     return clamp(c, 0.0, 1.0) * uBlur;
   }
+  // a single broken or blinding pixel (a NaN, or a specular spike far past anything real) must not reach the bloom,
+  // which would spread it into a white cloud over the frame
+  vec3 tap(vec2 uv){
+    vec3 c = texture2D(tScene, uv).rgb;
+    if (!(c.r == c.r) || !(c.g == c.g) || !(c.b == c.b)) return vec3(0.0);
+    return clamp(c, vec3(0.0), vec3(40.0));
+  }
   void main(){
-    vec3 c0 = texture2D(tScene, vUv).rgb;
+    vec3 c0 = tap(vUv);
     if (uBlur < 0.5) { gl_FragColor = vec4(c0, 1.0); return; }
     float z0 = viewZ(vUv);
     float r0 = coc(z0);
@@ -148,7 +157,7 @@ const DOF_FRAG = /* glsl */ `
       // something behind a sharp object must not smear over it
       if (zs > z0) rs = min(rs, r0 * 2.0);
       float m = smoothstep(r - 1.5, r + 1.5, rs);
-      acc += texture2D(tScene, uv).rgb * m; w += m;
+      acc += tap(uv) * m; w += m;
     }
     gl_FragColor = vec4(acc / w, 1.0);
   }`;

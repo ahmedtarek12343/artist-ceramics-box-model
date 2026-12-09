@@ -416,14 +416,15 @@ const Farmhouse: React.FC<{ warm: number }> = ({ warm }) => {
   );
   return (
     <group position={[0.3, 0, -10.5]}>
-      <mesh position={[0, 0.25, 0]} geometry={rbox(8.2, 0.5, 5.2, 0.04)} material={M.stone} receiveShadow />
+      <mesh position={[0, 0.26, 0]} geometry={rbox(8.2, 0.48, 5.2, 0.04)} material={M.stone} receiveShadow />
       <mesh position={[0, 2.45, 0]} geometry={rbox(8, 4.0, 5, 0.06)} material={M.wall} castShadow receiveShadow />
       <mesh position={[0, 5.1, 0]} scale={[8.7, 1.7, 3.25]} geometry={ROOF_GEO} material={M.roof} castShadow />
       {/* eaves trim */}
       <mesh position={[0, 4.48, 2.62]} geometry={rbox(8.8, 0.16, 0.1, 0.03)} material={M.trim} />
       <mesh position={[2.4, 5.6, -0.6]} geometry={rbox(0.7, 2.2, 0.7, 0.04)} material={M.brick} castShadow />
       {/* porch: deck, roof, posts, rail, steps */}
-      <mesh position={[0, 0.25, 3.3]} geometry={rbox(8.2, 0.5, 1.8, 0.04)} material={M.wood} receiveShadow castShadow />
+      {/* lifted off the ground plane: a face lying exactly on it rendered as a broken row of pixels on one frame */}
+      <mesh position={[0, 0.26, 3.3]} geometry={rbox(8.2, 0.48, 1.8, 0.04)} material={M.wood} receiveShadow castShadow />
       <mesh position={[0, 2.98, 3.35]} rotation={[0.18, 0, 0]} geometry={rbox(8.5, 0.12, 2.0, 0.03)} material={M.roof} castShadow />
       {[-3.8, -1.3, 1.3, 3.8].map((x) => (
         <mesh key={x} position={[x, 1.68, 4.05]} geometry={rbox(0.18, 2.4, 0.18, 0.03)} material={M.trim} castShadow />
@@ -437,7 +438,7 @@ const Farmhouse: React.FC<{ warm: number }> = ({ warm }) => {
         </group>
       ))}
       {[0, 1, 2].map((i) => (
-        <mesh key={`stp${i}`} position={[0, 0.08 + i * 0.12 - 0.12 * 0, 4.45 + (2 - i) * 0.0 + (0.6 - i * 0.25)]} geometry={rbox(2.2, 0.16 + i * 0.12, 0.3, 0.02)} material={M.wood} receiveShadow castShadow />
+        <mesh key={`stp${i}`} position={[0, 0.095 + i * 0.12, 4.45 + (2 - i) * 0.0 + (0.6 - i * 0.25)]} geometry={rbox(2.2, 0.16 + i * 0.12, 0.3, 0.02)} material={M.wood} receiveShadow castShadow />
       ))}
       {win(-2.6, 2.3, "wl")}
       {win(2.6, 2.3, "wr")}
@@ -851,7 +852,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     //    Doom barely moves. He looks down at Steve and draws his hand back; it fills with green.
     // 2. THE BLAST. Cut to Steve as he sees it coming. The beam hits him on "Steve" (hit-stop), and he is thrown off
     //    his feet, hanging in the air, into the pickup on "time".
-    // 3. "BRUTAL". Doom drops out of the sky in front of him. Steve flinches, then looks up at him.
+    // 3. "BRUTAL". Doom drops out of the sky in front of him. Steve flinches, then glares up at him; Doom slowly draws
+    //    his burning hand back for the last blow, the fire growing, and we cut away before it lands.
     const t0 = C.brutal;
     const tLook = C.chris; // he looks up at Doom coming down
     const tThrow = C.says + 3;
@@ -871,6 +873,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       set: fp({ lean: 3, head: -9, armR: raise(48, 1), armL: raise(22, -1), legR: [15, 3], legL: [-14, -4] }),
       // the blast hits: the chest is knocked back, the head and arms are thrown forward and out
       jolt: fp({ lean: -18, head: 16, armR: raise(116, 1), armL: raise(124, -1), legR: [20, 8], legL: [-6, -2] }),
+      // on the ground, defiant: the chest comes forward, the chin up at Doom
+      defy: fp({ lean: -2, head: -10, armR: raise(22, 1), armL: raise(28, -1), legR: [54, 66], legL: [-54, -66] }),
     };
     const stevePose = (f: number) =>
       keyed(f, [
@@ -896,7 +900,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         [tB - 3, SP.slump, "io"],
         [tB, SP.flinch, "snap"],
         [tB + 5, SP.flinch],
-        [tB + 16, SP.glare, "io"],
+        [tB + 14, SP.glare, "io"],
+        [tB + 19, SP.glare],
+        [tB + 34, SH.defy, "io"],
       ]);
     const sPose = stevePose(F);
     // thrown off his feet after the hit-stop: fast off the ground, slow at the top of the arc, fast into the truck
@@ -935,11 +941,12 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const dAt: V3 = [dAt0[0] + 0.7 * rock, dAt0[1] + bob + 0.15 * rock, dAt0[2] - 0.5 * rock];
     // his left hand (toward Steve): palm out for the bubble, a small jolt, then it draws up and back, filling with
     // green, and thrusts down at Steve; the other arm swings out for balance
-    const armL = track(F, [[t0, 30], [tThrow - 3, 30], [tThrow, 74, "out"], [tHit + HSH, 74], [tHit + HSH + 1, 62, "snap"], [tH - 4, 104, "io"], [tH - 1, 104], [tH, 40, "snap"], [tH + 4, 36, "out"], [tH + 14, 44, "io"], [tB - 1, 30], [tB + 5, 72, "out"]]);
-    const foreL = track(F, [[t0, 12], [tThrow - 3, 12], [tThrow, 22, "out"], [tHit + HSH + 1, 22], [tH - 4, 52, "io"], [tH, -2, "snap"], [tH + 14, 10, "io"], [tB + 5, 18]]);
+    // after the landing the burning hand draws slowly back for the last blow, trembling with the fire
+    const armL = track(F, [[t0, 30], [tThrow - 3, 30], [tThrow, 74, "out"], [tHit + HSH, 74], [tHit + HSH + 1, 62, "snap"], [tH - 4, 104, "io"], [tH - 1, 104], [tH, 40, "snap"], [tH + 4, 36, "out"], [tH + 14, 44, "io"], [tB - 1, 30], [tB + 5, 72, "out"], [tB + 11, 72], [tB + 32, 106, "io"]]) + 1.6 * Math.sin(F * 2.6) * e5((F - tB - 24) / 8);
+    const foreL = track(F, [[t0, 12], [tThrow - 3, 12], [tThrow, 22, "out"], [tHit + HSH + 1, 22], [tH - 4, 52, "io"], [tH, -2, "snap"], [tH + 14, 10, "io"], [tB + 5, 18], [tB + 11, 18], [tB + 32, 50, "io"]]);
     const armR = track(F, [[t0, 30], [tHit + HSH, 30], [tHit + HSH + 1, 46, "snap"], [tHit + HSH + 9, 32, "io"], [tH, 32], [tH + 2, 44, "out"], [tH + 12, 30, "io"], [tB - 1, 26], [tB + 5, 36, "out"]]);
     const foreR = track(F, [[t0, 12], [tHit + HSH, 12], [tHit + HSH + 1, 28, "snap"], [tHit + HSH + 9, 14, "io"], [tB + 5, 20]]);
-    const dHead = track(F, [[t0, 0], [tLook + 4, -4, "io"], [tHit + HSH, -4], [tHit + HSH + 1, 4, "snap"], [tH - 5, -8, "io"], [tB - 2, -6], [tB + 2, 3, "out"], [tB + 12, -6, "io"]]);
+    const dHead = track(F, [[t0, 0], [tLook + 4, -4, "io"], [tHit + HSH, -4], [tHit + HSH + 1, 4, "snap"], [tH - 5, -8, "io"], [tB - 2, -6], [tB + 2, 3, "out"], [tB + 12, -6, "io"], [tB + 32, -11, "io"]]);
     const dLean = track(F, [[t0, 0], [tHit + HSH, 0], [tHit + HSH + 1, -6, "snap"], [tHit + HSH + 8, 0, "io"], [tH - 1, 0], [tH, 4, "snap"], [tH + 10, 0, "io"]]);
     const dHandL = dHand(dAt, -1, armL, foreL, 0.62, DSF);
     const squash: [number, number] = F >= tB ? [1 + 0.07 * hit(tB, 4), 1 - 0.1 * hit(tB, 4)] : [1, 1];
@@ -980,7 +987,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       { f: t1, at: add3(S0, [-0.2, 1.75, 0]), yaw: -1, dist: 4.6, h: -0.2, roll: 1 },
       { f: tT, at: [HX - 0.6, 1.6, -0.3], yaw: -24, dist: 6.2, h: -0.3, roll: 2 },
       { f: tB - 2, at: [-1.4, 3.25, -0.6], yaw: -16, dist: 7.4, h: -1.3, roll: 1 },
-      { f: C.loki + 16, at: [-1.38, 3.3, -0.6], yaw: -19, dist: 6.9, h: -1.35, roll: 2 },
+      // and keeps pushing in on the two of them until the cut (it is still moving when the next scene slides in)
+      { f: C.loki + 24, at: [-1.25, 3.1, -0.7], yaw: -21, dist: 6.0, h: -1.25, roll: 2.5 },
     ]);
     const pos = cam.position;
     const focusAt = F < tCut1 ? S0 : F < tCut2 ? dAt : F < tT ? sPos : mix3([HX, 0, -0.25], dAt, 0.5);
@@ -996,12 +1004,15 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       [tThrow + 6, lookAt(sEye, bubC)],
       [tCut2 - 4, lookAt(sEye, dHandL)],
       [tB - 6, lookAt(sEye, dFace)],
+      [tB + 16, lookAt(sEye, dHandL)],
+      [tB + 30, lookAt(sEye, dFace)],
     ]);
     const sBlink = Math.max(blinkAt(tLook + 12), squeeze(tH, 5), squeeze(tT, 7), squeeze(tB, 3));
-    const sBrow = 0.6 * bump(tLook, 3, 12) - 0.6 * bump(tThrow - 8, 3, 14) + 0.9 * bump(tCut2, 2, 10);
+    const sBrow = 0.6 * bump(tLook, 3, 12) - 0.6 * bump(tThrow - 8, 3, 14) + 0.9 * bump(tCut2, 2, 10) - 0.7 * e5((F - tB - 12) / 10);
     const charge = F >= tLook + 6 && F < tThrow + 1 ? e5((F - tLook - 6) / 8) : 0;
     const crack = F >= tLook + 6 && F < tThrow;
     const beamOn = F >= tH - 1 && F < t1 + 3;
+    const charge2 = e5((F - tB - 11) / 22); // the fire in his hand building for the last blow
     return (
       <>
         <CineStage sky="#0A0C12" look="lit" cardLight={{ tint: "#BCC6DE", tintK: 1 + 0.6 * skyFlash, key: [-7, 9, 8], keyK: 0.45, rim: "#8CFF7A", rimDir: [8, 3, -10], rimK: 0.55 }} exposure={1.05} bloom={0.75} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[16, 70]} fogColor="#3A4250" lens={{ focus, blur: 3.5, k: 1.0, far: 0.15 }} flash={0.03 * hit(tHit, 4) + 0.04 * hit(tH, 4) + 0.05 * hit(tB, 4)} flashColor="#DDEBFF" punch={easePunch(F, tT - 1, 0.035) * easePunch(F, tB - 1, 0.03)} shake={shk}>
@@ -1011,7 +1022,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
             <Puff key={`cl${i}`} at={[-7 + i * 3.2 + Math.sin(F * 0.01 + i) * 0.6, 9 + (i % 2) * 1.6, -9 - (i % 3) * 3]} size={7} color="#1C2028" k={0.7} />
           ))}
           {man("steveciv", sPos, { pose: sPose, item: holding, ...sMood, gaze: sGaze, blink: sBlink, brow: sBrow, glow: 0.2 + 0.8 * charge, wind: 0.3 + 0.6 * hit(tH, 10), sq: 0.07 * bump(tH, 1, 6), frame: f2 })}
-          {DM({ armL, foreL, armR, foreR, head: dHead, lean: dLean, eyeGlow: 0.55 + 0.4 * hit(tH - 4, 8) + 0.6 * hit(tB, 8), magic: F >= tB ? e5((F - tB) / 6) : 0, wind: 0.4 + 0.6 * (1 - desc) + 2.4 * swoop * (1 - swoop) + 0.5 * hit(tB, 8), squash }, dAt, DSF)}
+          {DM({ armL, foreL, armR, foreR, head: dHead, lean: dLean, eyeGlow: 0.55 + 0.4 * hit(tH - 4, 8) + 0.6 * hit(tB, 8) + 0.45 * e5((F - tB - 22) / 10), magic: F >= tB ? e5((F - tB) / 6) : 0, wind: 0.4 + 0.6 * (1 - desc) + 2.4 * swoop * (1 - swoop) + 0.5 * hit(tB, 8), squash }, dAt, DSF)}
           {/* Mjolnir in Steve's hand crackles with the storm's lightning as he gets ready */}
           {crack ? <Flare at={head} size={0.5 + 0.35 * charge + 0.12 * Math.sin(F * 1.9)} color="#A8DCFF" power={2.4} k={0.8} /> : null}
           {crack && F % 2 === 0 ? <Bolt3D from={head} to={add3(head, [0.45 * Math.sin(F * 1.3), 0.5 + 0.25 * Math.cos(F * 0.9), 0.2])} seed={`hc-${f2}`} color="#CFEAFF" radius={0.03} jag={0.12} /> : null}
@@ -1060,8 +1071,15 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           {/* "brutal": Doom drops in front of him; the ground cracks green, and his hand fills with fire */}
           <Impact frame={f2} start={tB} at={[DL[0], 0.2, DL[2] + 0.3]} size={0.9} color="#D8FFC8" hot={GREEN} life={12} rays={16} sparks={14} squashY={0.45} />
           <FireRing c={[DL[0], 0, DL[2]]} r={0.6 + 2.4 * e5((F - tB) / 12)} k={F >= tB ? 1.2 * (1 - e5((F - tB - 4) / 14)) : 0} frame={F} />
-          {F >= tB ? <Flare at={dHandL} size={0.9 + 0.2 * Math.sin(F * 1.1)} color={GREEN} power={2.4} k={0.8 * e5((F - tB) / 6)} /> : null}
-          {F >= tB ? <pointLight position={add3(dHandL, [0, 0, 0.8])} color={GREEN} intensity={9 * e5((F - tB) / 6)} distance={6} decay={1.5} /> : null}
+          {F >= tB ? <Flare at={dHandL} size={0.9 + 0.75 * charge2 + 0.2 * Math.sin(F * 1.1)} color={GREEN} power={2.4} k={0.8 * e5((F - tB) / 6)} /> : null}
+          {F >= tB ? <pointLight position={add3(dHandL, [0, 0, 0.8])} color={GREEN} intensity={9 * e5((F - tB) / 6) + 10 * charge2} distance={6} decay={1.5} /> : null}
+          {/* sparks lifting off the fire as it builds (each fades in and out, so none pops) */}
+          {charge2 > 0.01
+            ? Array.from({ length: 7 }, (_, i) => {
+                const t = ((F - tB) * 0.04 + i / 7) % 1;
+                return <Flare key={`em${i}`} at={add3(dHandL, [0.22 * Math.sin(i * 2.1 + F * 0.07), 0.15 + 0.85 * t, 0.12 * Math.cos(i * 1.3)])} size={0.09} color="#B8FF9A" power={2} k={0.85 * charge2 * Math.sin(Math.PI * t)} />;
+              })
+            : null}
           {/* lightning far off in the clouds on the throw and the landing */}
           {F >= tThrow && F < tThrow + 5 ? <Bolt3D from={[-6, 14, -20]} to={[-4.5, 2, -22]} seed={`f1-${f2}`} color="#DDEBFF" radius={0.12} jag={0.09} /> : null}
           {F >= tB && F < tB + 6 ? <Bolt3D from={[5, 15, -18]} to={[3.5, 1, -20]} seed={`f2-${f2}`} color="#DDEBFF" radius={0.14} jag={0.09} /> : null}
@@ -1319,8 +1337,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     //    dais, arms pinned wide, held in the air. Cut to Doom: he struggles, his eyes flare, and he forces his left arm
     //    round toward Magneto; the hand fills with green.
     // 2. "DIES". Cut to Magneto, straining. The beam hits him (hit-stop) and throws him back; the iron falls with him.
-    // 3. "DOOM". Cut as he hits the floor: he lands below Doom, who stands over him on the dais. He tries to rise, looks
-    //    up at Doom, and his head drops.
+    // 3. "DOOM". Cut as he hits the floor: he lands below Doom, who stands over him on the dais. He pushes himself up,
+    //    looks at Doom and reaches for him: the fallen iron lifts off the floor, trembling. Doom's hand fills with green
+    //    again. We cut away on the stand-off.
     const t0 = C.rumor;
     const tGrip = C.rumorW + 2; // he seizes Doom's armour
     const tCut1 = tGrip + 8; // cut to Doom, held in the air
@@ -1340,7 +1359,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const t1 = tD + HS;
     const q = clamp01((F - t1) / (tLand - t1));
     const qx = 1 - (1 - q) ** 2;
-    const sink = -0.62 * e5((F - tLand - 1) / 5) + 0.16 * bump(tLand + 20, 6, 14);
+    const sink = -0.62 * e5((F - tLand - 1) / 5) + 0.14 * e5((F - tLand - 8) / 9);
+    // his power coming back as he reaches for Doom from the floor (all of it before the next scene slides in)
+    const reachK = e5((F - tLand - 12) / 12);
     const mAt: V3 =
       F < t1
         ? [MF[0] + lunge, lerp(0.5, MF[1], rise) + bob, MF[2]]
@@ -1362,6 +1383,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       kneel: fp({ lean: 4, head: 22, armR: raise(16, 1), armL: raise(20, -1), legR: [4, 0], legL: [-4, 0] }),
       // he pushes his chest up and looks at Doom
       push: fp({ lean: -4, head: -6, armR: raise(30, 1), armL: raise(34, -1), legR: [6, 0], legL: [-6, 0] }),
+      // one hand up and out at Doom, the other braced low
+      reach: fp({ lean: -7, head: -11, armR: raise(112, 1), armL: raise(30, -1), legR: [6, 0], legL: [-6, 0] }),
     };
     const mPose = keyed(F, [
       [t0 - 4, M.rise],
@@ -1381,12 +1404,15 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       [tLand - 4, M.fall, "io"],
       [tLand, M.fall],
       [tLand + 1, M.land, "snap"],
-      [tLand + 8, M.kneel, "io"],
-      [tLand + 14, M.kneel],
-      [tLand + 22, M.push, "io"],
-      [tLand + 28, M.push],
-      [tLand + 36, M.kneel, "in"],
+      [tLand + 6, M.kneel, "io"],
+      [tLand + 8, M.kneel],
+      [tLand + 13, M.push, "io"],
+      [tLand + 15, M.push],
+      [tLand + 26, M.reach, "io"],
     ]);
+    // the reaching arm trembles with the effort
+    const trem = 2.2 * Math.sin(F * 2.7) * e5((F - tLand - 22) / 6);
+    if (trem && mPose.armR) mPose.armR = [mPose.armR[0] + trem, mPose.armR[1] + 0.6 * trem];
     const chest: V3 = add3(mAt, [0, 1.55, 0.1]);
     const mJ = heroJoints("magneto2", mPose);
     const mHandR: V3 = add3(mAt, [mJ.armR.ha[0], mJ.armR.ha[1], 0.1]);
@@ -1398,11 +1424,11 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const up = 0.85 * e5((F - tGrip - 1) / 10) * (1 - clamp01((F - tD - 1) / 5) ** 2);
     const dAt: V3 = [DR[0] + shiver, DR[1] + up, DR[2]];
     const fight = gripK * 3 * Math.sin(F * 2.3);
-    const armL = track(F, [[t0, 30], [tGrip, 30], [tGrip + 2, 80, "snap"], [tCut1 + 4, 76], [tD - 4, 98, "io"], [tD - 1, 98], [tD, 84, "snap"], [tD + 8, 80, "out"], [tLand + 6, 78], [tLand + 26, 40, "io"]]) + fight;
-    const foreL = track(F, [[t0, 14], [tGrip, 14], [tGrip + 2, 6, "snap"], [tCut1 + 4, 8], [tD - 4, 46, "io"], [tD - 1, 46], [tD, 0, "snap"], [tLand + 6, 2], [tLand + 26, 14, "io"]]);
+    const armL = track(F, [[t0, 30], [tGrip, 30], [tGrip + 2, 80, "snap"], [tCut1 + 4, 76], [tD - 4, 98, "io"], [tD - 1, 98], [tD, 84, "snap"], [tD + 8, 80, "out"], [tLand + 6, 78], [tLand + 14, 76], [tLand + 30, 94, "io"]]) + fight;
+    const foreL = track(F, [[t0, 14], [tGrip, 14], [tGrip + 2, 6, "snap"], [tCut1 + 4, 8], [tD - 4, 46, "io"], [tD - 1, 46], [tD, 0, "snap"], [tLand + 6, 2], [tLand + 14, 4], [tLand + 30, 30, "io"]]);
     const armR = track(F, [[t0, 30], [tGrip, 30], [tGrip + 2, 80, "snap"], [tD, 80], [tD + 3, 46, "out"], [tD + 12, 32, "io"]]) - fight;
     const foreR = track(F, [[t0, 12], [tGrip, 12], [tGrip + 2, 6, "snap"], [tD, 6], [tD + 8, 14, "io"]]);
-    const dHead = track(F, [[t0, 0], [t0 + 12, -5, "io"], [tGrip, -5], [tGrip + 2, 6, "snap"], [tFlare - 1, 4], [tFlare + 3, -8, "out"], [tD + 6, -6], [tLand + 10, -10, "io"]]);
+    const dHead = track(F, [[t0, 0], [t0 + 12, -5, "io"], [tGrip, -5], [tGrip + 2, 6, "snap"], [tFlare - 1, 4], [tFlare + 3, -8, "out"], [tD + 6, -6], [tLand + 10, -10, "io"], [tLand + 28, -13, "io"]]);
     const dLean = track(F, [[t0, 0], [tGrip, 0], [tGrip + 2, -8, "snap"], [tFlare, -6], [tD - 1, -2, "io"], [tD, 4, "snap"], [tD + 10, 1, "io"]]);
     const hL = dHand(dAt, -1, armL, foreL, 0.62, DSR);
     const hR = dHand(dAt, 1, armR, foreR, 0.62, DSR);
@@ -1440,7 +1466,9 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       const p0 = ironAt(i, t1, mAtHit);
       const p1 = ironAt(i, t1 - 1, mAtHit);
       const v: V3 = [(p0[0] - p1[0]) * 0.6, (p0[1] - p1[1]) * 0.6 + 0.04, (p0[2] - p1[2]) * 0.6];
-      return { p: ballistic(p0, v, t1), rot: t1 * (0.04 + 0.02 * (i % 4)) + i + 0.25 * Math.min(F - t1, 20), kind: i % 3 };
+      const b = ballistic(p0, v, t1);
+      const lift = reachK * (0.22 + 0.3 * random(`il${i}`)) + reachK * 0.035 * Math.sin(F * 3.3 + i * 1.9);
+      return { p: [b[0], b[1] + lift, b[2]] as V3, rot: t1 * (0.04 + 0.02 * (i % 4)) + i + 0.25 * Math.min(F - t1, 20) + 0.3 * reachK * Math.sin(F * 0.35 + i), kind: i % 3 };
     });
     const aura = rise * (1 - e5((F - tD) / 4));
     // ---- where Magneto looks: at Doom; at Doom's hand as it fills with green; down once he is on the floor; up at
@@ -1451,19 +1479,18 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
         [t0, lookAt(mEye, dFace)],
         [tD - 8, lookAt(mEye, hL)],
         [tLand + 2, [0.2, -1.6]],
-        [tLand + 20, lookAt(mEye, dFace)],
-        [tLand + 32, [0.1, -1.7]],
+        [tLand + 11, lookAt(mEye, dFace)],
       ],
       4,
     );
     const holdOn = F >= tGrip + 11 && F < tD;
     const mActing: Partial<HeroProps> & { sq?: number } = {
       gaze: mGaze,
-      blink: Math.max(squeeze(tGrip, 3), holdOn ? 0.35 : 0, squeeze(tD, 6), squeeze(tLand, 5), blinkAt(tLand + 13, tLand + 31)),
-      brow: -0.7 * bump(tGrip - 7, 3, 10) - (holdOn ? 0.5 : 0) + 0.9 * bump(tD - 7, 2, 8),
+      blink: Math.max(squeeze(tGrip, 3), holdOn ? 0.35 : 0, squeeze(tD, 6), squeeze(tLand, 5), blinkAt(tLand + 13)),
+      brow: -0.7 * bump(tGrip - 7, 3, 10) - (holdOn ? 0.5 : 0) + 0.9 * bump(tD - 7, 2, 8) - 0.7 * e5((F - tLand - 11) / 8),
       sq: 0.14 * bump(tLand, 1, 7),
     };
-    const mExpr = F < tGrip - 7 ? undefined : F < tGrip + 9 ? "shout" : F < tD ? "grit" : "pain";
+    const mExpr = F < tGrip - 7 ? undefined : F < tGrip + 9 ? "shout" : F < tD ? "grit" : F < tLand + 11 ? "pain" : "grit";
     // ---- the camera: the two-shot as he rises and takes hold of Doom; CUT to Doom in the air; CUT to Magneto for the
     // blast, down with him as he falls; CUT as he hits the floor to a low angle of the two of them, Doom over him
     const camKeys = orbCam(F, [
@@ -1475,7 +1502,7 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
       { f: t1, at: [-0.9, 4.95, 1.0], yaw: 31, dist: 5.2, h: -0.3, roll: -1 },
       { f: tLand - 1, at: [-1.5, 1.9, 1.4], yaw: 26, dist: 6.2, h: 0.3, roll: -2 },
       { f: tLand, at: [-0.3, 3.3, -0.3], yaw: -25, dist: 8.8, h: -0.6, roll: 1.5 },
-      { f: C.three + 16, at: [-0.3, 3.35, -0.3], yaw: -28, dist: 8.2, h: -0.6, roll: 2 },
+      { f: C.three + 22, at: [-0.6, 3.0, 0.0], yaw: -30, dist: 7.1, h: -0.5, roll: 2.5 },
     ]);
     // while he falls the camera rides down with him, so he stays in the frame
     const fallCam = () => {
@@ -1492,12 +1519,13 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
     const glowL = F >= tD - 9 && F < tD ? e5((F - tD + 9) / 9) : 0;
     const beamOn = F >= tD - 1 && F < t1 + 3;
     const beamFade = F < t1 ? 1 : 1 - (F - t1) / 3;
+    const refill = e5((F - tLand - 14) / 14); // Doom's hand filling with green again
     return (
       <>
         <CineStage {...stage} look="lit" cardLight={{ tint: "#C8CEE8", tintK: 1 + 0.5 * hit(tD, 6), key: [-5, 6, 10], keyK: 0.4, rim: "#A8C0FF", rimDir: [2, 9, -14], rimK: 0.65 }} camera={cam} overscan={1.03} fog={[14, 40]} fogColor="#0A0E14" lens={{ focus: Math.hypot(pos[0] - focusAt[0], pos[1] - focusAt[1] - 1.8, pos[2] - focusAt[2]), blur: 3, k: 1.0, far: 0.12 }} flash={0.04 * hit(tGrip, 3) + 0.05 * hit(tD, 4) + 0.04 * hit(tLand, 3)} flashColor="#E8FFE0" punch={easePunch(F, tGrip - 1, 0.025) * easePunch(F, tD - 1, 0.035)} shake={addShake(addShake(shake(F, tGrip, { amp: 6, dur: 8, seed: "r1" }), shake(F, tD, { amp: 11, dur: 10, seed: "r2" })), addShake(shake(F, tLand, { amp: 9, dur: 9, seed: "r3" }), shake(F, dropT, { amp: 4, dur: 6, seed: "r4" })))}>
           <Hall frame={F} flash={flash} fire={1 + 0.6 * hit(tD, 8)} />
-          {DM({ armR, foreR, armL, foreL, head: dHead, lean: dLean, eyeGlow: 0.85 + 0.9 * hit(tFlare, 12) + 0.5 * hit(tD, 10), magic: 0.6 + 0.4 * glowL + 0.4 * hit(tD, 8), wind: 0.4 + 0.5 * gripK + 0.6 * hit(tD, 10), squash: [1 + 0.05 * hit(dropT, 4), 1 - 0.07 * hit(dropT, 4)] }, dAt, DSR)}
-          {man("magneto2", mAt, { pose: mPose, mood: F < tD ? "angry" : "sad", expr: mExpr, ...mActing, glow: 0.3 + 0.7 * aura, glowColor: "#C8A8FF", wind: 0.5 + 0.4 * gripK + 0.8 * hit(tD, 10), frame: holdOn ? F : f2 })}
+          {DM({ armR, foreR, armL, foreL, head: dHead, lean: dLean, eyeGlow: 0.85 + 0.9 * hit(tFlare, 12) + 0.5 * hit(tD, 10) + 0.6 * e5((F - tLand - 16) / 8), magic: 0.6 + 0.4 * glowL + 0.4 * hit(tD, 8) + 0.4 * refill, wind: 0.4 + 0.5 * gripK + 0.6 * hit(tD, 10), squash: [1 + 0.05 * hit(dropT, 4), 1 - 0.07 * hit(dropT, 4)] }, dAt, DSR)}
+          {man("magneto2", mAt, { pose: mPose, mood: F < tD ? "angry" : F < tLand + 11 ? "sad" : "angry", expr: mExpr, ...mActing, glow: 0.3 + 0.7 * aura + 0.5 * reachK, glowColor: "#C8A8FF", wind: 0.5 + 0.4 * gripK + 0.8 * hit(tD, 10), frame: holdOn ? F : f2 })}
           {aura > 0.01 ? <Flare at={chest} size={1.9 + 0.25 * Math.sin(F * 0.7)} color="#B890FF" power={1.4} k={0.3 * aura} /> : null}
           {aura > 0.01 ? <pointLight position={add3(chest, [0, 0, 1])} color="#B890FF" intensity={9 * aura} distance={6} decay={1.5} /> : null}
           {iron.map((it, i) => (
@@ -1542,8 +1570,13 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
                 return <Puff key={`kd${i}`} at={[M_LAND[0] + (i - 1) * 0.5 * (1 + g), 0.25, M_LAND[2] + 0.2]} size={0.9 + 1.2 * g} color="#5A5E68" k={0.5 * Math.max(0, 1 - g)} />;
               })
             : null}
-          {/* his hand still smoking green as he stands over him */}
-          {F >= tLand ? <Flare at={hL} size={0.6 + 0.1 * Math.sin(F * 1.1)} color={GREEN} power={2.2} k={0.6 * (1 - e5((F - tLand - 20) / 16))} /> : null}
+          {/* his hand still smoking green as he stands over him; it fills again when the iron rises */}
+          {F >= tLand ? <Flare at={hL} size={0.6 + 0.7 * refill + 0.1 * Math.sin(F * 1.1)} color={GREEN} power={2.2} k={0.6 * (1 - e5((F - tLand - 8) / 8)) + 0.85 * refill} /> : null}
+          {refill > 0.01 ? <pointLight position={add3(hL, [0, 0, 0.6])} color={GREEN} intensity={12 * refill} distance={6} decay={1.5} /> : null}
+          {/* Magneto reaching from the floor: violet at his hand and under each piece of iron that lifts */}
+          {reachK > 0.01 ? <Flare at={mHandR} size={0.5 + 0.12 * Math.sin(F * 1.7)} color="#C8A8FF" power={2} k={0.75 * reachK} /> : null}
+          {reachK > 0.01 ? <pointLight position={add3(mHandR, [0, 0, 0.6])} color="#B890FF" intensity={7 * reachK} distance={5} decay={1.5} /> : null}
+          {reachK > 0.01 ? iron.map((it, i) => <Flare key={`ig${i}`} at={it.p} size={0.55} color="#B890FF" power={1.4} k={0.3 * reachK} />) : null}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.45} seed={f2} color="#E8FFE0" inner={420} count={20} thickness={1.3} opacity={0.55 * hit(tD, 7) + 0.35 * hit(tGrip, 6)} />
         {/* the rumor is labelled as one for the whole scene */}
