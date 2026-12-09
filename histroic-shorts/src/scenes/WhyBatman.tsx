@@ -1,18 +1,19 @@
 import React from "react";
 import { AbsoluteFill, Audio, random, spring, staticFile, useCurrentFrame, useVideoConfig } from "remotion";
+import { mixPose, Pose, sprint } from "../characters/Figure";
 import { Hero, heroJoints, HeroProps, HeroWho } from "../characters/Hero";
 import { Casts, CineStage, Flare } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
-import { Bolt3D, V3 } from "../comic3d/InkTube";
+import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
 import { Caption } from "../comic3d/overlays/Caption";
 import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { COMIC_FONT } from "../comic3d/overlays/fonts";
 import { addShake, boilStep, lerp, onTwos, shake, smooth01 } from "../comic3d/timing";
 import timeline from "../data/batman.timeline.json";
-import { track } from "./armyPoses";
+import { keyed, track } from "./armyPoses";
 import { Impact } from "./fightFx";
 import { DustCloud, FloorRing, Motes, PainMark } from "./batFx";
-import { Arkham, Batcave, Bottle, Clinic, Gala, GALA_SIGNAL, GATE_Z, GOLD_AT, Gotham, LEDGE, RACK_AT, ROBIN_CASE, XRAY_JOINT } from "./batSets";
+import { Arkham, Batcave, Bottle, caveMats, Clinic, Gala, GALA_SIGNAL, GATE_Z, getBatarang, GOLD_AT, Gotham, HEAVY_BAG, LEDGE, RACK_AT, ROBIN_CASE, XRAY_JOINT } from "./batSets";
 
 // "Why everyone wants to be Batman": no powers, so it feels doable; then what it would really cost you (the body,
 // the act, the Joker). Every beat is timed from the voice's cue frames, so a new recording re-times the whole video.
@@ -120,44 +121,70 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   /** 0 → 1 → 0: rises fast, settles slowly (a flinch, a brow flick). */
   const bump = (t: number, up = 3, down = 10) => (F < t ? 0 : F < t + up ? e5((F - t) / up) : 1 - e5((F - t - up) / down));
 
-  // ============================================================ HOOK: the cape snaps open on a Gotham ledge, lightning, the signal; then he leaps at us
+  const m2 = (p: readonly number[], q: readonly number[], t: number): [number, number] => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
+
+  // ============================================================ HOOK: he drops out of the storm in front of the signal, lands on the ledge, stands;
+  // then turns, sprints along the parapet and dives off it into the city
   const hook = () => {
     const tB = C.batman;
     const tP = C.powers;
-    // the cape is snapping open at frame 0 with the lightning; he lets it fall and stands in the rain, fists closing on
-    // "Batman"; it only opens again when he leaps
-    const tR = 13; // he lets the cape go
-    const spread =
-      F < 5 ? lerp(0.93, 1.08, e5(F / 5)) : F < tR ? lerp(1.08, 1, e5((F - 5) / 8)) : F < tP ? 1 - e5((F - tR) / 13) : lerp(0, 1.1, e5((F - tP) / 5));
-    const crouch = e5((F - (tP - 7)) / 6) * (1 - e5((F - tP) / 3));
-    const fists = (F < tP ? e5((F - (tB - 3)) / 6) : 1 - e5((F - tP) / 4)) * (1 - 0.5 * crouch);
-    const wingArm = (k: number): [number, number] => [lerp(12, 112, k) + 8 * fists * (1 - k) - 14 * crouch, lerp(14, 132, k) + 44 * fists * (1 - k) + 10 * crouch];
-    const aR = wingArm(spread);
-    const pose = {
-      armR: aR,
-      armL: [-aR[0], -aR[1]] as [number, number],
-      legR: [9 + 24 * crouch, 1 - 20 * crouch] as [number, number],
-      legL: [-9 - 24 * crouch, -1 + 20 * crouch] as [number, number],
-      head: 5 * crouch - 3 * bump(tB, 3, 16),
+    const tLand = 9; // boots hit the stone
+    const tRise = 15; // starts to stand
+    const tTurn = tB + 12; // turns side on, set to run
+    const tRun = tTurn + 5; // first stride
+    const tJump = tP - 2; // leaves the end of the ledge
+    const H0 = 3.4;
+    const XJ = 6.3;
+    // ---- where he is
+    const runK = clamp01((F - tRun) / (tJump - tRun));
+    const air = Math.max(0, F - tJump);
+    const VX = (XJ * 1.6) / (tJump - tRun); // his speed at the end of the run
+    const bx = F < tRun ? 0 : F < tJump ? XJ * runK ** 1.6 : XJ + VX * air;
+    const by = F < tLand ? H0 * (1 - (F / tLand) ** 2) : F < tJump ? 0 : 0.34 * air - 0.021 * air * air;
+    const side = F >= tTurn;
+    // ---- the drop and the landing (front view)
+    const DIVE = { armR: [108, 124], armL: [-108, -124], legR: [44, -34], legL: [-44, 34], head: 8 } as const;
+    const LANDED = { armR: [24, 12], armL: [-66, -34], legR: [58, -44], legL: [-46, 34], head: 16 } as const;
+    const UP = { armR: [15, 34], armL: [-15, -34], legR: [9, 1], legL: [-9, -1], head: 0 } as const;
+    const mixF = (A: typeof DIVE | typeof LANDED | typeof UP, B: typeof DIVE | typeof LANDED | typeof UP, t: number) => ({ armR: m2(A.armR, B.armR, t), armL: m2(A.armL, B.armL, t), legR: m2(A.legR, B.legR, t), legL: m2(A.legL, B.legL, t), head: lerp(A.head, B.head, t) });
+    const rise = e5((F - tRise) / 13);
+    const fists = bump(tB - 2, 4, 26);
+    const frontP = F < tLand - 2 ? mixF(DIVE, DIVE, 0) : F < tLand + 1 ? mixF(DIVE, LANDED, e5((F - (tLand - 2)) / 3)) : mixF(LANDED, UP, rise);
+    const front = {
+      ...frontP,
+      armR: [frontP.armR[0] + 5 * fists, frontP.armR[1] + 34 * fists] as [number, number],
+      armL: [frontP.armL[0] - 5 * fists, frontP.armL[1] - 34 * fists] as [number, number],
+      // the head comes up last, lifts on "Batman", and turns toward the run before the body does
+      head: lerp(frontP.head, frontP.head + 10 * (1 - e5((F - (tRise + 6)) / 10)), rise) - 4 * bump(tB, 3, 18),
     };
-    const keys: Orb[] = [
-      { f: 0, at: [0, 2.45, 0], yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
-      { f: tB, at: [0, 2.5, 0], yaw: 4, dist: 4.5, h: -1.8, roll: -1 },
-      { f: tP - 6, at: [0, 2.3, 0], yaw: -15, dist: 5.0, h: -0.8, roll: 2 },
-      { f: tP, at: [0, 2.25, 0], yaw: -14, dist: 5.2, h: -0.7, roll: 1.5 },
-    ];
-    const c0 = orbCam(Math.min(F, tP), keys);
-    // the leap: from the ledge straight at the lens, rising a little and then filling the frame with the cape
-    const L = Math.max(0, (F - tP) / 20);
-    const k = Math.min(1.12, L) ** 1.5;
-    const Pc = orbCam(tP, keys).position as V3;
-    const hip0: V3 = [0, 1.5, 0];
-    const hipT = add3(Pc, [0.1, -1.35, -1.2]);
-    const hip: V3 = F > tP ? add3(mix3(hip0, hipT, k), [0, 0.9 * Math.sin(Math.PI * Math.min(1, k)), 0]) : hip0;
-    const tilt = F > tP ? 0.35 * e5((F - tP) / 8) : 0;
-    const cam: CameraShot = F > tP ? { position: add3(Pc, [0, 0.15, 0.25], e5((F - tP) / 14)), lookAt: mix3(c0.lookAt as V3, add3(hip, [0, 0.9, 0]), e5((F - tP) / 5) * 0.85), roll: c0.roll, fov: c0.fov } : c0;
+    // ---- the run and the dive (side view)
+    const SET: Pose = { view: 1, lean: 24, head: -16, armR: [-34, 44], armL: [52, 104], legR: [52, -12], legL: [-12, -54], footL: 34 };
+    const TAKE: Pose = { view: 1, lean: 30, head: -22, armR: [118, 150], armL: [-64, -24], legR: [-30, -44], legL: [62, -38], footR: 52, footL: 20 };
+    const GLIDE: Pose = { view: 1, lean: 8, head: -34, armR: [150, 166], armL: [138, 158], legR: [-10, -24], legL: [-20, -46], footR: 62, footL: 62 };
+    const ph = 0.9 + bx * 2.5;
+    const sideP: Pose = F < tRun ? SET : F < tJump - 2 ? mixPose(SET, sprint(ph, lerp(0.75, 1, runK), 26), e5((F - tRun) / 4)) : F < tJump + 2 ? mixPose(sprint(ph, 1, 26), TAKE, e5((F - (tJump - 2)) / 4)) : mixPose(TAKE, GLIDE, e5((F - (tJump + 2)) / 9));
+    // the dive: he tips head first as he comes over the top
+    const tip = -1.15 * e5((F - (tJump + 3)) / 16);
+    const sq = F < tLand ? -0.05 : F < tRise + 4 ? 0.13 * Math.exp(-(F - tLand) / 2.5) * Math.cos((F - tLand) * 0.7) : side && F < tRun ? 0.05 * (1 - e5((F - tTurn) / 4)) : 0;
+    const tilt = 0.42 * (1 - e5(F / tLand));
+    // ---- the camera: under him as he drops, down with the landing, round and up his body as he stands, then racing
+    // along the ledge beside him and out over the street after him
+    const foll: V3 = [bx, F < tJump ? 0 : by * 0.55, 0];
+    const c0 = orbCam(F, [
+      { f: 0, at: [0, 4.95, 0], yaw: 5, dist: 4.9, h: -3.7, roll: -3 },
+      { f: tLand, at: [0, 1.25, 0], yaw: 11, dist: 5.6, h: -0.45, roll: 1 },
+      { f: tLand + 5, at: [0, 1.2, 0], yaw: 13, dist: 5.0, h: -0.35, roll: 0 },
+      { f: tB - 3, at: [0, 2.45, 0], yaw: -9, dist: 3.9, h: -1.7, roll: -2 },
+      { f: tTurn, at: [0.35, 2.3, 0], yaw: -10, dist: 4.5, h: -1.5, roll: -1 },
+      { f: tRun + 9, at: [0.6, 1.75, 0], yaw: 15, dist: 5.8, h: -0.5, roll: 2 },
+      { f: tJump, at: [0.8, 1.8, 0], yaw: 22, dist: 6.3, h: -0.2, roll: 3 },
+      { f: tJump + 16, at: [0.7, 1.3, 0], yaw: 30, dist: 7.6, h: 0.9, roll: 5 },
+      { f: C.gear + PUSH, at: [0.3, 0.9, 0], yaw: 34, dist: 8.6, h: 1.7, roll: 6 },
+    ]);
+    const cam: CameraShot = { ...c0, position: add3(c0.position as V3, foll), lookAt: add3(c0.lookAt as V3, foll) };
     const pos = cam.position as V3;
-    const flash = 0.6 * hit(0, 3) + 0.35 * hit(4, 2) + 0.95 * hit(tB, 3) + 0.55 * hit(tB + 5, 3);
+    const hero: V3 = [bx, by, 0];
+    const flash = 0.7 * hit(0, 3) + 0.4 * hit(4, 2) + 0.95 * hit(tB, 3) + 0.55 * hit(tB + 5, 3);
     const bolt = (from: V3, to: V3, seed: string, r: number) => (
       <>
         <Bolt3D from={from} to={to} seed={seed} color="#F0F4FF" radius={r} jag={0.09} outlineWidth={0.12} />
@@ -166,91 +193,212 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         ))}
       </>
     );
-    const gust = 0.6 + 0.25 * Math.sin(F * 0.05) + 0.6 * hit(tB, 10) + 0.8 * hit(tP, 8);
-    const sq = F < tP ? 0.05 * crouch : -0.07 * hit(tP, 4);
+    const gust = F < tLand ? 1.3 : side ? lerp(0.5, 1.1, e5((F - tRun) / 8)) : 0.5 + 0.9 * hit(tLand, 7) + 0.2 * Math.sin(F * 0.05) + 0.6 * hit(tB, 10);
     const glow = 0.45 + 0.55 * hit(tB, 14);
     return (
       <>
-        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, add3(hip, [0, 1.0, 0])), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.12 * hit(tB, 3)} flashColor="#DDE6FF" punch={easePunch(F, tB - 1, 0.035, 4, 8, 16)} shake={addShake(shake(F, tB, { amp: 7, dur: 10, seed: "b1" }), shake(F, tP, { amp: 5, dur: 8, seed: "b2" }))}>
-          <Gotham frame={F} flash={flash} signal={1} sign={SIGN} signSize={SIGN_SIZE} />
+        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, add3(hero, [0, 1.9, 0])), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.12 * hit(tB, 3)} flashColor="#DDE6FF" punch={easePunch(F, tLand - 1, 0.03, 3, 5, 12) + easePunch(F, tB - 1, 0.035, 4, 8, 16) - 1} shake={addShake(shake(F, tLand, { amp: 12, dur: 10, seed: "b0" }), shake(F, tB, { amp: 6, dur: 10, seed: "b1" }), shake(F, tJump, { amp: 4, dur: 8, seed: "b2" }))}>
+          <Gotham frame={F} flash={flash} signal={1} sign={SIGN} signSize={SIGN_SIZE} gargoyle={false} />
           <Casts>
-            <group position={hip} rotation={[tilt, 0, 0]}>
+            <group position={add3(hero, [0, 1.5, 0])} rotation={[side ? 0 : tilt, 0, side ? tip : 0]}>
               <group position={[0, -1.5, 0]} scale={[1 + 0.6 * sq, 1 - sq, 1]}>
-                {HR("batman", { pose, wings: 1, mood: "angry", wind: gust, gaze: gz([[0, [0, -0.2]], [tB, [0, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), glow })}
+                {side
+                  ? HR("batman", { pose: sideP, mood: "angry", expr: F >= tJump - 3 && F < tJump + 8 ? "grit" : undefined, wind: gust, glow: 0.45 })
+                  : HR("batman", { pose: front, wings: 1, mood: "angry", expr: F >= tLand - 1 && F < tLand + 7 ? "grit" : undefined, wind: gust, gaze: gz([[0, [0, -0.6]], [tRise + 4, [0, -0.2]], [tB - 2, [0, 0.1]], [tTurn - 5, [1.8, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), blink: blinkAt(tRise + 8), glow })}
               </group>
             </group>
           </Casts>
-          {F < 4 ? bolt([-50, 140, -150], [-30, 56, -128], `hb0-${F >> 1}`, 0.8) : null}
+          {/* the landing: stone dust and spray kicked off the wet ledge */}
+          <DustCloud frame={F} start={tLand} at={[0, 0.05, 0.3]} size={1.2} count={12} life={22} color="#A8B0C8" seed="hk" />
+          {Array.from({ length: 10 }, (_, i) => {
+            const t = F - tLand;
+            if (t < 0 || t > 12) return null;
+            const a = (random(`sp-a${i}`) - 0.5) * 2.4;
+            const v = 0.1 + 0.12 * random(`sp-v${i}`);
+            return <Flare key={`sp${i}`} at={[Math.sin(a) * v * t * 1.6, 0.1 + Math.cos(a) * v * t - 0.012 * t * t, 0.35]} size={0.1 + 0.06 * random(`sp-s${i}`)} color="#DCE6FF" power={1.6} k={0.8 * (1 - t / 12)} />;
+          })}
+          {/* each stride throws up a little spray */}
+          {side && F >= tRun && F < tJump ? <DustCloud frame={F} start={F - ((F - tRun) % 7)} at={[bx - 0.3, 0.05, 0.2]} size={0.45} count={4} life={8} color="#A8B0C8" seed={`st${Math.floor((F - tRun) / 7)}`} /> : null}
+          {F < 4 ? bolt([-30, 150, -150], [-46, 60, -130], `hb0-${F >> 1}`, 0.8) : null}
           {F >= tB && F < tB + 5 ? bolt([34, 146, -150], [14, 50, -118], `hb1-${f2}`, 0.9) : null}
         </CineStage>
-        <Rain seed={f2} k={0.8 * (1 - e5((F - tP) / 4))} />
-        {F > tP + 1 ? <SpeedLines cx={0.5} cy={0.46} count={40} color="#DCE4FF" inner={260 + 22 * (F - tP)} seed={f2} opacity={0.4 * (1 - e5((F - (C.gear + 2)) / 6))} thickness={1.6} /> : null}
-        <Caption lines={["EVERYONE WANTS", "TO BE *BATMAN*"]} start={-12} end={tP - 2} y={CAP_Y} size={104} highlight={GOLD} />
-        <Caption lines={["*NO* POWERS."]} start={tP - 2} end={C.gear + PUSH} y={CAP_Y} size={130} highlight={GOLD} />
+        <Rain seed={f2} k={0.8} />
+        {F > tJump + 2 ? <SpeedLines cx={0.5} cy={0.45} count={36} color="#DCE4FF" inner={330} seed={f2} opacity={0.35 * e5((F - tJump - 2) / 5)} thickness={1.6} /> : null}
+        <Caption lines={["EVERYONE WANTS", "TO BE *BATMAN*"]} start={-12} end={tP - 2} y={CAP_Y + 0.1} size={104} highlight={GOLD} />
+        <Caption lines={["*NO* POWERS."]} start={tP - 2} end={C.gear + PUSH} y={CAP_Y + 0.1} size={130} highlight={GOLD} />
       </>
     );
   };
 
-  // ============================================================ GEAR: money, gadgets, training, then the whole cave
+  // ============================================================ GEAR: the gold; he takes a batarang off the rack and throws it at the lens;
+  // side on at the heavy bag, three punches; then he turns to us, sure of himself, and fires off up into the dark
   const caveLight = { tint: "#C0CCEE", key: [-6, 8, 9] as V3, keyK: 0.4, rim: "#7AB8FF", rimDir: [2, 6, -10] as V3, rimK: 0.75 };
-  const BAT_AT: V3 = [1.25, 0.12, -0.05];
   const tT = C.training;
-  /** The punch into the bag on "training": cock, drive, hold, come back; a second one after it. */
-  const punchArm = (t0: number): [number, number] => {
-    const k = track(F, [[t0 - 8, 0], [t0 - 3, 1, "io"], [t0, 2, "out"], [t0 + 9, 2], [t0 + 16, 0, "io"]]);
-    // 0 guard, 1 cocked, 2 extended
-    const guard: [number, number] = [26, 138];
-    const cock: [number, number] = [18, 150];
-    const ext: [number, number] = [92, 96];
-    return k < 1 ? [lerp(guard[0], cock[0], k), lerp(guard[1], cock[1], k)] : [lerp(cock[0], ext[0], k - 1), lerp(cock[1], ext[1], k - 1)];
+  /** Two-bone reach: the arm angles that put the wrist of `side` on a point in card space. */
+  const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: [number, number], elbow: "up" | "down" = "up"): [number, number] => {
+    const A = heroJoints(who, pose)[side];
+    const a = Math.hypot(A.el[0] - A.sh[0], A.el[1] - A.sh[1]);
+    const b = Math.hypot(A.ha[0] - A.el[0], A.ha[1] - A.el[1]);
+    const dx = to[0] - A.sh[0];
+    const dy = to[1] - A.sh[1];
+    const dl = Math.hypot(dx, dy) || 1;
+    const d = Math.max(Math.abs(a - b) + 1e-3, Math.min(a + b - 1e-3, dl));
+    const tx = A.sh[0] + (dx / dl) * d;
+    const ty = A.sh[1] + (dy / dl) * d;
+    const phi = Math.atan2(dx, -dy);
+    const al = Math.acos(Math.max(-1, Math.min(1, (a * a + d * d - b * b) / (2 * a * d))));
+    let best: [number, number] = [0, 0];
+    let top = -Infinity;
+    for (const up of [phi + al, phi - al]) {
+      const el = [A.sh[0] + a * Math.sin(up), A.sh[1] - a * Math.cos(up)];
+      const score = elbow === "up" ? el[1] : -el[1];
+      if (score > top) {
+        top = score;
+        best = [(up * 180) / Math.PI, (Math.atan2(tx - el[0], -(ty - el[1])) * 180) / Math.PI];
+      }
+    }
+    return best;
   };
-  const bagSwing = (t0: number, a: number) => (F < t0 ? 0 : a * Math.exp(-(F - t0) / 22) * Math.sin((2 * Math.PI * (F - t0)) / 30));
+  // the bag: each hit starts a new swing (the hits land as it comes back through the middle)
+  const HITS: [number, number][] = [[tT, 0.2], [tT + 13, 0.13], [tT + 26, 0.34]];
+  const bagSwing = () => {
+    let sw = 0;
+    for (const [t0, a] of HITS) if (F >= t0) sw = a * Math.exp(-(F - t0) / 24) * Math.sin((2 * Math.PI * (F - t0)) / 26);
+    return sw;
+  };
+  const GUARD: Pose = { view: 1, lean: 8, head: -4, armR: [50, 132], armL: [34, 122], legR: [20, 2], legL: [-18, -24] };
+  const WIND1: Pose = { view: 1, lean: -5, head: 1, armR: [-46, 66], armL: [46, 112], legR: [22, -4], legL: [-20, -30] };
+  const CROSS: Pose = { view: 1, lean: 18, head: -10, armR: [86, 90], armL: [-38, 44], legR: [42, 8], legL: [-32, -50], footL: 30 };
+  const JAB: Pose = { view: 1, lean: 13, head: -6, armR: [38, 128], armL: [85, 90], legR: [32, 6], legL: [-24, -36], footL: 18 };
+  const WIND3: Pose = { view: 1, lean: -11, head: 4, armR: [-72, 28], armL: [52, 120], legR: [16, -8], legL: [-24, -36] };
+  const BIG: Pose = { view: 1, lean: 24, head: -12, armR: [92, 87], armL: [-50, 30], legR: [48, 10], legL: [-36, -56], footL: 36 };
+  const EASY: Pose = { view: 1, lean: 2, head: 0, armR: [10, 40], armL: [-14, 20], legR: [10, 2], legL: [-10, -14] };
   const gear = () => {
+    const tG = C.gadgets;
     const goldTop: V3 = add3(GOLD_AT, [0, 1.3, 0]);
-    const rack: V3 = add3(RACK_AT, [0, 1.85, 0]);
-    const trainAt: V3 = [1.95, 2.05, -0.3];
+    // ---- at the rack: eyes on the batarang, reach, take it, wind up, throw it at the lens
+    const RK: V3 = [0.42, 0.12, -2.3];
+    const slot: V3 = add3(RACK_AT, [0.72, 2.55, 0.12]);
+    const tReach = tG + 1;
+    const tGrip = tG + 7;
+    const tWind = tG + 14;
+    const tRel = tG + 18;
+    const cutB = tRel + 7; // the batarang fills the lens: cut to the bag
+    const rest: [number, number] = [-14, -20];
+    const toSlot = reachArm("batman", {}, "armL", [slot[0] - RK[0] + 0.04, slot[1] - RK[1] - 0.02]);
+    const wound: [number, number] = [38, 150];
+    const flung: [number, number] = [-96, -84];
+    const aL: [number, number] =
+      F < tReach ? rest : F < tGrip ? m2(rest, toSlot, e5((F - tReach) / 5)) : F < tWind ? m2(toSlot, wound, e5((F - tGrip - 1) / 6)) : F < tRel + 2 ? m2(wound, flung, clamp01((F - tWind) / 4) ** 2) : m2(flung, [-70, -60], e5((F - tRel - 2) / 6));
+    const wnd = e5((F - tGrip) / 6) * (1 - e5((F - tWind) / 4));
+    const thr = e5((F - tWind) / 4);
+    const rackPose = { armL: aL, armR: [16 + 10 * wnd - 14 * thr, 30 + 30 * wnd - 8 * thr] as [number, number], lean: 5 * wnd - 9 * thr, head: -3 * wnd + 4 * thr, legR: [12, 2] as [number, number], legL: [-14, -4] as [number, number] };
+    const JR = heroJoints("batman", rackPose);
+    const handW: V3 = add3(RK, [JR.armL.tip[0], JR.armL.tip[1], 0.3]);
+    // ---- at the bag, side on
+    const jx = heroJoints("batman", CROSS).armR.tip[0];
+    const BAG_X = HEAVY_BAG[0] - 0.33;
+    const B2: V3 = [BAG_X - jx + 0.02, 0.12, HEAVY_BAG[2]];
+    const bob = 0.03 * Math.abs(Math.sin(F * 0.5));
+    const box = keyed(F, [
+      [cutB, GUARD],
+      [tT - 7, GUARD],
+      [tT - 3, WIND1, "out"],
+      [tT, CROSS, "in"],
+      [tT + 3, { ...CROSS, lean: 21 }, "out"],
+      [tT + 8, GUARD, "io"],
+      [tT + 10, { ...GUARD, lean: 4 }, "io"],
+      [tT + 13, JAB, "in"],
+      [tT + 15, JAB],
+      [tT + 19, GUARD, "io"],
+      [tT + 23, WIND3, "out"],
+      [tT + 26, BIG, "in"],
+      [tT + 30, { ...BIG, lean: 28 }, "out"],
+      [C.feels + 6, EASY, "io"],
+    ]);
+    const inGuard = F < tT - 7 || (F >= tT + 8 && F < tT + 10) || (F >= tT + 19 && F < tT + 21);
+    const hitNow = HITS.find(([t0]) => F >= t0 && F < t0 + 4);
+    const fistOf = (t0: number): V3 => {
+      const J = heroJoints("batman", t0 === tT + 13 ? JAB : t0 === tT ? CROSS : BIG);
+      const A = t0 === tT + 13 ? J.armL : J.armR;
+      return add3(B2, [A.tip[0], A.tip[1], 0.25]);
+    };
+    // ---- then he turns to us: shakes out the hand, squares up, and fires off up into the dark
+    const tFront = C.feels + 6;
+    const tSq = C.actually - 8;
+    const tCr = C.do + 3;
+    const tGo = C.do + 9;
+    const shakeOut = (1 - e5((F - (tSq - 4)) / 6)) * e5((F - tFront) / 5);
+    const square = e5((F - tSq) / 6);
+    const pound = Math.max(bump(tSq + 7, 2, 7), bump(tSq + 17, 2, 9));
+    const cr = e5((F - tCr) / 5) * (1 - e5((F - tGo) / 3));
+    const up = F > tGo ? F - tGo : 0;
+    const gy = 0.5 * up + 0.05 * up * up;
+    const aim = e5((F - tCr) / 5);
+    const frontPose = {
+      // he shakes the hand out, then pounds the fist into his palm, twice
+      armR: m2(m2(m2([14, 18], [46, 128 + 14 * Math.sin(F * 1.4)], shakeOut), [40, -70 - 28 * pound], square), [166, 172], aim),
+      armL: m2(m2([-14, -18], [-36, 94 + 6 * pound], square), [-20, -30], aim),
+      legR: [10 + 22 * cr, 1 - 20 * cr] as [number, number],
+      legL: [-10 - 22 * cr, -1 + 20 * cr] as [number, number],
+      head: 3 * shakeOut - 4 * bump(tSq + 6, 4, 14) - 8 * aim,
+    };
+    const JF = heroJoints("batman", frontPose);
+    const lineFrom: V3 = add3(B2, [JF.armR.tip[0], JF.armR.tip[1] + gy, 0.1]);
+    const side = F >= cutB && F < tFront;
     const wide: V3 = [1.5, 2.2, -1.6];
     const cam = orbCam(F, [
       { f: C.gear - 2, at: add3(goldTop, [0.05, 0.0, 0]), yaw: -16, dist: 3.4, h: 0.85, roll: -3 },
       { f: C.money + 6, at: goldTop, yaw: -10, dist: 2.9, h: 0.7, roll: -1 },
-      { f: C.gadgets + 9, at: add3(rack, [0, -0.1, 0]), yaw: 4, dist: 4.3, h: 0.1, roll: 1 },
-      { f: tT - 10, at: add3(rack, [0.15, -0.1, 0]), yaw: 6, dist: 4.0, h: 0.05, roll: 1.5 },
-      { f: tT - 1, at: trainAt, yaw: 12, dist: 4.6, h: -0.15, roll: -1 },
-      { f: C.feels, at: add3(trainAt, [-0.05, 0, 0]), yaw: 8, dist: 4.3, h: -0.1, roll: 0 },
+      // the rack and Batman beside it
+      { f: tG, at: [-0.15, 2.05, -2.4], yaw: 6, dist: 4.7, h: 0.1, roll: 1 },
+      { f: tRel, at: [-0.1, 2.1, -2.4], yaw: 2, dist: 4.2, h: 0.05, roll: 0 },
+      { f: cutB - 1, at: [-0.1, 2.1, -2.4], yaw: 1, dist: 4.1, h: 0.05, roll: -1 },
+      // cut: side on at the bag
+      { f: cutB, at: [1.2, 1.95, -0.5], yaw: 14, dist: 5.5, h: -0.1, roll: -2 },
+      { f: tT, at: [1.3, 2.0, -0.5], yaw: 8, dist: 5.0, h: -0.15, roll: -1 },
+      { f: tT + 26, at: [1.4, 2.0, -0.5], yaw: -4, dist: 4.8, h: -0.2, roll: 1 },
+      { f: tFront + 4, at: [B2[0] + 0.25, 2.15, -0.5], yaw: -6, dist: 4.6, h: -0.1, roll: 0 },
       { f: C.actually, at: wide, yaw: -12, dist: 7.0, h: 0.9, roll: 0 },
-      { f: C.body + PUSH, at: wide, yaw: -15, dist: 6.6, h: 0.85, roll: -1 },
+      { f: C.body + PUSH, at: add3(wide, [0, 0.6, 0]), yaw: -15, dist: 6.6, h: 0.5, roll: -1 },
     ]);
-    const pos = cam.position;
-    const p1 = punchArm(tT);
-    const p2 = punchArm(tT + 17);
-    const armR = F < tT + 13 ? p1 : p2;
-    const swing = bagSwing(tT, 0.2) + bagSwing(tT + 17, 0.14);
-    const ready = F >= C.feels + 4;
-    const pose = { armR: ready ? ([lerp(armR[0], 14, e5((F - C.feels - 4) / 10)), lerp(armR[1], 18, e5((F - C.feels - 4) / 10))] as [number, number]) : armR, armL: [-28, -132] as [number, number], legR: [12, 2] as [number, number], legL: [-14, -4] as [number, number] };
-    const focusAt: V3 = F < C.gadgets + 4 ? goldTop : F < tT - 6 ? rack : add3(BAT_AT, [0, 2.3, 0]);
+    const pos = cam.position as V3;
+    const focusAt: V3 = F < tG - 6 ? goldTop : F < cutB ? add3(RK, [0, 2.3, 0]) : add3(B2, [0, 2.2, 0]);
     const glint = hit(C.money, 6);
-    const fist = (t0: number): V3 => {
-      const J = heroJoints("batman", { ...pose, armR: punchArm(t0) });
-      return add3(BAT_AT, [J.armR.tip[0], J.armR.tip[1], 0.25]);
-    };
+    // the thrown batarang: from his hand to the lens, spinning
+    const fly = clamp01((F - tRel) / 7) ** 1.25;
+    const camRack = orbCam(cutB - 1, [{ f: 0, at: [-0.1, 2.1, -2.4], yaw: 1, dist: 4.1, h: 0.05 }]).position as V3;
+    const relAt: V3 = add3(RK, [-0.75, 2.2, 0.35]);
+    const brAt: V3 = F < tRel ? handW : mix3(relAt, add3(camRack, [-0.02, -0.02, -0.35]), fly);
+    const held = F >= tGrip && F < cutB;
     return (
       <>
-        <CineStage sky="#05060A" look="lit" cardLight={caveLight} exposure={1.08} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[9, 40]} fogColor="#080A12" lens={{ focus: dist3(pos, focusAt), blur: 4, k: 1.1, far: 0.15 }} punch={easePunch(F, tT - 1, 0.035, 4, 6, 14)} shake={addShake(shake(F, tT, { amp: 7, dur: 8, seed: "t1" }), shake(F, tT + 17, { amp: 4, dur: 7, seed: "t2" }))}>
-          <Batcave frame={F} swing={swing} spot={0.35} />
-          {man("batman", BAT_AT, { pose, mood: "angry", expr: F >= tT - 2 && F < tT + 8 ? "grit" : undefined, wind: 0.15 + 0.3 * hit(tT, 8), gaze: gz([[0, [1.6, 0]], [C.feels + 4, [0, 0]]], 5), glow: 0.4, sq: -0.02 * hit(tT, 4) })}
+        <CineStage sky="#05060A" look="lit" cardLight={caveLight} exposure={1.08} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[9, 40]} fogColor="#080A12" lens={{ focus: dist3(pos, focusAt), blur: 4, k: 1.1, far: 0.15 }} punch={easePunch(F, tT - 1, 0.03, 3, 5, 10) + easePunch(F, tT + 25, 0.045, 3, 6, 12) - 1} shake={addShake(shake(F, tT, { amp: 7, dur: 8, seed: "t1" }), shake(F, tT + 13, { amp: 4, dur: 6, seed: "t2" }), shake(F, tT + 26, { amp: 11, dur: 10, seed: "t3" }))}>
+          <Batcave frame={F} swing={bagSwing()} spot={0.35} taken={F >= tGrip} />
+          {F < cutB
+            ? man("batman", RK, { pose: rackPose, mood: "angry", expr: F >= tWind - 1 && F < tRel + 5 ? "grit" : undefined, wind: 0.15 + 0.5 * hit(tWind, 6), gaze: gz([[0, [-1.4, 0.5]], [tGrip + 2, [0, 0]]], 4), brow: -0.4 * bump(tGrip + 2, 3, 12), glow: 0.4 })
+            : side
+              ? man("batman", add3(B2, [0, inGuard ? bob : 0, 0]), { pose: box, mood: "angry", expr: hitNow || (F >= tT + 22 && F < tT + 32) ? "grit" : undefined, wind: 0.2 + 0.7 * Math.max(hit(tT, 6), hit(tT + 13, 5), hit(tT + 26, 8)), glow: 0.4, sq: hitNow ? -0.03 : 0 })
+              : man("batman", add3(B2, [0, gy, 0]), { pose: frontPose, mood: "angry", wind: 0.15 + (up > 0 ? 1 : 0), gaze: gz([[0, [0.9, -0.3]], [tFront + 8, [0.5, -0.8]], [tSq, [0, 0]], [tCr, [0.3, 1.6]]], 4), blink: blinkAt(tSq + 2), brow: 0.3 * bump(tSq + 6, 4, 14), glow: 0.4, sq: F >= tFront && F < tFront + 3 ? 0.04 : 0.06 * cr - (up > 0 && up < 5 ? 0.08 : 0) })}
+          {held ? (
+            <mesh geometry={getBatarang()} position={brAt} rotation={[F < tRel ? 0 : 0.5 * fly, F < tRel ? 0 : 0.4 * Math.sin(F), F < tRel ? ((aL[1] + 90) * Math.PI) / 180 : (F - tRel) * 1.9]} scale={0.33} material={caveMats().steel} castShadow />
+          ) : null}
+          {/* the grapple line he rides up on */}
+          {F >= tCr + 3 && F < C.body + PUSH ? <InkTube pts={[lineFrom, add3(lineFrom, [0.5, 7, -0.4]), add3(lineFrom, [1.0, 14, -0.8])]} radius={0.012} color="#C8D4E8" outlineWidth={0.012} /> : null}
           <Flare at={add3(goldTop, [0.25, 0.05, 0.12])} size={0.3 + 0.7 * glint} color="#FFF0C0" power={2.6} k={0.7 * glint} />
           <Flare at={add3(goldTop, [-0.4, -0.1, 0.12])} size={0.25 + 0.6 * hit(C.money + 4, 6)} color="#FFF0C0" power={2.6} k={0.6 * hit(C.money + 4, 6)} />
-          <Impact frame={f2} start={tT} at={fist(tT)} size={0.42} color="#FFE6B0" hot="#FFB24A" life={9} rays={10} sparks={6} />
-          <Impact frame={f2} start={tT + 17} at={fist(tT + 17)} size={0.3} color="#FFE6B0" hot="#FFB24A" life={8} rays={8} sparks={4} />
-          {/* dust knocked out of the bag */}
-          <DustCloud frame={F} start={tT} at={add3(fist(tT), [0.25, -0.25, -0.1])} size={0.55} count={8} life={20} color="#B8AC98" seed="bag1" />
-          <DustCloud frame={F} start={tT + 17} at={add3(fist(tT + 17), [0.25, -0.25, -0.1])} size={0.4} count={6} life={16} color="#B8AC98" seed="bag2" />
-          <Flare at={add3(rack, [0.72, 0.7, 0.2])} size={0.3 + 1.0 * hit(C.gadgets + 2, 6)} color="#E8F6FF" power={3} k={0.8 * hit(C.gadgets + 2, 6)} />
+          <Flare at={slot} size={0.3 + 0.9 * hit(tGrip, 5)} color="#E8F6FF" power={3} k={0.8 * hit(tGrip, 5)} />
+          {HITS.map(([t0, a], i) => (
+            <React.Fragment key={`ht${i}`}>
+              <Impact frame={f2} start={t0} at={fistOf(t0)} size={0.26 + a * 0.9} color="#FFE6B0" hot="#FFB24A" life={8 + Math.round(a * 8)} rays={8 + Math.round(a * 12)} sparks={4 + Math.round(a * 10)} />
+              <DustCloud frame={F} start={t0} at={add3(fistOf(t0), [0.3, -0.2, -0.1])} size={0.35 + a * 1.2} count={6 + Math.round(a * 16)} life={16 + Math.round(a * 20)} color="#B8AC98" seed={`bag${i}`} />
+            </React.Fragment>
+          ))}
         </CineStage>
-        <Caption lines={["*MONEY*."]} start={C.money - 2} end={C.gadgets - 1} y={CAP_Y} size={130} highlight={GOLD} />
-        <Caption lines={["*GADGETS*."]} start={C.gadgets - 1} end={tT - 2} y={CAP_Y} size={130} highlight="#7AD0FF" />
-        <Caption lines={["*TRAINING*."]} start={tT - 2} end={C.feels} y={CAP_Y} size={130} highlight={GOLD} />
-        <Caption lines={["FEELS *DOABLE*."]} start={C.actually - 4} end={C.body + PUSH} y={CAP_Y} size={118} highlight={GOLD} />
+        <Caption lines={["*MONEY*."]} start={C.money - 2} end={tG - 1} y={CAP_Y} size={130} highlight={GOLD} />
+        <Caption lines={["*GADGETS*."]} start={tG - 1} end={cutB} y={CAP_Y + 0.12} size={130} highlight="#7AD0FF" />
+        <Caption lines={["*TRAINING*."]} start={tT - 2} end={C.feels} y={CAP_Y + 0.12} size={130} highlight={GOLD} />
+        <Caption lines={["FEELS *DOABLE*."]} start={C.actually - 4} end={C.body + PUSH} y={CAP_Y + 0.1} size={118} highlight={GOLD} />
       </>
     );
   };
@@ -526,11 +674,25 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   // ============================================================ ROBIN: the memorial case in the cave
   const robin = () => {
     const caseTop: V3 = add3(ROBIN_CASE, [0, 1.95, 0]);
-    const BAT_M: V3 = add3(ROBIN_CASE, [1.35, 0.12, 0.75]);
+    const BAT_M: V3 = add3(ROBIN_CASE, [1.42, 0.12, 0.75]);
+    const tK = C.killed;
+    // he stands at the glass, lays a hand on it on "killed", and his head goes down; on "Robins" the hand closes and drops
+    const LOOKS: Pose = { view: 1, lean: 3, head: 6, armR: [10, 30], armL: [-12, 18], legR: [9, 2], legL: [-9, -12] };
+    const TOUCH: Pose = { view: 1, lean: 7, head: 13, armR: [64, 86], armL: [-12, 18], legR: [11, 2], legL: [-9, -12] };
+    const BOWED: Pose = { view: 1, lean: 9, head: 24, armR: [58, 80], armL: [-14, 24], legR: [11, 2], legL: [-9, -12] };
+    const LETGO: Pose = { view: 1, lean: 4, head: 16, armR: [16, 62], armL: [-16, 40], legR: [9, 2], legL: [-9, -12] };
+    const mourn = keyed(F, [
+      [tK - 12, LOOKS],
+      [tK - 2, TOUCH, "io"],
+      [tK + 2, TOUCH],
+      [C.robins - 2, BOWED, "io"],
+      [C.robins + 8, BOWED],
+      [C.still - 8, LETGO, "io"],
+    ]);
     const cam = orbCam(F, [
-      { f: C.robin - PUSH, at: add3(caseTop, [0.55, 0.15, 0]), yaw: 14, dist: 5.4, h: 0.3, roll: -1.5 },
-      { f: C.robins, at: add3(caseTop, [0.35, 0.05, 0]), yaw: 6, dist: 4.4, h: 0.2, roll: 0 },
-      { f: C.still + PUSH, at: add3(caseTop, [0.2, 0.0, 0]), yaw: 2, dist: 3.8, h: 0.15, roll: 1 },
+      { f: C.robin - PUSH, at: add3(caseTop, [0.9, 0.15, 0]), yaw: 14, dist: 5.6, h: 0.3, roll: -1.5 },
+      { f: C.robins, at: add3(caseTop, [0.75, 0.05, 0]), yaw: 6, dist: 4.9, h: 0.2, roll: 0 },
+      { f: C.still + PUSH, at: add3(caseTop, [0.65, 0.0, 0]), yaw: 2, dist: 4.5, h: 0.15, roll: 1 },
     ]);
     const pos = cam.position;
     return (
@@ -538,7 +700,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         <CineStage sky="#030406" look="lit" cardLight={{ tint: "#B8C0D8", key: [-3, 7, 6], keyK: 0.3, rim: "#FFE6C0", rimDir: [-2, 8, -6], rimK: 0.7 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[7, 30]} fogColor="#05060A" lens={{ focus: dist3(pos, caseTop), blur: 4.5, k: 1.15, far: 0.3 }} punch={easePunch(F, C.killed - 1, 0.025, 5, 10, 18)}>
           <Batcave frame={F} spot={1} lights={0.28} />
           <Motes frame={F} at={add3(caseTop, [0, 1.2, 0.3])} size={[1.6, 2.6, 1.2]} count={30} seed="rb" />
-          {man("batman", BAT_M, { mood: "sad", head: 10, gaze: [-1.2, -0.8], wind: 0.08, glow: 0.3, blink: blinkAt(C.robins + 4) })}
+          {man("batman", BAT_M, { pose: mourn, facing: -1, mood: "sad", wind: 0.08, glow: 0.3, blink: F >= C.robins && F < C.robins + 12 ? 1 : blinkAt(tK - 6) })}
         </CineStage>
         <Chip text="A DEATH IN THE FAMILY (1988)" start={C.robin - 3} end={C.still + PUSH} />
         <Caption lines={["HE KILLED", "A *ROBIN*."]} start={C.killed - 2} end={C.still + PUSH} y={CAP_Y + 0.12} size={110} highlight={PAIN} />

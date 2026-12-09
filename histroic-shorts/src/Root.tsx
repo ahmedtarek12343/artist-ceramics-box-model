@@ -55,6 +55,7 @@ export const Root: React.FC = () => (
     <Composition id="BatCast2" component={BatCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast3" component={BatCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast4" component={BatCast} defaultProps={{ sheet: 4 }} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="BatCast5" component={BatCast} defaultProps={{ sheet: 5 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SurviveCast" component={SurviveCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SurviveHeads" component={SurviveCast} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="DoomThreats2" component={DoomThreats2} durationInFrames={THREATS2_TOTAL_FRAMES} fps={30} width={1080} height={1920} />

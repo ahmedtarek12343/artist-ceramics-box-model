@@ -294,10 +294,12 @@ export type GothamProps = {
   /** Where the signal lands, and how big. */
   sign?: V3;
   signSize?: number;
+  /** false leaves the gargoyle off the parapet (a shot where he runs along it). */
+  gargoyle?: boolean;
 };
 /** Where Batman stands: on the parapet at the corner of a gothic tower, the street far below in front of him (+z). */
 export const LEDGE: V3 = [0, 0, 0];
-export const Gotham: React.FC<GothamProps> = ({ frame, signal = 1, flash = 0, sign = [-26, 58, -120], signSize = 26 }) => {
+export const Gotham: React.FC<GothamProps> = ({ frame, signal = 1, flash = 0, sign = [-26, 58, -120], signSize = 26, gargoyle = true }) => {
   gothamSky.uniforms.uT.value = frame;
   gothamSky.uniforms.uFlash.value = flash;
   const M = gothMats();
@@ -380,7 +382,7 @@ export const Gotham: React.FC<GothamProps> = ({ frame, signal = 1, flash = 0, si
           <sphereGeometry args={[0.1, 8, 6]} />
         </mesh>
       </group>
-      <Gargoyle at={[2.6, 0, 0.05]} ry={-0.2} s={1.2} />
+      {gargoyle ? <Gargoyle at={[2.6, 0, 0.05]} ry={-0.2} s={1.2} /> : null}
       {/* the roof behind: a stair hut and a water tower, dark against the sky */}
       <group position={[3.6, -1.1, -6.5]}>
         <mesh position={[0, 1.4, 0]} geometry={rbox(2.6, 2.8, 2.4, 0.06)} material={M.stone} castShadow receiveShadow />
@@ -815,9 +817,11 @@ export type BatcaveProps = {
   lights?: number;
   /** false leaves the heavy bag out (a shot staged under it). */
   bag?: boolean;
+  /** true once he has taken the top right batarang off the rack. */
+  taken?: boolean;
 };
 /** The Batcave: rock all round, a steel deck, the Batcomputer, gold, the gadget wall, the heavy bag, the car, the memorial case. */
-export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, lights = 1, bag = true }) => {
+export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, lights = 1, bag = true, taken = false }) => {
   const M = caveMats();
   const fl = 0.92 + 0.08 * Math.sin(frame * 0.6) * Math.sin(frame * 0.23 + 1);
   const bats = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ c: [(random(`bt-x${i}`) - 0.5) * 18, 6 + random(`bt-y${i}`) * 3, -10 + random(`bt-z${i}`) * 6] as V3, r: 2 + random(`bt-r${i}`) * 4, sp: 0.02 + random(`bt-s${i}`) * 0.025, ph: random(`bt-p${i}`) * 6.28, s: 0.22 + random(`bt-k${i}`) * 0.12 })), []);
@@ -899,7 +903,7 @@ export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, 
         {Array.from({ length: 6 }, (_, i) => {
           const x = (i % 3 - 1) * 0.72;
           const y = 2.55 - Math.floor(i / 3) * 0.62;
-          return <mesh key={`br${i}`} geometry={getBatarang()} position={[x, y, 0.12]} scale={0.33} material={M.chrome} castShadow />;
+          return taken && i === 2 ? null : <mesh key={`br${i}`} geometry={getBatarang()} position={[x, y, 0.12]} scale={0.33} material={M.chrome} castShadow />;
         })}
         {/* the grapple gun */}
         <group position={[0, 1.1, 0.16]} rotation={[0, 0, 0.12]}>

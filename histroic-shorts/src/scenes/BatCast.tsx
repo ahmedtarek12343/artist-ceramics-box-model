@@ -35,6 +35,25 @@ const Extra: React.FC<{ sheet: number }> = ({ sheet }) => (
           </group>
         ))}
       </>
+    ) : sheet === 5 ? (
+      <>
+        {([
+          ["superman", { view: 1, armR: [10, 40], armL: [-14, 20], legR: [10, 2], legL: [-10, -14] }, 0],
+          ["batman", { view: 1, armR: [10, 40], armL: [-14, 20], legR: [10, 2], legL: [-10, -14] }, 0.2],
+          ["batman", { view: 1, lean: 6, armR: [50, 130], armL: [30, 120], legR: [18, 2], legL: [-16, -22] }, 0.2],
+          ["batman", { view: 1, lean: -6, head: 0, armR: [-50, 60], armL: [40, 100], legR: [20, -5], legL: [-20, -30] }, 0.3],
+          ["batman", { view: 1, lean: 16, head: -10, armR: [84, 88], armL: [-45, 35], legR: [40, 8], legL: [-32, -50], footL: 30 }, 0.6],
+        ] as [HeroWho, object, number][]).map(([who, pose, wind], i) => (
+          <group key={i} position={[-3.0 + i * 1.5, 4.2, -i * 0.05]}>
+            <Hero who={who} name={`s${i}`} frame={40 + i * 7} fps={30} shadow={false} wind={wind} mood="angry" expr={i === 4 ? "grit" : undefined} pose={pose as never} />
+          </group>
+        ))}
+        {(["neutral", "angry", "wide"] as const).map((mood, i) => (
+          <group key={`b${i}`} position={[-3.0 + i * 3.0, -4.2, -0.5 - i * 0.01]}>
+            <Hero who="batman" name={`sb${i}`} frame={52 + i * 5} fps={30} scale={2} shadow={false} mood={mood} expr={i === 1 ? "grit" : undefined} pose={{ view: 1 }} facing={i === 2 ? -1 : 1} />
+          </group>
+        ))}
+      </>
     ) : (
       <>
         <group position={[-1.2, 5.6, 0]}>

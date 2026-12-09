@@ -18,13 +18,17 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
     effects = [  # one quiet sound per big story beat, no whooshes, no laughs (sfx_* are CC0 recordings)
-        ("sfx_thunder_big", 0, .5, 0.0),               # frame 0: lightning, the cape snapping open
+        ("sfx_thunder_big", 0, .5, 0.0),               # frame 0: lightning as he drops in
+        ("sfx_slam", 9, .45, 0.0),                     # he lands on the ledge
         ("sfx_thunder_massive", C["batman"], .55, 0.0),  # the big bolt on "Batman"
-        ("sfx_cape", C["powers"], .35, 0.0),           # he leaps at the lens on "powers"
+        ("sfx_cape", C["powers"] - 2, .35, 0.1),       # he dives off the ledge on "powers"
         ("sfx_shimmer", C["money"], .25, -0.2),        # the gold glints
-        ("sfx_latch", C["gadgets"], .3, 0.2),          # the gadget rack
-        ("sfx_punch", C["training"], .5, 0.1),         # the punch into the bag
-        ("sfx_punch", C["training"] + 17, .3, 0.15),   # and a second one
+        ("sfx_latch", C["gadgets"] + 7, .3, -0.1),     # he takes the batarang off the rack
+        ("sfx_drop", C["gadgets"] + 18, .25, 0.0),     # and throws it
+        ("sfx_punch", C["training"], .5, 0.1),         # three punches into the bag
+        ("sfx_punch", C["training"] + 13, .32, 0.15),
+        ("sfx_punch", C["training"] + 26, .6, 0.1),
+        ("sfx_knock", C["actually"] - 1, .2, 0.0),     # fist into palm
         ("sfx_slam", C["body"] + 12, .5, 0.0),         # the hard landing
         ("sfx_knock", C["pay"], .3, 0.0),              # "pay": it hurts
         ("sfx_thud", C["pay"] + 17, .5, 0.1),          # he hits the floor
@@ -34,7 +38,7 @@ def audio(C, FPS):
         ("sfx_applause", C["billionaire"] + 3, .16, 0.0),
         ("sfx_thunder_big", C["arkham"] + 2, .45, 0.0),  # Arkham in the storm
         ("sfx_metal", C["escaping"], .4, 0.0),         # the gate bursts open
-        ("sfx_drop", C["killed"], .35, -0.1),          # "killed"
+        ("sfx_knock", C["killed"] - 2, .22, -0.1),     # his hand on the glass
         ("sfx_knock", C["still"], .3, 0.0),            # "still": he grabs the Joker
         ("sfx_thunder_massive", C["live"], .42, 0.0),  # COULD YOU LET THE JOKER LIVE?
     ]
