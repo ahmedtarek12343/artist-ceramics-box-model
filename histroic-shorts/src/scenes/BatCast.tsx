@@ -16,7 +16,42 @@ const SHEETS: { row: [HeroWho, number][]; busts: Bust[] }[] = [
     busts: [{ who: "joker", mood: "smirk", x: -2.3 }, { who: "joker", mood: "smirk", expr: "shout", x: 0 }, { who: "bruce", mood: "smirk", x: 2.3 }],
   },
 ];
+/** Sheet 3: the party guests, two of them laughing close up. Sheet 4: Batman with the cape held out like wings, old
+ *  Bruce's cane hand close up. */
+const Extra: React.FC<{ sheet: number }> = ({ sheet }) => (
+  <CineStage camera={{ position: [0, 3.2, 13.5], lookAt: [0, 3.2, 0], fov: 50 }} sky="#1E2230" exposure={1.05} bloom={0.4}>
+    <hemisphereLight args={["#C8D0F0", "#3A2A2A", 1.2]} />
+    <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF0DC" />
+    {sheet === 3 ? (
+      <>
+        {(["guestE", "guestA", "guestB", "bruce", "guestC", "guestD", "guestF"] as HeroWho[]).map((who, i) => (
+          <group key={who} position={[-4.5 + i * 1.5, 4.2, -i * 0.05]}>
+            <Hero who={who} frame={40 + i * 7} fps={30} shadow={false} mood={i % 2 ? "smirk" : "neutral"} expr={i === 1 || i === 4 ? "laugh" : i === 3 ? "grin" : undefined} pose={{ armR: [34, 118] }} />
+          </group>
+        ))}
+        {(["guestA", "guestC", "guestB", "bruce"] as HeroWho[]).map((who, i) => (
+          <group key={`b${i}`} position={[-3.3 + i * 2.2, -3.4, -0.5 - i * 0.01]}>
+            <Hero who={who} name={`bust${i}`} frame={52 + i * 5} fps={30} scale={1.75} shadow={false} mood="smirk" expr="laugh" head={i % 2 ? 4 : -7} item={false} />
+          </group>
+        ))}
+      </>
+    ) : (
+      <>
+        <group position={[-1.2, 5.6, 0]}>
+          <Hero who="batman" frame={40} fps={30} shadow={false} wind={0.6} mood="angry" pose={{ armR: [112, 132], armL: [-112, -132] }} />
+        </group>
+        <group position={[3.0, 5.6, 0]}>
+          <Hero who="batman" name="b2" frame={46} fps={30} shadow={false} wind={0.9} mood="angry" pose={{ armR: [80, 100], armL: [-80, -100] }} />
+        </group>
+        <group position={[-0.6, -3.2, -0.5]}>
+          <Hero who="bruceold" name="bo" frame={52} fps={30} scale={2.2} shadow={false} mood="sad" />
+        </group>
+      </>
+    )}
+  </CineStage>
+);
 export const BatCast: React.FC<{ sheet?: number }> = ({ sheet = 1 }) => {
+  if (sheet > 2) return <Extra sheet={sheet} />;
   const S = SHEETS[sheet - 1];
   return (
     <CineStage camera={{ position: [0, 3.2, 13.5], lookAt: [0, 3.2, 0], fov: 50 }} sky="#1E2230" exposure={1.05} bloom={0.4}>

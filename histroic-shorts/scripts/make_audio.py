@@ -193,9 +193,23 @@ fx = fx + 0.22 * wet
 amb = np.zeros((N, 2)); t_all = np.arange(N) / SR
 wind = np.stack([bp(rng.standard_normal(N), 180, 900) for _ in range(2)], 1)
 wind *= (0.55 + 0.45 * np.interp(t_all, np.linspace(0, t_all[-1], 14), rng.random(14)))[:, None]
+if PLAN.get("wind"):   # where the story is outdoors: wind only there (a function of time, 0..1)
+    wk = np.array([PLAN["wind"](x) for x in np.arange(0, t_all[-1] + .1, .1)])
+    wind *= lp(np.interp(t_all, np.arange(len(wk)) * .1, wk), 4, 1)[:, None]
 amb += norm(wind) * .5
-fire = np.zeros(N); idx = rng.integers(0, N, int(t_all[-1] * 26)); fire[idx] = rng.uniform(.3, 1, len(idx))
-amb += stereo(norm(bp(fire, 1500, 6000)), 0.0, 1.0)[:N] * .25
+if PLAN.get("fire", True):
+    fire = np.zeros(N); idx = rng.integers(0, N, int(t_all[-1] * 26)); fire[idx] = rng.uniform(.3, 1, len(idx))
+    amb += stereo(norm(bp(fire, 1500, 6000)), 0.0, 1.0)[:N] * .25
+# recorded beds under parts of the story (rain, a party): public/audio/<id>/<name>.wav, looped to length, faded,
+# each at its own level against the voice: (name, from frame, to frame, dB against the voice, fade seconds)
+beds = np.zeros((N, 2))
+for name, a, b, db_, fade in PLAN.get("beds", []):
+    x, sr = sf.read(f"{AUDIO}/{name}.wav", dtype="float64"); assert sr == SR
+    if x.ndim == 1: x = np.stack([x, x], 1)
+    n = int(sec(b - a) * SR); y = np.concatenate([x] * int(np.ceil(n / len(x))))[:n].copy()
+    f = min(int(fade * SR), n // 2); y[:f] *= np.linspace(0, 1, f)[:, None]; y[n - f:] *= np.linspace(1, 0, f)[:, None]
+    y *= 10 ** (db_ / 20) / (np.sqrt(np.mean(x ** 2)) + 1e-12)
+    place(beds, y, sec(a))
 for a, b in PLAN.get("growls", []):   # a creature's growl while it is on screen
     place(amb, growl(max(.5, sec(b - a))), sec(a), 1.3, 0.0, 1.0)
 
@@ -249,8 +263,9 @@ speech = np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
 def level(x, db): return x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
 music = level(music, -15) * (1 - .45 * speech)[:, None]
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]
+beds = beds * vref * (1 - .35 * speech)[:, None]
 fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
-mix = voice + music + fx + amb
+mix = voice + music + fx + amb + beds
 end = int(sec(C["end"]) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
 sf.write(f"{AUDIO}/mix_raw.wav", mix.astype(np.float32), SR)
 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{AUDIO}/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)

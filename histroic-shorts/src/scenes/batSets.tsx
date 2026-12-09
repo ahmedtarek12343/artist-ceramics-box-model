@@ -344,7 +344,7 @@ export const Gotham: React.FC<GothamProps> = ({ frame, signal = 1, flash = 0, si
   return (
     <>
       <mesh geometry={SKY_GEO} material={gothamSky} />
-      <SkyEnv material={gothamSky} name="gotham" intensity={0.5} />
+      <SkyEnv material={frozenSky(gothamSky)} name="gotham" intensity={0.5} />
       <hemisphereLight args={["#46507A", "#2A1E1A", 0.35]} />
       {/* moonlight from behind and to the right: a cold rim on everything */}
       <directionalLight position={[34, 40, -80]} intensity={2.2} color="#A8BCFF" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
@@ -813,9 +813,11 @@ export type BatcaveProps = {
   spot?: number;
   /** 0..1 the work lights (the cave is darker for the memorial). */
   lights?: number;
+  /** false leaves the heavy bag out (a shot staged under it). */
+  bag?: boolean;
 };
 /** The Batcave: rock all round, a steel deck, the Batcomputer, gold, the gadget wall, the heavy bag, the car, the memorial case. */
-export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, lights = 1 }) => {
+export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, lights = 1, bag = true }) => {
   const M = caveMats();
   const fl = 0.92 + 0.08 * Math.sin(frame * 0.6) * Math.sin(frame * 0.23 + 1);
   const bats = useMemo(() => Array.from({ length: 14 }, (_, i) => ({ c: [(random(`bt-x${i}`) - 0.5) * 18, 6 + random(`bt-y${i}`) * 3, -10 + random(`bt-z${i}`) * 6] as V3, r: 2 + random(`bt-r${i}`) * 4, sp: 0.02 + random(`bt-s${i}`) * 0.025, ph: random(`bt-p${i}`) * 6.28, s: 0.22 + random(`bt-k${i}`) * 0.12 })), []);
@@ -916,7 +918,7 @@ export const Batcave: React.FC<BatcaveProps> = ({ frame, swing = 0, spot = 0.5, 
       </group>
       {/* the training corner: a beam overhead and the heavy bag */}
       <mesh position={[HEAVY_BAG[0], HEAVY_BAG[1] + 0.12, HEAVY_BAG[2]]} geometry={rbox(0.24, 0.24, 6, 0.02)} material={M.steel} castShadow />
-      <HeavyBag swing={swing} />
+      {bag ? <HeavyBag swing={swing} /> : null}
       <Batmobile at={[7.2, 0.12, -6.4]} ry={-0.75} frame={frame} />
       <pointLight position={[7, 4.5, -3.5]} color="#8AA0FF" intensity={16 * lights} distance={9} decay={1.6} />
       {/* the memorial case: the suit on its stand behind glass, a spotlight from above */}
@@ -1195,11 +1197,13 @@ const Chandelier: React.FC<{ at: V3; frame: number; seed: string }> = ({ at, fra
 };
 /** Where the window with the signal is (the middle window on the back wall). */
 export const GALA_WINDOW: V3 = [1.6, 3.0, -5.2];
+/** The bat-signal seen through that window: high in the clear glass, above the skyline. */
+export const GALA_SIGNAL: V3 = [1.6, 3.95, -5.25];
 /** A ballroom at night: marble floor, cream and gold walls, tall windows on the city, two chandeliers, dressed tables. */
 export const Gala: React.FC<{ frame: number; signal?: number }> = ({ frame, signal = 0 }) => {
   const M = galaMats();
-  const sigMat = useMemo(() => new THREE.SpriteMaterial({ map: getSignTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false }), []);
-  sigMat.color.setRGB(1.7 * signal, 1.6 * signal, 1.35 * signal);
+  const sigMat = useMemo(() => new THREE.MeshBasicMaterial({ map: getSignTex(), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false, fog: false }), []);
+  sigMat.color.setRGB(1.8 * signal, 1.7 * signal, 1.4 * signal);
   return (
     <>
       <hemisphereLight args={["#FFE8C8", "#4A3020", 0.55]} />
@@ -1218,8 +1222,9 @@ export const Gala: React.FC<{ frame: number; signal?: number }> = ({ frame, sign
             <mesh position={[0, 1.8, 0.02]} rotation={[0, 0, 0]} material={M.night}>
               <circleGeometry args={[0.8, 24, 0, Math.PI]} />
             </mesh>
-            <mesh position={[0, 0, 0.06]} geometry={rbox(0.06, 3.6, 0.05, 0.01)} material={M.gold} />
-            <mesh position={[0, 0.4, 0.06]} geometry={rbox(1.6, 0.05, 0.05, 0.01)} material={M.gold} />
+            {/* the signal's window has clear glass (no bars across the sky) */}
+            {x === GALA_WINDOW[0] ? null : <mesh position={[0, 0, 0.06]} geometry={rbox(0.06, 3.6, 0.05, 0.01)} material={M.gold} />}
+            {x === GALA_WINDOW[0] ? null : <mesh position={[0, 0.4, 0.06]} geometry={rbox(1.6, 0.05, 0.05, 0.01)} material={M.gold} />}
             {[-1, 1].map((sd) => (
               <mesh key={sd} position={[sd * 0.86, 0, 0.08]} geometry={rbox(0.14, 3.7, 0.12, 0.02)} material={M.gold} />
             ))}
@@ -1230,9 +1235,11 @@ export const Gala: React.FC<{ frame: number; signal?: number }> = ({ frame, sign
           </group>
         ),
       )}
-      {/* the bat-signal in the sky through the middle window */}
-      <sprite position={[GALA_WINDOW[0] - 0.15, GALA_WINDOW[1] + 1.0, GALA_WINDOW[2] - 0.08]} scale={[0.9, 0.9, 1]} material={sigMat} />
-      <Flare at={[GALA_WINDOW[0] - 0.15, GALA_WINDOW[1] + 1.0, GALA_WINDOW[2] - 0.02]} size={1.8} color="#FFD890" power={0.6} k={0.35 * signal} />
+      {/* the bat-signal in the sky, whole and centred in the middle window (flat on the glass, so no angle hides part of it) */}
+      <mesh position={GALA_SIGNAL} material={sigMat} renderOrder={2}>
+        <planeGeometry args={[1.3, 1.3]} />
+      </mesh>
+      <Flare at={add3(GALA_SIGNAL, [0, 0, 0.04])} size={2.2} color="#FFD890" power={0.6} k={0.4 * signal} />
       {/* columns */}
       {[-6.4, 6.4].map((x) => (
         <group key={`col${x}`} position={[x, 0, -3.8]}>
@@ -1293,6 +1300,19 @@ export const Bottle: React.FC<{ at: V3; tilt: number; pop: number }> = ({ at, ti
 };
 
 // ================================================================== Arkham Asylum in a storm
+/** A still copy of an animated sky (no lightning, clouds at rest) for the environment bake. SkyEnv bakes once per
+ *  browser tab, so baking the live sky froze whatever flash that tab saw first, and the reflections flickered
+ *  between frames rendered by different tabs. */
+const frozen = new Map<THREE.ShaderMaterial, THREE.ShaderMaterial>();
+const frozenSky = (m: THREE.ShaderMaterial) => {
+  let f = frozen.get(m);
+  if (!f) {
+    f = m.clone();
+    for (const k of Object.keys(f.uniforms)) if (typeof f.uniforms[k].value === "number") f.uniforms[k].value = 0;
+    frozen.set(m, f);
+  }
+  return f;
+};
 export const stormSky = new THREE.ShaderMaterial({
   uniforms: { uT: { value: 0 }, uFlash: { value: 0 } },
   vertexShader: VSKY,
@@ -1393,7 +1413,7 @@ export const Arkham: React.FC<{ frame: number; flash?: number; open?: number }> 
   return (
     <>
       <mesh geometry={SKY_GEO} material={stormSky} />
-      <SkyEnv material={stormSky} name="storm" intensity={0.45} />
+      <SkyEnv material={frozenSky(stormSky)} name="storm" intensity={0.45} />
       <hemisphereLight args={["#5A6A80", "#14161A", 0.5]} />
       <directionalLight position={[-12, 18, -20]} intensity={1.6} color="#9AB4D8" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
         <orthographicCamera attach="shadow-camera" args={[-16, 16, 16, -16, 1, 80]} />
@@ -1406,10 +1426,10 @@ export const Arkham: React.FC<{ frame: number; flash?: number; open?: number }> 
       <mesh position={[0, -0.02, -20]} rotation={[-Math.PI / 2, 0, 0]} material={M.grass} receiveShadow>
         <planeGeometry args={[200, 120]} />
       </mesh>
-      <mesh position={[0, 0.0, 4]} rotation={[-Math.PI / 2, 0, 0]} material={M.road} receiveShadow>
-        <planeGeometry args={[GW + 1.2, 22]} />
+      <mesh position={[0, 0.0, 4.25]} rotation={[-Math.PI / 2, 0, 0]} material={M.road} receiveShadow>
+        <planeGeometry args={[GW + 1.2, 21.5]} />
       </mesh>
-      <mesh position={[0, 0.0, GATE_Z - 8]} rotation={[-Math.PI / 2, 0, 0]} material={M.road} receiveShadow>
+      <mesh position={[0, -0.008, GATE_Z - 8]} rotation={[-Math.PI / 2, 0, 0]} material={M.road} receiveShadow>
         <planeGeometry args={[GW, 16]} />
       </mesh>
       {/* the wall either side of the gate */}

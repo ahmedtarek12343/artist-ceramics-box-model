@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF";
 
 export type HeroProps = {
   who: HeroWho;
@@ -596,7 +596,22 @@ const batCape = (c: FigureCtx, x: X, color: string, wide: number, inner: string)
   const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.03 * a * (1 + 2 * x.wind);
   const w = wide * (1 + 0.12 * x.wind);
   const dark = mixHex(color, "#05030C", 0.42);
-  const tips: Pt[] = [0.76, 0.5, 0.25, 0, -0.25, -0.5, -0.76].map((u, i) => [u * w + sw * (1 + Math.abs(u)) + wv(0.9 + i * 0.8, 1 + Math.abs(u)), -0.03 + 0.09 * u * u + wv(2 + i * 0.8, 0.7)] as Pt);
+  // the hands can hold the cape out like wings: each side opens as its hand goes out past the shoulders
+  const hR = c.S.armR.tip;
+  const hL = c.S.armL.tip;
+  const oR = isSide(c) ? 0 : Math.max(0, Math.min(1, (hR[0] - 0.62) / 0.4));
+  const oL = isSide(c) ? 0 : Math.max(0, Math.min(1, (-hL[0] - 0.62) / 0.4));
+  // opened, the hem fans out to the hands and its outer points rise toward them (a bat's wing)
+  const fan = (u: number) => {
+    const o = u > 0 ? oR : u < 0 ? oL : 0;
+    const hx = Math.abs(u > 0 ? hR[0] : hL[0]) * 0.94;
+    const hy = Math.max(0, u > 0 ? hR[1] : hL[1]);
+    return { kx: lerp(1, Math.max(1, hx / (0.76 * w)), o), dy: o * (u / 0.76) ** 2 * hy * 0.42 };
+  };
+  const tips: Pt[] = [0.76, 0.5, 0.25, 0, -0.25, -0.5, -0.76].map((u, i) => {
+    const { kx, dy } = fan(u);
+    return [(u * w + sw * (1 + Math.abs(u))) * kx + wv(0.9 + i * 0.8, 1 + Math.abs(u)), -0.03 + 0.09 * u * u + dy + wv(2 + i * 0.8, 0.7)] as Pt;
+  });
   const hem: Pt[] = [];
   tips.forEach((a, i) => {
     hem.push(a);
@@ -605,8 +620,25 @@ const batCape = (c: FigureCtx, x: X, color: string, wide: number, inner: string)
   });
   const shR = sp(0.34, 0.98);
   const shL = sp(-0.34, 0.98);
-  const right = qcurve(shR, [0.7 * w + sw + wv(0), 0.74], tips[0], 7).slice(1, -1);
-  const left = qcurve(tips[6], [-0.7 * w + sw + wv(7.4), 0.74], shL, 7).slice(1, -1);
+  /** The wing edge: along the top of the arm to the hand, then down to the outer hem point in three scallops. */
+  const wing = (sh: Pt, hand: Pt, tip: Pt, s: number, ph: number): Pt[] => {
+    const h: Pt = [hand[0] + s * 0.03, hand[1] + 0.03];
+    const out: Pt[] = [[lerp(sh[0], h[0], 0.5), lerp(sh[1], h[1], 0.5) + 0.05], h];
+    let prev = h;
+    for (let j = 1; j <= 3; j++) {
+      const k = j / 3;
+      // the fingers bow out a little; the cloth between them sags in toward the body
+      const p: Pt = [lerp(h[0], tip[0], k) + s * 0.1 * Math.sin(Math.PI * k) + wv(ph + j, 0.8), lerp(h[1], tip[1], k)];
+      const m: Pt = [lerp(prev[0], p[0], 0.5) - s * 0.13, lerp(prev[1], p[1], 0.5) - 0.06];
+      out.push(m);
+      if (j < 3) out.push(p);
+      prev = p;
+    }
+    return out;
+  };
+  const blend = (a: Pt[], b: Pt[], k: number): Pt[] => (k <= 0 ? a : a.map((p, i) => [lerp(p[0], b[i][0], k), lerp(p[1], b[i][1], k)] as Pt));
+  const right = blend(qcurve(shR, [0.7 * w + sw + wv(0), 0.74], tips[0], 8).slice(1, -1), oR > 0 ? wing(shR, hR, tips[0], 1, 0) : [], oR);
+  const left = blend(qcurve(tips[6], [-0.7 * w + sw + wv(7.4), 0.74], shL, 8).slice(1, -1), oL > 0 ? wing(shL, hL, tips[6], -1, 3).reverse() : [], oL);
   const mid = hem.filter((p) => Math.abs(p[0] - sw) < 0.36 * w).map(([px, py]) => [px, py + 0.035] as Pt);
   return [
     c.shape([shL, shR, ...right, ...hem, ...left], color, "cape"),
@@ -619,6 +651,9 @@ const batCape = (c: FigureCtx, x: X, color: string, wide: number, inner: string)
     ln(c, [sp(0.3, 0.88), [0.52 * w + sw + wv(1.2), 0.5], [0.54 * w + sw + wv(1.8, 1.4), 0.14]], 0.011, "capef3", mixHex(dark, "#000000", 0.3)),
     c.detail(brush([sp(-0.335, 0.95), ...left.slice().reverse()], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
     c.detail(brush([sp(0.335, 0.95), ...right], 0.014), mixHex(color, "#BFD0FF", 0.28), "caperim"),
+    // open wings: the cloth hangs from the hands in folds that run down to the scallop points
+    ...(oR > 0.3 ? [3, 5].map((i) => ln(c, [right[1], [lerp(right[1][0], right[i][0], 0.55) - 0.04, lerp(right[1][1], right[i][1], 0.55)], right[i]], 0.011, `capewr${i}`, dark)) : []),
+    ...(oL > 0.3 ? [1, 3].map((i) => ln(c, [left[5], [lerp(left[5][0], left[i][0], 0.55) + 0.04, lerp(left[5][1], left[i][1], 0.55)], left[i]], 0.011, `capewl${i}`, dark)) : []),
   ];
 };
 /** Three fins on the outside of a gauntlet, raking back toward the elbow (front view). */
@@ -770,18 +805,17 @@ const flute = (c: FigureCtx): React.ReactNode[] => {
     c.detail(brush([[hx - 0.02, hy + 0.14], [hx - 0.026, hy + 0.3]], 0.008), "#FFFFFF", "fl-hi"),
   ];
 };
-/** A walking cane in the right hand, down to the floor, the crook over the hand (front view). */
-const cane = (c: FigureCtx, skin: string): React.ReactNode[] => {
+/** A walking cane in the right hand, down to the floor (front view). It is drawn behind the arm, so the hand's own
+ *  fingers close over the handle and the crook shows above the fist: no second hand drawn on top. */
+const cane = (c: FigureCtx): React.ReactNode[] => {
   const A = c.S.armR;
   const gx = (A.ha[0] + A.tip[0]) / 2;
   const gy = (A.ha[1] + A.tip[1]) / 2;
   const wood = "#4A2E1C";
   return [
-    c.shape(seg([gx, gy + 0.06], [gx + 0.05, 0.0], 0.018, 0.015), wood, "cane"),
-    c.shape(brush([[gx, gy + 0.05], [gx - 0.006, gy + 0.13], [gx - 0.05, gy + 0.16], [gx - 0.095, gy + 0.12]], () => 0.034, 2), wood, "cane-crook"),
-    c.detail(brush([[gx - 0.006, gy - 0.05], [gx + 0.04, 0.12]], 0.008), "#7A5236", "cane-hi"),
-    c.detail([[gx - 0.038, gy + 0.035], [gx + 0.034, gy + 0.035], [gx + 0.036, gy - 0.035], [gx - 0.04, gy - 0.035]], skin, "cane-grip", 0.008, 1),
-    ...[-0.012, 0.008].map((dy, i) => c.stroke([[gx - 0.03, gy + dy], [gx + 0.028, gy + dy]], 0.006, `cane-fg${i}`, mixHex(skin, "#6A1E38", 0.45))),
+    c.shape(seg([gx, gy + 0.08], [gx + 0.07, 0.0], 0.018, 0.015), wood, "cane"),
+    c.shape(brush([[gx, gy + 0.06], [gx - 0.004, gy + 0.15], [gx - 0.05, gy + 0.18], [gx - 0.095, gy + 0.14]], () => 0.034, 2), wood, "cane-crook"),
+    c.detail(brush([[gx + 0.012, gy - 0.12], [gx + 0.06, 0.12]], 0.008), "#7A5236", "cane-hi"),
   ];
 };
 
@@ -789,6 +823,86 @@ const cane = (c: FigureCtx, skin: string): React.ReactNode[] => {
 const DOC_FACE: HeroFace = { skin: "#E2AE88", iris: "#5A4A3A", brow: "#7A7A86", hair: "super", hairColor: "#8E8E9A", hairLite: "#D4D4DE", hairDark: "#55555F", jaw: 0.55, curl: false, age: 0.8 };
 const COAT = "#EEF0F2";
 const COAT_SH = "#C4CCD8";
+
+// ---- guests at Bruce's party (our own characters) --------------------------------------------------------------
+const GUEST_A_FACE: HeroFace = { skin: "#E6B494", iris: "#5A3A26", brow: "#2A1A14", hair: "mane", hairColor: "#2A1A1E", hairLite: "#6A4A50", hairDark: "#100A0C", jaw: 0.12, curl: false };
+const GUEST_B_FACE: HeroFace = { skin: "#EDBE9C", iris: "#4A6A8A", brow: "#C8C8D0", hair: "super", hairColor: "#D4D4DC", hairLite: "#FFFFFF", hairDark: "#9A9AA8", jaw: 0.6, curl: false, age: 0.9, beard: "#D0D0D8" };
+const GUEST_C_FACE: HeroFace = { skin: "#F2C8A8", iris: "#3A7AB8", brow: "#9A7A44", hair: "mane", hairColor: "#E8C870", hairLite: "#FFF0B0", hairDark: "#B08A3A", jaw: 0.1, curl: false };
+const GUEST_D_FACE: HeroFace = { skin: "#8C5A3E", iris: "#2A1A12", brow: "#140C0A", hair: "super", hairColor: "#141010", hairLite: "#4A3E3E", hairDark: "#060404", jaw: 0.85, curl: false };
+const GUEST_E_FACE: HeroFace = { skin: "#B07850", iris: "#2A1A12", brow: "#1A0E0A", hair: "mane", hairColor: "#1A1214", hairLite: "#4A3A3E", hairDark: "#080506", jaw: 0.15, curl: false };
+const GUEST_F_FACE: HeroFace = { skin: "#E8B896", iris: "#4A5A3A", brow: "#5A5A60", hair: "slick", hairColor: "#7A7A84", hairLite: "#C0C0CA", hairDark: "#3A3A44", jaw: 0.7, curl: false, age: 0.5 };
+/** A woman's face on the shared hero head: lipstick on whatever mouth the expression draws, lashes that close with
+ *  the blinks, drop earrings. */
+const ladyFace = (c: FigureCtx, x: X, f: HeroFace, lips: string, ear: string): React.ReactNode[] => {
+  const H = c.H;
+  const out: React.ReactNode[] = drawHeroFront(c, heroFace(f, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")).map((nd) =>
+    React.isValidElement(nd) && (nd.key === "h-lipU" || nd.key === "h-lipL") ? React.cloneElement(nd as React.ReactElement<{ fill: string }>, { fill: lips }) : nd,
+  );
+  if (x.expr === "shout") {
+    out.push(c.detail(H(brush([[-0.05, 0.108], [-0.02, 0.116], [0, 0.113], [0.02, 0.116], [0.05, 0.108]], 0.011)), lips, "lady-lu"));
+    out.push(c.detail(H(brush([[0.046, 0.054], [0.02, 0.034], [0, 0.03], [-0.02, 0.034], [-0.046, 0.054]], 0.01)), lips, "lady-ll"));
+  } else if (x.expr === "grin") {
+    out.push(c.detail(H(brush([[-0.054, 0.099], [-0.02, 0.1], [0.01, 0.097], [0.06, 0.11]], 0.01)), lips, "lady-lu"));
+    out.push(c.detail(H(brush([[0.048, 0.08], [0.004, 0.064], [-0.04, 0.078]], 0.009)), lips, "lady-ll"));
+  } else if (x.expr === "laugh") {
+    out.push(c.detail(H(brush([[-0.062, 0.113], [-0.03, 0.108], [0, 0.106], [0.03, 0.108], [0.062, 0.113]], 0.011)), lips, "lady-lu"));
+    out.push(c.detail(H(brush([[0.054, 0.075], [0.03, 0.043], [0, 0.032], [-0.03, 0.043], [-0.054, 0.075]], 0.011)), lips, "lady-ll"));
+  }
+  const bl = x.L.blink;
+  const happy = x.expr === "laugh";
+  for (const sd of [-1, 1]) {
+    const lid: Pt[] = happy
+      ? [[0.036, 0.25], [0.062, 0.272], [0.1, 0.279], [0.138, 0.256], [0.162, 0.262]]
+      : [[0.04, 0.258 - 0.01 * bl], [0.07, 0.279 - 0.024 * bl], [0.11, 0.285 - 0.03 * bl], [0.142, 0.272 - 0.02 * bl], [0.168, 0.292 - 0.02 * bl]];
+    out.push(c.detail(H(brush(sd > 0 ? lid : mirX(lid), 0.012)), INKC, `lady-lash${sd}`));
+    out.push(c.detail(H(ellipse(sd * 0.198, 0.1, 0.017, 0.032, 8)), ear, `lady-ear${sd}`, 0.006));
+  }
+  return out;
+};
+/** A floor-length evening gown: a fitted bodice under bare shoulders, the skirt over the legs to the floor, flaring at
+ *  the hem, shadow down the far side, a couple of folds, thin straps. */
+const gown = (c: FigureCtx, col: string, k: string): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const dark = mixHex(col, "#1A0610", 0.38);
+  const lite = mixHex(col, "#FFFFFF", 0.3);
+  const kR = S.legR.knee;
+  const kL = S.legL.knee;
+  const floor = Math.min(S.legR.ankle[1], S.legL.ankle[1]) - 0.06;
+  const xr = Math.max(S.legR.ankle[0], kR[0]) + 0.17;
+  const xl = Math.min(S.legL.ankle[0], kL[0]) - 0.17;
+  const X = (u: number) => lerp(xl, xr, u);
+  const body: Pt[] = [fp(c, -1.03, 0.8), fp(c, -0.5, 0.845), fp(c, 0, 0.8), fp(c, 0.5, 0.845), fp(c, 1.03, 0.8), fp(c, 0.97, 0.5), fp(c, 0.9, 0.28), sp(0.215, 0.0), [kR[0] + 0.15, kR[1]], [xr, floor + 0.04], [X(0.75), floor - 0.01], [X(0.5), floor + 0.01], [X(0.25), floor - 0.01], [xl, floor + 0.04], [kL[0] - 0.15, kL[1]], sp(-0.215, 0.0), fp(c, -0.9, 0.28), fp(c, -0.97, 0.5)];
+  return [
+    c.shape(body, col, k, { smoothing: 1 }),
+    c.detail([fp(c, 0.45, 0.8), fp(c, 1.0, 0.8), fp(c, 0.95, 0.5), fp(c, 0.88, 0.28), sp(0.2, 0.0), [kR[0] + 0.14, kR[1]], [xr - 0.01, floor + 0.05], [X(0.7), floor + 0.02], [kR[0] - 0.03, kR[1] - 0.1], sp(0.08, 0.1), fp(c, 0.5, 0.5)], dark, `${k}sh`, 0, 1),
+    c.detail(brush([fp(c, -0.7, 0.72), fp(c, -0.76, 0.42), sp(-0.15, 0.05), [kL[0] - 0.05, kL[1]], [X(0.2), floor + 0.12]], 0.016), lite, `${k}hi`),
+    ln(c, [sp(-0.05, 0.1), [lerp(kL[0], kR[0], 0.45), kL[1] - 0.1], [X(0.42), floor + 0.06]], 0.01, `${k}f1`, dark),
+    ln(c, [sp(0.06, 0.05), [lerp(kL[0], kR[0], 0.7), kR[1] - 0.2], [X(0.62), floor + 0.08]], 0.009, `${k}f2`, dark),
+    c.stroke([fp(c, -1.0, 0.8), fp(c, -0.5, 0.845), fp(c, 0, 0.8), fp(c, 0.5, 0.845), fp(c, 1.0, 0.8)], 0.01, `${k}nk`, INKC),
+    ...[-1, 1].map((sd) => c.stroke([fp(c, sd * 0.62, 0.835), fp(c, sd * 0.7, 1.0)], 0.012, `${k}st${sd}`, col)),
+  ];
+};
+/** A dinner jacket like Bruce's in any colours: the shirt front and studs, bow tie, lapels, the fronts parting below
+ *  one button, cuffs, trousers over the shoes. */
+const dinnerJacket = (c: FigureCtx, jacket: string, lapel: string, trouser: string, shirt = "#F4F4F8"): React.ReactNode[] => {
+  const sp = c.S.sp;
+  return [
+    torsoShade(c, jacket, "#000000"),
+    c.detail([sp(-0.1, 1.03), sp(0.1, 1.03), sp(0.035, 0.42), sp(-0.035, 0.42)], shirt, "dj-shirt", 0.01, 0),
+    c.detail([sp(0.025, 1.02), sp(0.09, 1.02), sp(0.03, 0.44), sp(0.012, 0.44)], mixHex(shirt, "#8A90A8", 0.2), "dj-shirtsh", 0, 0),
+    ...[0.86, 0.74, 0.62].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.009, 0.009, 6), INKC, `dj-stud${i}`)),
+    ...[-1, 1].map((sd) => c.detail([sp(0, 0.99), sp(sd * 0.075, 1.02), sp(sd * 0.075, 0.955)], INKC, `dj-bow${sd}`)),
+    c.detail(ellipse(sp(0, 0.988)[0], sp(0, 0.988)[1], 0.016, 0.018, 8), INKC, "dj-knot"),
+    ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.04), sp(sd * 0.24, 0.97), sp(sd * 0.21, 0.86), sp(sd * 0.04, 0.42)], lapel, `dj-lapel${sd}`, 0.01, 0)),
+    c.detail(brush([sp(-0.21, 0.94), sp(-0.12, 0.66)], 0.012), mixHex(lapel, "#FFFFFF", 0.3), "dj-sheen"),
+    c.detail([sp(-0.2, 0.7), sp(-0.12, 0.7), sp(-0.15, 0.755), sp(-0.17, 0.74)], shirt, "dj-pocket", 0.006, 0),
+    c.detail(ellipse(sp(0, 0.4)[0], sp(0, 0.4)[1], 0.014, 0.014, 8), lapel, "dj-btn", 0.006),
+    ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 0.4), sp(sd * 0.205, 0.4), sp(sd * 0.215, 0.16), sp(sd * 0.225, -0.08), sp(sd * 0.04, -0.06), sp(0, 0.38)], sd > 0 ? mixHex(jacket, "#000000", 0.3) : jacket, `dj-hem${sd}`, 0.01, 1)),
+    ...cuffs(c, shirt),
+    ...boots(c, "#0E0E14", undefined, trouser),
+  ];
+};
 
 const DEFS: Record<HeroWho, Def> = {
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
@@ -2218,7 +2332,8 @@ const DEFS: Record<HeroWho, Def> = {
         ...boots(c, "#1E1A18", undefined, "#2C2E38"),
       ];
     },
-    top: (c, x) => [...drawHeroFront(c, heroFace(BRUCE_OLD_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? cane(c, BRUCE_FACE.skin) : [])],
+    under: (c, x) => (x.item && !isSide(c) ? cane(c) : []),
+    top: (c, x) => drawHeroFront(c, heroFace(BRUCE_OLD_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")),
   },
   // A doctor: white coat to mid-thigh over a blue shirt and tie, a stethoscope round the neck, pens in the pocket.
   doctor: {
@@ -2254,6 +2369,66 @@ const DEFS: Record<HeroWho, Def> = {
       ];
     },
     top: (c, x) => drawHeroFront(c, heroFace(DOC_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")),
+  },
+  // Party guests (our own). A: dark hair, a red evening gown, gold earrings.
+  guestA: {
+    h: 0.93,
+    arms: [10, 12],
+    stance: { legR: [5, 0], legL: [-5, 0] },
+    look: { kind: "civ", torso: GUEST_A_FACE.skin, arm: GUEST_A_FACE.skin, fore: GUEST_A_FACE.skin, hand: GUEST_A_FACE.skin, leg: GUEST_A_FACE.skin, shin: GUEST_A_FACE.skin, foot: "#3A0A12", skin: GUEST_A_FACE.skin, hair: GUEST_A_FACE.skin, hairStyle: "bald", build: 0.74, shade: "#5A1A2A", ...HEAD_FIT },
+    over: (c) => gown(c, "#B8182E", "ga-gown"),
+    top: (c, x) => [...ladyFace(c, x, GUEST_A_FACE, "#C0182E", "#F2C230"), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // B: an older man, white hair and beard, a white dinner jacket.
+  guestB: {
+    h: 1.0,
+    arms: [10, 12],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: "#ECE6DA", arm: "#ECE6DA", fore: "#ECE6DA", hand: GUEST_B_FACE.skin, leg: TUX_TROUSER, shin: TUX_TROUSER, foot: "#0E0E14", skin: GUEST_B_FACE.skin, hair: GUEST_B_FACE.skin, hairStyle: "bald", build: 1.1, shade: "#4A4458", ...HEAD_FIT },
+    over: (c) => dinnerJacket(c, "#ECE6DA", "#D8D0C0", TUX_TROUSER),
+    top: (c, x) => [...drawHeroFront(c, heroFace(GUEST_B_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // C: blonde, an emerald gown, pearls.
+  guestC: {
+    h: 0.92,
+    arms: [12, 10],
+    stance: { legR: [4, 0], legL: [-6, 0] },
+    look: { kind: "civ", torso: GUEST_C_FACE.skin, arm: GUEST_C_FACE.skin, fore: GUEST_C_FACE.skin, hand: GUEST_C_FACE.skin, leg: GUEST_C_FACE.skin, shin: GUEST_C_FACE.skin, foot: "#0E3A2A", skin: GUEST_C_FACE.skin, hair: GUEST_C_FACE.skin, hairStyle: "bald", build: 0.72, shade: "#1A3A3A", ...HEAD_FIT },
+    over: (c) => [
+      ...gown(c, "#14845A", "gc-gown"),
+      ...[-0.09, -0.06, -0.03, 0, 0.03, 0.06, 0.09].map((u, i) => {
+        const [px, py] = c.S.sp(u, 0.95 + 5.5 * u * u);
+        return c.detail(ellipse(px, py, 0.014, 0.014, 8), "#F6F2EA", `gc-pearl${i}`, 0.005);
+      }),
+    ],
+    top: (c, x) => [...ladyFace(c, x, GUEST_C_FACE, "#C83A4A", "#F6F2EA"), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // D: a maroon velvet dinner jacket with black satin lapels.
+  guestD: {
+    h: 1.03,
+    arms: [10, 12],
+    stance: { legR: [8, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: "#6A1A2A", arm: "#6A1A2A", fore: "#6A1A2A", hand: GUEST_D_FACE.skin, leg: TUX_TROUSER, shin: TUX_TROUSER, foot: "#0E0E14", skin: GUEST_D_FACE.skin, hair: GUEST_D_FACE.skin, hairStyle: "bald", build: 1.02, shade: "#1A0610", ...HEAD_FIT },
+    over: (c) => dinnerJacket(c, "#6A1A2A", "#1A1418", TUX_TROUSER),
+    top: (c, x) => [...drawHeroFront(c, heroFace(GUEST_D_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // E: dark curls, a navy gown, silver earrings (background guest).
+  guestE: {
+    h: 0.95,
+    arms: [10, 12],
+    stance: { legR: [5, 0], legL: [-5, 0] },
+    look: { kind: "civ", torso: GUEST_E_FACE.skin, arm: GUEST_E_FACE.skin, fore: GUEST_E_FACE.skin, hand: GUEST_E_FACE.skin, leg: GUEST_E_FACE.skin, shin: GUEST_E_FACE.skin, foot: "#10142A", skin: GUEST_E_FACE.skin, hair: GUEST_E_FACE.skin, hairStyle: "bald", build: 0.76, shade: "#1A1A3A", ...HEAD_FIT },
+    over: (c) => gown(c, "#22306A", "ge-gown"),
+    top: (c, x) => [...ladyFace(c, x, GUEST_E_FACE, "#8A2A3A", "#E8ECF4"), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // F: grey slicked hair, a black dinner jacket (background guest).
+  guestF: {
+    h: 1.01,
+    arms: [10, 12],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: "#1E1E28", arm: "#1E1E28", fore: "#1E1E28", hand: GUEST_F_FACE.skin, leg: TUX_TROUSER, shin: TUX_TROUSER, foot: "#0E0E14", skin: GUEST_F_FACE.skin, hair: GUEST_F_FACE.skin, hairStyle: "bald", build: 0.98, shade: "#0A0A12", ...HEAD_FIT },
+    over: (c) => dinnerJacket(c, "#1E1E28", "#0C0C12", TUX_TROUSER),
+    top: (c, x) => [...drawHeroFront(c, heroFace(GUEST_F_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")), ...(x.item && !isSide(c) ? flute(c) : [])],
   },
 };
 

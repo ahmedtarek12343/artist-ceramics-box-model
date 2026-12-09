@@ -12,8 +12,8 @@ import { FigureCtx } from "./Figure";
 
 export type HeroHair = "super" | "mane" | "spike" | "slick" | "none";
 /** Acting on top of the mood: a mouth (and the brows that go with it). */
-export type HeroExpr = "shout" | "grit" | "grin" | "pain";
-const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" ? "smirk" : e === "pain" ? "sad" : m);
+export type HeroExpr = "shout" | "grit" | "grin" | "pain" | "laugh";
+const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" || e === "laugh" ? "smirk" : e === "pain" ? "sad" : m);
 export type HeroFace = {
   skin: string;
   iris: string;
@@ -131,10 +131,19 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   for (const s of [-1, 1]) {
     let [bi, bo] = BROW[mood];
     if (mood === "smirk" && s > 0) [bi, bo] = [0.008, 0.014];
+    if (expr === "laugh") [bi, bo] = [0.014, 0.008];
     bi += browLift * 0.01;
     bo += browLift * 0.008;
     const E = (pts: Pt[]) => H(mx(s, pts.map(([x, y]) => [x, ey0 + (y - ey0) * open] as Pt)));
     out.push(c.detail(H(mx(s, [[0.024, 0.296 + bi], [0.14, 0.304 + bo], [0.15, 0.268], [0.126, 0.24], [0.06, 0.234], [0.028, 0.25]])), sh(s > 0 ? 0.3 : 0.2), `h-sock${s}`, 0, 1));
+    if (expr === "laugh") {
+      // laughing: the eyes squeeze shut into arches, the cheeks push up under them
+      out.push(line(mx(s, [[0.036, 0.25], [0.058, 0.27], [0.088, 0.278], [0.118, 0.27], [0.142, 0.252]]), 0.012, `h-lid${s}`));
+      out.push(line(mx(s, [[0.062, 0.232], [0.094, 0.226], [0.13, 0.236]]), 0.005, `h-low${s}`, sh(0.6)));
+      const mid = (bi + bo) / 2;
+      out.push(c.detail(H(mx(s, [[0.018, 0.29 + bi], [0.032, 0.317 + bi], [0.086, 0.329 + mid], [0.132, 0.321 + bo], [0.162, 0.298 + bo], [0.128, 0.307 + bo], [0.086, 0.31 + mid], [0.044, 0.296 + bi]])), o.brow, `h-brow${s}`, 0.005, 1));
+      continue;
+    }
     out.push(c.detail(E([[0.038, 0.253], [0.056, 0.272], [0.09, 0.281], [0.119, 0.275], [0.136, 0.26], [0.114, 0.243], [0.08, 0.2375], [0.053, 0.242]]), o.sclera ?? "#F6F1EA", `h-white${s}`, 0, 1));
     if (blink < 0.75) {
       const ix = s * 0.086 + gaze[0] * 0.013;
@@ -185,6 +194,11 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[-0.036, 0.107], [0, 0.111], [0.036, 0.107], [0.034, 0.093], [-0.034, 0.093]]), "#FFFFFF", "h-teeth"));
     out.push(c.detail(H(ellipse(0, 0.053, 0.024, 0.013, 10)), "#C8505A", "h-tongue"));
     for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.064, 0.115], [0.062, 0.07]]), 0.007, `h-fold${s}`, sh(0.55)));
+  } else if (expr === "laugh") {
+    out.push(c.detail(H([[-0.06, 0.112], [-0.03, 0.106], [0, 0.104], [0.03, 0.106], [0.06, 0.112], [0.052, 0.076], [0.03, 0.046], [0, 0.036], [-0.03, 0.046], [-0.052, 0.076]]), "#3E0F1A", "h-mouth", 0.01, 1));
+    out.push(c.detail(H([[-0.05, 0.109], [-0.024, 0.104], [0, 0.102], [0.024, 0.104], [0.05, 0.109], [0.046, 0.093], [0, 0.087], [-0.046, 0.093]]), "#FFFFFF", "h-teeth"));
+    out.push(c.detail(H(ellipse(0, 0.052, 0.027, 0.012, 10)), "#C8505A", "h-tongue"));
+    for (const s of [-1, 1]) out.push(line(mx(s, [[0.044, 0.158], [0.072, 0.122], [0.07, 0.084]]), 0.007, `h-fold${s}`, sh(0.55)));
   } else if (expr === "grit" || expr === "pain") {
     const sk = expr === "pain" ? 0.008 : 0;
     out.push(c.detail(H([[-0.052, 0.107 - sk], [0.052, 0.107 + sk], [0.056, 0.079 + sk], [-0.056, 0.079 - sk]]), "#FFFFFF", "h-mouth", 0.009, 1));
@@ -210,7 +224,7 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[-0.026, y0 - 0.03], [0, y0 - 0.034], [0.026, y0 - 0.03], [0.016, y0 - 0.04], [-0.016, y0 - 0.04]]), sh(0.24), "h-underlip", 0, 1));
     if (mood === "angry") for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.062, 0.118], [0.066, 0.094]]), 0.006, `h-fold${s}`, sh(0.5)));
   }
-  if (expr !== "shout") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
+  if (expr !== "shout" && expr !== "laugh") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
   if (o.cleft) out.push(line([[0.001, 0.028], [0.001, 0.006]], 0.007, "h-cleft", sh(0.55)));
   out.push(line([[0.148, 0.198], [0.126, 0.14]], 0.006, "h-cheek", sh(0.5)));
   if (o.age) {

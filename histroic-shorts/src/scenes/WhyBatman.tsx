@@ -5,12 +5,14 @@ import { Casts, CineStage, Flare } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Bolt3D, V3 } from "../comic3d/InkTube";
 import { Caption } from "../comic3d/overlays/Caption";
+import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { COMIC_FONT } from "../comic3d/overlays/fonts";
 import { addShake, boilStep, lerp, onTwos, shake, smooth01 } from "../comic3d/timing";
 import timeline from "../data/batman.timeline.json";
 import { track } from "./armyPoses";
 import { Impact } from "./fightFx";
-import { Arkham, Batcave, Bottle, Clinic, Gala, GATE_Z, GOLD_AT, Gotham, LEDGE, RACK_AT, ROBIN_CASE, XRAY_JOINT } from "./batSets";
+import { DustCloud, FloorRing, Motes, PainMark } from "./batFx";
+import { Arkham, Batcave, Bottle, Clinic, Gala, GALA_SIGNAL, GATE_Z, GOLD_AT, Gotham, LEDGE, RACK_AT, ROBIN_CASE, XRAY_JOINT } from "./batSets";
 
 // "Why everyone wants to be Batman": no powers, so it feels doable; then what it would really cost you (the body,
 // the act, the Joker). Every beat is timed from the voice's cue frames, so a new recording re-times the whole video.
@@ -51,6 +53,10 @@ const easePunch = (F: number, t0: number, amt: number, rise = 7, hold = 10, fall
   return 1 + amt * up * (1 - down);
 };
 const dist3 = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+/** The bat-signal over Gotham: from the opening low angle it sits just above Batman's head (the end shot matches it, so the Short loops). */
+const SIGN: V3 = [-14, 90, -120];
+const SIGN_SIZE = 24;
 
 /** Rain over the picture: thin slanted streaks, re-scattered every other frame. */
 const Rain: React.FC<{ seed: number; k?: number }> = ({ seed, k = 1 }) => {
@@ -113,30 +119,68 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   /** 0 → 1 → 0: rises fast, settles slowly (a flinch, a brow flick). */
   const bump = (t: number, up = 3, down = 10) => (F < t ? 0 : F < t + up ? e5((F - t) / up) : 1 - e5((F - t - up) / down));
 
-  // ============================================================ HOOK: Batman on a Gotham ledge under the signal
-  const BAT_EYE = 2.72;
+  // ============================================================ HOOK: the cape snaps open on a Gotham ledge, lightning, the signal; then he leaps at us
   const hook = () => {
     const tB = C.batman;
     const tP = C.powers;
-    const face: V3 = add3(LEDGE, [0, BAT_EYE - 0.15, 0]);
-    const body: V3 = add3(LEDGE, [0, 2.0, 0]);
-    const cam = orbCam(F, [
-      { f: 0, at: body, yaw: 9, dist: 5.9, h: -1.25, roll: -3 },
-      { f: tB, at: add3(body, [0, 0.05, 0]), yaw: 4, dist: 5.3, h: -1.15, roll: -1.5 },
-      { f: tP - 4, at: add3(face, [0, -0.25, 0]), yaw: 1, dist: 4.4, h: -0.8, roll: 0 },
-      { f: tP + 6, at: face, yaw: -3, dist: 2.7, h: -0.45, roll: 1.5 },
-      { f: C.gear + PUSH, at: face, yaw: -5, dist: 2.45, h: -0.4, roll: 2 },
-    ]);
-    const pos = cam.position;
-    const flash = 0.9 * hit(tB, 3) + 0.5 * hit(tB + 5, 3);
-    const gust = 0.55 + 0.25 * Math.sin(F * 0.05) + 0.6 * hit(tB, 10);
-    const mood = F >= tP - 2 ? "angry" : "neutral";
+    // the cape is already snapping open at frame 0 (it overshoots and settles); it tucks as he crouches, and opens wide as he leaps
+    const spread =
+      F < 5 ? lerp(0.93, 1.08, e5(F / 5)) : F < 15 ? lerp(1.08, 1, e5((F - 5) / 10)) : F < tP - 7 ? 1 : F < tP ? lerp(1, 0.8, e5((F - (tP - 7)) / 6)) : lerp(0.8, 1.1, e5((F - tP) / 4));
+    const crouch = e5((F - (tP - 7)) / 6) * (1 - e5((F - tP) / 3));
+    const wingArm = (k: number): [number, number] => [lerp(12, 112, k), lerp(12, 132, k)];
+    const aR = wingArm(spread);
+    const pose = {
+      armR: aR,
+      armL: [-aR[0], -aR[1]] as [number, number],
+      legR: [9 + 24 * crouch, 1 - 20 * crouch] as [number, number],
+      legL: [-9 - 24 * crouch, -1 + 20 * crouch] as [number, number],
+      head: 5 * crouch,
+    };
+    const keys: Orb[] = [
+      { f: 0, at: [0, 2.45, 0], yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
+      { f: tB, at: [0, 2.5, 0], yaw: 4, dist: 4.5, h: -1.8, roll: -1 },
+      { f: tP - 6, at: [0, 2.3, 0], yaw: -15, dist: 5.0, h: -0.8, roll: 2 },
+      { f: tP, at: [0, 2.25, 0], yaw: -14, dist: 5.2, h: -0.7, roll: 1.5 },
+    ];
+    const c0 = orbCam(Math.min(F, tP), keys);
+    // the leap: from the ledge straight at the lens, rising a little and then filling the frame with the cape
+    const L = Math.max(0, (F - tP) / 20);
+    const k = Math.min(1.12, L) ** 1.5;
+    const Pc = orbCam(tP, keys).position as V3;
+    const hip0: V3 = [0, 1.5, 0];
+    const hipT = add3(Pc, [0.1, -1.35, -1.2]);
+    const hip: V3 = F > tP ? add3(mix3(hip0, hipT, k), [0, 0.9 * Math.sin(Math.PI * Math.min(1, k)), 0]) : hip0;
+    const tilt = F > tP ? 0.35 * e5((F - tP) / 8) : 0;
+    const cam: CameraShot = F > tP ? { position: add3(Pc, [0, 0.15, 0.25], e5((F - tP) / 14)), lookAt: mix3(c0.lookAt as V3, add3(hip, [0, 0.9, 0]), e5((F - tP) / 5) * 0.85), roll: c0.roll, fov: c0.fov } : c0;
+    const pos = cam.position as V3;
+    const flash = 0.6 * hit(0, 3) + 0.35 * hit(4, 2) + 0.95 * hit(tB, 3) + 0.55 * hit(tB + 5, 3);
+    const bolt = (from: V3, to: V3, seed: string, r: number) => (
+      <>
+        <Bolt3D from={from} to={to} seed={seed} color="#F0F4FF" radius={r} jag={0.09} outlineWidth={0.12} />
+        {[0.15, 0.45, 0.75, 1].map((t) => (
+          <Flare key={t} at={mix3(from, to, t)} size={14} color="#B8C8FF" power={1.4} k={0.5} />
+        ))}
+      </>
+    );
+    const gust = 0.6 + 0.25 * Math.sin(F * 0.05) + 0.6 * hit(tB, 10) + 0.8 * hit(tP, 8);
+    const sq = F < tP ? 0.05 * crouch : -0.07 * hit(tP, 4);
+    const glow = 0.45 + 0.55 * hit(tB, 14);
     return (
       <>
-        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, add3(LEDGE, [0, 2.2, 0])), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.12 * hit(tB, 3)} flashColor="#DDE6FF" punch={easePunch(F, tP - 1, 0.03)} shake={addShake(shake(F, tB, { amp: 5, dur: 10, seed: "b1" }), shake(F, tP, { amp: 7, dur: 9, seed: "b2" }))}>
-          <Gotham frame={F} flash={flash} signal={1} sign={[-14, 76, -120]} signSize={30} />
-          {man("batman", LEDGE, { mood, wind: gust, gaze: gz([[0, [0, -0.3]], [tP - 3, [0, 0]]], 4), brow: 0.6 * bump(tP - 2, 3, 14), glow: 0.4 })}
+        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, add3(hip, [0, 1.0, 0])), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.12 * hit(tB, 3)} flashColor="#DDE6FF" punch={easePunch(F, tB - 1, 0.035, 4, 8, 16)} shake={addShake(shake(F, tB, { amp: 7, dur: 10, seed: "b1" }), shake(F, tP, { amp: 5, dur: 8, seed: "b2" }))}>
+          <Gotham frame={F} flash={flash} signal={1} sign={SIGN} signSize={SIGN_SIZE} />
+          <Casts>
+            <group position={hip} rotation={[tilt, 0, 0]}>
+              <group position={[0, -1.5, 0]} scale={[1 + 0.6 * sq, 1 - sq, 1]}>
+                {HR("batman", { pose, mood: "angry", wind: gust, gaze: gz([[0, [0, -0.2]], [tB, [0, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), glow })}
+              </group>
+            </group>
+          </Casts>
+          {F < 4 ? bolt([-50, 140, -150], [-30, 56, -128], `hb0-${F >> 1}`, 0.8) : null}
+          {F >= tB && F < tB + 5 ? bolt([34, 146, -150], [14, 50, -118], `hb1-${f2}`, 0.9) : null}
         </CineStage>
+        <Rain seed={f2} k={0.8 * (1 - e5((F - tP) / 4))} />
+        {F > tP + 1 ? <SpeedLines cx={0.5} cy={0.46} count={40} color="#DCE4FF" inner={260 + 22 * (F - tP)} seed={f2} opacity={0.4 * (1 - e5((F - (C.gear + 2)) / 6))} thickness={1.6} /> : null}
         <Caption lines={["EVERYONE WANTS", "TO BE *BATMAN*"]} start={-12} end={tP - 2} y={CAP_Y} size={104} highlight={GOLD} />
         <Caption lines={["*NO* POWERS."]} start={tP - 2} end={C.gear + PUSH} y={CAP_Y} size={130} highlight={GOLD} />
       </>
@@ -178,7 +222,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const armR = F < tT + 13 ? p1 : p2;
     const swing = bagSwing(tT, 0.2) + bagSwing(tT + 17, 0.14);
     const ready = F >= C.feels + 4;
-    const pose = { armR: ready ? ([lerp(armR[0], 14, e5((F - C.feels - 4) / 10)), lerp(armR[1], 18, e5((F - C.feels - 4) / 10))] as [number, number]) : armR, armL: [-28, -132] as [number, number], legR: [12, 2] as [number, number], legL: [-14, -4] as [number, number], armRFront: true, armLFront: true };
+    const pose = { armR: ready ? ([lerp(armR[0], 14, e5((F - C.feels - 4) / 10)), lerp(armR[1], 18, e5((F - C.feels - 4) / 10))] as [number, number]) : armR, armL: [-28, -132] as [number, number], legR: [12, 2] as [number, number], legL: [-14, -4] as [number, number] };
     const focusAt: V3 = F < C.gadgets + 4 ? goldTop : F < tT - 6 ? rack : add3(BAT_AT, [0, 2.3, 0]);
     const glint = hit(C.money, 6);
     const fist = (t0: number): V3 => {
@@ -194,6 +238,9 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           <Flare at={add3(goldTop, [-0.4, -0.1, 0.12])} size={0.25 + 0.6 * hit(C.money + 4, 6)} color="#FFF0C0" power={2.6} k={0.6 * hit(C.money + 4, 6)} />
           <Impact frame={f2} start={tT} at={fist(tT)} size={0.42} color="#FFE6B0" hot="#FFB24A" life={9} rays={10} sparks={6} />
           <Impact frame={f2} start={tT + 17} at={fist(tT + 17)} size={0.3} color="#FFE6B0" hot="#FFB24A" life={8} rays={8} sparks={4} />
+          {/* dust knocked out of the bag */}
+          <DustCloud frame={F} start={tT} at={add3(fist(tT), [0.25, -0.25, -0.1])} size={0.55} count={8} life={20} color="#B8AC98" seed="bag1" />
+          <DustCloud frame={F} start={tT + 17} at={add3(fist(tT + 17), [0.25, -0.25, -0.1])} size={0.4} count={6} life={16} color="#B8AC98" seed="bag2" />
           <Flare at={add3(rack, [0.72, 0.7, 0.2])} size={0.3 + 1.0 * hit(C.gadgets + 2, 6)} color="#E8F6FF" power={3} k={0.8 * hit(C.gadgets + 2, 6)} />
         </CineStage>
         <Caption lines={["*MONEY*."]} start={C.money - 2} end={C.gadgets - 1} y={CAP_Y} size={130} highlight={GOLD} />
@@ -204,54 +251,92 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     );
   };
 
-  // ============================================================ BODY: a hard landing, and it costs him
+  // ============================================================ BODY: a hard landing; he tries to stand, the pain hits, and he goes down on the floor
   const PAIN = "#FF4A3A";
+  type Limbs = { armR: [number, number]; armL: [number, number]; legR: [number, number]; legL: [number, number] };
+  const mixL = (a: Limbs, b: Limbs, t: number): Limbs => ({
+    armR: [lerp(a.armR[0], b.armR[0], t), lerp(a.armR[1], b.armR[1], t)],
+    armL: [lerp(a.armL[0], b.armL[0], t), lerp(a.armL[1], b.armL[1], t)],
+    legR: [lerp(a.legR[0], b.legR[0], t), lerp(a.legR[1], b.legR[1], t)],
+    legL: [lerp(a.legL[0], b.legL[0], t), lerp(a.legL[1], b.legL[1], t)],
+  });
   const body = () => {
-    const tL = C.body + 12;
-    const tPay = C.pay;
+    const tL = C.body + 12; // lands
+    const tPay = C.pay; // the pain hits
+    const tF = tPay + 8; // he topples
+    const tG = tF + 9; // he hits the floor
     const LAND: V3 = [0, 0.12, -0.6];
     const t0 = C.body - PUSH;
     // he drops into the frame (gravity: slow at the top, fast at the bottom) and lands in a crouch
-    const k = Math.max(0, Math.min(1, (F - t0) / (tL - t0)));
+    const k = clamp01((F - t0) / (tL - t0));
     const y = F < tL ? 7.5 * (1 - k * k) : 0;
-    const fallPose = { armR: [128, 150] as [number, number], armL: [-128, -150] as [number, number], legR: [10, -14] as [number, number], legL: [-14, 4] as [number, number] };
-    const crouch = { armR: [30, 18] as [number, number], armL: [-62, -40] as [number, number], legR: [56, -42] as [number, number], legL: [-40, 30] as [number, number] };
-    const rise = e5((F - C.though) / 16);
-    const halfUp = { armR: [22, 8] as [number, number], armL: [-34, -20] as [number, number], legR: [34, -24] as [number, number], legL: [-24, 16] as [number, number] };
-    const mixP = (a: typeof crouch, b: typeof crouch, t: number) => ({
-      armR: [lerp(a.armR[0], b.armR[0], t), lerp(a.armR[1], b.armR[1], t)] as [number, number],
-      armL: [lerp(a.armL[0], b.armL[0], t), lerp(a.armL[1], b.armL[1], t)] as [number, number],
-      legR: [lerp(a.legR[0], b.legR[0], t), lerp(a.legR[1], b.legR[1], t)] as [number, number],
-      legL: [lerp(a.legL[0], b.legL[0], t), lerp(a.legL[1], b.legL[1], t)] as [number, number],
-    });
-    const settle = e5((F - tL) / 5);
-    const P = F < tL ? fallPose : rise > 0 ? mixP(crouch, halfUp, rise) : mixP(fallPose, crouch, settle);
-    const flinch = bump(tPay, 2, 12);
-    const pose = { ...P, head: 8 * flinch + 4 * (1 - rise) * (F >= tL ? 1 : 0), armRFront: true, armLFront: false };
-    const at: V3 = add3(LAND, [0, y, 0]);
+    const fallP: Limbs = { armR: [128, 150], armL: [-128, -150], legR: [10, -14], legL: [-14, 4] };
+    const crouch: Limbs = { armR: [30, 18], armL: [-62, -40], legR: [56, -42], legL: [-40, 30] };
+    const halfUp: Limbs = { armR: [22, 8], armL: [-34, -20], legR: [34, -24], legL: [-24, 16] };
+    const buckle: Limbs = { armR: [36, 30], armL: [-26, -8], legR: [30, -6], legL: [-34, 28] };
+    // on the floor, on his right side: right arm stretched past his head, left arm along his side, top leg bent
+    const lying: Limbs = { armR: [174, 178], armL: [-10, -14], legR: [6, 2], legL: [-6, 20] };
+    const rise = e5((F - (tL + 6)) / 10);
+    const buck = e5((F - tPay) / 6);
+    const drop = e5((F - tF) / 8);
+    const P = F < tL ? fallP : F < tPay ? mixL(mixL(fallP, crouch, e5((F - tL) / 4)), halfUp, rise * 0.8) : F < tF ? mixL(mixL(crouch, halfUp, 0.8), buckle, buck) : mixL(buckle, lying, drop);
+    const lean = F < tPay ? 0 : F < tF ? 12 * buck : lerp(12, 0, drop);
+    const head = F < tL ? 0 : F < tPay ? 6 * (1 - rise) : F < tF ? 4 + 10 * bump(tPay, 2, 10) : lerp(6, 12, drop);
+    const pose = { ...P, lean, head };
+    // the fall: a quarter turn about the floor point under his right side, gravity-fast, a small bounce at the bottom
+    const JL = heroJoints("batman", { ...lying, head: 12 });
+    const px = Math.max(JL.armR.tip[0], JL.armR.el[0], JL.legR.ankle[0], JL.legR.knee[0]) + 0.02;
+    const th = F < tF ? 0 : F < tG ? 90 * ((F - tF) / 9) ** 2 : F < tG + 6 ? 90 - 6 * Math.sin((Math.PI * (F - tG)) / 6) : 90;
+    const rad = (th * Math.PI) / 180;
+    const base: V3 = add3(LAND, [0, y, 0]);
+    const pivot: V3 = add3(base, [px, 0, 0]);
+    /** A point on the card (card units, z in front) to the world, through the fall. */
+    const toW = (q: [number, number], dz = 0.3): V3 => {
+      const dx = q[0] - px;
+      const dy = q[1];
+      return add3(pivot, [dx * Math.cos(rad) + dy * Math.sin(rad), -dx * Math.sin(rad) + dy * Math.cos(rad), dz]);
+    };
     const J = heroJoints("batman", pose);
-    const pt = (q: [number, number], dz = 0.3): V3 => add3(at, [q[0], q[1], dz]);
+    /** The same, once he lies on the floor (a quarter turn). */
+    const toL = (q: [number, number], dz = 0): V3 => add3(pivot, [q[1], -(q[0] - px), dz]);
+    const faceL = toL(JL.head(0, 0.25));
+    const bodyL = toL(JL.chest);
     const cam = orbCam(F, [
       { f: t0, at: add3(LAND, [0, 2.0, 0]), yaw: -6, dist: 5.4, h: 0.1, roll: 2 },
-      { f: tL, at: add3(LAND, [0, 1.6, 0]), yaw: -3, dist: 5.0, h: 0.2, roll: 0 },
-      { f: tPay - 2, at: add3(LAND, [0.1, 1.55, 0]), yaw: 0, dist: 4.6, h: 0.15, roll: -1 },
-      { f: tPay + 6, at: add3(LAND, [0.15, 1.6, 0]), yaw: 4, dist: 3.7, h: 0.1, roll: -2.5 },
-      { f: C.knee + PUSH, at: add3(LAND, [0.15, 1.8, 0]), yaw: 6, dist: 3.5, h: 0.1, roll: -3 },
+      { f: tL, at: add3(LAND, [0, 1.5, 0]), yaw: -3, dist: 5.0, h: 0.2, roll: 0 },
+      { f: tPay - 2, at: add3(LAND, [0.1, 1.45, 0]), yaw: 0, dist: 4.5, h: 0.1, roll: -1 },
+      { f: tF, at: add3(LAND, [0.35, 1.3, 0]), yaw: 2, dist: 4.4, h: 0.0, roll: -1 },
+      { f: tG + 3, at: add3(faceL, [-0.32, 0.12, 0]), yaw: 8, dist: 2.9, h: 0.1, roll: -3 },
+      { f: C.knee + PUSH, at: add3(faceL, [-0.22, 0.1, 0]), yaw: 10, dist: 2.45, h: 0.08, roll: -3.5 },
     ]);
-    const pos = cam.position;
-    const sq = F >= tL ? 0.09 * Math.exp(-(F - tL) / 3) * Math.cos((F - tL) * 0.6) : -0.05 * k;
+    const pos = cam.position as V3;
+    const sq = F >= tL && F < tPay ? 0.09 * Math.exp(-(F - tL) / 3) * Math.cos((F - tL) * 0.6) : F < tL ? -0.05 * k : 0;
+    const focus = F < tF ? add3(base, [0, 1.6, 0]) : mix3(add3(base, [0.4, 1.2, 0]), faceL, e5((F - tF) / 12));
     return (
       <>
-        <CineStage sky="#05060A" look="lit" cardLight={caveLight} exposure={1.08} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[9, 40]} fogColor="#080A12" lens={{ focus: dist3(pos, add3(at, [0, 1.6, 0])), blur: 4, k: 1.1, far: 0.15 }} punch={easePunch(F, tPay - 1, 0.04, 4, 8, 16)} shake={addShake(shake(F, tL, { amp: 10, dur: 10, seed: "ld" }), shake(F, tPay, { amp: 6, dur: 8, seed: "py" }))}>
-          <Batcave frame={F} swing={0.02 * Math.sin(F * 0.08)} spot={0.35} />
-          {man("batman", at, { pose, mood: F >= tPay - 1 ? "angry" : "neutral", expr: F >= tPay - 1 ? "pain" : F >= tL && F < tL + 6 ? "grit" : undefined, wind: F < tL ? 1.4 : 0.3 + 0.8 * hit(tL, 8), blink: F >= tPay && F < tPay + 6 ? 1 : 0, glow: 0.4, sq })}
-          {/* the dust thrown up by the landing */}
-          <Impact frame={f2} start={tL} at={add3(LAND, [0, 0.15, 0.35])} size={0.9} color="#8A90A8" hot="#C8CEE0" core="#E8ECF8" life={12} rays={0} sparks={10} squashY={0.35} />
+        <CineStage sky="#05060A" look="lit" cardLight={caveLight} exposure={1.08} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[9, 40]} fogColor="#080A12" lens={{ focus: dist3(pos, focus), blur: 4, k: 1.1, far: 0.15 }} punch={easePunch(F, tPay - 1, 0.04, 4, 8, 16) + 0.03 * bump(tG, 2, 10)} shake={addShake(shake(F, tL, { amp: 10, dur: 10, seed: "ld" }), shake(F, tPay, { amp: 5, dur: 8, seed: "py" }), shake(F, tG, { amp: 12, dur: 11, seed: "gd" }))}>
+          <Batcave frame={F} spot={0.35} bag={false} />
+          <Casts>
+            <group position={pivot} rotation={[0, 0, -rad]}>
+              <group position={[-px, 0, 0]} scale={[1 + 0.6 * sq, 1 - sq, 1]}>
+                {HR("batman", { pose, mood: F >= tPay - 1 ? "angry" : "neutral", expr: F >= tPay - 1 ? "pain" : F >= tL && F < tL + 6 ? "grit" : undefined, wind: F < tL ? 1.4 : 0.3 + 0.8 * hit(tL, 8) + 0.6 * hit(tG, 6), blink: F >= tPay && F < tPay + 6 ? 1 : F >= tG ? Math.max(0.55, blinkAt(tG + 1, C.though + 1)) : 0, gaze: F >= tG ? [0.4, -0.6] : undefined, glow: 0.4 })}
+              </group>
+            </group>
+          </Casts>
+          {/* the landing: a ring of dust out along the floor and a cloud thrown up */}
+          <FloorRing frame={F} start={tL} at={LAND} size={2.4} life={16} />
+          <DustCloud frame={F} start={tL} at={add3(LAND, [0, 0, 0.3])} size={1.1} count={10} life={24} seed="ld" />
           {/* where it hurts: both knees, the lower back, the shoulder */}
-          <Impact frame={f2} start={tPay} at={pt(J.legR.knee)} size={0.36} color={PAIN} hot="#FFD0C8" life={12} rays={9} sparks={4} />
-          <Impact frame={f2} start={tPay + 2} at={pt(J.legL.knee)} size={0.3} color={PAIN} hot="#FFD0C8" life={11} rays={8} sparks={3} />
-          <Impact frame={f2} start={tPay + 4} at={pt(J.hip, 0.32)} size={0.32} color={PAIN} hot="#FFD0C8" life={11} rays={8} sparks={3} />
-          <Impact frame={f2} start={tPay + 6} at={pt(J.armL.sh)} size={0.28} color={PAIN} hot="#FFD0C8" life={10} rays={7} sparks={3} />
+          <PainMark frame={F} start={tPay} at={toW(J.legR.knee)} size={0.5} />
+          <PainMark frame={F} start={tPay + 3} at={toW(J.legL.knee)} size={0.42} life={16} />
+          <PainMark frame={F} start={tPay + 6} at={toW(J.hip, 0.32)} size={0.45} life={16} />
+          <PainMark frame={F} start={tPay + 9} at={toW(J.armL.sh)} size={0.4} life={14} />
+          {/* down: the body hits the floor, dust */}
+          <FloorRing frame={F} start={tG} at={[bodyL[0], LAND[1], bodyL[2]]} size={3.0} life={16} />
+          <DustCloud frame={F} start={tG} at={[bodyL[0], LAND[1], bodyL[2] + 0.25]} size={1.3} count={12} life={28} seed="gd" />
+          {/* and it still hurts */}
+          <PainMark frame={F} start={C.though} at={toW(JL.armL.sh)} size={0.42} life={16} />
+          <PainMark frame={F} start={C.though + 4} at={toW(JL.chest, 0.32)} size={0.4} life={14} />
         </CineStage>
         <Caption lines={["YOUR BODY", "*PAYS* FOR IT."]} start={tPay - 3} end={C.knee + PUSH} y={CAP_Y + 0.08} size={110} highlight={PAIN} />
       </>
@@ -291,66 +376,112 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     );
   };
 
-  // ============================================================ PLAYBOY: the careless billionaire at a gala, until the signal
+  // ============================================================ PLAYBOY: the careless billionaire at a gala, guests talking and laughing round him, until the signal
   const BRUCE_PARTY: V3 = [0, 0, 0.4];
+  type Act = [number, number, "talk" | "laugh"];
   const playboy = () => {
     const tA = C.act;
     const tBn = C.billionaire;
+    const tNb = C.nobody;
     const tN = C.night;
-    const toast = e5((F - (tA - 3)) / 7) * (1 - e5((F - (tBn - 14)) / 8));
-    const armR: [number, number] = [lerp(32, 128, toast), lerp(122, 160, toast)];
-    // the bottle in the left hand, held out; the cork goes on "billionaire"
-    const up = e5((F - (tBn - 10)) / 6) * (1 - e5((F - (C.nobody + 4)) / 10));
-    const armL: [number, number] = [lerp(-24, -38, up), lerp(-70, -158, up)];
-    const turn = e5((F - (tN - 4)) / 8);
-    const laughK = F < tN - 4 ? Math.max(bump(tA, 3, 16), bump(tBn + 2, 3, 16)) : 0;
-    const pose = { armR, armL, head: lerp(-4 * toast - 7 * laughK, 4, turn), lean: 2 * Math.sin(F * 0.06) * (1 - turn), armRFront: true, armLFront: false };
+    const joke = tA - 10; // the joke lands: everyone laughs
+    const cut2 = tBn - 12; // closer: Bruce and the bottle
+    const cut3 = tNb; // the guests laughing
+    const cut4 = tN - 7; // Bruce and the window
+    const sig = e5((F - (cut4 + 2)) / 6);
+    const turn = e5((F - (cut4 + 5)) / 8);
+    /** A guest who talks, laughs and toasts. acts: [from, to, what]; the eyes follow gaze keys. */
+    const guest = (who: HeroWho, at: V3, seed: number, facing: 1 | -1, acts: Act[], gaze: [number, [number, number]][]) => {
+      const act = acts.find(([a0, a1]) => F >= a0 && F < a1)?.[2];
+      const ph = f2 + seed * 6;
+      const talk = act === "talk";
+      const laugh = act === "laugh";
+      // the mouth flaps on twos in an uneven rhythm, the free hand gestures
+      const open = talk && random(`gt-${seed}-${Math.floor(f2 / 4)}`) < 0.62;
+      const gest = talk ? 0.5 + 0.5 * Math.sin(ph * 0.23) : 0;
+      const toastK = e5((F - (tA - 4 + (seed % 3))) / 6) * (1 - e5((F - (tA + 20 + (seed % 4))) / 10));
+      const cheer = e5((F - (tBn + 2)) / 5) * (1 - e5((F - (tBn + 22)) / 10));
+      const lift = Math.max(toastK, 0.75 * cheer);
+      const pose = {
+        armR: [lerp(30, 120, lift), lerp(116, 160, lift)] as [number, number],
+        armL: [lerp(-12, -30, gest), lerp(-14, -80, gest)] as [number, number],
+        head: laugh ? -7 - 3 * Math.abs(Math.sin(ph * 0.5)) : talk ? 2.5 * Math.sin(ph * 0.31) : 0,
+      };
+      return man(who, at, {
+        name: `g${seed}`,
+        frame: f2 + seed * 7,
+        facing,
+        pose,
+        mood: laugh ? "smirk" : talk ? "neutral" : "smirk",
+        expr: laugh ? "laugh" : open ? "grin" : undefined,
+        brow: talk ? 0.35 * Math.sin(ph * 0.4) : 0,
+        gaze: gz(gaze, 5),
+        sq: laugh ? 0.012 * Math.sin(ph * 1.1) : 0,
+        item: true,
+      });
+    };
+    // Bruce: laughs along, toasts on "act", pops the cork on "billionaire", sees the signal on "night"
+    const bruceLaugh = (F >= joke && F < tA - 1) || (F >= tBn + 2 && F < tBn + 16);
+    const toast = e5((F - (tA - 4)) / 6) * (1 - e5((F - (tA + 20)) / 10));
+    const up = e5((F - (tBn - 10)) / 6) * (1 - e5((F - (tNb - 13)) / 9));
+    const armR: [number, number] = [lerp(lerp(30, 128, toast), 18, turn), lerp(lerp(118, 160, toast), 50, turn)];
+    const armL: [number, number] = [lerp(-18, -38, up), lerp(-40, -158, up)];
+    const pose = { armR, armL, head: lerp(bruceLaugh ? -7 : -2 * toast, 3, turn), lean: 1.5 * Math.sin(F * 0.06) * (1 - turn) };
     const J = heroJoints("bruce", pose);
     const hand: V3 = add3(BRUCE_PARTY, [J.armL.tip[0], J.armL.tip[1], 0.25]);
-    const sig = e5((F - (tN - 6)) / 6);
+    const BH: V3 = add3(BRUCE_PARTY, [0, 2.85, 0]);
+    const A_AT: V3 = [-1.2, 0, 0.0];
     const cam = orbCam(F, [
-      { f: C.playboy - PUSH, at: [0.15, 2.3, 0.4], yaw: -10, dist: 5.4, h: 0.2, roll: 1.5 },
-      { f: tA, at: [0.1, 2.35, 0.4], yaw: -6, dist: 4.8, h: 0.15, roll: 0 },
-      { f: tBn - 3, at: [-0.35, 2.55, 0.4], yaw: -4, dist: 3.5, h: 0.1, roll: -2 },
-      { f: tBn + 10, at: [-0.3, 2.6, 0.4], yaw: -2, dist: 3.3, h: 0.1, roll: -1.5 },
-      { f: C.nobody + 6, at: [0.0, 2.4, 0.2], yaw: 16, dist: 4.9, h: 0.35, roll: 1.5 },
-      { f: tN - 4, at: [0.3, 2.5, 0.2], yaw: 6, dist: 4.8, h: 0.2, roll: 0.5 },
-      { f: tN + 8, at: [0.55, 2.75, -0.7], yaw: 9, dist: 5.4, h: -0.05, roll: 2 },
-      { f: C.arkham + PUSH, at: [0.6, 2.8, -0.8], yaw: 11, dist: 5.1, h: -0.05, roll: 2.5 },
+      // 1: the room, Bruce in the middle of it
+      { f: C.playboy, at: [0.1, 2.1, -0.6], yaw: -12, dist: 8.4, h: 1.5, roll: 1.5 },
+      { f: cut2 - 1, at: [0.0, 2.25, -0.2], yaw: -5, dist: 6.9, h: 1.05, roll: 0 },
+      // 2: closer, the bottle
+      { f: cut2, at: [-0.3, 2.5, 0.4], yaw: -9, dist: 3.9, h: 0.12, roll: -1.5 },
+      { f: tBn, at: [-0.35, 2.6, 0.4], yaw: -6, dist: 3.4, h: 0.1, roll: -2 },
+      { f: cut3 - 1, at: [-0.25, 2.55, 0.4], yaw: -3, dist: 3.15, h: 0.1, roll: -1 },
+      // 3: the guests laughing, the camera arcs across them
+      { f: cut3, at: [-1.55, 2.1, -0.4], yaw: 18, dist: 2.7, h: 0.25, roll: 2 },
+      { f: cut4 - 1, at: [-1.55, 2.1, -0.4], yaw: 4, dist: 2.7, h: 0.25, roll: 0 },
+      // 4: Bruce on the left third, the window with the signal on the right third
+      { f: cut4, at: [0.575, 2.96, -0.08], yaw: 6.1, dist: 4.0, h: -0.21, roll: -1 },
+      { f: C.arkham + PUSH, at: [0.6, 3.0, -0.4], yaw: 5.5, dist: 4.0, h: -0.25, roll: 1 },
     ]);
-    const pos = cam.position;
-    const guests: [HeroWho, V3, number][] = [
-      ["steveciv", [-2.4, 0, -1.4], 1],
-      ["doctor", [2.6, 0, -1.9], -1],
-      ["bruce", [-3.6, 0, -3.2], 1],
-      ["joker", [3.9, 0, -3.6], -1],
-      ["banner", [-1.2, 0, -3.8], 1],
-    ];
+    const pos = cam.position as V3;
+    const focusAt: V3 = F < cut3 ? BH : F < cut4 ? add3(A_AT, [0, 2.6, 0]) : mix3(BH, GALA_SIGNAL, 0.45 * e5((F - (tN + 2)) / 10));
     return (
       <>
-        <CineStage sky="#1A100C" look="lit" cardLight={{ tint: "#FFE8CC", key: [-5, 6, 8], keyK: 0.45, rim: "#FFC880", rimDir: [3, 6, -8], rimK: 0.7 }} exposure={1.02} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, add3(BRUCE_PARTY, [0, 2.5, 0])), blur: 6, k: 1.2, far: 0.6 }} punch={easePunch(F, tBn - 1, 0.03, 4, 8, 14)} shake={shake(F, tBn, { amp: 4, dur: 7, seed: "pp" })}>
+        <CineStage sky="#1A100C" look="lit" cardLight={{ tint: "#FFE8CC", key: [-5, 6, 8], keyK: 0.45, rim: "#FFC880", rimDir: [3, 6, -8], rimK: 0.7 }} exposure={1.02} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, focusAt), blur: F < cut4 ? 5 : 3, k: 1.2, far: 0.6 }} punch={easePunch(F, tBn - 1, 0.03, 4, 8, 14)} shake={shake(F, tBn, { amp: 4, dur: 7, seed: "pp" })}>
           <Gala frame={F} signal={sig} />
-          {guests.map(([who, at, fc], i) => (
-            <Casts key={`gst${i}`}>
-              <group position={at}>
-                <Hero who={who} frame={f2 + i * 7} fps={fps} boil={boil} shadow={false} name={`g${i}`} facing={fc as 1 | -1} mono="#3A2A30" armR={i % 2 ? 24 : 10} armL={i % 2 ? 10 : 30} item={false} />
-              </group>
-            </Casts>
-          ))}
-          {man("bruce", BRUCE_PARTY, { pose, mood: turn > 0.4 ? "neutral" : "smirk", expr: turn > 0.4 ? undefined : "grin", sq: -0.015 * laughK, gaze: gz([[0, [-0.6, 0.2]], [tA, [0, 0.6]], [tBn + 16, [-0.8, 0]], [tN - 3, [1.7, 1.2]]], 4), brow: 0.6 * bump(tN - 2, 3, 16), glow: 0 })}
-          <Bottle at={hand} tilt={-0.5} pop={F - tBn} />
+          {guest("guestA", A_AT, 1, 1, [[C.playboy, joke - 2, "talk"], [joke, tA + 12, "laugh"], [tBn + 1, tBn + 18, "laugh"], [cut3, cut3 + 12, "talk"], [cut3 + 13, cut4, "laugh"]], [[0, [1.2, 0.2]], [joke, [0.4, 0.2]], [tA, [0.8, 0.9]], [tBn - 6, [1.0, 0.8]], [cut3, [-1.0, 0.1]]])}
+          {guest("guestB", F < cut4 ? [1.6, 0, -0.3] : [2.6, 0, -0.6], 2, -1, [[C.playboy, joke - 1, "talk"], [joke + 2, tA + 10, "laugh"], [tBn + 2, tBn + 20, "laugh"], [cut3 + 4, cut3 + 20, "talk"]], [[0, [1.0, 0.1]], [tA, [0.6, 0.9]], [tBn - 6, [1.4, 0.8]], [tBn + 20, [1.2, 0]]])}
+          {guest("guestC", [-2.2, 0, -0.6], 3, 1, [[joke + 1, tA + 8, "laugh"], [tA + 14, cut2, "talk"], [cut3, cut3 + 14, "laugh"], [cut3 + 15, cut4, "talk"]], [[0, [1.4, 0.1]], [cut3, [1.2, 0.0]]])}
+          {guest("guestD", [2.5, 0, -1.1], 4, -1, [[C.playboy + 4, joke, "talk"], [joke + 3, tA + 12, "laugh"], [tBn + 3, tBn + 20, "laugh"], [cut3, cut4, "talk"]], [[0, [1.3, 0.2]], [cut3, [1.0, 0.0]]])}
+          {guest("guestE", [-3.3, 0, -2.4], 5, 1, [[C.playboy, joke + 4, "talk"], [joke + 6, tA + 14, "laugh"], [cut3 + 6, cut3 + 24, "laugh"]], [[0, [1.2, 0.1]]])}
+          {guest("guestF", [3.5, 0, -2.9], 6, -1, [[joke - 4, tA + 6, "laugh"], [tA + 10, cut2 + 10, "talk"], [cut3 + 2, cut4, "laugh"]], [[0, [1.2, 0.1]]])}
+          {man("bruce", BRUCE_PARTY, {
+            pose,
+            mood: turn > 0.4 ? "neutral" : "smirk",
+            expr: turn > 0.4 ? undefined : bruceLaugh ? "laugh" : "grin",
+            brow: turn > 0.4 ? -0.5 * turn : 0,
+            blink: blinkAt(cut4 + 12),
+            sq: bruceLaugh ? 0.012 * Math.sin(f2 * 1.1) : 0,
+            gaze: gz([[0, [1.0, 0.1]], [joke, [0, 0.3]], [tA - 2, [0.6, 0.9]], [tBn - 8, [-1.0, 0.8]], [tBn + 16, [-0.8, 0]], [cut4 + 4, [1.7, 1.1]]], 4),
+            glow: 0,
+          })}
+          {/* (left out of the guests' shot: Bruce is off to the side, only his bottle would poke into the frame) */}
+          {F < cut3 || F >= cut4 ? <Bottle at={hand} tilt={lerp(-0.5, -0.25, turn)} pop={F - tBn} /> : null}
           {/* the foam that comes out with the cork */}
-          {Array.from({ length: 14 }, (_, i) => {
+          {Array.from({ length: 16 }, (_, i) => {
             const t = F - tBn;
-            if (t < 0 || t > 16) return null;
+            if (t < 0 || t > 18) return null;
             const a = -0.5 + (random(`fm-a${i}`) - 0.5) * 0.7;
             const v = 0.06 + random(`fm-v${i}`) * 0.08;
             const neck = add3(hand, [Math.sin(a) * 0.55, Math.cos(a) * 0.55, 0.05]);
-            return <Flare key={`fm${i}`} at={[neck[0] + Math.sin(a) * v * t, neck[1] + Math.cos(a) * v * t - 0.004 * t * t, neck[2]]} size={0.14 + 0.08 * random(`fm-s${i}`)} color="#FFF8E0" power={1.6} k={0.9 * (1 - t / 16)} />;
+            return <Flare key={`fm${i}`} at={[neck[0] + Math.sin(a) * v * t, neck[1] + Math.cos(a) * v * t - 0.004 * t * t, neck[2]]} size={0.14 + 0.08 * random(`fm-s${i}`)} color="#FFF8E0" power={1.6} k={0.9 * (1 - t / 18)} />;
           })}
         </CineStage>
-        <Caption lines={["PLAY THE *CARELESS*", "BILLIONAIRE."]} start={tA - 2} end={tN - 6} y={CAP_Y + 0.08} size={98} highlight={GOLD} />
-        <Caption lines={["SO NOBODY ASKS WHERE", "YOU GO AT *NIGHT*."]} start={tN - 6} end={C.arkham + PUSH} y={CAP_Y + 0.08} size={88} highlight={GOLD} />
+        <Caption lines={["PLAY THE *CARELESS*", "BILLIONAIRE."]} start={tA - 2} end={tNb} y={CAP_Y + 0.08} size={98} highlight={GOLD} />
+        <Caption lines={["SO NOBODY ASKS WHERE", "YOU GO AT *NIGHT*."]} start={tNb} end={C.arkham + PUSH} y={CAP_Y + 0.08} size={88} highlight={GOLD} />
       </>
     );
   };
@@ -403,6 +534,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       <>
         <CineStage sky="#030406" look="lit" cardLight={{ tint: "#B8C0D8", key: [-3, 7, 6], keyK: 0.3, rim: "#FFE6C0", rimDir: [-2, 8, -6], rimK: 0.7 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[7, 30]} fogColor="#05060A" lens={{ focus: dist3(pos, caseTop), blur: 4.5, k: 1.15, far: 0.3 }} punch={easePunch(F, C.killed - 1, 0.025, 5, 10, 18)}>
           <Batcave frame={F} spot={1} lights={0.28} />
+          <Motes frame={F} at={add3(caseTop, [0, 1.2, 0.3])} size={[1.6, 2.6, 1.2]} count={30} seed="rb" />
           {man("batman", BAT_M, { mood: "sad", head: 10, gaze: [-1.2, -0.8], wind: 0.08, glow: 0.3, blink: blinkAt(C.robins + 4) })}
         </CineStage>
         <Chip text="A DEATH IN THE FAMILY (1988)" start={C.robin - 3} end={C.still + PUSH} />
@@ -424,7 +556,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const armR: [number, number] = [lerp(14, 150, cock) + tremble, lerp(18, 168, cock)];
     const grip = e5((F - (tS - 6)) / 6) * (1 - e5((F - (tE + 10)) / 10));
     const armL: [number, number] = [lerp(-14, -84, grip), lerp(-18, -96, grip)];
-    const bPose = { armR, armL, head: lerp(0, -3, cock) + 5 * e5((F - (tE + 6)) / 10), armRFront: false, armLFront: true };
+    const bPose = { armR, armL, head: lerp(0, -3, cock) + 5 * e5((F - (tE + 6)) / 10) };
     const jPose = { lean: -9 * grip, head: -6 * grip, armR: [24, 40] as [number, number], armL: [-30 - 30 * grip, -60 - 40 * grip] as [number, number] };
     const face: V3 = add3(BAT_F, [0, 2.6, 0]);
     const two: V3 = [-0.15, 2.3, 0];
@@ -433,17 +565,19 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       { f: tK, at: two, yaw: -3, dist: 4.9, h: -0.8, roll: 0 },
       { f: tE, at: add3(two, [0.2, 0.15, 0]), yaw: 2, dist: 4.4, h: -0.7, roll: -1 },
       { f: C.live - 2, at: add3(face, [-0.3, -0.25, 0]), yaw: 4, dist: 4.4, h: -0.8, roll: -1.5 },
-      { f: C.end, at: add3(BAT_F, [0, 2.0, 0]), yaw: 9, dist: 5.9, h: -1.25, roll: -3 },
+      // ends on the opening frame's angle (low, the signal over his head), so the Short loops
+      { f: C.end, at: add3(BAT_F, [0, 2.45, 0]), yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
     ]);
     const pos = cam.position;
     const fl = 0.7 * hit(tS, 3) + 0.5 * hit(tK, 3);
     return (
       <>
         <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, face), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.08 * hit(tS, 3)} flashColor="#DDE6FF" punch={easePunch(F, tS - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tS, { amp: 6, dur: 9, seed: "s1" }), shake(F, tK, { amp: 3, dur: 12, seed: "s2" }))}>
-          <Gotham frame={F} flash={fl} signal={1} sign={[-14, 76, -120]} signSize={30} />
+          <Gotham frame={F} flash={fl} signal={1} sign={add3(SIGN, BAT_F)} signSize={SIGN_SIZE} />
           {man("joker", JOK_F, { pose: jPose, mood: "smirk", expr: (F >= tS && F < tE + 6) || (F >= C.jokerE - 2 && F < C.live + 4) ? "shout" : "grin", gaze: gz([[0, [1.6, 0.3]], [C.could, [0.6, 0]]], 4), glow: 0 })}
           {man("batman", BAT_F, { pose: bPose, mood: F >= tE + 6 ? "sad" : "angry", expr: F >= tS && F < tE + 4 ? "grit" : undefined, wind: 0.5 + 0.25 * Math.sin(F * 0.05), gaze: gz([[0, [-1.8, -0.2]], [tE + 8, [-0.6, -1.0]], [C.live, [0, -0.3]]], 5), brow: 0.6 * bump(tK, 3, 14), glow: 0.4 })}
         </CineStage>
+        <Rain seed={f2 + 7} k={0.7} />
         <Caption lines={["HE STILL", "WOULDN'T *KILL* HIM."]} start={tS - 2} end={tE} y={CAP_Y + 0.1} size={104} highlight={PAIN} />
         <Caption lines={["COULD YOU LET", "THE JOKER *LIVE?*"]} start={tE - 1} end={C.end + 30} y={CAP_Y + 0.1} size={104} highlight="#8ADA6A" />
       </>
