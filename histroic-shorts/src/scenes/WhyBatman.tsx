@@ -297,10 +297,11 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const tA = C.act;
     const tBn = C.billionaire;
     const tN = C.night;
-    const toast = e5((F - (tA - 3)) / 7) * (1 - e5((F - (tBn + 14)) / 10));
+    const toast = e5((F - (tA - 3)) / 7) * (1 - e5((F - (tBn - 14)) / 8));
     const armR: [number, number] = [lerp(32, 128, toast), lerp(122, 160, toast)];
     // the bottle in the left hand, held out; the cork goes on "billionaire"
-    const armL: [number, number] = [lerp(-24, -46, e5((F - (tBn - 10)) / 6)), lerp(-70, -128, e5((F - (tBn - 10)) / 6))];
+    const up = e5((F - (tBn - 10)) / 6) * (1 - e5((F - (C.nobody + 4)) / 10));
+    const armL: [number, number] = [lerp(-24, -38, up), lerp(-70, -158, up)];
     const turn = e5((F - (tN - 4)) / 8);
     const laughK = F < tN - 4 ? Math.max(bump(tA, 3, 16), bump(tBn + 2, 3, 16)) : 0;
     const pose = { armR, armL, head: lerp(-4 * toast - 7 * laughK, 4, turn), lean: 2 * Math.sin(F * 0.06) * (1 - turn), armRFront: true, armLFront: false };
@@ -310,8 +311,9 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam = orbCam(F, [
       { f: C.playboy - PUSH, at: [0.15, 2.3, 0.4], yaw: -10, dist: 5.4, h: 0.2, roll: 1.5 },
       { f: tA, at: [0.1, 2.35, 0.4], yaw: -6, dist: 4.8, h: 0.15, roll: 0 },
-      { f: tBn - 4, at: [-0.2, 2.45, 0.4], yaw: -2, dist: 4.3, h: 0.15, roll: -1 },
-      { f: C.nobody, at: [-0.2, 2.35, 0.4], yaw: 2, dist: 4.6, h: 0.2, roll: 0 },
+      { f: tBn - 3, at: [-0.35, 2.55, 0.4], yaw: -4, dist: 3.5, h: 0.1, roll: -2 },
+      { f: tBn + 10, at: [-0.3, 2.6, 0.4], yaw: -2, dist: 3.3, h: 0.1, roll: -1.5 },
+      { f: C.nobody + 6, at: [0.0, 2.4, 0.2], yaw: 16, dist: 4.9, h: 0.35, roll: 1.5 },
       { f: tN - 4, at: [0.3, 2.5, 0.2], yaw: 6, dist: 4.8, h: 0.2, roll: 0.5 },
       { f: tN + 8, at: [0.55, 2.75, -0.7], yaw: 9, dist: 5.4, h: -0.05, roll: 2 },
       { f: C.arkham + PUSH, at: [0.6, 2.8, -0.8], yaw: 11, dist: 5.1, h: -0.05, roll: 2.5 },
@@ -326,7 +328,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     ];
     return (
       <>
-        <CineStage sky="#1A100C" look="lit" cardLight={{ tint: "#FFE8CC", key: [-5, 6, 8], keyK: 0.45, rim: "#FFC880", rimDir: [3, 6, -8], rimK: 0.7 }} exposure={1.02} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, F < tN + 2 ? add3(BRUCE_PARTY, [0, 2.5, 0]) : add3(BRUCE_PARTY, [0, 2.6, 0])), blur: 4.5, k: 1.15, far: 0.35 }} punch={easePunch(F, tBn - 1, 0.03, 4, 8, 14)} shake={shake(F, tBn, { amp: 4, dur: 7, seed: "pp" })}>
+        <CineStage sky="#1A100C" look="lit" cardLight={{ tint: "#FFE8CC", key: [-5, 6, 8], keyK: 0.45, rim: "#FFC880", rimDir: [3, 6, -8], rimK: 0.7 }} exposure={1.02} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, add3(BRUCE_PARTY, [0, 2.5, 0])), blur: 6, k: 1.2, far: 0.6 }} punch={easePunch(F, tBn - 1, 0.03, 4, 8, 14)} shake={shake(F, tBn, { amp: 4, dur: 7, seed: "pp" })}>
           <Gala frame={F} signal={sig} />
           {guests.map(([who, at, fc], i) => (
             <Casts key={`gst${i}`}>

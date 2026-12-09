@@ -1265,8 +1265,8 @@ export const Gala: React.FC<{ frame: number; signal?: number }> = ({ frame, sign
 export const Bottle: React.FC<{ at: V3; tilt: number; pop: number }> = ({ at, tilt, pop }) => {
   const M = galaMats();
   const out = pop >= 0;
-  const cx = out ? Math.sin(tilt) * (0.65 + pop * 0.18) : Math.sin(tilt) * 0.62;
-  const cy = out ? Math.cos(tilt) * (0.65 + pop * 0.18) - 0.004 * pop * pop : Math.cos(tilt) * 0.62;
+  const cx = Math.sin(tilt) * (0.57 + (out ? pop * 0.18 : 0));
+  const cy = Math.cos(tilt) * (0.57 + (out ? pop * 0.18 : 0)) - (out ? 0.004 * pop * pop : 0);
   return (
     <group position={at}>
       <group rotation={[0, 0, -tilt]}>
