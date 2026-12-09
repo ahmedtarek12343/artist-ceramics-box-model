@@ -142,6 +142,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const bx = F < tRun ? 0 : F < tJump ? XJ * runK ** 1.6 : XJ + VX * air;
     const by = F < tLand ? H0 * (1 - (F / tLand) ** 2) : F < tJump ? 0 : 0.34 * air - 0.021 * air * air;
     const side = F >= tTurn;
+    // the frames his boots hit the stone in the run (the lowest points of the sprint cycle): spray there, and the sound
+    const steps = [1, 2, 3, 4, 5].map((n) => Math.round(tRun + (tJump - tRun) * ((n * Math.PI - 1.4) / 2.5 / XJ) ** (1 / 1.6)));
     // ---- the drop and the landing (front view)
     const DIVE = { armR: [108, 124], armL: [-108, -124], legR: [44, -34], legL: [-44, 34], head: 8 } as const;
     const LANDED = { armR: [24, 12], armL: [-66, -34], legR: [58, -44], legL: [-46, 34], head: 16 } as const;
@@ -218,7 +220,9 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
             return <Flare key={`sp${i}`} at={[Math.sin(a) * v * t * 1.6, 0.1 + Math.cos(a) * v * t - 0.012 * t * t, 0.35]} size={0.1 + 0.06 * random(`sp-s${i}`)} color="#DCE6FF" power={1.6} k={0.8 * (1 - t / 12)} />;
           })}
           {/* each stride throws up a little spray */}
-          {side && F >= tRun && F < tJump ? <DustCloud frame={F} start={F - ((F - tRun) % 7)} at={[bx - 0.3, 0.05, 0.2]} size={0.45} count={4} life={8} color="#A8B0C8" seed={`st${Math.floor((F - tRun) / 7)}`} /> : null}
+          {steps.map((t0, i) => (
+            <DustCloud key={`st${i}`} frame={F} start={t0} at={[XJ * clamp01((t0 - tRun) / (tJump - tRun)) ** 1.6 - 0.25, 0.05, 0.2]} size={0.45} count={4} life={9} color="#A8B0C8" seed={`st${i}`} />
+          ))}
           {F < 4 ? bolt([-30, 150, -150], [-46, 60, -130], `hb0-${F >> 1}`, 0.8) : null}
           {F >= tB && F < tB + 5 ? bolt([34, 146, -150], [14, 50, -118], `hb1-${f2}`, 0.9) : null}
         </CineStage>
@@ -503,12 +507,18 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const tC = C.cartilage;
     const mid: V3 = [0.3, 1.9, 0];
     const film: V3 = add3(XRAY_JOINT, [0, 0.05, 0]);
+    // the reaction: Bruce looks from the film down to his own knee
+    const cutR = C.kneeW - 6;
+    const bFace: V3 = add3(BRUCE_AT, [heroJoints("bruceold", {}).head(0, 0.25)[0], heroJoints("bruceold", {}).head(0, 0.25)[1], 0]);
+    const sink = e5((F - (cutR + 5)) / 9);
     const cam = orbCam(F, [
       { f: C.knee - PUSH, at: add3(mid, [0, 0.05, 0]), yaw: 8, dist: 6.6, h: 0.35, roll: 1.5 },
       { f: tD - 2, at: mid, yaw: 3, dist: 6.0, h: 0.3, roll: 0 },
       { f: tC - 8, at: add3(mid, [0, 0.25, -0.6]), yaw: 0, dist: 4.6, h: 0.2, roll: -1 },
       { f: tC + 6, at: film, yaw: -2, dist: 1.75, h: 0.05, roll: -2 },
-      { f: C.playboy + PUSH, at: film, yaw: -4, dist: 1.5, h: 0.04, roll: -3 },
+      { f: cutR - 1, at: film, yaw: -3, dist: 1.6, h: 0.04, roll: -2.5 },
+      { f: cutR, at: add3(bFace, [0.12, -0.3, 0]), yaw: 15, dist: 2.75, h: 0.05, roll: 1 },
+      { f: C.playboy + PUSH, at: add3(bFace, [0.08, -0.36, 0]), yaw: 11, dist: 2.45, h: 0.02, roll: 0 },
     ]);
     const pos = cam.position;
     const point = e5((F - (tD - 4)) / 7);
@@ -516,10 +526,10 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const ring = e5((F - (tC - 2)) / 5);
     return (
       <>
-        <CineStage sky="#C8D8D8" look="lit" cardLight={{ tint: "#FFF8F0", key: [-6, 5, 6], keyK: 0.5, rim: "#FFFFFF", rimDir: [6, 6, -8], rimK: 0.4 }} exposure={1.0} bloom={0.55} bloomRadius={0.6} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, F < tC - 6 ? add3(mid, [0, 0.6, 0.2]) : film), blur: 3.5, k: 1.0, far: 0.2 }} punch={easePunch(F, C.kneeW - 1, 0.03, 4, 8, 14)} shake={shake(F, tC, { amp: 4, dur: 7, seed: "kc" })}>
+        <CineStage sky="#C8D8D8" look="lit" cardLight={{ tint: "#FFF8F0", key: [-6, 5, 6], keyK: 0.5, rim: "#FFFFFF", rimDir: [6, 6, -8], rimK: 0.4 }} exposure={1.0} bloom={0.55} bloomRadius={0.6} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(pos, F < tC - 6 ? add3(mid, [0, 0.6, 0.2]) : F < cutR ? film : bFace), blur: 3.5, k: 1.0, far: 0.2 }} punch={easePunch(F, C.kneeW - 1, 0.03, 4, 8, 14)} shake={shake(F, tC, { amp: 4, dur: 7, seed: "kc" })}>
           <Clinic frame={F} ring={ring} />
-          {man("bruceold", BRUCE_AT, { mood: F >= tC ? "sad" : "neutral", gaze: gz([[0, [1.4, 0.2]], [tD, [1.8, 0.6]], [tC - 2, [1.4, 0.9]]], 5), brow: 0.6 * bump(tC, 3, 16), head: -3 * e5((F - tC) / 8), glow: 0, item: true })}
-          {man("doctor", DOC_AT, { pose: docPose, mood: "neutral", gaze: gz([[0, [-1.6, 0.1]], [tD - 3, [-1.4, 0.8]], [tC + 6, [-1.8, 0.1]]], 4), head: 3 * point, glow: 0 })}
+          {man("bruceold", BRUCE_AT, { mood: F >= tC ? "sad" : "neutral", gaze: gz([[0, [1.4, 0.2]], [tD, [1.8, 0.6]], [tC - 2, [1.4, 0.9]], [cutR + 3, [0.5, -1.5]]], 5), brow: 0.6 * bump(tC, 3, 16) - 0.5 * sink, blink: blinkAt(tD + 9, cutR + 4, cutR + 19), head: -3 * e5((F - tC) / 8) + 12 * sink, glow: 0, item: true, sq: 0.012 * sink })}
+          {man("doctor", DOC_AT, { pose: docPose, mood: "neutral", gaze: gz([[0, [-1.6, 0.1]], [tD - 3, [-1.4, 0.8]], [tC + 6, [-1.8, 0.1]]], 4), blink: blinkAt(C.rises + 4, tD + 16), head: 3 * point, glow: 0 })}
           <Flare at={add3(XRAY_JOINT, [0, 0, 0.05])} size={0.5 + 0.25 * Math.sin(F * 0.5)} color="#FF3A2A" power={2.2} k={0.7 * ring} />
         </CineStage>
         <Chip text="THE DARK KNIGHT RISES (2012)" start={C.rises - 3} end={C.playboy + PUSH} />
@@ -647,7 +657,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const stride = F >= tE + 2 && F < tE + 26 ? Math.sin((F - tE) * 0.42) : 0;
     const jPose = { armR: [lerp(18, 72, e5((F - tE) / 6)), lerp(26, 120, e5((F - tE) / 6))] as [number, number], armL: [lerp(-18, -72, e5((F - tE) / 6)), lerp(-26, -120, e5((F - tE) / 6))] as [number, number], legR: [8 + 10 * stride, -2 + 4 * Math.max(0, stride)] as [number, number], legL: [-8 + 10 * stride, 2 - 4 * Math.max(0, -stride)] as [number, number], head: -3 * e5((F - tE) / 8) };
     const joker: V3 = [0, 0.05 * Math.abs(stride), JZ];
-    const fl = 1.0 * hit(C.arkham + 2, 3) + 0.6 * hit(C.arkham + 7, 3) + 0.8 * hit(C.comics - 6, 3);
+    const fl = 1.0 * hit(C.arkham, 3) + 0.6 * hit(C.arkham + 6, 3) + 0.8 * hit(C.comics - 6, 3);
     const cam = orbCam(F, [
       { f: C.arkham - PUSH, at: [0, 7, -22], yaw: 6, dist: 30, h: 1.5, roll: -1.5 },
       { f: tJ - 2, at: [0, 3.6, GATE_Z - 2], yaw: 2, dist: 14, h: -0.4, roll: 0 },
@@ -660,8 +670,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       <>
         <CineStage sky="#06080A" look="lit" cardLight={{ tint: "#C8D4E8", key: [-4, 6, 9], keyK: 0.45, rim: "#B8D0FF", rimDir: [-6, 8, -12], rimK: 0.85 }} exposure={1.05} bloom={0.65} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[18, 90]} fogColor="#0C1014" lens={{ focus: dist3(pos, add3(joker, [0, 2.4, 0])), blur: 3, k: 1.0, far: 0.08 }} flash={0.1 * fl} flashColor="#E0E8FF" punch={easePunch(F, tE - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tE, { amp: 8, dur: 9, seed: "ge" }), shake(F, C.arkhamW, { amp: 5, dur: 8, seed: "aw" }))}>
           <Arkham frame={F} flash={fl} open={open} />
-          {man("joker", joker, { pose: jPose, mood: "smirk", expr: F >= tE - 1 ? "shout" : undefined, gaze: gz([[0, [0, 0.3]], [tJ, [0, 0]]], 4), brow: 0.5 * bump(tE, 3, 14), glow: 0 })}
-          {F >= C.arkham + 2 && F < C.arkham + 7 ? <Bolt3D from={[-14, 40, -60]} to={[-8, 4, -40]} seed={`ab-${f2}`} color="#E0E8FF" radius={0.18} jag={0.12} /> : null}
+          {man("joker", joker, { pose: jPose, mood: "smirk", expr: F >= tE - 1 ? "shout" : undefined, gaze: gz([[0, [0, 0.3]], [tJ, [0, 0]], [tE + 7, [-1.7, 0.1]], [tE + 15, [1.7, 0.1]], [tE + 23, [0, -0.1]]], 4), blink: blinkAt(tE + 13, tE + 22), brow: 0.5 * bump(tE, 3, 14) + 0.4 * bump(tE + 23, 3, 12), glow: 0 })}
+          {F >= C.arkham && F < C.arkham + 6 ? <Bolt3D from={[-14, 40, -60]} to={[-8, 4, -40]} seed={`ab-${f2}`} color="#E0E8FF" radius={0.18} jag={0.12} /> : null}
           {F >= C.arkhamW - 1 && F < C.arkhamW + 5 ? <Bolt3D from={[12, 42, -50]} to={[6, 6, -34]} seed={`ab2-${f2}`} color="#E0E8FF" radius={0.16} jag={0.12} /> : null}
         </CineStage>
         <Rain seed={f2} k={1} />
@@ -680,27 +690,36 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const LOOKS: Pose = { view: 1, lean: 3, head: 6, armR: [10, 30], armL: [-12, 18], legR: [9, 2], legL: [-9, -12] };
     const TOUCH: Pose = { view: 1, lean: 7, head: 13, armR: [64, 86], armL: [-12, 18], legR: [11, 2], legL: [-9, -12] };
     const BOWED: Pose = { view: 1, lean: 9, head: 24, armR: [58, 80], armL: [-14, 24], legR: [11, 2], legL: [-9, -12] };
-    const LETGO: Pose = { view: 1, lean: 4, head: 16, armR: [16, 62], armL: [-16, 40], legR: [9, 2], legL: [-9, -12] };
+    // the head comes up, the hand leaves the glass and draws back into a fist: the next shot picks the fist up
+    const LIFTS: Pose = { view: 1, lean: 5, head: 8, armR: [52, 78], armL: [-14, 24], legR: [11, 2], legL: [-9, -12] };
+    const LETGO: Pose = { view: 1, lean: -3, head: 0, armR: [-34, 58], armL: [-16, 40], legR: [9, 2], legL: [-9, -12] };
     const mourn = keyed(F, [
       [tK - 12, LOOKS],
       [tK - 2, TOUCH, "io"],
       [tK + 2, TOUCH],
       [C.robins - 2, BOWED, "io"],
-      [C.robins + 8, BOWED],
-      [C.still - 8, LETGO, "io"],
+      [C.robins + 10, BOWED],
+      [C.still - 11, LIFTS, "io"],
+      [C.still - 7, LIFTS],
+      [C.still - 1, LETGO, "in"],
     ]);
+    const headM: V3 = add3(BAT_M, [-0.3, 2.45, 0]);
     const cam = orbCam(F, [
-      { f: C.robin - PUSH, at: add3(caseTop, [0.9, 0.15, 0]), yaw: 14, dist: 5.6, h: 0.3, roll: -1.5 },
-      { f: C.robins, at: add3(caseTop, [0.75, 0.05, 0]), yaw: 6, dist: 4.9, h: 0.2, roll: 0 },
-      { f: C.still + PUSH, at: add3(caseTop, [0.65, 0.0, 0]), yaw: 2, dist: 4.5, h: 0.15, roll: 1 },
+      { f: C.robin - 4, at: add3(caseTop, [0, -0.1, 0]), yaw: -4, dist: 2.7, h: 0.05, roll: 1.5 },
+      { f: C.robin + 6, at: add3(caseTop, [0.02, -0.1, 0]), yaw: -3, dist: 2.6, h: 0.05, roll: 1 },
+      { f: tK + 5, at: add3(caseTop, [0.85, 0.1, 0]), yaw: 10, dist: 5.4, h: 0.25, roll: -1 },
+      { f: C.robins - 2, at: add3(caseTop, [0.82, 0.08, 0]), yaw: 7, dist: 5.1, h: 0.22, roll: -0.5 },
+      { f: C.still - 12, at: headM, yaw: 3, dist: 3.1, h: 0.1, roll: 1 },
+      { f: C.still, at: add3(headM, [0.03, 0, 0]), yaw: 1, dist: 2.95, h: 0.08, roll: 1.5 },
     ]);
     const pos = cam.position;
+    const focusM = mix3(caseTop, add3(BAT_M, [-0.1, 2.6, 0]), e5((F - (C.robins - 2)) / 16));
     return (
       <>
-        <CineStage sky="#030406" look="lit" cardLight={{ tint: "#B8C0D8", key: [-3, 7, 6], keyK: 0.3, rim: "#FFE6C0", rimDir: [-2, 8, -6], rimK: 0.7 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[7, 30]} fogColor="#05060A" lens={{ focus: dist3(pos, caseTop), blur: 4.5, k: 1.15, far: 0.3 }} punch={easePunch(F, C.killed - 1, 0.025, 5, 10, 18)}>
+        <CineStage sky="#030406" look="lit" cardLight={{ tint: "#B8C0D8", key: [-3, 7, 6], keyK: 0.3, rim: "#FFE6C0", rimDir: [-2, 8, -6], rimK: 0.7 }} exposure={1.05} bloom={0.6} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[7, 30]} fogColor="#05060A" lens={{ focus: dist3(pos, focusM), blur: 4.5, k: 1.15, far: 0.3 }}>
           <Batcave frame={F} spot={1} lights={0.28} />
           <Motes frame={F} at={add3(caseTop, [0, 1.2, 0.3])} size={[1.6, 2.6, 1.2]} count={30} seed="rb" />
-          {man("batman", BAT_M, { pose: mourn, facing: -1, mood: "sad", wind: 0.08, glow: 0.3, blink: F >= C.robins && F < C.robins + 12 ? 1 : blinkAt(tK - 6) })}
+          {man("batman", BAT_M, { pose: mourn, facing: -1, mood: "sad", wind: 0.08, glow: 0.3, blink: F >= C.robins && F < C.robins + 14 ? 1 : F >= C.robins + 14 && F < C.robins + 18 ? 1 - (F - C.robins - 14) / 4 : blinkAt(tK - 6) })}
         </CineStage>
         <Chip text="A DEATH IN THE FAMILY (1988)" start={C.robin - 3} end={C.still + PUSH} />
         <Caption lines={["HE KILLED", "A *ROBIN*."]} start={C.killed - 2} end={C.still + PUSH} y={CAP_Y + 0.12} size={110} highlight={PAIN} />
@@ -734,12 +753,12 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       { f: C.end, at: add3(BAT_F, [0, 2.45, 0]), yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
     ]);
     const pos = cam.position;
-    const fl = 0.7 * hit(tS, 3) + 0.5 * hit(tK, 3);
+    const fl = 0.7 * hit(tS, 3) + 0.5 * hit(tK, 3) + 0.8 * hit(C.live - 1, 3);
     return (
       <>
-        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, face), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.08 * hit(tS, 3)} flashColor="#DDE6FF" punch={easePunch(F, tS - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tS, { amp: 6, dur: 9, seed: "s1" }), shake(F, tK, { amp: 3, dur: 12, seed: "s2" }))}>
+        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, face), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.08 * hit(tS, 3) + 0.07 * hit(C.live - 1, 3)} flashColor="#DDE6FF" punch={easePunch(F, tS - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tS, { amp: 6, dur: 9, seed: "s1" }), shake(F, tK, { amp: 3, dur: 12, seed: "s2" }))}>
           <Gotham frame={F} flash={fl} signal={1} sign={add3(SIGN, BAT_F)} signSize={SIGN_SIZE} />
-          {man("joker", JOK_F, { pose: jPose, mood: "smirk", expr: (F >= tS && F < tE + 6) || (F >= C.jokerE - 2 && F < C.live + 4) ? "shout" : "grin", gaze: gz([[0, [1.6, 0.3]], [C.could, [0.6, 0]]], 4), glow: 0 })}
+          {man("joker", JOK_F, { pose: jPose, mood: "smirk", expr: (F >= tS && F < tE + 6) || (F >= C.jokerE - 2 && F < C.live + 4) ? "shout" : "grin", gaze: gz([[0, [1.6, 0.3]], [tK - 3, [1.9, 1.4]], [tE + 2, [1.6, 0.3]], [C.let, [0.6, 0]]], 4), blink: blinkAt(tK + 8, tE + 12), brow: 0.5 * bump(tE + 2, 4, 16), glow: 0 })}
           {man("batman", BAT_F, { pose: bPose, mood: F >= tE + 6 ? "sad" : "angry", expr: F >= tS && F < tE + 4 ? "grit" : undefined, wind: 0.5 + 0.25 * Math.sin(F * 0.05), gaze: gz([[0, [-1.8, -0.2]], [tE + 8, [-0.6, -1.0]], [C.live, [0, -0.3]]], 5), brow: 0.6 * bump(tK, 3, 14), glow: 0.4 })}
         </CineStage>
         <Rain seed={f2 + 7} k={0.7} />
@@ -750,17 +769,21 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   };
 
   const black = () => <AbsoluteFill style={{ background: "#000" }} />;
-  const shots: { from: number; push?: Dir; render: () => React.ReactNode }[] = [
+  // How each scene arrives, chosen for what happens in it:
+  //   push  (panel slide)  hook → gear; gear → body goes down, after him as he rides the line up and drops in; knee → gala
+  //   cut                  body → the clinic (dark floor to bright room); the case → the ledge, on his arm drawing back
+  //   flash                gala → Arkham: lightning through the window, then the asylum in the storm
+  //   dip                  Arkham → Robin's case: through black, into the memory
+  const shots: { from: number; push?: Dir; via?: "flash" | "dip"; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
     { from: C.gear, push: "left", render: gear },
     { from: C.body, push: "down", render: body },
-    { from: C.knee, push: "left", render: knee },
+    { from: C.knee + 6, render: knee }, // the doctor's line starts over the last of Batman on the floor
     { from: C.playboy, push: "left", render: playboy },
-    { from: C.arkham, push: "left", render: arkham },
-    { from: C.robin, push: "left", render: robin },
-    { from: C.still, push: "left", render: faceoff },
+    { from: C.arkham, via: "flash", render: arkham },
+    { from: C.robin, via: "dip", render: robin },
+    { from: C.still, render: faceoff },
   ];
-  // Panel pushes, no gap between the panels (the house transition): one direction for every change of scene.
   const PUSH = 14;
   const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
@@ -791,6 +814,17 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
             {s.render()}
           </AbsoluteFill>
         );
+      })}
+      {shots.map((s, i) => {
+        if (s.via === "flash") {
+          const k = F < s.from ? [0, 0, 0.3, 0.65][Math.max(0, F - s.from + 4)] ?? 0 : 0.85 * Math.exp(-(F - s.from) / 2.5);
+          return k > 0.01 ? <AbsoluteFill key={`v${i}`} style={{ background: "#E6ECFF", opacity: k }} /> : null;
+        }
+        if (s.via === "dip") {
+          const k = F < s.from ? e5((F - (s.from - 6)) / 6) : 1 - e5((F - s.from) / 7);
+          return k > 0.01 ? <AbsoluteFill key={`v${i}`} style={{ background: "#000", opacity: k }} /> : null;
+        }
+        return null;
       })}
       {audio ? <Audio src={staticFile("audio/batman/mix.wav")} /> : null}
     </AbsoluteFill>

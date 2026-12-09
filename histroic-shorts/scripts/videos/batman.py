@@ -1,4 +1,5 @@
 """Cue frames and sound for "Why everyone wants to be Batman"."""
+import math
 
 
 def cues(wf, st, L, FPS, x):
@@ -17,10 +18,15 @@ def cues(wf, st, L, FPS, x):
 
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
-    effects = [  # one quiet sound per big story beat, no whooshes, no laughs (sfx_* are CC0 recordings)
+    # the frames his boots hit the ledge in the run (the same formula as the scene: the low points of the sprint cycle)
+    t_run, t_jump = C["batman"] + 17, C["powers"] - 2
+    steps = [round(t_run + (t_jump - t_run) * ((n * math.pi - 1.4) / 2.5 / 6.3) ** (1 / 1.6)) for n in range(1, 6)]
+    step = dict(dur=.07, lp=1500)
+    effects = [  # every sound has a source on screen; no whooshes, no hits on words, no laughs (sfx_* are CC0 recordings)
         ("sfx_thunder_big", 0, .5, 0.0),               # frame 0: lightning as he drops in
         ("sfx_slam", 9, .45, 0.0),                     # he lands on the ledge
         ("sfx_thunder_massive", C["batman"], .55, 0.0),  # the big bolt on "Batman"
+        *[("sfx_knock", f, .09 + .01 * i, 0.0, step) for i, f in enumerate(steps)],  # boots on wet stone, quiet
         ("sfx_cape", C["powers"] - 2, .35, 0.1),       # he dives off the ledge on "powers"
         ("sfx_shimmer", C["money"], .25, -0.2),        # the gold glints
         ("sfx_latch", C["gadgets"] + 7, .3, -0.1),     # he takes the batarang off the rack
@@ -28,19 +34,21 @@ def audio(C, FPS):
         ("sfx_punch", C["training"], .5, 0.1),         # three punches into the bag
         ("sfx_punch", C["training"] + 13, .32, 0.15),
         ("sfx_punch", C["training"] + 26, .6, 0.1),
-        ("sfx_knock", C["actually"] - 1, .2, 0.0),     # fist into palm
+        ("sfx_knock", C["actually"] + 1, .2, 0.0),     # fist into palm, twice
+        ("sfx_knock", C["actually"] + 11, .16, 0.0),
+        ("sfx_latch", C["do"] + 9, .22, 0.1),          # the grapple gun fires
         ("sfx_slam", C["body"] + 12, .5, 0.0),         # the hard landing
-        ("sfx_knock", C["pay"], .3, 0.0),              # "pay": it hurts
+        ("sfx_knock", C["pay"], .22, 0.0, dict(dur=.1)),  # "pay": the knee gives
         ("sfx_thud", C["pay"] + 17, .5, 0.1),          # he hits the floor
-        ("stamp", C["kneeW"], .3, 0.0),                # "knee"
         ("sfx_clink", C["act"], .3, -0.2),             # the toast
         ("sfx_cork", C["billionaire"], .4, -0.15),     # the champagne cork
         ("sfx_applause", C["billionaire"] + 3, .16, 0.0),
-        ("sfx_thunder_big", C["arkham"] + 2, .45, 0.0),  # Arkham in the storm
+        ("sfx_thunder_big", C["arkham"], .45, 0.0),    # lightning through the gala window: cut to Arkham in the storm
         ("sfx_metal", C["escaping"], .4, 0.0),         # the gate bursts open
-        ("sfx_knock", C["killed"] - 2, .22, -0.1),     # his hand on the glass
-        ("sfx_knock", C["still"], .3, 0.0),            # "still": he grabs the Joker
-        ("sfx_thunder_massive", C["live"], .42, 0.0),  # COULD YOU LET THE JOKER LIVE?
+        *[("sfx_knock", C["escaping"] + f, .08, 0.0, step) for f in (8, 15, 22)],  # the Joker's shoes on the wet yard
+        ("sfx_knock", C["killed"] - 2, .2, -0.1, dict(lp=2500)),  # his hand on the glass (nothing else in this scene)
+        ("sfx_knock", C["still"] + 1, .28, 0.0),       # "still": he grabs the Joker
+        ("sfx_thunder_massive", C["live"], .42, 0.0),  # lightning on the last word
     ]
     # rain where we are outside in the storm, a low murmur under the gala
     beds = [
