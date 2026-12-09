@@ -51,6 +51,8 @@ export const Root: React.FC = () => (
     <Composition id="DoomThreats" component={DoomThreats} durationInFrames={THREATS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SurviveDoomsday" component={SurviveDoomsday} durationInFrames={SURVIVE_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="WhyBatman" component={WhyBatman} durationInFrames={BATMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="BatmanThumbnail" component={WhyBatman} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "COULD YOU BE|BATMAN?" }} />
+    <Composition id="SurviveThumbnail" component={SurviveDoomsday} durationInFrames={1} fps={30} width={1080} height={1920} defaultProps={{ audio: false, thumb: "WHO|DIES?" }} />
     <Composition id="BatCast" component={BatCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast2" component={BatCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast3" component={BatCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />

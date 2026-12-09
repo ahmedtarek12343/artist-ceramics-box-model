@@ -5,6 +5,7 @@ import { Hero, heroJoints, HeroProps, HeroWho } from "../characters/Hero";
 import { Casts, CineStage, Flare } from "../comic3d/CineStage";
 import { CameraShot } from "../comic3d/ComicStage";
 import { Bolt3D, InkTube, V3 } from "../comic3d/InkTube";
+import { ActionWord } from "../comic3d/overlays/ActionWord";
 import { Caption } from "../comic3d/overlays/Caption";
 import { SpeedLines } from "../comic3d/overlays/SpeedLines";
 import { COMIC_FONT } from "../comic3d/overlays/fonts";
@@ -87,8 +88,10 @@ const Chip: React.FC<{ text: string; start: number; end: number; y?: number }> =
   );
 };
 
-export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const WhyBatman: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): Batman on the ledge under the lightning, on the word "Batman". */
+  const liveFrame = useCurrentFrame();
+  const F = thumb ? C.batman + 2 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const boil = boilStep(F);
@@ -235,8 +238,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         </CineStage>
         <Rain seed={f2} k={0.8} />
         {F > tJump + 2 ? <SpeedLines cx={0.5} cy={0.45} count={36} color="#DCE4FF" inner={330} seed={f2} opacity={0.35 * e5((F - tJump - 2) / 5)} thickness={1.6} /> : null}
-        <Caption lines={["EVERYONE WANTS", "TO BE *BATMAN*"]} start={-12} end={tP - 2} y={CAP_Y + 0.1} size={104} highlight={GOLD} />
-        <Caption lines={["*NO* POWERS."]} start={tP - 2} end={C.gear + PUSH} y={CAP_Y + 0.1} size={130} highlight={GOLD} />
+        {thumb ? null : <Caption lines={["EVERYONE WANTS", "TO BE *BATMAN*"]} start={-12} end={tP - 2} y={CAP_Y + 0.1} size={104} highlight={GOLD} />}
+        {thumb ? null : <Caption lines={["*NO* POWERS."]} start={tP - 2} end={C.gear + PUSH} y={CAP_Y + 0.1} size={130} highlight={GOLD} />}
       </>
     );
   };
@@ -876,7 +879,10 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
         }
         return null;
       })}
-      {audio ? <Audio src={staticFile("audio/batman/mix.wav")} /> : null}
+      {thumb
+        ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.655, 0.775][i % 2]} start={-40} size={Math.min([150, 290][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />)
+        : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/batman/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };

@@ -535,8 +535,10 @@ const Farm: React.FC<FarmProps> = ({ frame, warm = 1, storm = false, flash = 0, 
   );
 };
 
-export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
-  const F = useCurrentFrame();
+export const SurviveDoomsday: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+  /** `thumb` makes a still for the thumbnail with that text ("LINE|LINE"): Doom with both arms up over the three, on the word "Doomsday". */
+  const liveFrame = useCurrentFrame();
+  const F = thumb ? C.doomsday + 8 : liveFrame;
   const { fps, width: w, height: h } = useVideoConfig();
   const f2 = onTwos(F);
   const boil = boilStep(F);
@@ -695,8 +697,8 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           ))}
         </CineStage>
         <SpeedLines cx={0.5} cy={0.38} seed={f2} color="#E8FFE0" inner={440} count={20} thickness={1.3} opacity={0.6 * hit(tDd, 7)} />
-        <Caption lines={["WHO MIGHT NOT", "*SURVIVE DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={CAP_Y} size={96} highlight={GREEN} />
-        <Caption lines={["SO WHO DOESN'T", "MAKE IT *OUT?*"]} start={C.who - 2} end={C.end - 3} y={CAP_Y} size={100} highlight={GREEN} />
+        {thumb ? null : <Caption lines={["WHO MIGHT NOT", "*SURVIVE DOOMSDAY?*"]} start={-12} end={C.steve + 8} y={CAP_Y} size={96} highlight={GREEN} />}
+        {thumb ? null : <Caption lines={["SO WHO DOESN'T", "MAKE IT *OUT?*"]} start={C.who - 2} end={C.end - 3} y={CAP_Y} size={100} highlight={GREEN} />}
       </>
     );
   };
@@ -1707,7 +1709,10 @@ export const SurviveDoomsday: React.FC<{ audio?: boolean }> = ({ audio = true })
           </AbsoluteFill>
         );
       })}
-      {audio ? <Audio src={staticFile("audio/survive/mix.wav")} /> : null}
+      {thumb
+        ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.497, 0.6][i % 2]} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GREEN : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />)
+        : null}
+      {audio && !thumb ? <Audio src={staticFile("audio/survive/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };
