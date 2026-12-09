@@ -1,0 +1,14 @@
+{
+  "title": "Spider-Man's weirdest suits",
+  "tempo": 1.025,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "speaker": "narrator", "text": "Spider-Man once had to go home with a paper bag on his head." },
+    { "id": "alive", "speaker": "narrator", "text": "He'd gone to the Fantastic Four because his new black suit was acting strange, and Reed Richards worked out it was alive." },
+    { "id": "bag", "speaker": "narrator", "text": "Once it was off him he had nothing to wear, so the Human Torch gave him a spare Fantastic Four suit and a paper bag for a mask." },
+    { "id": "armor", "speaker": "narrator", "text": "He also built silver armor to stop bullets, and it didn't even last one issue." },
+    { "id": "cosmic", "speaker": "narrator", "text": "For a little while he was even Captain Universe, with enough cosmic power to punch the Hulk into orbit." },
+    { "id": "end", "speaker": "narrator", "text": "Which one would you actually wear?" }
+  ]
+}

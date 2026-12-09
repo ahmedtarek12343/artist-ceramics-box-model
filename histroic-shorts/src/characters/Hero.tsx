@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic";
 
 export type HeroProps = {
   who: HeroWho;
@@ -947,6 +947,400 @@ const dinnerJacket = (c: FigureCtx, jacket: string, lapel: string, trouser: stri
     ...cuffs(c, shirt),
     ...boots(c, "#0E0E14", undefined, trouser),
   ];
+};
+
+// ---- Spider-Man's suits: one body, five costumes ---------------------------------------------------------
+const SP_RED = "#D62A30";
+const SP_RED_D = "#8C1226";
+const SP_BLUE = "#2B50C4";
+const SP_BLUE_D = "#131E56";
+const SP_WEB = "#4E0A1A";
+const SP_BLACK = "#1C2038";
+const SP_STEEL = "#C2CAD8";
+const SP_STEEL_D = "#77839C";
+const SP_NAVY = "#161C52";
+const SP_WHITE = "#F2F4FF";
+const BAG = "#C89A5C";
+const BAG_D = "#8E6534";
+const BAG_L = "#E4BE86";
+type SpMask = { base: string; dk: string; lite: string; web: string | null; rim: number; lens: string; big: number };
+const SP_MASKS: Record<"classic" | "black" | "armor" | "cosmic", SpMask> = {
+  classic: { base: SP_RED, dk: SP_RED_D, lite: "#F26A6E", web: SP_WEB, rim: 0.024, lens: "#F8FAFF", big: 1 },
+  black: { base: SP_BLACK, dk: "#0A0C18", lite: "#4A5890", web: null, rim: 0, lens: "#F8FAFF", big: 1.2 },
+  armor: { base: SP_STEEL, dk: SP_STEEL_D, lite: "#F4F7FF", web: "#8B96AE", rim: 0.024, lens: "#F8FAFF", big: 1 },
+  cosmic: { base: SP_WHITE, dk: "#A9B5DE", lite: "#FFFFFF", web: "#93A0D0", rim: 0.02, lens: "#BDE8FF", big: 1.04 },
+};
+const SP_LENS: Pt[] = [[0.03, 0.222], [0.05, 0.275], [0.092, 0.322], [0.142, 0.345], [0.17, 0.335], [0.168, 0.29], [0.138, 0.242], [0.085, 0.215]];
+const spMood = (x: X) => (x.expr === "grit" || x.expr === "shout" ? "angry" : x.expr === "pain" ? "sad" : x.mood);
+/** One eye of the mask (s 1 = screen right): the mood shapes it, a blink closes it, and it slides a little with the gaze. */
+const spLens = (x: X, s: 1 | -1, big: number): Pt[] => {
+  const mood = spMood(x);
+  let open = 1;
+  let rot = 0;
+  let size = big * (1 + 0.05 * x.L.browLift);
+  if (mood === "angry") {
+    open = 0.6;
+    rot = -5;
+  } else if (mood === "wide") {
+    open = 1.22;
+    size *= 1.1;
+  } else if (mood === "sad") {
+    open = 0.82;
+    rot = -24;
+  } else if (mood === "smirk" && s > 0) open = 0.64;
+  if (x.expr === "pain") open *= 0.6;
+  open *= 1 - 0.92 * x.L.blink;
+  const cx = 0.103;
+  const cy = 0.28;
+  const ax = Math.cos(0.68);
+  const ay = Math.sin(0.68);
+  const r = (rot * Math.PI) / 180;
+  const gx = 0.007 * x.L.gaze[0] * s;
+  const gy = 0.006 * x.L.gaze[1];
+  const pts = SP_LENS.map(([px, py]) => {
+    const dx = px - cx;
+    const dy = py - cy;
+    const al = dx * ax + dy * ay;
+    const ac = (-dx * ay + dy * ax) * open;
+    const ex = (al * ax - ac * ay) * size;
+    const ey = (al * ay + ac * ax) * size;
+    return [s * (cx + gx + ex * Math.cos(r) - ey * Math.sin(r)), cy + gy + ex * Math.sin(r) + ey * Math.cos(r)] as Pt;
+  });
+  return s > 0 ? pts : pts.reverse();
+};
+const SP_HEAD: Pt[] = [[0, 0.522], [0.075, 0.515], [0.135, 0.488], [0.178, 0.425], [0.196, 0.33], [0.194, 0.22], [0.18, 0.125], [0.155, 0.06], [0.115, 0.015], [0.06, -0.01], [0, -0.016]];
+const SP_SKULL: Pt[] = [...SP_HEAD, ...mirX(SP_HEAD).slice(1, -1)];
+const SP_WC: Pt = [0, 0.245];
+/** Where each strand of the mask's web meets the edge of the head (from the point between the eyes). */
+const SP_RAYS: Pt[] = Array.from({ length: 14 }, (_, i) => {
+  const a = Math.PI / 2 + (i * Math.PI * 2) / 14;
+  const d: Pt = [Math.cos(a), Math.sin(a)];
+  let best = 1;
+  for (let j = 0; j < SP_SKULL.length; j++) {
+    const p = SP_SKULL[j];
+    const q = SP_SKULL[(j + 1) % SP_SKULL.length];
+    const ex = q[0] - p[0];
+    const ey = q[1] - p[1];
+    const den = d[0] * ey - d[1] * ex;
+    if (Math.abs(den) < 1e-6) continue;
+    const t = ((p[0] - SP_WC[0]) * ey - (p[1] - SP_WC[1]) * ex) / den;
+    const u = ((p[0] - SP_WC[0]) * d[1] - (p[1] - SP_WC[1]) * d[0]) / den;
+    if (t > 0 && u >= 0 && u <= 1 && t < best) best = t;
+  }
+  return [SP_WC[0] + d[0] * best * 0.95, SP_WC[1] + d[1] * best * 0.95] as Pt;
+});
+const SP_WEB_W = 0.0075;
+/** Spider-Man's head, front view: the full mask over the head and neck, the web from between the eyes, two big lenses. */
+const spHead = (c: FigureCtx, x: X, m: SpMask, neck: string): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const out: React.ReactNode[] = [];
+  out.push(c.shape(H([[-0.088, 0.08], [0.088, 0.08], [0.098, nb + 0.03], [0.07, nb - 0.004], [0, nb - 0.012], [-0.07, nb - 0.004], [-0.098, nb + 0.03]]), neck, "sp-neck", { smoothing: 1 }));
+  out.push(c.detail(H([[0.0, 0.0], [0.088, 0.04], [0.096, nb + 0.03], [0.07, nb], [0.02, nb - 0.008]]), mixHex(neck, "#05030C", 0.38), "sp-necksh", 0, 1));
+  out.push(c.shape(H(SP_SKULL), m.base, "sp-head", { smoothing: 1 }));
+  out.push(c.detail(H([[0.07, 0.505], [0.135, 0.48], [0.176, 0.42], [0.193, 0.33], [0.19, 0.22], [0.176, 0.125], [0.152, 0.062], [0.113, 0.018], [0.06, -0.006], [0.1, 0.04], [0.138, 0.1], [0.157, 0.2], [0.16, 0.33], [0.145, 0.42]]), m.dk, "sp-headsh", 0, 1));
+  out.push(c.detail(H([[-0.15, 0.4], [-0.12, 0.46], [-0.06, 0.495], [-0.02, 0.5], [-0.08, 0.47], [-0.13, 0.42], [-0.16, 0.33], [-0.17, 0.3]]), m.lite, "sp-headhi", 0, 2));
+  if (m.web) {
+    SP_RAYS.forEach((e, i) => out.push(c.stroke(H([[SP_WC[0] + (e[0] - SP_WC[0]) * 0.08, SP_WC[1] + (e[1] - SP_WC[1]) * 0.08], e]), SP_WEB_W, `sp-wr${i}`, m.web!)));
+    for (const [j, k] of [0.36, 0.68].entries()) {
+      const ring: Pt[] = [];
+      for (let i = 0; i <= SP_RAYS.length; i++) {
+        const e = SP_RAYS[i % SP_RAYS.length];
+        const n = SP_RAYS[(i + 1) % SP_RAYS.length];
+        ring.push([SP_WC[0] + (e[0] - SP_WC[0]) * k, SP_WC[1] + (e[1] - SP_WC[1]) * k]);
+        if (i < SP_RAYS.length) ring.push([SP_WC[0] + ((e[0] + n[0]) / 2 - SP_WC[0]) * k * 0.86, SP_WC[1] + ((e[1] + n[1]) / 2 - SP_WC[1]) * k * 0.86]);
+      }
+      // the ribbon thins toward its ends, so each ring is drawn as two halves that overlap
+      const h = Math.floor(ring.length / 2);
+      out.push(c.stroke(H(ring.slice(0, h + 3)), SP_WEB_W * 1.25, `sp-wk${j}a`, m.web));
+      out.push(c.stroke(H(ring.slice(h - 2)), SP_WEB_W * 1.25, `sp-wk${j}b`, m.web));
+    }
+  }
+  for (const s of [-1, 1] as const) out.push(c.detail(H(spLens(x, s, m.big)), m.lens, `sp-lens${s}`, m.rim, 1));
+  return out;
+};
+/** Spider-Man's head in profile: the mask over the skull, nose, jaw and neck, one lens. */
+const spHeadSide = (c: FigureCtx, x: X, m: SpMask, neck: string): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const out: React.ReactNode[] = [];
+  out.push(c.shape(H([[-0.16, nb], [-0.14, 0.03], [-0.12, 0.11], [0.06, 0.1], [0.066, 0.03], [0.052, -0.02], [0.034, nb - 0.02]]), neck, "sps-neck", { smoothing: 1 }));
+  out.push(c.shape(H([
+    [-0.125, 0.075], [-0.172, 0.16], [-0.192, 0.28], [-0.17, 0.392], [-0.102, 0.47], [0.0, 0.5], [0.092, 0.48], [0.153, 0.428], [0.176, 0.356],
+    [0.186, 0.3], [0.191, 0.262], [0.212, 0.206], [0.22, 0.176], [0.203, 0.148], [0.2, 0.105], [0.19, 0.05], [0.16, 0.008], [0.105, -0.008], [0.06, 0.02], [-0.03, 0.058],
+  ]), m.base, "sps-head", { smoothing: 1 }));
+  out.push(c.detail(H([[-0.125, 0.078], [-0.172, 0.16], [-0.19, 0.28], [-0.168, 0.39], [-0.12, 0.45], [-0.14, 0.33], [-0.118, 0.2], [-0.075, 0.105]]), m.dk, "sps-headsh", 0, 1));
+  out.push(c.detail(H([[0.03, 0.482], [0.092, 0.466], [0.146, 0.42], [0.166, 0.36], [0.14, 0.4], [0.09, 0.446]]), m.lite, "sps-headhi", 0, 2));
+  if (m.web) {
+    const C0: Pt = [0.17, 0.25];
+    const ends: Pt[] = [[0.12, 0.47], [0.02, 0.494], [-0.09, 0.468], [-0.162, 0.39], [-0.186, 0.28], [-0.167, 0.165], [-0.12, 0.085], [-0.02, 0.064], [0.08, 0.012], [0.165, 0.02]];
+    const at = (e: Pt, k: number): Pt => [C0[0] + (e[0] - C0[0]) * k, C0[1] + (e[1] - C0[1]) * k];
+    ends.forEach((e, i) => out.push(c.stroke(H([at(e, 0.2), at(e, 0.97)]), SP_WEB_W, `sps-wr${i}`, m.web!)));
+    for (const [j, k] of [0.45, 0.74].entries()) {
+      const ring: Pt[] = [];
+      ends.forEach((e, i) => {
+        ring.push(at(e, k));
+        if (i < ends.length - 1) ring.push(at([(e[0] + ends[i + 1][0]) / 2, (e[1] + ends[i + 1][1]) / 2], k * 0.88));
+      });
+      out.push(c.stroke(H(ring), SP_WEB_W * 1.25, `sps-wk${j}`, m.web));
+    }
+  }
+  const mood = spMood(x);
+  const a = mood === "angry" ? -0.016 : mood === "wide" ? 0.012 : mood === "sad" ? 0.008 : 0;
+  const open = (mood === "angry" ? 0.66 : mood === "wide" ? 1.18 : 1) * (1 - 0.92 * x.L.blink) * (x.expr === "pain" ? 0.6 : 1);
+  const yc = 0.276;
+  const lens = ([[0.082, 0.232 - a * 0.3], [0.104, 0.302], [0.146, 0.342 + a], [0.178, 0.334 + a * 1.4], [0.18, 0.274], [0.154, 0.228], [0.114, 0.212]] as Pt[]).map(([px, py]) => [0.13 + (px - 0.13) * m.big, yc + (py - yc) * open * m.big] as Pt);
+  out.push(c.detail(H(lens), m.lens, "sps-lens", m.rim, 1));
+  return out;
+};
+/** The paper bag: a crumpled grocery bag over the whole head, two holes torn for the eyes. The eyes behind them look
+ *  around and blink, and the creases over them work as brows. */
+const bagHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const out: React.ReactNode[] = [];
+  out.push(c.shape(H([[-0.08, 0.08], [0.08, 0.08], [0.09, nb + 0.03], [0.07, nb - 0.004], [0, nb - 0.012], [-0.07, nb - 0.004], [-0.09, nb + 0.03]]), SKIN, "bg-neck", { smoothing: 1 }));
+  out.push(c.detail(H([[-0.08, 0.02], [0.08, 0.02], [0.088, nb + 0.06], [-0.088, nb + 0.06]]), mixHex(SKIN, "#6A1E38", 0.35), "bg-necksh", 0, 1));
+  const teeth: Pt[] = [];
+  for (let i = 0; i <= 10; i++) teeth.push([0.228 - (0.456 * i) / 10, i % 2 ? -0.062 : -0.022]);
+  out.push(c.shape(H([[-0.232, 0.0], [-0.24, 0.3], [-0.228, 0.56], [-0.196, 0.606], [0.196, 0.606], [0.228, 0.56], [0.24, 0.3], [0.232, 0.0], ...teeth]), BAG, "bg-bag"));
+  // the folded side panel in shade, a lit strip down the other edge, the fold across the top
+  out.push(c.detail(H([[0.15, 0.6], [0.196, 0.6], [0.224, 0.558], [0.235, 0.3], [0.227, 0.0], [0.224, -0.03], [0.16, -0.045], [0.17, 0.3]]), BAG_D, "bg-side", 0, 0));
+  out.push(c.detail(H([[-0.226, 0.54], [-0.2, 0.585], [-0.185, 0.585], [-0.205, 0.3], [-0.2, 0.0], [-0.226, 0.0], [-0.234, 0.3]]), BAG_L, "bg-lit", 0, 0));
+  out.push(c.stroke(H([[-0.2, 0.548], [0, 0.556], [0.2, 0.546]]), 0.012, "bg-fold", BAG_D));
+  out.push(c.stroke(H([[0.15, 0.6], [0.17, 0.3], [0.16, -0.04]]), 0.009, "bg-edge", mixHex(BAG_D, "#000000", 0.25)));
+  out.push(c.stroke(H([[-0.15, 0.5], [-0.11, 0.44], [-0.14, 0.4]]), 0.008, "bg-cr1", BAG_D));
+  out.push(c.stroke(H([[-0.1, 0.13], [-0.03, 0.09], [0.05, 0.12]]), 0.008, "bg-cr2", BAG_D));
+  out.push(c.stroke(H([[0.06, 0.5], [0.1, 0.47]]), 0.008, "bg-cr3", BAG_D));
+  out.push(c.stroke(H([[-0.19, 0.2], [-0.15, 0.17]]), 0.008, "bg-cr4", BAG_D));
+  const mood = spMood(x);
+  const open = (mood === "wide" ? 1.15 : mood === "angry" ? 0.8 : 1) * (1 - 0.95 * x.L.blink) * (x.expr === "pain" ? 0.5 : 1);
+  const [bi, bo] = mood === "angry" ? [-0.022, 0.016] : mood === "sad" ? [0.026, -0.018] : mood === "wide" ? [0.022, 0.026] : [0, 0];
+  const lift = 0.02 * x.L.browLift;
+  for (const s of [-1, 1]) {
+    const ex = s * 0.092;
+    const ey = 0.268;
+    out.push(c.detail(H(ellipse(ex, ey, 0.062, 0.054, 14)), "#2C1C12", `bg-hole${s}`, 0.01));
+    out.push(c.detail(H(ellipse(ex, ey - 0.002, 0.043, Math.max(0.004, 0.037 * open), 12)), "#FBFBF6", `bg-eye${s}`));
+    if (open > 0.3) out.push(c.detail(H(ellipse(ex + 0.016 * x.L.gaze[0], ey - 0.002 + 0.012 * x.L.gaze[1] * open, 0.016, 0.016 * Math.min(1, open), 8)), "#1A1218", `bg-pup${s}`));
+    // sad or angry: the torn edge of the hole droops over the eye
+    if (mood === "sad") out.push(c.detail(H([[ex - s * 0.05, ey + 0.05], [ex + s * 0.062, ey + 0.05], [ex + s * 0.062, ey - 0.004], [ex - s * 0.05, ey + 0.03]]), "#2C1C12", `bg-lid${s}`));
+    if (mood === "angry") out.push(c.detail(H([[ex - s * 0.055, ey + 0.05], [ex + s * 0.055, ey + 0.05], [ex + s * 0.055, ey + 0.03], [ex - s * 0.055, ey + 0.002]]), "#2C1C12", `bg-lid${s}`));
+    out.push(c.stroke(H([[s * 0.035, 0.352 + bi + lift], [s * 0.095, 0.362 + (bi + bo) / 2 + lift], [s * 0.158, 0.352 + bo + lift]]), 0.014, `bg-brow${s}`, BAG_D));
+  }
+  return out;
+};
+const bagHeadSide = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const out: React.ReactNode[] = [];
+  out.push(c.shape(H([[-0.15, nb], [-0.13, 0.03], [-0.12, 0.11], [0.06, 0.1], [0.066, 0.03], [0.052, -0.02], [0.034, nb - 0.02]]), SKIN, "bgs-neck", { smoothing: 1 }));
+  const teeth: Pt[] = [];
+  for (let i = 0; i <= 10; i++) teeth.push([0.24 - (0.45 * i) / 10, i % 2 ? -0.062 : -0.022]);
+  out.push(c.shape(H([[-0.214, 0.0], [-0.222, 0.3], [-0.21, 0.56], [-0.18, 0.606], [0.206, 0.606], [0.24, 0.56], [0.252, 0.3], [0.244, 0.0], ...teeth]), BAG, "bgs-bag"));
+  out.push(c.detail(H([[-0.208, 0.55], [-0.18, 0.6], [-0.1, 0.6], [-0.12, 0.3], [-0.11, -0.04], [-0.21, -0.03], [-0.218, 0.3]]), BAG_D, "bgs-side", 0, 0));
+  out.push(c.stroke(H([[-0.1, 0.6], [-0.12, 0.3], [-0.11, -0.04]]), 0.009, "bgs-edge", mixHex(BAG_D, "#000000", 0.25)));
+  out.push(c.stroke(H([[-0.09, 0.548], [0.08, 0.556], [0.23, 0.546]]), 0.012, "bgs-fold", BAG_D));
+  out.push(c.stroke(H([[0.0, 0.46], [0.04, 0.41], [0.01, 0.37]]), 0.008, "bgs-cr1", BAG_D));
+  out.push(c.stroke(H([[-0.02, 0.13], [0.06, 0.09], [0.13, 0.12]]), 0.008, "bgs-cr2", BAG_D));
+  const mood = spMood(x);
+  const open = (mood === "wide" ? 1.15 : mood === "angry" ? 0.8 : 1) * (1 - 0.95 * x.L.blink);
+  const b = mood === "angry" ? -0.02 : mood === "sad" ? 0.02 : mood === "wide" ? 0.022 : 0;
+  out.push(c.detail(H(ellipse(0.15, 0.268, 0.048, 0.054, 14)), "#2C1C12", "bgs-hole", 0.01));
+  out.push(c.detail(H(ellipse(0.155, 0.266, 0.032, Math.max(0.004, 0.037 * open), 12)), "#FBFBF6", "bgs-eye"));
+  if (open > 0.3) out.push(c.detail(H(ellipse(0.168 + 0.006 * x.L.gaze[0], 0.266 + 0.012 * x.L.gaze[1], 0.012, 0.016, 8)), "#1A1218", "bgs-pup"));
+  out.push(c.stroke(H([[0.095, 0.352 - b * 0.6], [0.15, 0.362], [0.207, 0.35 + b]]), 0.014, "bgs-brow", BAG_D));
+  return out;
+};
+/** Web lines round one limb segment: rings bowed toward its far end, one strand down the middle. */
+const spWebLimb = (c: FigureCtx, a: Pt, b: Pt, r0: number, r1: number, key: string, color: string, n = 3): React.ReactNode[] => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const L = Math.hypot(dx, dy) || 1;
+  const nx = -dy / L;
+  const ny = dx / L;
+  const at = (t: number, w: number): Pt => [a[0] + dx * t + nx * w, a[1] + dy * t + ny * w];
+  const out: React.ReactNode[] = [c.stroke([at(0.06, 0), at(0.5, 0), at(0.94, 0)], SP_WEB_W, `${key}m`, color)];
+  for (let i = 1; i <= n; i++) {
+    const t = i / (n + 1);
+    const r = lerp(r0, r1, t);
+    out.push(c.stroke([at(t - 0.07, -r), at(t - 0.01, -r * 0.5), at(t + 0.02, 0), at(t - 0.01, r * 0.5), at(t - 0.07, r)], SP_WEB_W * 1.3, `${key}${i}`, color));
+  }
+  return out;
+};
+/** A spider emblem at a point (s = half its height). */
+const spider = (c: FigureCtx, at: Pt, s: number, color: string, key: string): React.ReactNode[] => {
+  const q = (u: number, v: number): Pt => [at[0] + u * s, at[1] + v * s];
+  const out: React.ReactNode[] = [c.detail(ellipse(at[0], at[1] - 0.26 * s, 0.2 * s, 0.36 * s, 10), color, `${key}ab`), c.detail(ellipse(at[0], at[1] + 0.22 * s, 0.17 * s, 0.17 * s, 8), color, `${key}hd`)];
+  const legs: Pt[][] = [[[0.1, 0.25], [0.44, 0.6], [0.52, 1.0]], [[0.12, 0.14], [0.64, 0.38], [0.9, 0.72]], [[0.12, 0.0], [0.64, -0.22], [0.84, -0.7]], [[0.1, -0.1], [0.4, -0.52], [0.5, -1.08]]];
+  for (const sd of [-1, 1]) legs.forEach((lg, i) => out.push(c.detail(brush(lg.map(([u, v]) => q(sd * u, v)), 0.085 * s), color, `${key}l${i}${sd}`)));
+  return out;
+};
+/** How far across the torso the classic suit's red runs at each height (a fraction of the half-width). */
+const spPanelW = (t: number) => (t >= 0.8 ? 1 : t >= 0.66 ? lerp(0.66, 1, (t - 0.66) / 0.14) : t >= 0.42 ? lerp(0.5, 0.66, (t - 0.42) / 0.24) : t >= 0.26 ? 0.5 : lerp(0.6, 0.5, (t - 0.17) / 0.09));
+/** The classic red and blue suit, front view. */
+const spClassic = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const R: Pt[] = [fp(c, 1.0, 0.93), fp(c, 1.0, 0.8), fp(c, 0.66, 0.66), fp(c, 0.5, 0.42), fp(c, 0.5, 0.26), fp(c, 0.6, 0.17)];
+  const Lm: Pt[] = [fp(c, -0.6, 0.17), fp(c, -0.5, 0.26), fp(c, -0.5, 0.42), fp(c, -0.66, 0.66), fp(c, -1.0, 0.8), fp(c, -1.0, 0.93)];
+  const out: React.ReactNode[] = [
+    torsoShade(c, SP_BLUE, SP_BLUE_D),
+    c.detail([fp(c, -0.5, 1.0), sp(-0.075, 1.05), sp(0.075, 1.05), fp(c, 0.5, 1.0), ...R, ...Lm], SP_RED, "sp-panel", 0.011, 1),
+    c.detail([fp(c, 0.3, 1.0), fp(c, 0.5, 1.0), ...R, fp(c, 0.3, 0.17), fp(c, 0.27, 0.42), fp(c, 0.36, 0.66), fp(c, 0.62, 0.8)], SP_RED_D, "sp-panelsh", 0, 1),
+    c.detail(band(c, 0.06, 0.17), SP_RED, "sp-belt", 0.011),
+    ...physique(c, SP_RED, "#3A0A28").filter((n) => React.isValidElement(n) && !["ph-lit2", "ph-ser1-1", "ph-ser11", "ph-ser2-1", "ph-ser21"].includes(String(n.key))),
+  ];
+  // the web on the red: strands running down from the collar, scallops across them
+  for (const [i, k] of [-0.68, -0.34, 0, 0.34, 0.68].entries()) out.push(c.stroke([0.99, 0.86, 0.7, 0.54, 0.38, 0.2].map((t) => fp(c, k * spPanelW(t) * (t > 0.95 ? 0.6 : 1), t)), SP_WEB_W, `sp-ws${i}`, SP_WEB));
+  for (const [i, t] of [0.92, 0.8, 0.67, 0.54, 0.41, 0.28].entries()) {
+    const w = spPanelW(t) * 0.97;
+    const row: Pt[] = [];
+    for (let j = -3; j <= 3; j++) {
+      row.push(fp(c, (j / 3) * w, t));
+      if (j < 3) row.push(fp(c, ((j + 0.5) / 3) * w, t - 0.026));
+    }
+    out.push(c.stroke(row.slice(0, 8), SP_WEB_W * 1.3, `sp-wa${i}`, SP_WEB), c.stroke(row.slice(5), SP_WEB_W * 1.3, `sp-wb${i}`, SP_WEB));
+  }
+  out.push(...limbLight(c, SP_BLUE, SP_RED, SP_RED, SP_RED), ...boots(c, SP_RED));
+  for (const k of ["armL", "armR"] as const) out.push(...spWebLimb(c, S[k].sh, S[k].el, 0.075, 0.05, `sp-wu${k}`, SP_WEB, 3), ...spWebLimb(c, S[k].el, S[k].ha, 0.055, 0.038, `sp-wf${k}`, SP_WEB, 3));
+  for (const k of ["legL", "legR"] as const) out.push(...spWebLimb(c, S[k].knee, S[k].ankle, 0.066, 0.042, `sp-wl${k}`, SP_WEB, 3));
+  out.push(...spider(c, fp(c, 0, 0.745), 0.085, "#14101A", "sp-em"));
+  return out;
+};
+/** A living tendril of the black suit: it grows from a point and writhes with the frame. */
+const tendril = (root: Pt, deg: number, len: number, w: number, f: number, seed: number): Pt[] => {
+  const n = 8;
+  const Lp: Pt[] = [];
+  const Rp: Pt[] = [];
+  let p: Pt = root;
+  for (let i = 0; i <= n; i++) {
+    const t = i / n;
+    const a = (deg * Math.PI) / 180 + Math.sin(f * 0.24 + seed * 1.7 + t * 4.4) * 0.75 * t + Math.sin(f * 0.11 + seed) * 0.2;
+    const r = w * (1 - t) ** 0.8 + 0.006;
+    Lp.push([p[0] - Math.sin(a) * r, p[1] + Math.cos(a) * r]);
+    Rp.push([p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r]);
+    p = [p[0] + (Math.cos(a) * len) / n, p[1] + (Math.sin(a) * len) / n];
+  }
+  return [...Lp, p, ...Rp.reverse()];
+};
+/** The black suit, front view: the big white spider across the chest, white patches on the backs of the hands. */
+const spBlack = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const W = "#F4F6FF";
+  const out: React.ReactNode[] = [...physique(c, SP_BLACK, "#05030C"), ...limbLight(c, SP_BLACK, SP_BLACK, SP_BLACK, SP_BLACK), ...boots(c, SP_BLACK)];
+  out.push(c.detail([fp(c, 0, 0.9), fp(c, 0.2, 0.8), fp(c, 0.15, 0.66), fp(c, 0, 0.5), fp(c, -0.15, 0.66), fp(c, -0.2, 0.8)], W, "bk-body", 0, 1));
+  const legs: [number, number][][] = [[[0.1, 0.84], [0.5, 0.93], [0.98, 0.86]], [[0.12, 0.78], [0.6, 0.78], [1.0, 0.66]], [[0.12, 0.7], [0.6, 0.6], [0.96, 0.42]], [[0.08, 0.62], [0.42, 0.46], [0.66, 0.26]]];
+  for (const sd of [-1, 1]) legs.forEach((lg, i) => out.push(c.detail(brush(lg.map(([u, t]) => fp(c, sd * u, t)), 0.034), W, `bk-leg${i}${sd}`)));
+  for (const k of ["armL", "armR"] as const) {
+    const A = S[k];
+    const m = (t: number): Pt => [A.ha[0] + (A.tip[0] - A.ha[0]) * t, A.ha[1] + (A.tip[1] - A.ha[1]) * t];
+    out.push(c.detail(seg(m(0.05), m(0.8), 0.034, 0.03), W, `bk-hand${k}`, 0, 1));
+  }
+  return out;
+};
+/** The silver Spider-Armor, front view: plates over the chest, shoulders, forearms and shins. x.wind 0..1 cracks it. */
+const spArmor = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const hi = "#F4F7FF";
+  const out: React.ReactNode[] = [
+    ...physique(c, SP_STEEL, "#1A2040"),
+    ...limbLight(c, SP_STEEL, SP_STEEL, SP_STEEL, SP_STEEL),
+    c.detail([sp(-0.11, 1.05), sp(0.11, 1.05), sp(0.09, 0.965), sp(-0.09, 0.965)], SP_STEEL_D, "ar-col", 0.012, 1),
+    ln(c, [fp(c, -0.98, 0.62), fp(c, -0.5, 0.56), fp(c, 0, 0.6), fp(c, 0.5, 0.56), fp(c, 0.98, 0.62)], 0.012, "ar-plate"),
+    ...belt(c, SP_STEEL_D, "#4E5A78"),
+    ...boots(c, SP_STEEL_D),
+  ];
+  for (const k of ["legL", "legR"] as const) {
+    out.push(flare(c, S[k].knee, S[k].ankle, 0.14, 0.8, 0.098, 0.074, SP_STEEL, `ar-shin${k}`), kneeOf(c, k, SP_STEEL_D, 0.075, 0.08));
+    out.push(streak(c, S[k].knee, S[k].ankle, 0.2, 0.7, 0.05, 0.02, hi, `ar-shl${k}`));
+  }
+  for (const k of ["armL", "armR"] as const) {
+    const A = S[k];
+    out.push(flare(c, A.el, A.ha, 0.1, 0.92, 0.086, 0.066, SP_STEEL, `ar-gaunt${k}`));
+    out.push(c.detail(ellipse(A.el[0], A.el[1], 0.058, 0.058, 10), SP_STEEL_D, `ar-el${k}`, 0.011));
+    out.push(c.detail(ellipse(A.sh[0], A.sh[1] + 0.01, 0.135, 0.11, 12), SP_STEEL, `ar-pad${k}`, 0.013));
+    out.push(c.detail(ellipse(A.sh[0] - 0.04, A.sh[1] + 0.045, 0.05, 0.026, 8), hi, `ar-padhi${k}`));
+    out.push(c.detail(ellipse(A.sh[0] + 0.045, A.sh[1] - 0.03, 0.06, 0.05, 8), SP_STEEL_D, `ar-padsh${k}`));
+  }
+  out.push(...spider(c, fp(c, 0, 0.75), 0.125, "#14101A", "ar-em"));
+  // bullet dents and cracks, spreading from the chest
+  const k = Math.max(0, Math.min(1, x.wind));
+  if (k > 0) {
+    const cracks: [number, number][][] = [
+      [[0.34, 0.74], [0.5, 0.82], [0.62, 0.8], [0.8, 0.88]],
+      [[0.34, 0.74], [0.2, 0.62], [0.26, 0.5], [0.1, 0.4]],
+      [[0.34, 0.74], [0.5, 0.62], [0.74, 0.6], [0.86, 0.48]],
+      [[-0.4, 0.5], [-0.2, 0.56], [-0.1, 0.7], [0.1, 0.72]],
+      [[-0.4, 0.5], [-0.56, 0.4], [-0.5, 0.26], [-0.66, 0.2]],
+      [[-0.4, 0.5], [-0.6, 0.62], [-0.56, 0.78], [-0.8, 0.86]],
+      [[0.1, 0.4], [0.2, 0.3], [0.08, 0.22]],
+      [[0.26, 0.5], [0.5, 0.4], [0.6, 0.26]],
+    ];
+    cracks.forEach((cr, i) => {
+      const g = Math.max(0, Math.min(1, k * cracks.length * 0.8 - i * 0.7));
+      if (g <= 0) return;
+      const pts = cr.map(([u, t]) => fp(c, u, t));
+      const cut = Math.max(2, Math.ceil(g * pts.length));
+      out.push(c.detail(brush(pts.slice(0, cut), 0.014), "#14101A", `ar-crack${i}`));
+    });
+    for (const [i, [u, t]] of ([[0.34, 0.74], [-0.4, 0.5]] as [number, number][]).entries()) {
+      if (k < 0.08 + i * 0.3) continue;
+      const p = fp(c, u, t);
+      out.push(c.detail(starburst(p[0], p[1], 0.022, 0.05, 7, `dent${i}`), "#14101A", `ar-dent${i}`));
+    }
+  }
+  return out;
+};
+const SP_STARS: [number, number, number][] = [[-0.62, 0.5, 1], [0.5, 0.46, 0.7], [0.08, 0.4, 0.8], [-0.3, 0.3, 0.6], [0.56, 0.28, 1], [-0.7, 0.2, 0.7], [0.22, 0.16, 0.9], [-0.1, 0.08, 0.6], [0.7, 0.1, 0.6], [-0.42, 0.06, 0.8]];
+const spStar = (c: FigureCtx, p: Pt, r: number, f: number, i: number, key: string): React.ReactNode => {
+  const k = r * (0.72 + 0.28 * Math.sin(f * 0.28 + i * 2.1));
+  return c.detail([[p[0], p[1] + k], [p[0] + k * 0.28, p[1] + k * 0.28], [p[0] + k, p[1]], [p[0] + k * 0.28, p[1] - k * 0.28], [p[0], p[1] - k], [p[0] - k * 0.28, p[1] - k * 0.28], [p[0] - k, p[1]], [p[0] - k * 0.28, p[1] + k * 0.28]], "#EAF6FF", key);
+};
+const limbStars = (c: FigureCtx, a: Pt, b: Pt, f: number, key: string, n: number): React.ReactNode[] =>
+  Array.from({ length: n }, (_, i) => {
+    const t = (i + 0.6) / (n + 0.4);
+    const off = (i % 2 ? 1 : -1) * 0.03;
+    const dx = b[0] - a[0];
+    const dy = b[1] - a[1];
+    const L = Math.hypot(dx, dy) || 1;
+    return spStar(c, [a[0] + dx * t - (dy / L) * off, a[1] + dy * t + (dx / L) * off], 0.017, f, i + key.length, `${key}${i}`);
+  });
+/** The Captain Universe suit, front view: white head, shoulders and chest with the web on them, a field of stars below. */
+const spCosmic = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const web = SP_MASKS.cosmic.web!;
+  const out: React.ReactNode[] = [
+    ...physique(c, SP_NAVY, "#05030C").filter((n) => React.isValidElement(n) && String(n.key) !== "ph-lit1"),
+    ...limbLight(c, SP_NAVY, SP_WHITE, SP_NAVY, SP_WHITE),
+    c.detail([fp(c, -0.5, 1.0), sp(-0.075, 1.05), sp(0.075, 1.05), fp(c, 0.5, 1.0), fp(c, 1.0, 0.93), fp(c, 1.0, 0.74), fp(c, 0.6, 0.64), fp(c, 0.25, 0.59), fp(c, 0, 0.57), fp(c, -0.25, 0.59), fp(c, -0.6, 0.64), fp(c, -1.0, 0.74), fp(c, -1.0, 0.93)], SP_WHITE, "cs-yoke", 0.011, 1),
+    c.detail([fp(c, 0.36, 1.0), fp(c, 0.5, 1.0), fp(c, 1.0, 0.93), fp(c, 1.0, 0.74), fp(c, 0.6, 0.64), fp(c, 0.36, 0.605), fp(c, 0.5, 0.78)], SP_MASKS.cosmic.dk, "cs-yokesh", 0, 1),
+    ...boots(c, SP_WHITE),
+  ];
+  for (const [i, k] of [-0.66, -0.33, 0, 0.33, 0.66].entries()) out.push(c.stroke([0.99, 0.88, 0.76, 0.63].map((t) => fp(c, k * (t > 0.95 ? 0.6 : 1), t + (t < 0.7 ? Math.abs(k) * 0.07 : 0))), SP_WEB_W, `cs-ws${i}`, web));
+  for (const [i, t] of [0.9, 0.78].entries()) {
+    const row: Pt[] = [];
+    for (let j = -3; j <= 3; j++) {
+      row.push(fp(c, (j / 3) * 0.97, t));
+      if (j < 3) row.push(fp(c, (j + 0.5) / 3, t - 0.026));
+    }
+    out.push(c.stroke(row.slice(0, 8), SP_WEB_W * 1.3, `cs-wa${i}`, web), c.stroke(row.slice(5), SP_WEB_W * 1.3, `cs-wb${i}`, web));
+  }
+  for (const k of ["armL", "armR"] as const) {
+    const A = S[k];
+    out.push(c.detail(ellipse(A.sh[0], A.sh[1] + 0.012, 0.1, 0.085, 10), SP_WHITE, `cs-cap${k}`, 0.011));
+    out.push(...limbStars(c, A.sh, A.el, x.f, `cs-as${k}`, 2));
+    out.push(flare(c, A.el, A.ha, 0.02, 0.12, 0.078, 0.072, SP_WHITE, `cs-cuff${k}`));
+  }
+  for (const k of ["legL", "legR"] as const) {
+    out.push(...limbStars(c, S[k].hip, S[k].knee, x.f, `cs-ls${k}`, 3));
+    out.push(flare(c, S[k].knee, S[k].ankle, 0.04, 0.16, 0.095, 0.088, SP_WHITE, `cs-bt${k}`));
+  }
+  SP_STARS.forEach(([u, t, r], i) => out.push(spStar(c, fp(c, u, t), 0.02 * r, x.f, i, `cs-st${i}`)));
+  out.push(...spider(c, fp(c, 0, 0.79), 0.08, SP_NAVY, "cs-em"));
+  return out;
 };
 
 const DEFS: Record<HeroWho, Def> = {
@@ -2502,6 +2896,100 @@ const DEFS: Record<HeroWho, Def> = {
     look: { kind: "civ", torso: "#1E1E28", arm: "#1E1E28", fore: "#1E1E28", hand: GUEST_F_FACE.skin, leg: TUX_TROUSER, shin: TUX_TROUSER, foot: "#0E0E14", skin: GUEST_F_FACE.skin, hair: GUEST_F_FACE.skin, hairStyle: "bald", build: 0.98, shade: "#0A0A12", ...HEAD_FIT },
     over: (c) => dinnerJacket(c, "#1E1E28", "#0C0C12", TUX_TROUSER),
     top: (c, x) => [...drawHeroFront(c, heroFace(GUEST_F_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // Spider-Man in the classic red and blue: webbed red mask, chest, arms and boots, blue sides and legs.
+  spidey: {
+    h: 0.97,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: SP_BLUE, arm: SP_RED, fore: SP_RED, hand: SP_RED, leg: SP_BLUE, shin: SP_RED, foot: SP_RED, skin: SP_RED, hair: SP_RED, hairStyle: "bald", build: 0.98, ...HEAD_FIT },
+    gc: "#F8FAFF",
+    over: (c) => spClassic(c),
+    top: (c, x) => spHead(c, x, SP_MASKS.classic, SP_RED),
+  },
+  // The black suit (the alien one): all black, a big white spider, white eyes. `wind` 0..1 grows its living tendrils.
+  symbiote: {
+    h: 0.97,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: SP_BLACK, arm: SP_BLACK, fore: SP_BLACK, hand: SP_BLACK, leg: SP_BLACK, shin: SP_BLACK, foot: SP_BLACK, skin: SP_BLACK, hair: SP_BLACK, hairStyle: "bald", build: 1.0, shade: "#05030C", ...HEAD_FIT },
+    gc: "#F8FAFF",
+    under: (c, x) => {
+      const k = Math.max(0, Math.min(1.4, x.wind));
+      if (k < 0.03) return [];
+      const sp = c.S.sp;
+      const roots: [Pt, number, number, number][] = [[sp(-0.26, 0.9), 152, 0.75, 1], [sp(0.26, 0.9), 28, 0.8, 2], [sp(-0.2, 0.55), 188, 0.62, 3], [sp(0.2, 0.55), -8, 0.66, 4], [sp(-0.14, 1.0), 112, 0.7, 5], [sp(0.14, 1.0), 66, 0.72, 6], [sp(-0.17, 0.12), 215, 0.55, 7], [sp(0.17, 0.12), -35, 0.58, 8]];
+      return roots.map(([p, deg, len, sd]) => c.shape(tendril(p, deg, len * k, 0.06 * Math.min(1, k * 2), x.f, sd), SP_BLACK, `bk-t${sd}`, { smoothing: 1 }));
+    },
+    over: (c) => spBlack(c),
+    top: (c, x) => spHead(c, x, SP_MASKS.black, SP_BLACK),
+  },
+  // Bag-Man: a spare Fantastic Four suit and a paper bag over the head.
+  bagman: {
+    h: 0.97,
+    arms: [8, 8],
+    stance: { legR: [6, 1], legL: [-6, -1] },
+    look: { ...FOUR, skin: SKIN, hair: SKIN, hairStyle: "bald", build: 0.92, ...HEAD_FIT },
+    mood: "sad",
+    over: (c) => four(c),
+    top: (c, x) => bagHead(c, x),
+    side: {
+      far: (c) => bootOf(c, "legL", dim("#1E3A6A"), dim("#F4F4FA")),
+      over: (c) => {
+        const d = tp(c, 0.8, 0.72);
+        return [
+          ...sideShade(c, "#4A8AD8"),
+          c.detail(band(c, 0.955, 1.04), "#F4F4FA", "s-collar", 0.012),
+          c.detail(ellipse(d[0], d[1], 0.055, 0.1, 14), "#F4F4FA", "s-disc", 0.014),
+          c.stroke([[d[0] + 0.012, d[1] - 0.06], [d[0] + 0.012, d[1] + 0.06], [d[0] - 0.026, d[1] - 0.015], [d[0] + 0.03, d[1] - 0.015]], 0.02, "s-4", "#2A5AB0"),
+          c.detail(band(c, 0.06, 0.16), "#1E3A6A", "s-belt", 0.012),
+          ...bootOf(c, "legR", "#1E3A6A", "#F4F4FA"),
+        ];
+      },
+      top: (c, x) => bagHeadSide(c, x),
+      last: (c) => [cuffOf(c, "armR", "#F4F4FA")],
+    },
+  },
+  // The silver Spider-Armor: heavy plates, a black spider on the chest. `wind` 0..1 dents and cracks it.
+  spiderarmor: {
+    h: 1.0,
+    arms: [16, 16],
+    stance: { legR: [9, 1], legL: [-9, -1] },
+    look: { kind: "civ", torso: SP_STEEL, arm: SP_STEEL, fore: SP_STEEL, hand: "#4E5A78", leg: SP_STEEL, shin: SP_STEEL, foot: SP_STEEL_D, skin: SP_STEEL, hair: SP_STEEL, hairStyle: "bald", build: 1.14, shade: "#1A2040", ...HEAD_FIT },
+    gc: "#F8FAFF",
+    over: (c, x) => spArmor(c, x),
+    top: (c, x) => spHead(c, x, SP_MASKS.armor, SP_STEEL_D),
+  },
+  // Cosmic Spider-Man in the Captain Universe suit: white head, shoulders, gloves and boots, a star field for the rest.
+  cosmic: {
+    h: 0.99,
+    arms: [12, 12],
+    stance: { legR: [8, 1], legL: [-8, -1] },
+    look: { kind: "civ", torso: SP_NAVY, arm: SP_NAVY, fore: SP_WHITE, hand: SP_WHITE, leg: SP_NAVY, shin: SP_WHITE, foot: SP_WHITE, skin: SP_WHITE, hair: SP_WHITE, hairStyle: "bald", build: 1.02, shade: "#05030C", ...HEAD_FIT },
+    gc: "#9FE0FF",
+    over: (c, x) => spCosmic(c, x),
+    top: (c, x) => spHead(c, x, SP_MASKS.cosmic, SP_WHITE),
+    side: {
+      far: (c) => bootOf(c, "legL", mixHex(SP_WHITE, "#3A4478", 0.4)),
+      over: (c, x) => {
+        const S = c.S;
+        const out: React.ReactNode[] = [
+          c.detail([tp(c, 0, 0.95), tp(c, 0.32, 0.97), tp(c, 0.4, 0.5), tp(c, 0.32, 0.04), tp(c, 0, 0.04), tp(c, 0, 0.5)], mixHex(SP_NAVY, "#05030C", 0.45), "s-tsh", 0, 1),
+          c.detail(band(c, 0.68, 1.03), SP_WHITE, "s-yoke", 0.011),
+          c.detail([tp(c, 0, 1.0), tp(c, 0.3, 1.0), tp(c, 0.36, 0.69), tp(c, 0, 0.69)], SP_MASKS.cosmic.dk, "s-yokesh", 0, 1),
+          ...bootOf(c, "legR", SP_WHITE),
+          flare(c, S.legR.knee, S.legR.ankle, 0.04, 0.16, 0.095, 0.088, SP_WHITE, "s-bt"),
+          ...limbStars(c, S.legR.hip, S.legR.knee, x.f, "s-ls", 3),
+        ];
+        ([[0.5, 0.56, 1], [0.8, 0.44, 0.7], [0.3, 0.36, 0.8], [0.66, 0.24, 0.9], [0.4, 0.12, 0.7]] as [number, number, number][]).forEach(([u, t, r], i) => out.push(spStar(c, tp(c, u, t), 0.02 * r, x.f, i, `s-st${i}`)));
+        return out;
+      },
+      top: (c, x) => spHeadSide(c, x, SP_MASKS.cosmic, SP_WHITE),
+      last: (c, x) => {
+        const A = c.S.armR;
+        return [c.detail(ellipse(A.sh[0], A.sh[1] + 0.01, 0.1, 0.09, 10), SP_WHITE, "s-cap", 0.011), ...limbStars(c, A.sh, A.el, x.f, "s-as", 2), flare(c, A.el, A.ha, 0.02, 0.12, 0.078, 0.072, SP_WHITE, "s-cuff")];
+      },
+    },
   },
 };
 
