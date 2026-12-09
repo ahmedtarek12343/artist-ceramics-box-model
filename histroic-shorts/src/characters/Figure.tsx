@@ -105,6 +105,8 @@ export type Look = {
   headLift?: number;
   /** true = the rig draws no head at all (front or profile): the costume's `top` layer draws the whole head and neck. */
   ownHead?: boolean;
+  /** The colour the rig mixes into its drawn shadows (default a warm plum). Very dark costumes need a dark one, or their shadows turn maroon. */
+  shade?: string;
 };
 
 /** Head-space scale and lift for a look: `H` in the figure, `head()` in heroJoints. */
@@ -230,7 +232,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const side = view > 0.5;
   const b = look.build ?? 1;
   const tone = (c: string) => (mono ? mono : stone > 0 ? mixHex(c, mixHex("#9AA0B4", c, 0.08), stone) : c);
-  const dark = (c: string, k = 0.26) => (mono ? mono : mixHex(tone(c), "#7A1038", k * 0.9));
+  const dark = (c: string, k = 0.26) => (mono ? mono : mixHex(tone(c), look.shade ?? "#7A1038", k * 0.9));
   const lite = (c: string, k = 0.22) => (mono ? mono : mixHex(tone(c), "#FFFFFF", k));
   let layer = 0;
   // every fill gets its own thin layer; every outline sits behind ALL fills, so the body has one contour

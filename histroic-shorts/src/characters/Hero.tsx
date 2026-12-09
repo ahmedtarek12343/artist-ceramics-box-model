@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman";
 
 export type HeroProps = {
   who: HeroWho;
@@ -427,8 +427,8 @@ const PLUM_L = "#9A5AB0";
 const fp = (c: FigureCtx, u: number, t: number): Pt => c.S.sp(u * c.edge(t)[1], t);
 const ln = (c: FigureCtx, pts: Pt[], w: number, key: string, color = INKC) => c.detail(brush(pts, w), color, key);
 /** A tight suit's body, front view: a shadow under each pec, the stomach in line, light on the lit (left) side. */
-const physique = (c: FigureCtx, color: string): React.ReactNode[] => {
-  const d = shadeOf(color, 0.52);
+const physique = (c: FigureCtx, color: string, tint = "#3A0A28"): React.ReactNode[] => {
+  const d = mixHex(color, tint, 0.52);
   const l = mixHex(color, "#FFFFFF", 0.26);
   const out: React.ReactNode[] = [
     c.detail([fp(c, -0.86, 0.88), fp(c, -0.42, 0.93), fp(c, -0.2, 0.83), fp(c, -0.5, 0.73), fp(c, -0.86, 0.77)], l, "ph-lit1", 0, 2),
@@ -569,6 +569,137 @@ const capeSideFlow = (c: FigureCtx, x: X, color: string, dark: string): React.Re
     ln(c, [b0, [lerp(b0[0], m1[0], 0.6) + 0.05, lerp(b0[1], m1[1], 0.6) - 0.04], [lerp(m1[0], tA[0], 0.7) + 0.06, lerp(m1[1], tA[1], 0.7)]], 0.011, "s-capef", dark),
     c.detail(brush([b0, m1, tA], 0.022), mixHex(color, "#FFFFFF", 0.3), "s-capehi"),
   ];
+};
+
+// ---- Batman -------------------------------------------------------------------------------------------------
+const BAT_GREY = "#8F99AC";
+const BAT_DARK = "#2C3352";
+/** Batman's shadows go cold and dark (navy), not the cast's warm plum. */
+const BAT_SHADE = "#10142C";
+const BAT_YEL = "#E9B92E";
+const BAT_FACE: HeroFace = { skin: "#E9B48E", iris: "#3A5A8A", brow: "#14101A", hair: "none", hairColor: "#14101A", hairLite: "#3A3A4E", jaw: 1, curl: false };
+/** The bat across his chest, right half in a box about -1..1 wide: ears, the head between them, wings with a scalloped trailing edge, the tail point. */
+const BAT_HALF: Pt[] = [[0, 0.17], [0.045, 0.25], [0.062, 0.38], [0.09, 0.19], [0.34, 0.25], [0.68, 0.33], [1.0, 0.43], [0.93, 0.2], [0.84, 0.0], [0.73, 0.08], [0.6, -0.1], [0.48, -0.01], [0.34, -0.18], [0.22, -0.09], [0, -0.42]];
+export const BAT_SIGN: Pt[] = [...BAT_HALF, ...mirX(BAT_HALF).slice(1, -1)];
+/** A quadratic curve from a (control m) to b, n segments. */
+const qcurve = (a: Pt, m: Pt, b: Pt, n: number): Pt[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const u = 1 - t;
+    return [u * u * a[0] + 2 * u * t * m[0] + t * t * b[0], u * u * a[1] + 2 * u * t * m[1] + t * t * b[1]] as Pt;
+  });
+/** Batman's cape from the front: long, the hem cut into scallops between seven points. It breathes, rolls and opens in the wind like capeFlow. */
+const batCape = (c: FigureCtx, x: X, color: string, wide: number, inner: string): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const sw = x.L.sway * 0.035;
+  const t = x.f * 0.17;
+  const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.03 * a * (1 + 2 * x.wind);
+  const w = wide * (1 + 0.12 * x.wind);
+  const dark = mixHex(color, "#05030C", 0.42);
+  const tips: Pt[] = [0.76, 0.5, 0.25, 0, -0.25, -0.5, -0.76].map((u, i) => [u * w + sw * (1 + Math.abs(u)) + wv(0.9 + i * 0.8, 1 + Math.abs(u)), -0.03 + 0.09 * u * u + wv(2 + i * 0.8, 0.7)] as Pt);
+  const hem: Pt[] = [];
+  tips.forEach((a, i) => {
+    hem.push(a);
+    const b = tips[i + 1];
+    if (b) for (const k of [0.15, 0.35, 0.5, 0.65, 0.85]) hem.push([lerp(a[0], b[0], k), lerp(a[1], b[1], k) + 0.12 * Math.sin(Math.PI * k) ** 0.75]);
+  });
+  const shR = sp(0.34, 0.98);
+  const shL = sp(-0.34, 0.98);
+  const right = qcurve(shR, [0.7 * w + sw + wv(0), 0.74], tips[0], 7).slice(1, -1);
+  const left = qcurve(tips[6], [-0.7 * w + sw + wv(7.4), 0.74], shL, 7).slice(1, -1);
+  const mid = hem.filter((p) => Math.abs(p[0] - sw) < 0.36 * w).map(([px, py]) => [px, py + 0.035] as Pt);
+  return [
+    c.shape([shL, shR, ...right, ...hem, ...left], color, "cape"),
+    // the far half in shadow, the inside of the cape between the legs
+    c.detail([sp(0.18, 0.92), ...right, ...hem.filter((p) => p[0] > 0.36 * w + sw), [0.4 * w + sw, 0.5]], dark, "capesh", 0, 1),
+    c.detail([sp(-0.24, 0.34), sp(0.24, 0.34), [0.36 * w + sw, 0.3], ...mid, [-0.36 * w + sw, 0.3]], inner, "capein", 0, 1),
+    // folds hanging from the shoulders, light down the near edge
+    ln(c, [sp(-0.3, 0.9), [-0.5 * w + sw + wv(7), 0.5], [-0.52 * w + sw + wv(6.2, 1.4), 0.14]], 0.012, "capef1", dark),
+    ln(c, [sp(-0.33, 0.8), [-0.34 * w + sw + wv(5.2), 0.44], [-0.27 * w + sw + wv(5.6, 1.2), 0.16]], 0.009, "capef2", dark),
+    ln(c, [sp(0.3, 0.88), [0.52 * w + sw + wv(1.2), 0.5], [0.54 * w + sw + wv(1.8, 1.4), 0.14]], 0.011, "capef3", mixHex(dark, "#000000", 0.3)),
+    c.detail(brush([sp(-0.335, 0.95), ...left.slice().reverse()], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
+    c.detail(brush([sp(0.335, 0.95), ...right], 0.014), mixHex(color, "#BFD0FF", 0.28), "caperim"),
+  ];
+};
+/** Three fins on the outside of a gauntlet, raking back toward the elbow (front view). */
+const finsOf = (c: FigureCtx, k: "armL" | "armR", color: string): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const A = c.S[k];
+  const dx = A.ha[0] - A.el[0];
+  const dy = A.ha[1] - A.el[1];
+  const l = Math.hypot(dx, dy) || 1;
+  let n: Pt = [-dy / l, dx / l];
+  if ((A.el[0] + dx * 0.5 - c.S.hip[0]) * n[0] < 0) n = [-n[0], -n[1]];
+  const at = (t: number, o: number): Pt => [A.el[0] + dx * t + n[0] * o, A.el[1] + dy * t + n[1] * o];
+  return [0.3, 0.48, 0.66].map((t, i) => c.shape([at(t, 0.035), at(t - 0.11, 0.122 - i * 0.01), at(t + 0.12, 0.03)], color, `fin${k}${i}`));
+};
+/** The utility belt: a yellow band, three pouches a side, a plain buckle. */
+const utilityBelt = (c: FigureCtx): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const yd = shadeOf(BAT_YEL, 0.32);
+  const out: React.ReactNode[] = [
+    c.detail([sp(-0.205, 0.2), sp(0.205, 0.2), sp(0.2, 0.09), sp(-0.2, 0.09)], BAT_YEL, "ub", 0.012, 1),
+    c.detail([sp(0.1, 0.196), sp(0.203, 0.196), sp(0.198, 0.094), sp(0.1, 0.094)], yd, "ubsh", 0, 1),
+  ];
+  for (const s of [-1, 1])
+    for (const [i, u] of [0.075, 0.13, 0.185].entries()) {
+      const [px, py] = sp(s * u, 0.13);
+      out.push(c.detail([[px - 0.022, py + 0.05], [px + 0.022, py + 0.05], [px + 0.024, py - 0.045], [px - 0.024, py - 0.045]], BAT_YEL, `pouch${s}${i}`, 0.01, 1));
+      out.push(c.detail([[px + 0.004, py + 0.046], [px + 0.02, py + 0.046], [px + 0.021, py - 0.04], [px + 0.004, py - 0.04]], yd, `pouchsh${s}${i}`));
+      out.push(c.stroke([[px - 0.02, py + 0.022], [px + 0.02, py + 0.022]], 0.008, `pouchfl${s}${i}`, yd));
+    }
+  const [bx, by] = sp(0, 0.145);
+  out.push(c.detail([[bx - 0.04, by + 0.045], [bx + 0.04, by + 0.045], [bx + 0.042, by - 0.045], [bx - 0.042, by - 0.045]], "#F6D660", "ubk", 0.012, 1));
+  return out;
+};
+/** The white lenses for each mood: the top edge (inner to outer), the bottom edge (outer to inner) and the cowl's hard brow ridge over them. */
+const BAT_LENS: Record<string, { top: Pt[]; bot: Pt[]; ridge: Pt[] }> = {
+  neutral: { top: [[0.03, 0.262], [0.07, 0.277], [0.112, 0.287], [0.152, 0.292]], bot: [[0.158, 0.283], [0.13, 0.262], [0.085, 0.25], [0.046, 0.252]], ridge: [[0.014, 0.262], [0.08, 0.29], [0.17, 0.304]] },
+  angry: { top: [[0.03, 0.25], [0.07, 0.268], [0.112, 0.281], [0.152, 0.289]], bot: [[0.158, 0.279], [0.13, 0.258], [0.085, 0.246], [0.046, 0.245]], ridge: [[0.01, 0.246], [0.08, 0.282], [0.172, 0.302]] },
+  wide: { top: [[0.03, 0.272], [0.07, 0.293], [0.112, 0.302], [0.152, 0.3]], bot: [[0.158, 0.287], [0.135, 0.258], [0.088, 0.243], [0.046, 0.25]], ridge: [[0.016, 0.282], [0.088, 0.312], [0.168, 0.31]] },
+  sad: { top: [[0.03, 0.276], [0.07, 0.283], [0.112, 0.283], [0.152, 0.272]], bot: [[0.156, 0.262], [0.13, 0.25], [0.085, 0.246], [0.046, 0.256]], ridge: [[0.016, 0.288], [0.088, 0.294], [0.168, 0.278]] },
+};
+/** Batman's head, front view: the cowl over the skull, the sides of the face and the neck, two pointed ears, white lenses
+ *  under a hard brow, and the open lower face with the shared hero mouth (so moods and expressions still act). */
+const batHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const lite = mixHex(BAT_DARK, "#FFFFFF", 0.3);
+  const dk = mixHex(BAT_DARK, "#05030C", 0.45);
+  const out: React.ReactNode[] = [];
+  // the ears keep sharp tips; their bases sink into the dome, so cowl and ears share one outline
+  for (const s of [-1, 1]) {
+    const E: Pt[] = [[0.1, 0.45], [0.122, 0.56], [0.15, 0.68], [0.166, 0.57], [0.184, 0.41]];
+    out.push(c.shape(H(s > 0 ? E : mirX(E)), BAT_DARK, `bt-ear${s}`));
+  }
+  const R: Pt[] = [[0, 0.522], [0.075, 0.515], [0.135, 0.488], [0.178, 0.425], [0.196, 0.33], [0.194, 0.22], [0.18, 0.12], [0.156, 0.035], [0.13, -0.035], [0.14, nb + 0.03], [0.07, nb - 0.004], [0, nb - 0.012]];
+  out.push(c.shape(H([...R, ...mirX(R).slice(1, -1)]), BAT_DARK, "bt-cowl", { smoothing: 1 }));
+  out.push(c.detail(H([[0.07, 0.505], [0.135, 0.48], [0.176, 0.42], [0.193, 0.33], [0.19, 0.22], [0.176, 0.12], [0.152, 0.04], [0.128, -0.03], [0.136, nb + 0.03], [0.1, nb + 0.01], [0.11, 0.0], [0.15, 0.1], [0.165, 0.2], [0.168, 0.33], [0.15, 0.42]]), dk, "bt-cowlsh", 0, 1));
+  out.push(c.detail(H([[-0.15, 0.4], [-0.12, 0.46], [-0.06, 0.495], [-0.02, 0.5], [-0.08, 0.47], [-0.13, 0.42], [-0.16, 0.33], [-0.17, 0.3]]), lite, "bt-cowlhi", 0, 2));
+  out.push(c.detail(H([[-0.126, 0.5], [-0.143, 0.62], [-0.137, 0.5]]), lite, "bt-earhi"));
+  // the open lower face, the cowl's shadow along its top edge
+  const O: Pt[] = [[0, 0.17], [0.03, 0.168], [0.052, 0.182], [0.095, 0.2], [0.135, 0.196], [0.156, 0.168], [0.16, 0.12], [0.15, 0.07], [0.12, 0.028], [0.07, 0.003], [0, -0.006]];
+  const sk = BAT_FACE.skin;
+  const sh = (k: number) => mixHex(sk, "#6A1E38", k);
+  out.push(c.detail(H([...O, ...mirX(O).slice(1, -1)]), sk, "bt-face", 0.014, 1));
+  out.push(c.detail(H([[0.1, 0.198], [0.135, 0.195], [0.155, 0.166], [0.159, 0.12], [0.149, 0.07], [0.12, 0.03], [0.07, 0.005], [0.03, 0.004], [0.08, 0.05], [0.105, 0.1], [0.11, 0.16]]), sh(0.2), "bt-facesh", 0, 1));
+  out.push(c.detail(H([[-0.15, 0.168], [-0.13, 0.19], [-0.095, 0.196], [-0.052, 0.178], [-0.03, 0.164], [0, 0.166], [0.03, 0.164], [0.052, 0.178], [0.095, 0.196], [0.13, 0.19], [0.15, 0.168], [0.13, 0.17], [0.095, 0.176], [0.052, 0.158], [0.03, 0.152], [0, 0.154], [-0.03, 0.152], [-0.052, 0.158], [-0.095, 0.176], [-0.13, 0.17]]), sh(0.36), "bt-rim", 0, 1));
+  // mouth, nose tip and chin from the shared hero face
+  const keep = new Set(["h-nose", "h-undernose", "h-mouth", "h-lipU", "h-lipL", "h-underlip", "h-teeth", "h-tongue", "h-teethl", "h-chin", "h-cleft"]);
+  out.push(...drawHeroFront(c, heroFace(BAT_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")).filter((n) => React.isValidElement(n) && (keep.has(String(n.key)) || String(n.key).startsWith("h-tooth") || String(n.key).startsWith("h-fold"))));
+  // white lenses under the brow ridge; a blink narrows them to slits
+  const mood = x.expr === "grit" || x.expr === "shout" ? "angry" : x.expr === "pain" ? "sad" : x.mood in BAT_LENS ? x.mood : "neutral";
+  const Lz = BAT_LENS[mood];
+  const sq = (1 - 0.9 * x.L.blink) * (x.expr === "pain" ? 0.55 : 1);
+  const P = [...Lz.top, ...Lz.bot];
+  const yc = P.reduce((a, p) => a + p[1], 0) / P.length;
+  const lens = P.map(([px, py]) => [px, yc + (py - yc) * sq] as Pt);
+  for (const s of [-1, 1]) {
+    out.push(c.detail(H(s > 0 ? lens : mirX(lens)), "#F4F6FF", `bt-lens${s}`, 0.011, 1));
+    out.push(c.detail(H(brush(s > 0 ? Lz.ridge : mirX(Lz.ridge), 0.022)), INKC, `bt-ridge${s}`));
+  }
+  out.push(c.detail(H(brush([[-0.012, 0.25], [-0.016, 0.205], [-0.03, 0.182]], 0.006)), lite, "bt-nose"));
+  return out;
 };
 
 const DEFS: Record<HeroWho, Def> = {
@@ -1885,6 +2016,34 @@ const DEFS: Record<HeroWho, Def> = {
       ];
     },
     top: (c, x) => [...drawHeroFront(c, heroFace(XAV_FACE, { ...x, glow: 0 }, "#8AD8FF", "#FFFFFF"))],
+  },
+  // Batman: grey suit, the black bat across the chest, the yellow utility belt; a blue-black cowl with ears and white
+  // lenses, finned gauntlets, boots and a long scalloped cape.
+  batman: {
+    h: 1.06,
+    arms: [12, 12],
+    stance: { legR: [9, 1], legL: [-9, -1] },
+    look: { kind: "civ", torso: BAT_GREY, arm: BAT_GREY, fore: BAT_DARK, hand: BAT_DARK, leg: BAT_GREY, shin: BAT_DARK, foot: BAT_DARK, skin: BAT_FACE.skin, hair: BAT_FACE.skin, hairStyle: "bald", build: 1.15, shade: BAT_SHADE, ...HEAD_FIT },
+    gc: "#F4F6FF",
+    under: (c, x) => batCape(c, x, BAT_DARK, 1.2, mixHex(BAT_DARK, "#05030C", 0.55)),
+    over: (c) => {
+      const S = c.S;
+      return [
+        ...physique(c, BAT_GREY, BAT_SHADE),
+        ...limbLight(c, BAT_GREY, BAT_DARK, BAT_GREY, BAT_DARK),
+        ...boots(c, BAT_DARK),
+        flare(c, S.legL.knee, S.legL.ankle, 0.04, 0.18, 0.11, 0.095, BAT_DARK, "bcL"),
+        flare(c, S.legR.knee, S.legR.ankle, 0.04, 0.18, 0.11, 0.095, BAT_DARK, "bcR"),
+        flare(c, S.armL.el, S.armL.ha, 0.0, 0.14, 0.09, 0.08, BAT_DARK, "gcL"),
+        flare(c, S.armR.el, S.armR.ha, 0.0, 0.14, 0.09, 0.08, BAT_DARK, "gcR"),
+        ...finsOf(c, "armL", BAT_DARK),
+        ...finsOf(c, "armR", BAT_DARK),
+        ...utilityBelt(c),
+        c.detail(BAT_SIGN.map(([u, t]) => fp(c, u * 0.7, 0.76 + t * 0.21)), "#16141C", "batsign", 0.006),
+        ...capeYoke(c, BAT_DARK, mixHex(BAT_DARK, "#05030C", 0.4)),
+      ];
+    },
+    top: (c, x) => batHead(c, x),
   },
 };
 
