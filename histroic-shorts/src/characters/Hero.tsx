@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold";
 
 export type HeroProps = {
   who: HeroWho;
@@ -320,11 +320,11 @@ const beard = (c: FigureCtx, color: string, full: boolean): React.ReactNode[] =>
     ? c.detail(c.H([[-0.158, 0.2], [-0.14, 0.09], [-0.085, 0.0], [0, -0.035], [0.085, 0.0], [0.14, 0.09], [0.158, 0.2], [0.112, 0.12], [0.07, 0.07], [0.035, 0.062], [0, 0.045], [-0.035, 0.062], [-0.07, 0.07], [-0.112, 0.12]]), color, "beard", 0, 1)
     : c.detail(c.H([[-0.066, 0.08], [-0.07, 0.04], [-0.04, 0.004], [0, -0.008], [0.04, 0.004], [0.07, 0.04], [0.066, 0.08], [0.045, 0.05], [0.02, 0.058], [0, 0.04], [-0.02, 0.058], [-0.045, 0.05]]), color, "beard", 0, 1),
 ];
-const torsoShade = (c: FigureCtx, color: string): React.ReactNode => {
+const torsoShade = (c: FigureCtx, color: string, tint = "#3A0A28"): React.ReactNode => {
   // shade on the right, a strip of light on the left
   const sp = c.S.sp;
   return [
-    c.detail([sp(0.1, 0.94), sp(0.27, 0.86), sp(0.2, 0.5), sp(0.16, 0.08), sp(0.08, 0.08), sp(0.12, 0.5)], shadeOf(color, 0.42), "tsh", 0, 1),
+    c.detail([sp(0.1, 0.94), sp(0.27, 0.86), sp(0.2, 0.5), sp(0.16, 0.08), sp(0.08, 0.08), sp(0.12, 0.5)], mixHex(color, tint, 0.42), "tsh", 0, 1),
     c.detail([sp(-0.26, 0.86), sp(-0.19, 0.5), sp(-0.15, 0.24), sp(-0.12, 0.24), sp(-0.15, 0.5), sp(-0.2, 0.84)], mixHex(color, "#FFFFFF", 0.22), "tlit", 0, 1),
   ];
 };
@@ -700,6 +700,89 @@ const batHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   }
   out.push(c.detail(H(brush([[-0.012, 0.25], [-0.016, 0.205], [-0.03, 0.182]], 0.006)), lite, "bt-nose"));
   return out;
+};
+
+// ---- The Joker -----------------------------------------------------------------------------------------------
+const JK_PURPLE = "#6B2D8F";
+const JK_PURPLE_D = "#4A1C66";
+const JK_TROUSER = "#5C2680";
+const JK_GREEN = "#3C9A48";
+const JOKER_FACE: HeroFace = { skin: "#F2F0EA", iris: "#3FAE4A", brow: "#1E5A2A", hair: "spike", hairColor: "#3E9E3A", hairLite: "#8ADA6A", hairDark: "#1E5A22", jaw: 0.1, curl: false };
+/** The Joker's grin, cheek to cheek: red lips round a row of teeth. When he shouts it opens into a laugh. */
+const jokerGrin = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const laugh = x.expr === "shout";
+  const RED = "#C8202E";
+  const sh = mixHex(JOKER_FACE.skin, "#6A1E38", 0.42);
+  const top: Pt[] = [[-0.118, 0.13], [-0.085, 0.108], [-0.04, 0.097], [0, 0.094], [0.04, 0.097], [0.085, 0.108], [0.118, 0.13]];
+  const bot: Pt[] = laugh
+    ? [[0.1, 0.1], [0.07, 0.05], [0.03, 0.024], [0, 0.02], [-0.03, 0.024], [-0.07, 0.05], [-0.1, 0.1]]
+    : [[0.104, 0.112], [0.075, 0.077], [0.035, 0.06], [0, 0.057], [-0.035, 0.06], [-0.075, 0.077], [-0.104, 0.112]];
+  const out: React.ReactNode[] = [c.detail(H([...top, ...bot]), laugh ? "#4A0E1A" : "#FFFFFF", "jk-mouth", 0.012, 1)];
+  if (laugh) {
+    out.push(c.detail(H([...top, [0.1, 0.116], [0.06, 0.09], [0, 0.084], [-0.06, 0.09], [-0.1, 0.116]]), "#FFFFFF", "jk-teethU"));
+    out.push(c.detail(H(ellipse(0, 0.04, 0.042, 0.016, 10)), "#D8505E", "jk-tongue"));
+  } else {
+    out.push(c.detail(H(brush([[-0.1, 0.114], [-0.05, 0.086], [0, 0.08], [0.05, 0.086], [0.1, 0.114]], 0.005)), "#8A8090", "jk-teethl"));
+    for (const [i, tx] of [-0.08, -0.056, -0.032, -0.01, 0.012, 0.034, 0.058, 0.082].entries()) {
+      const y1 = 0.094 + 0.03 * (tx / 0.118) ** 2;
+      const y0 = 0.057 + 0.05 * (tx / 0.104) ** 2;
+      out.push(c.detail(H(brush([[tx, y1], [tx * 1.02, y0]], 0.004)), "#9A90A0", `jk-tooth${i}`));
+    }
+  }
+  // red lips, thick along the top, curling up into the cheeks
+  out.push(c.detail(H(brush([[-0.134, 0.146], ...top, [0.134, 0.146]], 0.022)), RED, "jk-lipU"));
+  out.push(c.detail(H(brush([[0.126, 0.13], ...bot, [-0.126, 0.13]], 0.016)), RED, "jk-lipL"));
+  for (const s of [-1, 1]) out.push(c.detail(H(brush(([[0.13, 0.11], [0.142, 0.14], [0.136, 0.18]] as Pt[]).map(([px, py]) => [s * px, py] as Pt), 0.007)), sh, `jk-crease${s}`));
+  return out;
+};
+const JK_MOUTH = new Set(["h-mouth", "h-lipU", "h-lipL", "h-underlip", "h-teeth", "h-tongue", "h-teethl"]);
+const jokerHead = (c: FigureCtx, x: X): React.ReactNode[] => [
+  ...drawHeroFront(c, heroFace(JOKER_FACE, { ...x, glow: 0 }, "#8AFF6A", "#FFFFFF")).filter((n) => !(React.isValidElement(n) && (JK_MOUTH.has(String(n.key)) || String(n.key).startsWith("h-tooth") || String(n.key).startsWith("h-fold")))),
+  ...jokerGrin(c, x),
+];
+/** The squirting flower in his buttonhole. */
+const lapelFlower = (c: FigureCtx, at: Pt): React.ReactNode[] => [
+  ...[0, 1, 2, 3, 4].map((i) => {
+    const a = (i / 5) * Math.PI * 2 + 0.3;
+    return c.detail(ellipse(at[0] + Math.cos(a) * 0.022, at[1] + Math.sin(a) * 0.022, 0.017, 0.017, 8), "#F6F2FF", `fl${i}`, 0.006);
+  }),
+  c.detail(ellipse(at[0], at[1], 0.013, 0.013, 8), "#F2C230", "flc", 0.006),
+];
+
+// ---- Bruce Wayne ---------------------------------------------------------------------------------------------
+const BRUCE_FACE: HeroFace = { skin: BAT_FACE.skin, iris: "#3A6AB8", brow: "#16121E", hair: "super", hairColor: "#17141E", hairLite: "#4E4E66", hairDark: "#08060C", jaw: 1, curl: false };
+/** Bruce years on, as The Dark Knight Rises opens: greying, lined, leaning on a cane. */
+const BRUCE_OLD_FACE: HeroFace = { ...BRUCE_FACE, hairColor: "#2E2C36", hairLite: "#9A9AAC", hairDark: "#16141C", age: 0.6 };
+const TUX = "#262633";
+const TUX_TROUSER = "#16161E";
+/** A champagne flute held upright in the right hand (front view). */
+const flute = (c: FigureCtx): React.ReactNode[] => {
+  const A = c.S.armR;
+  const hx = (A.ha[0] + A.tip[0]) / 2;
+  const hy = (A.ha[1] + A.tip[1]) / 2;
+  const glass = "#E4ECF6";
+  return [
+    c.shape([[hx - 0.045, hy - 0.06], [hx + 0.045, hy - 0.06], [hx + 0.04, hy - 0.078], [hx - 0.04, hy - 0.078]], glass, "fl-base"),
+    c.shape(seg([hx, hy - 0.065], [hx, hy + 0.1], 0.008), glass, "fl-stem"),
+    c.shape([[hx - 0.03, hy + 0.1], [hx + 0.03, hy + 0.1], [hx + 0.04, hy + 0.33], [hx - 0.04, hy + 0.33]], glass, "fl-bowl", { smoothing: 1 }),
+    c.detail([[hx - 0.028, hy + 0.11], [hx + 0.028, hy + 0.11], [hx + 0.036, hy + 0.27], [hx - 0.036, hy + 0.27]], "#F2D46A", "fl-wine"),
+    c.detail(brush([[hx - 0.02, hy + 0.14], [hx - 0.026, hy + 0.3]], 0.008), "#FFFFFF", "fl-hi"),
+  ];
+};
+/** A walking cane in the right hand, down to the floor, the crook over the hand (front view). */
+const cane = (c: FigureCtx, skin: string): React.ReactNode[] => {
+  const A = c.S.armR;
+  const gx = (A.ha[0] + A.tip[0]) / 2;
+  const gy = (A.ha[1] + A.tip[1]) / 2;
+  const wood = "#4A2E1C";
+  return [
+    c.shape(seg([gx, gy + 0.06], [gx + 0.05, 0.0], 0.018, 0.015), wood, "cane"),
+    c.shape(brush([[gx, gy + 0.05], [gx - 0.006, gy + 0.13], [gx - 0.05, gy + 0.16], [gx - 0.095, gy + 0.12]], () => 0.034, 2), wood, "cane-crook"),
+    c.detail(brush([[gx - 0.006, gy - 0.05], [gx + 0.04, 0.12]], 0.008), "#7A5236", "cane-hi"),
+    c.detail([[gx - 0.038, gy + 0.035], [gx + 0.034, gy + 0.035], [gx + 0.036, gy - 0.035], [gx - 0.04, gy - 0.035]], skin, "cane-grip", 0.008, 1),
+    ...[-0.012, 0.008].map((dy, i) => c.stroke([[gx - 0.03, gy + dy], [gx + 0.028, gy + dy]], 0.006, `cane-fg${i}`, mixHex(skin, "#6A1E38", 0.45))),
+  ];
 };
 
 const DEFS: Record<HeroWho, Def> = {
@@ -2044,6 +2127,93 @@ const DEFS: Record<HeroWho, Def> = {
       ];
     },
     top: (c, x) => batHead(c, x),
+  },
+  // The Joker: purple suit, green waistcoat, white shirt and orange tie, a flower in the buttonhole; chalk-white skin,
+  // green hair swept back, a red grin from cheek to cheek.
+  joker: {
+    h: 1.04,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    mood: "smirk",
+    look: { kind: "civ", torso: JK_PURPLE, arm: JK_PURPLE, fore: JK_PURPLE, hand: JOKER_FACE.skin, leg: JK_TROUSER, shin: JK_TROUSER, foot: "#2A1E30", skin: JOKER_FACE.skin, hair: JOKER_FACE.skin, hairStyle: "bald", build: 0.88, ...HEAD_FIT },
+    gc: "#8AFF6A",
+    over: (c) => {
+      const sp = c.S.sp;
+      const W = "#F2F0E6";
+      return [
+        torsoShade(c, JK_PURPLE),
+        // the green waistcoat, pointed at the bottom, buttoned down the front
+        c.detail([sp(-0.15, 0.96), sp(0.15, 0.96), sp(0.14, 0.14), sp(0.07, 0.07), sp(0, 0.1), sp(-0.07, 0.07), sp(-0.14, 0.14)], JK_GREEN, "jk-vest", 0.01, 1),
+        c.detail([sp(0.05, 0.96), sp(0.15, 0.96), sp(0.14, 0.14), sp(0.07, 0.07), sp(0.05, 0.09)], shadeOf(JK_GREEN, 0.3), "jk-vestsh", 0, 1),
+        // white shirt and the orange tie in the waistcoat's V
+        c.detail([sp(-0.08, 1.03), sp(0.08, 1.03), sp(0, 0.64)], W, "jk-shirt", 0.01, 0),
+        c.detail([sp(-0.024, 1.0), sp(0.024, 1.0), sp(0.03, 0.8), sp(0, 0.72), sp(-0.03, 0.8)], "#F08A24", "jk-tie", 0.008, 1),
+        ...[0.56, 0.44, 0.32, 0.2].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.012, 0.012, 8), "#1E5A22", `jk-btn${i}`)),
+        // the open jacket: peaked lapels, the fronts hanging past the hips
+        ...[-1, 1].flatMap((sd) => [
+          c.detail([sp(sd * 0.08, 1.04), sp(sd * 0.25, 0.97), sp(sd * 0.2, 0.86), sp(sd * 0.24, 0.8), sp(sd * 0.15, 0.5)], JK_PURPLE_D, `jk-lapel${sd}`, 0.01, 0),
+          c.detail([sp(sd * 0.14, 0.5), sp(sd * 0.21, 0.5), sp(sd * 0.22, 0.16), sp(sd * 0.24, -0.12), sp(sd * 0.12, -0.1), sp(sd * 0.13, 0.2)], sd > 0 ? shadeOf(JK_PURPLE, 0.3) : JK_PURPLE, `jk-front${sd}`, 0.01, 1),
+          c.stroke([sp(sd * 0.15, 0.95), sp(sd * 0.14, 0.5), sp(sd * 0.13, 0.2), sp(sd * 0.12, -0.1)], 0.01, `jk-edge${sd}`, INKC),
+        ]),
+        ...lapelFlower(c, sp(-0.17, 0.8)),
+        ...cuffs(c, W),
+        ...boots(c, "#2A1E30", undefined, JK_TROUSER),
+      ];
+    },
+    top: (c, x) => jokerHead(c, x),
+  },
+  // Bruce Wayne at a party: black dinner jacket with satin lapels, white shirt and studs, bow tie, a champagne flute.
+  bruce: {
+    h: 1.04,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: TUX, arm: TUX, fore: TUX, hand: BRUCE_FACE.skin, leg: TUX_TROUSER, shin: TUX_TROUSER, foot: "#0E0E14", skin: BRUCE_FACE.skin, hair: BRUCE_FACE.skin, hairStyle: "bald", build: 1.06, shade: "#05030C", ...HEAD_FIT },
+    gc: "#A8DCFF",
+    over: (c) => {
+      const sp = c.S.sp;
+      const W = "#F4F4F8";
+      const sat = "#3C3C56";
+      return [
+        torsoShade(c, TUX, "#000000"),
+        // the shirt front in the jacket's deep V, three studs, the bow tie
+        c.detail([sp(-0.1, 1.03), sp(0.1, 1.03), sp(0.035, 0.42), sp(-0.035, 0.42)], W, "bw-shirt", 0.01, 0),
+        c.detail([sp(0.025, 1.02), sp(0.09, 1.02), sp(0.03, 0.44), sp(0.012, 0.44)], "#D4D8E4", "bw-shirtsh", 0, 0),
+        ...[0.86, 0.74, 0.62].map((t, i) => c.detail(ellipse(sp(0, t)[0], sp(0, t)[1], 0.009, 0.009, 6), INKC, `bw-stud${i}`)),
+        ...[-1, 1].map((sd) => c.detail([sp(0, 0.99), sp(sd * 0.075, 1.02), sp(sd * 0.075, 0.955)], INKC, `bw-bow${sd}`)),
+        c.detail(ellipse(sp(0, 0.988)[0], sp(0, 0.988)[1], 0.016, 0.018, 8), INKC, "bw-knot"),
+        // satin lapels with a sheen, a white pocket square
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.04), sp(sd * 0.24, 0.97), sp(sd * 0.21, 0.86), sp(sd * 0.04, 0.42)], sat, `bw-lapel${sd}`, 0.01, 0)),
+        c.detail(brush([sp(-0.21, 0.94), sp(-0.12, 0.66)], 0.012), mixHex(sat, "#FFFFFF", 0.3), "bw-sheen"),
+        c.detail([sp(-0.2, 0.7), sp(-0.12, 0.7), sp(-0.15, 0.755), sp(-0.17, 0.74)], W, "bw-pocket", 0.006, 0),
+        // one button at the waist, the fronts parting below it over the hips
+        c.detail(ellipse(sp(0, 0.4)[0], sp(0, 0.4)[1], 0.014, 0.014, 8), sat, "bw-btn", 0.006),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 0.4), sp(sd * 0.205, 0.4), sp(sd * 0.215, 0.16), sp(sd * 0.225, -0.08), sp(sd * 0.04, -0.06), sp(0, 0.38)], sd > 0 ? mixHex(TUX, "#000000", 0.3) : TUX, `bw-hem${sd}`, 0.01, 1)),
+        ...cuffs(c, W),
+        ...boots(c, "#0E0E14", undefined, TUX_TROUSER),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(BRUCE_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? flute(c) : [])],
+  },
+  // Bruce years later (our own take on The Dark Knight Rises' opening): a dark sweater over a shirt, greying, a cane.
+  bruceold: {
+    h: 1.04,
+    arms: [10, 14],
+    stance: { legR: [8, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: "#454857", arm: "#454857", fore: "#454857", hand: BRUCE_FACE.skin, leg: "#2C2E38", shin: "#2C2E38", foot: "#1E1A18", skin: BRUCE_FACE.skin, hair: BRUCE_FACE.skin, hairStyle: "bald", build: 1.02, shade: "#10121C", ...HEAD_FIT },
+    gc: "#A8DCFF",
+    over: (c) => {
+      const sp = c.S.sp;
+      const SW = "#454857";
+      return [
+        torsoShade(c, SW, "#10121C"),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.015, 1.045), sp(sd * 0.12, 1.035), sp(sd * 0.085, 0.95)], "#C8D4E4", `bo-col${sd}`, 0.008, 0)),
+        c.detail(band(c, 0.03, 0.12), mixHex(SW, "#10121C", 0.25), "bo-rib", 0.008),
+        ...[-0.12, -0.06, 0, 0.06, 0.12].map((dx, i) => c.stroke([sp(dx, 0.11), sp(dx, 0.04)], 0.005, `bo-ribl${i}`, mixHex(SW, "#10121C", 0.5))),
+        ...cuffs(c, mixHex(SW, "#10121C", 0.25)),
+        ...boots(c, "#1E1A18", undefined, "#2C2E38"),
+      ];
+    },
+    top: (c, x) => [...drawHeroFront(c, heroFace(BRUCE_OLD_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? cane(c, BRUCE_FACE.skin) : [])],
   },
 };
 
