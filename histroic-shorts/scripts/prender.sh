@@ -43,7 +43,7 @@ for i in $(seq 0 $((N - 1))); do echo "file 'part$i.mp4'" >> "$WORK/list.txt"; d
 ffmpeg -y -loglevel error -f concat -safe 0 -i "$WORK/list.txt" -i "$WAV" \
   -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 320k -af apad -shortest -movflags +faststart "$OUT"
 
-GOT=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$OUT")
+GOT=$(ffprobe -v error -count_packets -select_streams v:0 -show_entries stream=nb_read_packets -of csv=p=0 "$OUT" | tr -dc 0-9)
 echo "$OUT: $GOT / $TOTAL frames"
 [ "$GOT" = "$TOTAL" ] || { echo "frame count mismatch"; exit 1; }
 rm -rf "$WORK"
