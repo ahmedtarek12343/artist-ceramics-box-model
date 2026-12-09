@@ -1,0 +1,16 @@
+{
+  "title": "Why everyone wants to be Batman",
+  "tempo": 1.1,
+  "maxPause": 0.17,
+  "characterVoiceFx": false,
+  "lines": [
+    { "id": "hook", "speaker": "narrator", "text": "A lot of people want to be Batman because he doesn't have any powers." },
+    { "id": "gear", "speaker": "narrator", "text": "He's got money, gadgets and years of training, so it feels like something you could actually do." },
+    { "id": "body", "speaker": "narrator", "text": "Your body would pay for it, though." },
+    { "id": "knee", "speaker": "narrator", "text": "In The Dark Knight Rises, a doctor tells Bruce there's no cartilage left in his knee." },
+    { "id": "playboy", "speaker": "narrator", "text": "You'd also have to act like a careless billionaire so nobody wonders where you go at night." },
+    { "id": "arkham", "speaker": "narrator", "text": "And in the comics, the Joker keeps escaping Arkham." },
+    { "id": "robin", "speaker": "narrator", "text": "He even killed one of the Robins, and Batman still wouldn't kill him." },
+    { "id": "end", "speaker": "narrator", "text": "Could you still let the Joker live?" }
+  ]
+}
