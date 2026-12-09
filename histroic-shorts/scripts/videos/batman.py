@@ -19,7 +19,7 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
     # the frames his boots hit the ledge in the run (the same formula as the scene: the low points of the sprint cycle)
-    t_run, t_jump = C["batman"] + 17, C["powers"] - 2
+    t_run, t_jump = C["batman"] + 21, C["powers"] - 2
     steps = [round(t_run + (t_jump - t_run) * ((n * math.pi - 1.4) / 2.5 / 6.3) ** (1 / 1.6)) for n in range(1, 6)]
     step = dict(dur=.07, lp=1500)
     effects = [  # every sound has a source on screen; no whooshes, no hits on words, no laughs (sfx_* are CC0 recordings)
@@ -49,6 +49,7 @@ def audio(C, FPS):
         ("sfx_knock", C["killed"] - 2, .2, -0.1, dict(lp=2500)),  # his hand on the glass (nothing else in this scene)
         ("sfx_knock", C["still"] + 1, .28, 0.0),       # "still": he grabs the Joker
         ("sfx_thunder_massive", C["live"], .42, 0.0),  # lightning on the last word
+        ("sfx_cape", C["end"] - 9, .3, 0.0, dict(dur=.3)),  # he leaps: the cape opens (the loop point follows)
     ]
     # rain where we are outside in the storm, a low murmur under the gala
     beds = [

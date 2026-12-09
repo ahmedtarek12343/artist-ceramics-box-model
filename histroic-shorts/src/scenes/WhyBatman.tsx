@@ -123,6 +123,10 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
 
   const m2 = (p: readonly number[], q: readonly number[], t: number): [number, number] => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
 
+  /** The top of his jump: the Short ends here (he leaps off the ledge) and begins here (he drops back onto it). */
+  const DIVE = { armR: [108, 124], armL: [-108, -124], legR: [44, -34], legL: [-44, 34], head: 8 } as const;
+  const H0 = 3.4;
+  const TILT0 = 0.42;
   // ============================================================ HOOK: he drops out of the storm in front of the signal, lands on the ledge, stands;
   // then turns, sprints along the parapet and dives off it into the city
   const hook = () => {
@@ -130,10 +134,9 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const tP = C.powers;
     const tLand = 9; // boots hit the stone
     const tRise = 15; // starts to stand
-    const tTurn = tB + 12; // turns side on, set to run
-    const tRun = tTurn + 5; // first stride
+    const tTurn = tB + 12; // the middle of the turn: the body is half way round
+    const tRun = tTurn + 9; // first stride
     const tJump = tP - 2; // leaves the end of the ledge
-    const H0 = 3.4;
     const XJ = 6.3;
     // ---- where he is
     const runK = clamp01((F - tRun) / (tJump - tRun));
@@ -145,7 +148,6 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     // the frames his boots hit the stone in the run (the lowest points of the sprint cycle): spray there, and the sound
     const steps = [1, 2, 3, 4, 5].map((n) => Math.round(tRun + (tJump - tRun) * ((n * Math.PI - 1.4) / 2.5 / XJ) ** (1 / 1.6)));
     // ---- the drop and the landing (front view)
-    const DIVE = { armR: [108, 124], armL: [-108, -124], legR: [44, -34], legL: [-44, 34], head: 8 } as const;
     const LANDED = { armR: [24, 12], armL: [-66, -34], legR: [58, -44], legL: [-46, 34], head: 16 } as const;
     const UP = { armR: [15, 34], armL: [-15, -34], legR: [9, 1], legL: [-9, -1], head: 0 } as const;
     const mixF = (A: typeof DIVE | typeof LANDED | typeof UP, B: typeof DIVE | typeof LANDED | typeof UP, t: number) => ({ armR: m2(A.armR, B.armR, t), armL: m2(A.armL, B.armL, t), legR: m2(A.legR, B.legR, t), legL: m2(A.legL, B.legL, t), head: lerp(A.head, B.head, t) });
@@ -158,17 +160,22 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       armL: [frontP.armL[0] - 5 * fists, frontP.armL[1] - 34 * fists] as [number, number],
       // the head comes up last, lifts on "Batman", and turns toward the run before the body does
       head: lerp(frontP.head, frontP.head + 10 * (1 - e5((F - (tRise + 6)) / 10)), rise) - 4 * bump(tB, 3, 18),
+      // the shoulders come round toward the run (the rig narrows the body), weight going onto the leading leg
+      view: 0.46 * e5((F - (tTurn - 6)) / 6),
+      lean: 5 * e5((F - (tTurn - 6)) / 6),
     };
     // ---- the run and the dive (side view)
     const SET: Pose = { view: 1, lean: 24, head: -16, armR: [-34, 44], armL: [52, 104], legR: [52, -12], legL: [-12, -54], footL: 34 };
     const TAKE: Pose = { view: 1, lean: 30, head: -22, armR: [118, 150], armL: [-64, -24], legR: [-30, -44], legL: [62, -38], footR: 52, footL: 20 };
     const GLIDE: Pose = { view: 1, lean: 8, head: -34, armR: [150, 166], armL: [138, 158], legR: [-10, -24], legL: [-20, -46], footR: 62, footL: 62 };
     const ph = 0.9 + bx * 2.5;
-    const sideP: Pose = F < tRun ? SET : F < tJump - 2 ? mixPose(SET, sprint(ph, lerp(0.75, 1, runK), 26), e5((F - tRun) / 4)) : F < tJump + 2 ? mixPose(sprint(ph, 1, 26), TAKE, e5((F - (tJump - 2)) / 4)) : mixPose(TAKE, GLIDE, e5((F - (tJump + 2)) / 9));
+    const STAND: Pose = { view: 1, lean: 3, head: -2, armR: [10, 34], armL: [-12, 26], legR: [10, 2], legL: [-9, -10] };
+    const turned: Pose = { ...mixPose(STAND, SET, e5((F - (tTurn + 2)) / 6)), view: lerp(0.54, 1, e5((F - tTurn) / 6)) };
+    const sideP: Pose = F < tRun ? turned : F < tJump - 2 ? mixPose(SET, sprint(ph, lerp(0.75, 1, runK), 26), e5((F - tRun) / 4)) : F < tJump + 2 ? mixPose(sprint(ph, 1, 26), TAKE, e5((F - (tJump - 2)) / 4)) : mixPose(TAKE, GLIDE, e5((F - (tJump + 2)) / 9));
     // the dive: he tips head first as he comes over the top
     const tip = -1.15 * e5((F - (tJump + 3)) / 16);
-    const sq = F < tLand ? -0.05 : F < tRise + 4 ? 0.13 * Math.exp(-(F - tLand) / 2.5) * Math.cos((F - tLand) * 0.7) : side && F < tRun ? 0.05 * (1 - e5((F - tTurn) / 4)) : 0;
-    const tilt = 0.42 * (1 - e5(F / tLand));
+    const sq = F < tLand ? -0.05 : F < tRise + 4 ? 0.13 * Math.exp(-(F - tLand) / 2.5) * Math.cos((F - tLand) * 0.7) : side && F < tRun + 3 ? 0.045 * e5((F - (tTurn + 3)) / 5) * (1 - e5((F - tRun) / 3)) : 0;
+    const tilt = TILT0 * (1 - e5(F / tLand));
     // ---- the camera: under him as he drops, down with the landing, round and up his body as he stands, then racing
     // along the ledge beside him and out over the street after him
     const foll: V3 = [bx, F < tJump ? 0 : by * 0.55, 0];
@@ -177,8 +184,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
       { f: tLand, at: [0, 1.25, 0], yaw: 11, dist: 5.6, h: -0.45, roll: 1 },
       { f: tLand + 5, at: [0, 1.2, 0], yaw: 13, dist: 5.0, h: -0.35, roll: 0 },
       { f: tB - 3, at: [0, 2.45, 0], yaw: -9, dist: 3.9, h: -1.7, roll: -2 },
-      { f: tTurn, at: [0.35, 2.3, 0], yaw: -10, dist: 4.5, h: -1.5, roll: -1 },
-      { f: tRun + 9, at: [0.6, 1.75, 0], yaw: 15, dist: 5.8, h: -0.5, roll: 2 },
+      { f: tTurn - 2, at: [0.3, 2.3, 0], yaw: -10, dist: 4.4, h: -1.5, roll: -1 },
+      { f: tRun + 7, at: [0.6, 1.75, 0], yaw: 15, dist: 5.8, h: -0.5, roll: 2 },
       { f: tJump, at: [0.8, 1.8, 0], yaw: 22, dist: 6.3, h: -0.2, roll: 3 },
       { f: tJump + 16, at: [0.7, 1.3, 0], yaw: 30, dist: 7.6, h: 0.9, roll: 5 },
       { f: C.gear + PUSH, at: [0.3, 0.9, 0], yaw: 34, dist: 8.6, h: 1.7, roll: 6 },
@@ -205,8 +212,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
             <group position={add3(hero, [0, 1.5, 0])} rotation={[side ? 0 : tilt, 0, side ? tip : 0]}>
               <group position={[0, -1.5, 0]} scale={[1 + 0.6 * sq, 1 - sq, 1]}>
                 {side
-                  ? HR("batman", { pose: sideP, mood: "angry", expr: F >= tJump - 3 && F < tJump + 8 ? "grit" : undefined, wind: gust, glow: 0.45 })
-                  : HR("batman", { pose: front, wings: 1, mood: "angry", expr: F >= tLand - 1 && F < tLand + 7 ? "grit" : undefined, wind: gust, gaze: gz([[0, [0, -0.6]], [tRise + 4, [0, -0.2]], [tB - 2, [0, 0.1]], [tTurn - 5, [1.8, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), blink: blinkAt(tRise + 8), glow })}
+                  ? HR("batman", { pose: sideP, mood: "angry", expr: F >= tJump - 3 && F < tJump + 8 ? "grit" : undefined, wind: gust, blink: blinkAt(tTurn - 2), glow: 0.45 })
+                  : HR("batman", { pose: front, wings: 1, mood: "angry", expr: F >= tLand - 1 && F < tLand + 7 ? "grit" : undefined, wind: gust, gaze: gz([[0, [0, -0.6]], [tRise + 4, [0, -0.2]], [tB - 2, [0, 0.1]], [tTurn - 8, [1.8, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), blink: blinkAt(tRise + 8, tTurn - 2), glow })}
               </group>
             </group>
           </Casts>
@@ -734,34 +741,77 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const tE = C.endL;
     const BAT_F: V3 = [0.45, 0, 0.05];
     const JOK_F: V3 = [-0.78, 0, -0.12];
-    // the fist: cocked on "still", shaking on "kill", lowered after; the left hand holds the Joker's lapel
-    const cock = e5((F - (tS - 4)) / 6) * (1 - e5((F - (tE + 2)) / 14));
+    const tLet = C.let; // he lets go: a shove, and the Joker stumbles back a step, still laughing
+    const tUp = C.end - 9; // he leaves the ledge; the last frame is the top of the jump, frame 0 is the drop from it
+    // the fist: cocked on "still", shaking on "kill", lowered after; the left hand holds the Joker's lapel, then shoves him off
+    const cock = e5((F - (tS - 4)) / 6) * (1 - e5((F - (tE + 2)) / 12));
     const tremble = F >= tK - 4 && F < tE + 4 ? 2.5 * Math.sin(F * 2.1) : 0;
-    const armR: [number, number] = [lerp(14, 150, cock) + tremble, lerp(18, 168, cock)];
-    const grip = e5((F - (tS - 6)) / 6) * (1 - e5((F - (tE + 10)) / 10));
-    const armL: [number, number] = [lerp(-14, -84, grip), lerp(-18, -96, grip)];
-    const bPose = { armR, armL, head: lerp(0, -3, cock) + 5 * e5((F - (tE + 6)) / 10) };
-    const jPose = { lean: -9 * grip, head: -6 * grip, armR: [24, 40] as [number, number], armL: [-30 - 30 * grip, -60 - 40 * grip] as [number, number] };
+    const grip = e5((F - (tS - 6)) / 6) * (1 - e5((F - (tLet - 1)) / 7));
+    const shove = bump(tLet - 4, 3, 6);
+    const cr = e5((F - (tUp - 8)) / 6); // the crouch before the jump
+    const t = Math.max(0, F - tUp);
+    const by = F < tUp ? 0 : H0 * (1 - ((9 - Math.min(9, t)) / 9) ** 2);
+    const open = e5(t / 8);
+    const ext = e5(t / 3);
+    const tuck = e5((t - 3) / 5);
+    const legs = (sgn: 1 | -1): [number, number] => {
+      const crouch: [number, number] = [sgn * (10 + 32 * cr), sgn * (1 - 28 * cr)];
+      const straight: [number, number] = [sgn * 5, 0];
+      const dive = sgn > 0 ? DIVE.legR : DIVE.legL;
+      return m2(m2(crouch, straight, ext), dive, tuck);
+    };
+    const bPose = {
+      armR: m2([lerp(14, 150, cock) + tremble + 14 * cr, lerp(18, 168, cock) + 6 * cr], DIVE.armR, open),
+      armL: m2([lerp(-14, -84, grip) - 8 * shove - 14 * cr, lerp(-18, -96, grip) + 16 * shove - 6 * cr], DIVE.armL, open),
+      legR: legs(1),
+      legL: legs(-1),
+      head: lerp(lerp(0, -3, cock) + 5 * e5((F - (tE + 6)) / 10) - 9 * e5((F - (tLet + 5)) / 8) + 12 * cr, DIVE.head, open),
+    };
+    const bsq = F < tUp ? 0.07 * cr : lerp(-0.1, -0.05, e5((t - 2) / 6));
+    // the Joker: held by the lapel, shoved back a step and a half, then arms wide, laughing up at him
+    const back = 1 - (1 - clamp01((F - (tLet - 2)) / 13)) ** 2.5;
+    const stag = Math.sin(back * Math.PI * 3) * (1 - back);
+    const wide = e5((F - (tLet + 9)) / 8);
+    const JOK: V3 = [lerp(JOK_F[0], -1.68, back), 0.04 * Math.abs(stag), JOK_F[2]];
+    const jPose = {
+      lean: -9 * grip - 9 * bump(tLet - 3, 3, 10),
+      head: -6 * grip - 5 * wide,
+      armR: [24 + 40 * wide + 22 * bump(tLet - 2, 3, 8), 40 + 62 * wide] as [number, number],
+      armL: [-30 - 30 * grip - 36 * wide, -60 - 40 * grip - 22 * wide] as [number, number],
+      legR: [8 + 16 * stag, -2 - 8 * Math.max(0, stag)] as [number, number],
+      legL: [-8 + 16 * stag, 2 + 8 * Math.max(0, -stag)] as [number, number],
+    };
     const face: V3 = add3(BAT_F, [0, 2.6, 0]);
     const two: V3 = [-0.15, 2.3, 0];
     const cam = orbCam(F, [
       { f: tS - PUSH, at: add3(two, [0, 0.1, 0]), yaw: -8, dist: 5.8, h: -1.0, roll: 2 },
       { f: tK, at: two, yaw: -3, dist: 4.9, h: -0.8, roll: 0 },
       { f: tE, at: add3(two, [0.2, 0.15, 0]), yaw: 2, dist: 4.4, h: -0.7, roll: -1 },
-      { f: C.live - 2, at: add3(face, [-0.3, -0.25, 0]), yaw: 4, dist: 4.4, h: -0.8, roll: -1.5 },
-      // ends on the opening frame's angle (low, the signal over his head), so the Short loops
-      { f: C.end, at: add3(BAT_F, [0, 2.45, 0]), yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
+      { f: tLet - 4, at: add3(two, [0.15, 0.15, 0]), yaw: 3, dist: 4.4, h: -0.7, roll: -1 },
+      // the shove: the camera steps back to keep both of them
+      { f: tLet + 9, at: [-0.6, 2.2, 0], yaw: 4, dist: 6.3, h: -0.9, roll: -1.5 },
+      { f: tUp - 3, at: [-0.5, 2.1, 0], yaw: 4.5, dist: 6.1, h: -1.3, roll: -2 },
+      // up with the jump, to the exact angle the Short opens on: the last frame meets the first
+      { f: C.end, at: add3(BAT_F, [0, 4.95, 0]), yaw: 5, dist: 4.9, h: -3.7, roll: -3 },
     ]);
     const pos = cam.position;
     const fl = 0.7 * hit(tS, 3) + 0.5 * hit(tK, 3) + 0.8 * hit(C.live - 1, 3);
     return (
       <>
-        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, face), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.08 * hit(tS, 3) + 0.07 * hit(C.live - 1, 3)} flashColor="#DDE6FF" punch={easePunch(F, tS - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tS, { amp: 6, dur: 9, seed: "s1" }), shake(F, tK, { amp: 3, dur: 12, seed: "s2" }))}>
+        <CineStage sky="#05060C" look="lit" cardLight={{ tint: "#B8C4E8", key: [-6, 4, 10], keyK: 0.35, rim: "#B8CCFF", rimDir: [6, 8, -14], rimK: 0.8 }} exposure={1.05} bloom={0.7} bloomRadius={0.7} camera={cam} overscan={1.03} fog={[60, 330]} fogColor="#120E14" lens={{ focus: dist3(pos, add3(face, [0, by, 0])), blur: 3.5, k: 1.0, far: 0.08 }} flash={0.08 * hit(tS, 3) + 0.07 * hit(C.live - 1, 3)} flashColor="#DDE6FF" punch={easePunch(F, tS - 1, 0.035, 4, 8, 14)} shake={addShake(shake(F, tS, { amp: 6, dur: 9, seed: "s1" }), shake(F, tK, { amp: 3, dur: 12, seed: "s2" }))}>
           <Gotham frame={F} flash={fl} signal={1} sign={add3(SIGN, BAT_F)} signSize={SIGN_SIZE} />
-          {man("joker", JOK_F, { pose: jPose, mood: "smirk", expr: (F >= tS && F < tE + 6) || (F >= C.jokerE - 2 && F < C.live + 4) ? "shout" : "grin", gaze: gz([[0, [1.6, 0.3]], [tK - 3, [1.9, 1.4]], [tE + 2, [1.6, 0.3]], [C.let, [0.6, 0]]], 4), blink: blinkAt(tK + 8, tE + 12), brow: 0.5 * bump(tE + 2, 4, 16), glow: 0 })}
-          {man("batman", BAT_F, { pose: bPose, mood: F >= tE + 6 ? "sad" : "angry", expr: F >= tS && F < tE + 4 ? "grit" : undefined, wind: 0.5 + 0.25 * Math.sin(F * 0.05), gaze: gz([[0, [-1.8, -0.2]], [tE + 8, [-0.6, -1.0]], [C.live, [0, -0.3]]], 5), brow: 0.6 * bump(tK, 3, 14), glow: 0.4 })}
+          {man("joker", JOK, { pose: jPose, mood: "smirk", expr: (F >= tS && F < tE + 6) || F >= tLet + 3 ? "shout" : "grin", gaze: gz([[0, [1.6, 0.3]], [tK - 3, [1.9, 1.4]], [tE + 2, [1.6, 0.3]], [tUp + 1, [1.5, 1.7]]], 4), blink: blinkAt(tK + 8, tE + 12, tLet + 1), brow: 0.5 * bump(tE + 2, 4, 16) + 0.6 * bump(tLet - 3, 3, 10), glow: 0 })}
+          <Casts>
+            <group position={add3(BAT_F, [0, by + 1.5, 0])} rotation={[TILT0 * e5(t / 9), 0, 0]}>
+              <group position={[0, -1.5, 0]} scale={[1 + 0.6 * bsq, 1 - bsq, 1]}>
+                {HR("batman", { frame: f2 - C.end, pose: bPose, wings: F >= tUp ? 1 : 0, mood: F >= tE + 6 && F < tLet + 5 ? "sad" : "angry", expr: (F >= tS && F < tE + 4) || (F >= tUp - 1 && F < tUp + 4) ? "grit" : undefined, wind: lerp(0.5 + 0.25 * Math.sin(F * 0.05), 1.3, e5(t / 5)), gaze: gz([[0, [-1.8, -0.2]], [tE + 8, [-1.4, -0.5]], [tLet + 4, [0.2, 1.6]], [tUp + 2, [0, -0.6]]], 5), blink: blinkAt(tE + 10, tLet + 3), brow: 0.6 * bump(tK, 3, 14), glow: lerp(0.4, 0.45, open) })}
+              </group>
+            </group>
+          </Casts>
+          {/* he pushes off the stone */}
+          <DustCloud frame={F} start={tUp} at={add3(BAT_F, [0, 0.05, 0.3])} size={0.8} count={8} life={12} color="#A8B0C8" seed="up" />
         </CineStage>
-        <Rain seed={f2 + 7} k={0.7} />
+        <Rain seed={f2 + 7} k={lerp(0.7, 0.8, e5((F - (C.end - 9)) / 9))} />
         <Caption lines={["HE STILL", "WOULDN'T *KILL* HIM."]} start={tS - 2} end={tE} y={CAP_Y + 0.1} size={104} highlight={PAIN} />
         <Caption lines={["COULD YOU LET", "THE JOKER *LIVE?*"]} start={tE - 1} end={C.end + 30} y={CAP_Y + 0.1} size={104} highlight="#8ADA6A" />
       </>
