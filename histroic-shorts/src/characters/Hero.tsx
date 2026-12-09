@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor";
 
 export type HeroProps = {
   who: HeroWho;
@@ -784,6 +784,11 @@ const cane = (c: FigureCtx, skin: string): React.ReactNode[] => {
     ...[-0.012, 0.008].map((dy, i) => c.stroke([[gx - 0.03, gy + dy], [gx + 0.028, gy + dy]], 0.006, `cane-fg${i}`, mixHex(skin, "#6A1E38", 0.45))),
   ];
 };
+
+// ---- a doctor (the knee scan in The Dark Knight Rises) -------------------------------------------------------
+const DOC_FACE: HeroFace = { skin: "#E2AE88", iris: "#5A4A3A", brow: "#7A7A86", hair: "super", hairColor: "#8E8E9A", hairLite: "#D4D4DE", hairDark: "#55555F", jaw: 0.55, curl: false, age: 0.8 };
+const COAT = "#EEF0F2";
+const COAT_SH = "#C4CCD8";
 
 const DEFS: Record<HeroWho, Def> = {
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
@@ -2214,6 +2219,41 @@ const DEFS: Record<HeroWho, Def> = {
       ];
     },
     top: (c, x) => [...drawHeroFront(c, heroFace(BRUCE_OLD_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")), ...(x.item && !isSide(c) ? cane(c, BRUCE_FACE.skin) : [])],
+  },
+  // A doctor: white coat to mid-thigh over a blue shirt and tie, a stethoscope round the neck, pens in the pocket.
+  doctor: {
+    h: 0.98,
+    arms: [8, 8],
+    stance: { legR: [6, 1], legL: [-6, -1] },
+    look: { kind: "civ", torso: COAT, arm: COAT, fore: COAT, hand: DOC_FACE.skin, leg: "#3A3E4E", shin: "#3A3E4E", foot: "#1E1A18", skin: DOC_FACE.skin, hair: DOC_FACE.skin, hairStyle: "bald", build: 0.9, shade: "#3A4A66", ...HEAD_FIT },
+    gc: "#A8DCFF",
+    over: (c) => {
+      const sp = c.S.sp;
+      const tube = "#23252E";
+      return [
+        torsoShade(c, COAT, "#3A4A66"),
+        // the shirt and tie in the coat's V
+        c.detail([sp(-0.09, 1.03), sp(0.09, 1.03), sp(0.03, 0.56), sp(-0.03, 0.56)], "#9CC0E8", "dc-shirt", 0.01, 0),
+        c.detail([sp(-0.022, 1.0), sp(0.022, 1.0), sp(0.028, 0.68), sp(0, 0.62), sp(-0.028, 0.68)], "#2A3A6A", "dc-tie", 0.008, 1),
+        // lapels, and the coat fronts hanging past the hips to mid-thigh
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.09, 1.04), sp(sd * 0.23, 0.97), sp(sd * 0.2, 0.86), sp(sd * 0.03, 0.54)], sd > 0 ? COAT_SH : COAT, `dc-lapel${sd}`, 0.01, 0)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.03, 0.54), sp(sd * 0.212, 0.54), sp(sd * 0.225, 0.12), sp(sd * 0.245, -0.4), sp(sd * 0.012, -0.38), sp(sd * 0.004, 0.12)], sd > 0 ? COAT_SH : COAT, `dc-front${sd}`, 0.01, 1)),
+        ...[0.44, 0.28, 0.12].map((t, i) => c.detail(ellipse(sp(-0.03, t)[0], sp(-0.03, t)[1], 0.01, 0.01, 6), "#B8C0CC", `dc-btn${i}`, 0.005)),
+        // breast pocket with two pens, hip pockets
+        c.detail([sp(-0.19, 0.76), sp(-0.1, 0.76), sp(-0.1, 0.64), sp(-0.19, 0.64)], COAT_SH, "dc-pocket", 0.007, 0),
+        c.stroke([sp(-0.165, 0.81), sp(-0.165, 0.71)], 0.012, "dc-pen1", "#2A5AB8"),
+        c.stroke([sp(-0.135, 0.8), sp(-0.135, 0.71)], 0.012, "dc-pen2", "#B82A2A"),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.09, 0.04), sp(sd * 0.2, 0.04), sp(sd * 0.205, -0.1), sp(sd * 0.095, -0.1)], COAT_SH, `dc-hip${sd}`, 0.007, 0)),
+        // the stethoscope: round the back of the neck, both tubes down the front, the chest piece
+        c.stroke([sp(-0.11, 1.02), sp(-0.125, 0.86), sp(-0.105, 0.66)], 0.016, "dc-st1", tube),
+        c.stroke([sp(0.11, 1.02), sp(0.125, 0.86), sp(0.1, 0.72)], 0.016, "dc-st2", tube),
+        c.detail(ellipse(sp(-0.104, 0.63)[0], sp(-0.104, 0.63)[1], 0.03, 0.03, 12), "#C8CCD8", "dc-bell", 0.008),
+        c.detail(ellipse(sp(0.1, 0.7)[0], sp(0.1, 0.7)[1], 0.014, 0.014, 8), "#C8CCD8", "dc-ear", 0.006),
+        ...cuffs(c, "#9CC0E8"),
+        ...boots(c, "#1E1A18", undefined, "#3A3E4E"),
+      ];
+    },
+    top: (c, x) => drawHeroFront(c, heroFace(DOC_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")),
   },
 };
 

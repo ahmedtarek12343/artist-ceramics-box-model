@@ -29,6 +29,7 @@ import { COST_TOTAL_FRAMES, SpideyCost } from "./scenes/SpideyCost";
 import { SurviveCast } from "./scenes/SurviveCast";
 import { BatCast } from "./scenes/BatCast";
 import { SurviveDoomsday, SURVIVE_TOTAL_FRAMES } from "./scenes/SurviveDoomsday";
+import { BATMAN_TOTAL_FRAMES, WhyBatman } from "./scenes/WhyBatman";
 
 export const Root: React.FC = () => (
   <>
@@ -49,6 +50,7 @@ export const Root: React.FC = () => (
     <Composition id="DoomsdayGoal2" component={DoomsdayGoal2} durationInFrames={DOOMSDAY2_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="DoomThreats" component={DoomThreats} durationInFrames={THREATS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SurviveDoomsday" component={SurviveDoomsday} durationInFrames={SURVIVE_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="WhyBatman" component={WhyBatman} durationInFrames={BATMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="BatCast" component={BatCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast2" component={BatCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SurviveCast" component={SurviveCast} durationInFrames={1} fps={30} width={1080} height={1920} />
