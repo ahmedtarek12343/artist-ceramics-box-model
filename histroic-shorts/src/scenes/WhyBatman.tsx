@@ -93,7 +93,8 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const boil = boilStep(F);
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
   const u = (a: number, b: number) => smooth01((F - a) / (b - a));
-  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} {...p} />;
+  // Batman keeps his cape hanging unless a shot asks for the wings (`wings`)
+  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} wings={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `sq` squashes it from the feet (+ squash, - stretch). */
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number } = {}) => {
     const { sc = 1, sq = 0, ...rest } = p;
@@ -123,18 +124,21 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
   const hook = () => {
     const tB = C.batman;
     const tP = C.powers;
-    // the cape is already snapping open at frame 0 (it overshoots and settles); it tucks as he crouches, and opens wide as he leaps
+    // the cape is snapping open at frame 0 with the lightning; he lets it fall and stands in the rain, fists closing on
+    // "Batman"; it only opens again when he leaps
+    const tR = 13; // he lets the cape go
     const spread =
-      F < 5 ? lerp(0.93, 1.08, e5(F / 5)) : F < 15 ? lerp(1.08, 1, e5((F - 5) / 10)) : F < tP - 7 ? 1 : F < tP ? lerp(1, 0.8, e5((F - (tP - 7)) / 6)) : lerp(0.8, 1.1, e5((F - tP) / 4));
+      F < 5 ? lerp(0.93, 1.08, e5(F / 5)) : F < tR ? lerp(1.08, 1, e5((F - 5) / 8)) : F < tP ? 1 - e5((F - tR) / 13) : lerp(0, 1.1, e5((F - tP) / 5));
     const crouch = e5((F - (tP - 7)) / 6) * (1 - e5((F - tP) / 3));
-    const wingArm = (k: number): [number, number] => [lerp(12, 112, k), lerp(12, 132, k)];
+    const fists = (F < tP ? e5((F - (tB - 3)) / 6) : 1 - e5((F - tP) / 4)) * (1 - 0.5 * crouch);
+    const wingArm = (k: number): [number, number] => [lerp(12, 112, k) + 8 * fists * (1 - k) - 14 * crouch, lerp(14, 132, k) + 44 * fists * (1 - k) + 10 * crouch];
     const aR = wingArm(spread);
     const pose = {
       armR: aR,
       armL: [-aR[0], -aR[1]] as [number, number],
       legR: [9 + 24 * crouch, 1 - 20 * crouch] as [number, number],
       legL: [-9 - 24 * crouch, -1 + 20 * crouch] as [number, number],
-      head: 5 * crouch,
+      head: 5 * crouch - 3 * bump(tB, 3, 16),
     };
     const keys: Orb[] = [
       { f: 0, at: [0, 2.45, 0], yaw: 6.6, dist: 5.2, h: -2.0, roll: -2 },
@@ -172,7 +176,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
           <Casts>
             <group position={hip} rotation={[tilt, 0, 0]}>
               <group position={[0, -1.5, 0]} scale={[1 + 0.6 * sq, 1 - sq, 1]}>
-                {HR("batman", { pose, mood: "angry", wind: gust, gaze: gz([[0, [0, -0.2]], [tB, [0, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), glow })}
+                {HR("batman", { pose, wings: 1, mood: "angry", wind: gust, gaze: gz([[0, [0, -0.2]], [tB, [0, 0]]], 4), brow: -0.4 * bump(tB, 3, 14), glow })}
               </group>
             </group>
           </Casts>
@@ -270,7 +274,7 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     // he drops into the frame (gravity: slow at the top, fast at the bottom) and lands in a crouch
     const k = clamp01((F - t0) / (tL - t0));
     const y = F < tL ? 7.5 * (1 - k * k) : 0;
-    const fallP: Limbs = { armR: [128, 150], armL: [-128, -150], legR: [10, -14], legL: [-14, 4] };
+    const fallP: Limbs = { armR: [46, 18], armL: [-52, -24], legR: [14, -20], legL: [-18, 8] };
     const crouch: Limbs = { armR: [30, 18], armL: [-62, -40], legR: [56, -42], legL: [-40, 30] };
     const halfUp: Limbs = { armR: [22, 8], armL: [-34, -20], legR: [34, -24], legL: [-24, 16] };
     const buckle: Limbs = { armR: [36, 30], armL: [-26, -8], legR: [30, -6], legL: [-34, 28] };
@@ -434,10 +438,9 @@ export const WhyBatman: React.FC<{ audio?: boolean }> = ({ audio = true }) => {
     const cam = orbCam(F, [
       // 1: the room, Bruce in the middle of it
       { f: C.playboy, at: [0.1, 2.1, -0.6], yaw: -12, dist: 8.4, h: 1.5, roll: 1.5 },
-      { f: cut2 - 1, at: [0.0, 2.25, -0.2], yaw: -5, dist: 6.9, h: 1.05, roll: 0 },
-      // 2: closer, the bottle
-      { f: cut2, at: [-0.3, 2.5, 0.4], yaw: -9, dist: 3.9, h: 0.12, roll: -1.5 },
-      { f: tBn, at: [-0.35, 2.6, 0.4], yaw: -6, dist: 3.4, h: 0.1, roll: -2 },
+      { f: tA + 6, at: [0.0, 2.25, -0.2], yaw: -6, dist: 7.2, h: 1.1, roll: 0.5 },
+      // 2: the camera pushes in on Bruce and the bottle (one move, no cut)
+      { f: tBn - 2, at: [-0.35, 2.58, 0.4], yaw: -6, dist: 3.5, h: 0.1, roll: -2 },
       { f: cut3 - 1, at: [-0.25, 2.55, 0.4], yaw: -3, dist: 3.15, h: 0.1, roll: -1 },
       // 3: the guests laughing, the camera arcs across them
       { f: cut3, at: [-1.55, 2.1, -0.4], yaw: 18, dist: 2.7, h: 0.25, roll: 2 },

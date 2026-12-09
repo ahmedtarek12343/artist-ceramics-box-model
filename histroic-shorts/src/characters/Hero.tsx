@@ -36,6 +36,8 @@ export type HeroProps = {
   item?: boolean;
   /** 0..1 how hard capes, hair and wings stream out behind (side view). */
   wind?: number;
+  /** Batman: how far the cape opens into wings when the hands go out past the shoulders (1 = fully, 0 = it stays hanging). */
+  wings?: number;
   /** Where the eyes look ([x right, y up], about -2..2): replaces the random eye darts with a target (small darts stay round it). */
   gaze?: [number, number];
   /** An extra blink on top of the idle ones (0 open .. 1 shut): a blink after a surprise, a squeeze on an impact. */
@@ -53,7 +55,7 @@ export type HeroProps = {
 };
 
 type Life = ReturnType<typeof life>;
-type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number; expr?: HeroExpr; /** The frame this card is drawn for. */ f: number };
+type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number; wings: number; expr?: HeroExpr; /** The frame this card is drawn for. */ f: number };
 type Layer = (c: FigureCtx, x: X) => React.ReactNode[];
 type Def = { look: Look; gc?: string; mood?: FaceMood; under?: Layer; over?: Layer; top?: Layer; /** Height against the average hero. */ h?: number; /** The way this character stands when nothing else is asked: arm raise [left, right] and legs. */ arms?: [number, number]; stance?: Partial<Pose>; /** The same costume seen in profile (pose.view 1): used when the character has to face someone. */ side?: { look?: Partial<Look>; under?: Layer; far?: Layer; over?: Layer; top?: Layer; last?: Layer } };
 
@@ -599,8 +601,8 @@ const batCape = (c: FigureCtx, x: X, color: string, wide: number, inner: string)
   // the hands can hold the cape out like wings: each side opens as its hand goes out past the shoulders
   const hR = c.S.armR.tip;
   const hL = c.S.armL.tip;
-  const oR = isSide(c) ? 0 : Math.max(0, Math.min(1, (hR[0] - 0.62) / 0.4));
-  const oL = isSide(c) ? 0 : Math.max(0, Math.min(1, (-hL[0] - 0.62) / 0.4));
+  const oR = isSide(c) ? 0 : x.wings * Math.max(0, Math.min(1, (hR[0] - 0.62) / 0.4));
+  const oL = isSide(c) ? 0 : x.wings * Math.max(0, Math.min(1, (-hL[0] - 0.62) / 0.4));
   // opened, the hem fans out to the hands and its outer points rise toward them (a bat's wing)
   const fan = (u: number) => {
     const o = u > 0 ? oR : u < 0 ? oL : 0;
@@ -2440,7 +2442,7 @@ const LEG_W = 0.66;
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
 /** Any member of the cast, standing at the origin, facing the camera. */
-export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, expr, glow = 0.5, glowColor, item = true, wind = 0, gaze, blink, brow, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
+export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, expr, glow = 0.5, glowColor, item = true, wind = 0, wings = 1, gaze, blink, brow, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
   const D = DEFS[who];
   const armL = aL ?? D.arms?.[0] ?? 8;
   const armR = aR ?? D.arms?.[1] ?? 8;
@@ -2448,7 +2450,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   // acting on top of the idle life: a gaze target (mirrored with the card), extra blinks, brow lifts
   const gz: [number, number] | null = gaze ? [Math.max(-2, Math.min(2, gaze[0] * facing + 0.12 * L0.gaze[0])), Math.max(-2.5, Math.min(2.5, gaze[1] + 0.1 * L0.gaze[1]))] : null;
   const L: Life = { ...L0, gaze: gz ?? L0.gaze, blink: Math.max(L0.blink, blink ?? 0), browLift: (gz ? gz[1] * 0.25 : L0.browLift) + (brow ?? 0) };
-  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, expr, f: frame ?? 0 };
+  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, wings, expr, f: frame ?? 0 };
   // seen in profile the character wears the side cut of the costume
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;
   const Y = prof ?? D;

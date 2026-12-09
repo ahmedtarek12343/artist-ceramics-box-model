@@ -17,47 +17,33 @@ def cues(wf, st, L, FPS, x):
 
 def audio(C, FPS):
     S = {k: v / FPS for k, v in C.items()}
-    effects = [  # one sound per big story beat, no whooshes (sfx_* and the beds are CC0 recordings or made by scripts/make_beds_batman.py)
-        ("sfx_thunder_big", 0, .55, 0.0),              # frame 0: lightning, the cape already snapping open
-        ("sfx_cape", 0, .35, 0.0),
-        ("sfx_thunder_massive", C["batman"], .6, 0.0),  # the big bolt on "Batman"
-        ("sfx_cape", C["powers"], .45, 0.0),           # he leaps at the lens on "powers"
-        ("sfx_boomhit", C["powers"] + 14, .5, 0.0),    # the cape fills the frame
-        ("sfx_shimmer", C["money"], .35, -0.2),        # the gold glints
-        ("sfx_latch", C["gadgets"], .45, 0.2),         # the gadget rack
-        ("clang", C["gadgets"] + 1, .2, 0.2),
-        ("sfx_punch", C["training"], .6, 0.1),         # the punch into the bag
-        ("sfx_punch", C["training"] + 17, .4, 0.15),   # and a second one
-        ("sfx_slam", C["body"] + 12, .6, 0.0),         # the hard landing
-        ("sfx_knock", C["pay"], .45, 0.0),             # "pay": it hurts
-        ("crackle", C["pay"] + 2, .2, 0.0, dict(dur=.35)),
-        ("sfx_cape", C["pay"] + 8, .3, 0.1),           # he topples
-        ("sfx_thud", C["pay"] + 17, .65, 0.1),         # and hits the floor
-        ("crackle", C["cartilage"], .25, 0.0, dict(dur=.5)),  # the X-ray lights up red
-        ("stamp", C["kneeW"], .45, 0.0),               # "knee"
-        ("sfx_laughs", C["act"] - 10, .4, 0.0),        # the joke lands: the guests laugh
-        ("sfx_clink", C["act"], .4, -0.2),             # the toast
-        ("sfx_clink", C["act"] + 3, .3, 0.25),
-        ("sfx_clink", C["act"] + 6, .25, -0.05),
-        ("sfx_cork", C["billionaire"], .5, -0.15),     # the champagne cork
-        ("sfx_applause", C["billionaire"] + 3, .3, 0.0),
-        ("sfx_laughs", C["billionaire"] + 3, .35, 0.1),
-        ("swell", C["night"] - 6, .3, 0.1),            # the signal in the window
-        ("sfx_thunder_big", C["arkham"] + 2, .55, 0.0),  # Arkham in the storm
-        ("sfx_latch", C["escaping"] - 2, .35, 0.0),    # the lock gives
-        ("sfx_metal", C["escaping"], .55, 0.0),        # the gate bursts open
-        ("sfx_thunder_big", C["arkhamW"] - 1, .4, 0.0),  # lightning on "Arkham"
-        ("sfx_drop", C["killed"], .45, -0.1),          # "killed"
-        ("sfx_knock", C["still"], .4, 0.0),            # "still": he grabs the Joker
-        ("sfx_cape", C["still"] - 2, .3, 0.0),
-        ("sfx_thunder_massive", C["live"], .5, 0.0),   # COULD YOU LET THE JOKER LIVE?
+    effects = [  # one quiet sound per big story beat, no whooshes, no laughs (sfx_* are CC0 recordings)
+        ("sfx_thunder_big", 0, .5, 0.0),               # frame 0: lightning, the cape snapping open
+        ("sfx_thunder_massive", C["batman"], .55, 0.0),  # the big bolt on "Batman"
+        ("sfx_cape", C["powers"], .35, 0.0),           # he leaps at the lens on "powers"
+        ("sfx_shimmer", C["money"], .25, -0.2),        # the gold glints
+        ("sfx_latch", C["gadgets"], .3, 0.2),          # the gadget rack
+        ("sfx_punch", C["training"], .5, 0.1),         # the punch into the bag
+        ("sfx_punch", C["training"] + 17, .3, 0.15),   # and a second one
+        ("sfx_slam", C["body"] + 12, .5, 0.0),         # the hard landing
+        ("sfx_knock", C["pay"], .3, 0.0),              # "pay": it hurts
+        ("sfx_thud", C["pay"] + 17, .5, 0.1),          # he hits the floor
+        ("stamp", C["kneeW"], .3, 0.0),                # "knee"
+        ("sfx_clink", C["act"], .3, -0.2),             # the toast
+        ("sfx_cork", C["billionaire"], .4, -0.15),     # the champagne cork
+        ("sfx_applause", C["billionaire"] + 3, .16, 0.0),
+        ("sfx_thunder_big", C["arkham"] + 2, .45, 0.0),  # Arkham in the storm
+        ("sfx_metal", C["escaping"], .4, 0.0),         # the gate bursts open
+        ("sfx_drop", C["killed"], .35, -0.1),          # "killed"
+        ("sfx_knock", C["still"], .3, 0.0),            # "still": he grabs the Joker
+        ("sfx_thunder_massive", C["live"], .42, 0.0),  # COULD YOU LET THE JOKER LIVE?
     ]
-    # rain where we are outside in the storm, a crowd under the whole gala
+    # rain where we are outside in the storm, a low murmur under the gala
     beds = [
-        ("bed_rain", 0, C["gear"] + 14, -21, .3),
-        ("bed_party", C["playboy"], C["arkham"] + 14, -19, .25),
-        ("bed_rain", C["arkham"], C["robin"] + 14, -17, .3),
-        ("bed_rain", C["still"], C["end"], -22, .3),
+        ("bed_rain", 0, C["gear"] + 14, -24, .3),
+        ("bed_party", C["playboy"], C["arkham"] + 14, -29, .3),
+        ("bed_rain", C["arkham"], C["robin"] + 14, -21, .3),
+        ("bed_rain", C["still"], C["end"], -24, .3),
     ]
 
     def wind(t):  # outdoors only: the rooftop, Arkham, the rooftop again
@@ -78,4 +64,4 @@ def audio(C, FPS):
         ([41, 48, 53], S["playboy"], S["arkham"] - S["playboy"], 1000, .2, .26),
         ([38, 45, 50, 53], S["arkham"], S["end"] - S["arkham"], 700, .3, .3),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[], bpm=100, fx_lowpass=6500, fx_peak=.6, beds=beds, wind=wind, fire=False)
+    return dict(effects=effects, section=section, pads=pads, growls=[], bpm=100, fx_lowpass=6500, fx_peak=.34, beds=beds, wind=wind, fire=False)

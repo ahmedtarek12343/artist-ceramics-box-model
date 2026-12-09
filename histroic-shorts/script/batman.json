@@ -1,7 +1,7 @@
 {
   "title": "Why everyone wants to be Batman",
-  "tempo": 1.1,
-  "maxPause": 0.17,
+  "tempo": 1.0,
+  "maxPause": 0,
   "characterVoiceFx": false,
   "lines": [
     { "id": "hook", "speaker": "narrator", "text": "A lot of people want to be Batman because he doesn't have any powers." },
