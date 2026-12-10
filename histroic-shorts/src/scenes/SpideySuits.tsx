@@ -242,7 +242,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const tA = C.aliveW - 3; // the monitor turns red
     const cutB = C.aliveW + 4; // the suit bursts open
     const SP: V3 = [0, 0.12, 0];
-    const REED: V3 = [1.1, 0, -1.0];
+    const REED: V3 = [1.52, 0, -0.2];
     const JOHN: V3 = [-1.45, 0, -0.6];
     const scan = 0.5 - 0.5 * Math.cos((F - C.alive) * 0.085);
     const ringY = 0.35 + 2.85 * scan;
@@ -269,17 +269,17 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const johnPose = keyed(F, [[C.alive, J_IDLE], [tS + 1, J_IDLE], [tS + 5, J_FLINCH, "snap"], [tS + 20, J_FLINCH], [tS + 30, J_IDLE, "io"], [cutB, J_IDLE], [cutB + 4, J_FLINCH, "snap"]]);
     const cam = orbCam(F, [
       { f: C.alive, at: FOUR_AT, yaw: 0, dist: 3.4, h: 0.2 },
-      { f: C.alive + 14, at: FOUR_AT, yaw: 0, dist: 3.6, h: 0.1 },
-      { f: C.four + 12, at: [0, 1.75, -0.4], yaw: 6, dist: 7.6, h: 0.5 },
-      { f: C.black - 10, at: [0, 1.8, -0.3], yaw: 4, dist: 7.0, h: 0.4 },
+      { f: C.alive + 6, at: FOUR_AT, yaw: 0, dist: 3.5, h: 0.1 },
+      { f: C.four - 6, at: [0, 1.75, -0.4], yaw: 6, dist: 8.1, h: 0.5 },
+      { f: C.black - 10, at: [0, 1.8, -0.3], yaw: 4, dist: 7.6, h: 0.4 },
       { f: C.black + 6, at: [0, 2.0, 0], yaw: -8, dist: 4.0, h: 0.1 },
       { f: tS - 2, at: [0, 2.1, 0], yaw: -10, dist: 3.6, h: 0.05 },
       { f: tS + 7, at: [-0.2, 1.9, 0], yaw: -4, dist: 5.7, h: 0.2 },
       { f: tR - 1, at: [-0.2, 1.9, 0], yaw: -2, dist: 6.0, h: 0.2 },
-      { f: tR, at: reedHead, yaw: -16, dist: 3.0, h: 0.05, roll: 1 },
-      { f: tW, at: add3(reedHead, [0.1, 0, 0]), yaw: -12, dist: 2.7, h: 0.05 },
-      { f: tA - 2, at: MONITOR_AT, yaw: -4, dist: 2.3, h: 0 },
-      { f: cutB - 1, at: MONITOR_AT, yaw: -3, dist: 2.1, h: 0 },
+      { f: tR, at: reedHead, yaw: 27, dist: 3.0, h: 0.05, roll: 1 },
+      { f: tW, at: add3(reedHead, [0.1, 0, 0]), yaw: 23, dist: 2.7, h: 0.05 },
+      { f: tA - 2, at: MONITOR_AT, yaw: 20, dist: 3.2, h: 0 },
+      { f: cutB - 1, at: MONITOR_AT, yaw: 18, dist: 2.9, h: 0 },
       { f: cutB, at: [0, 1.8, 0], yaw: 8, dist: 5.6, h: -0.9, roll: -3 },
       { f: C.bag, at: [0, 1.9, 0], yaw: 4, dist: 5.2, h: -0.8, roll: -2 },
     ]);
@@ -316,8 +316,8 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const tBg = C.bagW;
     const cutJ = tBg - 7; // close on Johnny and the bag
     const cutM = C.mask - 2; // Bag-Man
-    const PETER: V3 = [0.75, -0.25, -0.8];
-    const JOHN: V3 = [-1.2, 0, 0.25];
+    const PETER: V3 = [0.32, -0.25, -0.5];
+    const JOHN: V3 = [-2.2, 0, 0.25];
     const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
     const slam = Math.max(bump(C.bag + 4, 2, 7), bump(C.bag + 15, 2, 7), bump(tOff + 5, 2, 8));
     // ---- the arm that comes out from behind the screen: bare, then in a blue sleeve
@@ -355,17 +355,17 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const cam = orbCam(F, [
       { f: C.bag, at: tubeMid, yaw: -6, dist: 3.0, h: 0.1 },
       { f: tOff + 4, at: add3(tubeMid, [0, 0.05, 0]), yaw: -2, dist: 3.3, h: 0.1 },
-      { f: tN - 6, at: [0.75, 1.5, -0.3], yaw: 6, dist: 4.6, h: 0.15 },
-      { f: tT - 14, at: [0.7, 1.5, -0.3], yaw: 4, dist: 4.5, h: 0.15 },
-      { f: tT - 2, at: [-0.1, 1.55, 0], yaw: 2, dist: 6.0, h: 0.2 },
-      { f: tG + 16, at: [-0.05, 1.6, 0], yaw: -3, dist: 5.8, h: 0.2 },
-      { f: cutJ - 1, at: [0, 1.6, 0], yaw: -5, dist: 5.6, h: 0.2 },
-      { f: cutJ, at: add3(johnHead, [0.2, -0.05, 0]), yaw: 12, dist: 2.9, h: 0, roll: 2 },
-      { f: cutM - 1, at: add3(johnHead, [0.3, -0.05, 0]), yaw: 8, dist: 2.7, h: 0, roll: 1 },
+      { f: tN - 6, at: [0.15, 1.55, -0.3], yaw: 6, dist: 4.4, h: 0.15 },
+      { f: tT - 14, at: [0.1, 1.55, -0.3], yaw: 4, dist: 4.2, h: 0.15 },
+      { f: tT - 2, at: [-0.85, 1.55, 0], yaw: 2, dist: 7.0, h: 0.2 },
+      { f: tG + 16, at: [-0.8, 1.6, 0], yaw: -2, dist: 6.8, h: 0.2 },
+      { f: cutJ - 1, at: [-0.85, 1.6, 0], yaw: -4, dist: 6.7, h: 0.2 },
+      { f: cutJ, at: add3(johnHead, [0.42, -0.1, 0]), yaw: 12, dist: 3.3, h: 0, roll: 2 },
+      { f: cutM - 1, at: add3(johnHead, [0.5, -0.1, 0]), yaw: 8, dist: 3.1, h: 0, roll: 1 },
       { f: cutM, at: [0.1, 1.5, 0.4], yaw: -6, dist: 5.6, h: 0.1 },
       { f: C.armor + PUSH, at: [0.5, 1.9, 0.5], yaw: -2, dist: 4.3, h: 0.05 },
     ]);
-    const focus: V3 = F < tOff + 6 ? add3(tubeMid, [0, 0, 0.5]) : F < cutJ ? [0.3, 1.6, 0] : F < cutM ? johnHead : bagHead;
+    const focus: V3 = F < tOff + 6 ? add3(tubeMid, [0, 0, 0.5]) : F < cutJ ? [-0.3, 1.6, -0.2] : F < cutM ? johnHead : bagHead;
     const bagAt = add3(johnHand(johnPose), [0.04, 0.34, 0.2]);
     return (
       <>
@@ -377,7 +377,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
               <>
                 {F < tCatch + 13 ? man("banner", PETER, { name: "peter", pose: barePose }) : null}
                 {F >= tBlue ? man("bagman", PETER, { name: "sleeve", pose: bluePose }) : null}
-                {man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14), sq: 0.03 * bump(tG - 4, 3, 3) })}
+                {F < tN - 8 ? null : man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14), sq: 0.03 * bump(tG - 4, 3, 3) })}
                 {F >= tT - 20 && F < tCatch + 10 ? <SuitBundle at={bundle} rot={[0.5 + (F >= tG + 2 && F < tCatch ? u * 5 : 0), 0.3, 0.2]} /> : null}
                 {F >= cutJ ? <PaperBag at={bagAt} rot={[0, -0.2, 0.08 * Math.sin((F - tBg) * 0.7) * (1 - e5((F - tBg - 2) / 12))]} /> : null}
               </>
@@ -420,7 +420,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const base = keyed(F, [[C.armor, HEROP], [tK1 - 6, HEROP], [tK1 - 3, KBACK, "io"], [tK1, KNOCK, "snap"], [tK1 + 4, KBACK, "out"], [tK2, KNOCK, "snap"], [tK2 + 4, KBACK, "out"], [tK2 + 14, HEROP, "io"], [tb[0] - 9, HEROP], [tb[0] - 2, BRACE, "io"], [tb[2] + 2, BRACE], [tb[2] + 8, WAG, "back"], [tCr - 1, WAG], [tCr + 5, LOOKD, "out"], [C.last - 2, LOOKD], [C.last + 5, PAT, "io"], [tSh, PAT]]);
     const wag = F >= tb[2] + 8 && F < tCr ? 16 * Math.sin((F - tb[2] - 8) * 1.0) : 0;
     const pose: Pose = wag ? { ...base, armL: [base.armL![0], base.armL![1] + wag] } : base;
-    const crack = track(F, [[tCr, 0], [tCr + 3, 0.24, "snap"], [C.last - 2, 0.32], [tSh - 1, 1.0, "in"]]);
+    const crack = track(F, [[tCr, 0], [tCr + 3, 0.32, "snap"], [C.last - 2, 0.5], [tSh - 1, 1.0, "in"]]);
     const jolt = Math.max(...shots.map((t) => bump(t, 1, 5)));
     // underneath: the red and blue, not quite sure what just happened
     const WHAT: Pose = { view: 0, armR: [40, 112], armL: [-40, -112], legR: [8, 1], legL: [-8, -1], head: 8 };
@@ -454,12 +454,12 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
               <React.Fragment key={i}>
                 {F >= t - 3 && F < t - 1 ? <Flare at={gun} size={2.4} color="#FFC060" power={2.2} k={0.9} /> : null}
                 {F >= t - 2 && F < t ? <InkTube pts={[mix3(gun, to, F === t - 2 ? 0.25 : 0.62), mix3(gun, to, F === t - 2 ? 0.6 : 0.98)]} radius={0.022} color="#FFE8A0" outlineWidth={0.008} outlineColor="#FF9A30" /> : null}
-                <Impact frame={F} start={t} at={to} size={i === 4 ? 0.55 : 0.4} life={9} rays={8} sparks={9} color="#FFE8A0" hot="#FFB040" />
+                <Impact frame={F} start={t} at={to} size={i === 4 ? 0.3 : 0.4} life={i === 4 ? 6 : 9} rays={8} sparks={9} color="#FFE8A0" hot="#FFB040" />
               </React.Fragment>
             );
           })}
           {/* a glint runs across the steel as he shows it off */}
-          {F >= C.silver - 4 && F < C.silver + 14 ? <Flare at={wp(add3(AR, [0, 0, 0.12]), [lerp(-0.3, 0.3, (F - C.silver + 4) / 18), 2.1])} size={0.7} color="#FFFFFF" power={1.8} k={Math.sin((Math.PI * (F - C.silver + 4)) / 18)} /> : null}
+          {F >= C.silver - 4 && F < C.silver + 14 ? <Flare at={wp(add3(AR, [0, 0, 0.12]), [lerp(-0.3, 0.3, (F - C.silver + 4) / 18), 2.1])} size={0.4} color="#FFFFFF" power={1.6} k={0.8 * Math.sin((Math.PI * (F - C.silver + 4)) / 18)} /> : null}
           {/* the plates, coming off */}
           {F >= tSh
             ? Array.from({ length: 18 }, (_, i) => {
@@ -477,7 +477,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
                 );
               })
             : null}
-          <Impact frame={F} start={tSh} at={wp(add3(AR, [0, 0, 0.2]), [0, 1.9])} size={1.3} life={12} rays={14} sparks={14} color="#E8F0FF" hot="#9AA8C8" ring />
+          <Impact frame={F} start={tSh} at={wp(add3(AR, [0, 0, 0.2]), [0, 1.9])} size={0.75} life={8} rays={12} sparks={14} color="#E8F0FF" hot="#9AA8C8" />
           <DustCloud frame={F} start={tSh + 9} at={[0, 0.05, 0.6]} size={0.9} count={7} life={20} color="#8A8E9C" seed="ar" />
         </CineStage>
         <Chip text="WEB OF SPIDER-MAN #100 (1993)" start={C.built} end={C.cosmic} />
@@ -500,7 +500,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const CY = "#8FE4FF";
     // ---- front on: the change
     const LOOKUP: Pose = { view: 0, armR: [16, 20], armL: [-16, -20], legR: [6, 1], legL: [-6, -1], head: -16 };
-    const SPREAD: Pose = { view: 0, armR: [72, 84], armL: [-72, -84], legR: [10, -6], legL: [-10, 6], head: -20 };
+    const SPREAD: Pose = { view: 0, armR: [40, 22], armL: [-44, -30], legR: [5, -14], legL: [-8, 16], head: -22 };
     const POWER: Pose = { view: 0, armR: [58, 150], armL: [-58, -150], legR: [10, -4], legL: [-10, 4], head: -4 };
     const FIST: Pose = { view: 0, armR: [38, 150], armL: [-14, -22], legR: [8, -2], legL: [-8, 2], head: 6 };
     const frontPose = keyed(F, [[C.cosmic, SLUMP], [tUp - 3, SLUMP], [tUp + 5, LOOKUP, "io"], [tUp + 14, LOOKUP], [tC - 3, SPREAD, "io"], [tC + 1, SPREAD], [tC + 6, POWER, "back"], [tP - 30, POWER], [tP - 20, FIST, "io"]]);
@@ -514,31 +514,32 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const FOLLOWP: Pose = { ...PUNCHP, lean: 24, armR: [100, 102] };
     const WATCH: Pose = { view: 1, lean: -4, head: -30, armR: [16, 40], armL: [-10, 22], legR: [2, -10], legL: [-10, -22], footR: 40, footL: 40 };
     const sidePose = keyed(F, [[cut2, READY], [tHit - 10, READY], [tHit - 4, WINDP, "io"], [tHit - 1, PUNCHP, "snap"], [tHit + 3, FOLLOWP, "out"], [tHit + 9, FOLLOWP], [tHit + 18, WATCH, "io"]]);
-    const sx = track(F, [[cut2, -1.9], [tHit - 4, -0.75, "out"], [tHit - 1, -0.3, "snap"], [tHit + 4, -0.2, "out"]]);
+    const sx = track(F, [[cut2, -1.5], [tHit - 4, -0.75, "out"], [tHit - 1, -0.3, "snap"], [tHit + 4, 0.05, "out"]]);
     const sAt: V3 = [sx, 0.9 + 0.05 * Math.sin(F * 0.2), 0.6];
     const knuckle: V3 = wp(sAt, heroJoints("cosmic", PUNCHP).armR.tip);
-    const CHARGE: Pose = { view: 1, lean: 14, head: -8, armR: [72, 112], armL: [-30, 60], legR: [42, 10], legL: [-34, -50] };
+    const CHARGE: Pose = { view: 1, lean: 14, head: -8, armR: [138, 164], armL: [-30, 60], legR: [42, 10], legL: [-34, -50] };
     const HITP: Pose = { view: 1, lean: -24, head: -28, armR: [-64, -20], armL: [-84, -40], legR: [-30, -10], legL: [-50, -20] };
     const hulkPose = keyed(F, [[cut2, CHARGE], [tHit - 1, CHARGE], [tHit + 2, HITP, "snap"]]);
     const ht = Math.max(0, F - tHit);
     const hx0 = track(F, [[cut2, 3.5], [tHit, 1.25, "out"]]);
-    const hAt: V3 = [hx0 + 0.1 * ht + 0.02 * ht * ht, (F < tHit ? 0.5 * Math.sin((Math.PI * (F - cut2)) / (tHit - cut2 + 4)) : 0.3) + 0.12 * ht + 0.034 * ht * ht, 0.6 - 0.5 * ht];
+    const hAt: V3 = [hx0 + 0.1 * ht + 0.014 * ht * ht, (F < tHit ? 0.5 * Math.sin((Math.PI * (F - cut2)) / (tHit - cut2 + 4)) : 0.3) + 0.12 * ht + 0.034 * ht * ht, 0.6 - 0.24 * ht];
+    const hSc = 1 / (1 + 0.13 * ht);
     const gone = tHit + 17;
-    const starAt: V3 = [7.5, 15, -9];
+    const starAt: V3 = [6.7, 15, -9];
     const cam = orbCam(F, [
       { f: C.cosmic, at: [0, 1.6, 0.6], yaw: 8, dist: 5.9, h: 0.15, roll: 1 },
       { f: tUp + 8, at: [0, 1.8, 0.6], yaw: 2, dist: 5.4, h: -0.4 },
       { f: tC - 2, at: [0, 2.5, 0.6], yaw: -8, dist: 5.2, h: -1.6, roll: -3 },
       { f: tC + 14, at: [0, 2.8, 0.6], yaw: -16, dist: 4.7, h: -1.5, roll: -2 },
       { f: tP - 26, at: [0, 2.8, 0.6], yaw: -4, dist: 4.5, h: -1.0 },
-      { f: tP - 6, at: add3(fistAt, [-0.15, -0.25, 0]), yaw: 10, dist: 2.5, h: -0.2, roll: 2 },
-      { f: cut2 - 1, at: add3(fistAt, [-0.15, -0.25, 0]), yaw: 13, dist: 2.3, h: -0.2, roll: 3 },
-      { f: cut2, at: [0.6, 2.4, 0.6], yaw: 0, dist: 7.6, h: 0 },
-      { f: tHit, at: [0.6, 2.5, 0.6], yaw: -3, dist: 6.8, h: 0 },
-      { f: tHit + 6, at: [0.9, 3.0, 0.6], yaw: -5, dist: 7.2, h: -0.9, roll: -3 },
-      { f: C.orbit - 2, at: [1.2, 4.4, 0.6], yaw: -7, dist: 7.8, h: -2.9, roll: -5 },
+      { f: tP - 6, at: add3(fistAt, [-0.32, -0.3, 0]), yaw: 10, dist: 3.5, h: -0.2, roll: 2 },
+      { f: cut2 - 1, at: add3(fistAt, [-0.32, -0.3, 0]), yaw: 13, dist: 3.2, h: -0.2, roll: 3 },
+      { f: cut2, at: [0.4, 2.4, 0.6], yaw: 0, dist: 7.6, h: 0 },
+      { f: tHit, at: [0.45, 2.5, 0.6], yaw: -3, dist: 6.8, h: 0 },
+      { f: tHit + 6, at: [0.7, 3.0, 0.6], yaw: -5, dist: 7.2, h: -0.9, roll: -3 },
+      { f: C.orbit - 2, at: [0.85, 4.3, 0.6], yaw: -7, dist: 7.8, h: -2.9, roll: -5 },
     ]);
-    const aura = side ? 0.8 : power;
+    const aura = side ? 0.4 : power;
     const glowAt: V3 = side ? add3(sAt, [0.1, 1.6, -0.3]) : add3(CP, [0, lift + 1.5, -0.3]);
     return (
       <>
@@ -559,19 +560,19 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
             ) : (
               <>
                 {man("cosmic", sAt, { pose: sidePose, mood: F < tHit + 10 ? "angry" : "wide", sq: -0.04 * bump(tHit - 1, 2, 6) })}
-                <Casts>
-                  <group position={add3(hAt, [0, 1.9, 0])} rotation={[0, 0, -0.16 * ht]} scale={F < tHit ? 1 : [1 - 0.12 * bump(tHit, 1, 4), 1 + 0.1 * bump(tHit, 1, 4), 1]}>
+                {F < gone ? <Casts>
+                  <group position={add3(hAt, [0, 1.9, 0])} rotation={[0, 0, -0.16 * ht]} scale={F < tHit ? 1 : [hSc * (1 - 0.12 * bump(tHit, 1, 4)), hSc * (1 + 0.1 * bump(tHit, 1, 4)), 1]}>
                     <group position={[0, -1.9, 0]}>{HR("hulk", { facing: -1, pose: hulkPose, mood: F < tHit ? "angry" : "wide", expr: F < tHit ? "shout" : "pain" })}</group>
                   </group>
-                </Casts>
-                <Impact frame={F} start={tHit} at={add3(knuckle, [0.15, 0.05, 0.1])} size={1.7} life={13} rays={16} sparks={14} color={CY} hot="#3A9AE8" ring />
+                </Casts> : null}
+                <Impact frame={F} start={tHit} at={add3(knuckle, [0.15, 0.05, 0.1])} size={0.75} life={7} rays={14} sparks={14} color={CY} hot="#3A9AE8" />
                 {F >= tHit && F < gone ? [0.25, 0.5, 0.75].map((q) => <Flare key={q} at={mix3(add3(knuckle, [0.3, 0.2, 0]), add3(hAt, [0, 1.9, 0]), q)} size={0.9} color="#DFF6FF" power={1.2} k={0.4 * (1 - (F - tHit) / (gone - tHit))} />) : null}
                 {/* where he went: one glint, high over the city */}
                 {F >= gone ? <Flare at={starAt} size={3.4 * bump(gone, 2, 7) + 0.01} color="#FFFFFF" power={2.4} k={bump(gone, 2, 7)} /> : null}
               </>
             )}
             {/* the change: a ring of light off him as the suit turns */}
-            {!side ? <Impact frame={F} start={tC} at={add3(CP, [0, lift + 1.6, 0.2])} size={1.9} life={14} rays={18} sparks={10} color={CY} hot="#3A9AE8" ring /> : null}
+            {!side ? <Impact frame={F} start={tC} at={add3(CP, [0, lift + 1.6, 0.2])} size={0.8} life={8} rays={14} sparks={12} color={CY} hot="#3A9AE8" /> : null}
             {/* power running over the raised fist */}
             {!side && F >= tP - 16 ? [0, 1, 2].map((i) => <Bolt3D key={i} from={add3(fistAt, [0.3 * Math.cos(i * 2.1 + f2), 0.3 * Math.sin(i * 2.1 + f2), 0.05])} to={add3(fistAt, [-0.25 * Math.cos(i * 1.3 + f2 * 0.7), -0.3 * Math.sin(i * 1.7 + f2), 0.05])} seed={`cf${i}-${f2}`} color="#DFF6FF" radius={0.018} jag={0.05} outlineWidth={0.01} />) : null}
             {!side && F >= tP - 16 ? <Flare at={add3(fistAt, [0, 0, 0.2])} size={1.3 + 0.2 * Math.sin(F * 0.8)} color={CY} power={2} k={0.7 * e5((F - (tP - 16)) / 8)} /> : null}
@@ -595,8 +596,8 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const M = labMats();
     const CROSS: Pose = { view: 0, armR: [24, -100], armL: [-24, 100], legR: [16, -12], legL: [-12, 22], head: 4, armRFront: true, armLFront: true };
     const cam = orbCam(F, [
-      { f: t0, at: [0, 1.9, 0], yaw: -4, dist: 8.6, h: 0.3, roll: 4 },
-      { f: C.endL + PUSH, at: [0.2, 2.0, 0], yaw: 3, dist: 7.6, h: 0.2, roll: 1 },
+      { f: t0, at: [0, 1.9, 0], yaw: -4, dist: 7.3, h: 0.3, roll: 4 },
+      { f: C.endL + PUSH, at: [0.2, 2.0, 0], yaw: 3, dist: 6.4, h: 0.2, roll: 1 },
     ]);
     const hAt: V3 = [lerp(-1.3, 0.5, t / 36), 0.5 + 0.018 * t, 0];
     return (
@@ -605,7 +606,9 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
           <Stars />
           <hemisphereLight args={["#C8D8FF", "#203060", 0.8]} />
           <directionalLight position={[-8, 5, 8]} intensity={2.4} color="#FFF4E0" />
-          <Planet kind="earth" at={[2, -71, -34]} r={60} k={1} frame={F} spin={0.6 + t * 0.0015} />
+          <group position={[2, -71, -34]} rotation={[1.15, 0, 0.4 + t * 0.0012]}>
+            <Planet kind="earth" at={[0, 0, 0]} r={60} k={1} frame={F} spin={0.6} />
+          </group>
           <Flare at={[-30, 26, -80]} size={26} color="#FFF0D0" power={2.2} k={0.8} />
           {/* a satellite going the other way */}
           <group position={[lerp(2.6, 1.5, t / 36), 4.3 - 0.008 * t, -3.5]} rotation={[0.3, 0.5 + t * 0.01, 0.2]}>
@@ -634,7 +637,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const BAGP: V3 = [P0[0], 0, P0[2]];
     const SYM: V3 = [-1.5, 0, -1.6];
     const ARM: V3 = [1.5, 0, -1.6];
-    const COS: V3 = [0, 1.1 + 0.06 * Math.sin(F * 0.16), -2.4];
+    const COS: V3 = [0, 1.75 + 0.06 * Math.sin(F * 0.16), -2.4];
     const tAct = C.actually;
     const tWear = C.wear;
     const tZip = C.end - 10;
@@ -649,8 +652,8 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     const HIPS: Pose = { view: 0, armR: [42, -28], armL: [-42, 28], legR: [10, 1], legL: [-10, -1], head: -4 };
     const upGaze = (toX: number): [number, [number, number]][] => [[C.endL, [toX, 0]], [tZip + 1, [toX * 0.3, 1.8]]];
     const c0 = orbCam(F, [
-      { f: C.endL, at: [0, 1.9, -0.6], yaw: -6, dist: 8.8, h: 0.5 },
-      { f: tAct - 4, at: [0, 1.9, -0.5], yaw: 3, dist: 7.8, h: 0.3 },
+      { f: C.endL, at: [0, 2.35, -0.6], yaw: -6, dist: 9.4, h: 0.9 },
+      { f: tAct - 4, at: [0, 2.25, -0.5], yaw: 3, dist: 8.4, h: 0.7 },
       { f: tWear, at: [0, 1.7, 0], yaw: 5, dist: 5.8, h: -0.4 },
       { f: tZip, at: [0, 1.6, 0], yaw: 6, dist: 5.0, h: -1.6, roll: -2 },
       { ...CAM0, f: C.end },
