@@ -118,7 +118,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
   /** 0 → 1 → 0: rises fast, settles slowly (a flinch, a brow flick). */
   const bump = (t: number, up = 3, down = 10) => (F < t ? 0 : F < t + up ? e5((F - t) / up) : 1 - e5((F - t - up) / down));
   /** Two-bone reach: the arm angles that put the wrist of `side` on a point in card space. */
-  const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: readonly number[], elbow: "up" | "down" = "up"): [number, number] => {
+  const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: readonly number[], elbow: "up" | "down" | "out" = "up"): [number, number] => {
     const A = heroJoints(who, pose)[side];
     const a = Math.hypot(A.el[0] - A.sh[0], A.el[1] - A.sh[1]);
     const b = Math.hypot(A.ha[0] - A.el[0], A.ha[1] - A.el[1]);
@@ -134,7 +134,7 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     let top = -Infinity;
     for (const up of [phi + al, phi - al]) {
       const el = [A.sh[0] + a * Math.sin(up), A.sh[1] - a * Math.cos(up)];
-      const score = elbow === "up" ? el[1] : -el[1];
+      const score = elbow === "out" ? (side === "armR" ? el[0] : -el[0]) : elbow === "up" ? el[1] : -el[1];
       if (score > top) {
         top = score;
         best = [(up * 180) / Math.PI, (Math.atan2(tx - el[0], -(ty - el[1])) * 180) / Math.PI];
@@ -187,7 +187,10 @@ export const SpideySuits: React.FC<{ audio?: boolean; thumb?: string }> = ({ aud
     let pose = pose0;
     if (grab > 0.01) {
       const J = heroJoints("bagman", pose0);
-      pose = { ...pose0, armR: m2(pose0.armR!, reachArm("bagman", pose0, "armR", J.head(0.2, 0.16), "down"), grab), armL: m2(pose0.armL!, reachArm("bagman", pose0, "armL", J.head(-0.2, 0.16), "down"), grab), armRFront: true, armLFront: true };
+      // keep each arm turning on its own side on the way up (never the short way round, across the chest)
+      const outR = (v: [number, number]): [number, number] => [v[0] < -20 ? v[0] + 360 : v[0], v[1] < -20 ? v[1] + 360 : v[1]];
+      const outL = (v: [number, number]): [number, number] => [v[0] > 20 ? v[0] - 360 : v[0], v[1] > 20 ? v[1] - 360 : v[1]];
+      pose = { ...pose0, armR: m2(pose0.armR!, outR(reachArm("bagman", pose0, "armR", J.head(0.29, 0.34), "out")), grab), armL: m2(pose0.armL!, outL(reachArm("bagman", pose0, "armL", J.head(-0.29, 0.34), "out")), grab), armRFront: true, armLFront: true };
     }
     const tilt = TILT0 * (1 - e5(F / tLand));
     const sq = F < tLand ? 0 : F < tRise + 8 ? 0.13 * Math.exp(-(F - tLand) / 2.5) * Math.cos((F - tLand) * 0.7) : 0.022 * e5((F - tSigh) / 8);
