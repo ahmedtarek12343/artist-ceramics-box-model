@@ -375,7 +375,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
               })
             )}
             {F < tRel ? webLine(hand, ANCHOR) : F < tRel + 3 ? webLine(mix3(relAt, ANCHOR, (F - tRel + 1) / 6), ANCHOR, 0.02) : null}
-            <DustCloud frame={F} start={sets ? 99999 : tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#D8D4D0" seed="hk" />
+            <DustCloud frame={F} start={sets ? 99999 : tLand} at={[LANDP[0], 0.0, LANDP[2] - 1.0]} size={0.8} count={8} life={20} color="#D8D4D0" seed="hk" />
           </>,
           { punch: easePunch(F, tLand, 0.025, 3, 3, 12), shake: shake(F, tLand, { amp: 5, dur: 7, seed: "hk" }) },
           "day",
