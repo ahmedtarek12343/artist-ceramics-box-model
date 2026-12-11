@@ -30,6 +30,7 @@ import { SurviveCast } from "./scenes/SurviveCast";
 import { BatCast } from "./scenes/BatCast";
 import { SuitsCast } from "./scenes/SuitsCast";
 import { SpideySuits, SUITS_TOTAL_FRAMES } from "./scenes/SpideySuits";
+import { BagMan, BAGMAN_TOTAL_FRAMES } from "./scenes/BagMan";
 import { SurviveDoomsday, SURVIVE_TOTAL_FRAMES } from "./scenes/SurviveDoomsday";
 import { BATMAN_TOTAL_FRAMES, WhyBatman } from "./scenes/WhyBatman";
 
@@ -60,6 +61,7 @@ export const Root: React.FC = () => (
     <Composition id="BatCast3" component={BatCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast4" component={BatCast} defaultProps={{ sheet: 4 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast5" component={BatCast} defaultProps={{ sheet: 5 }} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="BagMan" component={BagMan} durationInFrames={BAGMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SpideySuits" component={SpideySuits} durationInFrames={SUITS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast" component={SuitsCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast2" component={SuitsCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />

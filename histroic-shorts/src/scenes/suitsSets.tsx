@@ -190,6 +190,7 @@ const makeLabMats = () => {
     glassHi: new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.35, depthWrite: false }),
     goo: new THREE.MeshStandardMaterial({ color: "#0C0E1C", roughness: 0.22, metalness: 0.35 }),
     eye: new THREE.MeshBasicMaterial({ color: "#F4F6FF", toneMapped: false, side: THREE.DoubleSide }),
+    mouth: new THREE.MeshBasicMaterial({ color: "#0A0810", toneMapped: false, side: THREE.DoubleSide }),
     cloth: new THREE.MeshStandardMaterial({ color: "#E2DAC6", roughness: 0.95 }),
     wood: new THREE.MeshStandardMaterial({ color: "#6A4A32", roughness: 0.7 }),
     suit: new THREE.MeshStandardMaterial({ color: "#4A8AD8", roughness: 0.8 }),
@@ -209,8 +210,45 @@ const EYE_SHAPE = (() => {
   return new THREE.ShapeGeometry(s, 10);
 })();
 
-/** The suit, off him and alive: a glossy black mass with white eyes, throwing itself at the glass. `slam` 0..1 presses it flat toward +z. */
-export const Goo: React.FC<{ at: V3; frame: number; r?: number; slam?: number; look?: [number, number] }> = ({ at, frame, r = 0.4, slam = 0, look = [0, 0] }) => {
+/** A wide grin of teeth (x -1..1): the white band of the smile, and the jagged line where the teeth meet. */
+const smileY = (x: number) => 0.34 * x * x - 0.2;
+const GRIN_BAND = (() => {
+  const s = new THREE.Shape();
+  const N = 24;
+  for (let i = 0; i <= N; i++) {
+    const x = -1 + (2 * i) / N;
+    const y = smileY(x) + 0.17 * (1 - x * x) + 0.015;
+    if (i === 0) s.moveTo(x, y);
+    else s.lineTo(x, y);
+  }
+  for (let i = N; i >= 0; i--) {
+    const x = -1 + (2 * i) / N;
+    s.lineTo(x, smileY(x) - 0.17 * (1 - x * x) - 0.015);
+  }
+  return new THREE.ShapeGeometry(s);
+})();
+const GRIN_TEETH = (() => {
+  const s = new THREE.Shape();
+  const N = 22;
+  const zig = (i: number) => {
+    const x = -0.96 + (1.92 * i) / N;
+    return [x, smileY(x) + (i % 2 ? 0.11 : -0.11) * (1 - x * x * 0.8)];
+  };
+  for (let i = 0; i <= N; i++) {
+    const [x, y] = zig(i);
+    if (i === 0) s.moveTo(x, y + 0.016);
+    else s.lineTo(x, y + 0.016);
+  }
+  for (let i = N; i >= 0; i--) {
+    const [x, y] = zig(i);
+    s.lineTo(x, y - 0.016);
+  }
+  return new THREE.ShapeGeometry(s);
+})();
+
+/** The suit, off him and alive: a glossy black mass with white eyes, throwing itself at the glass. `slam` 0..1 presses it flat toward +z.
+ *  `grin` 0..1 opens a mouth full of teeth under the eyes and sharpens them. */
+export const Goo: React.FC<{ at: V3; frame: number; r?: number; slam?: number; look?: [number, number]; grin?: number }> = ({ at, frame, r = 0.4, slam = 0, look = [0, 0], grin = 0 }) => {
   const M = labMats();
   const w = (a: number, b: number) => Math.sin(frame * a + b);
   return (
@@ -219,7 +257,7 @@ export const Goo: React.FC<{ at: V3; frame: number; r?: number; slam?: number; l
       {/* a lower mass it rises out of, and arms that reach and feel along the glass */}
       <mesh geometry={SPHERE} material={M.goo} position={[0.04 * w(0.2, 1), -r * 0.95, 0]} scale={[r * 1.15, r * 0.6, r * 1.0]} />
       {[0, 1, 2, 3, 4].map((i) => {
-        const a = (i / 5) * Math.PI * 2 + 0.6 * w(0.13, i * 2);
+        const a = ((-10 + i * 50) * Math.PI) / 180 + 0.3 * w(0.13, i * 2); // out to the sides and the back: never across its own eyes
         const len = r * (0.9 + 0.5 * w(0.24, i * 1.7) + 0.5 * slam);
         const up = 0.5 * w(0.19, i * 3.1) + (i % 2 ? 0.7 : -0.2);
         return (
@@ -232,8 +270,14 @@ export const Goo: React.FC<{ at: V3; frame: number; r?: number; slam?: number; l
         );
       })}
       {[-1, 1].map((s) => (
-        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * 0.4 + look[0] * r * 0.12, r * 0.3 + look[1] * r * 0.1, r * (0.97 - 0.42 * slam)]} rotation={[0, s * 0.35, 0]} scale={[s * r * 0.62, r * 0.62 * (1 + 0.5 * slam), 1]} />
+        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.4 + 0.06 * grin) + look[0] * r * 0.12, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (0.97 - 0.42 * slam)]} rotation={[0, s * 0.35, s * 0.22 * grin]} scale={[s * r * (0.62 + 0.22 * grin), r * 0.62 * (1 + 0.5 * slam + 0.25 * grin), 1]} />
       ))}
+      {grin > 0.02 ? (
+        <group position={[look[0] * r * 0.06, -r * 0.22, r * (0.99 - 0.42 * slam)]} scale={[r * 0.82 * (0.4 + 0.6 * grin), r * 0.82 * grin, 1]}>
+          <mesh geometry={GRIN_BAND} material={M.eye} />
+          <mesh geometry={GRIN_TEETH} material={M.mouth} position={[0, 0, 0.004]} />
+        </group>
+      ) : null}
     </group>
   );
 };
@@ -248,6 +292,10 @@ export type LabProps = {
   goo?: number;
   gooSlam?: number;
   gooLook?: [number, number];
+  /** How high the goo sits in the tube (it drops in from the top), how big it is, and its grin (0..1). */
+  gooY?: number;
+  gooR?: number;
+  gooGrin?: number;
   /** The folding screen stands in the room (the bag scene). */
   fold?: boolean;
   /** The scanner (pad, pylons, ring) is in the room. */
@@ -255,7 +303,7 @@ export type LabProps = {
 };
 /** Reed Richards' lab: steel-blue walls with the 4 over them, a scanner pad and ring, the monitor over a console, a
  *  containment tube. The cast stands along x between -2 and 2, the camera looks at it from +z. */
-export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, gooSlam = 0, gooLook, fold = false, scanner = true }) => {
+export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, gooSlam = 0, gooLook, gooY = 1.25, gooR = 0.36, gooGrin = 0, fold = false, scanner = true }) => {
   const M = labMats();
   const strip = alarm > 0.5 ? M.red : M.cyan;
   const pulse = 0.75 + 0.25 * Math.sin(frame * 0.5);
@@ -328,7 +376,7 @@ export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, g
         <mesh position={[0, 0.42, 0]} rotation={[-Math.PI / 2, 0, 0]} material={goo > 0.5 ? M.red : M.cyan}>
           <ringGeometry args={[0.5, 0.57, 40]} />
         </mesh>
-        {goo > 0 ? <Goo at={[0, 1.25, 0]} frame={frame} r={0.36 * Math.min(1, goo)} slam={gooSlam} look={gooLook} /> : null}
+        {goo > 0 ? <Goo at={[0, gooY, 0]} frame={frame} r={gooR * Math.min(1, goo)} slam={gooSlam} look={gooLook} grin={gooGrin} /> : null}
         <mesh position={[0, 1.6, 0]} material={M.glass} renderOrder={5}>
           <cylinderGeometry args={[0.58, 0.58, 2.4, 36, 1, true]} />
         </mesh>
