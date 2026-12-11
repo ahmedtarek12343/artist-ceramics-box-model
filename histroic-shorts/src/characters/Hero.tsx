@@ -1119,6 +1119,12 @@ const bagHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   out.push(c.stroke(H([[-0.1, 0.13], [-0.03, 0.09], [0.05, 0.12]]), 0.008, "bg-cr2", BAG_D));
   out.push(c.stroke(H([[0.06, 0.5], [0.1, 0.47]]), 0.008, "bg-cr3", BAG_D));
   out.push(c.stroke(H([[-0.19, 0.2], [-0.15, 0.17]]), 0.008, "bg-cr4", BAG_D));
+  // more paper: a dog-eared corner, a tear line by the fold, crumples low on the bag
+  out.push(c.detail(H([[-0.196, 0.606], [-0.13, 0.606], [-0.15, 0.575], [-0.205, 0.565]]), BAG_L, "bg-ear", 0.007, 0));
+  out.push(c.stroke(H([[0.02, 0.548], [0.04, 0.52], [0.03, 0.5]]), 0.007, "bg-tear", BAG_D));
+  out.push(c.stroke(H([[0.11, 0.06], [0.14, 0.02], [0.13, -0.01]]), 0.007, "bg-cr5", BAG_D));
+  out.push(c.stroke(H([[-0.17, 0.06], [-0.12, 0.03]]), 0.007, "bg-cr6", BAG_D));
+  out.push(c.detail(H([[-0.05, 0.43], [0.02, 0.45], [0.06, 0.42], [-0.02, 0.405]]), mixHex(BAG, "#FFFFFF", 0.18), "bg-hi", 0, 2));
   const mood = spMood(x);
   const open = (mood === "wide" ? 1.15 : mood === "angry" ? 0.8 : 1) * (1 - 0.95 * x.L.blink) * (x.expr === "pain" ? 0.5 : 1);
   const [bi, bo] = mood === "angry" ? [-0.022, 0.016] : mood === "sad" ? [0.026, -0.018] : mood === "wide" ? [0.022, 0.026] : [0, 0];
@@ -1265,6 +1271,13 @@ const spBlack = (c: FigureCtx): React.ReactNode[] => {
     const A = S[k];
     const m = (t: number): Pt => [A.ha[0] + (A.tip[0] - A.ha[0]) * t, A.ha[1] + (A.tip[1] - A.ha[1]) * t];
     out.push(c.detail(seg(m(0.05), m(0.8), 0.034, 0.03), W, `bk-hand${k}`, 0, 1));
+  }
+  // the suit is glossy: a cold blue sheen on the shoulders and down the lit side, a glint on each knee
+  if (!isSide(c)) {
+    const G = "#3C4E92";
+    for (const k of ["armL", "armR"] as const) out.push(c.detail(ellipse(S[k].sh[0] - 0.03, S[k].sh[1] + 0.03, 0.06, 0.028, 10), G, `bk-sh${k}`, 0));
+    out.push(ln(c, [fp(c, -0.9, 0.93), fp(c, -0.84, 0.62), fp(c, -0.72, 0.28)], 0.016, "bk-gloss", G));
+    for (const k of ["legL", "legR"] as const) out.push(c.detail(ellipse(S[k].knee[0] - 0.02, S[k].knee[1] + 0.03, 0.026, 0.04, 8), G, `bk-kn${k}`, 0));
   }
   return out;
 };

@@ -176,8 +176,35 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
+def crinkle(dur=.45, paper=True):
+    """a paper bag handled (or, with paper=False, cloth brushed): a cluster of small dry crackles"""
+    t = tt(dur); out = np.zeros(len(t)); n = int(dur * (70 if paper else 30))
+    for k in range(n):
+        i = int(rng.random() * (len(t) - 400)); L = int(SR * (.004 + .01 * rng.random()))
+        g = rng.standard_normal(L) * np.exp(-np.arange(L) / (L / 3)) * (.4 + .6 * rng.random())
+        out[i:i + L] += g
+    env = np.sin(np.pi * t / dur) ** .6
+    body = bp(out, 1800, 6500) if paper else bp(out, 600, 2600)
+    return norm(body * env) * (.8 if paper else .6)
+def horn(n=1):
+    """a car horn a few streets away: two flat tones, short, muffled by distance"""
+    t = tt(.22 * n + .05); f = np.where((t % .22) < .16, 1.0, 0.0)
+    x = (np.sign(np.sin(2 * np.pi * 415 * t)) + .8 * np.sign(np.sin(2 * np.pi * 523 * t))) * f
+    return norm(lp(x, 1100, 2) * np.minimum(1, t / .01))
+def car(dur=1.0):
+    """a car going past close by: engine note dropping as it passes, tyres on the road (low, not airy)"""
+    t = tt(dur); c = dur * .45; d = (t - c) / (dur * .22)
+    f = 85 * (1 + .12 * np.tanh(-d * 1.6)); eng = np.sin(sweep(f)) + .5 * np.sin(sweep(2 * f)) + .25 * np.sin(sweep(3 * f))
+    road = bp(rng.standard_normal(len(t)), 120, 700)
+    env = 1 / (1 + d ** 2)
+    return norm(lp(eng * .7 + road * 1.2, 900) * env)
+def buzz(dur=2.0):
+    """a machine running: a low mains hum with a soft fan, steady"""
+    t = tt(dur); x = np.sin(2 * np.pi * 60 * t) + .35 * np.sin(2 * np.pi * 120 * t) + .2 * bp(rng.standard_normal(len(t)), 200, 900)
+    env = np.minimum(1, np.minimum(t / .3, (dur - t) / .3)).clip(0)
+    return norm(lp(x, 700) * env) * .8
 LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
-           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, flutter=flutter, hum=hum, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang)
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, flutter=flutter, hum=hum, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang, crinkle=crinkle, horn=horn, car=car, buzz=buzz)
 # A recorded sound can stand in for a synthesized one: public/audio/<id>/<name>.wav (e.g. laser.wav). It is trimmed
 # to its first loud moment, cut to the length asked for, and kept out of the per-video low-pass so it sounds as recorded.
 def sample(name, dur=None, lpf=None):

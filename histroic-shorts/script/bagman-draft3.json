@@ -1,0 +1,39 @@
+{
+  "title": "Spider-Man and the paper bag",
+  "tempo": 1.025,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Spider-Man once walked home with a paper bag on his head, and it was still better than what he'd been wearing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tired",
+      "text": "He kept waking up exhausted, so he took his new black suit to the Fantastic Four."
+    },
+    {
+      "speaker": "narrator",
+      "id": "alive",
+      "text": "Reed Richards found out why: the suit was alive, and it had been taking his body out at night while he slept."
+    },
+    {
+      "speaker": "narrator",
+      "id": "blast",
+      "text": "It wouldn't come off, so Reed blasted it off him with sound."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bag",
+      "text": "Now he had no costume and no mask, so the Human Torch gave him a spare uniform, a paper bag, and a \"kick me\" sign he didn't know about."
+    },
+    {
+      "speaker": "narrator",
+      "id": "venom",
+      "text": "The suit they locked up that day is the one you know as Venom.",
+      "padAfter": 0.3
+    }
+  ]
+}
