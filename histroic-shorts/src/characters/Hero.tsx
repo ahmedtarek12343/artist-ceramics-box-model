@@ -1137,19 +1137,19 @@ const bagHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   // the paper creases where a mouth would be: they pull with his mood
   const ex = x.expr;
   const mY = 0.15;
-  const ink = mixHex(BAG_D, "#000000", 0.2);
+  const ink = mixHex(BAG_D, "#2A1608", 0.55);
   if (ex === "shout" || mood === "wide") {
     const o = ex === "shout" ? 1.4 : 1;
     out.push(c.detail(H(ellipse(0, mY - 0.006, 0.036 * o, 0.026 * o, 12)), mixHex(BAG_D, "#3A2418", 0.45), "bg-mouth", 0.008));
   } else if (ex === "grin" || ex === "laugh" || mood === "smirk") {
-    out.push(c.stroke(H([[-0.07, mY + 0.02], [-0.03, mY - 0.006], [0.03, mY - 0.008], [0.075, mY + 0.022]]), 0.011, "bg-mouth", ink));
-    out.push(c.stroke(H([[0.075, mY + 0.022], [0.09, mY + 0.036]]), 0.008, "bg-dimple", ink));
+    out.push(c.stroke(H([[-0.07, mY + 0.02], [-0.03, mY - 0.006], [0.03, mY - 0.008], [0.075, mY + 0.022]]), 0.017, "bg-mouth", ink));
+    out.push(c.stroke(H([[0.075, mY + 0.022], [0.09, mY + 0.036]]), 0.012, "bg-dimple", ink));
   } else if (ex === "grit" || mood === "angry") {
-    out.push(c.stroke(H([[-0.07, mY + 0.004], [-0.035, mY - 0.01], [0, mY + 0.004], [0.035, mY - 0.01], [0.07, mY + 0.004]]), 0.011, "bg-mouth", ink));
+    out.push(c.stroke(H([[-0.07, mY + 0.004], [-0.035, mY - 0.01], [0, mY + 0.004], [0.035, mY - 0.01], [0.07, mY + 0.004]]), 0.017, "bg-mouth", ink));
   } else if (ex === "pain" || mood === "sad") {
-    out.push(c.stroke(H([[-0.06, mY - 0.018], [-0.02, mY + 0.006], [0.025, mY + 0.008], [0.065, mY - 0.016]]), 0.011, "bg-mouth", ink));
+    out.push(c.stroke(H([[-0.06, mY - 0.018], [-0.02, mY + 0.006], [0.025, mY + 0.008], [0.065, mY - 0.016]]), 0.017, "bg-mouth", ink));
   } else {
-    out.push(c.stroke(H([[-0.05, mY], [0, mY - 0.004], [0.05, mY + 0.002]]), 0.01, "bg-mouth", ink));
+    out.push(c.stroke(H([[-0.05, mY], [0, mY - 0.004], [0.05, mY + 0.002]]), 0.016, "bg-mouth", ink));
   }
   // alarmed: a bead of sweat runs down the side of the bag
   if (mood === "wide" || ex === "pain") {
