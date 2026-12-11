@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus";
 
 export type HeroProps = {
   who: HeroWho;
@@ -1343,7 +1343,179 @@ const spCosmic = (c: FigureCtx, x: X): React.ReactNode[] => {
   return out;
 };
 
+// ---- an original cast (our own characters): Kite the rooftop glider, Dr. Vell, Gus the engineer
+const KITE_FACE: HeroFace = { skin: "#C98C62", iris: "#E8A21E", brow: "#17131F", hair: "spike", hairColor: "#1C1A2C", hairLite: "#4E6CB0", hairDark: "#0A0912", jaw: 0.45, curl: false };
+const VELL_FACE: HeroFace = { skin: "#EEC6A6", iris: "#3E9A6A", brow: "#7A2E1C", hair: "mane", hairColor: "#B04A2A", hairLite: "#F09A5A", hairDark: "#6A2414", jaw: 0.15, curl: false, age: 0.25 };
+const GUS_FACE: HeroFace = { skin: "#8E5C40", iris: "#2A1A12", brow: "#140C0A", hair: "none", hairColor: "#140C0A", hairLite: "#4A3A36", jaw: 0.95, curl: false, beard: "#1E1412", age: 0.3 };
+const K_TEAL = "#10A8A2";
+const K_DEEP = "#0B6E78";
+const K_ORANGE = "#F47B20";
+const K_NAVY = "#1B2748";
+const V_COAT = "#F4C534";
+const V_COAT_SH = "#D49A1E";
+const G_DENIM = "#3B62B0";
+const G_DENIM_SH = "#2A478A";
+const G_SHIRT = "#EFE6D2";
+const closed = (pts: Pt[]): Pt[] => [...pts, pts[0]];
+const NEW_CAST: Pick<Record<HeroWho, Def>, "kite" | "vell" | "gus"> = {
+  // Kite: a rooftop courier who glides. Teal flight suit, orange scarf and gloves, goggles up on the forehead, a kite on the chest.
+  kite: {
+    h: 0.96,
+    arms: [13, 13],
+    stance: { legR: [9, 0], legL: [-9, 0] },
+    look: { kind: "civ", torso: K_TEAL, arm: K_TEAL, fore: K_ORANGE, hand: K_ORANGE, leg: K_NAVY, shin: K_ORANGE, foot: K_ORANGE, skin: KITE_FACE.skin, hair: KITE_FACE.skin, hairStyle: "bald", build: 0.95, shade: "#0A3A5A", ...HEAD_FIT },
+    gc: "#FFC85A",
+    under: (c, x) => {
+      // the scarf's two tails stream off his right shoulder; the wind lifts and lengthens them
+      const n = c.S.neck;
+      const t = x.f * 0.21;
+      const w = Math.max(0, x.wind);
+      const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.035 * a * (1 + 1.8 * w);
+      const len = 0.42 + 0.3 * w;
+      const drop = 0.34 * (1 - Math.min(1, w));
+      const sw = x.L.sway * 0.03;
+      return [
+        c.shape(brush([[n[0] + 0.05, n[1] - 0.03], [n[0] + 0.2 + sw, n[1] - 0.02 - drop * 0.3 + wv(0)], [n[0] + 0.2 + len * 0.6 + sw, n[1] - 0.05 - drop * 0.7 + wv(1.1, 1.4)], [n[0] + 0.2 + len + sw, n[1] - 0.02 - drop + wv(2.3, 1.8)]], 0.1), K_ORANGE, "scarfA", { smoothing: 2 }),
+        c.shape(brush([[n[0] + 0.05, n[1] - 0.06], [n[0] + 0.17 + sw, n[1] - 0.1 - drop * 0.4 + wv(1.7)], [n[0] + 0.15 + len * 0.5 + sw, n[1] - 0.17 - drop * 0.8 + wv(2.9, 1.4)], [n[0] + 0.12 + len * 0.86 + sw, n[1] - 0.2 - drop * 1.1 + wv(4.0, 1.8)]], 0.085), mixHex(K_ORANGE, "#7A1A10", 0.35), "scarfB", { smoothing: 2 }),
+      ];
+    },
+    over: (c) => {
+      const sp = c.S.sp;
+      const e = fp(c, 0, 0.7);
+      const kite: Pt[] = [[e[0], e[1] + 0.115], [e[0] + 0.075, e[1] + 0.02], [e[0], e[1] - 0.13], [e[0] - 0.075, e[1] + 0.02]];
+      return [
+        torsoShade(c, K_TEAL, "#0A2A5A"),
+        ...physique(c, K_DEEP, "#0A2A5A").slice(0, 2),
+        ...limbLight(c, K_NAVY, K_ORANGE, K_TEAL, K_ORANGE),
+        // dark side panels, and a seam line down each
+        ...[-1, 1].map((sd) => c.detail([fp(c, sd * 0.98, 0.84), fp(c, sd * 0.62, 0.8), fp(c, sd * 0.5, 0.2), fp(c, sd * 0.98, 0.2)], K_DEEP, `kt-side${sd}`, 0.008, 1)),
+        // shoulder yoke in navy with an orange piping line
+        c.detail([sp(-0.25, 0.93), sp(-0.08, 1.03), sp(0.08, 1.03), sp(0.25, 0.93), sp(0.12, 0.86), sp(0, 0.83), sp(-0.12, 0.86)], K_NAVY, "kt-yoke", 0.01, 1),
+        c.stroke([sp(-0.24, 0.9), sp(-0.12, 0.84), sp(0, 0.81), sp(0.12, 0.84), sp(0.24, 0.9)], 0.011, "kt-pipe", K_ORANGE),
+        // the kite: orange diamond, cream cross spars, a little tail
+        c.detail(kite, K_ORANGE, "kt-kite", 0.012, 0),
+        c.detail([kite[0], kite[1], kite[2]], mixHex(K_ORANGE, "#7A1A10", 0.3), "kt-kitesh", 0, 0),
+        c.stroke([kite[0], kite[2]], 0.008, "kt-spar1", "#FFF1D0"),
+        c.stroke([kite[3], kite[1]], 0.008, "kt-spar2", "#FFF1D0"),
+        c.stroke([kite[2], [e[0] + 0.03, e[1] - 0.18], [e[0] - 0.02, e[1] - 0.22], [e[0] + 0.025, e[1] - 0.26]], 0.008, "kt-tail", "#FFF1D0"),
+        // the scarf wrapped at the collar, a knot on his right
+        c.detail([sp(-0.13, 1.06), sp(0.13, 1.06), sp(0.15, 0.97), sp(0, 0.93), sp(-0.15, 0.97)], K_ORANGE, "kt-wrap", 0.012, 2),
+        c.stroke([sp(-0.1, 1.0), sp(0, 0.97), sp(0.1, 1.0)], 0.007, "kt-wrapf", mixHex(K_ORANGE, "#7A1A10", 0.4)),
+        c.detail(ellipse(sp(0.13, 0.99)[0], sp(0.13, 0.99)[1], 0.038, 0.034, 10), mixHex(K_ORANGE, "#FFFFFF", 0.15), "kt-knot", 0.01),
+        // harness: a strap across the chest to a pouch on the belt
+        ...belt(c, K_NAVY, "#FFC85A"),
+        c.detail([sp(0.09, 0.17), sp(0.17, 0.17), sp(0.17, 0.02), sp(0.09, 0.02)], "#8A4A1E", "kt-pouch", 0.01, 1),
+        c.stroke([sp(0.1, 0.11), sp(0.16, 0.11)], 0.007, "kt-pouchf", "#FFC85A"),
+        // knee pads, boots with a turned cuff, glove cuffs
+        ...(["legL", "legR"] as const).map((k) => c.detail(ellipse(c.S[k].knee[0], c.S[k].knee[1], 0.062, 0.07, 10), "#FFC85A", `kt-kn${k}`, 0.011)),
+        ...boots(c, K_ORANGE, "#FFF1D0"),
+        ...cuffs(c, "#FFF1D0"),
+      ];
+    },
+    top: (c, x) => {
+      const lens = (sd: number) => ellipse(sd * 0.078, 0.418, 0.058, 0.042, 12);
+      return [
+        ...drawHeroFront(c, heroFace(KITE_FACE, { ...x, glow: 0 }, "#FFC85A", "#FFFFFF")),
+        // flight goggles pushed up on the forehead
+        c.detail(c.H([[-0.172, 0.43], [0.172, 0.43], [0.172, 0.395], [-0.172, 0.395]]), K_NAVY, "kt-strap", 0.008, 1),
+        ...[-1, 1].flatMap((sd) => [
+          c.detail(c.H(lens(sd)), "#2A3152", `kt-rim${sd}`, 0.012),
+          c.detail(c.H(ellipse(sd * 0.078, 0.418, 0.042, 0.029, 12)), "#8FE3F2", `kt-lens${sd}`, 0.006),
+          c.detail(c.H([[sd * 0.078 - 0.03, 0.432], [sd * 0.078 - 0.008, 0.438], [sd * 0.078 - 0.022, 0.41]]), "#FFFFFF", `kt-glint${sd}`, 0, 1),
+        ]),
+        c.detail(c.H([[-0.022, 0.428], [0.022, 0.428], [0.022, 0.408], [-0.022, 0.408]]), "#2A3152", "kt-bridge", 0.006, 1),
+      ];
+    },
+  },
+  // Dr. Mara Vell: runs the lab. Mustard lab coat over a teal roll-neck, round glasses, auburn hair, an ID badge.
+  vell: {
+    h: 0.94,
+    arms: [8, 8],
+    stance: { legR: [6, 1], legL: [-6, -1] },
+    look: { kind: "civ", torso: V_COAT, arm: V_COAT, fore: V_COAT, hand: VELL_FACE.skin, leg: "#3A2A4E", shin: "#3A2A4E", foot: "#1E1626", skin: VELL_FACE.skin, hair: VELL_FACE.skin, hairStyle: "bald", build: 0.8, shade: "#7A4A1E", ...HEAD_FIT },
+    gc: "#8FE3F2",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, V_COAT, "#7A3A1E"),
+        // the roll-neck in the coat's V
+        c.detail([sp(-0.1, 1.04), sp(0.1, 1.04), sp(0.035, 0.52), sp(-0.035, 0.52)], "#12908C", "vl-knit", 0.01, 0),
+        c.detail([sp(-0.085, 1.07), sp(0.085, 1.07), sp(0.09, 0.98), sp(-0.09, 0.98)], "#17B0AA", "vl-roll", 0.01, 2),
+        ...[0.9, 0.8, 0.7, 0.6].map((t, i) => c.stroke([sp(-0.06 * (t - 0.4) * 2, t), sp(0.06 * (t - 0.4) * 2, t)], 0.005, `vl-rib${i}`, "#0B6E6E")),
+        // lapels, and the coat fronts hanging to mid-thigh
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.05), sp(sd * 0.23, 0.97), sp(sd * 0.2, 0.84), sp(sd * 0.035, 0.52)], sd > 0 ? V_COAT_SH : mixHex(V_COAT, "#FFFFFF", 0.2), `vl-lapel${sd}`, 0.01, 0)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.035, 0.52), sp(sd * 0.212, 0.52), sp(sd * 0.225, 0.12), sp(sd * 0.25, -0.42), sp(sd * 0.014, -0.4), sp(sd * 0.006, 0.12)], sd > 0 ? V_COAT_SH : V_COAT, `vl-front${sd}`, 0.01, 1)),
+        ...[0.42, 0.26, 0.1].map((t, i) => c.detail(ellipse(sp(-0.03, t)[0], sp(-0.03, t)[1], 0.012, 0.012, 6), "#7A3A1E", `vl-btn${i}`, 0.005)),
+        // breast pocket with a pen and a pipette, the ID badge on a clip, hip pockets
+        c.detail([sp(-0.19, 0.76), sp(-0.1, 0.76), sp(-0.1, 0.64), sp(-0.19, 0.64)], V_COAT_SH, "vl-pocket", 0.007, 0),
+        c.stroke([sp(-0.165, 0.82), sp(-0.165, 0.71)], 0.012, "vl-pen1", "#D83A5A"),
+        c.stroke([sp(-0.135, 0.8), sp(-0.135, 0.71)], 0.012, "vl-pen2", "#17B0AA"),
+        c.detail([sp(0.09, 0.74), sp(0.19, 0.74), sp(0.19, 0.6), sp(0.09, 0.6)], "#F6F8FC", "vl-badge", 0.008, 0),
+        c.detail([sp(0.105, 0.72), sp(0.14, 0.72), sp(0.14, 0.66), sp(0.105, 0.66)], "#C98C62", "vl-badgeph", 0.004, 0),
+        c.stroke([sp(0.15, 0.71), sp(0.18, 0.71)], 0.006, "vl-badgel1", "#3A2A4E"),
+        c.stroke([sp(0.15, 0.68), sp(0.175, 0.68)], 0.006, "vl-badgel2", "#3A2A4E"),
+        c.stroke([sp(0.105, 0.63), sp(0.18, 0.63)], 0.006, "vl-badgel3", "#17B0AA"),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.09, 0.04), sp(sd * 0.2, 0.04), sp(sd * 0.205, -0.1), sp(sd * 0.095, -0.1)], V_COAT_SH, `vl-hip${sd}`, 0.007, 0)),
+        ...boots(c, "#1E1626", "#5A4A6E"),
+      ];
+    },
+    top: (c, x) => [
+      ...drawHeroFront(c, heroFace(VELL_FACE, { ...x, glow: 0 }, "#8FE3F2", "#FFFFFF")),
+      // round glasses
+      ...[-1, 1].flatMap((sd) => [
+        c.detail(c.H(ellipse(sd * 0.086, 0.262, 0.062, 0.058, 14)), "rgba(190,236,255,0.22)", `vl-glass${sd}`, 0),
+        c.stroke(c.H(closed(ellipse(sd * 0.086, 0.262, 0.062, 0.058, 14))), 0.012, `vl-rim${sd}`, "#3A2A4E"),
+        c.stroke(c.H([[sd * 0.148, 0.268], [sd * 0.185, 0.285]]), 0.01, `vl-arm${sd}`, "#3A2A4E"),
+      ]),
+      c.stroke(c.H([[-0.026, 0.27], [0, 0.282], [0.026, 0.27]]), 0.01, "vl-bridge", "#3A2A4E"),
+    ],
+  },
+  // Gus: the engineer who builds the gear. Big, bearded, denim overalls over a cream shirt with rolled sleeves, a green cap.
+  gus: {
+    h: 1.08,
+    arms: [20, 20],
+    stance: { legR: [11, 0], legL: [-11, 0] },
+    look: { kind: "civ", torso: G_SHIRT, arm: G_SHIRT, fore: GUS_FACE.skin, hand: GUS_FACE.skin, leg: G_DENIM, shin: G_DENIM, foot: "#5A3A22", skin: GUS_FACE.skin, hair: GUS_FACE.skin, hairStyle: "bald", build: 1.27, shade: "#3A2A4A", ...HEAD_FIT },
+    gc: "#FFC85A",
+    over: (c) => {
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, G_SHIRT, "#5A4A6A"),
+        ...limbLight(c, G_DENIM, G_DENIM, G_SHIRT, GUS_FACE.skin),
+        // shirt placket and collar
+        c.stroke([sp(0, 1.0), sp(0, 0.78)], 0.008, "gs-placket", "#B8AC94"),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.02, 1.04), sp(sd * 0.14, 1.02), sp(sd * 0.08, 0.92)], "#FBF6EA", `gs-collar${sd}`, 0.009, 0)),
+        // the bib, its straps and brass buttons, a chest pocket with a pencil and a ruler
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.2, 1.0), sp(sd * 0.13, 1.02), sp(sd * 0.1, 0.72), sp(sd * 0.17, 0.72)], G_DENIM_SH, `gs-strap${sd}`, 0.01, 0)),
+        c.detail([sp(-0.19, 0.76), sp(0.19, 0.76), sp(0.215, 0.3), sp(0.2, 0.02), sp(-0.2, 0.02), sp(-0.215, 0.3)], G_DENIM, "gs-bib", 0.012, 1),
+        c.detail([sp(0.08, 0.74), sp(0.185, 0.74), sp(0.21, 0.3), sp(0.195, 0.04), sp(0.1, 0.04), sp(0.12, 0.3)], G_DENIM_SH, "gs-bibsh", 0, 1),
+        ...[-1, 1].map((sd) => c.detail(ellipse(sp(sd * 0.15, 0.72)[0], sp(sd * 0.15, 0.72)[1], 0.02, 0.02, 8), "#E8B23C", `gs-btn${sd}`, 0.007)),
+        c.detail([sp(-0.09, 0.66), sp(0.09, 0.66), sp(0.085, 0.46), sp(-0.085, 0.46)], G_DENIM_SH, "gs-pocket", 0.008, 0),
+        c.stroke([sp(-0.085, 0.63), sp(0.085, 0.63)], 0.005, "gs-stitch", "#E8B23C"),
+        c.stroke([sp(-0.045, 0.73), sp(-0.045, 0.6)], 0.014, "gs-pencil", "#F4C534"),
+        c.stroke([sp(0.03, 0.75), sp(0.03, 0.6)], 0.02, "gs-ruler", "#D8DCE6"),
+        // waist seam, hip pockets, a rag hanging from the back pocket
+        c.stroke([sp(-0.2, 0.2), sp(0.2, 0.2)], 0.006, "gs-waist", "#E8B23C"),
+        ...[-1, 1].map((sd) => c.stroke([sp(sd * 0.2, 0.18), sp(sd * 0.12, 0.14), sp(sd * 0.1, 0.03)], 0.006, `gs-hip${sd}`, "#E8B23C")),
+        c.detail([sp(0.2, 0.14), sp(0.27, 0.12), sp(0.285, -0.14), sp(0.24, -0.1), sp(0.21, -0.16)], "#D83A3A", "gs-rag", 0.009, 1),
+        // turn-ups and work boots
+        ...(["legL", "legR"] as const).map((k) => c.detail(seg([c.S[k].ankle[0], c.S[k].ankle[1] + 0.1], [c.S[k].ankle[0], c.S[k].ankle[1] + 0.02], 0.062, 0.066), "#6E8FD0", `gs-turn${k}`, 0.009, 0)),
+        ...boots(c, "#5A3A22", "#8A5A32"),
+      ];
+    },
+    top: (c, x) => [
+      ...drawHeroFront(c, heroFace(GUS_FACE, { ...x, glow: 0 }, "#FFC85A", "#FFFFFF")),
+      // the cap: crown, front panel, brim
+      c.shape(c.H([[-0.178, 0.36], [-0.17, 0.45], [-0.11, 0.515], [0, 0.535], [0.11, 0.515], [0.17, 0.45], [0.178, 0.36]]), "#3E8E4E", "gs-cap", { smoothing: 2 }),
+      c.detail(c.H([[-0.075, 0.37], [-0.07, 0.48], [0, 0.5], [0.07, 0.48], [0.075, 0.37]]), "#F4F0E2", "gs-capfront", 0.008, 2),
+      c.detail(c.H([[-0.028, 0.445], [0.028, 0.445], [0, 0.4]]), "#D83A3A", "gs-capmark", 0.005, 0),
+      c.shape(c.H([[-0.2, 0.372], [-0.15, 0.335], [0, 0.318], [0.15, 0.335], [0.2, 0.372], [0.12, 0.385], [0, 0.39], [-0.12, 0.385]]), "#2E6E3C", "gs-brim", { smoothing: 2 }),
+    ],
+  },
+};
+
 const DEFS: Record<HeroWho, Def> = {
+  ...NEW_CAST,
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
   doom: {
     look: { kind: "civ", torso: "#2FA24A", arm: IRON, fore: IRON, hand: "#7E869C", leg: IRON, shin: "#8D94AE", foot: IRON_D, skin: IRON, hair: IRON, hairStyle: "bald", build: 1.04 },

@@ -29,6 +29,7 @@ import { COST_TOTAL_FRAMES, SpideyCost } from "./scenes/SpideyCost";
 import { SurviveCast } from "./scenes/SurviveCast";
 import { BatCast } from "./scenes/BatCast";
 import { SuitsCast } from "./scenes/SuitsCast";
+import { NewCast } from "./scenes/NewCast";
 import { SpideySuits, SUITS_TOTAL_FRAMES } from "./scenes/SpideySuits";
 import { BagMan, BAGMAN_TOTAL_FRAMES } from "./scenes/BagMan";
 import { SurviveDoomsday, SURVIVE_TOTAL_FRAMES } from "./scenes/SurviveDoomsday";
@@ -65,6 +66,7 @@ export const Root: React.FC = () => (
     <Composition id="BagManSets" component={BagMan} defaultProps={{ sets: true, audio: false }} durationInFrames={300} fps={30} width={1080} height={1920} />
     <Composition id="SpideySuits" component={SpideySuits} durationInFrames={SUITS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast" component={SuitsCast} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="NewCast" component={NewCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast2" component={SuitsCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SurviveCast" component={SurviveCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SurviveHeads" component={SurviveCast} defaultProps={{ heads: true }} durationInFrames={1} fps={30} width={1080} height={1920} />
