@@ -87,8 +87,18 @@ Rules learned the hard way (the owner called an earlier cut "weird transitions")
 - **A dissolve needs the same pose on both sides.** Same spot is not enough: a walking side view over a standing front
   view makes a ghost. Carry the walk through the dissolve (same stride function, same camera keys) and change only
   the costume and the light; let him stop and turn afterwards.
-- **Same room, same moment: cut.** A dissolve says time or place changed. Cut on the action, closer and from the
-  other side.
+- **Same room, same moment: move the camera, do not cut.** A dissolve says time or place changed, so never dissolve
+  inside a moment; but the owner also hated cuts "straight to characters" (a cut to a close-up of Reed, then Johnny,
+  then back). Pan or push to the next subject over 8 to 14 frames and pull back the same way. Keep at most one real
+  cut per scene, for a reveal, and let the people who are off screen keep acting so the pan finds them mid-action.
+- **Normal speed.** A beat needs about a second. If the recorded voice leaves less, drop the beat; never speed the
+  camera up to fit more in. (A dive to street level squeezed into a second was called "fast and weird"; the calm
+  version simply flies over the avenue.) When a version is liked, keep its camera and only re-time it.
+- **Sound: one quiet sound per visible thing, once.** An alarm ping repeated every 12 frames, traffic, horns and paper
+  rustles together were called "weird and chaotic" and "keeps repeating". Use the short list.
+- **Thin dark bars near a moving camera shimmer** (air-conditioner grilles 5 cm tall, 1 cm off the box). Use three
+  thick matte louvres that stand well off the surface, in a colour close to it.
+- **A landing is a wide crouch**: feet apart, knees out, arms out for balance. Knees that point inward look broken.
 - **The loop is a hard cut.** End on the payoff; do not dissolve the last frames into the first frame.
 - **A flight must arrive facing its target.** Climb well in front of the sign and lock the look onto it from halfway,
   so it stays centred and only grows. A sign that floats in front of its wall slides about when seen from below:

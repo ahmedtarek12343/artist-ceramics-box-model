@@ -537,6 +537,7 @@ const makeMats = (night: boolean) => {
     stone: std("#E6DCC8", 0.8),
     iron: std("#2A2C36", 0.5, 0.6),
     steel: std("#C6CCD6", 0.32, 0.8),
+    louvre: std("#6F7786", 0.75, 0.15), // matte mid grey: no sparkle, low contrast against the casing
     wood: std("#A8703F", 0.85),
     woodDk: std("#7A5230", 0.85),
     door: std("#3E6A5C", 0.6, 0.2),
@@ -784,8 +785,8 @@ export const NYC: React.FC<NycProps> = ({ frame, time = "day", focus = [0, 0, 0]
             <circleGeometry args={[0.36, 20]} />
           </mesh>
           <mesh position={[0, 1.04, 0]} rotation={[0, turbine + i, 0]} geometry={rbox(0.66, 0.02, 0.09, 0.01)} material={M.steel} />
-          {[0.3, 0.42, 0.54, 0.66].map((y) => (
-            <mesh key={y} position={[0, y, 0.51]} geometry={rbox(1.1, 0.05, 0.02, 0.01)} material={M.iron} />
+          {[0.3, 0.5, 0.7].map((y) => (
+            <mesh key={y} position={[0, y, 0.54]} geometry={rbox(1.1, 0.11, 0.08, 0.02)} material={M.louvre} />
           ))}
         </group>
       ))}
