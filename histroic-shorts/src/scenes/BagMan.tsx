@@ -470,8 +470,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     </CineStage>
   );
   const SP: V3 = [0, 0.12, 0];
-  const REED: V3 = [2.05, 0, -0.45];
-  const JOHN_SCAN: V3 = [-2.0, 0, -0.8];
+  const REED: V3 = [1.85, 0, -0.45];
+  const JOHN_SCAN: V3 = [-1.85, 0, -0.8];
   const TIRED: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 14 };
   const REED_IDLE: Pose = { view: 0, armR: [12, 16], armL: [-16, -72], legR: [4, 0], legL: [-4, 0], head: 0 };
   const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
@@ -505,10 +505,10 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const cam = orbCam(F, [
       { f: t0, at: FOUR_AT, yaw: 0, dist: LOGO_D, h: 0 },
       { f: t0 + FADE, at: FOUR_AT, yaw: 0, dist: LOGO_D - 0.1, h: 0 },
-      { f: t0 + FADE + 22, at: [0, 1.9, -0.4], yaw: 5, dist: 8.6, h: 0.45, fov: 55 }, // down off the wall onto the three of them, with room between them
-      { f: C.found - 2, at: [0, 1.95, -0.4], yaw: 3, dist: 8.3, h: 0.3, fov: 55 },
-      { f: cutB - 2, at: [0.05, 2.0, -0.3], yaw: -2, dist: 7.6, h: 0.1, fov: 54 }, // one slow push: the room goes red on "alive"
-      { f: C.taking, at: [0, 2.0, 0], yaw: 2, dist: 6.9, h: -0.4, roll: -1, fov: 52 }, // a little lower as the suit bristles; the next shot carries on from here
+      { f: t0 + FADE + 22, at: [0, 1.95, -0.4], yaw: 3, dist: 9.2, h: 0.45, fov: 55 }, // down off the wall onto the three of them, with room between them
+      { f: C.found - 2, at: [0, 1.95, -0.4], yaw: 2, dist: 8.9, h: 0.3, fov: 55 },
+      { f: cutB - 2, at: [0, 2.0, -0.3], yaw: -1, dist: 8.8, h: 0.15, fov: 55 }, // one slow push: the room goes red on "alive"
+      { f: C.taking, at: [0, 2.0, -0.1], yaw: 1, dist: 8.4, h: -0.15, roll: -1, fov: 54 }, // a little lower as the suit bristles; the next shot carries on from here
     ]);
     const focus: V3 = [0, 2.1, 0.1];
     const asleep = F >= tNod - 2 && F < tNod + 11;
@@ -652,7 +652,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       return <InkTube key={sd} pts={[root, add3(mix3(root, tip, 0.5), [0, -0.05, 0]), tip]} radius={(u: number) => 0.075 * (1 - 0.55 * Math.sin(Math.PI * u)) * (1 - 0.4 * back)} color="#141833" outlineWidth={0.014} outlineColor="#06050E" />;
     }) : null;
     // ---- Reed: looks at the blaster on the console, brings it up in both hands, fires
-    const RB: V3 = [3.1, 0, 0.1]; // he has stepped well back to fire
+    const RB: V3 = [2.8, 0, 0.1]; // he has stepped well back to fire
     const reedAt: V3 = mix3(REED, RB, e5((F - (t0 + 17)) / 14)); // (he steps back while the camera is on the suit)
     const JOHN_LAB: V3 = JOHN_SCAN;
     const J_COWER: Pose = { view: 0, armR: [56, 126], armL: [-48, -118], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
@@ -676,14 +676,14 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const reedChest: V3 = wp(RB, heroJoints("reed", {}).chest, -1);
     const chestLab: V3 = wp(SP, heroJoints("symbiote", TIRED).chest);
     const cam = orbCam(F, [
-      { f: t0, at: [0, 2.0, 0], yaw: 2, dist: 6.9, h: -0.4, roll: -1, fov: 52 }, // where the lab shot left it
+      { f: t0, at: [0, 2.0, -0.1], yaw: 1, dist: 8.4, h: -0.15, roll: -1, fov: 54 }, // where the lab shot left it
       { f: tPull + 14, at: [0, 2.15, 0.1], yaw: -6, dist: 4.9, h: -0.1 }, // closes on him as he pulls at the mask
       { f: tSnap, at: [0, 2.2, 0.1], yaw: -4, dist: 4.7, h: -0.15 },
       { f: cutR - 9, at: [0, 2.1, 0.1], yaw: -2, dist: 4.9, h: -0.1 },
       { f: cutR + 3, at: add3(reedChest, [-0.62, 0.3, 0]), yaw: 10, dist: 4.6, h: 0.05, roll: 1 }, // pans across the room to Reed and the blaster
       { f: cutW - 3, at: add3(reedChest, [-0.68, 0.3, 0]), yaw: 8, dist: 4.4, h: 0.05 },
-      { f: cutW + 5, at: [1.5, 1.85, 0], yaw: 2, dist: 7.7, h: 0.1, fov: 55 }, // pulls back: the whole width of the room between them, and the sound crossing it
-      { f: tTear - 1, at: [1.45, 1.9, 0], yaw: 0, dist: 7.4, h: 0.1, roll: -1, fov: 55 },
+      { f: cutW + 5, at: [1.22, 1.9, 0], yaw: 1, dist: 8.9, h: 0.1, fov: 55 }, // pulls back: the whole width of the room between them, and the sound crossing it
+      { f: tTear - 1, at: [1.2, 1.9, 0], yaw: 0, dist: 8.6, h: 0.1, roll: -1, fov: 55 },
       { f: tTear, at: add3(tubeMid, [0, 0.25, 0]), yaw: -8, dist: 3.5, h: 0.2 },
       { f: C.bag, at: tubeMid, yaw: -6, dist: 3.0, h: 0.1 },
     ]);
@@ -790,7 +790,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       { f: cutM, at: [0.05, 1.55, 0.4], yaw: -6, dist: 5.2, h: 0.1 },
       { f: tTurn, at: [0.1, 1.6, 0.4], yaw: -3, dist: 4.9, h: 0.1 },
       { f: C.sign + 14, at: [1.15, 1.6, 0.4], yaw: 6, dist: 4.8, h: 0.05, roll: 1 }, // follows him off: the sign on his back
-      { f: T_OUT + 2, at: [3.15, 4.6, -2.88], yaw: -8, dist: 6.2, h: -1.2, fov: 34 }, // lifts off him to the high window and the sky in it
+      { f: T_OUT + 2, at: [3.15, 4.6, -2.88], yaw: -6, dist: 6.0, h: 0.1, fov: 36 }, // cranes up, level, to the high window (looking up from below leaned his head over in the corner) // lifts off him to the high window and the sky in it
     ]);
     const focus: V3 = F < tN - 8 ? add3(tubeMid, [0, 0, 0.5]) : F < cutJ ? [-0.3, 1.6, -0.2] : F < cutM ? johnHead : bagHead;
     const bagAt = add3(johnHand(johnPose), [0.04, 0.34, lerp(-0.45, 0.2, e5((F - (tBg - 5)) / 5))]); // behind him until it swings out

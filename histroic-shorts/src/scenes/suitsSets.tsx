@@ -2,7 +2,7 @@ import React from "react";
 import { random } from "remotion";
 import * as THREE from "three";
 import { Flare, SkyEnv } from "../comic3d/CineStage";
-import { V3, taperedTube } from "../comic3d/InkTube";
+import { V3 } from "../comic3d/InkTube";
 import { LightBeam } from "./batSets";
 import { rbox } from "./surviveSets";
 
@@ -186,9 +186,9 @@ const makeLabMats = () => {
     four: new THREE.MeshBasicMaterial({ map: four, transparent: true, toneMapped: false }),
     scan: new THREE.MeshBasicMaterial({ map: scanTex(false), toneMapped: false }),
     scanAlive: new THREE.MeshBasicMaterial({ map: scanTex(true), toneMapped: false }),
-    glass: new THREE.MeshPhysicalMaterial({ color: "#BFE8FF", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }),
+    glass: new THREE.MeshPhysicalMaterial({ color: "#BFE8FF", roughness: 0.05, metalness: 0, transparent: true, opacity: 0.075, depthWrite: false, side: THREE.DoubleSide }), // thin: two layers of it turned the black suit inside grey
     glassHi: new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, opacity: 0.35, depthWrite: false }),
-    goo: new THREE.MeshStandardMaterial({ color: "#0C0E1C", roughness: 0.22, metalness: 0.35 }),
+    goo: new THREE.MeshStandardMaterial({ color: "#07080F", roughness: 0.3, metalness: 0, envMapIntensity: 0.3 }), // black, with small wet highlights (it read as grey with the sky mirrored in it)
     eye: new THREE.MeshBasicMaterial({ color: "#F4F6FF", toneMapped: false, side: THREE.DoubleSide }),
     mouth: new THREE.MeshBasicMaterial({ color: "#0A0810", toneMapped: false, side: THREE.DoubleSide }),
     cloth: new THREE.MeshStandardMaterial({ color: "#E2DAC6", roughness: 0.95 }),
@@ -470,19 +470,61 @@ const GRIN_TEETH = (() => {
 
 /** One smooth body for the goo: a puddle on the floor that narrows to a neck and swells into a head (y 0 = floor, 1 = crown; head radius 0.68). */
 const GOO_BODY = (() => {
-  const prof: [number, number][] = [[0.0, 0], [0.96, 0.0], [1.0, 0.025], [0.86, 0.07], [0.62, 0.15], [0.47, 0.27], [0.4, 0.4], [0.42, 0.5], [0.52, 0.6], [0.63, 0.69], [0.68, 0.78], [0.64, 0.87], [0.5, 0.95], [0.26, 0.992], [0.0, 1.0]];
+  // a slumped mound of goo with barely a neck (a real waist made it a bell, or an alien's head)
+  const prof: [number, number][] = [[0.0, 0], [1.0, 0.0], [1.02, 0.02], [0.95, 0.06], [0.83, 0.14], [0.72, 0.28], [0.64, 0.44], [0.61, 0.58], [0.64, 0.7], [0.68, 0.8], [0.63, 0.9], [0.47, 0.965], [0.22, 0.995], [0.0, 1.0]];
   const curve = new THREE.SplineCurve(prof.map(([x, y]) => new THREE.Vector2(x, y)));
   const g = new THREE.LatheGeometry(curve.getPoints(40).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), 40);
   g.computeVertexNormals();
   return g;
 })();
-/** A tendril: thick where it leaves the body, a small bulb where it presses on the glass. */
+/** A round tube along a curve with a radius that changes along it. The ring is carried from point to point (parallel transport),
+ *  so a tube that turns from sideways to straight up does not twist or pinch. Closed with a rounded tip. */
+const smoothTube = (P: THREE.Vector3[], radius: (t: number) => number, radial = 14) => {
+  const n = P.length;
+  const pos: number[] = [];
+  const T = new THREE.Vector3();
+  const N = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  T.copy(P[1]).sub(P[0]).normalize();
+  N.set(0, 1, 0);
+  if (Math.abs(T.y) > 0.9) N.set(1, 0, 0);
+  N.sub(T.clone().multiplyScalar(N.dot(T))).normalize();
+  for (let i = 0; i < n; i++) {
+    T.copy(P[Math.min(n - 1, i + 1)]).sub(P[Math.max(0, i - 1)]).normalize();
+    N.sub(T.clone().multiplyScalar(N.dot(T))).normalize();
+    B.crossVectors(T, N).normalize();
+    const r = Math.max(0.0015, radius(i / (n - 1)));
+    for (let j = 0; j < radial; j++) {
+      const a = (j / radial) * Math.PI * 2;
+      const c = Math.cos(a) * r;
+      const d = Math.sin(a) * r;
+      pos.push(P[i].x + c * N.x + d * B.x, P[i].y + c * N.y + d * B.y, P[i].z + c * N.z + d * B.z);
+    }
+  }
+  const idx: number[] = [];
+  for (let i = 0; i < n - 1; i++) {
+    for (let j = 0; j < radial; j++) {
+      const a = i * radial + j;
+      const b = i * radial + ((j + 1) % radial);
+      idx.push(a, a + radial, b, b, a + radial, b + radial);
+    }
+  }
+  const tip = pos.length / 3;
+  const e = P[n - 1].clone().add(T.clone().multiplyScalar(radius(1) * 1.2));
+  pos.push(e.x, e.y, e.z);
+  for (let j = 0; j < radial; j++) idx.push(tip, (n - 1) * radial + ((j + 1) % radial), (n - 1) * radial + j);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+};
+/** A tendril: thick where it leaves the body, a fine tip feeling its way up the glass. */
 const GooArm: React.FC<{ pts: V3[]; r: number; mat: THREE.Material }> = ({ pts, r, mat }) => {
   const key = pts.map((q) => q.map((v) => v.toFixed(3)).join(",")).join(";") + r.toFixed(3);
   const geo = React.useMemo(() => {
     const c = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)));
-    const sm = c.getPoints(14).map((v) => [v.x, v.y, v.z] as V3);
-    return taperedTube(sm, (t) => r * (1 - 0.72 * t + 0.5 * Math.exp(-(((t - 0.93) / 0.07) ** 2))), 10);
+    return smoothTube(c.getPoints(26), (t) => r * (1 - 0.84 * t ** 0.8), 14);
   }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => () => geo.dispose(), [geo]);
   return <mesh geometry={geo} material={mat} />;
@@ -497,30 +539,38 @@ export const Goo: React.FC<{ at: V3; frame: number; r?: number; floor?: number; 
   const k = r / 0.68; // the body's unit head radius is 0.68
   const tall = Math.min(floor + r, 1.3); // still falling: a drop with a short tail; landed: it stands on the floor
   const landed = floor + r <= 1.3 ? 1 : 0;
-  const lean = 0.26 * slam + 0.03 * w(0.17, 1);
+  const lean = 0.15 * slam + 0.02 * w(0.17, 1); // as far as the glass and no further (at 0.26 its brow came through the tube for a frame)
   // tendrils: from the neck, out and up to the glass (never across the eyes: they go to the sides and the back)
-  const arms = [-62, 58, 128, -132].map((deg, i) => {
-    const a = ((deg + 9 * w(0.11, i * 2.3)) * Math.PI) / 180;
+  const arms = [-58, 54, 100, -104, 150, -152].map((deg, i) => {
+    const a = ((deg + 8 * w(0.11, i * 2.3)) * Math.PI) / 180;
     const dir: [number, number] = [Math.sin(a), Math.cos(a)];
-    const reach = Math.min(0.53, r * (1.25 + 0.2 * w(0.21, i * 1.7) + 0.2 * slam)); // stays inside the glass
-    const y1 = -r * 0.9 + (i % 2 ? 0.1 : -0.05);
-    const y3 = r * (0.1 + (i % 2 ? 0.75 : 0.3) + 0.3 * w(0.16, i * 3.1));
+    const reach = Math.min(0.52, r * (1.3 + 0.12 * w(0.21, i * 1.7) + 0.1 * slam)); // on the glass, never through it
+    const climb = [1.9, 2.6, 1.1, 3.0, 2.2, 1.5][i] * r; // how far up (or down) the glass it has felt its way
+    const y0 = -r * (0.6 + 0.25 * (i % 3));
+    const y3 = y0 + climb * (0.8 + 0.2 * w(0.14, i * 3.1));
+    const sway = (q: number) => 0.03 * w(0.2, i * 1.3 + q * 2.4);
     return [
-      [dir[0] * r * 0.5, y1, dir[1] * r * 0.5],
-      [dir[0] * reach * 0.75, y1 - 0.02 + 0.06 * w(0.19, i), dir[1] * reach * 0.75],
-      [dir[0] * reach * 0.98, (y1 + y3) / 2, dir[1] * reach * 0.98],
-      [dir[0] * reach, y3, dir[1] * reach],
+      [dir[0] * r * 0.45, y0, dir[1] * r * 0.45],
+      [dir[0] * reach * 0.8, y0 - 0.03, dir[1] * reach * 0.8],
+      [dir[0] * reach + dir[1] * sway(1), y0 + (y3 - y0) * 0.35, dir[1] * reach - dir[0] * sway(1)],
+      [dir[0] * reach + dir[1] * sway(2), y0 + (y3 - y0) * 0.7, dir[1] * reach - dir[0] * sway(2)],
+      [dir[0] * reach + dir[1] * sway(3), y3, dir[1] * reach - dir[0] * sway(3)],
     ] as V3[];
   });
   return (
     <group position={[at[0], at[1] - floor, at[2]]}>
-      {/* everything leans from the floor, so the head goes to the glass and the puddle stays put */}
+      {/* the tendrils hold on to the glass where they are (they do not lunge with the body, or they would come through it) */}
+      <group position={[0, floor, 0]}>{landed ? arms.map((pts, i) => <GooArm key={i} pts={pts} r={r * (0.2 - 0.012 * i)} mat={M.goo} />) : null}</group>
+      {/* the body leans from the floor, so the head goes to the glass and the puddle stays put */}
       <group rotation={[lean, 0, 0.035 * w(0.23, 0)]}>
         <mesh geometry={GOO_BODY} material={M.goo} position={[0, floor + r - tall, 0]} scale={[k * (1 + 0.05 * w(0.31, 0) + 0.14 * slam), tall, k * (1 + 0.05 * w(0.36, 4) - 0.16 * slam)]} castShadow />
         <group position={[0, floor, 0]}>
-          {landed ? arms.map((pts, i) => <GooArm key={i} pts={pts} r={r * 0.2} mat={M.goo} />) : null}
+          {/* lumps where it has pooled round its own foot */}
+          {landed ? [[0.3, 0.22, 0.2], [-0.34, 0.1, 0.16], [0.05, -0.36, 0.18]].map(([x, z, q], i) => (
+            <mesh key={i} geometry={SPHERE} material={M.goo} position={[x * k * 1.6, -floor + 0.03, z * k * 1.6]} scale={[q * 1.6 * (1 + 0.1 * w(0.2, i)), q * 0.5, q * 1.6]} />
+          )) : null}
       {[-1, 1].map((s) => (
-        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.4 + 0.06 * grin) + look[0] * r * 0.12, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (1.0 - 0.15 * slam)]} rotation={[0, s * 0.35, s * 0.22 * grin]} scale={[s * r * (0.62 + 0.22 * grin), r * 0.62 * (1 + 0.5 * slam + 0.25 * grin), 1]} />
+        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.43 + 0.06 * grin) + look[0] * r * 0.1, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (1.07 - 0.15 * slam)]} rotation={[0, s * 0.34, s * 0.22 * grin]} scale={[s * r * (0.78 + 0.22 * grin), r * 0.78 * (1 + 0.4 * slam + 0.25 * grin), 1]} />
       ))}
       {grin > 0.02 ? (
         <group position={[look[0] * r * 0.06, -r * 0.22, r * (1.02 - 0.15 * slam)]} scale={[r * 0.82 * (0.4 + 0.6 * grin), r * 0.82 * grin, 1]}>
