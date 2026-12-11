@@ -505,11 +505,10 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       { f: t0 + FADE, at: FOUR_AT, yaw: 0, dist: LOGO_D - 0.1, h: 0 },
       { f: t0 + FADE + 22, at: [0, 1.75, -0.3], yaw: 6, dist: 7.3, h: 0.45 }, // down off the wall onto the three of them
       { f: C.found - 2, at: [0, 1.9, -0.3], yaw: 3, dist: 6.9, h: 0.3 },
-      { f: tA - 5, at: MONITOR_AT, yaw: 20, dist: 3.2, h: 0 }, // across to the monitor (a move, not a cut): it turns red on "alive"
-      { f: cutB - 1, at: MONITOR_AT, yaw: 18, dist: 2.95, h: 0 },
+      { f: cutB - 2, at: [0.3, 2.0, -0.2], yaw: -4, dist: 6.0, h: 0.05 }, // one slow push: the room goes red on "alive" (Reed stands in front of the monitor, so no trip over to it)
       { f: C.taking, at: [0, 1.95, 0], yaw: 2, dist: 5.7, h: -0.55, roll: -1 }, // back out, low, as the suit bristles; the next shot carries on from here
     ]);
-    const focus: V3 = F < C.found + 4 ? [0, 2.1, 0.1] : F < cutB + 3 ? MONITOR_AT : [0, 2.1, 0.1];
+    const focus: V3 = [0, 2.1, 0.1];
     const asleep = F >= tNod - 2 && F < tNod + 11;
     return (
       <>
