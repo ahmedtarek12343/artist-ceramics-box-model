@@ -127,7 +127,7 @@ def stamp():
 
 # ------------------------------------------------------------------ canvas
 vo, sr = sf.read(f"{AUDIO}/vo.wav", dtype="float64"); assert sr == SR
-N = len(vo) + int(.25 * SR)
+N = max(len(vo) + int(.25 * SR), int(C["end"] / FPS * SR) + 1)   # a video may run on after the last word (a loop shot)
 voice = np.zeros((N, 2)); voice[:len(vo), 0] = vo; voice[:len(vo), 1] = vo
 def laser(dur=1.0):
     """Heat vision: a short charge chirp, then a harsh buzzing beam with a hot sizzle that burns out"""

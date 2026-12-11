@@ -2,7 +2,7 @@ import React from "react";
 import { random } from "remotion";
 import * as THREE from "three";
 import { Flare, SkyEnv } from "../comic3d/CineStage";
-import { V3 } from "../comic3d/InkTube";
+import { V3, taperedTube } from "../comic3d/InkTube";
 import { LightBeam } from "./batSets";
 import { rbox } from "./surviveSets";
 
@@ -468,38 +468,68 @@ const GRIN_TEETH = (() => {
   return new THREE.ShapeGeometry(s);
 })();
 
-/** The suit, off him and alive: a glossy black mass with white eyes, throwing itself at the glass. `slam` 0..1 presses it flat toward +z.
+/** One smooth body for the goo: a puddle on the floor that narrows to a neck and swells into a head (y 0 = floor, 1 = crown; head radius 0.68). */
+const GOO_BODY = (() => {
+  const prof: [number, number][] = [[0.0, 0], [0.96, 0.0], [1.0, 0.025], [0.86, 0.07], [0.62, 0.15], [0.47, 0.27], [0.4, 0.4], [0.42, 0.5], [0.52, 0.6], [0.63, 0.69], [0.68, 0.78], [0.64, 0.87], [0.5, 0.95], [0.26, 0.992], [0.0, 1.0]];
+  const curve = new THREE.SplineCurve(prof.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.LatheGeometry(curve.getPoints(40).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), 40);
+  g.computeVertexNormals();
+  return g;
+})();
+/** A tendril: thick where it leaves the body, a small bulb where it presses on the glass. */
+const GooArm: React.FC<{ pts: V3[]; r: number; mat: THREE.Material }> = ({ pts, r, mat }) => {
+  const key = pts.map((q) => q.map((v) => v.toFixed(3)).join(",")).join(";") + r.toFixed(3);
+  const geo = React.useMemo(() => {
+    const c = new THREE.CatmullRomCurve3(pts.map((q) => new THREE.Vector3(...q)));
+    const sm = c.getPoints(14).map((v) => [v.x, v.y, v.z] as V3);
+    return taperedTube(sm, (t) => r * (1 - 0.72 * t + 0.5 * Math.exp(-(((t - 0.93) / 0.07) ** 2))), 10);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => () => geo.dispose(), [geo]);
+  return <mesh geometry={geo} material={mat} />;
+};
+
+/** The suit, off him and alive: a glossy black mass with white eyes, rearing up off the floor of the tube and feeling along the glass.
+ *  `at` is the middle of its head; `floor` is how far below that the floor is. `slam` 0..1 throws it forward (+z) at the glass.
  *  `grin` 0..1 opens a mouth full of teeth under the eyes and sharpens them. */
-export const Goo: React.FC<{ at: V3; frame: number; r?: number; slam?: number; look?: [number, number]; grin?: number }> = ({ at, frame, r = 0.4, slam = 0, look = [0, 0], grin = 0 }) => {
+export const Goo: React.FC<{ at: V3; frame: number; r?: number; floor?: number; slam?: number; look?: [number, number]; grin?: number }> = ({ at, frame, r = 0.4, floor = 0.83, slam = 0, look = [0, 0], grin = 0 }) => {
   const M = labMats();
   const w = (a: number, b: number) => Math.sin(frame * a + b);
+  const k = r / 0.68; // the body's unit head radius is 0.68
+  const tall = Math.min(floor + r, 1.3); // still falling: a drop with a short tail; landed: it stands on the floor
+  const landed = floor + r <= 1.3 ? 1 : 0;
+  const lean = 0.26 * slam + 0.03 * w(0.17, 1);
+  // tendrils: from the neck, out and up to the glass (never across the eyes: they go to the sides and the back)
+  const arms = [-62, 58, 128, -132].map((deg, i) => {
+    const a = ((deg + 9 * w(0.11, i * 2.3)) * Math.PI) / 180;
+    const dir: [number, number] = [Math.sin(a), Math.cos(a)];
+    const reach = Math.min(0.53, r * (1.25 + 0.2 * w(0.21, i * 1.7) + 0.2 * slam)); // stays inside the glass
+    const y1 = -r * 0.9 + (i % 2 ? 0.1 : -0.05);
+    const y3 = r * (0.1 + (i % 2 ? 0.75 : 0.3) + 0.3 * w(0.16, i * 3.1));
+    return [
+      [dir[0] * r * 0.5, y1, dir[1] * r * 0.5],
+      [dir[0] * reach * 0.75, y1 - 0.02 + 0.06 * w(0.19, i), dir[1] * reach * 0.75],
+      [dir[0] * reach * 0.98, (y1 + y3) / 2, dir[1] * reach * 0.98],
+      [dir[0] * reach, y3, dir[1] * reach],
+    ] as V3[];
+  });
   return (
-    <group position={at}>
-      <mesh geometry={SPHERE} material={M.goo} scale={[r * (1.05 + 0.1 * w(0.31, 0) + 0.35 * slam), r * (1.15 + 0.12 * w(0.27, 2) + 0.1 * slam), r * (0.95 + 0.08 * w(0.36, 4) - 0.45 * slam)]} castShadow />
-      {/* a lower mass it rises out of, and arms that reach and feel along the glass */}
-      <mesh geometry={SPHERE} material={M.goo} position={[0.04 * w(0.2, 1), -r * 0.95, 0]} scale={[r * 1.15, r * 0.6, r * 1.0]} />
-      {[0, 1, 2, 3, 4].map((i) => {
-        const a = ((-10 + i * 50) * Math.PI) / 180 + 0.3 * w(0.13, i * 2); // out to the sides and the back: never across its own eyes
-        const len = r * (0.9 + 0.5 * w(0.24, i * 1.7) + 0.5 * slam);
-        const up = 0.5 * w(0.19, i * 3.1) + (i % 2 ? 0.7 : -0.2);
-        return (
-          <group key={i} rotation={[0, a, 0]}>
-            <group rotation={[0, 0, up]}>
-              <mesh geometry={SPHERE} material={M.goo} position={[len * 0.55, 0, 0]} scale={[len * 0.6, r * 0.2, r * 0.2]} />
-              <mesh geometry={SPHERE} material={M.goo} position={[len * 1.1, 0, 0]} scale={r * 0.17} />
-            </group>
-          </group>
-        );
-      })}
+    <group position={[at[0], at[1] - floor, at[2]]}>
+      {/* everything leans from the floor, so the head goes to the glass and the puddle stays put */}
+      <group rotation={[lean, 0, 0.035 * w(0.23, 0)]}>
+        <mesh geometry={GOO_BODY} material={M.goo} position={[0, floor + r - tall, 0]} scale={[k * (1 + 0.05 * w(0.31, 0) + 0.14 * slam), tall, k * (1 + 0.05 * w(0.36, 4) - 0.16 * slam)]} castShadow />
+        <group position={[0, floor, 0]}>
+          {landed ? arms.map((pts, i) => <GooArm key={i} pts={pts} r={r * 0.2} mat={M.goo} />) : null}
       {[-1, 1].map((s) => (
-        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.4 + 0.06 * grin) + look[0] * r * 0.12, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (0.97 - 0.42 * slam)]} rotation={[0, s * 0.35, s * 0.22 * grin]} scale={[s * r * (0.62 + 0.22 * grin), r * 0.62 * (1 + 0.5 * slam + 0.25 * grin), 1]} />
+        <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.4 + 0.06 * grin) + look[0] * r * 0.12, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (1.0 - 0.15 * slam)]} rotation={[0, s * 0.35, s * 0.22 * grin]} scale={[s * r * (0.62 + 0.22 * grin), r * 0.62 * (1 + 0.5 * slam + 0.25 * grin), 1]} />
       ))}
       {grin > 0.02 ? (
-        <group position={[look[0] * r * 0.06, -r * 0.22, r * (0.99 - 0.42 * slam)]} scale={[r * 0.82 * (0.4 + 0.6 * grin), r * 0.82 * grin, 1]}>
+        <group position={[look[0] * r * 0.06, -r * 0.22, r * (1.02 - 0.15 * slam)]} scale={[r * 0.82 * (0.4 + 0.6 * grin), r * 0.82 * grin, 1]}>
           <mesh geometry={GRIN_BAND} material={M.eye} />
           <mesh geometry={GRIN_TEETH} material={M.mouth} position={[0, 0, 0.004]} />
         </group>
       ) : null}
+        </group>
+      </group>
     </group>
   );
 };
@@ -602,7 +632,7 @@ export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, g
         <mesh position={[0, 0.42, 0]} rotation={[-Math.PI / 2, 0, 0]} material={goo > 0.5 ? M.red : M.cyan}>
           <ringGeometry args={[0.5, 0.57, 40]} />
         </mesh>
-        {goo > 0 ? <Goo at={[0, gooY, 0]} frame={frame} r={gooR * Math.min(1, goo)} slam={gooSlam} look={gooLook} grin={gooGrin} /> : null}
+        {goo > 0 ? <Goo at={[0, gooY, 0]} floor={gooY - 0.42} frame={frame} r={gooR * Math.min(1, goo)} slam={gooSlam} look={gooLook} grin={gooGrin} /> : null}
         <mesh position={[0, 1.6, 0]} material={M.glass} renderOrder={5}>
           <cylinderGeometry args={[0.58, 0.58, 2.4, 36, 1, true]} />
         </mesh>

@@ -784,7 +784,7 @@ export const NYC: React.FC<NycProps> = ({ frame, time = "day", focus = [0, 0, 0]
           <mesh position={[0, 1.02, 0]} rotation={[-Math.PI / 2, 0, 0]} material={M.iron}>
             <circleGeometry args={[0.36, 20]} />
           </mesh>
-          <mesh position={[0, 1.04, 0]} rotation={[0, turbine + i, 0]} geometry={rbox(0.66, 0.02, 0.09, 0.01)} material={M.steel} />
+          <mesh position={[0, 1.04, 0]} rotation={[0, 0.5 + i, 0]} geometry={rbox(0.66, 0.02, 0.09, 0.01)} material={M.steel} />
           {[0.3, 0.5, 0.7].map((y) => (
             <mesh key={y} position={[0, y, 0.54]} geometry={rbox(1.1, 0.11, 0.08, 0.02)} material={M.louvre} />
           ))}
@@ -815,12 +815,11 @@ export const NYC: React.FC<NycProps> = ({ frame, time = "day", focus = [0, 0, 0]
           <mesh position={[0, 0.35, 0]} material={M.steel} castShadow>
             <cylinderGeometry args={[0.14, 0.17, 0.7, 12]} />
           </mesh>
-          <group position={[0, 0.84, 0]} rotation={[0, turbine * (i ? 1 : -1.3), 0]}>
-            <mesh geometry={BALL_GEO} material={M.steel} scale={[0.3, 0.16, 0.3]} castShadow />
-            {[0, 1, 2, 3, 4, 5].map((j) => (
-              <mesh key={j} position={[0.3 * Math.cos((j * Math.PI) / 3), -0.04, 0.3 * Math.sin((j * Math.PI) / 3)]} geometry={rbox(0.03, 0.2, 0.03, 0.005)} material={M.iron} />
-            ))}
-          </group>
+          {/* a plain cowl: a matte band under a smooth cap. (Six thin dark bars spinning round it strobed.) */}
+          <mesh position={[0, 0.78, 0]} material={M.louvre}>
+            <cylinderGeometry args={[0.25, 0.25, 0.16, 20]} />
+          </mesh>
+          <mesh position={[0, 0.86, 0]} geometry={BALL_GEO} material={M.steel} scale={[0.31, 0.15, 0.31]} castShadow />
         </group>
       ))}
       <group position={[-7.3, 0.98, 3.6]} rotation={[0, 0.7, 0]}>

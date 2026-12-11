@@ -11,7 +11,7 @@ def cues(wf, st, L, FPS, x):
         bag=st("bag") - 3, left=wf("bag", "left"), costume=wf("bag", "costume"), home2=wf("bag", "home"), face=wf("bag", "face"),
         torch=st("torch") - 3, masks=wf("torch", "masks"), torchW=wf("torch", "torch"), gave=wf("torch", "gave"), uniform=wf("torch", "uniform"),
         bagW=wf("torch", "bag"), little=wf("torch", "little"), something=wf("torch", "something"), backW=wf("torch", "back"),
-        end=round(x["total"] * FPS) + 9,   # a short tail after the last word for the loop
+        end=round(x["total"] * FPS) + 40,  # after the last word: out of the lab window and back to the first frame (the loop)
     )
 
 
@@ -41,9 +41,7 @@ def audio(T, FPS):
         ("flutter", t_land - 2, .16, 0.25),                                   # the pigeons on the parapet take off
         ("sfx_thud", t_land, .4, 0.0),                                        # he lands on the roof
         *[("sfx_knock", round(t_walk + 9 + 15.8 * k), .07, 0.1, step) for k in range(1, 4)],   # his steps on the roof
-        ("ping", C["black"] + 8, .08, 0.0),                                   # Reed's scanner, running
-        ("ping", C["four"], .07, 0.0),
-        ("ping", t_alarm, .24, 0.25),                                         # the monitor finds two life signs (once)
+        ("ping", t_alarm, .13, 0.25),                                         # the monitor finds two life signs: the only scanner sound
         ("squelch", t_bristle, .3, 0.0),                                      # the suit bristles
         ("squelch", t_pull, .16, 0.0),                                        # the mask stretches
         ("pop", t_snap, .24, 0.0),                                            # and snaps back
@@ -63,7 +61,7 @@ def audio(T, FPS):
     beds = []
 
     def wind(t):  # the rooftops only
-        return 1.0 if t < S["took"] or t >= S["end"] - 14 / FPS else 0.0
+        return 1.0 if t < S["took"] or t >= S["end"] - 16 / FPS else 0.0
 
     def section(t):
         if t < S["tired"]: return (0.8, "drive", 0.5)
