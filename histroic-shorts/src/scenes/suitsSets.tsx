@@ -1,7 +1,7 @@
 import React from "react";
 import { random } from "remotion";
 import * as THREE from "three";
-import { Flare } from "../comic3d/CineStage";
+import { Flare, SkyEnv } from "../comic3d/CineStage";
 import { V3 } from "../comic3d/InkTube";
 import { LightBeam } from "./batSets";
 import { rbox } from "./surviveSets";
@@ -201,6 +201,228 @@ const makeLabMats = () => {
   };
 };
 export const labMats = () => (LB ??= makeLabMats());
+
+// ---- the dressed lab ("rich"): daylight from high windows, pale panelled walls, a glossy floor, pipes, lamps, racks
+const makeRichMats = () => {
+  const wall = canvasTex(1024, 512, (g) => {
+    g.fillStyle = "#C6D2E6";
+    g.fillRect(0, 0, 1024, 512);
+    for (let i = 0; i < 8; i++) {
+      const k = 0.96 + random(`rw${i}`) * 0.07;
+      g.fillStyle = `rgb(${Math.round(204 * k)}, ${Math.round(216 * k)}, ${Math.round(236 * k)})`;
+      g.fillRect(i * 128 + 4, 4, 120, 400);
+      g.fillStyle = "rgba(255,255,255,0.5)";
+      g.fillRect(i * 128 + 4, 4, 120, 5);
+      g.fillStyle = "#8E9CB8";
+      for (const [x, y] of [[12, 14], [116, 14], [12, 392], [116, 392]]) g.fillRect(i * 128 + x - 3, y - 3, 6, 6);
+      if (i % 3 === 1) {
+        g.fillStyle = "#93A2BE";
+        for (let v = 0; v < 5; v++) g.fillRect(i * 128 + 30, 300 + v * 14, 68, 6);
+      }
+    }
+    g.fillStyle = "#2A5AB0";
+    g.fillRect(0, 236, 1024, 14);
+    g.fillStyle = "#F4F6FF";
+    g.fillRect(0, 250, 1024, 4);
+    g.fillStyle = "#6E7C9C";
+    g.fillRect(0, 408, 1024, 104);
+    for (let x = -40; x < 1024; x += 56) {
+      g.fillStyle = "#F2B818";
+      g.beginPath();
+      g.moveTo(x, 430);
+      g.lineTo(x + 28, 430);
+      g.lineTo(x + 46, 408);
+      g.lineTo(x + 18, 408);
+      g.fill();
+    }
+    g.fillStyle = "#23283A";
+    g.fillRect(0, 430, 1024, 5);
+  });
+  wall.wrapS = wall.wrapT = THREE.RepeatWrapping;
+  wall.repeat.set(1.6, 1);
+  const floor = canvasTex(256, 256, (g) => {
+    g.fillStyle = "#8C98B2";
+    g.fillRect(0, 0, 256, 256);
+    for (let j = 0; j < 2; j++)
+      for (let i = 0; i < 2; i++) {
+        const k = 0.95 + random(`rf${i}${j}`) * 0.08;
+        g.fillStyle = `rgb(${Math.round(206 * k)}, ${Math.round(216 * k)}, ${Math.round(234 * k)})`;
+        g.fillRect(i * 128 + 2, j * 128 + 2, 124, 124);
+      }
+  });
+  floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
+  floor.repeat.set(6, 5);
+  const win = canvasTex(512, 512, (g) => {
+    const gr = g.createLinearGradient(0, 0, 0, 512);
+    gr.addColorStop(0, "#2F74E0");
+    gr.addColorStop(1, "#BFE0FF");
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 512, 512);
+    g.fillStyle = "rgba(255,255,255,0.92)";
+    for (const [x, y, r] of [[120, 150, 46], [170, 138, 58], [228, 156, 40], [380, 260, 36], [420, 250, 48]]) {
+      g.beginPath();
+      g.ellipse(x, y, r * 1.3, r * 0.6, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    [[30, 330, 110, "#D8C8A8"], [170, 270, 90, "#7FA9DC"], [290, 360, 120, "#C9CED6"], [420, 300, 100, "#C2553A"]].forEach(([x, y, w2, c]) => {
+      g.fillStyle = c as string;
+      g.fillRect(x as number, y as number, w2 as number, 512 - (y as number));
+      g.fillStyle = "rgba(30,50,90,0.5)";
+      for (let yy = (y as number) + 12; yy < 512; yy += 22) for (let xx = (x as number) + 8; xx < (x as number) + (w2 as number) - 10; xx += 18) g.fillRect(xx, yy, 9, 12);
+    });
+  });
+  const ring = canvasTex(512, 512, (g) => {
+    g.clearRect(0, 0, 512, 512);
+    for (let i = 0; i < 28; i++) {
+      g.strokeStyle = i % 2 ? "#23283A" : "#F2B818";
+      g.lineWidth = 30;
+      g.beginPath();
+      g.arc(256, 256, 232, (i * Math.PI) / 14, ((i + 1) * Math.PI) / 14 + 0.004);
+      g.stroke();
+    }
+  });
+  const std = (color: string, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+  return {
+    wall: new THREE.MeshStandardMaterial({ map: wall, roughness: 0.6, metalness: 0.05 }),
+    floor: new THREE.MeshStandardMaterial({ map: floor, roughness: 0.16, metalness: 0.2, envMapIntensity: 1.1 }),
+    win: new THREE.MeshBasicMaterial({ map: win, toneMapped: false, color: new THREE.Color("#FFFFFF").multiplyScalar(1.25) }),
+    ring: new THREE.MeshBasicMaterial({ map: ring, transparent: true, depthWrite: false }),
+    frame: std("#F2F5FA", 0.5, 0.1),
+    yellow: std("#F2B818", 0.4, 0.2),
+    red: std("#D83028", 0.4, 0.1),
+    rack: std("#2E3650", 0.5, 0.4),
+    chrome: std("#DDE4F0", 0.12, 1.0),
+    cable: std("#1E2230", 0.6),
+    cableO: std("#E87A1E", 0.55),
+    shade: std("#39425C", 0.5, 0.5),
+    lampOn: glow("#FFF4D8", 2.4),
+    liqA: glow("#5AFF9A", 1.5),
+    liqB: glow("#FF5AC8", 1.5),
+    liqC: glow("#FFB02A", 1.6),
+    ledA: glow("#48D8FF", 1.8),
+    ledB: glow("#5AFF9A", 1.6),
+    ledC: glow("#FF5A4A", 1.8),
+  };
+};
+let RM: ReturnType<typeof makeRichMats> | null = null;
+const richMats = () => (RM ??= makeRichMats());
+const LAB_ENV = new THREE.ShaderMaterial({
+  vertexShader: `varying vec3 vP; void main() { vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `varying vec3 vP; void main() { float y = vP.y; vec3 c = mix(vec3(0.34, 0.4, 0.56), vec3(0.72, 0.8, 0.96), smoothstep(-0.2, 0.5, y)); c = mix(c, vec3(1.7, 1.75, 1.9), smoothstep(0.82, 0.97, y)); c += vec3(1.2, 1.3, 1.6) * smoothstep(0.9, 0.99, -vP.z) * smoothstep(0.0, 0.3, y); gl_FragColor = vec4(c, 1.0); }`,
+  side: THREE.BackSide,
+});
+const tube = (pts: V3[], r: number) => new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), 40, r, 7);
+const CABLES = [
+  tube([[0.9, 0.04, -0.2], [1.5, 0.04, -0.9], [1.3, 0.04, -1.6], [1.9, 0.04, -2.0]], 0.035),
+  tube([[-0.95, 0.04, 0.1], [-1.9, 0.04, 0.5], [-2.6, 0.04, -0.4], [-2.4, 0.04, -1.5]], 0.03),
+  tube([[0.6, 0.04, -0.75], [0.2, 0.04, -1.7], [-0.6, 0.04, -2.2], [-1.3, 0.04, -2.1]], 0.04),
+];
+const CONE_SHADE = new THREE.ConeGeometry(0.42, 0.34, 20, 1, true);
+/** Everything the dressed lab adds to the bare one. */
+const LabDress: React.FC<{ frame: number; alarm: number }> = ({ frame, alarm }) => {
+  const R = richMats();
+  const M = labMats();
+  const led = (i: number) => ((Math.floor(frame / 7) + i * 3) % 5 === 0 ? R.ledC : i % 2 ? R.ledA : R.ledB);
+  return (
+    <>
+      <SkyEnv material={LAB_ENV} name="lab-rich" intensity={0.8} />
+      {/* high windows either side of the 4: the sky over Manhattan, and the light coming down from them */}
+      {[-1, 1].map((sd) => (
+        <group key={sd} position={[sd * 3.15, 4.55, -2.88]}>
+          <mesh geometry={rbox(2.9, 2.3, 0.1, 0.03)} material={R.frame} />
+          <mesh position={[0, 0, 0.06]} material={R.win}>
+            <planeGeometry args={[2.66, 2.06]} />
+          </mesh>
+          {[-0.44, 0.44].map((x) => (
+            <mesh key={x} position={[x * 2, 0, 0.08]} geometry={rbox(0.07, 2.1, 0.05, 0.01)} material={R.frame} />
+          ))}
+          <mesh position={[0, 0, 0.08]} geometry={rbox(2.7, 0.07, 0.05, 0.01)} material={R.frame} />
+          <LightBeam from={[0, 0, 0.1]} to={[sd * -0.6, -4.5, 3.6]} r0={1.2} r1={2.2} color="#DCEBFF" k={alarm > 0.5 ? 0.06 : 0.16} />
+        </group>
+      ))}
+      {/* a yellow pipe along the wall, a red valve on it, brackets */}
+      <mesh position={[0, 3.28, -2.78]} rotation={[0, 0, Math.PI / 2]} material={R.yellow} castShadow>
+        <cylinderGeometry args={[0.07, 0.07, 12.6, 12]} />
+      </mesh>
+      {[-4.2, -2.4, 2.9, 4.4].map((x) => (
+        <mesh key={x} position={[x, 3.28, -2.8]} geometry={rbox(0.1, 0.24, 0.16, 0.02)} material={M.steel} />
+      ))}
+      <group position={[-0.95, 3.28, -2.66]}>
+        <mesh rotation={[0, 0, 0]} material={R.red}>
+          <torusGeometry args={[0.17, 0.03, 8, 20]} />
+        </mesh>
+        {[0, 1, 2].map((i) => (
+          <mesh key={i} rotation={[0, 0, (i * Math.PI) / 3]} geometry={rbox(0.32, 0.03, 0.03, 0.01)} material={R.red} />
+        ))}
+      </group>
+      {/* a server rack left of the tube, shelves of glowing flasks and a fire extinguisher right of the console */}
+      <group position={[-3.75, 0, -2.5]}>
+        <mesh position={[0, 1.4, 0]} geometry={rbox(1.5, 2.8, 0.6, 0.04)} material={R.rack} castShadow receiveShadow />
+        {[0, 1, 2, 3, 4, 5].map((r) =>
+          [0, 1, 2, 3, 4].map((c2) => <mesh key={`${r}${c2}`} position={[-0.5 + c2 * 0.25, 0.5 + r * 0.4, 0.31]} geometry={rbox(0.09, 0.06, 0.02, 0.01)} material={led(r * 5 + c2)} />),
+        )}
+        {[0.7, 1.5, 2.3].map((y) => (
+          <mesh key={y} position={[0, y, 0.305]} geometry={rbox(1.3, 0.03, 0.02, 0.005)} material={M.steel} />
+        ))}
+      </group>
+      <group position={[3.9, 0, -2.62]}>
+        {[1.2, 1.9, 2.6].map((y, r) => (
+          <React.Fragment key={y}>
+            <mesh position={[0, y, 0]} geometry={rbox(1.5, 0.06, 0.4, 0.01)} material={R.frame} castShadow />
+            {[-0.5, -0.15, 0.2, 0.52].map((x, i) => (
+              <group key={x} position={[x, y + 0.03, 0.02]}>
+                <mesh position={[0, 0.1 + 0.03 * ((i + r) % 3), 0]} material={[R.liqA, R.liqB, R.liqC][(i + r) % 3]}>
+                  <cylinderGeometry args={[0.07, 0.085, 0.2 + 0.06 * ((i + r) % 3), 12]} />
+                </mesh>
+                <mesh position={[0, 0.2, 0]} material={M.glass}>
+                  <cylinderGeometry args={[0.05, 0.095, 0.4, 12, 1, true]} />
+                </mesh>
+              </group>
+            ))}
+          </React.Fragment>
+        ))}
+      </group>
+      <group position={[2.98, 1.15, -2.74]}>
+        <mesh material={R.red} castShadow>
+          <cylinderGeometry args={[0.1, 0.1, 0.5, 14]} />
+        </mesh>
+        <mesh position={[0, 0.3, 0]} material={R.rack}>
+          <cylinderGeometry args={[0.035, 0.05, 0.12, 8]} />
+        </mesh>
+      </group>
+      {/* hanging lamps */}
+      {[-2.7, 2.7].map((x) => (
+        <group key={x} position={[x, 5.35, 0.4]}>
+          <mesh position={[0, 0.9, 0]} material={R.cable}>
+            <cylinderGeometry args={[0.015, 0.015, 1.5, 5]} />
+          </mesh>
+          <mesh geometry={CONE_SHADE} material={R.shade} castShadow />
+          <mesh position={[0, -0.15, 0]} rotation={[Math.PI / 2, 0, 0]} material={R.lampOn}>
+            <circleGeometry args={[0.36, 20]} />
+          </mesh>
+          <Flare at={[0, -0.2, 0]} size={2.2} color="#FFF0D0" power={1.3} k={0.5} />
+        </group>
+      ))}
+      {/* hazard ring round the scanner, cables across the floor, chrome rails by the tube */}
+      <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} material={R.ring}>
+        <planeGeometry args={[3.3, 3.3]} />
+      </mesh>
+      {CABLES.map((g, i) => (
+        <mesh key={i} geometry={g} material={i === 1 ? R.cableO : R.cable} castShadow />
+      ))}
+      {[-1, 1].map((sd) => (
+        <group key={sd} position={[TUBE_AT[0] + sd * 0.95, 0, TUBE_AT[2] + 0.55]}>
+          <mesh position={[0, 0.5, 0]} material={R.chrome} castShadow>
+            <cylinderGeometry args={[0.035, 0.035, 1.0, 8]} />
+          </mesh>
+          <mesh position={[0, 1.02, 0]} material={R.yellow}>
+            <sphereGeometry args={[0.06, 10, 8]} />
+          </mesh>
+        </group>
+      ))}
+    </>
+  );
+};
 const SPHERE = new THREE.SphereGeometry(1, 28, 20);
 const EYE_SHAPE = (() => {
   const s = new THREE.Shape();
@@ -300,27 +522,31 @@ export type LabProps = {
   fold?: boolean;
   /** The scanner (pad, pylons, ring) is in the room. */
   scanner?: boolean;
+  /** The dressed lab: daylight, pale walls, pipes, racks, lamps (the bare one stays as older videos used it). */
+  rich?: boolean;
 };
 /** Reed Richards' lab: steel-blue walls with the 4 over them, a scanner pad and ring, the monitor over a console, a
  *  containment tube. The cast stands along x between -2 and 2, the camera looks at it from +z. */
-export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, gooSlam = 0, gooLook, gooY = 1.25, gooR = 0.36, gooGrin = 0, fold = false, scanner = true }) => {
+export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, gooSlam = 0, gooLook, gooY = 1.25, gooR = 0.36, gooGrin = 0, fold = false, scanner = true, rich = false }) => {
   const M = labMats();
+  const R = rich ? richMats() : null;
   const strip = alarm > 0.5 ? M.red : M.cyan;
   const pulse = 0.75 + 0.25 * Math.sin(frame * 0.5);
   const ringY = 0.35 + 2.85 * scan;
   return (
     <>
-      <hemisphereLight args={["#DCE8FF", "#3A4256", 0.85]} />
-      <directionalLight position={[-6, 9, 7]} intensity={1.9} color="#FFF6EA" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}>
+      {rich ? <LabDress frame={frame} alarm={alarm} /> : null}
+      <hemisphereLight args={rich ? ["#EAF2FF", "#7E88A0", alarm > 0.5 ? 0.6 : 0.8] : ["#DCE8FF", "#3A4256", 0.85]} />
+      <directionalLight position={[-6, 9, 7]} intensity={rich ? 3.0 : 1.9} color="#FFF6EA" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}>
         <orthographicCamera attach="shadow-camera" args={[-7, 7, 7, -7, 1, 30]} />
       </directionalLight>
       <pointLight position={[0, 3.4, 1.2]} color={alarm > 0.5 ? "#FF5A4A" : "#8AE0FF"} intensity={alarm > 0.5 ? 22 * pulse : 12} distance={10} decay={1.5} />
-      <mesh position={[0, -0.05, 0]} geometry={rbox(13, 0.1, 9, 0.02)} material={M.floor} receiveShadow />
-      <mesh position={[0, 3.2, -3.0]} geometry={rbox(13, 6.6, 0.2, 0.02)} material={M.wall} receiveShadow />
+      <mesh position={[0, -0.05, 0]} geometry={rbox(13, 0.1, 9, 0.02)} material={R ? R.floor : M.floor} receiveShadow />
+      <mesh position={[0, 3.2, -3.0]} geometry={rbox(13, 6.6, 0.2, 0.02)} material={R ? R.wall : M.wall} receiveShadow />
       <mesh position={[0, 0.2, -2.88]} geometry={rbox(13, 0.4, 0.08, 0.01)} material={M.trim} />
       {[-1, 1].map((sd) => (
         <React.Fragment key={sd}>
-          <mesh position={[sd * 5.2, 3.2, 0]} geometry={rbox(0.2, 6.6, 9, 0.02)} material={M.wall} receiveShadow />
+          <mesh position={[sd * 5.2, 3.2, 0]} geometry={rbox(0.2, 6.6, 9, 0.02)} material={R ? R.wall : M.wall} receiveShadow />
           <mesh position={[sd * 3.55, 2.9, -2.86]} geometry={rbox(0.12, 4.6, 0.05, 0.02)} material={strip} />
         </React.Fragment>
       ))}

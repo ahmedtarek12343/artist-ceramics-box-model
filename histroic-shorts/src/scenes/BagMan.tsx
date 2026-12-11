@@ -31,6 +31,8 @@ const FADE = 8;
 /** Captions sit below the middle of the frame, under the faces. */
 const CAP_Y = 0.72;
 const GOLD = "#FFD24A";
+/** The black of the suit when it fills the frame. */
+const INK = "#0E1020";
 const add3 = (a: V3, b: V3, k = 1): V3 => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k];
 const mix3 = (a: V3, b: V3, t: number): V3 => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 /** Smootherstep (quintic): starts and stops with no jolt. */
@@ -60,6 +62,16 @@ const easePunch = (F: number, t0: number, amt: number, rise = 7, hold = 10, fall
 };
 const dist3 = (a: V3, b: V3) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
+/** A smooth curve through points (Catmull-Rom), t 0..1. */
+const spline = (pts: V3[], t: number): V3 => {
+  const n = pts.length - 1;
+  const x = clamp01(t) * n;
+  const i = Math.min(n - 1, Math.floor(x));
+  const u = x - i;
+  const P = [pts[Math.max(0, i - 1)], pts[i], pts[i + 1], pts[Math.min(n, i + 2)]];
+  const c = (k: number) => 0.5 * (2 * P[1][k] + (P[2][k] - P[0][k]) * u + (2 * P[0][k] - 5 * P[1][k] + 4 * P[2][k] - P[3][k]) * u * u + (3 * P[1][k] - P[0][k] - 3 * P[2][k] + P[3][k]) * u * u * u);
+  return [c(0), c(1), c(2)];
+};
 const m2 = (p: readonly number[], q: readonly number[], t: number): [number, number] => [lerp(p[0], q[0], t), lerp(p[1], q[1], t)];
 /** A point of a card (card space) in the world, for a card standing at `at`. */
 const wp = (at: V3, p: readonly number[], facing = 1): V3 => [at[0] + facing * p[0], at[1] + p[1], at[2]];
@@ -84,9 +96,18 @@ const TILT0 = 0.4;
 const ANCHOR: V3 = [5, 46, -30];
 // legs together, trailing a little: the ordinary way to hang from a web line
 const SWING: Pose = { view: 0, armR: [172, 178], armL: [-44, -62], legR: [16, 30], legL: [4, 22], head: 6 };
-const CAM0: Orb = { f: 0, at: [0, 1.6, 0], yaw: 6, dist: 4.7, h: -3.2, roll: -4 };
+// tight under him, the lens wide: he fills the frame and the towers lean in behind
+const CAM0: Orb = { f: 0, at: [0, 1.75, 0], yaw: 5, dist: 3.5, h: -2.3, roll: -6, fov: 62 };
 const SLUMP: Pose = { view: 0, armR: [5, 6], armL: [-5, -6], legR: [6, 1], legL: [-6, -1], head: 12 };
 const STANDF: Pose = { view: 0, armR: [9, 12], armL: [-9, -12], legR: [6, 1], legL: [-6, -1], head: 0 };
+/** The walk home across the roof: when it starts, and how far he has got by frame f. */
+const T_WALK = C.better - 11;
+const walkX = (f: number) => {
+  const wt = Math.max(0, f - T_WALK);
+  return 0.05 * (wt - 9 * (1 - Math.exp(-wt / 9)));
+};
+/** How far from the 4 on the Baxter Building the camera stops, so it is the size of the 4 on Reed's wall. */
+const D4 = (BAX_FOUR_R / 0.95) * 6.2;
 
 export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
   /** `thumb` makes a still for the thumbnail: Bag-Man out from behind the screen, Johnny patting his back. */
@@ -236,15 +257,13 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const sq = F < tLand ? 0 : F < tRise + 8 ? 0.11 * Math.exp(-(F - tLand) / 2.5) * Math.cos((F - tLand) * 0.7) : 0;
     const c0 = orbCam(F, [
       CAM0,
-      { f: tRel, at: [0, 1.5, 0], yaw: 12, dist: 5.4, h: -1.6, roll: 2 },
-      { f: tLand, at: [0, 1.25, 0], yaw: 10, dist: 5.4, h: -0.3, roll: 1 },
-      { f: tLand + 8, at: [0, 1.3, 0], yaw: 8, dist: 5.0, h: -0.2 },
-      { f: tFix + 4, at: [0, 2.25, 0], yaw: -5, dist: 3.4, h: -0.25, roll: -1 },
-      { f: tEyes, at: [0, 2.3, 0], yaw: -9, dist: 3.0, h: -0.1 },
-      { f: tWalk + 12, at: [0.5, 1.6, 0], yaw: -16, dist: 5.6, h: 0.15 },
-      { f: C.tired - 12, at: [0.1, 1.6, 0], yaw: -21, dist: 6.1, h: 0.3 },
-      { f: C.tired + FADE, at: [-0.2, 17.6, 0], yaw: -24, dist: 6.3, h: -15.7 }, // the camera lets him go and tilts up into the sky
-
+      { f: tRel, at: [0, 1.5, 0], yaw: 22, dist: 5.6, h: -1.1, roll: 3, fov: 62 }, // rips back and round: the avenue opens behind him
+      { f: tLand, at: [0, 1.2, 0], yaw: 15, dist: 5.6, h: -0.55, roll: 1, fov: 58 },
+      { f: tLand + 8, at: [0, 1.3, 0], yaw: 10, dist: 5.0, h: -0.4, fov: 55 },
+      { f: tFix + 4, at: [0, 2.25, 0], yaw: -6, dist: 3.3, h: -0.3, roll: -1 },
+      { f: tEyes, at: [0, 2.3, 0], yaw: -11, dist: 2.9, h: -0.1 },
+      { f: tWalk + 12, at: [0.5, 1.6, 0], yaw: -18, dist: 5.6, h: 0.1 },
+      { f: C.tired + FADE, at: [0.1, 1.6, 0], yaw: -24, dist: 6.0, h: 0.25 }, // holds on him walking: the light changes round him
     ]);
     const base3: V3 = [pos[0], F < tLand ? pos[1] : 0, pos[2]];
     const cam: CameraShot = { ...c0, position: add3(c0.position as V3, base3), lookAt: add3(c0.lookAt as V3, base3) };
@@ -275,6 +294,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
             <DustCloud frame={F} start={tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#D8D4D0" seed="hk" />
           </>,
           { punch: easePunch(F, tLand, 0.025, 3, 3, 12), shake: shake(F, tLand, { amp: 5, dur: 7, seed: "hk" }) },
+          "day",
+          { scare: tLand - 2 },
         )}
         {thumb ? null : <Caption lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={-12} end={C.better - 6} y={CAP_Y} size={104} highlight={GOLD} />}
         <Caption lines={["STILL *BETTER* THAN", "HIS LAST SUIT"]} start={C.better - 2} end={C.tired + 2} y={CAP_Y} size={92} highlight={GOLD} />
@@ -283,28 +304,39 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   };
 
   // ============================================================ MORNING: the suit he'd been wearing. Dawn on a roof; he can barely stand up in it
-  const MP: V3 = [-0.3, 0, 1.6];
+  const MP: V3 = [LANDP[0] + walkX(C.tired + 4), 0, LANDP[2]]; // where Bag-Man is in the dissolve: the same spot, another morning
   const morning = () => {
     const t0 = C.tired;
     const tUp = C.waking - 3; // the stretch starts
     const tTop = C.waking + 7; // arms right up, back arched
     const tDrop = C.exhausted - 3; // and everything falls
+    const tFly0 = C.took - 6; // the camera leaves for the Baxter Building
+    const tFly1 = C.black - 3; // and arrives at the 4
     const SAG: Pose = { view: 0, armR: [8, 10], armL: [-8, -10], legR: [6, 1], legL: [-6, -1], head: 12 };
     const DIP: Pose = { view: 0, armR: [14, 40], armL: [-14, -40], legR: [7, 0], legL: [-7, 0], head: 16 }; // the breath in
     const STRETCH: Pose = { view: 0, armR: [150, 168], armL: [-144, -176], legR: [7, 1], legL: [-6, -1], head: -12, lean: -3 }; // both fists up over his head, back arched
     const DROP: Pose = { view: 0, armR: [4, -6], armL: [-4, 6], legR: [8, 0], legL: [-8, 0], head: 26 }; // arms swing in past rest
     const HANG: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 22 };
-    const pose = keyed(F, [[t0, SAG], [tUp - 5, SAG], [tUp, DIP, "io"], [tUp + 5, { ...DIP, armR: [62, 150], armL: [-60, -152], head: 4 }, "in"], [tTop + 2, STRETCH, "back"], [tDrop - 2, { ...STRETCH, armR: [154, 160], armL: [-150, -168], head: -15 }], [tDrop + 2, { ...STRETCH, armR: [100, 172], armL: [-98, -174], head: -4 }, "in"], [tDrop + 5, { ...SAG, armR: [50, 142], armL: [-48, -144], head: 10 }], [tDrop + 8, { ...SAG, armR: [14, 52], armL: [-14, -54], head: 20 }], [tDrop + 11, DROP, "out"], [tDrop + 16, HANG, "io"], [C.took - 14, HANG], [C.took - 5, { ...HANG, head: 14 }, "io"], [C.took + 6, { ...HANG, head: 14 }]]);
+    const pose = keyed(F, [[t0, SAG], [tUp - 5, SAG], [tUp, DIP, "io"], [tUp + 5, { ...DIP, armR: [62, 150], armL: [-60, -152], head: 4 }, "in"], [tTop + 2, STRETCH, "back"], [tDrop - 2, { ...STRETCH, armR: [154, 160], armL: [-150, -168], head: -15 }], [tDrop + 2, { ...STRETCH, armR: [100, 172], armL: [-98, -174], head: -4 }, "in"], [tDrop + 5, { ...SAG, armR: [50, 142], armL: [-48, -144], head: 10 }], [tDrop + 8, { ...SAG, armR: [14, 52], armL: [-14, -54], head: 20 }], [tDrop + 11, DROP, "out"], [tDrop + 16, HANG, "io"], [tFly0 - 6, HANG], [tFly0 + 5, { ...HANG, head: -12 }, "io"], [tFly1 + 20, { ...HANG, head: -12 }]]);
     const sway = 0.02 * Math.sin((F - t0) * 0.16) + (F >= tDrop + 8 ? 0.035 * Math.sin((F - tDrop - 8) * 0.22) : 0);
-    const head: V3 = wp(MP, heroJoints("symbiote", pose).head(0, 0.3));
-    const cam = orbCam(F, [
-      { f: t0, at: add3(MP, [0, 17.75, 0]), yaw: -14, dist: 5.6, h: -16.5, roll: -1 }, // the same sky, earlier: the camera comes down out of it
-      { f: t0 + 13, at: add3(MP, [0, 1.75, 0]), yaw: -11, dist: 5.4, h: -0.5 },
-      { f: tTop + 2, at: add3(MP, [0, 1.95, 0]), yaw: -6, dist: 5.0, h: -0.7 },
-      { f: tDrop + 4, at: add3(MP, [0, 1.85, 0]), yaw: -2, dist: 4.6, h: -0.4 },
-      { f: C.took - 4, at: head, yaw: 5, dist: 2.0, h: 0.03 },
-      { f: C.took + 2, at: head, yaw: 6, dist: 1.9, h: 0.03 },
-    ]);
+    const head: V3 = wp(MP, heroJoints("symbiote", HANG).head(0, 0.3));
+    const orb = (f: number) =>
+      orbCam(f, [
+        { f: t0, at: add3(MP, [0.1, 1.6, 0]), yaw: -24, dist: 6.0, h: 0.25 }, // the framing the hook ended on
+        { f: t0 + FADE, at: add3(MP, [0.08, 1.62, 0]), yaw: -22, dist: 5.8, h: 0.2 },
+        { f: tTop + 2, at: add3(MP, [0, 1.95, 0]), yaw: -8, dist: 4.9, h: -0.8, fov: 54 }, // low: he stretches up against the dawn
+        { f: tDrop + 6, at: add3(MP, [0, 1.8, 0]), yaw: 5, dist: 4.3, h: -0.3 },
+        { f: tFly0, at: head, yaw: 11, dist: 3.0, h: 0.12 },
+      ]);
+    // "...so he took it to the Fantastic Four": the camera leaves him, goes over his head and down the avenue to the 4
+    let cam = orb(F);
+    const u = clamp01((F - tFly0) / (tFly1 - tFly0));
+    if (F > tFly0) {
+      const end: V3 = [BAX_FOUR[0], BAX_FOUR[1], BAX_FOUR[2] + D4 - 0.7 * clamp01((F - tFly1) / 10)];
+      const pos = F >= tFly1 ? end : spline([orb(tFly0).position as V3, add3(MP, [-2.4, 4.6, -1.0]), [0, 6.5, -15], [0, 17, -70], [0, 50, -112], end], u * u * (3 - 2 * u));
+      cam = { position: pos, lookAt: mix3(head, BAX_FOUR, e5(u / 0.42)), roll: -7 * Math.sin(Math.PI * u), fov: 50 + 16 * Math.sin(Math.PI * u) };
+    }
+    const smear = F > tFly0 && F < tFly1 ? Math.round(0.006 * w * Math.sin(Math.PI * u) ** 1.5) : 0;
     return (
       <>
         {roof(
@@ -314,12 +346,13 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
             pose,
             rot: sway,
             mood: "sad",
-            gaze: gz([[t0, [0, -0.8]], [tUp, [0, 0.6]], [tDrop + 6, [0, -1.3]], [C.took - 8, [0, -0.4]]], 5),
+            gaze: gz([[t0, [0, -0.8]], [tUp, [0, 0.6]], [tDrop + 6, [0, -1.3]], [tFly0 - 8, [0, -0.4]], [tFly0, [-0.5, 1.4]]], 5),
             blink: Math.max(blinkAt(t0 + 6, tDrop + 14), F >= tUp + 3 && F < tDrop + 2 ? 0.9 : 0),
             sq: -0.035 * bump(tTop, 6, 8) + 0.05 * bump(tDrop + 5, 2, 8),
           }),
-          {},
+          { style: smear ? { filter: `blur(${smear}px)` } : undefined, lens: F > tFly0 + 3 ? { focus: 60, blur: 0 } : undefined },
           "dawn",
+          { t0: C.tired, shadow: 30 },
         )}
         <Caption lines={["WAKING UP", "*EXHAUSTED*"]} start={C.waking - 2} end={C.took - 10} y={CAP_Y + 0.02} size={100} highlight={GOLD} />
       </>
@@ -329,8 +362,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   // ============================================================ LAB: the black suit on Reed's scanner; he nods off on his feet; the monitor finds two life signs
   const labLight = { tint: "#F4F8FF", key: [-6, 5, 6] as V3, keyK: 0.45, rim: "#9ADCFF", rimDir: [4, 6, -8] as V3, rimK: 0.5 };
   const labStage = (cam: CameraShot, focus: V3, kids: React.ReactNode, set: Partial<React.ComponentProps<typeof Lab>>, extra: Record<string, unknown> = {}) => (
-    <CineStage sky="#1A2030" look="lit" cardLight={labLight} exposure={1.0} bloom={0.6} bloomRadius={0.6} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.2, k: 1.0, far: 0.2 }} {...extra}>
-      <Lab frame={F} {...set} />
+    <CineStage sky="#1A2030" look="lit" cardLight={labLight} exposure={1.0} bloom={0.5} bloomRadius={0.6} saturation={1.15} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.2, k: 1.0, far: 0.2 }} {...extra}>
+      <Lab frame={F} rich {...set} />
       {kids}
     </CineStage>
   );
@@ -341,8 +374,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
   const LOGO_D = 6.2; // how far the camera sits from the 4 when it fills the frame
   const lab = () => {
-    const t0 = C.took - 2; // a dissolve on his mask: the same framing, the roof becomes the lab
-    const tNod = C.black + 20; // asleep on his feet for a second
+    const t0 = C.black - 1; // a dissolve on the 4: the one on the tower becomes the one on Reed's wall
+    const tNod = C.four - 14; // asleep on his feet for a second
     const tR = C.alive + 2; // cut to Reed
     const tW = C.why;
     const tA = C.aliveW - 3; // the monitor turns red
@@ -367,19 +400,18 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const J_FLINCH: Pose = { view: 0, armR: [56, 126], armL: [-48, -118], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
     const johnPose = keyed(F, [[t0, J_IDLE], [cutB, J_IDLE], [cutB + 4, J_FLINCH, "snap"]]);
     const cam = orbCam(F, [
-      { f: t0, at: spHead, yaw: 6, dist: 1.9, h: 0.03 },
-      { f: t0 + 8, at: spHead, yaw: 6, dist: 2.05, h: 0.03 },
-      { f: C.black + 8, at: [0, 1.7, -0.3], yaw: 5, dist: 7.3, h: 0.4 },
-      { f: C.four, at: [0, 1.95, -0.3], yaw: 2, dist: 7.1, h: 0.2 },
-      { f: tR - 1, at: [0, 2.0, -0.3], yaw: 1, dist: 7.0, h: 0.2 },
+      { f: t0, at: FOUR_AT, yaw: 0, dist: LOGO_D, h: 0 },
+      { f: t0 + FADE, at: FOUR_AT, yaw: 0, dist: LOGO_D - 0.1, h: 0 },
+      { f: t0 + FADE + 15, at: [0, 1.75, -0.3], yaw: 6, dist: 7.3, h: 0.45 }, // down off the wall onto the three of them
+      { f: C.four + 6, at: [0, 1.95, -0.3], yaw: 2, dist: 7.0, h: 0.2 },
+      { f: tR - 1, at: [0, 2.0, -0.3], yaw: 1, dist: 6.9, h: 0.2 },
       { f: tR, at: add3(reedHead, [0.12, -0.05, 0]), yaw: 9, dist: 3.0, h: 0.05, roll: 1 },
       { f: tW, at: add3(reedHead, [0.16, -0.05, 0]), yaw: 5, dist: 2.7, h: 0.05 },
       { f: tA - 4, at: MONITOR_AT, yaw: 20, dist: 3.2, h: 0 },
       { f: cutB - 1, at: MONITOR_AT, yaw: 18, dist: 2.9, h: 0 },
       { f: cutB, at: [0, 1.75, 0], yaw: 6, dist: 7.3, h: -0.9, roll: -3 },
       { f: C.taking - 13, at: [0, 1.85, 0], yaw: 4, dist: 6.9, h: -0.8, roll: -2 },
-      { f: C.taking + 1, at: FOUR_AT, yaw: 0, dist: LOGO_D, h: 0 }, // up to the round 4 on the wall: it becomes the moon
-      { f: C.taking + FADE, at: FOUR_AT, yaw: 0, dist: LOGO_D - 0.15, h: 0 },
+      { f: C.taking, at: wp(SP, heroJoints("symbiote", ALARM).head(0, 0.42)), yaw: 0, dist: 0.34, h: 0 }, // into the black of his mask: and out of it, asleep, over the city
     ]);
     const focus: V3 = F < tR ? [0, 2.1, 0.1] : F < tW + 6 ? reedHead : F < cutB ? MONITOR_AT : [0, 2.1, 0.1];
     const asleep = F >= tNod - 2 && F < tNod + 11;
@@ -397,6 +429,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           { scan, alarm },
           { flash: 0.16 * hit(tA, 4) + 0.18 * hit(cutB, 4), flashColor: "#FF7A6A", punch: easePunch(F, cutB, 0.035, 4, 6, 14), shake: shake(F, cutB, { amp: 7, dur: 8, seed: "lb" }) },
         )}
+        <AbsoluteFill style={{ background: INK, opacity: e5((F - (C.taking - 4)) / 4) }} />
         <Caption lines={["HIS NEW *BLACK SUIT*"]} start={C.black - 2} end={C.four + 12} y={CAP_Y} size={96} highlight={GOLD} />
         <Caption lines={["THE SUIT WAS *ALIVE*"]} start={tA + 1} end={C.taking} y={CAP_Y + 0.02} size={104} highlight="#FF4A3A" />
       </>
@@ -443,15 +476,17 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const el = (20 * Math.PI) / 180;
     const MOON: V3 = add3(R0.pos, [Math.sin(az) * Math.cos(el) * MD, Math.sin(el) * MD, -Math.cos(az) * Math.cos(el) * MD]);
     const MOON_R = (MD * 1.08) / LOGO_D;
-    const open = e5((F - t0 - 5) / 13); // from the moon, across to him
+    // out of the black of his mask, asleep: the camera backs off him fast and the city is there
+    const brow3 = inWorld(J.head(0, 0.42));
+    const openK = 1 - (1 - clamp01((F - t0) / 15)) ** 3;
     // at the end: in on the white spider on his chest, levelled, to meet the same spider in the lab
     const chest = inWorld(J.chest);
     const close = e5((F - (t1 - 13)) / 12);
     const cam: CameraShot = {
       ...R.c,
-      position: mix3(R.pos, [chest[0], chest[1], chest[2] + CHEST_D], close),
-      lookAt: mix3(mix3(MOON, R.look, open), chest, close),
-      roll: lerp(R.c.roll ?? 0, (rot * 180) / Math.PI, close),
+      position: mix3(mix3([brow3[0], brow3[1], brow3[2] + 0.34], R.pos, openK), [chest[0], chest[1], chest[2] + CHEST_D], close),
+      lookAt: mix3(mix3(brow3, R.look, openK), chest, close),
+      roll: lerp(lerp((rot * 180) / Math.PI, R.c.roll ?? 0, openK), (rot * 180) / Math.PI, close),
     };
     return (
       <>
@@ -480,6 +515,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           {},
           "night",
         )}
+        <AbsoluteFill style={{ background: INK, opacity: 1 - e5((F - t0) / 5) }} />
         <Caption lines={["OUT AT *NIGHT*"]} start={C.night - 3} end={C.slept - 2} y={CAP_Y + 0.05} size={112} highlight={GOLD} />
         <Caption lines={["WHILE HE *SLEPT*"]} start={C.slept - 1} end={t1} y={CAP_Y + 0.05} size={104} highlight={GOLD} />
       </>
@@ -508,7 +544,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const GRIP: Pose = { ...HOLD0, head: 2 + rock, armR: m2(HOLD0.armR!, outR(reachArm("symbiote", HOLD0, "armR", J0.head(0.27, gripY), "out")), grab), armL: m2(HOLD0.armL!, outL(reachArm("symbiote", HOLD0, "armL", J0.head(-0.27, gripY), "out")), grab), armRFront: true, armLFront: true };
     const FLUNG: Pose = { view: 0, armR: [124, 152], armL: [-120, -146], legR: [8, 0], legL: [-7, -1], head: 14 };
     const GIVEUP: Pose = { view: 0, armR: [9, 13], armL: [-9, -13], legR: [6, 1], legL: [-6, -1], head: 20 };
-    const pose1: Pose = F < tSnap ? GRIP : keyed(F, [[tSnap, GRIP], [tSnap + 2, FLUNG, "snap"], [tSnap + 6, FLUNG], [tSnap + 15, GIVEUP, "io"], [cutR, GIVEUP]]);
+    const pose1: Pose = F < tSnap ? GRIP : keyed(F, [[tSnap, GRIP], [tSnap + 2, FLUNG, "snap"], [tSnap + 6, FLUNG], [tSnap + 10, { ...GIVEUP, armR: [72, 150], armL: [-68, -146], head: 16 }, "in"], [tSnap + 14, { ...GIVEUP, armR: [30, 74], armL: [-28, -70] }], [tSnap + 19, GIVEUP, "out"], [cutR, GIVEUP]]);
     // the two strands that follow his hands off the mask and whip back
     const front: V3 = add3(SP, [0, 0, 0.24]);
     const JP = heroJoints("symbiote", pose1);
@@ -743,9 +779,9 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   type Via = "fade" | "zoom";
   const shots: { from: number; push?: Dir; via?: Via; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
-    { from: C.tired, via: "fade", render: morning }, // up into the sky, down out of an earlier one
-    { from: C.took - 2, via: "fade", render: lab }, // his mask, the same framing: the roof becomes the lab
-    { from: C.taking, via: "fade", render: night }, // the round 4 on the wall becomes the moon
+    { from: C.tired, via: "fade", render: morning }, // the same spot on the roof, another morning: the light changes round him
+    { from: C.black - 1, via: "fade", render: lab }, // the camera flies to the 4 on the Baxter Building: it becomes the 4 on Reed's wall
+    { from: C.taking, render: night }, // into the black of his mask, and out of it over the city at night
     { from: C.blast, via: "fade", render: blast }, // the spider on his chest: the night becomes the lab
     { from: C.bag, render: bag }, // the same framing on the tube: nothing to see
     { from: C.venom, render: venom }, // hidden in a whip pan back to the tube
@@ -798,7 +834,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
         );
       })}
       {/* which comic: stays put through the cuts */}
-      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + 6} end={C.blast - 15} />}
+      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
+      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
       {/* (out of the way while the camera is in close on his chest and mask) */}
       {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.blast + FADE + 10} end={C.venomW - 8} />}
       {thumb ? null : <Chip text="AMAZING SPIDER-MAN #300 (1988)" start={C.venomW + 2} end={C.end - FADE + 2} />}
