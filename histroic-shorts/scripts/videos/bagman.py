@@ -29,9 +29,6 @@ def audio(C, FPS):
     effects = [  # every sound has a source on screen; quiet; no whooshes, no laughs (sfx_* are CC0 recordings)
         ("sfx_thud", t_land, .4, 0.0),                                        # he lands on the roof
         *[("sfx_knock", round(t_walk + 9 + 15.8 * k), .07, 0.1, step) for k in range(1, 5)],   # his steps on the roof
-        *[("sfx_clink", f, .085, 0.3, dict(dur=.1)) for f in range(C["tired"] + 5, t_slap, 3)],  # the alarm clock
-        ("sfx_knock", t_slap, .32, 0.3),                                      # the hand comes down on it
-        ("squelch", t_slap + 5, .1, -0.3),                                  # the suit on the chair wakes
         ("ping", C["black"] + 8, .08, 0.0),                                   # Reed's scanner, running
         ("ping", C["four"], .07, 0.0),
         ("ping", C["aliveW"] - 3, .24, 0.25),                                 # the monitor finds two life signs
@@ -60,11 +57,11 @@ def audio(C, FPS):
     beds = []
 
     def wind(t):  # the rooftop and the night sky only
-        return 1.0 if t < S["tired"] or S["taking"] <= t < S["blast"] or t >= S["end"] - 14 / FPS else 0.0
+        return 1.0 if t < S["took"] or S["taking"] <= t < S["blast"] or t >= S["end"] - 14 / FPS else 0.0
 
     def section(t):
         if t < S["tired"]: return (0.8, "drive", 0.5)
-        if t < S["took"]: return (0.4, None, 0.65)          # the bedroom: quiet
+        if t < S["took"]: return (0.4, None, 0.65)          # dawn on the roof: quiet
         if t < S["aliveW"] - .1: return (0.55, None, 0.6)
         if t < S["blast"]: return (0.85, "drive", 0.45)     # alive; out at night
         if t < S["blasted"] - .3: return (0.6, None, 0.6)

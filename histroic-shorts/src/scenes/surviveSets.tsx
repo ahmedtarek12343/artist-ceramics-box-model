@@ -306,6 +306,28 @@ export const duskSky = new THREE.ShaderMaterial({
   fog: false,
 });
 
+/** The same city at other hours: a clear day, dawn, and a blue moonlit night. */
+export type CityTime = "dusk" | "day" | "dawn" | "night";
+const flatSky = (hor: string, mid: string, top: string) =>
+  new THREE.ShaderMaterial({
+    vertexShader: VSKY,
+    fragmentShader: `varying vec3 vP;
+    void main() {
+      float y = vP.y;
+      vec3 hor = vec3(${hor}); vec3 mid = vec3(${mid}); vec3 top = vec3(${top});
+      vec3 c = y < 0.0 ? hor * 0.92 : mix(mix(hor, mid, smoothstep(0.0, 0.2, y)), top, smoothstep(0.15, 0.75, y));
+      gl_FragColor = vec4(c, 1.0);
+    }`,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+  });
+const CITY_SKY: Record<Exclude<CityTime, "dusk">, THREE.ShaderMaterial> = {
+  day: flatSky("0.8, 0.9, 1.0", "0.42, 0.68, 0.98", "0.14, 0.4, 0.9"),
+  dawn: flatSky("1.0, 0.78, 0.56", "0.72, 0.74, 0.92", "0.3, 0.48, 0.88"),
+  night: flatSky("0.16, 0.26, 0.52", "0.06, 0.1, 0.3", "0.02, 0.03, 0.11"),
+};
+
 export type PlanetKind = "earth" | "red" | "ringed";
 const planetMat = (kind: PlanetKind) =>
   new THREE.ShaderMaterial({
@@ -387,20 +409,33 @@ const FACADES: Record<Facade, { seed: string; lit: number; base: string; rough: 
 };
 const facadeCache = new Map<string, THREE.MeshStandardMaterial>();
 /** A facade material whose windows stay the same size on any building (about 1.5 m wide, one floor per 3.3 m). */
-const facade = (type: Facade, w: number, h: number) => {
+// by day: red brick, sandstone and blue glass, the windows mirroring the sky; by night: blue-grey, fewer lights on
+const FACADES_DAY: Record<Facade, { seed: string; lit: number; base: string; rough: number; metal: number }> = {
+  dark: { seed: "a", lit: 0.5, base: "#B65A3E", rough: 0.85, metal: 0 },
+  stone: { seed: "b", lit: 0.45, base: "#DCC8A4", rough: 0.85, metal: 0 },
+  glass: { seed: "c", lit: 0.7, base: "#4C82C0", rough: 0.3, metal: 0.25 },
+};
+const FACADES_NIGHT: Record<Facade, { seed: string; lit: number; base: string; rough: number; metal: number }> = {
+  dark: { seed: "a", lit: 0.22, base: "#1E2C4E", rough: 0.7, metal: 0.1 },
+  stone: { seed: "b", lit: 0.18, base: "#34425F", rough: 0.85, metal: 0 },
+  glass: { seed: "c", lit: 0.28, base: "#182A4C", rough: 0.3, metal: 0.4 },
+};
+const facade = (type: Facade, w: number, h: number, time: CityTime = "dusk") => {
   const rx = Math.max(0.5, Math.round((w / 9) * 2) / 2);
   const ry = Math.max(0.5, Math.round((h / 50) * 2) / 2);
-  const key = `${type}|${rx}|${ry}`;
+  const sun = time === "day" || time === "dawn";
+  const key = `${type}|${rx}|${ry}${time === "dusk" ? "" : `|${time}`}`;
   let m = facadeCache.get(key);
   if (!m) {
-    const F = FACADES[type];
-    const t = windowTex(F.seed, F.lit, F.base).clone();
+    const F = (sun ? FACADES_DAY : time === "night" ? FACADES_NIGHT : FACADES)[type];
+    const glass = sun ? "#A8D0F4" : "#FFD08A";
+    const t = windowTex(F.seed, F.lit, F.base, glass).clone();
     const e = windowGlowTex(F.seed, F.lit, "#FFD08A", F.base).clone();
     [t, e].forEach((x) => {
       x.repeat.set(rx, ry);
       x.needsUpdate = true;
     });
-    m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: e, emissive: new THREE.Color("#FFC878"), emissiveIntensity: 1.5, roughness: F.rough, metalness: F.metal });
+    m = new THREE.MeshStandardMaterial({ map: t, emissiveMap: e, emissive: new THREE.Color(time === "night" ? "#FFE0A0" : "#FFC878"), emissiveIntensity: sun ? 0.12 : time === "night" ? 1.2 : 1.5, roughness: F.rough, metalness: F.metal });
     facadeCache.set(key, m);
   }
   return m;
@@ -416,22 +451,30 @@ const makeCityMats = () => ({
   door: new THREE.MeshStandardMaterial({ color: "#5A3A2E", roughness: 0.7 }),
   street: new THREE.MeshStandardMaterial({ color: "#141018", roughness: 1 }),
 });
-const cityMats = () => (CM ??= makeCityMats());
+let CMD: ReturnType<typeof makeCityMats> | null = null;
+let CMN: ReturnType<typeof makeCityMats> | null = null;
+const std0 = (color: string, roughness: number, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
+const cityMats = (time: CityTime = "dusk") =>
+  time === "day" || time === "dawn"
+    ? (CMD ??= { roof: std0("#8E8C94", 0.95), ledge: std0("#C08A6C", 0.85), cap: std0("#6C6A74", 0.8), tank: std0("#A8703F", 0.85), iron: std0("#4A4A54", 0.6, 0.3), unit: std0("#C4C6CE", 0.5, 0.3), door: std0("#7A4A36", 0.7), street: std0("#6A6E78", 1) })
+    : time === "night"
+      ? (CMN ??= { roof: std0("#2A3048", 0.95), ledge: std0("#46506E", 0.85), cap: std0("#222840", 0.8), tank: std0("#4A4458", 0.85), iron: std0("#1E2230", 0.6, 0.5), unit: std0("#5A6480", 0.5, 0.5), door: std0("#34304A", 0.7), street: std0("#0A0E1C", 1) })
+      : (CM ??= makeCityMats());
 const GROUND_Y = -30;
 
 type Tower = { x: number; z: number; w: number; d: number; h: number; type: Facade; tier: boolean; mast: boolean; ry: number };
-const TowerMesh: React.FC<{ t: Tower; blink: number }> = ({ t, blink }) => {
-  const M = cityMats();
+const TowerMesh: React.FC<{ t: Tower; blink: number; time?: CityTime }> = ({ t, blink, time = "dusk" }) => {
+  const M = cityMats(time);
   const h1 = t.tier ? t.h * 0.72 : t.h;
   const h2 = t.h - h1;
   return (
     <group position={[t.x, GROUND_Y, t.z]} rotation={[0, t.ry, 0]}>
-      <mesh position={[0, h1 / 2, 0]} geometry={rbox(t.w, h1, t.d, 0.15)} material={facade(t.type, t.w, h1)} castShadow receiveShadow />
+      <mesh position={[0, h1 / 2, 0]} geometry={rbox(t.w, h1, t.d, 0.15)} material={facade(t.type, t.w, h1, time)} castShadow receiveShadow />
       <mesh position={[0, h1 + 0.25, 0]} geometry={rbox(t.w + 0.5, 0.5, t.d + 0.5, 0.08)} material={M.ledge} />
-      {t.tier ? <mesh position={[0, h1 + h2 / 2, 0]} geometry={rbox(t.w * 0.66, h2, t.d * 0.66, 0.12)} material={facade(t.type, t.w * 0.66, h2)} castShadow /> : null}
+      {t.tier ? <mesh position={[0, h1 + h2 / 2, 0]} geometry={rbox(t.w * 0.66, h2, t.d * 0.66, 0.12)} material={facade(t.type, t.w * 0.66, h2, time)} castShadow /> : null}
       {t.tier ? <mesh position={[0, t.h + 0.25, 0]} geometry={rbox(t.w * 0.66 + 0.4, 0.5, t.d * 0.66 + 0.4, 0.08)} material={M.ledge} /> : null}
       <mesh position={[t.w * 0.12, t.h + 1.2, -t.d * 0.1]} geometry={rbox(t.w * 0.3, 2, t.d * 0.25, 0.08)} material={M.cap} />
-      {t.mast ? (
+      {t.mast && time !== "day" && time !== "dawn" ? (
         <>
           <mesh position={[0, t.h + 5, 0]} material={M.iron}>
             <cylinderGeometry args={[0.12, 0.25, 9, 6]} />
@@ -444,9 +487,26 @@ const TowerMesh: React.FC<{ t: Tower; blink: number }> = ({ t, blink }) => {
 };
 
 /** A rooftop in the city at dusk: tar roof, brick parapet, a wooden water tank, the stair hut; towers all round. */
-export const SkyCity: React.FC<{ frame: number; eerie?: number }> = ({ frame, eerie = 0 }) => {
+const CLOUD_MAT = new THREE.MeshBasicMaterial({ color: "#FFFFFF", fog: false });
+const CLOUD_GEO = new THREE.SphereGeometry(1, 20, 12);
+/** A cartoon cloud: a row of puffs, flat underneath. */
+const Cloud: React.FC<{ at: [number, number, number]; s: number; seed: string; tint?: string }> = ({ at, s, seed, tint }) => {
+  const mat = useMemo(() => (tint ? new THREE.MeshBasicMaterial({ color: tint, fog: false }) : CLOUD_MAT), [tint]);
+  return (
+    <group position={at} scale={s}>
+      {[-2.1, -1.0, 0.1, 1.2, 2.2].map((x, i) => {
+        const r = 0.75 + 0.55 * random(`${seed}${i}`) * (i === 0 || i === 4 ? 0.5 : 1);
+        return <mesh key={i} geometry={CLOUD_GEO} material={mat} position={[x, r * 0.35, 0]} scale={[r * 1.2, r * 0.8, r * 0.5]} />;
+      })}
+    </group>
+  );
+};
+
+export const SkyCity: React.FC<{ frame: number; eerie?: number; time?: CityTime }> = ({ frame, eerie = 0, time = "dusk" }) => {
   duskSky.uniforms.uEerie.value = eerie;
-  const M = cityMats();
+  const M = cityMats(time);
+  const sky = time === "dusk" ? duskSky : CITY_SKY[time];
+  const sun = time === "day" || time === "dawn";
   // towers placed by direction from the roof (degrees right of straight ahead, -z): the middle stays low so the
   // sky over the city is open, tall towers stand either side and frame it when the camera looks up
   const towers = useMemo(() => {
@@ -483,10 +543,13 @@ export const SkyCity: React.FC<{ frame: number; eerie?: number }> = ({ frame, ee
   const blink = (i: number) => (Math.floor(frame / 18 + i * 0.7) % 2) * 0.9;
   return (
     <>
-      <mesh geometry={SKY_GEO} material={duskSky} />
-      <SkyEnv material={duskSky} name="dusk" intensity={0.6} />
-      <hemisphereLight args={["#C8A0C8", "#2A2030", 0.35]} />
-      <directionalLight position={[-30, 14, 25]} intensity={2.4} color="#FFB080" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
+      <mesh geometry={SKY_GEO} material={sky} />
+      <SkyEnv material={sky} name={time} intensity={sun ? 1.0 : 0.6} />
+      <hemisphereLight args={time === "day" ? ["#CFE6FF", "#9A8C7C", 0.95] : time === "dawn" ? ["#FFE0C4", "#8C7A78", 0.8] : time === "night" ? ["#6C8CD0", "#10182C", 0.5] : ["#C8A0C8", "#2A2030", 0.35]} />
+      {sun
+        ? [[-62, 62, -150, 9], [38, 78, -170, 12], [86, 52, -140, 8], [-18, 96, -190, 11], [-105, 80, -160, 10]].map(([x, y, z, s], i) => <Cloud key={`cl${i}`} at={[x, y, z]} s={s} seed={`cl${i}`} tint={time === "dawn" ? "#FFE6D2" : undefined} />)
+        : null}
+      <directionalLight position={time === "day" ? [-26, 44, 30] : time === "night" ? [10, 40, -20] : [-30, 14, 25]} intensity={time === "day" ? 3.3 : time === "dawn" ? 2.8 : time === "night" ? 1.3 : 2.4} color={time === "day" ? "#FFF6E4" : time === "dawn" ? "#FFD0A0" : time === "night" ? "#A8C0FF" : "#FFB080"} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.05}>
         <orthographicCamera attach="shadow-camera" args={[-14, 14, 14, -14, 1, 90]} />
       </directionalLight>
       {/* the streets far below */}
@@ -495,7 +558,7 @@ export const SkyCity: React.FC<{ frame: number; eerie?: number }> = ({ frame, ee
       </mesh>
       {/* the rooftop we stand on: tar, a brick parapet round three sides, the stair hut, a water tank, AC units */}
       <mesh position={[0, -0.25, 0]} geometry={rbox(16, 0.5, 14, 0.04)} material={M.roof} receiveShadow />
-      <mesh position={[0, -15.5, 0]} geometry={rbox(16, 30, 14, 0.1)} material={facade("stone", 16, 30)} />
+      <mesh position={[0, -15.5, 0]} geometry={rbox(16, 30, 14, 0.1)} material={facade("stone", 16, 30, time)} />
       {[-1, 1].map((sd) => (
         <mesh key={`pp${sd}`} position={[sd * 7.8, 0.45, -1]} geometry={rbox(0.4, 0.9, 12, 0.05)} material={M.ledge} castShadow receiveShadow />
       ))}
@@ -542,7 +605,7 @@ export const SkyCity: React.FC<{ frame: number; eerie?: number }> = ({ frame, ee
         </mesh>
       </group>
       {towers.map((t, i) => (
-        <TowerMesh key={`tw${i}`} t={t} blink={blink(i)} />
+        <TowerMesh key={`tw${i}`} t={t} blink={blink(i)} time={time} />
       ))}
     </>
   );

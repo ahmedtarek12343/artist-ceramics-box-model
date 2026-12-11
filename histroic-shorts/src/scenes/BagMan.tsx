@@ -15,7 +15,7 @@ import timeline from "../data/bagman.timeline.json";
 import { keyed, track } from "./armyPoses";
 import { DustCloud, Motes } from "./batFx";
 import { Impact } from "./fightFx";
-import { BED_SHOULDER, Bedroom, CLOCK_AT, KickSign, SonicGun, SoundRings, SUIT_EYES_AT, Zzz } from "./bagSets";
+import { KickSign, SonicGun, SoundRings, Zzz } from "./bagSets";
 import { Lab, MONITOR_AT, PaperBag, SuitBundle, TUBE_AT } from "./suitsSets";
 import { SkyCity } from "./surviveSets";
 
@@ -148,12 +148,21 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   };
 
   // ============================================================ the rooftop (the hook, the night swing, the loop)
-  const roof = (cam: CameraShot, focus: V3, kids: React.ReactNode, extra: Record<string, unknown> = {}, eerie = 0) => (
-    <CineStage sky="#1A1426" look="lit" cardLight={{ tint: "#F0D8E0" }} exposure={1.05} bloom={0.75} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[40, 200]} fogColor="#B87890" lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.08 }} {...extra}>
-      <SkyCity frame={F} eerie={eerie} />
-      {kids}
-    </CineStage>
-  );
+  /** The rooftop, by day (the hook), at dawn, or on a blue moonlit night. */
+  const ROOF_LOOK = {
+    day: { sky: "#8CB8F0", tint: "#FFF8EC", fog: "#CFE2F8", exposure: 1.0, bloom: 0.35 },
+    dawn: { sky: "#F0C8A0", tint: "#FFE8D2", fog: "#F4D8C0", exposure: 1.0, bloom: 0.45 },
+    night: { sky: "#0A1030", tint: "#C8D8FF", fog: "#24345E", exposure: 0.95, bloom: 0.75 },
+  } as const;
+  const roof = (cam: CameraShot, focus: V3, kids: React.ReactNode, extra: Record<string, unknown> = {}, time: "day" | "dawn" | "night" = "day") => {
+    const L = ROOF_LOOK[time];
+    return (
+      <CineStage sky={L.sky} look="lit" cardLight={{ tint: L.tint }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[60, 260]} fogColor={L.fog} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.08 }} {...extra}>
+        <SkyCity frame={F} time={time} />
+        {kids}
+      </CineStage>
+    );
+  };
   /** Bag-Man hanging from his web line, the card tipped toward us; `tilt` and `pos` as in the swing. */
   const swinger = (pos: V3, pose: Pose, tilt: number, sq: number, { sx = 1, ...p }: Partial<HeroProps> & { sx?: number }) => (
     <Casts>
@@ -233,7 +242,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
       { f: tFix + 4, at: [0, 2.25, 0], yaw: -5, dist: 3.4, h: -0.25, roll: -1 },
       { f: tEyes, at: [0, 2.3, 0], yaw: -9, dist: 3.0, h: -0.1 },
       { f: tWalk + 12, at: [0.5, 1.6, 0], yaw: -16, dist: 5.6, h: 0.15 },
-      { f: C.tired + WIPE, at: [-0.4, 1.6, 0], yaw: -24, dist: 6.3, h: 0.3 },
+      { f: C.tired + PUSH, at: [-0.4, 1.6, 0], yaw: -24, dist: 6.3, h: 0.3 },
     ]);
     const base3: V3 = [pos[0], F < tLand ? pos[1] : 0, pos[2]];
     const cam: CameraShot = { ...c0, position: add3(c0.position as V3, base3), lookAt: add3(c0.lookAt as V3, base3) };
@@ -261,45 +270,55 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
               })
             )}
             {F < tRel ? webLine(hand, ANCHOR) : F < tRel + 3 ? webLine(mix3(relAt, ANCHOR, (F - tRel + 1) / 6), ANCHOR, 0.02) : null}
-            <DustCloud frame={F} start={tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#B8A8B0" seed="hk" />
+            <DustCloud frame={F} start={tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#D8D4D0" seed="hk" />
           </>,
           { punch: easePunch(F, tLand, 0.025, 3, 3, 12), shake: shake(F, tLand, { amp: 5, dur: 7, seed: "hk" }) },
         )}
         {thumb ? null : <Caption lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={-12} end={C.better - 6} y={CAP_Y} size={104} highlight={GOLD} />}
-        <Caption lines={["STILL *BETTER* THAN", "HIS LAST SUIT"]} start={C.better - 2} end={C.tired + WIPE} y={CAP_Y} size={92} highlight={GOLD} />
+        <Caption lines={["STILL *BETTER* THAN", "HIS LAST SUIT"]} start={C.better - 2} end={C.tired + PUSH} y={CAP_Y} size={92} highlight={GOLD} />
       </>
     );
   };
 
-  // ============================================================ BEDROOM: the alarm, a hand from under the blanket, and the suit on the chair, watching
-  const bedroom = () => {
+  // ============================================================ MORNING: the suit he'd been wearing. Dawn on a roof; he can barely stand up in it
+  const MP: V3 = [-0.3, 0, 1.6];
+  const morning = () => {
     const t0 = C.tired;
-    const tHand = C.waking - 4;
-    const tSlap = C.exhausted - 2;
-    const above: V3 = add3(CLOCK_AT, [-0.03, 0.3, 0.12]);
-    const up = e5((F - tHand) / 8);
-    // he feels around for the clock without looking, lifts, and brings the hand down on it
-    const grope: V3 = add3(above, [0.2 * Math.sin((F - tHand) * 0.42) - 0.3 * (1 - up), 0.06 * Math.sin((F - tHand) * 0.8), 0.04 * Math.cos((F - tHand) * 0.42)]);
-    const onClock: V3 = add3(CLOCK_AT, [0, 0.2, 0.1]);
-    const hand: V3 | null = F < tHand ? null : F < tSlap - 4 ? mix3(add3(BED_SHOULDER, [0.15, 0.12, 0.05]), grope, up) : F < tSlap ? mix3(grope, add3(above, [0, 0.22, 0]), e5((F - (tSlap - 4)) / 3)) : mix3(onClock, add3(onClock, [0.06, -0.03, 0.05]), e5((F - tSlap - 6) / 14));
-    const slap = F < tSlap ? 0 : 0.3 + 0.7 * Math.exp(-(F - tSlap) / 3);
-    const tOpen = tSlap + 5;
-    const eyeOpen = track(F, [[t0, 0.1], [tOpen, 0.1], [tOpen + 4, 1.1, "back"], [C.took - 17, 1.0], [C.took - 11, 0.45, "io"], [C.took, 0.4]]);
+    const tUp = C.waking - 3; // the stretch starts
+    const tTop = C.waking + 7; // arms right up, back arched
+    const tDrop = C.exhausted - 3; // and everything falls
+    const SAG: Pose = { view: 0, armR: [8, 10], armL: [-8, -10], legR: [6, 1], legL: [-6, -1], head: 12 };
+    const DIP: Pose = { view: 0, armR: [14, 40], armL: [-14, -40], legR: [7, 0], legL: [-7, 0], head: 16 }; // the breath in
+    const STRETCH: Pose = { view: 0, armR: [150, 168], armL: [-144, -176], legR: [7, 1], legL: [-6, -1], head: -12, lean: -3 }; // both fists up over his head, back arched
+    const DROP: Pose = { view: 0, armR: [4, -6], armL: [-4, 6], legR: [8, 0], legL: [-8, 0], head: 26 }; // arms swing in past rest
+    const HANG: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 22 };
+    const pose = keyed(F, [[t0, SAG], [tUp - 5, SAG], [tUp, DIP, "io"], [tTop, STRETCH, "back"], [tDrop - 2, { ...STRETCH, armR: [154, 160], armL: [-150, -168], head: -15 }], [tDrop + 2, { ...STRETCH, armR: [100, 172], armL: [-98, -174], head: -4 }, "in"], [tDrop + 5, { ...SAG, armR: [50, 142], armL: [-48, -144], head: 10 }], [tDrop + 8, { ...SAG, armR: [14, 52], armL: [-14, -54], head: 20 }], [tDrop + 11, DROP, "out"], [tDrop + 16, HANG, "io"], [C.took - 14, HANG], [C.took - 5, { ...HANG, head: 14 }, "io"], [C.took + 6, { ...HANG, head: 14 }]]);
+    const sway = 0.02 * Math.sin((F - t0) * 0.16) + (F >= tDrop + 8 ? 0.035 * Math.sin((F - tDrop - 8) * 0.22) : 0);
+    const head: V3 = wp(MP, heroJoints("symbiote", pose).head(0, 0.3));
     const cam = orbCam(F, [
-      { f: t0, at: [0.1, 1.15, -0.9], yaw: -3, dist: 5.6, h: 1.1 },
-      { f: tSlap, at: [0.4, 1.1, -1.0], yaw: -1, dist: 4.9, h: 0.9 },
-      { f: tSlap + 5, at: [0.4, 1.1, -1.0], yaw: 0, dist: 4.8, h: 0.9 },
-      { f: C.took - 13, at: SUIT_EYES_AT, yaw: 5, dist: 2.3, h: 0.04 },
-      { f: C.took - 2, at: SUIT_EYES_AT, yaw: 6, dist: 1.9, h: 0.03 },
+      { f: t0, at: add3(MP, [0, 1.75, 0]), yaw: -14, dist: 5.6, h: -0.5, roll: -1 },
+      { f: tTop, at: add3(MP, [0, 1.95, 0]), yaw: -6, dist: 5.0, h: -0.7 },
+      { f: tDrop + 4, at: add3(MP, [0, 1.85, 0]), yaw: -2, dist: 4.6, h: -0.4 },
+      { f: C.took - 4, at: head, yaw: 5, dist: 2.0, h: 0.03 },
+      { f: C.took + 2, at: head, yaw: 6, dist: 1.9, h: 0.03 },
     ]);
-    const focus: V3 = F < tSlap + 8 ? CLOCK_AT : SUIT_EYES_AT;
     return (
       <>
-        <CineStage sky="#141828" look="lit" cardLight={{ tint: "#E8ECFF" }} exposure={1.0} bloom={0.6} bloomRadius={0.6} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.0, k: 1.0, far: 0.2 }} shake={shake(F, tSlap, { amp: 5, dur: 6, seed: "bd" })}>
-          <Bedroom frame={F} ring={F < tSlap ? 1 : 0} hand={hand} slap={slap} eyeOpen={eyeOpen} eyeLook={gz([[t0, [0, 0]], [tOpen + 6, [1.7, 0.2]], [C.took - 12, [0.9, 0]]], 5)} />
-          <Impact frame={F} start={tSlap} at={add3(CLOCK_AT, [0, 0.22, 0.2])} size={0.2} life={6} rays={7} sparks={0} color="#FFF4C8" hot="#FFC060" />
-        </CineStage>
-        <Caption lines={["WAKING UP", "*EXHAUSTED*"]} start={C.waking - 2} end={C.took - 13} y={CAP_Y + 0.06} size={100} highlight={GOLD} />
+        {roof(
+          cam,
+          head,
+          man("symbiote", MP, {
+            pose,
+            rot: sway,
+            mood: "sad",
+            gaze: gz([[t0, [0, -0.8]], [tUp, [0, 0.6]], [tDrop + 6, [0, -1.3]], [C.took - 8, [0, -0.4]]], 5),
+            blink: Math.max(blinkAt(t0 + 6, tDrop + 14), F >= tUp + 3 && F < tDrop + 2 ? 0.9 : 0),
+            sq: -0.035 * bump(tTop, 6, 8) + 0.05 * bump(tDrop + 5, 2, 8),
+          }),
+          {},
+          "dawn",
+        )}
+        <Caption lines={["WAKING UP", "*EXHAUSTED*"]} start={C.waking - 2} end={C.took - 10} y={CAP_Y + 0.02} size={100} highlight={GOLD} />
       </>
     );
   };
@@ -314,11 +333,11 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   );
   const SP: V3 = [0, 0.12, 0];
   const REED: V3 = [1.52, 0, -0.2];
-  const TIRED: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 10 };
+  const TIRED: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 14 };
   const REED_IDLE: Pose = { view: 0, armR: [12, 16], armL: [-16, -72], legR: [4, 0], legL: [-4, 0], head: 0 };
   const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
   const lab = () => {
-    const t0 = C.took - 2; // the cut from the suit on the chair to the suit on him
+    const t0 = C.took - 2; // a dissolve on his mask: the same framing, the roof becomes the lab
     const tNod = C.black + 20; // asleep on his feet for a second
     const tR = C.alive + 2; // cut to Reed
     const tW = C.why;
@@ -328,7 +347,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const scan = 0.5 - 0.5 * Math.cos((F - t0) * 0.085);
     const alarm = F >= tA ? 1 : 0;
     const wind = F < cutB ? 0 : track(F, [[cutB, 0.2], [cutB + 5, 1.15, "back"], [C.taking, 1.0]]);
-    const NOD: Pose = { ...TIRED, head: 25 };
+    const NOD: Pose = { ...TIRED, head: 32 };
     const JERK: Pose = { ...TIRED, head: -5, armR: [14, 22], armL: [-14, -22] };
     const ALARM: Pose = { view: 0, armR: [58, 132], armL: [-54, -126], legR: [9, 0], legL: [-8, -2], head: 9 };
     const spPose = keyed(F, [[t0, TIRED], [tNod - 9, TIRED], [tNod, NOD, "in"], [tNod + 8, NOD], [tNod + 11, JERK, "snap"], [tNod + 22, TIRED, "io"], [cutB - 1, TIRED], [cutB + 4, ALARM, "back"]]);
@@ -339,13 +358,13 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const REED_BACK: Pose = { view: 0, armR: [46, 124], armL: [-52, -116], legR: [8, 0], legL: [-6, 0], head: -6, lean: 4 };
     const reedPose = keyed(F, [[t0, REED_TYPE], [tR - 9, REED_TYPE], [tR - 1, REED_CHIN, "io"], [tA - 6, REED_CHIN], [tA, REED_POINT, "back"], [cutB - 1, REED_POINT], [cutB + 4, REED_BACK, "snap"]]);
     const reedHead: V3 = wp(REED, heroJoints("reed", {}).head(0, 0.26), -1);
-    const spHead: V3 = wp(SP, heroJoints("symbiote", {}).head(0, 0.3));
+    const spHead: V3 = wp(SP, heroJoints("symbiote", TIRED).head(0, 0.3));
     const J_IDLE: Pose = { view: 0, armR: [16, 30], armL: [-16, -30], legR: [9, 0], legL: [-9, 0], head: 0 };
     const J_FLINCH: Pose = { view: 0, armR: [56, 126], armL: [-48, -118], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
     const johnPose = keyed(F, [[t0, J_IDLE], [cutB, J_IDLE], [cutB + 4, J_FLINCH, "snap"]]);
     const cam = orbCam(F, [
       { f: t0, at: spHead, yaw: 6, dist: 1.9, h: 0.03 },
-      { f: t0 + 6, at: spHead, yaw: 6, dist: 2.05, h: 0.03 },
+      { f: t0 + 8, at: spHead, yaw: 6, dist: 2.05, h: 0.03 },
       { f: C.black + 8, at: [0, 1.7, -0.3], yaw: 5, dist: 7.3, h: 0.4 },
       { f: C.four, at: [0, 1.95, -0.3], yaw: 2, dist: 7.1, h: 0.2 },
       { f: tR - 1, at: [0, 2.0, -0.3], yaw: 1, dist: 7.0, h: 0.2 },
@@ -423,8 +442,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
             {webLine(grip, add3(grip, dir, 14))}
             <Zzz at={head} frame={F} dir={th < 0 ? 1 : -1} />
           </>,
-          { exposure: 0.82 },
-          1,
+          {},
+          "night",
         )}
         <Caption lines={["OUT AT *NIGHT*"]} start={C.night - 3} end={C.slept - 2} y={CAP_Y + 0.05} size={112} highlight={GOLD} />
         <Caption lines={["WHILE HE *SLEPT*"]} start={C.slept - 1} end={t1} y={CAP_Y + 0.05} size={104} highlight={GOLD} />
@@ -682,62 +701,63 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     );
   };
 
-  const shots: { from: number; push?: Dir; via?: "flash" | "wipe"; color?: string; render: () => React.ReactNode }[] = [
+  // every change of scene is carried by something: his walk, his mask, the suit lunging at us, the drop back into the lab
+  type Via = "fade" | "zoom";
+  const shots: { from: number; push?: Dir; via?: Via; render: () => React.ReactNode }[] = [
     { from: 0, render: hook },
-    { from: C.tired, via: "wipe", render: bedroom }, // something dark passes the lens as he walks on
-    { from: C.took - 2, render: lab }, // a match cut: the suit's eyes on the chair, the suit's eyes on him
-    { from: C.taking, via: "flash", color: "#FF8A7A", render: night },
-    { from: C.blast, render: blast }, // a cut on the action
-    { from: C.bag, render: bag }, // the same framing on the tube: no cut to see
+    { from: C.tired, push: "left", render: morning }, // he walks off to the right and the frame goes with him
+    { from: C.took - 2, via: "fade", render: lab }, // a match on his mask: the same framing, dissolved
+    { from: C.taking, via: "zoom", render: night }, // through the suit as it lunges
+    { from: C.blast, push: "up", render: blast }, // down out of the night sky, back into the lab
+    { from: C.bag, render: bag }, // the same framing on the tube: nothing to see
     { from: C.venom, render: venom }, // hidden in a whip pan back to the tube
-    { from: C.end - PUSH, push: "down", render: out },
+    { from: C.end - PUSH, push: "down", render: out }, // up and out to the sky: the first frame again
   ];
-  const ease = (t: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, t)));
+  const DUR = { fade: 7, zoom: 9 } as const;
+  const tail = (s?: { push?: Dir; via?: Via }) => (s?.push ? PUSH : s?.via ? DUR[s.via] : 0);
+  const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
-  /** Where the edge of the wipe is (pixels from the left): it crosses from right to left. */
-  const wipeEdge = (from: number) => w * (1.12 - 1.3 * ease((F - from) / WIPE));
   return (
     <AbsoluteFill style={{ background: "#000000", fontFamily: COMIC_FONT }}>
       {shots.map((s, i) => {
         const next = shots[i + 1];
-        const to = next ? next.from + (next.push ? PUSH : next.via === "wipe" ? WIPE : 0) : C.end + 30;
+        const to = next ? next.from + tail(next) : C.end + 30;
         if (F < s.from || F >= to) return null;
         let tx = 0;
         let ty = 0;
         let sc = 1;
-        let clip: string | undefined;
+        let op = 1;
+        let blur = 0;
         if (s.push && F < s.from + PUSH) {
-          const e = 1 - ease((F - s.from) / PUSH);
+          const u = (F - s.from) / PUSH;
+          const e = 1 - ease(u);
           const [dx, dy] = vec(s.push);
           tx = -dx * e * w;
           ty = -dy * e * h;
-          sc = 1 + 0.04 * e;
+          blur = Math.sin(Math.PI * u);
         } else if (next?.push && F >= next.from) {
-          const e = ease((F - next.from) / PUSH);
+          const u = (F - next.from) / PUSH;
+          const e = ease(u);
           const [dx, dy] = vec(next.push);
           tx = dx * e * w;
           ty = dy * e * h;
-          sc = 1 + 0.04 * e;
+          blur = Math.sin(Math.PI * u);
         }
-        if (s.via === "wipe" && F < s.from + WIPE) clip = `inset(0 0 0 ${Math.max(0, wipeEdge(s.from))}px)`;
-        else if (next?.via === "wipe" && F >= next.from) clip = `inset(0 ${Math.max(0, w - wipeEdge(next.from))}px 0 0)`;
+        if (s.via && F < s.from + DUR[s.via]) {
+          const u = (F - s.from) / DUR[s.via];
+          op = ease(u);
+          if (s.via === "zoom") sc = 1.25 - 0.25 * ease(u);
+        } else if (next?.via === "zoom" && F >= next.from) {
+          sc = 1 + 0.9 * ease((F - next.from) / DUR.zoom) ** 1.5;
+          blur = 0.8 * ease((F - next.from) / DUR.zoom);
+        }
+        // a push moves fast through its middle: smear it the way a whip pan smears
+        const px = Math.round(blur * 0.007 * w);
         return (
-          <AbsoluteFill key={i} style={{ transform: tx || ty ? `translate(${tx}px, ${ty}px) scale(${sc})` : undefined, clipPath: clip, overflow: "hidden" }}>
+          <AbsoluteFill key={i} style={{ transform: tx || ty || sc !== 1 ? `translate(${tx}px, ${ty}px) scale(${sc})` : undefined, opacity: op, filter: px > 0 ? `blur(${px}px)` : undefined, overflow: "hidden" }}>
             {s.render()}
           </AbsoluteFill>
         );
-      })}
-      {shots.map((s, i) => {
-        if (s.via === "flash") {
-          const k = F < s.from ? ([0, 0, 0.3, 0.65][Math.max(0, F - s.from + 4)] ?? 0) : 0.85 * Math.exp(-(F - s.from) / 2.5);
-          return k > 0.01 ? <AbsoluteFill key={`v${i}`} style={{ background: s.color ?? "#FFE6E0", opacity: k }} /> : null;
-        }
-        if (s.via === "wipe" && F >= s.from && F < s.from + WIPE) {
-          // the thing that passes the lens: a dark upright, soft at the edges, as wide as a chimney up close
-          const x = wipeEdge(s.from);
-          return <div key={`v${i}`} style={{ position: "absolute", top: 0, bottom: 0, left: x - w * 0.14, width: w * 0.28, background: "linear-gradient(90deg, rgba(14,10,22,0) 0%, #0E0A16 22%, #1A1426 50%, #0E0A16 78%, rgba(14,10,22,0) 100%)" }} />;
-        }
-        return null;
       })}
       {/* which comic: stays put through the cuts */}
       {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + 6} end={C.venomW - 8} />}
