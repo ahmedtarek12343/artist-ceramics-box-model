@@ -1,0 +1,100 @@
+# Camera and transitions
+
+Learned from a frame-by-frame study of a reference Short (flat characters in a lit 3D city) and from the owner's
+notes: "bad transitions", "the dissolve was good, add more engaging ones like it".
+
+## What the reference does
+
+- **The camera almost never stops.** Long flying takes replace cuts: out of a car through the windscreen to an aerial,
+  a glide down to street level, a push onto a prop, a drop down a building face that rises to a sign.
+- **Wide lens, close to the subject, often low.** Buildings lean in behind the character.
+- **Transitions are mostly camera travel.** When place or time changes, it is an 8-frame cross-dissolve matched on a
+  character or shape that stays in the same spot of the frame. A few hard cuts. Some cuts hidden inside a fast move.
+- **Something new every one to two seconds:** a new framing, prop, expression or caption.
+- **Captions:** one to three words at a time, small white rounded letters with a black outline, low-centre, every
+  spoken word shown.
+
+## Camera keys: `orbCam`
+
+Describe a camera by what it looks at, not by where it sits:
+
+```ts
+type Orb = { f: number; at: V3; yaw: number; dist: number; h: number; roll?: number; fov?: number };
+const cam = orbCam(F, [
+  { f: 0,        at: [0, 1.75, 0], yaw: 5,   dist: 3.5, h: -2.3, roll: -6, fov: 62 }, // tight and low under the hero
+  { f: tLand,    at: [0, 1.3, 0],  yaw: 15,  dist: 5.6, h: -0.55, fov: 58 },          // rips back as they land
+  { f: tLook,    at: [0, 2.25, 0], yaw: -6,  dist: 3.3, h: -0.3 },                    // pushes to the face
+]);
+```
+
+- `yaw` is degrees round the target from +z, `dist` the distance, `h` the height above the target.
+- Moves between keys ease in and out (smootherstep), so nothing jolts.
+- **Two keys on consecutive frames make a hard cut** inside the same shot.
+- Add the hero's position to both `position` and `lookAt` to follow a moving character.
+- Hold frames still creep: give every hold a small push or orbit so no frame is static.
+
+## A flight between places: `spline`
+
+`spline(points, t)` is a smooth curve through 3D points (Catmull-Rom), `t` from 0 to 1.
+
+```ts
+const u = e5((F - tFly0) / (tFly1 - tFly0));
+const pos = spline([startCam, overHisHead, downTheAvenue, highOverTheStreet, nearTheTower, endAtTheSign], u);
+const look = mix3(heroHead, signCentre, e5(u / 0.42)); // eyes leave the hero early and lock on the target
+const roll = -7 * Math.sin(Math.PI * u);               // banks into the move, level at both ends
+const fov = 50 + 16 * Math.sin(Math.PI * u);           // widens mid-flight for speed
+```
+
+Start the flight on the exact framing the previous key ended on. End it at a distance that makes the target the same
+size on screen as the shape it will dissolve into.
+
+## The shot list
+
+```ts
+const shots = [
+  { from: 0, render: hook },
+  { from: C.tired, via: "fade", render: morning },   // same spot, another time of day
+  { from: C.black - 1, via: "fade", render: lab },   // sign on the tower becomes the sign on the wall
+  { from: C.taking, render: night },                 // through black
+  { from: C.end - FADE, via: "fade", render: out },  // last frame meets the first
+];
+```
+
+- `via: "fade"` is an 8-frame cross-dissolve (`FADE = 8`). `via: "zoom"` punches through in 9 frames.
+- `push: "left" | "right" | "up" | "down"` is a 14-frame eased panel slide with a smear in the middle.
+- No `via` or `push` is a hard cut. Use it when both sides already match (same framing, or both black).
+- Each `render` returns one stage with its own camera. Use `F >= a && F < b` checks, never `<Sequence>`.
+
+## Transition recipes that worked
+
+Pick a different one each time. The same transition twice in a row reads as a template.
+
+1. **Time-lapse in place.** The character holds one spot and framing. Dissolve to the same camera with the light
+   changed (day to dawn) and the character changed. Compute the position from the same function on both sides so the
+   two line up.
+2. **Shape match.** Fly to a round sign on a building until it fills the frame, then dissolve to the same sign on an
+   indoor wall at the same size, and tilt down to the people under it.
+3. **Through black.** Push into a dark part of the character until the frame is one flat colour, cut, and pull out of
+   the same colour in the next place. Fade captions out before the frame goes dark.
+4. **Emblem match.** End a shot pushed in on a chest emblem; dissolve to the same emblem at the same size in the next
+   scene.
+5. **Whip pan.** Hide a cut in a fast sideways move inside one shot.
+6. **Empty-frame return.** Travel the camera off the characters to a prop, let the story happen off screen, and travel
+   back.
+
+Check the frame before, the middle and the frame after every transition in stills. Problems seen so far: a caption
+left sitting on a black frame, a head poking into the bottom of a sign close-up, a close-up of eyes flashing past on
+the way into black.
+
+## Lens and impacts
+
+- Depth of field: `lens={{ focus: distance to the subject, blur: 3.2, k: 1.0, far: 0.2 }}`. Close shots blur the
+  background; wide and aerial shots stay sharp.
+- A punch-in on a punch word: `easePunch(F, t, 0.025, 3, 3, 12)`.
+- A shake on an impact: `shake(F, t, { amp: 5, dur: 7, seed })`, with `overscan={1.03}` so the edge never shows.
+- A fast move can take a few pixels of CSS blur for one or two frames.
+
+## Captions
+
+The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by
+word. Show one to three words, low-centre (`y` about 0.72), and never over a face. Hide them during a black frame.

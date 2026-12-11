@@ -1,0 +1,400 @@
+HUMAN SCRIPTWRITING GUIDE
+
+Writing Natural, Engaging Superhero YouTube Shorts
+
+(The channel owner's guide. Every narration script follows it.)
+
+1. THE CORE RULE: WRITE LIKE A HUMAN, NOT AN AI
+
+Your job is to write scripts that sound like a real person telling an interesting story to another person.
+
+The script should feel spontaneous, natural, and conversational without sounding unprofessional or poorly written.
+
+Imagine someone explaining what it's actually like to live as Spider-Man to a friend. They know the character, they're genuinely interested in the subject, and they're telling the story in an engaging way.
+
+Never write like you're following a storytelling template.
+
+Avoid:
+
+- Overly dramatic sentences that don't add anything.
+- Artificial suspense.
+- Repetitive sentence structures.
+- Unnecessary rhetorical questions.
+- Predictable transitions.
+- Generic motivational language.
+- Repeatedly explaining things the audience already understands.
+
+The audience should forget they're listening to a generated script.
+
+---
+
+2. STRICTLY AVOID COMMON AI WRITING PATTERNS
+
+These patterns are especially noticeable in AI-generated narration.
+
+A. Repetitive suspense phrases
+
+Avoid constantly using:
+
+- "And that's when things get interesting."
+- "But here's the thing..."
+- "And it gets even worse."
+- "But that's not even the worst part."
+- "Little did you know..."
+- "And just when you think..."
+- "What happens next is..."
+- "But there's one problem..."
+- "And that's where everything changes."
+
+These expressions aren't forbidden individually, but they should never become your default transitions.
+
+Use direct, natural transitions instead. Sometimes the next sentence should simply continue the thought.
+
+B. Artificial sentence repetition
+
+BAD:
+"You have incredible strength. You can climb walls. You can sense danger. You can save people."
+
+BETTER:
+"You can climb walls, lift things most people couldn't even move, and sense danger before it happens."
+
+Avoid breaking every thought into several tiny sentences just to manufacture dramatic pauses.
+
+C. Fake dramatic contrasts
+
+Avoid constantly writing:
+
+- "It's not just about being strong. It's about responsibility."
+- "You don't get a normal life. You get something much worse."
+- "You're not a hero. You're a target."
+- "You gain incredible powers, but you lose everything."
+
+These structures become predictable when repeated.
+
+Use contrasts only when they genuinely communicate something meaningful.
+
+D. Repeating the same information
+
+Don't explain the same emotional consequence multiple times using different words.
+
+If you've already explained that being Spider-Man makes maintaining friendships difficult, don't spend another three sentences explaining that he struggles to maintain relationships.
+
+Move the story forward.
+
+---
+
+3. WRITE FOR THE HUMAN VOICE
+
+Every script must sound natural when read aloud.
+
+This is extremely important because the final product is spoken narration, not an article.
+
+Follow these rules:
+
+- Use contractions naturally: you're, don't, can't, wouldn't, it's.
+- Prefer everyday vocabulary over unnecessarily sophisticated words.
+- Mix short and medium-length sentences.
+- Allow longer sentences when someone is naturally explaining something.
+- Don't make every sentence sound like a dramatic movie trailer.
+- Avoid excessive adjectives.
+- Don't force slang or internet expressions.
+- Use natural conversational transitions.
+- Don't make every paragraph end with a dramatic revelation.
+
+Read every sentence as if you're actually saying it to someone.
+
+If a sentence feels awkward to say, rewrite it.
+
+If you wouldn't naturally say something in a conversation, don't put it in the narration.
+
+---
+
+4. NATURAL PAUSES AND SENTENCE RHYTHM
+
+AI frequently creates unnatural pauses through punctuation.
+
+Avoid using:
+
+- Ellipses (...) to manufacture suspense.
+- Excessive em dashes (—).
+- Commas where a natural full stop would work better.
+- Multiple short sentences that should be connected.
+- Artificial pauses before obvious revelations.
+
+BAD:
+"You wake up one morning... and suddenly... everything has changed."
+
+BETTER:
+"You wake up one morning and realize your entire life has changed."
+
+BAD:
+"You're stronger now. Faster. More powerful. But at what cost?"
+
+BETTER:
+"You're stronger and faster than you've ever imagined, but your normal life is becoming harder to maintain."
+
+Use punctuation according to natural speech, not to force an AI-generated dramatic rhythm.
+
+Important: Don't insert pauses simply because a sentence is supposed to sound emotional. Let the meaning and delivery create the emotion.
+
+---
+
+5. DATES, YEARS AND NUMBERS MUST SOUND NATURAL
+
+This is a particularly important rule.
+
+Never write dates and historical references in a way that makes text-to-speech narration sound robotic.
+
+For narration, generally spell out years as they should be spoken.
+
+Examples:
+
+| Avoid in narration | Prefer |
+|---|---|
+| In 1988 | Back in nineteen eighty-eight |
+| In 2001 | In two thousand and one |
+| In 1995 | Back in nineteen ninety-five |
+| During the 1960s | During the nineteen sixties |
+| On October 12, 1987 | On October twelfth, nineteen eighty-seven |
+
+These are examples, not mandatory phrases. Choose whichever construction sounds most natural in context.
+
+Additional rules:
+
+- Don't unnecessarily introduce exact dates.
+- Don't mention a year if it doesn't contribute to the story.
+- Don't make historical facts sound like a Wikipedia entry.
+- Introduce dates naturally within the sentence.
+- Don't repeatedly start sentences with "In [year]".
+- Avoid awkward number-heavy sentences that are difficult to narrate.
+
+For example:
+
+BAD:
+"In 1988, the character was introduced. In 1992, another event happened. In 1995, his story changed."
+
+BETTER:
+"The character first appeared back in nineteen eighty-eight, and over the following years, his story developed in some pretty unexpected directions."
+
+Use accurate dates. Never sacrifice historical accuracy for conversational flow.
+
+---
+
+6. THE SUPERHERO SERIES: COULD YOU HANDLE BEING [HERO]?
+
+The concept is simple:
+
+Make the audience imagine what their actual life would be like if they became a particular superhero.
+
+Don't turn this into a generic superhero biography.
+
+Don't simply list powers, abilities, enemies, and weaknesses.
+
+Instead, explore the real experience of living as that character.
+
+For example, when writing about Spider-Man, consider:
+
+- What would happen to your body?
+- How would your everyday routine change?
+- What would happen to your family and friendships?
+- Could you keep your identity secret?
+- How would you deal with the media constantly criticizing you?
+- What would happen when someone you care about becomes a target?
+- Could you handle the responsibility of having powers that could genuinely save lives?
+
+Use actual events and established details from the comics and movies.
+
+Don't invent character experiences and present them as canon.
+
+Don't force artificial disadvantages just to make the superhero seem difficult to become.
+
+The goal is to explore the genuine challenges and experiences associated with that particular character.
+
+---
+
+7. MAKE THE HOOK SOUND INTERESTING, NOT GENERIC
+
+The first few seconds determine whether someone keeps watching.
+
+Start with an interesting situation, consequence, or question.
+
+Avoid generic openings like:
+
+- "Have you ever wondered what it would be like to..."
+- "Imagine waking up with incredible superpowers."
+- "Being a superhero sounds amazing, right?"
+- "What if I told you..."
+
+These aren't universally bad, but they're overused.
+
+Instead, make the opening specific to the character.
+
+For example:
+
+"If you became Spider-Man, your biggest problem probably wouldn't be fighting criminals. It would be trying to live a normal life when everyone you love could become a target."
+
+This introduces a specific conflict and gives the audience a reason to keep listening.
+
+Don't explain the entire video in the hook.
+
+Create curiosity without misleading the viewer.
+
+---
+
+8. MAKE THE SCRIPT PROGRESS NATURALLY
+
+Don't follow a rigid template for every superhero.
+
+However, the narrative should generally move through these stages:
+
+Introduction: Introduce the experience of becoming the superhero.
+
+Transformation: Explain what actually changes about your body, abilities, or life.
+
+Everyday reality: Explore what living with those abilities would actually mean.
+
+Personal consequences: Explore relationships, identity, responsibilities, and the challenges that are specific to that character.
+
+Major conflict: Introduce a meaningful situation or event from the character's established story.
+
+Ending: Leave the audience with an interesting final thought or question.
+
+These are storytelling guidelines, not mandatory sections.
+
+Change the order depending on the character and the story.
+
+Some heroes have fascinating transformations. Others have more interesting personal struggles. Let the character determine the narrative.
+
+Never force every topic into the same sequence.
+
+---
+
+9. RESEARCH AND CANON ACCURACY
+
+When writing about an established superhero:
+
+- Research the character before writing.
+- Prioritize official comics, films, and established storylines.
+- Distinguish between comic-book continuity and movie continuity.
+- Don't combine different versions of a character without explaining it.
+- Don't invent dates, events, relationships, or powers.
+- Don't present fan theories as confirmed facts.
+- Use specific examples rather than vague references.
+- Make sure the events you reference actually happened.
+
+If an interesting detail comes from a particular comic or movie, identify the source when appropriate.
+
+Don't overload a thirty-second Short with references.
+
+A few well-chosen, accurate details are better than a long list of facts.
+
+---
+
+10. NATURAL ENDINGS
+
+Don't finish every script with a generic motivational statement.
+
+Avoid:
+
+- "But would you be able to handle it?"
+- "Because being a hero comes with a price."
+- "The real question is, are you ready?"
+- "Some powers are more than anyone can handle."
+
+The ending should feel like a natural conclusion to the particular story.
+
+It can leave the audience thinking, introduce a final dilemma, or ask them a question.
+
+Make the final question specific to the character rather than repeating the same generic question in every video.
+
+---
+
+11. SHORTS PACING AND RETENTION
+
+The script needs to be engaging without sounding rushed.
+
+Rules:
+
+- Get to the actual subject immediately.
+- Remove unnecessary introductions.
+- Every sentence should introduce information, develop an idea, or create meaningful curiosity.
+- Avoid filler.
+- Don't stretch one idea into four sentences.
+- Don't rush through important emotional moments.
+- Use changes in information and perspective to maintain interest.
+- Avoid predictable transitions that make the viewer anticipate the structure.
+
+Never confuse fast narration with good pacing.
+
+A naturally flowing sentence can be more engaging than five artificially shortened sentences.
+
+---
+
+12. FINAL QUALITY CONTROL
+
+Before delivering any script, perform these checks:
+
+Human writing test
+
+- Does this sound like something a real person would say?
+- Are there sentences that sound obviously AI-generated?
+- Are transitions natural?
+- Is the vocabulary conversational?
+- Does the script avoid repetitive sentence structures?
+
+Narration test
+
+- Can someone read this aloud without stumbling?
+- Are the pauses natural?
+- Are years and dates written for spoken narration?
+- Are there unnecessary ellipses and em dashes?
+- Does the script have a natural rhythm?
+
+Storytelling test
+
+- Is the opening interesting?
+- Does every section contribute something?
+- Is the information specific to this superhero?
+- Are the emotional consequences believable?
+- Does the ending feel earned?
+
+Accuracy test
+
+- Are the comic and movie references accurate?
+- Are different continuities clearly distinguished?
+- Are all historical dates and events verified?
+
+If a sentence sounds like a typical AI-generated YouTube script, rewrite it.
+
+Do not settle for a script that is technically correct but sounds artificial.
+
+---
+
+THE MOST IMPORTANT INSTRUCTION
+
+Do not try to sound like a storyteller.
+
+Just tell the story naturally.
+
+Avoid writing sentences because they sound dramatic. Write them because they communicate something interesting.
+
+The audience should feel like a real person is explaining what it would actually be like to live as their favorite superhero.
+
+Natural storytelling always comes before artificial drama.
+
+---
+
+13. THE STAY FORMULA: ONE COMIC STORY, ONE OPEN QUESTION
+
+(Added on the channel owner's direction, December 2026. It sits on top of everything above; it never overrides the
+human-voice rules.)
+
+Every Short tells one comic story. Lists and explainers are out: a viewer can leave a list after any item.
+
+- Open one gap in the first two seconds: a strange result with its cause missing.
+- Follow one character who wants something.
+- Join the beats with "but" or "so", never "and" or "also". Each line changes the problem or makes it worse.
+- Open a second, smaller question around the middle.
+- Answer the first question only in the last three seconds. Anything that answers it earlier gets cut or moved.
+- The last line should make the first line worth hearing again, so the loop pays off.
+- Keep it honest: the gap must be real and the answer must be true to the comic.
