@@ -734,7 +734,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const J_LOW: Pose = { ...J_REST, armR: [22, 70] };
     const J_SHOW: Pose = { ...J_REST, armR: [54, 136], head: -4 };
     const JJH = heroJoints("johnny", J_HOLD);
-    const J_FACE: Pose = { ...J_HOLD, armL: reachArm("johnny", J_HOLD, "armL", JJH.head(-0.15, 0.14), "down"), armLFront: true, head: -4 };
+    const J_FACE: Pose = { ...J_HOLD, armL: [-40, -170], head: -4 }; // a hand up beside his head: "see? no mask" (never over the face)
     const johnPose = keyed(F, [[C.masks - 14, J_HOLD], [C.masks - 4, J_FACE, "back"], [tT - 13, J_FACE], [tT - 7, J_HOLD, "io"], [tG - 6, J_HOLD], [tG - 1, J_WIND, "io"], [tG + 2, J_THROW, "snap"], [tG + 6, J_FOLLOW, "out"], [tG + 22, J_REST, "io"], [cutJ - 1, J_REST], [cutJ, J_LOW], [tBg + 2, J_SHOW, "back"]]);
     const johnHand = (p: Pose): V3 => wp(JOHN, heroJoints("johnny", p).armR.tip);
     const johnHead: V3 = wp(JOHN, heroJoints("johnny", {}).head(0, 0.26));
@@ -755,7 +755,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const bagPose: Pose = sideB ? walkSide(ph, wk) : { ...SLUMP, head: 12 - 5 * pat };
     const JJ = heroJoints("johnny", J_REST);
     const J_PAT: Pose = { ...J_REST, armR: reachArm("johnny", J_REST, "armR", [BAGM[0] - JOHN2[0] + 0.02, 2.02 - 0.07 * pat], "up"), head: -3, lean: 4 };
-    const J_SNICK: Pose = { ...J_REST, armR: reachArm("johnny", J_REST, "armR", JJ.head(0.05, 0.0), "down"), armRFront: true, head: 8, lean: -3 };
+    const J_SNICK: Pose = { ...J_REST, armR: [38, 118], head: 8, lean: -3 }; // a little wave after him, shoulders shaking (hand clear of the face)
     const john2Pose = keyed(F, [[cutM, J_REST], [tPat - 6, J_REST], [tPat - 1, J_PAT, "io"], [tPat + 12, J_PAT], [tPat + 18, J_REST, "io"], [tWalk + 2, J_REST], [tWalk + 9, J_SNICK, "io"]]);
     const snick = F >= tWalk + 9 ? 0.02 * Math.abs(Math.sin((F - tWalk) * 0.8)) : 0;
     const bagHead: V3 = wp(BAGM, heroJoints("bagman", {}).head(0, 0.28));
@@ -763,6 +763,10 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       { f: C.bag, at: tubeMid, yaw: -6, dist: 3.0, h: 0.1 },
       { f: C.bag + 8, at: add3(tubeMid, [0, 0.03, 0]), yaw: -4, dist: 3.1, h: 0.1 },
       { f: tN - 5, at: [0.15, 1.55, -0.3], yaw: 7, dist: 4.4, h: 0.15 },
+      { f: C.home2 - 5, at: [0.1, 1.57, -0.3], yaw: 1, dist: 4.1, h: 0.1 },
+      { f: C.home2 - 4, at: add3(johnHead, [0.12, -0.14, 0]), yaw: 10, dist: 3.4, h: 0.03, roll: 2 }, // Johnny, enjoying this: "...without showing his face"
+      { f: C.face + 6, at: add3(johnHead, [0.1, -0.12, 0]), yaw: 4, dist: 3.0, h: 0.02, roll: 1 },
+      { f: C.face + 7, at: [0.06, 1.58, -0.3], yaw: -2, dist: 3.95, h: 0.08 },
       { f: C.masks - 12, at: [0.02, 1.6, -0.3], yaw: -5, dist: 3.8, h: 0.05, roll: -1 }, // creeps round the screen while he feels about
       { f: C.masks - 11, at: add3(johnHead, [0.1, -0.12, 0]), yaw: 13, dist: 3.1, h: 0.02, roll: 2 }, // "The Fantastic Four don't wear masks"
       { f: tT - 4, at: add3(johnHead, [0.14, -0.1, 0]), yaw: 5, dist: 2.7, h: 0.02, roll: 1 },
@@ -787,7 +791,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
               <>
                 {F < tCatch + 11 ? man("banner", PETER, { name: "peter", pose: barePose }) : null}
                 {F >= tBlue ? man("bagman", PETER, { name: "sleeve", pose: bluePose }) : null}
-                {F < tN - 8 ? null : man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ || (F >= C.masks - 4 && F < tT - 6) ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [C.masks - 7, [0.15, 0.05]], [tT - 6, [1.6, 0.1]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(C.masks + 10, tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14) + 0.6 * bump(C.masks - 2, 3, 16), sq: 0.03 * bump(tG - 4, 3, 3) })}
+                {F < tN - 8 ? null : man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ || (F >= C.masks - 4 && F < tT - 6) || (F >= C.face - 3 && F < C.face + 7) ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [C.home2 + 12, [0.3, 0.1]], [C.face + 2, [1.6, -0.1]], [C.masks - 7, [0.15, 0.05]], [tT - 6, [1.6, 0.1]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(C.home2 + 6, C.masks + 10, tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14) + 0.6 * bump(C.masks - 2, 3, 16) + 0.55 * bump(C.face - 3, 3, 14), sq: 0.03 * bump(tG - 4, 3, 3) })}
                 {F >= C.masks - 14 && F < tCatch + 10 ? <SuitBundle at={bundle} rot={[0.5 + (F >= tG + 2 && F < tCatch ? u * 5 : 0), 0.3, 0.2]} /> : null}
                 {F >= cutJ ? <PaperBag at={bagAt} rot={[0, -0.2, 0.08 * Math.sin((F - tBg) * 0.7) * (1 - e5((F - tBg - 2) / 12))]} /> : null}
               </>
