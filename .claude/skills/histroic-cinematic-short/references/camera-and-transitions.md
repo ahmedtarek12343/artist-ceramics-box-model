@@ -82,6 +82,19 @@ Pick a different one each time. The same transition twice in a row reads as a te
 6. **Empty-frame return.** Travel the camera off the characters to a prop, let the story happen off screen, and travel
    back.
 
+Rules learned the hard way (the owner called an earlier cut "weird transitions"):
+
+- **A dissolve needs the same pose on both sides.** Same spot is not enough: a walking side view over a standing front
+  view makes a ghost. Carry the walk through the dissolve (same stride function, same camera keys) and change only
+  the costume and the light; let him stop and turn afterwards.
+- **Same room, same moment: cut.** A dissolve says time or place changed. Cut on the action, closer and from the
+  other side.
+- **The loop is a hard cut.** End on the payoff; do not dissolve the last frames into the first frame.
+- **A flight must arrive facing its target.** Climb well in front of the sign and lock the look onto it from halfway,
+  so it stays centred and only grows. A sign that floats in front of its wall slides about when seen from below:
+  build the panel out to the sign.
+- **Do not ping-pong.** Cutting A, B, A, B between two framings reads as a mistake; hold one shot and move the camera.
+
 Check the frame before, the middle and the frame after every transition in stills. Problems seen so far: a caption
 left sitting on a black frame, a head poking into the bottom of a sign close-up, a close-up of eyes flashing past on
 the way into black.

@@ -385,7 +385,8 @@ const buildCity = (): Geos => {
     k.add("glow", BALL, [0, 43.2, 0], [0.5, 0.5, 0.5], "#FF3A2A");
   });
   // a blank panel behind the 4 so no window shows through
-  k.box("matte", BAX_FOUR[0], BAX_FOUR[1], -177.6, 19, 19, 0.5, BW);
+  // (a deep box out to just behind the disc, so the 4 sits on it from any angle instead of floating in front of the wall)
+  k.box("matte", BAX_FOUR[0], BAX_FOUR[1], -176.55, 19, 19, 3.1, BW);
   return k.build();
 };
 

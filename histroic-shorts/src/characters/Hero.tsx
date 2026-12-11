@@ -339,6 +339,18 @@ const belt = (c: FigureCtx, color: string, buckle?: string): React.ReactNode[] =
   }
   return out;
 };
+/** The suit's collar, drawn after the head so it closes round the neck instead of leaving a bare block of skin. */
+const ffCollar = (c: FigureCtx, top = 1.07): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const dip = top - 0.035;
+  return [
+    // the suit up to the collar: the neck is drawn after the body, so cover what hangs below the collar line
+    c.detail([sp(-0.15, 1.0), sp(0.15, 1.0), sp(0.135, 0.9), sp(0.06, 0.845), sp(-0.06, 0.845), sp(-0.135, 0.9)], "#4A8AD8", "ff-yoke", 0, 1),
+    c.detail([sp(0.02, 0.99), sp(0.15, 1.0), sp(0.135, 0.9), sp(0.07, 0.855)], "#3A72BE", "ff-yokesh", 0, 1),
+    c.detail([sp(-0.15, 0.985), sp(-0.118, top), sp(-0.06, dip + 0.008), sp(0, dip), sp(0.06, dip + 0.008), sp(0.118, top), sp(0.15, 0.985), sp(0.08, 0.955), sp(0, 0.945), sp(-0.08, 0.955)], "#F4F4FA", "ff-collar", 0.012, 1),
+    c.detail([sp(0.03, dip + 0.002), sp(0.118, top - 0.006), sp(0.146, 0.988), sp(0.08, 0.962), sp(0.05, 0.99)], "#C8D2E6", "ff-collarsh", 0, 1),
+  ];
+};
 /** The Fantastic Four suit front: white collar and the 4 in a white disc. */
 const four = (c: FigureCtx): React.ReactNode[] => {
   const sp = c.S.sp;
@@ -2441,7 +2453,7 @@ const DEFS: Record<HeroWho, Def> = {
     stance: { legR: [4, 0], legL: [-4, 0] },
     look: { ...FOUR, skin: "#DCA47C", hair: "#DCA47C", hairStyle: "bald" },
     over: (c) => four(c),
-    top: (c, x) => [...man(c, x, { skin: "#DCA47C", iris: "#4A3020", brow: "#2A1A14", hair: "part", hairColor: "#2E1E18", beard: "stubble", beardColor: "#2A1A14", age: 0.5, jaw: 0.3 }), c.detail(c.H([[-0.066, 0.1], [-0.02, 0.116], [0, 0.11], [0.02, 0.116], [0.066, 0.1], [0.07, 0.086], [0, 0.097], [-0.07, 0.086]]), "#2A1A14", "stache", 0, 1), ...[-1, 1].map((s) => c.detail(c.H([[s * 0.16, 0.27], [s * 0.185, 0.36], [s * 0.16, 0.4], [s * 0.15, 0.33]]), "#C8C8D4", `grey${s}`, 0, 1))],
+    top: (c, x) => [...man(c, x, { skin: "#DCA47C", iris: "#4A3020", brow: "#2A1A14", hair: "part", hairColor: "#2E1E18", beard: "stubble", beardColor: "#2A1A14", age: 0.5, jaw: 0.3 }), c.detail(c.H([[-0.066, 0.1], [-0.02, 0.116], [0, 0.11], [0.02, 0.116], [0.066, 0.1], [0.07, 0.086], [0, 0.097], [-0.07, 0.086]]), "#2A1A14", "stache", 0, 1), ...[-1, 1].map((s) => c.detail(c.H([[s * 0.16, 0.27], [s * 0.185, 0.36], [s * 0.16, 0.4], [s * 0.15, 0.33]]), "#C8C8D4", `grey${s}`, 0, 1)), ...ffCollar(c)],
   },
   sue: {
     h: 0.93,
@@ -2464,7 +2476,7 @@ const DEFS: Record<HeroWho, Def> = {
     },
     over: (c) => four(c),
     mood: "smirk",
-    top: (c, x) => man(c, x, { skin: "#EDB78E", iris: "#3A7AD8", brow: "#A8802A", hair: "spike", hairColor: "#E8C45A", jaw: 0.45, rim: "#FFB04A", rimK: x.glow > 0.2 ? 0.6 : 0 }),
+    top: (c, x) => [...man(c, x, { skin: "#EDB78E", iris: "#3A7AD8", brow: "#A8802A", hair: "spike", hairColor: "#E8C45A", jaw: 0.45, rim: "#FFB04A", rimK: x.glow > 0.2 ? 0.6 : 0 }), ...ffCollar(c)],
   },
   // The Thing: orange rock, heavy brow, blue trunks.
   thing: {
@@ -3137,6 +3149,10 @@ const DEFS: Record<HeroWho, Def> = {
     },
     over: (c) => spBlack(c),
     top: (c, x) => spHead(c, x, SP_MASKS.black, SP_BLACK),
+    side: {
+      over: (c) => [c.stroke([tp(c, 0.72, 0.98), tp(c, 0.86, 0.7), tp(c, 0.8, 0.3)], 0.008, "bks-gloss", "#3C4E92")],
+      top: (c, x) => spHeadSide(c, x, SP_MASKS.black, SP_BLACK),
+    },
   },
   // Bag-Man: a spare Fantastic Four suit and a paper bag over the head.
   bagman: {
@@ -3146,7 +3162,7 @@ const DEFS: Record<HeroWho, Def> = {
     look: { ...FOUR, skin: SKIN, hair: SKIN, hairStyle: "bald", build: 0.92, ...HEAD_FIT },
     mood: "sad",
     over: (c) => four(c),
-    top: (c, x) => bagHead(c, x),
+    top: (c, x) => [...bagHead(c, x), ...ffCollar(c)],
     side: {
       far: (c) => bootOf(c, "legL", dim("#1E3A6A"), dim("#F4F4FA")),
       over: (c) => {
@@ -3161,7 +3177,7 @@ const DEFS: Record<HeroWho, Def> = {
         ];
       },
       top: (c, x) => bagHeadSide(c, x),
-      last: (c) => [cuffOf(c, "armR", "#F4F4FA")],
+      last: (c) => [c.detail(band(c, 0.965, 1.075), "#F4F4FA", "s-collar2", 0.012), cuffOf(c, "armR", "#F4F4FA")],
     },
   },
   // The silver Spider-Armor: heavy plates, a black spider on the chest. `wind` 0..1 dents and cracks it.

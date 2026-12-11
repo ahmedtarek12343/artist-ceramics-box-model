@@ -28,7 +28,7 @@ def audio(T, FPS):
     t_land, t_fix = 32, C["paper"] - 4
     t_walk = C["better"] - 11                        # he starts walking
     t_up, t_top, t_drop = C["waking"] - 3, C["waking"] + 7, C["exhausted"] - 3   # the stretch, and everything falls
-    t_fly0, t_fly1 = C["took"] - 12, C["black"] - 3  # the camera dives to the street and climbs to the 4
+    t_fly0, t_fly1 = C["took"] - 26, C["black"] - 3  # the camera dives to the street and climbs to the 4
     t_nod = C["four"] - 14
     t_alarm = C["aliveW"] - 3
     t_pull, t_snap = C["wouldnt"] - 2, C["off"]
@@ -50,10 +50,10 @@ def audio(T, FPS):
         ("squelch", t_top - 4, .1, 0.0),                                      # the suit stretches with him
         ("sfx_thud", t_drop + 3, .16, 0.0, dict(dur=.2, lp=900)),             # his arms flop down
         # the camera drops into the street and runs along the traffic
-        ("car", t_fly0 + 6, .2, -0.5, dict(dur=1.1)),
-        ("car", t_fly0 + 13, .22, 0.45, dict(dur=1.0)),
-        ("horn", t_fly0 + 16, .1, 0.3),
-        ("car", t_fly0 + 20, .16, -0.3, dict(dur=1.0)),
+        ("car", t_fly0 + 14, .2, -0.5, dict(dur=1.1)),
+        ("car", t_fly0 + 19, .22, 0.45, dict(dur=1.0)),
+        ("horn", t_fly0 + 21, .1, 0.3),
+        ("car", t_fly0 + 24, .16, -0.3, dict(dur=1.0)),
         # Reed's lab
         ("buzz", C["black"] + 2, .06, 0.1, dict(dur=S["blast"] - S["black"])),   # the scanner, running
         ("ping", C["black"] + 8, .08, 0.0),
@@ -62,6 +62,7 @@ def audio(T, FPS):
         ("ping", t_alarm, .24, 0.25),                                         # the monitor finds two life signs
         ("ping", t_alarm + 6, .2, 0.25),
         ("ping", t_alarm + 12, .16, 0.25),
+        *[("ping", t_alarm + 12 * k, .07, 0.25) for k in range(2, 1 + (t_tear - t_alarm) // 12)],   # the alarm keeps going until the suit is off
         ("squelch", C["aliveW"] + 3, .32, 0.0),                               # the suit bristles
         # the blast
         ("squelch", t_pull, .18, 0.0),                                        # the mask stretches
@@ -91,7 +92,7 @@ def audio(T, FPS):
 
     def section(t):
         if t < S["tired"]: return (0.8, "drive", 0.5)
-        if t < S["took"] - .4: return (0.4, None, 0.65)       # the stretch: quiet
+        if t < S["took"] - .87: return (0.4, None, 0.65)       # the stretch: quiet
         if t < S["black"]: return (0.75, "drive", 0.45)       # the dive through the street
         if t < S["aliveW"] - .1: return (0.5, None, 0.6)      # the lab
         if t < S["blasted"] - .3: return (0.85, "drive", 0.45)  # alive
