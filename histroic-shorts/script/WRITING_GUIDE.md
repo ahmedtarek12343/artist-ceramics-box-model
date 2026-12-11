@@ -381,3 +381,20 @@ Avoid writing sentences because they sound dramatic. Write them because they com
 The audience should feel like a real person is explaining what it would actually be like to live as their favorite superhero.
 
 Natural storytelling always comes before artificial drama.
+
+---
+
+13. THE STAY FORMULA: ONE COMIC STORY, ONE OPEN QUESTION
+
+(Added on the channel owner's direction, December 2026. It sits on top of everything above; it never overrides the
+human-voice rules.)
+
+Every Short tells one comic story. Lists and explainers are out: a viewer can leave a list after any item.
+
+- Open one gap in the first two seconds: a strange result with its cause missing.
+- Follow one character who wants something.
+- Join the beats with "but" or "so", never "and" or "also". Each line changes the problem or makes it worse.
+- Open a second, smaller question around the middle.
+- Answer the first question only in the last three seconds. Anything that answers it earlier gets cut or moved.
+- The last line should make the first line worth hearing again, so the loop pays off.
+- Keep it honest: the gap must be real and the answer must be true to the comic.
