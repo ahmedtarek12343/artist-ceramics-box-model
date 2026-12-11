@@ -17,7 +17,7 @@ import { DustCloud, Motes } from "./batFx";
 import { Impact } from "./fightFx";
 import { KickSign, SonicGun, SoundRings, Zzz } from "./bagSets";
 import { FOUR_AT, Lab, MONITOR_AT, PaperBag, SuitBundle, TUBE_AT } from "./suitsSets";
-import { SkyCity } from "./surviveSets";
+import { BAX_FOUR, BAX_FOUR_R, NYC, NycProps } from "./nycSets";
 
 // "Spider-Man and the paper bag": one story (Amazing Spider-Man #258). Why he went home in a paper bag, and what the
 // suit he left behind turned into. One open question from the first line, answered by the last word.
@@ -150,15 +150,15 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   // ============================================================ the rooftop (the hook, the night swing, the loop)
   /** The rooftop, by day (the hook), at dawn, or on a blue moonlit night. */
   const ROOF_LOOK = {
-    day: { sky: "#8CB8F0", tint: "#FFF8EC", fog: "#CFE2F8", exposure: 1.0, bloom: 0.35 },
-    dawn: { sky: "#F0C8A0", tint: "#FFE8D2", fog: "#F4D8C0", exposure: 1.0, bloom: 0.45 },
-    night: { sky: "#0A1030", tint: "#C8D8FF", fog: "#24345E", exposure: 0.95, bloom: 0.75 },
+    day: { sky: "#8CB8F0", tint: "#FFF8EC", fog: "#C4DAF6", exposure: 1.0, bloom: 0.3 },
+    dawn: { sky: "#F0C8A0", tint: "#FFE4CC", fog: "#F2CDB4", exposure: 1.0, bloom: 0.5 },
+    night: { sky: "#0A1030", tint: "#C8D8FF", fog: "#1C2A54", exposure: 1.0, bloom: 0.8 },
   } as const;
-  const roof = (cam: CameraShot, focus: V3, kids: React.ReactNode, extra: Record<string, unknown> = {}, time: "day" | "dawn" | "night" = "day") => {
+  const roof = (cam: CameraShot, focus: V3, kids: React.ReactNode, extra: Record<string, unknown> = {}, time: "day" | "dawn" | "night" = "day", nyc: Partial<NycProps> = {}) => {
     const L = ROOF_LOOK[time];
     return (
-      <CineStage sky={L.sky} look="lit" cardLight={{ tint: L.tint }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} camera={cam} overscan={1.03} fog={[60, 260]} fogColor={L.fog} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.08 }} {...extra}>
-        <SkyCity frame={F} time={time} />
+      <CineStage sky={L.sky} look="lit" cardLight={{ tint: L.tint }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} saturation={1.2} contrast={0.3} camera={cam} overscan={1.03} fog={[90, 620]} fogColor={L.fog} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.08 }} {...extra}>
+        <NYC frame={F} time={time} {...nyc} />
         {kids}
       </CineStage>
     );
