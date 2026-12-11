@@ -1284,13 +1284,7 @@ const spBlack = (c: FigureCtx): React.ReactNode[] => {
     const m = (t: number): Pt => [A.ha[0] + (A.tip[0] - A.ha[0]) * t, A.ha[1] + (A.tip[1] - A.ha[1]) * t];
     out.push(c.detail(seg(m(0.05), m(0.8), 0.034, 0.03), W, `bk-hand${k}`, 0, 1));
   }
-  // the suit is glossy: a cold blue sheen on the shoulders and down the lit side, a glint on each knee
-  if (!isSide(c)) {
-    const G = "#3C4E92";
-    for (const k of ["armL", "armR"] as const) out.push(c.detail(ellipse(S[k].sh[0] - 0.03, S[k].sh[1] + 0.03, 0.06, 0.028, 10), G, `bk-sh${k}`, 0));
-    out.push(ln(c, [fp(c, -0.9, 0.93), fp(c, -0.84, 0.62), fp(c, -0.72, 0.28)], 0.016, "bk-gloss", G));
-    for (const k of ["legL", "legR"] as const) out.push(c.detail(ellipse(S[k].knee[0] - 0.02, S[k].knee[1] + 0.03, 0.026, 0.04, 8), G, `bk-kn${k}`, 0));
-  }
+  // (no blue sheen: on a flat black card the glints read as marks on the suit)
   return out;
 };
 /** The silver Spider-Armor, front view: plates over the chest, shoulders, forearms and shins. x.wind 0..1 cracks it. */
@@ -3150,7 +3144,6 @@ const DEFS: Record<HeroWho, Def> = {
     over: (c) => spBlack(c),
     top: (c, x) => spHead(c, x, SP_MASKS.black, SP_BLACK),
     side: {
-      over: (c) => [c.stroke([tp(c, 0.72, 0.98), tp(c, 0.86, 0.7), tp(c, 0.8, 0.3)], 0.008, "bks-gloss", "#3C4E92")],
       top: (c, x) => spHeadSide(c, x, SP_MASKS.black, SP_BLACK),
     },
   },

@@ -470,12 +470,12 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     </CineStage>
   );
   const SP: V3 = [0, 0.12, 0];
-  const REED: V3 = [1.85, 0, -0.45];
-  const JOHN_SCAN: V3 = [-1.85, 0, -0.8];
+  const REED: V3 = [1.85, 0, -0.2]; // (in front of the scanner's pylons, and no hand of his ever reaches across them)
+  const JOHN_SCAN: V3 = [-1.85, 0, -0.2];
   const TIRED: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 14 };
-  const REED_IDLE: Pose = { view: 0, armR: [12, 16], armL: [-16, -72], legR: [4, 0], legL: [-4, 0], head: 0 };
+  const REED_IDLE: Pose = { view: 0, armR: [8, 14], armL: [-16, -72], legR: [4, 0], legL: [-4, 0], head: 0 }; // (armR is the one on the scanner's side: it stays down)
   const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
-  const T_OUT = C.end - 19; // through the window: nine frames of zoom and dissolve, ten of the first frame's sky
+  const T_OUT = C.end - 21; // into the sky in the window: twelve frames of dissolve, nine of the first frame's sky
   const lab = () => {
     const t0 = C.black - 1; // a dissolve on the 4: the one on the tower becomes the one on Reed's wall
     const tNod = C.four - 4; // asleep on his feet for a second
@@ -486,21 +486,21 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const JOHN: V3 = JOHN_SCAN;
     const scan = 0.5 - 0.5 * Math.cos((F - t0) * 0.085);
     const alarm = F >= tA ? 1 : 0;
-    const wind = F < cutB ? 0 : track(F, [[cutB, 0.2], [cutB + 5, 1.15, "back"], [C.taking, 1.0]]);
+    const wind = F < cutB ? 0 : track(F, [[cutB, 0.2], [cutB + 5, 0.78, "back"], [C.taking, 0.7]]);
     const NOD: Pose = { ...TIRED, head: 32 };
     const JERK: Pose = { ...TIRED, head: -5, armR: [14, 22], armL: [-14, -22] };
     const ALARM: Pose = { view: 0, armR: [58, 132], armL: [-54, -126], legR: [9, 0], legL: [-8, -2], head: 9 };
     const spPose = keyed(F, [[t0, TIRED], [tNod - 9, TIRED], [tNod, NOD, "in"], [tNod + 8, NOD], [tNod + 11, JERK, "snap"], [tNod + 22, TIRED, "io"], [cutB - 1, TIRED], [cutB + 4, ALARM, "back"]]);
     const JR = heroJoints("reed", REED_IDLE);
-    const REED_TYPE: Pose = { ...REED_IDLE, armR: [18, 60 + 8 * Math.sin(F * 0.9)], armL: [-18, -64 - 8 * Math.sin(F * 0.9 + 2)], head: 6 };
+    const REED_TYPE: Pose = { ...REED_IDLE, armL: [-18, -64 - 8 * Math.sin(F * 0.9 + 2)], head: 6 }; // (only the far hand works: the near one used to reach into the scanner)
     const REED_CHIN: Pose = { ...REED_IDLE, armR: reachArm("reed", REED_IDLE, "armR", JR.head(0.07, -0.13), "down"), armRFront: true, head: 5 };
-    const REED_POINT: Pose = { view: 0, armR: [14, 30], armL: [-128, -146], legR: [4, 0], legL: [-4, 0], head: -6 };
-    const REED_BACK: Pose = { view: 0, armR: [46, 124], armL: [-52, -116], legR: [8, 0], legL: [-6, 0], head: -6, lean: 4 };
+    const REED_POINT: Pose = { view: 0, armR: [10, 18], armL: [-12, -160], legR: [4, 0], legL: [-4, 0], head: -6 }; // a finger up, on his far side
+    const REED_BACK: Pose = { view: 0, armR: [14, 166], armL: [-20, -160], legR: [8, 0], legL: [-6, 0], head: -6, lean: 4 }; // hands up by his shoulders, clear of the pylon
     const reedPose = keyed(F, [[t0, REED_TYPE], [tR - 9, REED_TYPE], [tR - 1, REED_CHIN, "io"], [tA - 6, REED_CHIN], [tA, REED_POINT, "back"], [cutB - 1, REED_POINT], [cutB + 4, REED_BACK, "snap"]]);
     const reedHead: V3 = wp(REED, heroJoints("reed", {}).head(0, 0.26), -1);
     const spHead: V3 = wp(SP, heroJoints("symbiote", TIRED).head(0, 0.3));
-    const J_IDLE: Pose = { view: 0, armR: [16, 30], armL: [-16, -30], legR: [9, 0], legL: [-9, 0], head: 0 };
-    const J_FLINCH: Pose = { view: 0, armR: [56, 126], armL: [-48, -118], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
+    const J_IDLE: Pose = { view: 0, armR: [9, 16], armL: [-16, -30], legR: [9, 0], legL: [-9, 0], head: 0 };
+    const J_FLINCH: Pose = { view: 0, armR: [14, 166], armL: [-20, -160], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
     const johnPose = keyed(F, [[t0, J_IDLE], [cutB, J_IDLE], [cutB + 4, J_FLINCH, "snap"]]);
     const cam = orbCam(F, [
       { f: t0, at: FOUR_AT, yaw: 0, dist: LOGO_D, h: 0 },
@@ -653,14 +653,15 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     }) : null;
     // ---- Reed: looks at the blaster on the console, brings it up in both hands, fires
     const RB: V3 = [2.8, 0, 0.1]; // he has stepped well back to fire
-    const reedAt: V3 = mix3(REED, RB, e5((F - (t0 + 17)) / 14)); // (he steps back while the camera is on the suit)
-    const JOHN_LAB: V3 = JOHN_SCAN;
-    const J_COWER: Pose = { view: 0, armR: [56, 126], armL: [-48, -118], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
+    const jump = Math.sin(Math.PI * clamp01((F - (t0 + 3)) / 9)); // they both jump back from it
+    const reedAt: V3 = add3(mix3(REED, RB, e5((F - (t0 + 3)) / 18)), [0, 0.12 * jump, 0]); // (he steps back while the camera is on the suit)
+    const JOHN_LAB: V3 = [JOHN_SCAN[0] - 0.6 * e5((F - (t0 + 3)) / 9), 0.14 * jump, JOHN_SCAN[2]];
+    const J_COWER: Pose = { view: 0, armR: [14, 166], armL: [-20, -160], legR: [12, 0], legL: [-8, -3], head: -6, lean: -5 };
     const AIM: Pose = { view: 0, armR: [58, 102], armL: [-22, -34], legR: [12, 0], legL: [-9, -2], head: -2, lean: 3, armRFront: true };
     const AIM_UP: Pose = { ...AIM, armR: [24, 96], armL: [-14, -20] };
     const KICKP: Pose = { ...AIM, armR: [66, 114], lean: -3 };
-    const REED_STARTLED: Pose = { view: 0, armR: [46, 124], armL: [-52, -116], legR: [8, 0], legL: [-6, 0], head: -6, lean: 4 };
-    const reedPose = F < cutR - 8 ? keyed(F, [[t0, REED_STARTLED], [t0 + 14, REED_STARTLED], [t0 + 26, AIM_UP, "io"]]) : F < cutR ? AIM_UP : keyed(F, [[cutR, AIM_UP], [tFire - 3, AIM, "back"], [tFire, AIM], [tFire + 2, KICKP, "snap"], [tFire + 8, AIM, "io"], [tTear, AIM]]);
+    const REED_STARTLED: Pose = { view: 0, armR: [14, 166], armL: [-20, -160], legR: [8, 0], legL: [-6, 0], head: -6, lean: 4 };
+    const reedPose = F < cutR - 8 ? keyed(F, [[t0, REED_STARTLED], [t0 + 16, REED_STARTLED], [t0 + 27, AIM_UP, "io"]]) : F < cutR ? AIM_UP : keyed(F, [[cutR, AIM_UP], [tFire - 3, AIM, "back"], [tFire, AIM], [tFire + 2, KICKP, "snap"], [tFire + 8, AIM, "io"], [tTear, AIM]]);
     const gunAt: V3 = add3(wp(RB, heroJoints("reed", reedPose).armR.tip, -1), [-0.04, 0.06, 0.1]);
     const GS = 1.2;
     const muzzle: V3 = add3(gunAt, [-0.56 * GS, 0.02 * GS, 0]);
@@ -694,7 +695,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
           cam,
           focus,
           <>
-            {phase < 3 ? man("symbiote", SP, { pose: F >= cutW ? pose2 : pose1, wind: F >= cutW ? 0.35 + 0.4 * hitK : Math.max(1.0 * (1 - e5((F - (t0 + 3)) / 10)), 0.45 * bump(tSnap, 2, 14)), mood: F >= cutW || (F >= tSnap && F < tSnap + 12) || F < t0 + 6 ? "wide" : F >= tSnap + 12 ? "sad" : "angry", gaze: gz([[t0, [0, -0.6]], [tPull - 6, [0, 0.9]], [tSnap + 2, [0, 0.2]], [tSnap + 13, [0, -1.2]], [cutW, [1.7, 0.3]]], 4), blink: Math.max(blinkAt(t0 + 5, tSnap + 17), F >= cutW ? hitK : F >= tPull + 6 && F < tSnap ? 0.55 : 0), sq: (F < tSnap ? -0.045 * pull : 0) + 0.08 * bump(tSnap + 1, 2, 7), rot: F >= cutW ? 0.02 * Math.sin(F * 2.8) * hitK : 0 }) : null}
+            {phase < 3 ? man("symbiote", SP, { pose: F >= cutW ? pose2 : pose1, wind: F >= cutW ? 0.35 + 0.4 * hitK : Math.max(0.7 * (1 - e5((F - (t0 + 3)) / 10)), 0.45 * bump(tSnap, 2, 14)), mood: F >= cutW || (F >= tSnap && F < tSnap + 12) || F < t0 + 6 ? "wide" : F >= tSnap + 12 ? "sad" : "angry", gaze: gz([[t0, [0, -0.6]], [tPull - 6, [0, 0.9]], [tSnap + 2, [0, 0.2]], [tSnap + 13, [0, -1.2]], [cutW, [1.7, 0.3]]], 4), blink: Math.max(blinkAt(t0 + 5, tSnap + 17), F >= cutW ? hitK : F >= tPull + 6 && F < tSnap ? 0.55 : 0), sq: (F < tSnap ? -0.045 * pull : 0) + 0.08 * bump(tSnap + 1, 2, 7), rot: F >= cutW ? 0.02 * Math.sin(F * 2.8) * hitK : 0 }) : null}
             {phase < 3 ? man("reed", reedAt, { facing: -1, pose: reedPose, mood: "angry", expr: F >= tFire - 2 ? "grit" : undefined, gaze: gz([[t0, [1.6, 0.2]], [cutR - 8, [0.6, -1.0]], [tFire - 5, [1.7, 0.1]]], 4), blink: blinkAt(cutR + 4, tFire + 5), brow: -0.4, sq: 0.02 * bump(tFire, 1, 5) }) : null}
             {phase < 3 ? man("johnny", JOHN_LAB, { pose: J_COWER, mood: "wide", expr: F < t0 + 8 ? "shout" : undefined, gaze: [1.6, 0.2], blink: blinkAt(t0 + 9, tSnap + 4) }) : null}
             {phase === 0 ? strands : null}
@@ -726,38 +727,61 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const tWalk = tTurn + 3;
     const tWhip = T_OUT; // out through the window to the first frame
     const PETER: V3 = [0.32, -0.25, -0.5];
-    const JOHN: V3 = [-2.2, 0, 0.25];
+    const JOHN: V3 = [-2.0, 0, 0.25];
+    const a = C.face; // Johnny whips the suit up out of reach
+    const b = C.masks; // "...don't wear masks": a finger by his own bare face
+    const m1 = Math.min(a + 43, b - 29); // the arm gives up jumping for it
     const slam = Math.max(bump(C.bag + 6, 2, 7), bump(tN + 12, 2, 8));
     // ---- the arm that comes out from behind the screen: bare, then in a blue sleeve
     const HID: Pose = { view: 0, armL: [-8, -20], armR: [8, 14], legR: [5, 0], legL: [-5, 0] };
     const OUT: Pose = { ...HID, armL: [-96, -92] };
     const DIP: Pose = { ...HID, armL: [-80, -84] };
-    const bare = keyed(F, [[tN - 12, HID], [tN - 5, OUT, "back"], [tCatch, OUT], [tCatch + 3, DIP, "snap"], [tCatch + 5, OUT, "io"], [tCatch + 11, HID, "in"]]);
-    const flap = F >= tN - 4 && F < tG + 4 ? (F < C.mask - 4 ? 22 * Math.sin((F - tN) * 0.55) : 40 * Math.max(0, Math.sin((F - C.mask) * 0.6))) * (1 - e5((F - tG) / 4)) : 0; // feels around, then: give it here
-    const barePose: Pose = { ...bare, armL: [bare.armL![0], bare.armL![1] + flap] };
+    // (keep-away: it stretches for the suit, lunges and misses, jumps for it, shakes a fist, then: come on, give it here)
+    const STRETCH: Pose = { ...HID, armL: [-100, -96] };
+    const LUNGE: Pose = { ...HID, armL: [-104, -99] };
+    const SWIPE: Pose = { ...HID, armL: [-62, -48] };
+    const UP: Pose = { ...HID, armL: [-142, -152] };
+    const DROOP: Pose = { ...HID, armL: [-52, -30] };
+    const FIST: Pose = { ...HID, armL: [-98, -152] };
+    const bare = keyed(F, [[tN - 12, HID], [tN - 5, OUT, "back"], [a - 24, OUT], [a - 17, STRETCH, "io"], [a - 2, STRETCH], [a + 1, LUNGE, "snap"], [a + 4, LUNGE], [a + 8, SWIPE, "in"], [a + 14, UP, "back"], [m1 - 2, UP], [m1 + 4, DROOP, "io"], [b - 22, DROOP], [b - 17, FIST, "back"], [b + 6, FIST], [b + 12, OUT, "io"], [tCatch, OUT], [tCatch + 3, DIP, "snap"], [tCatch + 5, OUT, "io"], [tCatch + 11, HID, "in"]]);
+    const feel = F >= tN - 4 && F < C.home2 + 8 ? 22 * Math.sin((F - tN) * 0.55) * (1 - e5((F - (C.home2 + 2)) / 6)) : 0; // feels around: nothing there
+    const grasp = F >= a - 17 && F < a - 2 ? 5 * Math.sin((F - a) * 1.3) : F >= a + 14 && F < m1 - 2 ? 9 * Math.sin((F - a) * 1.2) : 0; // fingers working at the air
+    const fist = F >= b - 15 && F < b + 6 ? 15 * Math.sin((F - b) * 1.5) : 0; // the fist shakes
+    const beck = F >= b + 14 && F < tG + 4 ? 38 * Math.max(0, Math.sin((F - b - 14) * 0.5)) * (1 - e5((F - tG) / 4)) : 0; // come on: give it here
+    const barePose: Pose = { ...bare, armL: [bare.armL![0] + 0.25 * fist, bare.armL![1] + feel + grasp + fist + beck] };
+    const hop = (t: number) => (F >= t && F < t + 8 ? Math.sin((Math.PI * (F - t)) / 8) : 0);
+    const peterAt: V3 = [PETER[0] - 0.06 * (e5((F - (a - 22)) / 6) - e5((F - (a + 6)) / 4)) - 0.07 * bump(a - 1, 3, 5), PETER[1] + 0.24 * (hop(a + 17) + hop(a + 28)) - 0.04 * (bump(a + 13, 3, 2) + bump(a + 25, 2, 2)), PETER[2]]; // leans out to reach; jumps for it twice
     const blueK = keyed(F, [[tBlue, HID], [tBlue + 6, OUT, "back"], [cutM - 6, OUT]]);
     const beckon = F >= tBlue + 10 && F < cutJ ? 34 * Math.max(0, Math.sin((F - tBlue - 10) * 0.5)) : 0;
     const bluePose: Pose = { ...blueK, armL: [blueK.armL![0], blueK.armL![1] - beckon] };
-    const peterHand: V3 = wp(PETER, heroJoints("banner", barePose).armL.tip);
+    const peterHand: V3 = wp(peterAt, heroJoints("banner", barePose).armL.tip);
     // ---- Johnny: the suit under his arm, the underhand throw, then the bag
-    const J_HOLD: Pose = { view: 0, armR: [18, 64], armL: [-14, -22], legR: [9, 0], legL: [-9, 0], head: 0 };
+    const J_HOLD: Pose = { view: 0, armR: [10, 40], armL: [-14, -22], legR: [9, 0], legL: [-9, 0], head: 0 }; // (the suit down at his side, away from the arm)
+    const J_OFFER: Pose = { ...J_HOLD, armR: [14, 116], head: 5, lean: 3 }; // here you go
+    const J_DIP: Pose = { ...J_OFFER, armR: [10, 108] };
+    const J_HIGH: Pose = { ...J_HOLD, armR: [145, 168], armL: [-12, -20], head: -5, lean: -4, legR: [11, 0], legL: [-11, 0] }; // ...too slow
+    const J_WAG: Pose = { ...J_HOLD, armL: [-14, -160], head: 4 }; // a finger wagging: ah-ah
     const J_WIND: Pose = { view: 0, armR: [-22, 16], armL: [-24, -40], legR: [9, 0], legL: [-11, -2], head: 3, lean: -5, armRFront: true };
-    const J_THROW: Pose = { view: 0, armR: [86, 80], armL: [-20, -30], legR: [12, 0], legL: [-8, -3], head: -3, lean: 6 };
-    const J_FOLLOW: Pose = { ...J_THROW, armR: [102, 98], lean: 8 };
+    const J_THROW: Pose = { view: 0, armR: [66, 128], armL: [-20, -30], legR: [12, 0], legL: [-8, -3], head: -3, lean: 4 }; // a flick up: it drops into the waiting hand
+    const J_FOLLOW: Pose = { ...J_THROW, armR: [78, 150], lean: 5 };
     const J_REST: Pose = { view: 0, armR: [14, 26], armL: [-14, -26], legR: [9, 0], legL: [-9, 0], head: 0 };
     const J_LOW: Pose = { ...J_REST, armR: [22, 70] };
     const J_BEHIND: Pose = { ...J_REST, armR: [-2, -38], armRFront: false, head: 3 }; // a hand behind his back
     const J_SHOW: Pose = { ...J_REST, armR: [54, 136], head: -4 };
     const JJH = heroJoints("johnny", J_HOLD);
-    const J_FACE: Pose = { ...J_HOLD, armL: [-40, -170], head: -4 }; // a hand up beside his head: "see? no mask" (never over the face)
+    const J_FACE: Pose = { ...J_HOLD, armL: [-16, -168], head: -4 }; // a hand up beside his head: "see? no mask" (never over the face)
     const J_SHRUG: Pose = { ...J_HOLD, armL: [-34, -104], head: 5, lean: 2 }; // an open hand: "well?"
-    const johnPose = keyed(F, [[C.face - 8, J_HOLD], [C.face - 2, J_SHRUG, "back"], [C.face + 12, J_SHRUG], [C.face + 19, J_HOLD, "io"], [C.masks - 14, J_HOLD], [C.masks - 4, J_FACE, "back"], [tT - 13, J_FACE], [tT - 7, J_HOLD, "io"], [tG - 6, J_HOLD], [tG - 1, J_WIND, "io"], [tG + 2, J_THROW, "snap"], [tG + 6, J_FOLLOW, "out"], [tG + 22, J_REST, "io"], [cutJ - 10, J_REST], [cutJ - 4, J_BEHIND, "io"], [cutJ + 2, J_BEHIND], [tBg + 2, J_SHOW, "back"]]);
+    const johnK = keyed(F, [[tN - 8, J_HOLD], [a - 28, J_HOLD], [a - 21, J_OFFER, "back"], [a - 3, J_OFFER], [a - 1, J_DIP, "io"], [a + 4, J_HIGH, "back"], [m1, J_HIGH], [b - 22, J_WAG, "io"], [b - 7, J_WAG], [b - 2, J_FACE, "back"], [tT - 13, J_FACE], [tT - 7, J_HOLD, "io"], [tG - 6, J_HOLD], [tG - 1, J_WIND, "io"], [tG + 2, J_THROW, "snap"], [tG + 6, J_FOLLOW, "out"], [tG + 22, J_REST, "io"], [cutJ - 10, J_REST], [cutJ - 4, J_BEHIND, "io"], [cutJ + 2, J_BEHIND], [tBg + 2, J_SHOW, "back"]]);
+    const dangle = F >= a - 21 && F < a - 1 ? 5 * Math.sin((F - a) * 0.8) : 0; // he waggles it, just out of reach
+    const up = F >= a + 4 && F < m1 ? 6 * (hop(a + 17) + hop(a + 28)) : 0; // a little higher each time the arm jumps
+    const wag = F >= b - 19 && F < b - 7 ? 10 * Math.sin((F - b) * 1.25) : 0;
+    const johnPose: Pose = { ...johnK, armR: [johnK.armR![0] + up, johnK.armR![1] + dangle + up], armL: [johnK.armL![0], johnK.armL![1] + wag] };
     const johnHand = (p: Pose): V3 => wp(JOHN, heroJoints("johnny", p).armR.tip);
     const johnHead: V3 = wp(JOHN, heroJoints("johnny", {}).head(0, 0.26));
     // ---- the folded suit: in his hand, through the air, into Peter's hand and away behind the screen
     const u = clamp01((F - (tG + 2)) / (tCatch - (tG + 2)));
     const from = johnHand(J_THROW);
-    const bundle: V3 = F < tG + 2 ? add3(johnHand(johnPose), [0.05, 0.02, 0.12]) : F < tCatch ? add3(mix3(from, add3(peterHand, [0, 0, 0.5]), u), [0, 1.05 * 4 * u * (1 - u), 0.12]) : add3(peterHand, [0, 0.02, 0.5 * (1 - e5((F - tCatch) / 6))]);
+    const bundle: V3 = F < tG + 2 ? add3(johnHand(johnPose), [0.05, 0.02, 0.12]) : F < tCatch ? add3(mix3(from, add3(peterHand, [0, 0, 0.5]), u), [0, 0.8 * 4 * u * (1 - u), 0.12]) : add3(peterHand, [0, 0.02, 0.5 * (1 - e5((F - tCatch) / 6))]);
     // ---- the last beat: he steps out; Johnny pats him on the back (and leaves something there); he walks off
     const BAGM: V3 = [0.55, 0, 0.5];
     const JOHN2: V3 = [-0.5, 0, 0.3];
@@ -780,19 +804,24 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       { f: C.bag + 8, at: add3(tubeMid, [0, 0.03, 0]), yaw: -4, dist: 3.1, h: 0.1 },
       { f: tN - 5, at: [0.15, 1.55, -0.3], yaw: 7, dist: 4.4, h: 0.15 },
       { f: C.home2 - 8, at: [0.1, 1.57, -0.3], yaw: 1, dist: 4.1, h: 0.1 },
-      { f: C.face - 8, at: [-1.05, 1.6, 0], yaw: 4, dist: 6.6, h: 0.18 }, // eases back and across: Johnny has been standing there, enjoying this
-      { f: C.masks, at: [-1.05, 1.62, 0], yaw: 0, dist: 6.2, h: 0.15 }, // both of them in one frame: he talks, the arm behind the screen answers
-      { f: tT + 2, at: [-1.0, 1.6, 0], yaw: -2, dist: 6.5, h: 0.2 }, // he flames on
-      { f: tG + 16, at: [-0.95, 1.6, 0], yaw: -3, dist: 6.6, h: 0.2 },
-      { f: cutJ - 6, at: [-0.98, 1.6, 0], yaw: -4, dist: 6.6, h: 0.2 },
+      { f: a - 20, at: [-1.25, 1.8, 0], yaw: 5, dist: 6.0, h: 0.14 }, // across to the two of them: Johnny holding a spare suit out, the arm stretching for it
+      { f: a - 3, at: [-1.25, 1.8, 0], yaw: 3, dist: 5.6, h: 0.1 }, // closes on the reach
+      { f: a + 9, at: [-1.27, 2.05, 0], yaw: 1, dist: 5.8, h: -0.14, roll: -1.5 }, // tips up as the suit goes overhead
+      { f: m1, at: [-1.27, 2.0, 0], yaw: -2, dist: 5.7, h: -0.06, roll: -0.5 }, // the arm jumping for it
+      { f: b - 2, at: [-1.28, 1.82, 0], yaw: -4, dist: 5.8, h: 0.1, roll: 1 }, // settles as he points at his own bare face
+      { f: tT - 8, at: [-1.28, 1.82, 0], yaw: -3, dist: 5.9, h: 0.1 },
+      { f: tT + 2, at: [-1.26, 1.85, 0], yaw: -2, dist: 6.0, h: 0.15 }, // he flames on
+      { f: tG + 16, at: [-1.22, 1.95, 0], yaw: -3, dist: 6.2, h: 0.2 }, // room over them for the toss
+      { f: cutJ - 6, at: [-1.24, 1.85, 0], yaw: -4, dist: 6.1, h: 0.2 },
       { f: cutJ + 4, at: add3(johnHead, [0.5, -0.1, 0]), yaw: 12, dist: 3.5, h: 0, roll: 2 }, // pushes in on Johnny: something behind his back
       { f: cutM - 1, at: add3(johnHead, [0.58, -0.1, 0]), yaw: 8, dist: 3.3, h: 0, roll: 1 },
       { f: cutM, at: [0.05, 1.55, 0.4], yaw: -6, dist: 5.2, h: 0.1 },
       { f: tTurn, at: [0.1, 1.6, 0.4], yaw: -3, dist: 4.9, h: 0.1 },
-      { f: C.sign + 14, at: [1.15, 1.6, 0.4], yaw: 6, dist: 4.8, h: 0.05, roll: 1 }, // follows him off: the sign on his back
-      { f: T_OUT + 2, at: [3.15, 4.6, -2.88], yaw: -6, dist: 6.0, h: 0.1, fov: 36 }, // cranes up, level, to the high window (looking up from below leaned his head over in the corner) // lifts off him to the high window and the sky in it
+      { f: C.sign + 12, at: [1.1, 1.6, 0.4], yaw: 6, dist: 4.8, h: 0.05, roll: 1 }, // follows him off: the sign on his back
+      { f: T_OUT - 10, at: [3.5, 4.95, -2.88], yaw: 8, dist: 5.4, h: 0.08, fov: 37 }, // cranes up, level, to the high window (from its right: the hanging lamp stays out of the way)
+      { f: T_OUT + 4, at: [3.5, 5.07, -2.88], yaw: 6, dist: 1.2, h: 0.04, fov: 36 }, // one move, up and into the sky in one pane of the high window // cranes up, level, to the high window (looking up from below leaned his head over in the corner) // lifts off him to the high window and the sky in it
     ]);
-    const focus: V3 = F < tN - 8 ? add3(tubeMid, [0, 0, 0.5]) : F < cutJ ? [-0.3, 1.6, -0.2] : F < cutM ? johnHead : bagHead;
+    const focus: V3 = F < tN - 8 ? add3(tubeMid, [0, 0, 0.5]) : F < a - 26 ? [-0.3, 1.6, -0.2] : F < cutJ ? [-1.2, 1.8, 0] : F < cutM ? johnHead : bagHead;
     const bagAt = add3(johnHand(johnPose), [0.04, 0.34, lerp(-0.45, 0.2, e5((F - (tBg - 5)) / 5))]); // behind him until it swings out
     return (
       <>
@@ -802,10 +831,10 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
           <>
             {F < cutM ? (
               <>
-                {F < tCatch + 11 ? man("banner", PETER, { name: "peter", pose: barePose }) : null}
+                {F < tCatch + 11 ? man("banner", peterAt, { name: "peter", pose: barePose }) : null}
                 {F >= tBlue ? man("bagman", PETER, { name: "sleeve", pose: bluePose }) : null}
-                {F < tN - 8 ? null : man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ - 4 || (F >= C.masks - 4 && F < tT - 6) || (F >= C.face - 3 && F < C.face + 7) ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [C.home2 + 12, [0.3, 0.1]], [C.face + 2, [1.6, -0.1]], [C.masks - 7, [0.15, 0.05]], [tT - 6, [1.6, 0.1]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(C.home2 + 6, C.masks + 10, tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14) + 0.6 * bump(C.masks - 2, 3, 16) + 0.55 * bump(C.face - 3, 3, 14), sq: 0.03 * bump(tG - 4, 3, 3) })}
-                {F >= C.masks - 14 && F < tCatch + 10 ? <SuitBundle at={bundle} rot={[0.5 + (F >= tG + 2 && F < tCatch ? u * 5 : 0), 0.3, 0.2]} /> : null}
+                {F < tN - 8 ? null : man("johnny", JOHN, { pose: johnPose, mood: "smirk", expr: F >= cutJ - 4 || (F >= a + 1 && F < tT - 6) ? "grin" : undefined, glow: 0.9 * bump(tT - 3, 4, 18), gaze: gz([[C.bag, [1.6, 0]], [a - 26, [1.6, -0.1]], [a + 3, [1.1, 1.3]], [a + 14, [1.6, 0.3]], [a + 26, [1.2, 1.2]], [m1 + 2, [1.6, -0.1]], [b - 4, [0.15, 0.05]], [tT - 6, [1.6, 0.1]], [tG + 3, [1.7, 0.6]], [tCatch + 2, [1.7, 0]], [cutJ, [0.9, 0.5]], [tBg + 6, [0.2, 0]]], 4), blink: blinkAt(a - 12, a + 21, b + 10, tT + 9, tG + 18, tBg + 9), brow: 0.5 * bump(tBg, 3, 14) + 0.6 * bump(b - 3, 3, 16) + 0.6 * bump(a, 3, 14), sq: 0.03 * bump(tG - 4, 3, 3) - 0.03 * (e5((F - a) / 4) - e5((F - m1) / 6)) + (F >= b - 20 && F < b - 6 ? 0.012 * Math.abs(Math.sin((F - b) * 0.9)) : 0) })}
+                {F >= tN - 8 && F < tCatch + 10 ? <SuitBundle at={bundle} rot={[0.5 + (F >= tG + 2 && F < tCatch ? u * 5 : 0), 0.3, 0.2 + 0.012 * dangle]} /> : null}
                 {F >= cutJ - 4 ? <PaperBag at={bagAt} rot={[0, -0.2, 0.08 * Math.sin((F - tBg) * 0.7) * (1 - e5((F - tBg - 2) / 12))]} /> : null}
               </>
             ) : (
@@ -867,7 +896,9 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     const d = F - C.end;
     const pos: V3 = [P0[0], P0[1] - 0.008 * d * d, P0[2] - 0.02 * d * d]; // (he and the camera rise together to where frame 0 finds them)
     const c0 = orbCam(0, [CAM0]);
-    const cam: CameraShot = { ...c0, position: add3(c0.position as V3, pos), lookAt: add3(c0.lookAt as V3, pos) };
+    // (the lens closes on him as the picture comes up: the same push that went into the window. A zoom, not a move:
+    // pulling the camera back put a parapet in the corner of the frame)
+    const cam: CameraShot = { ...c0, position: add3(c0.position as V3, pos), lookAt: add3(c0.lookAt as V3, pos), fov: (c0.fov ?? 62) + 0.03 * d * d };
     return (
       <>
         {roof(
@@ -892,7 +923,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
     { from: C.bag, render: bag }, // the same framing on the tube: nothing to see
     { from: T_OUT, via: "zoom", render: out }, // in through the window's sky, out over the roofs: he swings in, and it starts again
   ];
-  const DUR = { fade: FADE, zoom: 9 } as const;
+  const DUR = { fade: FADE, zoom: 12 } as const;
   const tail = (s?: { push?: Dir; via?: Via }) => (s?.push ? PUSH : s?.via ? DUR[s.via] : 0);
   const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.max(0, Math.min(1, x)));
   const vec = (d: Dir): [number, number] => (d === "left" ? [-1, 0] : d === "right" ? [1, 0] : d === "up" ? [0, -1] : [0, 1]);
@@ -925,10 +956,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
         if (s.via && F < s.from + DUR[s.via]) {
           const u = (F - s.from) / DUR[s.via];
           op = ease(u);
-          if (s.via === "zoom") sc = 1.25 - 0.25 * ease(u);
         } else if (next?.via === "zoom" && F >= next.from) {
-          sc = 1 + 0.9 * ease((F - next.from) / DUR.zoom) ** 1.5;
-          blur = 0.8 * ease((F - next.from) / DUR.zoom);
+          sc = 1 + 0.3 * ease((F - next.from) / DUR.zoom) ** 1.5; // (the 3D camera does the travelling; this only keeps it moving to the last frame)
         }
         // a push moves fast through its middle: smear it the way a whip pan smears
         const px = Math.round(blur * 0.007 * w);

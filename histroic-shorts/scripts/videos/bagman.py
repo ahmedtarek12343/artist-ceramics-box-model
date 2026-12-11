@@ -11,7 +11,7 @@ def cues(wf, st, L, FPS, x):
         bag=st("bag") - 3, left=wf("bag", "left"), costume=wf("bag", "costume"), home2=wf("bag", "home"), face=wf("bag", "face"),
         torch=st("torch") - 3, masks=wf("torch", "masks"), torchW=wf("torch", "torch"), gave=wf("torch", "gave"), uniform=wf("torch", "uniform"),
         bagW=wf("torch", "bag"), little=wf("torch", "little"), something=wf("torch", "something"), backW=wf("torch", "back"),
-        end=round(x["total"] * FPS) + 40,  # after the last word: out of the lab window and back to the first frame (the loop)
+        end=round(x["total"] * FPS) + 46,  # after the last word: out of the lab window and back to the first frame (the loop)
     )
 
 
