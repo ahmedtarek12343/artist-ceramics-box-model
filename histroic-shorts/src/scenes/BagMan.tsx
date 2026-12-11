@@ -112,7 +112,6 @@ const D4 = (BAX_FOUR_R / 0.95) * LOGO_D;
 
 /** Set by the composition: the sets-and-camera pass draws the world only (no cast, no lettering). */
 let SETS = false;
-const RIG_STAND: Partial<Record<HeroWho, HeroWho>> = { bagman: "guestD", symbiote: "guestD", spidey: "guestD", reed: "doctor", johnny: "guestF", banner: "guestB" };
 let KEYCAPS = false;
 const Cap: React.FC<React.ComponentProps<typeof Caption>> = (p) => (SETS || !KEYCAPS ? null : <Caption {...p} />);
 // ---- captions that follow the voice: one to three words at a time, low and centred, the spoken word lit
@@ -168,10 +167,9 @@ const WordCaps: React.FC<{ y?: number; size?: number; mute?: [number, number][] 
 };
 const Chp: React.FC<React.ComponentProps<typeof Chip>> = (p) => (SETS ? null : <Chip {...p} />);
 /** `caps`: "words" follows the voice word by word; "keys" is the earlier set of key-phrase captions. */
-export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world" | "rig"; caps?: "words" | "keys" }> = ({ audio = true, thumb, check, caps = "words" }) => {
-  /** world: sets, light and camera only. rig: the same, plus the animation on plain guest cards (no costumes, no creature). */
+export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"; caps?: "words" | "keys" }> = ({ audio = true, thumb, check, caps = "words" }) => {
+  /** check "world": sets, light and camera only (a look test; not registered as a composition). */
   const sets = check === "world";
-  const rig = check === "rig";
   SETS = !!check;
   KEYCAPS = caps === "keys" || !!thumb;
   /** `thumb` makes a still for the thumbnail: Bag-Man out from behind the screen, Johnny patting his back. */
@@ -181,7 +179,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
   const f2 = onTwos(F);
   const boil = boilStep(F);
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
-  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => sets ? null : <Hero who={rig ? RIG_STAND[who] ?? "guestD" : who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
+  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => sets ? null : <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `sq` squashes it from the feet (+ squash, - stretch). */
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number; rot?: number; sx?: number } = {}) => {
     const { sc = 1, sq = 0, rot = 0, sx = 1, ...rest } = p;
@@ -900,7 +898,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       {/* a check pass is stamped, so a test render is never taken for the production */}
       {check ? (
         <div style={{ position: "absolute", left: 0, right: 0, top: 0.035 * h, textAlign: "center", fontSize: 34, letterSpacing: 2, color: "#FFFFFF", background: "rgba(200,32,42,0.88)", padding: "8px 0" }}>
-          {check === "world" ? "TEST PASS: WORLD AND CAMERA ONLY - CAST NOT DRAWN" : "TEST PASS: RIG CHECK ON PLAIN STAND-INS - NOT THE CAST"}
+          TEST PASS: WORLD AND CAMERA ONLY
         </div>
       ) : null}
       {/* the voice, word by word; nothing over the black between the lab and the night */}

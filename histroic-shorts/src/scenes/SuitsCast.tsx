@@ -9,7 +9,20 @@ export const SuitsCast: React.FC<{ sheet?: number }> = ({ sheet = 1 }) => (
   <CineStage camera={{ position: [0, 3.2, 13.5], lookAt: [0, 3.2, 0], fov: 50 }} sky="#2A3048" exposure={1.05} bloom={0.4}>
     <hemisphereLight args={["#C8D0F0", "#3A2A2A", 1.2]} />
     <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF0DC" />
-    {sheet === 1 ? (
+    {sheet === 3 ? (
+      <>
+        {(["reed", "bagman", "johnny"] as HeroWho[]).map((who, i) => (
+          <group key={who} position={[-2.3 + i * 2.3, 5.2, -i * 0.05]}>
+            <Hero who={who} frame={40 + i * 7} fps={30} shadow={false} glow={0} />
+          </group>
+        ))}
+        {([["neutral", undefined], ["smirk", undefined], ["angry", undefined], ["wide", undefined], ["sad", undefined], ["angry", "shout"]] as [string, string | undefined][]).map(([mood, expr], i) => (
+          <group key={`m${i}`} position={[-2.35 + (i % 3) * 2.35, i < 3 ? -3.6 : -6.8, -0.6 - i * 0.01]}>
+            <Hero who="bagman" name={`m${i}`} frame={52 + i * 5} fps={30} scale={1.75} shadow={false} mood={mood as never} expr={expr as never} gaze={i % 2 ? [1.1, 0.3] : [-0.8, -0.2]} />
+          </group>
+        ))}
+      </>
+    ) : sheet === 1 ? (
       <>
         {(["spidey", "symbiote", "bagman", "spiderarmor", "cosmic", "johnny"] as HeroWho[]).map((who, i) => (
           <group key={who} position={[-2.2 + (i % 3) * 2.2, i < 3 ? 6.0 : 2.4, -i * 0.05]}>

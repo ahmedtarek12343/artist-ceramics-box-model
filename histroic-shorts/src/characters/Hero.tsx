@@ -345,8 +345,14 @@ const four = (c: FigureCtx): React.ReactNode[] => {
   const e = sp(0, 0.72);
   return [
     torsoShade(c, "#4A8AD8"),
+    // a little more form: chest and stomach shading, light down the limbs, a seam down each side
+    ...physique(c, "#3A72BE", "#1A2A5A").slice(0, 2),
+    ...limbLight(c, "#3A76C0", "#1E3A6A", "#4A8AD8", "#4A8AD8"),
+    ...[-1, 1].map((sd) => c.stroke([fp(c, sd * 0.86, 0.94), fp(c, sd * 0.8, 0.55), fp(c, sd * 0.84, 0.18)], 0.007, `ff-seam${sd}`, "#2E5EA6")),
     c.detail([sp(-0.1, 1.04), sp(0.1, 1.04), sp(0.07, 0.95), sp(-0.07, 0.95)], "#F4F4FA", "collar", 0.012, 1),
+    c.detail(ellipse(e[0] + 0.012, e[1] - 0.014, 0.1, 0.1, 18), "#2A4E92", "disc-sh", 0),
     c.detail(ellipse(e[0], e[1], 0.1, 0.1, 18), "#F4F4FA", "disc", 0.014),
+    c.detail([[e[0] + 0.02, e[1] - 0.09], [e[0] + 0.088, e[1] - 0.044], [e[0] + 0.096, e[1] + 0.02], [e[0] + 0.06, e[1] - 0.03]], "#C8D2E6", "disc-shade", 0, 2),
     c.stroke([[e[0] + 0.02, e[1] - 0.06], [e[0] + 0.02, e[1] + 0.06], [e[0] - 0.045, e[1] - 0.015], [e[0] + 0.05, e[1] - 0.015]], 0.022, "4", "#2A5AB0"),
     ...belt(c, "#1E3A6A"),
     ...boots(c, "#1E3A6A", "#F4F4FA"),
@@ -1127,6 +1133,29 @@ const bagHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     if (mood === "sad") out.push(c.detail(H([[ex - s * 0.05, ey + 0.05], [ex + s * 0.062, ey + 0.05], [ex + s * 0.062, ey - 0.004], [ex - s * 0.05, ey + 0.03]]), "#2C1C12", `bg-lid${s}`));
     if (mood === "angry") out.push(c.detail(H([[ex - s * 0.055, ey + 0.05], [ex + s * 0.055, ey + 0.05], [ex + s * 0.055, ey + 0.03], [ex - s * 0.055, ey + 0.002]]), "#2C1C12", `bg-lid${s}`));
     out.push(c.stroke(H([[s * 0.035, 0.352 + bi + lift], [s * 0.095, 0.362 + (bi + bo) / 2 + lift], [s * 0.158, 0.352 + bo + lift]]), 0.014, `bg-brow${s}`, BAG_D));
+  }
+  // the paper creases where a mouth would be: they pull with his mood
+  const ex = x.expr;
+  const mY = 0.15;
+  const ink = mixHex(BAG_D, "#000000", 0.2);
+  if (ex === "shout" || mood === "wide") {
+    const o = ex === "shout" ? 1.4 : 1;
+    out.push(c.detail(H(ellipse(0, mY - 0.006, 0.036 * o, 0.026 * o, 12)), mixHex(BAG_D, "#3A2418", 0.45), "bg-mouth", 0.008));
+  } else if (ex === "grin" || ex === "laugh" || mood === "smirk") {
+    out.push(c.stroke(H([[-0.07, mY + 0.02], [-0.03, mY - 0.006], [0.03, mY - 0.008], [0.075, mY + 0.022]]), 0.011, "bg-mouth", ink));
+    out.push(c.stroke(H([[0.075, mY + 0.022], [0.09, mY + 0.036]]), 0.008, "bg-dimple", ink));
+  } else if (ex === "grit" || mood === "angry") {
+    out.push(c.stroke(H([[-0.07, mY + 0.004], [-0.035, mY - 0.01], [0, mY + 0.004], [0.035, mY - 0.01], [0.07, mY + 0.004]]), 0.011, "bg-mouth", ink));
+  } else if (ex === "pain" || mood === "sad") {
+    out.push(c.stroke(H([[-0.06, mY - 0.018], [-0.02, mY + 0.006], [0.025, mY + 0.008], [0.065, mY - 0.016]]), 0.011, "bg-mouth", ink));
+  } else {
+    out.push(c.stroke(H([[-0.05, mY], [0, mY - 0.004], [0.05, mY + 0.002]]), 0.01, "bg-mouth", ink));
+  }
+  // alarmed: a bead of sweat runs down the side of the bag
+  if (mood === "wide" || ex === "pain") {
+    const dy = ((x.f % 40) / 40) * 0.07;
+    out.push(c.detail(H([[0.205, 0.44 - dy], [0.222, 0.4 - dy], [0.226, 0.38 - dy], [0.214, 0.366 - dy], [0.2, 0.372 - dy], [0.196, 0.392 - dy]]), "#BDE6FF", "bg-sweat", 0.008, 2));
+    out.push(c.detail(H([[0.204, 0.392 - dy], [0.21, 0.4 - dy], [0.206, 0.378 - dy]]), "#FFFFFF", "bg-sweathi", 0, 1));
   }
   return out;
 };
