@@ -111,10 +111,64 @@ const D4 = (BAX_FOUR_R / 0.95) * 6.2;
 
 /** Set by the composition: the sets-and-camera pass draws the world only (no cast, no lettering). */
 let SETS = false;
-const Cap: React.FC<React.ComponentProps<typeof Caption>> = (p) => (SETS ? null : <Caption {...p} />);
+let KEYCAPS = false;
+const Cap: React.FC<React.ComponentProps<typeof Caption>> = (p) => (SETS || !KEYCAPS ? null : <Caption {...p} />);
+// ---- captions that follow the voice: one to three words at a time, low and centred, the spoken word lit
+type Chunk = { from: number; to: number; words: { w: string; f: number }[] };
+const CHUNKS: Chunk[] = (() => {
+  const fps = timeline.fps;
+  const out: Chunk[] = [];
+  for (const L of timeline.lines as { end: number; words: { w: string; t: number }[] }[]) {
+    let cur: { w: string; f: number }[] = [];
+    const flush = (to: number) => {
+      if (cur.length) out.push({ from: cur[0].f, to, words: cur });
+      cur = [];
+    };
+    L.words.forEach((x, i) => {
+      const f = Math.round(x.t * fps);
+      const len = cur.reduce((n, c) => n + c.w.length + 1, 0);
+      // a new group after three words, when it would get long, or after a pause
+      if (cur.length >= 3 || len + x.w.length > 15 || (cur.length && f - cur[cur.length - 1].f > 16)) flush(f);
+      cur.push({ w: x.w, f });
+      // punctuation closes a group
+      if (/[,.:;!?]"?$/.test(x.w)) flush(i + 1 < L.words.length ? Math.round(L.words[i + 1].t * fps) : Math.round(L.end * fps) + 4);
+    });
+    flush(Math.round(L.end * fps) + 4);
+  }
+  return out;
+})();
+const WordCaps: React.FC<{ y?: number; size?: number; mute?: [number, number][] }> = ({ y = 0.745, size = 78, mute = [] }) => {
+  const F = useCurrentFrame();
+  const { fps, height } = useVideoConfig();
+  if (mute.some(([a, b]) => F >= a && F < b)) return null;
+  const ch = CHUNKS.find((c) => F >= c.from && F < c.to);
+  if (!ch) return null;
+  const pop = spring({ frame: F - ch.from, fps, config: { damping: 13, stiffness: 260, mass: 0.5 } });
+  const row = (stroke: boolean) => (
+    <div style={{ position: "absolute", left: 0, right: 0, top: 0, display: "flex", justifyContent: "center", gap: size * 0.26, whiteSpace: "nowrap" }}>
+      {ch.words.map((x, i) => {
+        const said = F >= x.f;
+        const now = said && (i === ch.words.length - 1 || F < ch.words[i + 1].f);
+        return (
+          <span key={i} style={{ color: stroke ? "#0C0A12" : now ? GOLD : "#FFFFFF", opacity: said ? 1 : 0.0, WebkitTextStroke: stroke ? `${size * 0.2}px #0C0A12` : undefined, transform: `scale(${now ? 1.06 : 1})`, display: "inline-block" }}>
+            {x.w.replace(/"/g, "").toUpperCase()}
+          </span>
+        );
+      })}
+    </div>
+  );
+  return (
+    <div style={{ position: "absolute", left: 0, right: 0, top: y * height, height: size * 1.2, fontSize: size, letterSpacing: 1.5, lineHeight: 1.1, transform: `translateY(-50%) scale(${0.86 + 0.14 * pop})`, pointerEvents: "none" }}>
+      {row(true)}
+      {row(false)}
+    </div>
+  );
+};
 const Chp: React.FC<React.ComponentProps<typeof Chip>> = (p) => (SETS ? null : <Chip {...p} />);
-export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean }> = ({ audio = true, thumb, sets = false }) => {
+/** `caps`: "words" follows the voice word by word; "keys" is the earlier set of key-phrase captions. */
+export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean; caps?: "words" | "keys" }> = ({ audio = true, thumb, sets = false, caps = "words" }) => {
   SETS = sets;
+  KEYCAPS = caps === "keys" || !!thumb;
   /** `thumb` makes a still for the thumbnail: Bag-Man out from behind the screen, Johnny patting his back. */
   const liveFrame = useCurrentFrame();
   const F = thumb ? C.kick + 3 : liveFrame;
@@ -185,7 +239,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean 
     return (
       <CineStage sky={L.sky} look="lit" cardLight={{ tint: L.tint }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} saturation={1.2} contrast={0.3} camera={cam} overscan={1.03} fog={[90, 620]} fogColor={L.fog} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.08 }} {...extra}>
         <NYC frame={F} time={time} {...nyc} />
-        {kids}
+        {sets ? null : kids}
       </CineStage>
     );
   };
@@ -369,8 +423,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean 
   const labLight = { tint: "#F4F8FF", key: [-6, 5, 6] as V3, keyK: 0.45, rim: "#9ADCFF", rimDir: [4, 6, -8] as V3, rimK: 0.5 };
   const labStage = (cam: CameraShot, focus: V3, kids: React.ReactNode, set: Partial<React.ComponentProps<typeof Lab>>, extra: Record<string, unknown> = {}) => (
     <CineStage sky="#1A2030" look="lit" cardLight={labLight} exposure={1.0} bloom={0.5} bloomRadius={0.6} saturation={1.15} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.2, k: 1.0, far: 0.2 }} {...extra}>
-      <Lab frame={F} rich {...set} />
-      {kids}
+      <Lab frame={F} rich {...set} {...(sets ? { goo: 0 } : {})} />
+      {sets ? null : kids}
     </CineStage>
   );
   const SP: V3 = [0, 0.12, 0];
@@ -839,6 +893,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean 
           </AbsoluteFill>
         );
       })}
+      {/* the voice, word by word; nothing over the black between the lab and the night */}
+      {thumb || caps !== "words" ? null : <WordCaps mute={[[C.taking - 5, C.taking + 5]]} />}
       {/* which comic: stays put through the cuts */}
       {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
       {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
