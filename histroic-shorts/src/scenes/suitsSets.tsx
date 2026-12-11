@@ -205,11 +205,11 @@ export const labMats = () => (LB ??= makeLabMats());
 // ---- the dressed lab ("rich"): daylight from high windows, pale panelled walls, a glossy floor, pipes, lamps, racks
 const makeRichMats = () => {
   const wall = canvasTex(1024, 512, (g) => {
-    g.fillStyle = "#C6D2E6";
+    g.fillStyle = "#AEBEDA";
     g.fillRect(0, 0, 1024, 512);
     for (let i = 0; i < 8; i++) {
       const k = 0.96 + random(`rw${i}`) * 0.07;
-      g.fillStyle = `rgb(${Math.round(204 * k)}, ${Math.round(216 * k)}, ${Math.round(236 * k)})`;
+      g.fillStyle = `rgb(${Math.round(176 * k)}, ${Math.round(194 * k)}, ${Math.round(226 * k)})`;
       g.fillRect(i * 128 + 4, 4, 120, 400);
       g.fillStyle = "rgba(255,255,255,0.5)";
       g.fillRect(i * 128 + 4, 4, 120, 5);
@@ -241,12 +241,12 @@ const makeRichMats = () => {
   wall.wrapS = wall.wrapT = THREE.RepeatWrapping;
   wall.repeat.set(1.6, 1);
   const floor = canvasTex(256, 256, (g) => {
-    g.fillStyle = "#8C98B2";
+    g.fillStyle = "#5E6A88";
     g.fillRect(0, 0, 256, 256);
     for (let j = 0; j < 2; j++)
       for (let i = 0; i < 2; i++) {
         const k = 0.95 + random(`rf${i}${j}`) * 0.08;
-        g.fillStyle = `rgb(${Math.round(206 * k)}, ${Math.round(216 * k)}, ${Math.round(234 * k)})`;
+        g.fillStyle = `rgb(${Math.round(150 * k)}, ${Math.round(166 * k)}, ${Math.round(198 * k)})`;
         g.fillRect(i * 128 + 2, j * 128 + 2, 124, 124);
       }
   });
@@ -337,7 +337,7 @@ const LabDress: React.FC<{ frame: number; alarm: number }> = ({ frame, alarm }) 
             <mesh key={x} position={[x * 2, 0, 0.08]} geometry={rbox(0.07, 2.1, 0.05, 0.01)} material={R.frame} />
           ))}
           <mesh position={[0, 0, 0.08]} geometry={rbox(2.7, 0.07, 0.05, 0.01)} material={R.frame} />
-          <LightBeam from={[0, 0, 0.1]} to={[sd * -0.6, -4.5, 3.6]} r0={1.2} r1={2.2} color="#DCEBFF" k={alarm > 0.5 ? 0.06 : 0.16} />
+          <LightBeam from={[0, 0, 0.1]} to={[sd * -0.6, -4.5, 3.6]} r0={1.2} r1={2.2} color="#DCEBFF" k={alarm > 0.5 ? 0.03 : 0.065} />
         </group>
       ))}
       {/* a yellow pipe along the wall, a red valve on it, brackets */}
@@ -536,8 +536,8 @@ export const Lab: React.FC<LabProps> = ({ frame, scan = 0, alarm = 0, goo = 0, g
   return (
     <>
       {rich ? <LabDress frame={frame} alarm={alarm} /> : null}
-      <hemisphereLight args={rich ? ["#EAF2FF", "#7E88A0", alarm > 0.5 ? 0.6 : 0.8] : ["#DCE8FF", "#3A4256", 0.85]} />
-      <directionalLight position={[-6, 9, 7]} intensity={rich ? 3.0 : 1.9} color="#FFF6EA" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}>
+      <hemisphereLight args={rich ? ["#E4EEFF", "#6E7894", alarm > 0.5 ? 0.45 : 0.56] : ["#DCE8FF", "#3A4256", 0.85]} />
+      <directionalLight position={[-6, 9, 7]} intensity={rich ? 2.7 : 1.9} color="#FFF6EA" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0005} shadow-normalBias={0.03}>
         <orthographicCamera attach="shadow-camera" args={[-7, 7, 7, -7, 1, 30]} />
       </directionalLight>
       <pointLight position={[0, 3.4, 1.2]} color={alarm > 0.5 ? "#FF5A4A" : "#8AE0FF"} intensity={alarm > 0.5 ? 22 * pulse : 12} distance={10} decay={1.5} />

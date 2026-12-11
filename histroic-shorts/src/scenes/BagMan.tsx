@@ -107,10 +107,12 @@ const walkX = (f: number) => {
   return 0.05 * (wt - 9 * (1 - Math.exp(-wt / 9)));
 };
 /** How far from the 4 on the Baxter Building the camera stops, so it is the size of the 4 on Reed's wall. */
-const D4 = (BAX_FOUR_R / 0.95) * 6.2;
+const LOGO_D = 3.7;
+const D4 = (BAX_FOUR_R / 0.95) * LOGO_D;
 
 /** Set by the composition: the sets-and-camera pass draws the world only (no cast, no lettering). */
 let SETS = false;
+const RIG_STAND: Partial<Record<HeroWho, HeroWho>> = { bagman: "guestD", symbiote: "guestD", spidey: "guestD", reed: "doctor", johnny: "guestF", banner: "guestB" };
 let KEYCAPS = false;
 const Cap: React.FC<React.ComponentProps<typeof Caption>> = (p) => (SETS || !KEYCAPS ? null : <Caption {...p} />);
 // ---- captions that follow the voice: one to three words at a time, low and centred, the spoken word lit
@@ -151,7 +153,7 @@ const WordCaps: React.FC<{ y?: number; size?: number; mute?: [number, number][] 
         const now = said && (i === ch.words.length - 1 || F < ch.words[i + 1].f);
         return (
           <span key={i} style={{ color: stroke ? "#0C0A12" : now ? GOLD : "#FFFFFF", opacity: said ? 1 : 0.0, WebkitTextStroke: stroke ? `${size * 0.2}px #0C0A12` : undefined, transform: `scale(${now ? 1.06 : 1})`, display: "inline-block" }}>
-            {x.w.replace(/"/g, "").toUpperCase()}
+            {x.w.replace(/["“”,.:;!?]/g, "").toUpperCase()}
           </span>
         );
       })}
@@ -166,8 +168,11 @@ const WordCaps: React.FC<{ y?: number; size?: number; mute?: [number, number][] 
 };
 const Chp: React.FC<React.ComponentProps<typeof Chip>> = (p) => (SETS ? null : <Chip {...p} />);
 /** `caps`: "words" follows the voice word by word; "keys" is the earlier set of key-phrase captions. */
-export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean; caps?: "words" | "keys" }> = ({ audio = true, thumb, sets = false, caps = "words" }) => {
-  SETS = sets;
+export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world" | "rig"; caps?: "words" | "keys" }> = ({ audio = true, thumb, check, caps = "words" }) => {
+  /** world: sets, light and camera only. rig: the same, plus the animation on plain guest cards (no costumes, no creature). */
+  const sets = check === "world";
+  const rig = check === "rig";
+  SETS = !!check;
   KEYCAPS = caps === "keys" || !!thumb;
   /** `thumb` makes a still for the thumbnail: Bag-Man out from behind the screen, Johnny patting his back. */
   const liveFrame = useCurrentFrame();
@@ -176,7 +181,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
   const f2 = onTwos(F);
   const boil = boilStep(F);
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
-  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => sets ? null : <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
+  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => sets ? null : <Hero who={rig ? RIG_STAND[who] ?? "guestD" : who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `sq` squashes it from the feet (+ squash, - stretch). */
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number; rot?: number; sx?: number } = {}) => {
     const { sc = 1, sq = 0, rot = 0, sx = 1, ...rest } = p;
@@ -258,7 +263,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
     const t = heroJoints("bagman", pose).armR.tip;
     return [pos[0] + t[0], pos[1] + 1.5 + (t[1] - 1.5) * Math.cos(tilt), pos[2] + (t[1] - 1.5) * Math.sin(tilt)];
   };
-  const webLine = (from: V3, to: V3, r = 0.03) => sets ? null : <InkTube pts={[from, mix3(from, to, 0.5), to]} radius={r} color="#F4F6FF" outlineWidth={0.012} />;
+  const webLine = (from: V3, to: V3, r = 0.03) => check ? null : <InkTube pts={[from, mix3(from, to, 0.5), to]} radius={r} color="#F4F6FF" outlineWidth={0.012} />;
 
   /** A walk seen from the side. `ph` is the phase (one stride per pi), `k` blends in from standing, `slump` bows him. */
   const walkSide = (ph: number, k = 1, slump = 1): Pose => {
@@ -422,8 +427,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
   // ============================================================ LAB: the black suit on Reed's scanner; he nods off on his feet; the monitor finds two life signs
   const labLight = { tint: "#F4F8FF", key: [-6, 5, 6] as V3, keyK: 0.45, rim: "#9ADCFF", rimDir: [4, 6, -8] as V3, rimK: 0.5 };
   const labStage = (cam: CameraShot, focus: V3, kids: React.ReactNode, set: Partial<React.ComponentProps<typeof Lab>>, extra: Record<string, unknown> = {}) => (
-    <CineStage sky="#1A2030" look="lit" cardLight={labLight} exposure={1.0} bloom={0.5} bloomRadius={0.6} saturation={1.15} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.2, k: 1.0, far: 0.2 }} {...extra}>
-      <Lab frame={F} rich {...set} {...(sets ? { goo: 0 } : {})} />
+    <CineStage sky="#1A2030" look="lit" cardLight={labLight} exposure={0.92} bloom={0.4} bloomRadius={0.6} saturation={1.2} contrast={0.28} camera={cam} overscan={1.03} fog={false} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.2, k: 1.0, far: 0.2 }} {...extra}>
+      <Lab frame={F} rich {...set} {...(check ? { goo: 0 } : {})} />
       {sets ? null : kids}
     </CineStage>
   );
@@ -432,7 +437,6 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
   const TIRED: Pose = { view: 0, armR: [7, 9], armL: [-7, -9], legR: [6, 1], legL: [-6, -1], head: 14 };
   const REED_IDLE: Pose = { view: 0, armR: [12, 16], armL: [-16, -72], legR: [4, 0], legL: [-4, 0], head: 0 };
   const tubeMid = add3(TUBE_AT, [0, 1.35, 0]);
-  const LOGO_D = 6.2; // how far the camera sits from the 4 when it fills the frame
   const lab = () => {
     const t0 = C.black - 1; // a dissolve on the 4: the one on the tower becomes the one on Reed's wall
     const tNod = C.four - 14; // asleep on his feet for a second
@@ -489,7 +493,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
           { scan, alarm },
           { flash: 0.16 * hit(tA, 4) + 0.18 * hit(cutB, 4), flashColor: "#FF7A6A", punch: easePunch(F, cutB, 0.035, 4, 6, 14), shake: shake(F, cutB, { amp: 7, dur: 8, seed: "lb" }) },
         )}
-        <AbsoluteFill style={{ background: INK, opacity: e5((F - (C.taking - 4)) / 4) }} />
+        <AbsoluteFill style={{ background: INK, opacity: e5((F - (C.taking - 8)) / 6) }} />
         <Cap lines={["HIS NEW *BLACK SUIT*"]} start={C.black - 2} end={C.four + 12} y={CAP_Y} size={96} highlight={GOLD} />
         <Cap lines={["THE SUIT WAS *ALIVE*"]} start={tA + 1} end={C.taking} y={CAP_Y + 0.02} size={104} highlight="#FF4A3A" />
       </>
@@ -535,7 +539,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
     const az = (-4 * Math.PI) / 180;
     const el = (20 * Math.PI) / 180;
     const MOON: V3 = add3(R0.pos, [Math.sin(az) * Math.cos(el) * MD, Math.sin(el) * MD, -Math.cos(az) * Math.cos(el) * MD]);
-    const MOON_R = (MD * 1.08) / LOGO_D;
+    const MOON_R = (MD * 1.08) / 6.2;
     // out of the black of his mask, asleep: the camera backs off him fast and the city is there
     const brow3 = inWorld(J.head(0, 0.42));
     const openK = 1 - (1 - clamp01((F - t0) / 15)) ** 3;
@@ -566,7 +570,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
               </group>
             </Casts>
             {/* the suit does the swinging: two arms of it up from his shoulders to the line */}
-            {[-1, 1].map((sd) => (
+            {(check ? [] : [-1, 1]).map((sd) => (
               <InkTube key={sd} pts={[inWorld([sd * 0.2, PY + 0.05]), add3(mix3(hang, grip, 0.55), [sd * 0.22, 0, 0]), grip]} radius={(t: number) => 0.075 - 0.04 * t} color="#0E101E" outlineWidth={0.012} outlineColor="#2C3458" />
             ))}
             {webLine(grip, add3(grip, dir, 14))}
@@ -609,7 +613,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
     const front: V3 = add3(SP, [0, 0, 0.24]);
     const JP = heroJoints("symbiote", pose1);
     const back = clamp01((F - tSnap - 1) / 5);
-    const strands = F >= tSnap && F < tSnap + 6 ? ([-1, 1] as const).map((sd) => {
+    const strands = !check && F >= tSnap && F < tSnap + 6 ? ([-1, 1] as const).map((sd) => {
       const root = wp(front, JP.head(sd * 0.17, 0.4));
       const tip = mix3(wp(front, (sd > 0 ? JP.armR : JP.armL).tip), root, back ** 1.5);
       return <InkTube key={sd} pts={[root, add3(mix3(root, tip, 0.5), [0, -0.05, 0]), tip]} radius={(u: number) => 0.075 * (1 - 0.55 * Math.sin(Math.PI * u)) * (1 - 0.4 * back)} color="#141833" outlineWidth={0.014} outlineColor="#06050E" />;
@@ -893,8 +897,14 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean;
           </AbsoluteFill>
         );
       })}
+      {/* a check pass is stamped, so a test render is never taken for the production */}
+      {check ? (
+        <div style={{ position: "absolute", left: 0, right: 0, top: 0.035 * h, textAlign: "center", fontSize: 34, letterSpacing: 2, color: "#FFFFFF", background: "rgba(200,32,42,0.88)", padding: "8px 0" }}>
+          {check === "world" ? "TEST PASS: WORLD AND CAMERA ONLY - CAST NOT DRAWN" : "TEST PASS: RIG CHECK ON PLAIN STAND-INS - NOT THE CAST"}
+        </div>
+      ) : null}
       {/* the voice, word by word; nothing over the black between the lab and the night */}
-      {thumb || caps !== "words" ? null : <WordCaps mute={[[C.taking - 5, C.taking + 5]]} />}
+      {thumb || caps !== "words" ? null : <WordCaps mute={[[C.taking - 7, C.taking + 5]]} />}
       {/* which comic: stays put through the cuts */}
       {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
       {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}

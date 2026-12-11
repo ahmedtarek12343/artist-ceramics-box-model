@@ -63,7 +63,8 @@ export const Root: React.FC = () => (
     <Composition id="BatCast4" component={BatCast} defaultProps={{ sheet: 4 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BatCast5" component={BatCast} defaultProps={{ sheet: 5 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="BagMan" component={BagMan} durationInFrames={BAGMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
-    <Composition id="BagManSets" component={BagMan} defaultProps={{ sets: true, audio: false }} durationInFrames={BAGMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="BagManCheckWorld" component={BagMan} defaultProps={{ check: "world" as const }} durationInFrames={BAGMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="BagManCheckRig" component={BagMan} defaultProps={{ check: "rig" as const }} durationInFrames={BAGMAN_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SpideySuits" component={SpideySuits} durationInFrames={SUITS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast" component={SuitsCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="NewCast" component={NewCast} durationInFrames={1} fps={30} width={1080} height={1920} />

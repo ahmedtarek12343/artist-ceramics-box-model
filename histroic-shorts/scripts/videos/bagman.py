@@ -27,6 +27,9 @@ def audio(C, FPS):
     t_walk2 = C["sign"]
     t_v = C["venomW"] - 2
     effects = [  # every sound has a source on screen; quiet; no whooshes, no laughs (sfx_* are CC0 recordings)
+        ("hum", 0, .1, 0.0, dict(dur=S["black"])),                            # the streets below the roof, day then dawn
+        ("flutter", t_land - 2, .16, 0.25),                                    # the pigeons on the parapet take off
+        ("hum", C["taking"] + 4, .09, 0.0, dict(dur=S["blast"] - S["taking"] - .3)),   # the city under the night swing
         ("sfx_thud", t_land, .4, 0.0),                                        # he lands on the roof
         *[("sfx_knock", round(t_walk + 9 + 15.8 * k), .07, 0.1, step) for k in range(1, 5)],   # his steps on the roof
         ("ping", C["black"] + 8, .08, 0.0),                                   # Reed's scanner, running

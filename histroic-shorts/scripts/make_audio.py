@@ -92,6 +92,19 @@ def swish(dur=.7):
     """air moving past: low-mid noise that swells and falls away, no hiss"""
     t = tt(dur); n = rng.standard_normal(len(t)); env = np.sin(np.pi * t / dur) ** 2
     return norm(bp(n, 200, 700) * env + bp(n, 600, 1800) * env ** 3 * .7)
+def flutter(n=7, rate=13.0):
+    """a few pigeons taking off: quick soft wing beats, falling away"""
+    t = tt(n / rate + .25); out = np.zeros(len(t))
+    for k in range(n):
+        t0 = k / rate * (1 + .08 * rng.standard_normal()); i = int(max(0, t0) * SR); b = tt(.07)
+        x = bp(rng.standard_normal(len(b)), 500, 2600) * np.sin(np.pi * b / .07) ** 2 * (1 - .1 * k)
+        out[i:i + len(x)] += x[:len(out) - i]
+    return norm(out) * .8
+def hum(dur=4.0):
+    """a city far below: a low steady traffic murmur that swells in and out, no hiss"""
+    t = tt(dur); n = rng.standard_normal(len(t))
+    env = np.minimum(1, np.minimum(t / .8, (dur - t) / .8)).clip(0) * (0.75 + 0.25 * np.sin(2 * np.pi * t / 5.3 + 1.0))
+    return norm((bp(n, 70, 260) + bp(n, 260, 620) * .35) * env) * .8
 def ping():
     """tracker blip: a soft, round two-note chime, pitched low enough not to pierce"""
     t = tt(.6); q = np.clip(t - .09, 0, None)
@@ -164,7 +177,7 @@ def place(bus, x, t, g=1.0, pan=0.0, width=0.5):
 # ------------------------------------------------------------------ effects (one sound per big story beat)
 fx = np.zeros((N, 2))
 LIB = dict(thunder=thunder, impact=impact, boom=boom, blast=blast, crackle=crackle, rip=rip, swell=swell, riser=riser, stamp=stamp,
-           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang)
+           thwip=thwip, ping=ping, glitch=glitch, pop=pop, squelch=squelch, swish=swish, flutter=flutter, hum=hum, laser=laser, clash=clash, burst=burst, shatter=shatter, clang=clang)
 # A recorded sound can stand in for a synthesized one: public/audio/<id>/<name>.wav (e.g. laser.wav). It is trimmed
 # to its first loud moment, cut to the length asked for, and kept out of the per-video low-pass so it sounds as recorded.
 def sample(name, dur=None, lpf=None):
