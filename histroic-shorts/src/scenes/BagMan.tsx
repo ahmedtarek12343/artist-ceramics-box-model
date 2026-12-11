@@ -109,7 +109,12 @@ const walkX = (f: number) => {
 /** How far from the 4 on the Baxter Building the camera stops, so it is the size of the 4 on Reed's wall. */
 const D4 = (BAX_FOUR_R / 0.95) * 6.2;
 
-export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = true, thumb }) => {
+/** Set by the composition: the sets-and-camera pass draws the world only (no cast, no lettering). */
+let SETS = false;
+const Cap: React.FC<React.ComponentProps<typeof Caption>> = (p) => (SETS ? null : <Caption {...p} />);
+const Chp: React.FC<React.ComponentProps<typeof Chip>> = (p) => (SETS ? null : <Chip {...p} />);
+export const BagMan: React.FC<{ audio?: boolean; thumb?: string; sets?: boolean }> = ({ audio = true, thumb, sets = false }) => {
+  SETS = sets;
   /** `thumb` makes a still for the thumbnail: Bag-Man out from behind the screen, Johnny patting his back. */
   const liveFrame = useCurrentFrame();
   const F = thumb ? C.kick + 3 : liveFrame;
@@ -117,7 +122,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   const f2 = onTwos(F);
   const boil = boilStep(F);
   const hit = (t: number, tau = 4) => (F >= t ? Math.exp(-(F - t) / tau) : 0);
-  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
+  const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => sets ? null : <Hero who={who} frame={f2} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `sq` squashes it from the feet (+ squash, - stretch). */
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number; rot?: number; sx?: number } = {}) => {
     const { sc = 1, sq = 0, rot = 0, sx = 1, ...rest } = p;
@@ -199,7 +204,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
     const t = heroJoints("bagman", pose).armR.tip;
     return [pos[0] + t[0], pos[1] + 1.5 + (t[1] - 1.5) * Math.cos(tilt), pos[2] + (t[1] - 1.5) * Math.sin(tilt)];
   };
-  const webLine = (from: V3, to: V3, r = 0.03) => <InkTube pts={[from, mix3(from, to, 0.5), to]} radius={r} color="#F4F6FF" outlineWidth={0.012} />;
+  const webLine = (from: V3, to: V3, r = 0.03) => sets ? null : <InkTube pts={[from, mix3(from, to, 0.5), to]} radius={r} color="#F4F6FF" outlineWidth={0.012} />;
 
   /** A walk seen from the side. `ph` is the phase (one stride per pi), `k` blends in from standing, `slump` bows him. */
   const walkSide = (ph: number, k = 1, slump = 1): Pose => {
@@ -219,6 +224,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
   /** The sign on his back while he walks side on (facing right): taped between the shoulders, flapping with each step. */
   const backSign = (at: V3, pose: Pose, ph: number, k = 1) => {
     const ch = heroJoints("bagman", pose).chest;
+    if (sets) return null;
     return <KickSign at={[at[0] + ch[0] - 0.3, at[1] + ch[1] + 0.2, at[2] + 0.03]} flap={-0.1 + 0.09 * Math.sin(ph * 2 + 0.6) * k} s={0.95} />;
   };
 
@@ -291,14 +297,14 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
               })
             )}
             {F < tRel ? webLine(hand, ANCHOR) : F < tRel + 3 ? webLine(mix3(relAt, ANCHOR, (F - tRel + 1) / 6), ANCHOR, 0.02) : null}
-            <DustCloud frame={F} start={tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#D8D4D0" seed="hk" />
+            <DustCloud frame={F} start={sets ? 99999 : tLand} at={[LANDP[0], 0.05, LANDP[2] + 0.3]} size={0.9} count={8} life={20} color="#D8D4D0" seed="hk" />
           </>,
           { punch: easePunch(F, tLand, 0.025, 3, 3, 12), shake: shake(F, tLand, { amp: 5, dur: 7, seed: "hk" }) },
           "day",
           { scare: tLand - 2 },
         )}
-        {thumb ? null : <Caption lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={-12} end={C.better - 6} y={CAP_Y} size={104} highlight={GOLD} />}
-        <Caption lines={["STILL *BETTER* THAN", "HIS LAST SUIT"]} start={C.better - 2} end={C.tired + 2} y={CAP_Y} size={92} highlight={GOLD} />
+        {thumb ? null : <Cap lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={-12} end={C.better - 6} y={CAP_Y} size={104} highlight={GOLD} />}
+        <Cap lines={["STILL *BETTER* THAN", "HIS LAST SUIT"]} start={C.better - 2} end={C.tired + 2} y={CAP_Y} size={92} highlight={GOLD} />
       </>
     );
   };
@@ -354,7 +360,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           "dawn",
           { t0: C.tired, shadow: 30 },
         )}
-        <Caption lines={["WAKING UP", "*EXHAUSTED*"]} start={C.waking - 2} end={C.took - 10} y={CAP_Y + 0.02} size={100} highlight={GOLD} />
+        <Cap lines={["WAKING UP", "*EXHAUSTED*"]} start={C.waking - 2} end={C.took - 10} y={CAP_Y + 0.02} size={100} highlight={GOLD} />
       </>
     );
   };
@@ -430,8 +436,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           { flash: 0.16 * hit(tA, 4) + 0.18 * hit(cutB, 4), flashColor: "#FF7A6A", punch: easePunch(F, cutB, 0.035, 4, 6, 14), shake: shake(F, cutB, { amp: 7, dur: 8, seed: "lb" }) },
         )}
         <AbsoluteFill style={{ background: INK, opacity: e5((F - (C.taking - 4)) / 4) }} />
-        <Caption lines={["HIS NEW *BLACK SUIT*"]} start={C.black - 2} end={C.four + 12} y={CAP_Y} size={96} highlight={GOLD} />
-        <Caption lines={["THE SUIT WAS *ALIVE*"]} start={tA + 1} end={C.taking} y={CAP_Y + 0.02} size={104} highlight="#FF4A3A" />
+        <Cap lines={["HIS NEW *BLACK SUIT*"]} start={C.black - 2} end={C.four + 12} y={CAP_Y} size={96} highlight={GOLD} />
+        <Cap lines={["THE SUIT WAS *ALIVE*"]} start={tA + 1} end={C.taking} y={CAP_Y + 0.02} size={104} highlight="#FF4A3A" />
       </>
     );
   };
@@ -516,8 +522,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           "night",
         )}
         <AbsoluteFill style={{ background: INK, opacity: 1 - e5((F - t0) / 5) }} />
-        <Caption lines={["OUT AT *NIGHT*"]} start={C.night - 3} end={C.slept - 2} y={CAP_Y + 0.05} size={112} highlight={GOLD} />
-        <Caption lines={["WHILE HE *SLEPT*"]} start={C.slept - 1} end={t1} y={CAP_Y + 0.05} size={104} highlight={GOLD} />
+        <Cap lines={["OUT AT *NIGHT*"]} start={C.night - 3} end={C.slept - 2} y={CAP_Y + 0.05} size={112} highlight={GOLD} />
+        <Cap lines={["WHILE HE *SLEPT*"]} start={C.slept - 1} end={t1} y={CAP_Y + 0.05} size={104} highlight={GOLD} />
       </>
     );
   };
@@ -603,8 +609,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           { scan: 0.03, goo: phase === 3 ? 1 : 0, gooY, gooSlam: slam, gooLook: [0.2, -0.2] },
           { flash: 0.85 * hit(tTear, 2.2), flashColor: "#DFF6FF", shake: addShake(F >= tPull + 6 && F < tSnap ? shake(F, Math.floor(F / 2) * 2, { amp: 2.5, dur: 3, seed: `st${Math.floor(F / 2)}` }) : shake(F, tSnap + 1, { amp: 4, dur: 6, seed: "sn" }), F >= cutW + 2 && F < tTear ? shake(F, Math.floor(F / 3) * 3, { amp: 3 + 4 * hitK, dur: 4, seed: `rg${Math.floor(F / 3)}` }) : shake(F, tTear + 5, { amp: 5, dur: 7, seed: "tb" })) },
         )}
-        <Caption lines={["IT WOULDN'T", "*COME OFF*"]} start={C.wouldnt - 2} end={cutR} y={CAP_Y + 0.02} size={104} highlight={GOLD} />
-        <Caption lines={["BLASTED IT OFF", "WITH *SOUND*"]} start={tFire} end={C.bag} y={CAP_Y + 0.02} size={96} highlight="#8AEAFF" />
+        <Cap lines={["IT WOULDN'T", "*COME OFF*"]} start={C.wouldnt - 2} end={cutR} y={CAP_Y + 0.02} size={104} highlight={GOLD} />
+        <Cap lines={["BLASTED IT OFF", "WITH *SOUND*"]} start={tFire} end={C.bag} y={CAP_Y + 0.02} size={96} highlight="#8AEAFF" />
       </>
     );
   };
@@ -712,11 +718,11 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           { goo: 1, gooSlam: slam, gooLook: F < tN ? [1, -0.2] : [1.2, 0], fold: true, scanner: false },
           { flash: 0.08 * hit(C.bag + 6, 3), flashColor: "#FFFFFF", shake: shake(F, C.bag + 6, { amp: 3, dur: 6, seed: "g1" }) },
         )}
-        <Caption lines={["*NO COSTUME*"]} start={tN - 2} end={C.mask - 3} y={CAP_Y} size={112} highlight={GOLD} />
-        <Caption lines={["AND *NO MASK*"]} start={C.mask - 1} end={tT - 6} y={CAP_Y} size={112} highlight={GOLD} />
-        <Caption lines={["A SPARE *UNIFORM*"]} start={C.uniform - 4} end={cutJ} y={CAP_Y} size={96} highlight={GOLD} />
-        {thumb ? null : <Caption lines={["A *PAPER BAG*"]} start={tBg - 2} end={cutM} y={CAP_Y + 0.03} size={108} highlight={GOLD} />}
-        {thumb ? null : <Caption lines={["AND A *KICK ME* SIGN"]} start={C.kick - 2} end={tWhip + 2} y={CAP_Y + 0.05} size={88} highlight="#FF4A3A" />}
+        <Cap lines={["*NO COSTUME*"]} start={tN - 2} end={C.mask - 3} y={CAP_Y} size={112} highlight={GOLD} />
+        <Cap lines={["AND *NO MASK*"]} start={C.mask - 1} end={tT - 6} y={CAP_Y} size={112} highlight={GOLD} />
+        <Cap lines={["A SPARE *UNIFORM*"]} start={C.uniform - 4} end={cutJ} y={CAP_Y} size={96} highlight={GOLD} />
+        {thumb ? null : <Cap lines={["A *PAPER BAG*"]} start={tBg - 2} end={cutM} y={CAP_Y + 0.03} size={108} highlight={GOLD} />}
+        {thumb ? null : <Cap lines={["AND A *KICK ME* SIGN"]} start={C.kick - 2} end={tWhip + 2} y={CAP_Y + 0.05} size={88} highlight="#FF4A3A" />}
       </>
     );
   };
@@ -748,8 +754,8 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
           { goo: 1, gooSlam: slam, gooLook: look, gooY: 1.25 + 0.1 * grow, gooR: 0.36 + 0.1 * grow, gooGrin: grin, fold: true, scanner: false },
           { flash: 0.2 * hit(tV, 4), flashColor: "#FF5A4A", punch: easePunch(F, tV, 0.05, 3, 8, 14), shake: addShake(shake(F, t0 + 6, { amp: 3, dur: 6, seed: "v0" }), shake(F, tV, { amp: 8, dur: 9, seed: "vn" })) },
         )}
-        <Caption lines={["THE SUIT THEY", "*LOCKED UP*"]} start={C.locked - 4} end={C.one - 2} y={CAP_Y + 0.05} size={96} highlight={GOLD} />
-        <Caption lines={["*VENOM*"]} start={tV} end={C.end + 30} y={CAP_Y + 0.06} size={190} highlight="#FF4A3A" />
+        <Cap lines={["THE SUIT THEY", "*LOCKED UP*"]} start={C.locked - 4} end={C.one - 2} y={CAP_Y + 0.05} size={96} highlight={GOLD} />
+        <Cap lines={["*VENOM*"]} start={tV} end={C.end + 30} y={CAP_Y + 0.06} size={190} highlight="#FF4A3A" />
       </>
     );
   };
@@ -770,7 +776,7 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
             {webLine(webHand(pos, SWING, TILT0), ANCHOR)}
           </>,
         )}
-        <Caption lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={C.end - 12} end={C.end + 30} y={CAP_Y} size={104} highlight={GOLD} />
+        <Cap lines={["*SPIDER-MAN* IN", "A PAPER BAG?!"]} start={C.end - 12} end={C.end + 30} y={CAP_Y} size={104} highlight={GOLD} />
       </>
     );
   };
@@ -834,11 +840,11 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string }> = ({ audio = 
         );
       })}
       {/* which comic: stays put through the cuts */}
-      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
-      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
+      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
+      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
       {/* (out of the way while the camera is in close on his chest and mask) */}
-      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #258 (1984)" start={C.blast + FADE + 10} end={C.venomW - 8} />}
-      {thumb ? null : <Chip text="AMAZING SPIDER-MAN #300 (1988)" start={C.venomW + 2} end={C.end - FADE + 2} />}
+      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.blast + FADE + 10} end={C.venomW - 8} />}
+      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #300 (1988)" start={C.venomW + 2} end={C.end - FADE + 2} />}
       {thumb && thumb !== "none" ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.655, 0.775][i % 2]} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />) : null}
       {audio && !thumb ? <Audio src={staticFile("audio/bagman/mix.wav")} /> : null}
     </AbsoluteFill>
