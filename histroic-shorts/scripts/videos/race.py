@@ -25,7 +25,7 @@ def audio(C, FPS):
     t_launch = C["still"] - 14                # Superman goes after him
     effects = [  # one quiet sound per thing you can see, nothing repeated; no whooshes, no laughs (sfx_* are CC0 recordings)
         ("crackle", 1, .13, 0.25, dict(dur=.7)),                               # the lightning coming off the Flash
-        ("pop", C["five"] - 2, .14, 0.2),                                      # the bubble of question marks
+        ("pop", C["five"] - 6, .14, 0.2),                                      # the bubble of question marks
         ("hum", C["first"] + 4, .08, 0.0, dict(dur=S["again"] - S["first"] - .4)),   # the avenue outside the United Nations
         *[("sfx_knock", round(t_go + 7.5 * k), .07, -0.1 + .1 * (k % 2), step) for k in range(4)],   # their first strides off the line
         ("sfx_latch", t_tape1 + 1, .26, 0.0),                                  # the photo finish: the camera
@@ -38,6 +38,7 @@ def audio(C, FPS):
         ("sfx_knock", C["won"] + 8, .1, -0.3, soft),
         ("crackle", t_off - 2, .2, 0.0, dict(dur=.5)),                         # the Flash digs in
         ("sfx_boomhit", t_off, .42, 0.2),                                      # and is gone
+        ("flutter", C["easy"] - 8, .1, 0.4),                                   # the old photograph, blown past him
         ("impact", t_launch, .2, -0.3),                                        # Superman throws himself after him
     ]
 

@@ -459,8 +459,8 @@ const funnelBodyTex = () => {
   cv.height = 256;
   const g = cv.getContext("2d")!;
   const base = g.createLinearGradient(0, 0, 0, 256);
-  base.addColorStop(0, "#2E2250");
-  base.addColorStop(1, "#4A3466");
+  base.addColorStop(0, "#3A2C62");
+  base.addColorStop(1, "#5E4684");
   g.fillStyle = base;
   g.fillRect(0, 0, 512, 256);
   g.setTransform(1, 0, -0.9, 1, 0, 0);
@@ -469,9 +469,9 @@ const funnelBodyTex = () => {
     const w = 8 + 34 * random(`bw${i}`);
     const lite = random(`bl${i}`) > 0.45;
     const gr = g.createLinearGradient(x, 0, x + w, 0);
-    const c = lite ? "150,124,200" : "24,16,44";
+    const c = lite ? "200,176,244" : "24,16,44";
     gr.addColorStop(0, `rgba(${c},0)`);
-    gr.addColorStop(0.5, `rgba(${c},${0.3 + 0.4 * random(`ba${i}`)})`);
+    gr.addColorStop(0.5, `rgba(${c},${0.4 + 0.45 * random(`ba${i}`)})`);
     gr.addColorStop(1, `rgba(${c},0)`);
     g.fillStyle = gr;
     for (const dx of [-512, 0, 512]) g.fillRect(x + dx + 120, 0, w, 256);
@@ -484,7 +484,7 @@ const funnelBodyTex = () => {
   return t;
 };
 const Vortex: React.FC<{ frame: number; k: number; bolts: number }> = ({ frame, k, bolts }) => {
-  const body = useMemo(() => ({ tex: funnelBodyTex(), mat: new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), geo: new THREE.CylinderGeometry(31, 5.5, 96, 40, 1, true), cap: new THREE.CylinderGeometry(52, 31, 10, 40, 1, true) }), []);
+  const body = useMemo(() => ({ tex: funnelBodyTex(), mat: new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), geo: new THREE.CylinderGeometry(31, 5.5, 96, 40, 1, true), cap: new THREE.CylinderGeometry(52, 31, 10, 40, 1, true), debris: new THREE.MeshBasicMaterial({ color: "#1C1230", toneMapped: false, fog: false }) }), []);
   body.mat.map = body.tex;
   body.tex.offset.x = mod(frame * 0.01, 1);
   const layers = useMemo(
@@ -506,6 +506,17 @@ const Vortex: React.FC<{ frame: number; k: number; bolts: number }> = ({ frame, 
         l.tex.offset.x = mod(frame * (0.012 + 0.006 * i) * (i % 2 ? -1 : 1), 1);
         l.mat.opacity = k * (0.3 - i * 0.06);
         return <mesh key={i} geometry={l.geo} material={l.mat} position={[0, 48, 0]} />;
+      })}
+      {/* what it has picked up, going round */}
+      {Array.from({ length: 14 }, (_, i) => {
+        const y = 10 + 74 * random(`dy${i}`);
+        const rr = 5.5 + (25.5 * y) / 96 + 3 + 7 * random(`dr${i}`);
+        const a = i * 0.449 * 2 * Math.PI + frame * (0.045 + 0.03 * random(`ds${i}`));
+        return (
+          <mesh key={`d${i}`} position={[Math.cos(a) * rr, y, Math.sin(a) * rr]} rotation={[a * 1.3, a * 0.7, a]} material={body.debris}>
+            <boxGeometry args={[2.2 + 3.2 * random(`dw${i}`), 0.5, 1.4 + 1.2 * random(`dd${i}`)]} />
+          </mesh>
+        );
       })}
       <Flare at={[0, 5, 0]} size={30} color="#B890F0" power={0.7 * k} k={0.6} />
       {bolts > 0.05
