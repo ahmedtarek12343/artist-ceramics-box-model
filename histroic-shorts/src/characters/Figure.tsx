@@ -79,6 +79,9 @@ export type Pose = {
   /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
   armRFront?: boolean;
   armLFront?: boolean;
+  /** Extra pairs of arms (Spider-Man's six-arm story), each mounted at spine height `t` (0 hip .. 0.9 the real
+   *  shoulders) and `w` of the shoulder width out. Front view only; they come out of the sides, behind the torso. */
+  extra?: { t: number; w?: number; armR: [number, number]; armL: [number, number]; handR?: number; handL?: number }[];
 };
 
 export type Look = {
@@ -204,8 +207,8 @@ export const solve = (pose: Pose) => {
   const up = (p: Pt): Pt => [p[0], p[1] + hipY];
   const hip: Pt = [0, hipY];
   const sp = (x: number, t: number): Pt => add(hip, rot([x, t * B.spine], -lean));
-  const armPts = (off: number, [u, f]: [number, number], hand?: number) => {
-    const sh = sp(off, 0.9);
+  const armPts = (off: number, [u, f]: [number, number], hand?: number, t = 0.9) => {
+    const sh = sp(off, t);
     const el = reach(sh, u, B.upper);
     const ha = reach(el, f, B.fore);
     return { sh, el, ha, tip: reach(ha, hand ?? f, 0.13) };
@@ -220,6 +223,7 @@ export const solve = (pose: Pose) => {
     legL: { hip: up(Lg.hip), knee: up(Lg.knee), ankle: up(Lg.ankle), toe: up(Lg.toe) },
     armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)], pose.handR),
     armL: armPts(-sw, pose.armL ?? [lerp(-12, 0, view), lerp(-6, 14, view)], pose.handL),
+    extra: (pose.extra ?? []).map((e) => ({ R: armPts(sw * (e.w ?? 0.62), e.armR, e.handR, e.t), L: armPts(-sw * (e.w ?? 0.62), e.armL, e.handL, e.t) })),
   };
 };
 
@@ -266,12 +270,11 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       look.kind !== "civ" && !mono ? detail(limb(reach(L.knee, 0, 0), add(L.knee, [(L.ankle[0] - L.knee[0]) * 0.16, (L.ankle[1] - L.knee[1]) * 0.16]), 0.09 * b, 0.086 * b, 0, calfSide * 0.1), c(look.leg), `${key}cuff`) : null,
     ];
   };
-  const armParts = (A: typeof S.armR, key: string, far: boolean) => {
+  const armParts = (A: typeof S.armR, key: string, far: boolean, th = key === "aR" ? -1 : 1) => {
     const c = (x: string) => (far && side ? dark(x, 0.34) : tone(x));
     // a drawn hand: palm, closed fingers and a thumb on the body side, pointing where the forearm points
     const hl = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1;
     const hu: Pt = [(A.tip[0] - A.ha[0]) / hl, (A.tip[1] - A.ha[1]) / hl];
-    const th = key === "aR" ? -1 : 1;
     const hp = (along: number, across: number): Pt => [A.ha[0] + hu[0] * along - hu[1] * across, A.ha[1] + hu[1] * along + hu[0] * across];
     const handPts: Pt[] = [hp(-0.02, -th * 0.042), hp(0.05, -th * 0.056), hp(0.12, -th * 0.054), hp(0.175, -th * 0.044), hp(0.2, -th * 0.022), hp(0.205, 0), hp(0.2, th * 0.022), hp(0.175, th * 0.044), hp(0.12, th * 0.054), hp(0.1, th * 0.06), hp(0.115, th * 0.092), hp(0.085, th * 0.102), hp(0.035, th * 0.06), hp(-0.02, th * 0.042)];
     return [
@@ -432,6 +435,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         {side ? null : legParts(S.legR, "lR", false)}
         {!side && !frontL ? armParts(S.armL, "aL", true) : null}
         {!side && !frontR ? armParts(S.armR, "aR", false) : null}
+        {side ? null : S.extra.flatMap((e, i) => [...armParts(e.L, `x${i}L`, false, 1), ...armParts(e.R, `x${i}R`, false, -1)])}
         {far ? far(ctx) : null}
         {look.skirt ? shape([S.sp(-0.2, 0.22), S.sp(0.2, 0.22), S.sp(0.3, -0.42), S.sp(-0.3, -0.42)], tone(look.skirt), "skirt", { smoothing: 1 }) : null}
         {shape(torsoPts, tone(look.torso), "torso")}

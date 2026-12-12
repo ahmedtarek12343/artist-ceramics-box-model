@@ -1356,6 +1356,13 @@ const spClassic = (c: FigureCtx): React.ReactNode[] => {
   }
   out.push(...limbLight(c, SP_BLUE, SP_RED, SP_RED, SP_RED), ...boots(c, SP_RED));
   for (const k of ["armL", "armR"] as const) out.push(...spWebLimb(c, S[k].sh, S[k].el, 0.075, 0.05, `sp-wu${k}`, SP_WEB, 3), ...spWebLimb(c, S[k].el, S[k].ha, 0.055, 0.038, `sp-wf${k}`, SP_WEB, 3));
+  // the extra arms (behind the torso): web from where they leave the body
+  S.extra.forEach((e, i) => {
+    for (const [k, A] of [["L", e.L], ["R", e.R]] as const) {
+      const out0: Pt = [A.sh[0] + (A.el[0] - A.sh[0]) * 0.45, A.sh[1] + (A.el[1] - A.sh[1]) * 0.45];
+      out.push(...spWebLimb(c, out0, A.el, 0.062, 0.05, `sp-xu${i}${k}`, SP_WEB, 2), ...spWebLimb(c, A.el, A.ha, 0.055, 0.038, `sp-xf${i}${k}`, SP_WEB, 3));
+    }
+  });
   for (const k of ["legL", "legR"] as const) out.push(...spWebLimb(c, S[k].knee, S[k].ankle, 0.066, 0.042, `sp-wl${k}`, SP_WEB, 3));
   out.push(...spider(c, fp(c, 0, 0.745), 0.085, "#14101A", "sp-em"));
   return out;

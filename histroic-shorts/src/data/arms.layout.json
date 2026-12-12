@@ -1,0 +1,9 @@
+{
+  "_": "Peter's room, shared by SpideyArms.tsx (the cards and camera) and blender/arms/room.py (the set). three.js units, 1.6 to a metre; the back wall (with the window) is at z = -4.16.",
+  "K": 1.6,
+  "seat": [-1.95, 0, -1.78],
+  "seatH": 0.96,
+  "standDesk": [0.72, 0, -2.86],
+  "flask": [1.36, 1.2, -3.26],
+  "photo": [2.25, 1.2, -3.55]
+}

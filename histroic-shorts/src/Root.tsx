@@ -31,6 +31,7 @@ import { BatCast } from "./scenes/BatCast";
 import { SuitsCast } from "./scenes/SuitsCast";
 import { FlashRace, RACE_TOTAL_FRAMES } from "./scenes/FlashRace";
 import { RaceCast } from "./scenes/RaceCast";
+import { ARMS_TEST_FRAMES, SpideyArms } from "./scenes/SpideyArms";
 import { NewCast } from "./scenes/NewCast";
 import { SpideySuits, SUITS_TOTAL_FRAMES } from "./scenes/SpideySuits";
 import { BagMan, BAGMAN_TOTAL_FRAMES } from "./scenes/BagMan";
@@ -68,6 +69,7 @@ export const Root: React.FC = () => (
     <Composition id="SpideySuits" component={SpideySuits} durationInFrames={SUITS_TOTAL_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast" component={SuitsCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="FlashRace" component={FlashRace} durationInFrames={RACE_TOTAL_FRAMES} fps={30} width={1080} height={1920} defaultProps={{ audio: false }} />
+    <Composition id="SpideyArms" component={SpideyArms} durationInFrames={ARMS_TEST_FRAMES} fps={30} width={1080} height={1920} defaultProps={{}} />
     <Composition id="RaceCast" component={RaceCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="RaceCast2" component={RaceCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="RaceCast3" component={RaceCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />

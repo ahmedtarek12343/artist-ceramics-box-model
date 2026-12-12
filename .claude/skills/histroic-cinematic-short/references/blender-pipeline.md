@@ -47,3 +47,21 @@ building any Blender scene.
   effects.
 - **Relative output paths** in a Blender script land on the drive root (`C:\out`). Make every path absolute.
 - **Lumpy low-poly rocks** under motion blur read as floating blobs. Model rocks properly or leave them out.
+
+## The shared kit (from the six-arms test, December 2026)
+
+- `histroic-shorts/blender/lib/kit.py` holds what every set needs: args, EEVEE setup, materials (`mat`, `emissive`,
+  numpy `image`), geometry built to real size (`box` bevelled by default, `cyl`, `ball`, `lathe` for turned glass and
+  lamps, `grid` with a height function for cloth, quilts and curtains), `light`, `sun`, `sky`, `haze`,
+  `camera_from_capture`, `key_prop` (a prop the card holds, from `CAPPROP` logs) and `card_shadows`.
+  A set script (`blender/arms/room.py`) only builds its place.
+- Layout numbers that both sides need (where he sits, the desk, the flask) live in one JSON file
+  (`src/data/arms.layout.json`), read by the scene file and the set script. Never type them twice.
+- Pass frame ranges come from the cue file (`blender/arms/passes.sh`), never typed in.
+- Remotion names sequence frames `element-000.png` (padded to the frame count's digits).
+- Mistakes made: a wall put behind the windows "for the outside" blocked the view out (cut openings, or leave it out).
+  Refracting glass (transmission) hid the liquid inside a flask. Small glassware uses blended alpha (about 0.22).
+  A morning room with sun 5, haze 0.018 and window fills at 180 W washed out to cream; sun 3.2, haze 0.007 and
+  fills at 70 W hold colour.
+- A seated card seen from the front reads as standing unless the knees spread (`legR [34, 2]`, `thighK` about 0.38) and
+  the camera is a little above the hips.

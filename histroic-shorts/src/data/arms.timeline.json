@@ -1,0 +1,467 @@
+{
+ "placeholder": true,
+ "fps": 30,
+ "cues": {
+  "six": 56,
+  "arms": 67,
+  "himself": 129,
+  "want": 148,
+  "gwen": 210,
+  "formula": 262,
+  "powers": 324,
+  "drank": 345,
+  "untested": 365,
+  "turn": 385,
+  "end": 1090
+ },
+ "lines": [
+  {
+   "id": "hook",
+   "text": "Spider-Man once woke up with six arms, and he did it to himself.",
+   "start": 0.15,
+   "end": 4.633,
+   "words": [
+    {
+     "w": "Spider-Man",
+     "t": 0.15
+    },
+    {
+     "w": "once",
+     "t": 0.495
+    },
+    {
+     "w": "woke",
+     "t": 0.84
+    },
+    {
+     "w": "up",
+     "t": 1.184
+    },
+    {
+     "w": "with",
+     "t": 1.529
+    },
+    {
+     "w": "six",
+     "t": 1.874
+    },
+    {
+     "w": "arms",
+     "t": 2.219
+    },
+    {
+     "w": "and",
+     "t": 2.564
+    },
+    {
+     "w": "he",
+     "t": 2.909
+    },
+    {
+     "w": "did",
+     "t": 3.253
+    },
+    {
+     "w": "it",
+     "t": 3.598
+    },
+    {
+     "w": "to",
+     "t": 3.943
+    },
+    {
+     "w": "himself",
+     "t": 4.288
+    }
+   ]
+  },
+  {
+   "id": "want",
+   "text": "He wanted a normal life with Gwen, so he made a formula to get rid of his powers and drank it untested.",
+   "start": 4.933,
+   "end": 12.519,
+   "words": [
+    {
+     "w": "He",
+     "t": 4.933
+    },
+    {
+     "w": "wanted",
+     "t": 5.278
+    },
+    {
+     "w": "a",
+     "t": 5.622
+    },
+    {
+     "w": "normal",
+     "t": 5.967
+    },
+    {
+     "w": "life",
+     "t": 6.312
+    },
+    {
+     "w": "with",
+     "t": 6.657
+    },
+    {
+     "w": "Gwen",
+     "t": 7.002
+    },
+    {
+     "w": "so",
+     "t": 7.347
+    },
+    {
+     "w": "he",
+     "t": 7.691
+    },
+    {
+     "w": "made",
+     "t": 8.036
+    },
+    {
+     "w": "a",
+     "t": 8.381
+    },
+    {
+     "w": "formula",
+     "t": 8.726
+    },
+    {
+     "w": "to",
+     "t": 9.071
+    },
+    {
+     "w": "get",
+     "t": 9.416
+    },
+    {
+     "w": "rid",
+     "t": 9.76
+    },
+    {
+     "w": "of",
+     "t": 10.105
+    },
+    {
+     "w": "his",
+     "t": 10.45
+    },
+    {
+     "w": "powers",
+     "t": 10.795
+    },
+    {
+     "w": "and",
+     "t": 11.14
+    },
+    {
+     "w": "drank",
+     "t": 11.484
+    },
+    {
+     "w": "it",
+     "t": 11.829
+    },
+    {
+     "w": "untested",
+     "t": 12.174
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "text": "But it gave him four extra arms, so he hid at Doctor Connors' house to find a cure.",
+   "start": 12.819,
+   "end": 19.026,
+   "words": [
+    {
+     "w": "But",
+     "t": 12.819
+    },
+    {
+     "w": "it",
+     "t": 13.164
+    },
+    {
+     "w": "gave",
+     "t": 13.509
+    },
+    {
+     "w": "him",
+     "t": 13.853
+    },
+    {
+     "w": "four",
+     "t": 14.198
+    },
+    {
+     "w": "extra",
+     "t": 14.543
+    },
+    {
+     "w": "arms",
+     "t": 14.888
+    },
+    {
+     "w": "so",
+     "t": 15.233
+    },
+    {
+     "w": "he",
+     "t": 15.578
+    },
+    {
+     "w": "hid",
+     "t": 15.922
+    },
+    {
+     "w": "at",
+     "t": 16.267
+    },
+    {
+     "w": "Doctor",
+     "t": 16.612
+    },
+    {
+     "w": "Connors'",
+     "t": 16.957
+    },
+    {
+     "w": "house",
+     "t": 17.302
+    },
+    {
+     "w": "to",
+     "t": 17.647
+    },
+    {
+     "w": "find",
+     "t": 17.991
+    },
+    {
+     "w": "a",
+     "t": 18.336
+    },
+    {
+     "w": "cure",
+     "t": 18.681
+    }
+   ]
+  },
+  {
+   "id": "vamp",
+   "text": "But a living vampire called Morbius got there first.",
+   "start": 19.326,
+   "end": 22.429,
+   "words": [
+    {
+     "w": "But",
+     "t": 19.326
+    },
+    {
+     "w": "a",
+     "t": 19.671
+    },
+    {
+     "w": "living",
+     "t": 20.016
+    },
+    {
+     "w": "vampire",
+     "t": 20.36
+    },
+    {
+     "w": "called",
+     "t": 20.705
+    },
+    {
+     "w": "Morbius",
+     "t": 21.05
+    },
+    {
+     "w": "got",
+     "t": 21.395
+    },
+    {
+     "w": "there",
+     "t": 21.74
+    },
+    {
+     "w": "first",
+     "t": 22.084
+    }
+   ]
+  },
+  {
+   "id": "lizard",
+   "text": "So the shock turned Connors into the Lizard.",
+   "start": 22.729,
+   "end": 25.488,
+   "words": [
+    {
+     "w": "So",
+     "t": 22.729
+    },
+    {
+     "w": "the",
+     "t": 23.074
+    },
+    {
+     "w": "shock",
+     "t": 23.419
+    },
+    {
+     "w": "turned",
+     "t": 23.764
+    },
+    {
+     "w": "Connors",
+     "t": 24.109
+    },
+    {
+     "w": "into",
+     "t": 24.453
+    },
+    {
+     "w": "the",
+     "t": 24.798
+    },
+    {
+     "w": "Lizard",
+     "t": 25.143
+    }
+   ]
+  },
+  {
+   "id": "cure",
+   "text": "But the cure was in the vampire's blood, and it gave Peter his two arms back.",
+   "start": 25.788,
+   "end": 31.305,
+   "words": [
+    {
+     "w": "But",
+     "t": 25.788
+    },
+    {
+     "w": "the",
+     "t": 26.133
+    },
+    {
+     "w": "cure",
+     "t": 26.478
+    },
+    {
+     "w": "was",
+     "t": 26.822
+    },
+    {
+     "w": "in",
+     "t": 27.167
+    },
+    {
+     "w": "the",
+     "t": 27.512
+    },
+    {
+     "w": "vampire's",
+     "t": 27.857
+    },
+    {
+     "w": "blood",
+     "t": 28.202
+    },
+    {
+     "w": "and",
+     "t": 28.547
+    },
+    {
+     "w": "it",
+     "t": 28.891
+    },
+    {
+     "w": "gave",
+     "t": 29.236
+    },
+    {
+     "w": "Peter",
+     "t": 29.581
+    },
+    {
+     "w": "his",
+     "t": 29.926
+    },
+    {
+     "w": "two",
+     "t": 30.271
+    },
+    {
+     "w": "arms",
+     "t": 30.616
+    },
+    {
+     "w": "back",
+     "t": 30.96
+    }
+   ]
+  },
+  {
+   "id": "ask",
+   "text": "So would you keep the six arms, or go back to two?",
+   "start": 31.605,
+   "end": 35.743,
+   "words": [
+    {
+     "w": "So",
+     "t": 31.605
+    },
+    {
+     "w": "would",
+     "t": 31.95
+    },
+    {
+     "w": "you",
+     "t": 32.295
+    },
+    {
+     "w": "keep",
+     "t": 32.64
+    },
+    {
+     "w": "the",
+     "t": 32.984
+    },
+    {
+     "w": "six",
+     "t": 33.329
+    },
+    {
+     "w": "arms",
+     "t": 33.674
+    },
+    {
+     "w": "or",
+     "t": 34.019
+    },
+    {
+     "w": "go",
+     "t": 34.364
+    },
+    {
+     "w": "back",
+     "t": 34.709
+    },
+    {
+     "w": "to",
+     "t": 35.053
+    },
+    {
+     "w": "two",
+     "t": 35.398
+    }
+   ]
+  }
+ ]
+}
