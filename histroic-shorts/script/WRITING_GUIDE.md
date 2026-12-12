@@ -398,3 +398,19 @@ Every Short tells one comic story. Lists and explainers are out: a viewer can le
 - Answer the first question only in the last three seconds. Anything that answers it earlier gets cut or moved.
 - The last line should make the first line worth hearing again, so the loop pays off.
 - Keep it honest: the gap must be real and the answer must be true to the comic.
+
+---
+
+14. THE COMMENT QUESTION
+
+(Added December 12, 2026. The channel owner asked for scripts that bring comments, after a Short that got
+hundreds of likes and none: it ended on a statement, with its question only in the description. The method below
+was proposed in that session and not objected to; change it if the owner says otherwise.)
+
+- The last line is spoken and on screen, and it gives the viewer two sides to pick from, or asks for one name.
+  It has to be answerable in a word or two.
+- It comes after the answer to the opening gap, takes about a second and a half, and must still let the Short
+  loop into its first line.
+- It is specific to this story (section 10 still applies: no "could you handle it?").
+- An opinion people will argue with is fine. A wrong fact planted to be corrected is not.
+- One question per video.
