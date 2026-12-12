@@ -227,18 +227,22 @@ const SUP_OFF: V3 = [-0.45, 0.12, 0];
 const READY: Pose = { view: 1, lean: 24, head: -18, armR: [-34, 44], armL: [38, 118], legR: [30, -6], legL: [-26, -50], footL: 30 };
 const STAND: Pose = { view: 1, lean: 2, head: 0, armR: [6, 16], armL: [-4, 10], legR: [8, 0], legL: [-8, -12], footL: 0 };
 
-export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number; tcam?: Omit<Orb, "f">; ty?: number }> = ({ audio = true, thumb, at, tcam, ty = 0.655 }) => {
+export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number; tcam?: Omit<Orb, "f">; ty?: number; stage?: Record<string, unknown> }> = ({ audio = true, thumb, at, tcam, ty = 0.655, stage }) => {
   const liveFrame = useCurrentFrame();
   const F = at ?? (thumb ? 0 : liveFrame);
   const { fps, width: w, height: h } = useVideoConfig();
   const boil = boilStep(F);
   const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={onTwos(F)} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `rot` turns it in its own plane (a flying figure is a standing one turned). */
+  // A card stacks its parts in thin layers with the outline behind them all, about 0.18 deep. Seen from the side
+  // (the hook's camera is 8 to 26 degrees round) the outline slid out from under the body as a black double edge.
+  // A quarter of the depth keeps the same drawing order and keeps the outline under the body.
+  const CARD_DEPTH = 0.25;
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number; rot?: number; sx?: number } = {}) => {
     const { sc = 1, sq = 0, rot = 0, sx = 1, ...rest } = p;
     return (
       <Casts key={`${who}-${rest.name ?? ""}`}>
-        <group position={at} rotation={[0, 0, rot]} scale={[sc * sx * (1 + 0.6 * sq), sc * (1 - sq), sc]}>
+        <group position={at} rotation={[0, 0, rot]} scale={[sc * sx * (1 + 0.6 * sq), sc * (1 - sq), sc * CARD_DEPTH]}>
           {HR(who, rest)}
         </group>
       </Casts>
@@ -403,7 +407,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
             <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
           </>,
           {},
-          {},
+          stage ?? {},
         )}
         {thumb ? null : <SpeechBubble lines={["? ? ? ? ?"]} x={mouth[0] - 0.06 * w} y={mouth[1] - 0.19 * h} tailTo={[mouth[0] - 0.04 * w, mouth[1] - 0.02 * h]} start={D0} end={PUSH0 + 4} size={76} />}
       </>

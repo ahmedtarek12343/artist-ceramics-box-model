@@ -217,3 +217,11 @@ same face, same size and spot, at the 1967 start line, then pulls back past the 
   run against forward run), so any match on him would ghost; Superman faced right in both.
 - Match the head's tilt with camera roll, computed from the two poses (screen tilt = head tilt minus roll), and
   keep the face high in frame so the captions sit on the chest, never on the face.
+
+### Flash race, thumbnail: "no text, and fix the Flash's shadow, the black outline on him"
+
+The owner picked the backwards-run thumbnail without text. The "shadow" was the card's outline sliding out from
+under the body: a hero card stacks its parts about 0.18 deep with every outline behind them all, so a camera 8 to 26
+degrees round the card shows the outline as a black double edge beside the face and hands (also in the video's
+hook). Fix: squash the card's depth (`CARD_DEPTH = 0.25` on the z scale in `man()`); the drawing order stays, the
+outline stays under the body. Check any side-angle camera on a card for this at full size.
