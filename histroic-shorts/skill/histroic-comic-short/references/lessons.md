@@ -164,3 +164,14 @@ Said by the channel owner after the full render and the first thumbnails:
   video". Before animating, look up what physically happens in that comic and build the beats from it and from
   the script (here: the Sentry pins the Hulk under a storm of power, the Hulk walks through it, they trade blows
   until both drop). Do not copy a previous video's choreography, camera path or effects pattern.
+
+## Analytics: the Bag-Man Short (December 12, 2026, about eleven hours after posting)
+
+"Why Spider-Man Once Wore a Paper Bag on His Head", 35 s, the STAY formula with a looping ending.
+
+- 37.6K views and still accelerating (5.5K in the last hour, almost all from the Shorts feed).
+- **85.7% stayed to watch, 14.3% swiped away.** The first Short had 53.6% stayed. The opening was one big figure
+  already in motion, with the strange result as the first line.
+- 456 likes, 83 subscribers, 205 watch hours (roughly 20 seconds a view on a 35-second video).
+- **No comments.** The script ended on a statement and the question was only in the description. This is why
+  the writing guide has section 14.
