@@ -189,3 +189,17 @@ Said by the channel owner after the full render and the first thumbnails:
   line: stay on the running pose and move the camera in instead.
 - **"The black background text that keeps appearing is bad, remove it."** No boxed text tags on the picture (the
   two sides of the comment question were shown as black labels). The word captions already carry the question.
+
+### Flash race, preview v3: "the transitions can be better, take reference from the video I sent and the Fantastic Four video"
+
+v3 changed place with plain cross-fades between unrelated frames and cut between angles inside the storm. The
+Fantastic Four (Bag-Man) Short never does either: it pushes into the black of his mask and comes out in the night,
+flies to the 4 on the building and dissolves to the 4 on the wall, changes the light around him in place, and goes
+out through the window's sky. v4 rebuilt every join that way, a different one each time:
+
+- into the red of the Flash's suit, out of the red of his suit in 1967 (through a colour);
+- the photo finish comes back to life and the city turns into the desert round the same run (same stride
+  function and the same camera keys on both sides, so the dissolve shows no ghost);
+- up into the desert sky, down out of the storm's sky past the twister (sky match);
+- one camera handed from shot to shot inside the storm: no cuts, a glide, a push-in for the line, a pull-back
+  when he leaves. Whoever is in frame drifts out as the camera closes in, never pops.
