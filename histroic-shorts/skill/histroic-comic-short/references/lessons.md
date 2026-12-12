@@ -203,3 +203,17 @@ out through the window's sky. v4 rebuilt every join that way, a different one ea
 - up into the desert sky, down out of the storm's sky past the twister (sky match);
 - one camera handed from shot to shot inside the storm: no cuts, a glide, a push-in for the line, a pull-back
   when he leaves. Whoever is in frame drifts out as the camera closes in, never pops.
+
+### Flash race, preview v4: "all good except the first transition, its bad"
+
+Every join was approved except the push into the red of the Flash's suit. It ended on about 20 frames of a plain
+red wall (nothing to look at, a near-blank frame), then swung out fast past half a Flash. v5 replaces it with a face
+match: after the bubble the camera pushes onto Superman's face as he slows and his look hardens, and dissolves to the
+same face, same size and spot, at the 1967 start line, then pulls back past the CHARITY RACE banner. Lessons:
+
+- A push "through a colour" only works when the colour is a dark, flat shape (a mask, a night sky) and lasts a few
+  frames. A bright costume fills the frame with a wall and reads as a mistake. Push onto a face or an emblem instead.
+- Match on a character who faces the same way in both shots. The Flash was mirrored between the scenes (backwards
+  run against forward run), so any match on him would ghost; Superman faced right in both.
+- Match the head's tilt with camera roll, computed from the two poses (screen tilt = head tilt minus roll), and
+  keep the face high in frame so the captions sit on the chest, never on the face.
