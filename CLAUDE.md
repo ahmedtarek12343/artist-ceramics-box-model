@@ -1,15 +1,77 @@
 # Histroic Shorts: standing rules
 
-## Before writing or editing ANY script (even a first pitch draft)
+The channel owner has sent guides and notes over many sessions. They live in this repo. This page is loaded at the
+start of every session: it says which guide to read before which kind of work, and repeats the rules that get
+forgotten. The guides are not optional, and "I didn't open it this session" is not an excuse.
 
-Read `histroic-shorts/script/WRITING_GUIDE.md` in full and run its section 12 checks on the draft before
-showing it. It is the channel owner's guide and it is not optional. The parts that get forgotten most:
+The project is in `histroic-shorts/`. Run commands from that folder.
 
-- Sound like a person telling a friend the story. No trailer voice, no stock suspense phrases, no fake contrasts,
-  no chopped-up tiny sentences for drama, no ellipses, no em dashes.
+## Which guide to read first
+
+| Before you... | Read in full |
+|---|---|
+| write, pitch or edit ANY script, hook, title or description | `histroic-shorts/script/WRITING_GUIDE.md` (the owner's own guide), then `.claude/skills/histroic-cinematic-short/references/script-format.md` |
+| start a new Short, or re-time one to a new recording | `.claude/skills/histroic-cinematic-short/SKILL.md` and its `references/pipeline.md` |
+| animate or pose anyone | `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
+| move the camera, cut, dissolve, place captions | `.claude/skills/histroic-cinematic-short/references/camera-and-transitions.md` |
+| build or light a set | `.claude/skills/histroic-cinematic-short/references/sets-and-light.md` |
+| add or change a character | `.claude/skills/histroic-hero-cards/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/characters.md` |
+| choose sounds, thumbnails, pacing, or wonder what they liked before | `histroic-shorts/skill/histroic-comic-short/references/lessons.md` (their feedback, video by video) |
+
+When the owner gives a new rule, write it into the guide it belongs to and, if it is the kind that gets forgotten,
+add a line here. Commit and push it in the same turn.
+
+## Scripts (the ones that keep getting broken)
+
+- Sound like a person telling a friend the story. No trailer voice, no stock suspense phrases ("but here's the
+  thing"), no fake contrasts ("it's not X, it's Y"), no chopped-up tiny sentences for drama, no ellipses, no em
+  dashes, no generic endings ("could you handle it?").
 - Years and numbers are written the way they are spoken ("back in nineteen sixty-seven"), only when the year
-  matters, and never as a row of "In [year]" sentences.
-- The STAY formula (section 13): one comic story, one gap opened in the first two seconds, beats joined with
-  "but" or "so", and the answer held back until the last three seconds. The hook must not give the answer away.
-- The comment question (section 14): the last line gives viewers two sides to pick from.
-- Facts are checked against sources before the script is shown; anything unconfirmed is flagged.
+  matters, never as a row of "In [year]" sentences.
+- 25 to 35 seconds, about 75 to 95 words, five to seven lines, one line per scene.
+- The STAY formula (guide section 13): one comic story, never a list. One gap opened in the first two seconds.
+  Follow one character who wants something. Beats joined with "but" or "so", never "and" or "also". A second,
+  smaller question in the middle. The answer held back until the last three seconds: the hook must not give it away.
+  The last line makes the first worth hearing again, so the loop pays off.
+- The comment question (section 14): the last line, spoken and on screen, gives two sides to pick from.
+- Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
+  labelled. Never the word "god"; ask before other loaded words. No gore.
+- Run the guide's section 12 checks on the draft before showing it.
+- Send: the script in one copyable block, recording notes, what was checked, what was not confirmed.
+
+## Order of work
+
+Script, then the owner's own voice recording, then scenes, then check stills, then a low-quality preview, then
+notes, and a full render only when they say so. Then thumbnail, title, description. They pay for every render.
+
+- A placeholder voice only when they ask for one.
+- Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly.
+- Never hard-code a frame number for a story beat: take it from a cue, so a new recording re-times the video.
+- Do not call something done from reading the code. Look at rendered frames, and report what is still wrong.
+- You cannot hear audio or watch playback. Say so every time a preview goes out.
+- Short answers. Read a terse note, say in one line how you understood it, act, keep it reversible.
+
+## Picture
+
+- Frame 0 is one big, simple image with the action already happening; the first word starts at once.
+- The cast stays the cast: never hide characters, swap them for placeholders or redesign them without asking.
+  A new character gets a look test on the real set, and a yes, before scenes are built.
+- No mascot or host. No T-poses, no silhouette or block characters, no limbs clipping through bodies or props,
+  no arms or hands drawn over a body or face by accident. Hands stay clear of set pieces they are not holding.
+- Faces big; characters look the same in every shot. No dead black or near-blank frames.
+- Captions and labels never sit over a face, and stay out of the top corners and the bottom fifth.
+- Nothing may pop in or out of a shot: if someone is in frame when a shot ends, they leave it or the cut hides it.
+- Anything inside a container stays inside it. Screens that must be read stay up long enough to read (a second
+  or more), not half a second.
+- A change of place or time is a camera move or a short dissolve on a shape the two shots share. Aim a push-in
+  at something worth looking at, in focus.
+- Something new happens every one to two seconds; a stretch where nothing happens gets sent back.
+- A new place, new action and a new thumbnail picture for every video. Never copy an earlier video's choreography.
+- The last frame meets the first so the Short loops.
+
+## Sound
+
+- No whooshes. Quiet effects. Every sound has a source on screen. No laughter.
+- One quiet sound per visible thing; do not repeat the same effect over and over.
+- No square waves, bare high tones or bright noise bursts. Music changes with the story.
+- Processing never changes the length of a spoken line.

@@ -64,6 +64,13 @@ These came from their notes on earlier versions. Each one fixed a real complaint
 - **Facts are verified; rumours are labelled.** Tell the owner which facts you could not confirm.
 - **No gore. Never the word "god".** No mascot or host character.
 - **The last frame meets the first** so the Short loops.
+- **Nothing pops in or out of a shot.** A character in frame at the end of a shot leaves it, or the cut hides it.
+  (A whip past the Human Torch made him fill the frame and vanish.)
+- **A screen that must be read stays up for a second or more.** Half a second was "too fast".
+- **Anything in a container stays inside it**, including when it grows or lunges.
+- **Aim a push-in at something worth looking at, in focus.** A push into the corner of a window pane was sent back.
+- **No stretch where nothing happens.** Something new every one to two seconds.
+- **Scripts end on a comment question** (writing guide, section 14).
 - **Short answers.** Read a terse note, say in one line how you understood it, act, and keep it reversible.
 
 ## Things that go wrong

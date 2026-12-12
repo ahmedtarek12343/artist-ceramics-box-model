@@ -15,6 +15,8 @@ plus the file format.
 - Answer the first question only in the last three seconds.
 - The last line should make the first line worth hearing again, so the loop pays off.
 - The gap must be real and the answer true to the source.
+- **End on a comment question** (guide section 14): the last line, spoken and on screen, gives two sides to pick
+  from or asks for one name. It comes after the answer and still lets the Short loop.
 
 ## Voice
 
