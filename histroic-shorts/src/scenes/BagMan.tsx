@@ -168,7 +168,8 @@ const WordCaps: React.FC<{ y?: number; size?: number; mute?: [number, number][] 
 };
 const Chp: React.FC<React.ComponentProps<typeof Chip>> = (p) => (SETS ? null : <Chip {...p} />);
 /** `caps`: "words" follows the voice word by word; "keys" is the earlier set of key-phrase captions. */
-export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"; caps?: "words" | "keys" }> = ({ audio = true, thumb, check, caps = "words" }) => {
+export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"; caps?: "words" | "keys"; chips?: boolean }> = ({ audio = true, thumb, check, caps = "words", chips = false }) => {
+  // (chips: the "which comic" label at the top of the frame. Off: the owner asked for it gone)
   /** check "world": sets, light and camera only (a look test; not registered as a composition). */
   const sets = check === "world";
   SETS = !!check;
@@ -956,11 +957,11 @@ export const BagMan: React.FC<{ audio?: boolean; thumb?: string; check?: "world"
       {/* the voice, word by word; nothing over the black between the lab and the night */}
       {thumb || caps !== "words" ? null : <WordCaps />}
       {/* which comic: stays put through the cuts */}
-      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
-      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
+      {thumb || !chips ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.black + FADE + 16} end={C.taking - 9} />}
+      {thumb || !chips ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.taking + 14} end={C.blast - 15} />}
       {/* (out of the way while the camera is in close on his chest and mask) */}
-      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.blast + FADE + 10} end={C.venomW - 8} />}
-      {thumb ? null : <Chp text="AMAZING SPIDER-MAN #300 (1988)" start={C.venomW + 2} end={T_OUT - 14} />}
+      {thumb || !chips ? null : <Chp text="AMAZING SPIDER-MAN #258 (1984)" start={C.blast + FADE + 10} end={C.venomW - 8} />}
+      {thumb || !chips ? null : <Chp text="AMAZING SPIDER-MAN #300 (1988)" start={C.venomW + 2} end={T_OUT - 14} />}
       {thumb && thumb !== "none" ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.655, 0.775][i % 2]} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />) : null}
       {audio && !thumb ? <Audio src={staticFile("audio/bagman/mix.wav")} /> : null}
     </AbsoluteFill>
