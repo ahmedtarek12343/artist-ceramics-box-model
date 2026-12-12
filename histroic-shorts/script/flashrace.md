@@ -16,7 +16,7 @@ ON-SCREEN: 5 WORDS
 VISUAL: Superman flat out, straining; the Flash just ahead of him, looking back over his shoulder, relaxed.
 
 [CONTEXT 0:05]
-VO: Their first race was a charity run for the United Nations back in nineteen sixty-seven, but it ended in a tie.
+VO: Their first race was a charity run back in nineteen sixty-seven, but it ended in a tie.
 ON-SCREEN: TIE
 VISUAL: A start line in front of the United Nations building; both cross the tape together.
 
@@ -29,7 +29,7 @@ VO: Then one day the Flash ran at something that could kill him, so Superman cha
 VISUAL: The Flash running into a storm of lightning; Superman drops in behind him and closes.
 
 [ESCALATION 0:20]
-VO: He even reminded the Flash that he'd won some of those races.
+VO: He even reminded him he'd won some of those races.
 VISUAL: Superman alongside, talking, sure of himself.
 
 [TWIST 0:24]
