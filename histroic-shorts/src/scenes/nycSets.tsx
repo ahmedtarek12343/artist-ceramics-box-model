@@ -24,12 +24,12 @@ export const BAX_FOUR_R = 7;
 export const BUGLE_AT: V3 = [21, 8.7, -29.5];
 
 // ------------------------------------------------------------------ a small mesh builder
-type Bucket = "matte" | "gloss" | "glass" | "lit" | "glow";
+export type Bucket = "matte" | "gloss" | "glass" | "lit" | "glow";
 const BOX = new THREE.BoxGeometry(1, 1, 1);
 const CYL = new THREE.CylinderGeometry(1, 1, 1, 12);
 const CONE = new THREE.ConeGeometry(1, 1, 14);
 const BALL = new THREE.SphereGeometry(1, 9, 7);
-class Kit {
+export class Kit {
   private parts: Record<Bucket, THREE.BufferGeometry[]> = { matte: [], gloss: [], glass: [], lit: [], glow: [] };
   private base = new THREE.Matrix4();
   /** Everything added inside `fn` is placed relative to this point, turned by `ry`. */
@@ -392,7 +392,7 @@ const buildCity = (): Geos => {
 
 // ------------------------------------------------------------------ sky, light, materials
 const VSKY = `varying vec3 vP; void main() { vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const cloudSky = (hor: string, mid: string, top: string, lit: string, shadeC: string, cover: number) =>
+export const cloudSky = (hor: string, mid: string, top: string, lit: string, shadeC: string, cover: number) =>
   new THREE.ShaderMaterial({
     vertexShader: VSKY,
     fragmentShader: `varying vec3 vP;
@@ -419,7 +419,7 @@ const cloudSky = (hor: string, mid: string, top: string, lit: string, shadeC: st
     depthWrite: false,
     fog: false,
   });
-const SKY_GEO = new THREE.SphereGeometry(420, 48, 24);
+export const SKY_GEO = new THREE.SphereGeometry(420, 48, 24);
 type Look = { sky: THREE.ShaderMaterial; hemi: [string, string, number]; sun: V3; sunColor: string; sunK: number; env: number };
 let LOOKS: Record<NycTime, Look> | null = null;
 const looks = () =>
@@ -515,7 +515,7 @@ const bugleTex = (() => {
     return t;
   };
 })();
-const std = (color: string, roughness: number, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+export const std = (color: string, roughness: number, metalness = 0, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra });
 type Mats = ReturnType<typeof makeMats>;
 const makeMats = (night: boolean) => {
   const brick = brickTex().clone();
@@ -566,7 +566,7 @@ const paint = (c: string) => {
 };
 
 /** The sun (or the moon): one hard light whose shadow box sits round `focus`. */
-const Sun: React.FC<{ dir: V3; focus: V3; color: string; k: number; size: number }> = ({ dir, focus, color, k, size }) => {
+export const Sun: React.FC<{ dir: V3; focus: V3; color: string; k: number; size: number }> = ({ dir, focus, color, k, size }) => {
   const ref = useRef<THREE.DirectionalLight>(null);
   const fc = useRef(focus);
   fc.current = focus;

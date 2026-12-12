@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash";
 
 export type HeroProps = {
   who: HeroWho;
@@ -788,6 +788,111 @@ const batHeadSide = (c: FigureCtx, x: X): React.ReactNode[] => {
   out.push(c.detail(H(brush([[0.094, 0.284 - a * 0.6], [0.14, 0.302 + a * 0.2], [0.19, 0.298 + a * 1.6]], 0.022)), INKC, "bs-ridge"));
   return out;
 };
+// ---- The Flash (Barry Allen) ----------------------------------------------------------------------------------
+const FL_RED = "#D8222A";
+const FL_GOLD = "#FFD23C";
+const FL_FACE: HeroFace = { skin: "#F0BE96", iris: "#3A6AA8", brow: "#5A3A1E", hair: "none", hairColor: "#5A3A1E", hairLite: "#8A6A3E", jaw: 0.6, curl: false };
+/** The bolt on his chest, in a box about 0.2 tall. */
+const FL_BOLT: Pt[] = [[0.03, 0.1], [-0.052, -0.012], [-0.008, -0.012], [-0.044, -0.105], [0.058, 0.016], [0.012, 0.016]];
+/** A gold lightning band round a limb between two points (glove tops, boot tops): a zigzag edge toward `a`. */
+const boltBand = (c: FigureCtx, a: Pt, b: Pt, r: number, key: string, color = FL_GOLD): React.ReactNode => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const l = Math.hypot(dx, dy) || 1;
+  const d: Pt = [dx / l, dy / l];
+  const n: Pt = [-d[1], d[0]];
+  const q = (t: number, w: number): Pt => [a[0] + d[0] * t * l + n[0] * w * r, a[1] + d[1] * t * l + n[1] * w * r];
+  return c.detail([q(0.0, -1), q(0.35, -0.45), q(0.05, 0.1), q(0.4, 0.55), q(0.0, 1), q(1, 1), q(1, -1)], color, key, 0.01, 0);
+};
+/** The suit from the front: red, a white disc with a gold bolt, a gold belt of two bolts meeting in a V, gold bands at the gloves and boots. */
+/** The lightning top of a boot: it sits on the boot's shaft and points up the shin. */
+const bootBolt = (c: FigureCtx, k: "legL" | "legR", key: string, color = FL_GOLD): React.ReactNode => {
+  const G = c.S[k];
+  const l = Math.hypot(G.knee[0] - G.ankle[0], G.knee[1] - G.ankle[1]) || 1;
+  const up = (t: number): Pt => [G.ankle[0] + ((G.knee[0] - G.ankle[0]) / l) * t, G.ankle[1] + ((G.knee[1] - G.ankle[1]) / l) * t];
+  return boltBand(c, up(0.275), up(0.14), 0.09, key, color);
+};
+const flashSuit = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const e = fp(c, 0, 0.73);
+  const up = (A: { el: Pt; ha: Pt }, t: number): Pt => [A.el[0] + (A.ha[0] - A.el[0]) * t, A.el[1] + (A.ha[1] - A.el[1]) * t];
+  return [
+    ...physique(c, FL_RED, "#4A0A1E"),
+    ...limbLight(c, FL_RED, FL_RED, FL_RED, FL_RED),
+    ...boots(c, FL_GOLD),
+    bootBolt(c, "legL", "fl-btL"),
+    bootBolt(c, "legR", "fl-btR"),
+    boltBand(c, up(S.armL, 0.45), up(S.armL, 0.72), 0.074, "fl-gcL"),
+    boltBand(c, up(S.armR, 0.45), up(S.armR, 0.72), 0.074, "fl-gcR"),
+    c.detail([sp(-0.2, 0.21), sp(-0.085, 0.165), sp(0, 0.075), sp(0.085, 0.165), sp(0.2, 0.21), sp(0.2, 0.14), sp(0.095, 0.1), sp(0, 0.0), sp(-0.095, 0.1), sp(-0.2, 0.14)], FL_GOLD, "fl-belt", 0.011, 0),
+    c.detail(ellipse(e[0] + 0.01, e[1] - 0.012, 0.098, 0.098, 18), "#8E1220", "fl-discsh", 0),
+    c.detail(ellipse(e[0], e[1], 0.098, 0.098, 18), "#FFFFFF", "fl-disc", 0.013),
+    c.detail(FL_BOLT.map(([x, y]) => [e[0] + x * 0.86, e[1] + y * 0.86] as Pt), FL_GOLD, "fl-bolt", 0.009, 0),
+  ];
+};
+const flashHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const lite = mixHex(FL_RED, "#FFFFFF", 0.3);
+  const dk = mixHex(FL_RED, "#05030C", 0.45);
+  const out: React.ReactNode[] = [];
+  // a gold wing at each ear, its root sunk into the cowl
+  for (const s of [-1, 1]) {
+    const E: Pt[] = [[0.172, 0.31], [0.268, 0.43], [0.236, 0.335], [0.276, 0.318], [0.18, 0.228]];
+    out.push(c.shape(H(s > 0 ? E : mirX(E)), FL_GOLD, `fl-wing${s}`));
+  }
+  const R: Pt[] = [[0, 0.522], [0.075, 0.515], [0.135, 0.488], [0.178, 0.425], [0.196, 0.33], [0.194, 0.22], [0.18, 0.12], [0.156, 0.035], [0.13, -0.035], [0.14, nb + 0.03], [0.07, nb - 0.004], [0, nb - 0.012]];
+  out.push(c.shape(H([...R, ...mirX(R).slice(1, -1)]), FL_RED, "fl-cowl", { smoothing: 1 }));
+  out.push(c.detail(H([[0.07, 0.505], [0.135, 0.48], [0.176, 0.42], [0.193, 0.33], [0.19, 0.22], [0.176, 0.12], [0.152, 0.04], [0.128, -0.03], [0.136, nb + 0.03], [0.1, nb + 0.01], [0.11, 0.0], [0.15, 0.1], [0.165, 0.2], [0.168, 0.33], [0.15, 0.42]]), dk, "fl-cowlsh", 0, 1));
+  out.push(c.detail(H([[-0.15, 0.4], [-0.12, 0.46], [-0.06, 0.495], [-0.02, 0.5], [-0.08, 0.47], [-0.13, 0.42], [-0.16, 0.33], [-0.17, 0.3]]), lite, "fl-cowlhi", 0, 2));
+  // the open lower face, the cowl's shadow along its top edge
+  const O: Pt[] = [[0, 0.17], [0.03, 0.168], [0.052, 0.182], [0.095, 0.2], [0.135, 0.196], [0.156, 0.168], [0.16, 0.12], [0.15, 0.07], [0.12, 0.028], [0.07, 0.003], [0, -0.006]];
+  const sk = FL_FACE.skin;
+  const sh = (k: number) => mixHex(sk, "#6A1E38", k);
+  out.push(c.detail(H([...O, ...mirX(O).slice(1, -1)]), sk, "fl-face", 0.014, 1));
+  out.push(c.detail(H([[0.1, 0.198], [0.135, 0.195], [0.155, 0.166], [0.159, 0.12], [0.149, 0.07], [0.12, 0.03], [0.07, 0.005], [0.03, 0.004], [0.08, 0.05], [0.105, 0.1], [0.11, 0.16]]), sh(0.2), "fl-facesh", 0, 1));
+  out.push(c.detail(H([[-0.15, 0.168], [-0.13, 0.19], [-0.095, 0.196], [-0.052, 0.178], [-0.03, 0.164], [0, 0.166], [0.03, 0.164], [0.052, 0.178], [0.095, 0.196], [0.13, 0.19], [0.15, 0.168], [0.13, 0.17], [0.095, 0.176], [0.052, 0.158], [0.03, 0.152], [0, 0.154], [-0.03, 0.152], [-0.052, 0.158], [-0.095, 0.176], [-0.13, 0.17]]), sh(0.36), "fl-rim", 0, 1));
+  // an opening in the cowl over each eye, so his own eyes act; the opening's top edge does the brow's job
+  const mood = x.expr === "grit" || x.expr === "shout" ? "angry" : x.expr === "pain" ? "sad" : x.mood;
+  const tilt = mood === "angry" ? -0.022 : mood === "sad" ? 0.012 : mood === "smirk" ? -0.006 : 0;
+  const lift = mood === "wide" ? 0.014 : 0;
+  const hole: Pt[] = [[0.02, 0.262], [0.044, 0.297 + tilt + lift], [0.095, 0.311 + tilt * 0.35 + lift], [0.142, 0.304 + lift], [0.168, 0.274], [0.148, 0.236], [0.095, 0.222], [0.044, 0.23]];
+  for (const sd of [-1, 1]) out.push(c.detail(H(sd > 0 ? hole : mirX(hole)), sk, `fl-eye${sd}`, 0.012, 1));
+  // eyes, mouth, nose tip and chin from the shared hero face (drawn now, so they sit over the cowl and its openings)
+  const keep = new Set(["h-nose", "h-undernose", "h-mouth", "h-lipU", "h-lipL", "h-underlip", "h-teeth", "h-tongue", "h-teethl", "h-chin", "h-cleft"]);
+  out.push(...drawHeroFront(c, heroFace(FL_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")).filter((n) => React.isValidElement(n) && (keep.has(String(n.key)) || /^h-(tooth|fold|sock|white|irisA|iris|pupil|glint|lid|low)/.test(String(n.key)))));
+  out.push(c.detail(H(brush([[-0.012, 0.25], [-0.016, 0.205], [-0.03, 0.182]], 0.006)), lite, "fl-nose"));
+  return out;
+};
+
+const flashHeadSide = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const lite = mixHex(FL_RED, "#FFFFFF", 0.3);
+  const dk = mixHex(FL_RED, "#05030C", 0.45);
+  const keep = new Set(["s-neck", "s-skull", "s-jawsh", "s-underlip", "s-mouth", "s-teeth", "s-teethl", "s-tongue", "s-fold"]);
+  const face = drawHeroSide(c, heroFace(FL_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")).filter((n) => React.isValidElement(n)) as React.ReactElement[];
+  const out: React.ReactNode[] = face.filter((n) => keep.has(String(n.key)));
+  // the cowl: over the skull and down the brow and nose, back across the cheek, down the side of the jaw and the neck
+  out.push(c.shape(H([
+    [-0.165, nb], [-0.145, 0.02], [-0.128, 0.085], [-0.172, 0.16], [-0.192, 0.28], [-0.17, 0.392], [-0.102, 0.47], [0.0, 0.5], [0.092, 0.48], [0.153, 0.428], [0.176, 0.356],
+    [0.181, 0.31], [0.192, 0.292], [0.184, 0.264], [0.21, 0.206], [0.238, 0.166], [0.206, 0.146],
+    [0.16, 0.168], [0.11, 0.172], [0.074, 0.15], [0.056, 0.1], [0.064, 0.04], [0.052, -0.02], [0.034, nb - 0.02],
+  ]), FL_RED, "fs-cowl", { smoothing: 1 }));
+  out.push(c.detail(H([[-0.128, 0.085], [-0.172, 0.16], [-0.19, 0.28], [-0.168, 0.39], [-0.12, 0.45], [-0.14, 0.33], [-0.118, 0.2], [-0.07, 0.11], [-0.1, 0.02], [-0.12, nb + 0.01], [-0.163, nb + 0.004], [-0.145, 0.02]]), dk, "fs-cowlsh", 0, 1));
+  out.push(c.detail(H([[0.03, 0.482], [0.092, 0.466], [0.146, 0.42], [0.166, 0.36], [0.14, 0.4], [0.09, 0.446]]), lite, "fs-cowlhi", 0, 2));
+  out.push(c.detail(H(brush([[0.066, 0.15], [0.05, 0.1], [0.058, 0.04]], 0.007)), dk, "fs-edge"));
+  // the opening over the eye: his own eye shows through it
+  const mood = x.expr === "grit" || x.expr === "shout" ? "angry" : x.expr === "pain" ? "sad" : x.mood;
+  const a = mood === "angry" ? -0.014 : mood === "wide" ? 0.012 : mood === "sad" ? 0.006 : 0;
+  out.push(c.detail(H([[0.094, 0.262], [0.116, 0.298 + a * 0.3], [0.15, 0.308 + a * 0.6], [0.176, 0.3 + a], [0.18, 0.262], [0.166, 0.234], [0.13, 0.226], [0.106, 0.238]]), FL_FACE.skin, "fs-eye", 0.012, 1));
+  out.push(...drawHeroSide(c, heroFace(FL_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF")).filter((n) => React.isValidElement(n) && /^s-(sock|eye|iris|pupil|glint|lid|low)$/.test(String(n.key))));
+  // the gold wing over the ear, sweeping back
+  out.push(c.shape(H([[-0.012, 0.305], [-0.15, 0.44], [-0.092, 0.318], [-0.165, 0.3], [-0.04, 0.228], [0.014, 0.25]]), FL_GOLD, "fs-wing"));
+  return out;
+};
+
 /** Profile: the gauntlet's three fins along the back of the near forearm. */
 const finsSide = (c: FigureCtx, color: string): React.ReactNode[] => {
   const A = c.S.armR;
@@ -2932,6 +3037,40 @@ const DEFS: Record<HeroWho, Def> = {
         return out;
       },
       top: (c, x) => batHeadSide(c, x),
+    },
+  },
+  // The Flash (Barry Allen): red suit and cowl with gold wings at the ears, white lenses, a white disc with a gold bolt,
+  // a gold lightning belt, gold boots and lightning bands at the gloves. Lean: a runner, not a bruiser.
+  flash: {
+    h: 1.08,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: FL_RED, arm: FL_RED, fore: FL_RED, hand: FL_RED, leg: FL_RED, shin: FL_RED, foot: FL_GOLD, skin: FL_FACE.skin, hair: FL_FACE.skin, hairStyle: "bald", build: 1.02, shade: "#3A0818", ...HEAD_FIT },
+    gc: "#FFE98A",
+    over: (c) => flashSuit(c),
+    top: (c, x) => flashHead(c, x),
+    side: {
+      far: (c) => [...bootOf(c, "legL", dim(FL_GOLD)), bootBolt(c, "legL", "s-btL", dim(FL_GOLD))],
+      over: (c) => {
+        const S = c.S;
+        const d = tp(c, 0.82, 0.73);
+        return [
+          ...sideShade(c, FL_RED),
+          ln(c, [tp(c, 0.55, 0.68), tp(c, 0.8, 0.615), tp(c, 1.0, 0.65)], 0.01, "s-pec", shadeOf(FL_RED, 0.5)),
+          ln(c, [tp(c, 0.72, 0.56), tp(c, 0.7, 0.24)], 0.008, "s-abs", shadeOf(FL_RED, 0.5)),
+          c.detail([tp(c, 0, 0.21), tp(c, 0.5, 0.15), tp(c, 1, 0.07), tp(c, 1, 0.0), tp(c, 0.5, 0.08), tp(c, 0, 0.14)], FL_GOLD, "s-belt", 0.011, 0),
+          c.detail(ellipse(d[0], d[1], 0.05, 0.098, 14), "#FFFFFF", "s-disc", 0.013),
+          c.detail(FL_BOLT.map(([x, y]) => [d[0] + x * 0.44, d[1] + y * 0.86] as Pt), FL_GOLD, "s-bolt", 0.008, 0),
+          ...bootOf(c, "legR", FL_GOLD),
+          bootBolt(c, "legR", "s-btR"),
+        ];
+      },
+      top: (c, x) => flashHeadSide(c, x),
+      last: (c) => {
+        const A = c.S.armR;
+        const up = (t: number): Pt => [A.el[0] + (A.ha[0] - A.el[0]) * t, A.el[1] + (A.ha[1] - A.el[1]) * t];
+        return [boltBand(c, up(0.45), up(0.72), 0.074, "s-gcR")];
+      },
     },
   },
   // The Joker: purple suit, green waistcoat, white shirt and orange tie, a flower in the buttonhole; chalk-white skin,

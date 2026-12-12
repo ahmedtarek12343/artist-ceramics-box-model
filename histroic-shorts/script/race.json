@@ -1,0 +1,43 @@
+{
+  "title": "Those were for charity, Clark",
+  "tempo": 1.025,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Superman thought he could keep up with the Flash, until the Flash shut him down in five words."
+    },
+    {
+      "speaker": "narrator",
+      "id": "first",
+      "text": "Their first race was a charity run back in nineteen sixty-seven, but it ended in a tie."
+    },
+    {
+      "speaker": "narrator",
+      "id": "again",
+      "text": "So they raced again, but tied again."
+    },
+    {
+      "speaker": "narrator",
+      "id": "chase",
+      "text": "Then one day the Flash ran at something that could kill him, so Superman chased him down."
+    },
+    {
+      "speaker": "narrator",
+      "id": "remind",
+      "text": "He even reminded him he'd won some of those races."
+    },
+    {
+      "speaker": "narrator",
+      "id": "line",
+      "text": "But the Flash just said, \"Those were for charity, Clark,\" and left him behind."
+    },
+    {
+      "speaker": "narrator",
+      "id": "ask",
+      "text": "So was he going easy all along, or is Superman still faster?"
+    }
+  ]
+}
