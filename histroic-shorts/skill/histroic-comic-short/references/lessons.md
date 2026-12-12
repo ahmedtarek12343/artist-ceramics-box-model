@@ -176,6 +176,13 @@ Said by the channel owner after the full render and the first thumbnails:
 - **No comments.** The script ended on a statement and the question was only in the description. This is why
   the writing guide has section 14.
 
+Later the same day (about seventeen hours after posting): 81.8K views, still about 5.5K an hour, 95% from the
+Shorts feed. 83.9% stayed to watch. 438.7 watch hours, so **about 19 seconds a view on a 35-second video (55%
+viewed)**, the same as at eleven hours. 647 likes (0.8% of views), 127 subscribers. The first seconds work; the gap to
+a million is the middle and the end: people leave before the payoff and few watch twice. Aim for most viewers
+reaching the last line and some looping (watching over 100%), and a like rate nearer 3%. The owner said: "I want
+us to grow, I wanna get millions of views ... I wish to consistently make good views."
+
 ## The Flash race Short, preview v1 (December 12, 2026)
 
 "Those were for charity, Clark." Three notes on the first preview:
