@@ -30,7 +30,9 @@
     "render:cost:preview": "remotion render src/index.ts SpideyCost out/spidey-cost-preview.mp4 --scale=0.5 --jpeg-quality=70 --crf=30",
     "upload-copy:spidey": "ffmpeg -y -i out/spidey-doomsday.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/spidey-doomsday-upload.mp4",
     "still:batman:thumb": "remotion still src/index.ts BatmanThumbnail out/batman-thumb.png",
-    "still:survive:thumb": "remotion still src/index.ts SurviveThumbnail out/survive-thumb.png"
+    "still:survive:thumb": "remotion still src/index.ts SurviveThumbnail out/survive-thumb.png",
+    "still:bagman:thumb": "remotion still src/index.ts BagMan out/bagman-thumb.png --frame=0 --props='{\"thumb\":\"THIS IS|SPIDER-MAN\"}'",
+    "upload-copy:bagman": "ffmpeg -y -i out/bagman-full.mp4 -c:v libx264 -preset slow -crf 20 -maxrate 16M -bufsize 32M -pix_fmt yuv420p -c:a copy -movflags +faststart out/bagman-upload.mp4"
   },
   "dependencies": {
     "@fontsource/bangers": "^5.3.0",
