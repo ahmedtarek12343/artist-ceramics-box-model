@@ -227,7 +227,7 @@ const SUP_OFF: V3 = [-0.45, 0.12, 0];
 const READY: Pose = { view: 1, lean: 24, head: -18, armR: [-34, 44], armL: [38, 118], legR: [30, -6], legL: [-26, -50], footL: 30 };
 const STAND: Pose = { view: 1, lean: 2, head: 0, armR: [6, 16], armL: [-4, 10], legR: [8, 0], legL: [-8, -12], footL: 0 };
 
-export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number }> = ({ audio = true, thumb, at }) => {
+export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number; tcam?: Omit<Orb, "f">; ty?: number }> = ({ audio = true, thumb, at, tcam, ty = 0.655 }) => {
   const liveFrame = useCurrentFrame();
   const F = at ?? (thumb ? 0 : liveFrame);
   const { fps, width: w, height: h } = useVideoConfig();
@@ -361,7 +361,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
     const thinks = t >= PUSH0 + 6;
     const sFace = supHead(supHook(0), SUP_ROT, FLY.punch);
     const hitHim = t >= CUT + 8;
-    const cam = orbCam(t, [
+    const cam = tcam ? orbCam(0, [{ ...tcam, f: 0 }]) : orbCam(t, [ // (tcam: a still framed for the thumbnail only)
       HOOK_CAM,
       { f: C.keep + 20, at: [0.25, 2.92, 0], yaw: -10, dist: 4.1, h: -0.5, roll: -2, fov: 45 },
       { f: C.until - 6, at: [0.3, 2.9, 0], yaw: -8, dist: 4.0, h: -0.5, roll: -2, fov: 45 },
@@ -372,7 +372,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
       { f: PUSH0, at: [-0.35, 2.9, 0], yaw: -14, dist: 4.8, h: -0.55, roll: -2, fov: 46 },
       { f: C.first, at: memAim(memFace, MEM_ROLL_H), yaw: MEM_YAW, dist: MEM_DIST, h: 0, roll: MEM_ROLL_H, fov: 45 },
     ]);
-    if (t >= PUSH0) {
+    if (t >= PUSH0 && !tcam) {
       // ride his face in, so it arrives still
       const n = supHFace(t);
       const k = e5((t - PUSH0) / 24);
@@ -380,7 +380,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
       cam.position = add3(cam.position as V3, d);
       cam.lookAt = add3(cam.lookAt as V3, d);
     }
-    if (t >= CUT && t < D0) {
+    if (t >= CUT && t < D0 && !tcam) {
       const n = supHead(sAt, sRot, sPose);
       const d: V3 = [0.85 * (n[0] - sFace[0]), 0.85 * (n[1] - sFace[1]), 0];
       cam.position = add3(cam.position as V3, d);
@@ -831,7 +831,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
       })}
       {/* the voice, word by word; not while the bubble is saying the same words */}
       {thumb ? null : <WordCaps mute={[[C.first - 4, C.first + 6], [W_THOSE - 2, C.left - 5]]} />}
-      {thumb && thumb !== "none" ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * [0.655, 0.775][i % 2]} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />) : null}
+      {thumb && thumb !== "none" ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * (ty + [0, 0.12][i % 2])} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />) : null}
       {audio && !thumb ? <Audio src={staticFile("audio/race/mix.wav")} /> : null}
     </AbsoluteFill>
   );

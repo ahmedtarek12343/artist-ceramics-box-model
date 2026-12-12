@@ -66,3 +66,11 @@ Unpopular opinion: Superman only ever kept up because the Flash let him. Change 
 - Paraphrased, not quoted: Superman's side of the exchange ("he'd won some of those races").
 - Kept vague on purpose: "something that could kill him" is the Flash running into the Speed Force to sacrifice himself.
 - Not claimed: that the 1967 comics say the Flash was holding back. The last line leaves that to the viewer.
+
+## Final picks (after the full render was approved)
+- Thumbnail A, `out/race-thumb-letwin.png`: "HE LET HIM / WIN?" over the hook, framed wide and low: Superman straining,
+  the Flash running backwards and grinning, the twister behind. Props: `{"thumb":"HE LET HIM|WIN?","ty":0.755,
+  "at":58,"tcam":{"at":[-0.1,2.5,0],"yaw":-26,"dist":5.6,"h":-1.0,"roll":-6,"fov":50}}`.
+- Thumbnail B, `out/race-thumb-5words.png`: "5 / WORDS" over Superman's shouting close-up. Props:
+  `{"thumb":"5|WORDS","ty":0.66,"at":112}`.
+- Title: The Flash Ended Superman's Favorite Argument in 5 Words
