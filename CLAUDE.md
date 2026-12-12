@@ -15,6 +15,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 | animate or pose anyone | `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
 | move the camera, cut, dissolve, place captions | `.claude/skills/histroic-cinematic-short/references/camera-and-transitions.md` |
 | build or light a set | `.claude/skills/histroic-cinematic-short/references/sets-and-light.md` |
+| build anything in Blender (sets, sky, light, shading, camera, transitions) | `.claude/skills/histroic-cinematic-short/references/blender-production.md` (the owner's guide), then `references/blender-pipeline.md` |
 | add or change a character | `.claude/skills/histroic-hero-cards/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/characters.md` |
 | choose sounds, thumbnails, pacing, or wonder what they liked before | `histroic-shorts/skill/histroic-comic-short/references/lessons.md` (their feedback, video by video) |
 
@@ -58,6 +59,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - Short answers. Read a terse note, say in one line how you understood it, act, keep it reversible.
 
 ## Picture
+
+- From December 2026 the world is built and lit in Blender; the hero cards stay exactly as drawn and are laid over
+  it from the same camera (`blender-pipeline.md`). The surroundings need real models: bevelled edges, architectural
+  detail, a foreground, midground and background in every shot, no primitive blobs, nothing floating.
 
 - Frame 0 is one big, simple image with the action already happening; the first word starts at once.
 - The cast stays the cast: never hide characters, swap them for placeholders or redesign them without asking.

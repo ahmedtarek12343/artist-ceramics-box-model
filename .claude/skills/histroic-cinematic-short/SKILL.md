@@ -41,6 +41,7 @@ You cannot hear audio or judge pacing by watching. Say so plainly each time you 
 | Poses, walks, faces, hands, reactions | `references/acting.md` |
 | A new character or changing a card | `references/characters.md` |
 | Sets, sunlight, night, depth of field | `references/sets-and-light.md` |
+| Anything built in Blender (world, light, shading, camera, transitions) | `references/blender-production.md`, then `references/blender-pipeline.md` |
 | Cue frames, sound, voice, rendering | `references/pipeline.md` |
 
 ## The look in one paragraph

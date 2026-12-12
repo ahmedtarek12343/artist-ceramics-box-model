@@ -227,11 +227,17 @@ const SUP_OFF: V3 = [-0.45, 0.12, 0];
 const READY: Pose = { view: 1, lean: 24, head: -18, armR: [-34, 44], armL: [38, 118], legR: [30, -6], legL: [-26, -50], footL: 30 };
 const STAND: Pose = { view: 1, lean: 2, head: 0, armR: [6, 16], armL: [-4, 10], legR: [8, 0], legL: [-8, -12], footL: 0 };
 
-export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number; tcam?: Omit<Orb, "f">; ty?: number; stage?: Record<string, unknown> }> = ({ audio = true, thumb, at, tcam, ty = 0.655, stage }) => {
+/** Passes for laying the cards over a world rendered in Blender: the cards (and their effects) on black, one card's mask,
+ *  or the captions alone. `only` renders one shot at full opacity; `capture` logs the camera and the cards for Blender. */
+export type RaceLayer = "cards" | "matte-superman" | "matte-flash" | "caps";
+export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number; tcam?: Omit<Orb, "f">; ty?: number; stage?: Record<string, unknown>; layer?: RaceLayer; only?: number; capture?: boolean }> = ({ audio = true, thumb, at, tcam, ty = 0.655, stage, layer, only, capture }) => {
   const liveFrame = useCurrentFrame();
   const F = at ?? (thumb ? 0 : liveFrame);
   const { fps, width: w, height: h } = useVideoConfig();
   const boil = boilStep(F);
+  // a mask pass draws only the cards: the effects beside them stay out of it
+  const maskPass = layer?.startsWith("matte-") ?? false;
+  const StreaksL: typeof Streaks = maskPass ? () => null : Streaks;
   const HR = (who: HeroWho, p: Partial<HeroProps> = {}) => <Hero who={who} frame={onTwos(F)} fps={fps} boil={boil} shadow={false} name={who} glow={0} {...p} />;
   /** A card standing in the set (casts a real shadow). `rot` turns it in its own plane (a flying figure is a standing one turned). */
   // A card stacks its parts in thin layers with the outline behind them all, about 0.18 deep. Seen from the side
@@ -240,6 +246,8 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
   const CARD_DEPTH = 0.25;
   const man = (who: HeroWho, at: V3, p: Partial<HeroProps> & { sc?: number; sq?: number; rot?: number; sx?: number } = {}) => {
     const { sc = 1, sq = 0, rot = 0, sx = 1, ...rest } = p;
+    if (layer?.startsWith("matte-") && layer !== `matte-${who}`) return null;
+    if (capture) console.log(`CAPCARD ${JSON.stringify({ F, who, at, z: at[2] })}`);
     return (
       <Casts key={`${who}-${rest.name ?? ""}`}>
         <group position={at} rotation={[0, 0, rot]} scale={[sc * sx * (1 + 0.6 * sq), sc * (1 - sq), sc * CARD_DEPTH]}>
@@ -274,6 +282,15 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
   /** One shot on the road: the world at `scroll` metres, the cast and effects in front of it. */
   const road = (look: RaceLook, cam: CameraShot, focus: V3, scroll: number, kids: React.ReactNode, world: Partial<React.ComponentProps<typeof RaceWorld>> = {}, extra: Record<string, unknown> = {}) => {
     const L = LOOK[look];
+    if (capture) console.log(`CAPCAM ${JSON.stringify({ F, look, cam, scroll, focus, start: world.start })}`);
+    if (layer) {
+      // the cards alone on black (or one card's mask): the world comes from Blender
+      return (
+        <CineStage sky="#000000" look="lit" cardLight={{ tint: L.tint, ...(L.rim ? { rim: L.rim, rimDir: [1, 0.3, 0.2] as V3, rimK: 0.9 } : {}) }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} saturation={1.2} contrast={0.3} camera={cam} overscan={1.03} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.1 }} {...extra} vignette={0} grain={0} matte={layer !== "cards"}>
+          {kids}
+        </CineStage>
+      );
+    }
     return (
       <CineStage sky={L.sky} look="lit" cardLight={{ tint: L.tint, ...(L.rim ? { rim: L.rim, rimDir: [1, 0.3, 0.2] as V3, rimK: 0.9 } : {}) }} exposure={L.exposure} bloom={L.bloom} bloomRadius={0.75} saturation={1.2} contrast={0.3} camera={cam} overscan={1.03} fog={L.fogD} fogColor={L.fog} lens={{ focus: dist3(cam.position as V3, focus), blur: 3.5, k: 1.0, far: 0.1 }} {...extra}>
         <RaceWorld look={look} scroll={scroll} frame={F} {...world} />
@@ -284,7 +301,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
   /** The lightning that trails the Flash when he runs flat out: bolts streaming back from his shoulders and heels. */
   const trail = (at: V3, k = 1, seed = "tr", low = false) => {
     const two = Math.floor(F / 2);
-    if (k <= 0.05) return null;
+    if (k <= 0.05 || maskPass) return null;
     return (
       <>
         {[0, 1, 2, 3].map((i) => {
@@ -404,12 +421,12 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
             {man("superman", sAt, { rot: sRot, pose: sPose, mood: hitHim && !thinks ? "wide" : "angry", expr: hitHim ? (t < D0 + 12 ? "shout" : undefined) : "grit", wind: 0.25, gaze: gz([[0, [1.2, -0.2]], [C.keep - 6, [0.9, -0.9]], [PUSH0 + 8, [1.3, 0]]]), blink: blinkAt(CUT + 15, D0 + 16, PUSH0 + 4), brow: thinks ? -0.5 : hitHim ? 0.9 : -0.5 })}
             {trail(fAt, 1, "tr", true)}
             {man("flash", fAt, { pose: fPose, facing: -1, mood: "smirk", expr: talking || (t >= D0 && t < D0 + 30) ? "grin" : undefined, gaze: gz([[0, [0.9, 0.8]]]), blink: blinkAt(24, C.until - 8, D0 + 8), brow: 0.5 * wave + 0.6 * point })}
-            <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
+            <StreaksL scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
           </>,
           {},
           stage ?? {},
         )}
-        {thumb ? null : <SpeechBubble lines={["? ? ? ? ?"]} x={mouth[0] - 0.06 * w} y={mouth[1] - 0.19 * h} tailTo={[mouth[0] - 0.04 * w, mouth[1] - 0.02 * h]} start={D0} end={PUSH0 + 4} size={76} />}
+        {thumb || layer ? null : <SpeechBubble lines={["? ? ? ? ?"]} x={mouth[0] - 0.06 * w} y={mouth[1] - 0.19 * h} tailTo={[mouth[0] - 0.04 * w, mouth[1] - 0.02 * h]} start={D0} end={PUSH0 + 4} size={76} />}
       </>
     );
   };
@@ -480,7 +497,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
     const gone = 1 - clamp01((F - U0) / 12);
     const fl = (c: [number, number], z: number, seed: number): V3[] => [[c[0], c[1], z + 0.02], [c[0] - 0.4 * gone, c[1] + 0.07 * Math.sin(F * 1.9 + seed) - 0.1 * (1 - gone), z + 0.25], [c[0] - 0.85 * gone, c[1] - 0.1 + 0.12 * Math.sin(F * 1.7 + seed + 1) - 0.3 * (1 - gone), z + 0.4]];
     return (
-      <AbsoluteFill style={{ background: photo ? undefined : "#2C2632" }}>
+      <AbsoluteFill style={{ background: photo || layer ? undefined : "#2C2632" }}>
         <div style={{ position: "absolute", inset: 0, transform: `scale(${1 - 0.13 * snap - creep}) rotate(${-3 * snap - 33 * creep}deg)`, outline: snap > 0.01 ? `${Math.round(30 * Math.min(1, snap * 1.5))}px solid #F6F2E8` : undefined, boxShadow: snap > 0 ? "0 30px 80px rgba(0,0,0,0.6)" : undefined, overflow: "hidden" }}>
           {road(
             "city",
@@ -503,7 +520,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
                   <Tape pts={fl(S.sChest, S.sAt[2], 2)} h={0.045} color="#B4AEA2" />
                 </>
               ) : null}
-              <Streaks scroll={S.scroll} v={alive ? V_CITY * live : v(G)} k={alive ? 0.5 * live : 0.5 * S.k * (v(G) / V_CITY)} seed="c" />
+              <StreaksL scroll={S.scroll} v={alive ? V_CITY * live : v(G)} k={alive ? 0.5 * live : 0.5 * S.k * (v(G) / V_CITY)} seed="c" />
             </>,
             { start: 0.9 },
             { flash: photo ? 0 : 0.5 * hit(T, 3), flashColor: "#FFFFFF" },
@@ -582,7 +599,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
         ) : null}
         <DustCloud frame={F} start={stop0 + 2} at={[S.fAt[0] + 0.5, 0, 0.7]} size={0.9} life={24} color="#D8BC94" seed="d1" />
         <DustCloud frame={F} start={stop0 + 4} at={[S.sAt[0] + 0.6, 0, S.sAt[2] + 0.1]} size={1.0} life={24} color="#D8BC94" seed="d2" />
-        <Streaks scroll={S.scroll} v={v(F)} k={0.5 * (v(F) / V_CITY)} seed="d" />
+        <StreaksL scroll={S.scroll} v={v(F)} k={0.5 * (v(F) / V_CITY)} seed="d" />
       </>,
     );
   };
@@ -614,7 +631,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
         {F >= C.chased - 26 ? man("superman", sAt, { rot: SUP_ROT, pose: FLY.punch, mood: "angry", expr: "grit", wind: 0.25, gaze: gz([[0, [1.2, -0.5]]]) }) : null}
         {trail(fAt)}
         {man("flash", fAt, { pose: fPose, mood: "angry", expr: F >= C.kill - 6 && F < C.chased ? "grit" : undefined, gaze: gz([[0, [1.3, 0.1]]]), brow: -0.4 })}
-        <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
+        <StreaksL scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
       </>,
       { bolts: far },
       {},
@@ -643,7 +660,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
         {man("superman", add3(supDuo(F), SUP_OFF), { rot: SUP_ROT, pose: sPose, mood: "smirk", expr: says(4, C.remind, C.line) ? "grin" : undefined, wind: 0.25, gaze: gz([[0, [1.0, -1.0]]]), brow: 0.5 * up, blink: blinkAt(C.reminded + 6, C.won + 14) })}
         {trail(fAt)}
         {man("flash", fAt, { pose: { ...fPose, head: (fPose.head ?? 0) - 10 * e5((F - (C.won + 8)) / 8) }, mood: F < C.won + 10 ? "neutral" : "smirk", gaze: gz([[0, [1.3, 0]], [C.won + 6, [-0.7, 1.2]]]), blink: blinkAt(C.won + 3), brow: 0.4 * e5((F - (C.won + 8)) / 6) })}
-        <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
+        <StreaksL scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
       </>,
       {},
       {},
@@ -700,12 +717,12 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
             {man("superman", supNear(F), { rot: SUP_ROT, pose: { ...FLY.punch, armR: [150, 168], armL: [30, 136], head: -34 }, mood: F < W_CLARK + 4 ? "smirk" : "wide", wind: 0.25, gaze: gz([[0, [1.0, -1.0]]]), brow: F < W_CLARK + 4 ? 0.5 : 0.9, blink: blinkAt(W_CLARK + 8) })}
             {trail(fAt)}
             {man("flash", fAt, { pose, mood: "smirk", expr: says(5, W_THOSE, C.left - 5) ? "grin" : undefined, gaze: gz([[C.line, [1.3, 0]], [C.line + 2, [-0.6, 1.2]], [W_CLARK + 10, [1.3, 0]]]), blink: blinkAt(C.said - 4, W_CLARK + 8), brow: 0.5 * bump(W_CLARK, 3, 12) })}
-            <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.5} seed="l" />
+            <StreaksL scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.5} seed="l" />
           </>,
           {},
           {},
         )}
-        {thumb ? null : <SpeechBubble lines={[hide("THOSE", W_THOSE) + " " + hide("WERE", WF(5, "were")), hide("FOR", W_FOR) + " " + hide("CHARITY,", WF(5, "charity")), hide("CLARK.", W_CLARK)]} x={0.66 * w} y={0.2 * h} tailTo={[mouth[0] + 0.065 * w, mouth[1] - 0.012 * h]} start={W_THOSE - 2} end={C.left} size={76} />}
+        {thumb || layer ? null : <SpeechBubble lines={[hide("THOSE", W_THOSE) + " " + hide("WERE", WF(5, "were")), hide("FOR", W_FOR) + " " + hide("CHARITY,", WF(5, "charity")), hide("CLARK.", W_CLARK)]} x={0.66 * w} y={0.2 * h} tailTo={[mouth[0] + 0.065 * w, mouth[1] - 0.012 * h]} start={W_THOSE - 2} end={C.left} size={76} />}
       </>
     );
   };
@@ -797,7 +814,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
             {gone && F < C.ask + 20 ? <Flare at={[FLASH_AT[0] + 60 + 3 * (F - tGo), 1.4, FLASH_AT[2]]} size={7 * (1 - e5((F - tGo - 10) / 50)) + 1} color="#FFE880" power={3} k={1 - e5((F - (C.ask - 6)) / 24)} /> : null}
             <FloorRing frame={F} start={tGo} at={[FLASH_AT[0], 0.02, FLASH_AT[2]]} size={6} life={14} color="#FFE8A0" />
             <DustCloud frame={F} start={tGo} at={[FLASH_AT[0], 0, FLASH_AT[2]]} size={1.4} life={26} color="#8A7890" seed="go" />
-            <Streaks scroll={scroll} v={v(F)} color="#F4E4FF" k={0.55 * (v(F) / V_STORM)} seed="a" />
+            <StreaksL scroll={scroll} v={v(F)} color="#F4E4FF" k={0.55 * (v(F) / V_STORM)} seed="a" />
           </>,
           { vortex: 1 - 0.9 * dim },
           { flash: 0.3 * hit(tGo, 4), flashColor: "#FFE9A8" },
@@ -821,8 +838,8 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
   ];
   const ease = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * clamp01(x));
   return (
-    <AbsoluteFill style={{ background: "#000000", fontFamily: COMIC_FONT }}>
-      {shots.map((s, i) => {
+    <AbsoluteFill style={{ background: layer === "caps" ? undefined : "#000000", fontFamily: COMIC_FONT }}>
+      {layer === "caps" ? null : only !== undefined ? <AbsoluteFill style={{ overflow: "hidden" }}>{shots[only].render()}</AbsoluteFill> : shots.map((s, i) => {
         const next = shots[i + 1];
         const to = next ? next.from + (next.via ? FADE : 0) : C.end + 30;
         if (F < s.from || F >= to) return null;
@@ -834,9 +851,9 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number;
         );
       })}
       {/* the voice, word by word; not while the bubble is saying the same words */}
-      {thumb ? null : <WordCaps mute={[[C.first - 4, C.first + 6], [W_THOSE - 2, C.left - 5]]} />}
+      {thumb || (layer && layer !== "caps") ? null : <WordCaps mute={[[C.first - 4, C.first + 6], [W_THOSE - 2, C.left - 5]]} />}
       {thumb && thumb !== "none" ? thumb.split("|").map((line, i) => <ActionWord key={i} text={line} x={w * 0.5} y={h * (ty + [0, 0.12][i % 2])} start={-40} size={Math.min([150, 260][i % 2], (w * 0.84) / (0.5 * line.length))} rotate={-5} color={i % 2 ? GOLD : "#FFFFFF"} shadow={i % 2 ? "#C8202A" : "#0C0A12"} />) : null}
-      {audio && !thumb ? <Audio src={staticFile("audio/race/mix.wav")} /> : null}
+      {audio && !thumb && !layer ? <Audio src={staticFile("audio/race/mix.wav")} /> : null}
     </AbsoluteFill>
   );
 };

@@ -67,6 +67,8 @@ export type CinePostProps = {
   cardLight?: CardLight;
   /** Ambient occlusion strength (lit look). */
   ao?: number;
+  /** Output only the card mask (white = card), for compositing the cards over a world rendered elsewhere (Blender). */
+  matte?: boolean;
 };
 
 /** How the set's light falls on the character cards. Directions are in world space, pointing toward the light. */
@@ -258,7 +260,15 @@ const CinePost: React.FC<CinePostProps> = (props) => {
     const s = new THREE.Scene();
     s.add(quad);
     const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0.6, 0.6, 1.0);
-    return { depth, rtScene, rtA, rtB, rtLit, dof, out, lit, quad, scene: s, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), bloom, gtao: null as GTAOPass | null };
+    const matte = new THREE.ShaderMaterial({
+      uniforms: { tScene: { value: null } },
+      vertexShader: VERT,
+      fragmentShader: "uniform sampler2D tScene; varying vec2 vUv; void main(){ float m = clamp(texture2D(tScene, vUv).r, 0.0, 1.0); gl_FragColor = vec4(vec3(m), 1.0); }",
+      depthTest: false,
+      depthWrite: false,
+    });
+    const white = new THREE.MeshBasicMaterial({ color: "#FFFFFF", side: THREE.DoubleSide, toneMapped: false, fog: false });
+    return { white, matte, depth, rtScene, rtA, rtB, rtLit, dof, out, lit, quad, scene: s, cam: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), bloom, gtao: null as GTAOPass | null };
   }, []);
   useEffect(
     () => () => {
@@ -296,6 +306,23 @@ const CinePost: React.FC<CinePostProps> = (props) => {
     gl.clear();
     gl.render(scene, camera);
     CARD_MARK.value = 0;
+    if (p.current.matte) {
+      // every drawn thing in plain white on black: the cards' exact outline
+      const bgWas = scene.background;
+      scene.background = null;
+      scene.overrideMaterial = kit.white;
+      gl.setRenderTarget(kit.rtScene);
+      gl.setClearColor(0x000000, 1);
+      gl.clear();
+      gl.render(scene, camera);
+      scene.overrideMaterial = null;
+      scene.background = bgWas;
+      kit.matte.uniforms.tScene.value = kit.rtScene.texture;
+      kit.quad.material = kit.matte;
+      gl.setRenderTarget(null);
+      gl.render(kit.scene, kit.cam);
+      return;
+    }
     let colorTex = kit.rtScene.texture;
     if (lit) {
       // 1b: ambient occlusion from the depth, then the set's light on the cards

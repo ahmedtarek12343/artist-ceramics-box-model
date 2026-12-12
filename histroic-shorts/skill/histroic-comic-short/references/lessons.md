@@ -232,3 +232,11 @@ under the body: a hero card stacks its parts about 0.18 deep with every outline 
 degrees round the card shows the outline as a black double edge beside the face and hands (also in the video's
 hook). Fix: squash the card's depth (`CARD_DEPTH = 0.25` on the z scale in `man()`); the drawing order stays, the
 outline stays under the body. Check any side-angle camera on a card for this at full size.
+
+### Blender test (Flash race push-in and dissolve, December 2026): "yes its better and also we need better models for the surroundings"
+
+The world was rebuilt in Blender (EEVEE: real reflections in the glass, motion blur on the scenery, depth of field,
+a moving storm sky, waving cloth flags) with the cards laid over it from the same camera. The owner approved the
+direction and sent a full production guide (`references/blender-production.md`). The next step they asked for: a
+Spider-Man story Short as the test, with better modelled surroundings, Blender light and shading, and transitions,
+keeping our characters.
