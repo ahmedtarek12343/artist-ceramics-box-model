@@ -68,6 +68,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - Something new happens every one to two seconds; a stretch where nothing happens gets sent back.
 - A new place, new action and a new thumbnail picture for every video. Never copy an earlier video's choreography.
 - The last frame meets the first so the Short loops.
+- Every effect has a reason in the story the viewer can name. No bright white lightning or flashes as dressing,
+  and nothing washes the frame white.
+- A character keeps doing what he is doing when he speaks: never turn someone who is running or fighting to face
+  the camera for a line.
+- No boxed text tags (black-background labels) on the picture. The word captions carry the words.
 
 ## Sound
 

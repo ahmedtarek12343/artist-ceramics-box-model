@@ -196,17 +196,6 @@ const Stand: React.FC<{ at: V3; h: number }> = ({ at, h }) => (
     </mesh>
   </group>
 );
-/** One side of the question at the end: a tag that pops in. */
-const Side: React.FC<{ text: string; x: number; y: number; start: number; shadow: string; rotate: number }> = ({ text, x, y, start, shadow, rotate }) => {
-  const F = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  if (F < start) return null;
-  const s = spring({ frame: F - start, fps, config: { damping: 11, stiffness: 220, mass: 0.6 } });
-  return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -50%) rotate(${rotate}deg) scale(${0.4 + 0.6 * s})`, opacity: Math.min(1, s * 1.6), background: "#0C0A12", border: "6px solid #FFFFFF", borderRadius: 20, padding: "12px 26px", color: "#FFFFFF", fontSize: 58, letterSpacing: 1.5, whiteSpace: "nowrap", boxShadow: `8px 8px 0 ${shadow}` }}>{text}</div>
-  );
-};
-
 /** The storm shot the Short opens and closes on. */
 const HOOK_CAM: Orb = { f: 0, at: [0.45, 3.0, 0], yaw: -20, dist: 5.0, h: -0.8, roll: -4, fov: 46 };
 const FLASH_AT: V3 = [0.25, 0, 0.45];
@@ -279,19 +268,16 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
         {[0, 1, 2, 3].map((i) => {
           const y0 = [2.25, 1.55, 0.95, 0.4][i];
           const len = (2.4 + (1.6 * ((two * 7 + i * 3) % 5)) / 5) * k;
-          return <GlowBolt key={i} from={add3(at, [-0.25, y0, -0.02 - 0.01 * i])} to={add3(at, [-0.25 - len, y0 + 0.5 * (((two + i) % 3) - 1), -0.02])} seed={`${seed}${two}-${i}`} radius={0.045} color={i % 2 ? "#FFF2A0" : "#FFD21E"} power={2.6} jag={0.1} segments={7} />;
+          return <GlowBolt key={i} from={add3(at, [-0.25, y0, -0.02 - 0.01 * i])} to={add3(at, [-0.25 - len, y0 + 0.5 * (((two + i) % 3) - 1), -0.02])} seed={`${seed}${two}-${i}`} radius={0.036} color={i % 2 ? "#FFE070" : "#FFC81E"} power={1.8} jag={0.1} segments={7} />;
         })}
       </>
     );
   };
-  /** A bolt out of the storm that hits the ground in the distance: there for four frames. */
-  const strike = (t0: number, x: number, z: number, seed: string) => (F >= t0 && F < t0 + 4 ? <GlowBolt from={[x - 6, 80, z - 4]} to={[x, 0, z]} seed={`${seed}${Math.floor((F - t0) / 2)}`} radius={0.55} color="#F0E4FF" power={3.2} jag={0.07} segments={10} taper={false} /> : null);
   const flashRun = (f: number) => runSide((f * 2 * Math.PI) / 6);
   /** Superman's head in the world while he flies (for the camera to find). */
   const supHead = (at: V3, rot: number, pose: Pose): V3 => turned(at, rot, heroJoints("superman", pose).head(0.06, 0.26));
 
   // ============================================================ THE HOOK: the storm. Superman flying flat out to stay with him
-  const W_DOWN = WF(0, "down");
   const hook = () => {
     const t = F;
     const scroll = V_STORM * t;
@@ -307,7 +293,6 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
       { f: C.shut + 6, at: [0.6, 2.72, 0], yaw: -16, dist: 3.9, h: -0.55, roll: -2, fov: 45 },
       { f: C.first + FADE, at: [0.6, 2.7, 0], yaw: -15, dist: 3.7, h: -0.5, roll: -2, fov: 45 },
     ]);
-    const bolt = hit(18, 5) + hit(W_DOWN, 5);
     // the five words, kept back: a bubble of question marks from his mouth
     const mouth = project(cam, [fAt[0] + heroJoints("flash", pose).head(0.2, 0.09)[0], fAt[1] + heroJoints("flash", pose).head(0.2, 0.09)[1], fAt[2]], w, h);
     return (
@@ -321,12 +306,10 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
             {man("superman", supHook(t), { rot: SUP_ROT, pose: FLY.punch, mood: t < C.shut ? "angry" : "wide", expr: t < C.shut ? "grit" : undefined, wind: 0.25, gaze: gz([[0, [1.2, -0.2]], [C.until, [0.9, -0.9]]]), blink: blinkAt(C.shut + 3) })}
             {trail(fAt)}
             {man("flash", fAt, { pose, mood: t < C.until ? "neutral" : "smirk", expr: says(0, C.shut, C.first) ? "grin" : undefined, gaze: gz([[0, [1.3, 0]], [C.until - 2, [-0.6, 1.2]]]), blink: blinkAt(C.until - 5) })}
-            {strike(18, 46, -70, "h1")}
-            {strike(W_DOWN, 60, -52, "h2")}
             <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
           </>,
           {},
-          { flash: Math.min(1, 0.5 * bolt + 0.9 * e5((t - (C.first - 6)) / 9)), flashColor: "#F2ECFF" },
+          {},
         )}
         {thumb ? null : <SpeechBubble lines={["? ? ? ? ?"]} x={0.75 * w} y={0.4 * h} tailTo={[mouth[0] + 0.065 * w, mouth[1] - 0.012 * h]} start={C.five - 2} end={C.first + 2} size={76} />}
       </>
@@ -396,7 +379,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
               <Streaks scroll={S.scroll} v={v(G)} k={0.5 * S.k * (v(G) / V_CITY)} seed="c" />
             </>,
             { start: 0.9 },
-            { flash: Math.min(1, 0.85 * hit(T, 3) + 0.8 * (1 - e5((F - C.first) / 7))), flashColor: "#FFFFFF" },
+            { flash: 0.5 * hit(T, 3), flashColor: "#FFFFFF" },
           )}
         </div>
       </AbsoluteFill>
@@ -503,13 +486,10 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
         {F >= C.chased - 26 ? man("superman", sAt, { rot: SUP_ROT, pose: FLY.punch, mood: "angry", expr: "grit", wind: 0.25, gaze: gz([[0, [1.2, -0.5]]]) }) : null}
         {trail(fAt)}
         {man("flash", fAt, { pose: fPose, mood: "angry", expr: F >= C.kill - 6 && F < C.chased ? "grit" : undefined, gaze: gz([[0, [1.3, 0.1]]]), brow: -0.4 })}
-        {strike(C.chase + 14, 58, -84, "c1")}
-        {strike(C.kill, 34, -44, "c2")}
-        {strike(C.kill + 9, 64, -70, "c3")}
         <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.55} />
       </>,
+      { bolts: far },
       {},
-      { flash: Math.min(1, 0.4 * hit(C.chase + 14, 5) + 0.75 * hit(C.kill, 6) + 0.4 * hit(C.kill + 9, 5) + 0.7 * (1 - e5((F - C.chase) / 8))), flashColor: "#F2ECFF" },
     );
   };
 
@@ -540,7 +520,7 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
         <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.5} />
       </>,
       {},
-      { flash: 0.35 * hit(C.reminded + 10, 5), flashColor: "#F2ECFF" },
+      {},
     );
   };
 
@@ -550,34 +530,44 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
   const W_CLARK = WF(5, "clark");
   const line = () => {
     const scroll = 500 + V_STORM * (F - C.chase);
-    const s = Math.sin((F * 2 * Math.PI) / 6);
-    // he keeps running: the shoulders work, the body rides up and down
-    const pose: Pose = { view: 0, armR: [12 + 5 * s, 16 + 10 * s], armL: [-12 + 5 * s, -16 + 10 * s], legR: [8, 2], legL: [-8, -2], head: 3 - 2 * e5((F - C.said) / 6), lean: 1.5 * s };
-    const at = add3(FLASH_AT, [0, 0.03 * Math.abs(Math.cos((F * 2 * Math.PI) / 6)), 0]);
+    // he keeps running, side on; he looks up at the man over his shoulder to say it, then back at the road
+    const run = flashRun(F);
+    const lookUp = e5((F - (C.line + 2)) / 8) * (1 - e5((F - (W_CLARK + 10)) / 8));
+    const pose = { ...run, head: (run.head ?? 0) - 16 * lookUp };
+    const fAt = add3(FLASH_AT, [0, plant("flash", run), 0]);
+    const base = flashRun(0);
+    const hd = heroJoints("flash", base).head(0.05, 0.3);
+    const face: V3 = [FLASH_AT[0] + hd[0], plant("flash", base) + hd[1], FLASH_AT[2]];
     const cam = orbCam(F, [
-      { f: C.line, at: [0.25, 2.8, 0.45], yaw: -8, dist: 2.6, h: 0.0, roll: -2, fov: 44 },
-      { f: W_THOSE, at: [0.25, 2.8, 0.45], yaw: 0, dist: 2.3, h: 0.0, roll: -1, fov: 44 },
-      { f: C.left, at: [0.25, 2.8, 0.45], yaw: 5, dist: 2.12, h: 0.0, roll: 0, fov: 44 },
+      { f: C.line, at: add3(face, [-0.12, 0.0, 0]), yaw: -16, dist: 2.75, h: -0.15, roll: -2, fov: 44 },
+      { f: W_THOSE, at: add3(face, [-0.03, -0.01, 0]), yaw: -11, dist: 2.5, h: -0.12, roll: -1, fov: 44 },
+      { f: C.left, at: add3(face, [-0.03, -0.01, 0]), yaw: -7, dist: 2.35, h: -0.1, roll: 0, fov: 44 },
     ]);
-    const crown = project(cam, [at[0] + 0.08, at[1] + heroJoints("flash", pose).head(0, 0.6)[1], at[2]], w, h);
-    const sp = " ";
+    // this close, each stride would throw his head up and down the frame: the camera rides most of it with him
+    const now = heroJoints("flash", run).head(0.05, 0.3);
+    const ride: V3 = [0.8 * (now[0] - hd[0]), 0.8 * (fAt[1] + now[1] - face[1]), 0];
+    cam.position = add3(cam.position as V3, ride);
+    cam.lookAt = add3(cam.lookAt as V3, ride);
+    const mj = heroJoints("flash", pose).head(0.2, 0.09);
+    const mouth = project(cam, [fAt[0] + mj[0], fAt[1] + mj[1], fAt[2]], w, h);
+    const sp = "\u00A0";
     const hide = (txt: string, from: number) => (F >= from ? txt : sp.repeat(txt.length));
     return (
       <>
         {road(
           "storm",
           cam,
-          [0.25, 2.8, 0.45],
+          face,
           scroll,
           <>
-            {man("flash", at, { pose, mood: "smirk", expr: says(5, W_THOSE, C.left - 5) ? "grin" : undefined, gaze: gz([[C.line, [0.9, 0.9]], [W_CLARK + 12, [0, 0]]]), blink: blinkAt(C.said - 4, W_CLARK + 9), brow: 0.5 * bump(W_CLARK, 3, 12) })}
-            {strike(C.said - 6, 20, -80, "l1")}
+            {trail(fAt)}
+            {man("flash", fAt, { pose, mood: "smirk", expr: says(5, W_THOSE, C.left - 5) ? "grin" : undefined, gaze: gz([[C.line, [1.3, 0]], [C.line + 2, [-0.6, 1.2]], [W_CLARK + 10, [1.3, 0]]]), blink: blinkAt(C.said - 4, W_CLARK + 8), brow: 0.5 * bump(W_CLARK, 3, 12) })}
             <Streaks scroll={scroll} v={V_STORM} color="#F4E4FF" k={0.5} seed="l" />
           </>,
           {},
-          { flash: 0.3 * hit(C.said - 6, 5), flashColor: "#F2ECFF" },
+          {},
         )}
-        {thumb ? null : <SpeechBubble lines={[hide("THOSE", W_THOSE) + " " + hide("WERE", WF(5, "were")), hide("FOR", W_FOR) + " " + hide("CHARITY,", WF(5, "charity")), hide("CLARK.", W_CLARK)]} x={0.5 * w} y={0.17 * h} tailTo={[crown[0], crown[1] - 0.004 * h]} start={W_THOSE - 2} end={C.left} size={84} />}
+        {thumb ? null : <SpeechBubble lines={[hide("THOSE", W_THOSE) + " " + hide("WERE", WF(5, "were")), hide("FOR", W_FOR) + " " + hide("CHARITY,", WF(5, "charity")), hide("CLARK.", W_CLARK)]} x={0.66 * w} y={0.2 * h} tailTo={[mouth[0] + 0.065 * w, mouth[1] - 0.012 * h]} start={W_THOSE - 2} end={C.left} size={76} />}
       </>
     );
   };
@@ -650,17 +640,10 @@ export const FlashRace: React.FC<{ audio?: boolean; thumb?: string; at?: number 
             {gone && F < C.ask + 20 ? <Flare at={[FLASH_AT[0] + 60 + 3 * (F - tGo), 1.4, FLASH_AT[2]]} size={7 * (1 - e5((F - tGo - 10) / 50)) + 1} color="#FFE880" power={3} k={1 - e5((F - (C.ask - 6)) / 24)} /> : null}
             <FloorRing frame={F} start={tGo} at={[FLASH_AT[0], 0.02, FLASH_AT[2]]} size={6} life={14} color="#FFE8A0" />
             <DustCloud frame={F} start={tGo} at={[FLASH_AT[0], 0, FLASH_AT[2]]} size={1.4} life={26} color="#8A7890" seed="go" />
-            {strike(C.easy - 10, 52, -90, "a1")}
             <Streaks scroll={scroll} v={v(F)} color="#F4E4FF" k={0.55 * (v(F) / V_STORM)} seed="a" />
           </>,
           { vortex: 1 - 0.9 * dim },
-          { flash: Math.min(1, 0.7 * hit(tGo, 4) + 0.3 * hit(C.easy - 10, 5)), flashColor: "#FFF6D8" },
-        )}
-        {thumb ? null : (
-          <>
-            <Side text="GOING EASY?" x={0.73 * w} y={0.365 * h} start={C.easy - 2} shadow="#C8202A" rotate={-4} />
-            <Side text="STILL FASTER?" x={0.765 * w} y={0.455 * h} start={C.still - 2} shadow="#2458C8" rotate={3} />
-          </>
+          { flash: 0.3 * hit(tGo, 4), flashColor: "#FFE9A8" },
         )}
       </>
     );

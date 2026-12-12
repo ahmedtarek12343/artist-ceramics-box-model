@@ -175,3 +175,17 @@ Said by the channel owner after the full render and the first thumbnails:
 - 456 likes, 83 subscribers, 205 watch hours (roughly 20 seconds a view on a 35-second video).
 - **No comments.** The script ended on a statement and the question was only in the description. This is why
   the writing guide has section 14.
+
+## The Flash race Short, preview v1 (December 12, 2026)
+
+"Those were for charity, Clark." Three notes on the first preview:
+
+- **"The white lightning is so bright and I don't get its relevance."** Sky bolts and white screen flashes were
+  there as storm dressing. Every effect needs a reason the viewer can name from the story; dressing that is
+  bright reads as noise. The threat ("something that could kill him") became one thing you can see, a twister on
+  the horizon, and the white bolts and flashes were removed. Nothing may wash the frame white.
+- **"When the Flash said the line, make his pose fixed for running; he is facing the camera and it looks weird."**
+  A character in the middle of an action keeps doing it when he talks. Do not turn him to face the lens for a
+  line: stay on the running pose and move the camera in instead.
+- **"The black background text that keeps appearing is bad, remove it."** No boxed text tags on the picture (the
+  two sides of the comment question were shown as black labels). The word captions already carry the question.

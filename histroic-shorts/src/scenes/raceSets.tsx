@@ -380,8 +380,10 @@ export type RaceWorldProps = {
   start?: number;
   /** The storm's funnel ahead of them: 0 = none, 1 = full. */
   vortex?: number;
+  /** Flickers inside the funnel, 0..1 (off unless the shot is about it). */
+  bolts?: number;
 };
-export const RaceWorld: React.FC<RaceWorldProps> = ({ look, scroll, frame, focus = [0, 0, 0], shadow = 13, start, vortex = 1 }) => {
+export const RaceWorld: React.FC<RaceWorldProps> = ({ look, scroll, frame, focus = [0, 0, 0], shadow = 13, start, vortex = 1, bolts = 0 }) => {
   const L = getLook(look);
   const city = look === "city";
   const P = city ? CITY_P : PLAIN_P;
@@ -418,7 +420,7 @@ export const RaceWorld: React.FC<RaceWorldProps> = ({ look, scroll, frame, focus
         <>
           <Flare at={sunAt} size={170} color="#FF9A50" power={2.2} k={0.8} />
           <Flare at={sunAt} size={56} color="#FFE0B0" power={3.4} k={0.9} />
-          {vortex > 0 ? <Vortex frame={frame} k={vortex} /> : null}
+          {vortex > 0 ? <Vortex frame={frame} k={vortex} bolts={bolts} /> : null}
         </>
       ) : null}
     </>
@@ -448,32 +450,71 @@ export const GlowBolt: React.FC<{ from: V3; to: V3; seed: string; radius?: numbe
   return <mesh geometry={geo} material={mat} />;
 };
 const FUNNEL_AT: V3 = [93, 0, -138];
-const Vortex: React.FC<{ frame: number; k: number }> = ({ frame, k }) => {
+/** The twister on the horizon: a dark funnel you can see against the dusk, with streaks winding round it.
+ *  `bolts` (0..1) puts a few thin violet flickers inside it: only for the shot that is about it. */
+/** The funnel's own surface: dusk violet with lighter bands winding round it. */
+const funnelBodyTex = () => {
+  const cv = document.createElement("canvas");
+  cv.width = 512;
+  cv.height = 256;
+  const g = cv.getContext("2d")!;
+  const base = g.createLinearGradient(0, 0, 0, 256);
+  base.addColorStop(0, "#2E2250");
+  base.addColorStop(1, "#4A3466");
+  g.fillStyle = base;
+  g.fillRect(0, 0, 512, 256);
+  g.setTransform(1, 0, -0.9, 1, 0, 0);
+  for (let i = 0; i < 40; i++) {
+    const x = random(`bx${i}`) * 512;
+    const w = 8 + 34 * random(`bw${i}`);
+    const lite = random(`bl${i}`) > 0.45;
+    const gr = g.createLinearGradient(x, 0, x + w, 0);
+    const c = lite ? "150,124,200" : "24,16,44";
+    gr.addColorStop(0, `rgba(${c},0)`);
+    gr.addColorStop(0.5, `rgba(${c},${0.3 + 0.4 * random(`ba${i}`)})`);
+    gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr;
+    for (const dx of [-512, 0, 512]) g.fillRect(x + dx + 120, 0, w, 256);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(2, 1);
+  return t;
+};
+const Vortex: React.FC<{ frame: number; k: number; bolts: number }> = ({ frame, k, bolts }) => {
+  const body = useMemo(() => ({ tex: funnelBodyTex(), mat: new THREE.MeshBasicMaterial({ color: "#FFFFFF", transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), geo: new THREE.CylinderGeometry(31, 5.5, 96, 40, 1, true), cap: new THREE.CylinderGeometry(52, 31, 10, 40, 1, true) }), []);
+  body.mat.map = body.tex;
+  body.tex.offset.x = mod(frame * 0.01, 1);
   const layers = useMemo(
     () =>
       [0, 1, 2].map((i) => {
         const t = funnelTex();
         t.repeat.set(3 - i * 0.5, 1);
-        return { tex: t, mat: new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(["#B48CFF", "#8FB0FF", "#FFD0A0"][i]).multiplyScalar(1.5), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), geo: new THREE.CylinderGeometry(34 - i * 7, 5 + i * 2.5, 96, 40, 1, true) };
+        return { tex: t, mat: new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(["#9C7CE0", "#7C98E0", "#E0A880"][i]).multiplyScalar(0.8), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false, fog: false }), geo: new THREE.CylinderGeometry(34 - i * 7, 5 + i * 2.5, 96, 40, 1, true) };
       }),
     [],
   );
   const two = Math.floor(frame / 2);
+  body.mat.opacity = 0.92 * k;
   return (
-    <group position={FUNNEL_AT}>
+    <group position={FUNNEL_AT} scale={0.5}>
+      <mesh geometry={body.geo} material={body.mat} position={[0, 48, 0]} />
+      <mesh geometry={body.cap} material={body.mat} position={[0, 101, 0]} />
       {layers.map((l, i) => {
         l.tex.offset.x = mod(frame * (0.012 + 0.006 * i) * (i % 2 ? -1 : 1), 1);
-        l.mat.opacity = k * (0.5 - i * 0.08);
+        l.mat.opacity = k * (0.3 - i * 0.06);
         return <mesh key={i} geometry={l.geo} material={l.mat} position={[0, 48, 0]} />;
       })}
-      <Flare at={[0, 6, 0]} size={46} color="#C8A0FF" power={2.0 * k} k={0.8} />
-      <Flare at={[0, 8, 0]} size={12} color="#FFFFFF" power={2.4 * k} k={0.8} />
-      {[0, 1, 2, 3].map((i) => {
-        const a = random(`vb${two}-${i}`) * Math.PI * 2;
-        const r = 22 + 8 * random(`vr${two}-${i}`);
-        if (random(`vo${two}-${i}`) < 0.35) return null;
-        return <GlowBolt key={i} from={[Math.cos(a) * r, 70 + 14 * random(`vh${two}-${i}`), Math.sin(a) * r]} to={[Math.cos(a + 0.6) * 5, 0, Math.sin(a + 0.6) * 5]} seed={`v${two}-${i}`} radius={0.9} color="#E8D8FF" power={3 * k} jag={0.09} taper={false} />;
-      })}
+      <Flare at={[0, 5, 0]} size={30} color="#B890F0" power={0.7 * k} k={0.6} />
+      {bolts > 0.05
+        ? [0, 1].map((i) => {
+            const a = random(`vb${two}-${i}`) * Math.PI * 2;
+            if (random(`vo${two}-${i}`) < 0.45) return null;
+            return <GlowBolt key={i} from={[Math.cos(a) * 16, 52 + 14 * random(`vh${two}-${i}`), Math.sin(a) * 16]} to={[Math.cos(a + 0.6) * 5, 0, Math.sin(a + 0.6) * 5]} seed={`v${two}-${i}`} radius={0.4} color="#A88CF0" power={1.3 * bolts} jag={0.09} taper={false} />;
+          })
+        : null}
     </group>
   );
 };

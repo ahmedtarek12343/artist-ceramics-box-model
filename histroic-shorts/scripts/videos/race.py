@@ -25,7 +25,6 @@ def audio(C, FPS):
     t_launch = C["still"] - 14                # Superman goes after him
     effects = [  # one quiet sound per thing you can see, nothing repeated; no whooshes, no laughs (sfx_* are CC0 recordings)
         ("crackle", 1, .13, 0.25, dict(dur=.7)),                               # the lightning coming off the Flash
-        ("sfx_thunder_big", 18, .3, 0.3),                                      # the bolt behind them
         ("pop", C["five"] - 2, .14, 0.2),                                      # the bubble of question marks
         ("hum", C["first"] + 4, .08, 0.0, dict(dur=S["again"] - S["first"] - .4)),   # the avenue outside the United Nations
         *[("sfx_knock", round(t_go + 7.5 * k), .07, -0.1 + .1 * (k % 2), step) for k in range(4)],   # their first strides off the line
@@ -33,15 +32,12 @@ def audio(C, FPS):
         ("rip", t_tape2 + 2, .16, 0.0),                                        # the second tape tears
         *[("sfx_knock", round(t_tape2 + 10 + 5 * k), .06, 0.1, step) for k in range(2)],   # they pull up
         ("crackle", C["chase"] + 6, .12, 0.2, dict(dur=.5)),                   # flat out again: his lightning
-        ("sfx_thunder_massive", C["kill"], .42, 0.3),                          # the strike he is running at
+        ("sfx_thunder_big", C["kill"] - 4, .22, 0.3),                          # the twister ahead of him rumbles
         ("sfx_cape", C["chased"] - 12, .2, -0.4),                              # Superman comes down after him
         ("sfx_knock", C["won"] - 2, .12, -0.3, soft),                          # he taps his own chest, twice
         ("sfx_knock", C["won"] + 8, .1, -0.3, soft),
         ("crackle", t_off - 2, .2, 0.0, dict(dur=.5)),                         # the Flash digs in
         ("sfx_boomhit", t_off, .42, 0.2),                                      # and is gone
-        ("thunder", C["easy"] - 10, .14, 0.4),                                 # the storm, further off
-        ("stamp", C["easy"] - 2, .12, 0.3),                                    # the two sides of the question land
-        ("stamp", C["still"] - 2, .12, 0.35),
         ("impact", t_launch, .2, -0.3),                                        # Superman throws himself after him
     ]
 
