@@ -1,0 +1,34 @@
+{
+  "title": "Spider-Man and the paper bag",
+  "tempo": 1.025,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Spider-Man once fought crime with a paper bag on his head and a \"kick me\" sign on his back."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tired",
+      "text": "His new black suit kept leaving him exhausted, so he took it to Reed Richards."
+    },
+    {
+      "speaker": "narrator",
+      "id": "alive",
+      "text": "Reed found out it was alive and trying to bond with him for good, so he blasted it off with sound."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bag",
+      "text": "But that left Peter with no costume and no way to get home without showing his face."
+    },
+    {
+      "speaker": "narrator",
+      "id": "torch",
+      "text": "The Fantastic Four don't wear masks, so the Human Torch gave him a spare uniform, a paper bag, and a little something for his back.",
+      "padAfter": 0.3
+    }
+  ]
+}
