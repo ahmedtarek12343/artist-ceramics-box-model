@@ -252,24 +252,45 @@ const makeRichMats = () => {
   });
   floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
   floor.repeat.set(6, 5);
-  const win = canvasTex(512, 512, (g) => {
-    const gr = g.createLinearGradient(0, 0, 0, 512);
-    gr.addColorStop(0, "#2F74E0");
+  // (drawn large: the last shot goes right up to it. The middle of the upper middle pane, u 0.5 / v 0.24, is open sky)
+  const win = canvasTex(2048, 1600, (g) => {
+    const W = 2048, H = 1600;
+    const gr = g.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, "#2468DC");
+    gr.addColorStop(0.5, "#4E90EA");
     gr.addColorStop(1, "#BFE0FF");
     g.fillStyle = gr;
-    g.fillRect(0, 0, 512, 512);
-    g.fillStyle = "rgba(255,255,255,0.92)";
-    for (const [x, y, r] of [[120, 150, 46], [170, 138, 58], [228, 156, 40], [380, 260, 36], [420, 250, 48]]) {
-      g.beginPath();
-      g.ellipse(x, y, r * 1.3, r * 0.6, 0, 0, Math.PI * 2);
-      g.fill();
-    }
-    [[30, 330, 110, "#D8C8A8"], [170, 270, 90, "#7FA9DC"], [290, 360, 120, "#C9CED6"], [420, 300, 100, "#C2553A"]].forEach(([x, y, w2, c]) => {
-      g.fillStyle = c as string;
-      g.fillRect(x as number, y as number, w2 as number, 512 - (y as number));
-      g.fillStyle = "rgba(30,50,90,0.5)";
-      for (let yy = (y as number) + 12; yy < 512; yy += 22) for (let xx = (x as number) + 8; xx < (x as number) + (w2 as number) - 10; xx += 18) g.fillRect(xx, yy, 9, 12);
-    });
+    g.fillRect(0, 0, W, H);
+    const cloud = (cx: number, cy: number, r: number) => {
+      g.fillStyle = "rgba(255,255,255,0.95)";
+      for (const [dx, dy, q] of [[-1.1, 0.12, 0.62], [-0.35, -0.28, 0.9], [0.5, -0.1, 0.75], [1.2, 0.16, 0.5]]) {
+        g.beginPath();
+        g.ellipse(cx + dx * r, cy + dy * r, q * r, q * r * 0.62, 0, 0, Math.PI * 2);
+        g.fill();
+      }
+      g.fillRect(cx - 1.5 * r, cy + 0.1 * r, 3 * r, 0.36 * r);
+    };
+    cloud(180, 300, 120); // left pane
+    cloud(1850, 420, 130); // right pane
+    cloud(560, 640, 80); // low in the middle pane, to one side
+    cloud(1380, 900, 110); // below the bar
+    const tower = (x: number, y: number, w2: number, c: string, dark: string) => {
+      g.fillStyle = c;
+      g.fillRect(x, y, w2, H - y);
+      g.fillStyle = dark;
+      g.fillRect(x + w2 * 0.78, y, w2 * 0.22, H - y); // its shaded side
+      g.fillStyle = "rgba(24,44,88,0.55)";
+      for (let yy = y + 36; yy < H; yy += 62) for (let xx = x + 26; xx < x + w2 * 0.74 - 30; xx += 56) g.fillRect(xx, yy, 30, 38);
+      g.strokeStyle = "#1A1E2E";
+      g.lineWidth = 8;
+      g.strokeRect(x, y, w2, H - y + 20);
+    };
+    tower(700, 1010, 300, "#9DB6D6", "#7F99BC"); // far ones first
+    tower(1500, 1080, 260, "#B9C2CE", "#98A2B0");
+    tower(90, 1040, 420, "#D8C8A8", "#B8A888");
+    tower(1020, 1150, 440, "#C9CED6", "#A6ACB8");
+    tower(1680, 960, 368, "#C2553A", "#9C4230");
+    tower(460, 1230, 330, "#7FA9DC", "#6288BC");
   });
   const ring = canvasTex(512, 512, (g) => {
     g.clearRect(0, 0, 512, 512);
@@ -469,14 +490,18 @@ const GRIN_TEETH = (() => {
 })();
 
 /** One smooth body for the goo: a puddle on the floor that narrows to a neck and swells into a head (y 0 = floor, 1 = crown; head radius 0.68). */
-const GOO_BODY = (() => {
+const GOO_PROF: [number, number][] = [[0.0, 0], [1.0, 0.0], [1.02, 0.02], [0.95, 0.06], [0.83, 0.14], [0.72, 0.28], [0.64, 0.44], [0.61, 0.58], [0.64, 0.7], [0.68, 0.8], [0.63, 0.9], [0.47, 0.965], [0.22, 0.995], [0.0, 1.0]];
+/** The body at scale k, no wider anywhere than `lim` (the glass): where it would be, it stands up the inside of the tube as a column. */
+const gooBody = (k: number, lim: number) => {
   // a slumped mound of goo with barely a neck (a real waist made it a bell, or an alien's head)
-  const prof: [number, number][] = [[0.0, 0], [1.0, 0.0], [1.02, 0.02], [0.95, 0.06], [0.83, 0.14], [0.72, 0.28], [0.64, 0.44], [0.61, 0.58], [0.64, 0.7], [0.68, 0.8], [0.63, 0.9], [0.47, 0.965], [0.22, 0.995], [0.0, 1.0]];
-  const curve = new THREE.SplineCurve(prof.map(([x, y]) => new THREE.Vector2(x, y)));
-  const g = new THREE.LatheGeometry(curve.getPoints(40).map((v) => new THREE.Vector2(Math.max(0, v.x), v.y)), 40);
+  const soft = (x: number) => (x <= lim - 0.07 ? x : lim - 0.07 * Math.exp(-(x - (lim - 0.07)) / 0.07));
+  const curve = new THREE.SplineCurve(GOO_PROF.map(([x, y]) => new THREE.Vector2(x, y)));
+  const g = new THREE.LatheGeometry(curve.getPoints(40).map((v) => new THREE.Vector2(soft(Math.max(0, v.x) * k), v.y)), 40);
   g.computeVertexNormals();
   return g;
-})();
+};
+/** The inside of the containment tube's glass (its radius is 0.58), less a little air. */
+const GOO_MAX = 0.53;
 /** A round tube along a curve with a radius that changes along it. The ring is carried from point to point (parallel transport),
  *  so a tube that turns from sideways to straight up does not twist or pinch. Closed with a rounded tip. */
 const smoothTube = (P: THREE.Vector3[], radius: (t: number) => number, radial = 14) => {
@@ -537,14 +562,20 @@ export const Goo: React.FC<{ at: V3; frame: number; r?: number; floor?: number; 
   const M = labMats();
   const w = (a: number, b: number) => Math.sin(frame * a + b);
   const k = r / 0.68; // the body's unit head radius is 0.68
-  const tall = Math.min(floor + r, 1.3); // still falling: a drop with a short tail; landed: it stands on the floor
-  const landed = floor + r <= 1.3 ? 1 : 0;
-  const lean = 0.15 * slam + 0.02 * w(0.17, 1); // as far as the glass and no further (at 0.26 its brow came through the tube for a frame)
+  const landed = floor <= 0.95 ? 1 : 0; // (by where it is, not by its size: grown for the grin, it used to count as falling and lose its tendrils)
+  const tall = landed ? floor + r : 1.3; // still falling: a drop with a short tail; landed: it stands on the floor
+  const sx = 1 + 0.05 * w(0.31, 0) + 0.14 * slam;
+  const sz = 1 + 0.05 * w(0.36, 4) - 0.16 * slam;
+  const lim = GOO_MAX / Math.max(sx, sz); // squashed against the glass it spreads, but only as far as the glass
+  const bodyKey = k.toFixed(3) + "/" + lim.toFixed(3);
+  const body = React.useMemo(() => gooBody(k, lim), [bodyKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => () => body.dispose(), [body]);
+  const lean = 0.15 * slam * Math.min(1, (0.58 - r) / 0.22) + 0.02 * w(0.17, 1); // as far as the glass and no further (at 0.26 its brow came through the tube for a frame)
   // tendrils: from the neck, out and up to the glass (never across the eyes: they go to the sides and the back)
   const arms = [-58, 54, 100, -104, 150, -152].map((deg, i) => {
     const a = ((deg + 8 * w(0.11, i * 2.3)) * Math.PI) / 180;
     const dir: [number, number] = [Math.sin(a), Math.cos(a)];
-    const reach = Math.min(0.52, r * (1.3 + 0.12 * w(0.21, i * 1.7) + 0.1 * slam)); // on the glass, never through it
+    const reach = Math.min(0.49, r * (1.3 + 0.12 * w(0.21, i * 1.7) + 0.1 * slam)); // on the glass, never through it
     const climb = [1.9, 2.6, 1.1, 3.0, 2.2, 1.5][i] * r; // how far up (or down) the glass it has felt its way
     const y0 = -r * (0.6 + 0.25 * (i % 3));
     const y3 = y0 + climb * (0.8 + 0.2 * w(0.14, i * 3.1));
@@ -563,12 +594,14 @@ export const Goo: React.FC<{ at: V3; frame: number; r?: number; floor?: number; 
       <group position={[0, floor, 0]}>{landed ? arms.map((pts, i) => <GooArm key={i} pts={pts} r={r * (0.2 - 0.012 * i)} mat={M.goo} />) : null}</group>
       {/* the body leans from the floor, so the head goes to the glass and the puddle stays put */}
       <group rotation={[lean, 0, 0.035 * w(0.23, 0)]}>
-        <mesh geometry={GOO_BODY} material={M.goo} position={[0, floor + r - tall, 0]} scale={[k * (1 + 0.05 * w(0.31, 0) + 0.14 * slam), tall, k * (1 + 0.05 * w(0.36, 4) - 0.16 * slam)]} castShadow />
+        <mesh geometry={body} material={M.goo} position={[0, floor + r - tall, 0]} scale={[sx, tall, sz]} castShadow />
         <group position={[0, floor, 0]}>
           {/* lumps where it has pooled round its own foot */}
-          {landed ? [[0.3, 0.22, 0.2], [-0.34, 0.1, 0.16], [0.05, -0.36, 0.18]].map(([x, z, q], i) => (
-            <mesh key={i} geometry={SPHERE} material={M.goo} position={[x * k * 1.6, -floor + 0.03, z * k * 1.6]} scale={[q * 1.6 * (1 + 0.1 * w(0.2, i)), q * 0.5, q * 1.6]} />
-          )) : null}
+          {landed ? [[0.3, 0.22, 0.2], [-0.34, 0.1, 0.16], [0.05, -0.36, 0.18]].map(([x, z, q], i) => {
+            const d = Math.hypot(x, z);
+            const out = Math.min(d * k * 1.6, GOO_MAX - q * 1.25) / d; // inside the glass, like the rest of it
+            return <mesh key={i} geometry={SPHERE} material={M.goo} position={[x * out, -floor + 0.03, z * out]} scale={[q * 1.1 * (1 + 0.1 * w(0.2, i)), q * 0.5, q * 1.1]} />;
+          }) : null}
       {[-1, 1].map((s) => (
         <mesh key={s} geometry={EYE_SHAPE} material={M.eye} position={[s * r * (0.43 + 0.06 * grin) + look[0] * r * 0.1, r * (0.3 + 0.1 * grin) + look[1] * r * 0.1, r * (1.07 - 0.15 * slam)]} rotation={[0, s * 0.34, s * 0.22 * grin]} scale={[s * r * (0.78 + 0.22 * grin), r * 0.78 * (1 + 0.4 * slam + 0.25 * grin), 1]} />
       ))}

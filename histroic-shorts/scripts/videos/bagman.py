@@ -34,8 +34,8 @@ def audio(C, FPS):
         ("hum", C["taking"] + 4, .09, 0.0, dict(dur=S["blast"] - S["taking"] - .3)),   # the city under the night swing
         ("sfx_thud", t_land, .4, 0.0),                                        # he lands on the roof
         *[("sfx_knock", round(t_walk + 9 + 15.8 * k), .07, 0.1, step) for k in range(1, 4)],   # his steps on the roof
-        ("ping", C["aliveW"] - 3, .13, 0.25),                                 # the monitor finds two life signs: the only scanner sound
-        ("squelch", C["aliveW"] + 3, .32, 0.0),                               # the suit bristles
+        ("ping", C["aliveW"] - 10, .13, 0.25),                                 # the monitor finds two life signs: the only scanner sound
+        ("squelch", C["aliveW"] + 18, .32, 0.0),                               # the suit bristles
         ("thwip", C["taking"] + 2, .2, -0.1),                                 # the line it swings him on
         ("squelch", t_pull, .16, 0.0),                                        # the mask stretches
         ("pop", t_snap, .24, 0.0),                                            # and snaps back
