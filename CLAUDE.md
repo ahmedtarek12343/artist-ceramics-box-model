@@ -21,6 +21,12 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 When the owner gives a new rule, write it into the guide it belongs to and, if it is the kind that gets forgotten,
 add a line here. Commit and push it in the same turn.
 
+## What the channel is (the owner's words, December 2026)
+
+Strange true stories and little-known characters from the comics (Spider-Man, Injustice, Green Lantern and the
+rest) that most fans never heard of. Not "who would win", not power rankings. Other channels show the comic
+panels; we draw and animate the whole story. That is the edge: pitch only stories that are worth seeing animated.
+
 ## Scripts (the ones that keep getting broken)
 
 - Sound like a person telling a friend the story. No trailer voice, no stock suspense phrases ("but here's the

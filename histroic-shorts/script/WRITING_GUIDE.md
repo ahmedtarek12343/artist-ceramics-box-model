@@ -414,3 +414,15 @@ was proposed in that session and not objected to; change it if the owner says ot
 - It is specific to this story (section 10 still applies: no "could you handle it?").
 - An opinion people will argue with is fine. A wrong fact planted to be corrected is not.
 - One question per video.
+
+---
+
+15. WHAT WE MAKE
+
+(The channel owner, December 2026.)
+
+Strange true stories and little-known characters from the comics, from any publisher or event: Spider-Man,
+Injustice, Green Lantern and the rest. Not "who would win", not power rankings, not lists. Most channels show the
+comic panels; this channel draws and animates the whole thing. So pick stories that have a strange picture at
+their centre (a hero with six arms, a planet that is a Green Lantern) and a famous name the viewer already knows,
+and check every fact against the comic before pitching.
