@@ -6,6 +6,7 @@
 #
 # Space: Blender, z up, a character faces -Y in its own frame (toward a camera that stands at -Y). Character left = +X.
 import bpy, bmesh, math
+from mathutils.bvhtree import BVHTree
 from mathutils import Matrix, Quaternion, Vector
 import kit
 from kit import hexc
@@ -329,6 +330,18 @@ def ellipse2d(cx, cy, rx, ry, n=20, rot=0.0):
     return [(cx + rx * math.cos(t) * c - ry * math.sin(t) * s, cy + rx * math.cos(t) * s + ry * math.sin(t) * c) for t in (2 * math.pi * i / n for i in range(n))]
 
 
+_SURF = {}
+
+
+def _surface(target):
+    """A ray-cast tree of a part as it stands now (with its modifiers), and the world-to-part matrix."""
+    if target.name not in _SURF:
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        _SURF[target.name] = (BVHTree.FromObject(target, dg), target.matrix_world.inverted())
+    return _SURF[target.name]
+
+
 def decal(name, pts, color, target, at, scale, off, parent, rim=0.0, rim_color=INK, sub=2):
     """A drawn shape laid on a surface: a flat polygon in the face plane (x right, y up, `scale` units each), held on
     `target` by a shrinkwrap `off` above it; a rim draws its ink outline underneath."""
@@ -340,6 +353,12 @@ def decal(name, pts, color, target, at, scale, off, parent, rim=0.0, rim_color=I
         bmesh.ops.triangulate(bm, faces=bm.faces[:])
         if sub:
             bmesh.ops.subdivide_edges(bm, edges=bm.edges[:], cuts=sub, use_grid_fill=True)
+        # cut away whatever would miss the surface (past the edge of the part): left alone it hangs in the air where
+        # it was drawn, a floating black bar seen from the side
+        tree, tinv = _surface(target)
+        miss = [v for v in bm.verts if not any(tree.ray_cast(tinv @ v.co, tinv.to_3x3() @ Vector((0, d, 0))) [0] for d in (1, -1))]
+        if miss:
+            bmesh.ops.delete(bm, geom=miss, context="VERTS")
         me = bpy.data.meshes.new(f"{name}{k}")
         bm.to_mesh(me)
         bm.free()
