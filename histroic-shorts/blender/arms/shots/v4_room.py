@@ -154,6 +154,13 @@ key.location = (0.9, -0.4, 0.3)  # below the lens: it lights him, not the ceilin
 
 # ------------------------------------------------------------------ the camera
 HEAD = Vector((SPB[0], SPB[1], 1.72 * K))
+# the match framing stands 3.2 units in front of him, right where the window's left curtain hangs: draw it further open
+for o in bpy.data.objects:
+    if o.name.startswith("curtain"):
+        xs = [(o.matrix_world @ Vector(v)).x for v in o.bound_box]
+        if min(xs) - 0.1 < SPB[0] < max(xs) + 0.1:
+            o.location.x -= max(xs) - SPB[0] + 0.45
+
 M0 = match_cam(SPB, 180, 0.0)
 M1 = match_cam(SPB, 180, 0.0, d=MATCH["d"] - 0.1)
 SHOTS = [
@@ -166,7 +173,7 @@ SHOTS = [
     # b2 (cut on the cramp): low at the end of the desk, looking up as he doubles up toward us; a nudge in on each
     # pair of arms; then the match framing (the same as the porch's first frames)
     [(TURN[0], (0.0, 3.4, 1.7), (0.75, 0.8, 2.3), 21), (c["grew"] + 6, (0.1, 3.35, 1.85), (0.75, 0.8, 2.4), 22),
-     (c["four"] + 6, (0.35, 3.4, 2.1), (0.75, 0.8, 2.5), 23), (c["arms"] - 2,) + M0, (RB[1],) + M1],
+     (c["four"] + 6, (0.55, 3.95, 2.3), (0.75, 0.8, 2.5), 22), (c["arms"] - 2,) + M0, (RB[1],) + M1],  # come up to M0 along the wall, never into it
 ]
 cam = Camera(S["cam"], SHOTS, focus=lambda f: HEAD)
 cam.bake([RB])

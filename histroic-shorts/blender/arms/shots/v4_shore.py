@@ -121,20 +121,21 @@ def sp_d(f):
 def sp_g_arms(f):
     d = {}
     kk = [(RG[0], "look"), (c["take"] - 2, "look"), (c["take"] + 6, "rest"), (c["six2"] - 4, "rest"), (c["arms2"] - 2, "grapple")]
-    for side in "LR":
-        d.update(sp_arm_pose(kk, f, "", side))
-        w = 0.5 + 0.5 * math.sin((f - RG[0]) * 0.7 + (0.8 if side == "L" else 0))
-        if f < c["take"]:
-            d.update(fingers(side, c=0.1 + 0.6 * w, s=0.8 * (1 - w), t=0.7))  # wiggling ten fingers, counting them
-        else:
-            d.update(fingers(side, **HANDS["grip" if f >= c["arms2"] - 2 else "relax"]))
+    for tag in TAGS:  # the extra pairs too: they grow back on "six arms?" and must reach for Morbius like the hook
+        for side in "LR":
+            d.update(sp_arm_pose(kk, f, tag, side))
+            w = 0.5 + 0.5 * math.sin((f - RG[0]) * 0.7 + (0.8 if side == "L" else 0))
+            if f < c["take"]:
+                d.update(fingers(side, c=0.1 + 0.6 * w, s=0.8 * (1 - w), t=0.7, tag=tag))  # wiggling ten fingers, counting them
+            else:
+                d.update(fingers(side, **HANDS["grip" if f >= c["arms2"] - 2 and tag in ("", "2") else "open" if f >= c["arms2"] - 2 else "relax"], tag=tag))
     return d
 
 
 def sp_g(f):
     lock = c["arms2"]
     if f >= lock - 2:
-        return sp_grapple(f, t0=c["end"], six=False) | sp_g_arms(f)
+        return sp_grapple(f, t0=c["end"]) | sp_g_arms(f)
     P = stand(sp, SPA, 0) if f < c["six2"] - 7 else turn(sp, SPA, 0, 90, c["six2"] - 7, lock - 2, f)
     P.update(sp_g_arms(f))
     breathe = math.sin(f / 30 * 2 * math.pi * 0.3)
@@ -429,7 +430,7 @@ bake(sp, sp_pose, sp_face, RANGES)
 bake(mb, mb_pose, mb_face, RANGES)
 bake(cn, cn_pose, cn_face, [RD])
 bake(lz, lz_pose, lz_face, [RD])
-grow(sp, ("2", "3"), [(RA[0], 1.0), (RD[1], 1.0), (RG[0], 0.0)], RA[0], RG[1])  # back to two arms after the cure (g)
+grow(sp, ("2", "3"), [(RA[0], 1.0), (RD[1], 1.0), (RG[0], 0.0), (c["six2"], 0.0), (c["six2"] + 14, 1.0)], RA[0], RG[1])  # two arms after the cure (g); "or six arms?" grows them back, so the end meets the hook
 F0, F1 = S["f0"], S["f1"]
 show(sp, [RA, RD, RG], F0, F1)
 show(mb, [RA, RD, RG], F0, F1)
