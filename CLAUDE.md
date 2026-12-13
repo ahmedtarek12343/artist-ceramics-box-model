@@ -94,6 +94,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - A character keeps doing what he is doing when he speaks: never turn someone who is running or fighting to face
   the camera for a line.
 - No boxed text tags (black-background labels) on the picture. The word captions carry the words.
+- From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
+  animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
+  look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
 
 ## Sound
 
