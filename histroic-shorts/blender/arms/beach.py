@@ -62,6 +62,10 @@ M = dict(
     rope=mat("rope", "#C8B488", rough=0.95),
     glass=mat("glass-dark", "#202830", rough=0.05, metal=0.2),
 )
+# Poly Haven (CC0) surfaces in our colours, when the render asks for them (--ph)
+M["shingle"] = kit.ph("ph-siding", "weathered_plank_siding", "#9A9286", contrast=0.75, size=2.2, rough=0.85, grime=0.25) or M["shingle"]
+M["deck"] = kit.ph("ph-deck", "brown_planks_05", "#B8A58A", contrast=0.7, size=1.8, rough=0.7) or M["deck"]
+M["sand"] = kit.ph("ph-sand", "coast_sand_01", "#E2CFA4", contrast=0.6, size=3.0, rough=0.95, nmap=1.0) or M["sand"]
 WARM = kit.emissive("window-glow", "#FFC27A", 6 if not DAWN else 1.2)
 
 
@@ -212,14 +216,14 @@ def sea():
 def lights():
     if not DAWN:
         # dusk: the sun down over the water behind the house; its last light rims the roofline; lamps on inside
-        kit.sky("#FF7A2A", "#D2506E", "#24205E", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0, clouds=0.75, cloud_lit="#FFB060", cloud_dark="#5A2E5A")
+        kit.hdri_sky("qwantani_dusk_2_puresky", cam_k=1.2, light_k=0.5, sat=1.35, tint="#FFD8C8", sun_dir=(-0.7, 0.06, -1)) or kit.sky("#FF7A2A", "#D2506E", "#24205E", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0, clouds=0.75, cloud_lit="#FFB060", cloud_dark="#5A2E5A")
         kit.sun((0.7, -0.12, 1), "#FF8A4A", 2.2, angle=2.0)
         kit.light("AREA", (0, DECK + 3.3, 1.6), "#FFB866", 260, size=(6, 2.5), aim=(0, DECK, 1.6), name="porch-light")
         kit.light("AREA", (0, 9, 18), "#7A6AA8", 450, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
         kit.light("POINT", (0, DECK + 2.2, -1.2), "#FFC27A", 300, size=0.3, name="hall-light")
     else:
         # dawn: the sun just up over the sea, gold on the shingles' edges, a pale clean sky
-        kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5, clouds=0.4, cloud_lit="#FFF4E0", cloud_dark="#B8C4D8")
+        kit.hdri_sky("qwantani_dawn_puresky", cam_k=1.1, light_k=0.6, sat=1.3, sun_dir=(0.75, 0.08, -1)) or kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5, clouds=0.4, cloud_lit="#FFF4E0", cloud_dark="#B8C4D8")
         kit.sun((-0.6, -0.2, 1), "#FFD8A0", 3.0, angle=1.5)
         kit.light("AREA", (0, 9, 18), "#CFE0F4", 700, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
     kit.haze((0, 6, -45), (160, 14, 50), "#FFD8C0" if not DAWN else "#FFF2E0", 0.0008, anis=0.5, name="sea-air")

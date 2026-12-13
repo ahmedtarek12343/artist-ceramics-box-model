@@ -56,6 +56,9 @@ M = dict(
     sea=mat("sea", "#0E2232", rough=0.05, bump=0.4, scale=1.5, coat=0.7),
     book=[mat(f"book{i}", c, rough=0.7) for i, c in enumerate(("#6E2A2A", "#2F4F6F", "#3F6B3A", "#B8923A", "#4A3A5E", "#2E2E2E"))],
 )
+# Poly Haven (CC0) surfaces in our colours, when the render asks for them (--ph)
+M["panel"] = kit.ph("ph-panel", "dark_paneled_wood", "#5A3A24", contrast=0.8, size=1.6, rough=0.45, coat=0.2) or M["panel"]
+M["plaster"] = kit.ph("ph-plaster", "beige_wall_001", "#C8C2B0", contrast=0.5, size=2.5, rough=0.9) or M["plaster"]
 _g = M["glass"]
 _g.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = 0.22
 kit.tryset(_g, "surface_render_method", "BLENDED")
@@ -215,7 +218,7 @@ def tube():
 
 
 def lights(lx, lz):
-    kit.sky("#1A2440", "#101830", "#060A14", strength=0.6, clouds=0.45, cloud_lit="#5A6A90", cloud_dark="#141C30")
+    kit.hdri_sky("kloppenheim_02_puresky", cam_k=1.3, light_k=0.35, sat=1.4, tint="#7088FF") or kit.sky("#1A2440", "#101830", "#060A14", strength=0.6, clouds=0.45, cloud_lit="#5A6A90", cloud_dark="#141C30")
     kit.sun((-0.15, -0.35, 1), "#9FB4E8", 0.9 if not LAMP else 0.5, angle=0.8)  # the moon through the window
     kit.light("SPOT", (lx, CEIL - 1.35, lz), "#FFD9A0", 900 if LAMP else 550, size=0.1, aim=(lx, 0, lz + 0.4), spot=100, name="lamp")
     kit.light("POINT", (lx, CEIL - 1.3, lz), "#FFD9A0", 60 if LAMP else 35, size=0.2, name="lamp-spill")

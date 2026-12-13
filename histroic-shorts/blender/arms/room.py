@@ -127,6 +127,8 @@ M = dict(
     red=mat("red", "#B23A2E", rough=0.55),
     radiator=mat("radiator", "#D9D2C2", rough=0.5, metal=0.3),
 )
+# Poly Haven (CC0) surfaces in our colours, when the render asks for them (--ph)
+M["floor"] = kit.ph("ph-floor", "oak_wood_planks", "#8A5A34", contrast=0.7, size=1.6, rough=0.45, coat=0.25) or M["floor"]
 
 # glassware: see-through by blending (refraction hid what is inside the flask)
 _g = M["glass"]
@@ -459,7 +461,7 @@ def car(at, color, turn=0.0):
 def lights():
     if not NIGHT:
         # early morning: low sun behind the house across the street, through the windows, onto the bed and the floor
-        kit.sky("#F6D9B0", "#C9D9EA", "#6E9CCF", strength=1.2, sun_dir=(0.25, 0.32, 1), sun_col="#FFE2B0", glow=1.5, clouds=0.45, cloud_lit="#FFFFFF", cloud_dark="#B8C8DA")
+        kit.hdri_sky("kloofendal_48d_partly_cloudy_puresky", cam_k=1.1, light_k=0.5, sat=1.3, sun_dir=(0.35, -0.42, 1)) or kit.sky("#F6D9B0", "#C9D9EA", "#6E9CCF", strength=1.2, sun_dir=(0.25, 0.32, 1), sun_col="#FFE2B0", glow=1.5, clouds=0.45, cloud_lit="#FFFFFF", cloud_dark="#B8C8DA")
         kit.sun((0.35, -0.42, 1), "#FFE0B0", 3.2, angle=1.2)
         for (x0, x1, y0, y1) in WIN:  # the window glow that fills the room (a portal of sky light)
             kit.light("AREA", (0.5 * (x0 + x1), 0.5 * (y0 + y1), BACK - 0.05), "#DCE8F4", 70, size=(x1 - x0, y1 - y0), aim=(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0), name="window-fill")
@@ -467,7 +469,7 @@ def lights():
         kit.haze((0, 2.1, 0.3), (8, 4.3, 9), "#FFF3E0", 0.007, anis=0.6, name="room-air")
     else:
         # the night before: the desk lamp is the only light in the room; moonlight and the street lamps through the glass
-        kit.sky("#2A3350", "#1A2238", "#0B1020", strength=0.5, clouds=0.4, cloud_lit="#4A5478", cloud_dark="#141A2C")
+        kit.hdri_sky("kloppenheim_02_puresky", cam_k=1.4, light_k=0.4, sat=1.4, tint="#7088FF") or kit.sky("#2A3350", "#1A2238", "#0B1020", strength=0.5, clouds=0.4, cloud_lit="#4A5478", cloud_dark="#141A2C")
         kit.sun((-0.3, -0.6, 1), "#8FA6D8", 0.35, angle=0.6)
         kit.light("SPOT", (2.27, DESK_Y + 0.6, -3.77), "#FFC98A", 320, size=0.05, aim=(1.5, DESK_Y, -3.3), spot=120, name="desk-lamp")
         kit.light("POINT", (2.27, DESK_Y + 0.62, -3.77), "#FFC98A", 25, size=0.1, name="lamp-spill")

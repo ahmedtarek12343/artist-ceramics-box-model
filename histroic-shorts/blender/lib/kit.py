@@ -43,7 +43,7 @@ def args():
     props = {int(k): v for k, v in cap.get("props", {}).get(shot, {}).items()}
     f0, f1 = (int(a[5]), int(a[6])) if len(a) > 6 else (min(cams), max(cams))
     look = next(iter(cams.values())).get("look", "day") if cams else "day"
-    S.update(look=look, shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a)
+    S.update(look=look, shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a, ink="--ink" in a, ph="--ph" in a)
     return S
 
 
@@ -553,8 +553,200 @@ def linear_keys():
 
 
 def finish():
+    if S.get("ink"):
+        ink_all()
     linear_keys()
     os.makedirs(S["out"], exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(S["out"], f"{S['shot']}.blend"))
     if not S["norender"]:
         bpy.ops.render.render(animation=True)
+
+
+# ------------------------------------------------------------------ Poly Haven (CC0): textures and skies
+PH = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "polyhaven"))
+
+
+def ph(name, tex_id, color, contrast=0.8, size=1.0, rough=0.75, nmap=0.8, coat=0.0, grime=0.0):
+    """A Poly Haven texture in OUR colour: the photo gives only light and dark (remapped round its middle grey to
+    1 +- contrast) times the hex we choose; its normal map gives the relief. Box-projected in object space, `size`
+    metres per tile, with the tile also laid at 0.37x size and turned, mixed by a big noise so it never repeats.
+    Only with `--ph` on the command line (otherwise the hand-made materials: A/B stills, older previews)."""
+    d = os.path.join(PH, tex_id)
+    if not S.get("ph") or not os.path.exists(os.path.join(d, "Diffuse.jpg")):
+        return None
+    key = ("ph", name, tex_id, color, contrast, size, rough, nmap, coat, grime)
+    if key in _M:
+        return _M[key]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    b = N["Principled BSDF"]
+    tc = N.new("ShaderNodeTexCoord")
+
+    def sample(fname, non_color, k=1.0, turn=0.0):
+        t = N.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(os.path.join(d, fname), check_existing=True)
+        if non_color:
+            t.image.colorspace_settings.name = "Non-Color"
+        tryset(t, "projection", "BOX")
+        tryset(t, "projection_blend", 0.25)
+        mp = N.new("ShaderNodeMapping")
+        mp.inputs["Scale"].default_value = (1 / (size * k),) * 3
+        mp.inputs["Rotation"].default_value = (0, 0, turn)
+        L.new(tc.outputs["Object"], mp.inputs["Vector"])
+        L.new(mp.outputs["Vector"], t.inputs["Vector"])
+        return t
+
+    big = N.new("ShaderNodeTexNoise")
+    big.inputs["Scale"].default_value = 0.35 / size
+    L.new(tc.outputs["Object"], big.inputs["Vector"])
+    mixk = N.new("ShaderNodeMapRange")
+    mixk.inputs["From Min"].default_value, mixk.inputs["From Max"].default_value = 0.4, 0.6
+    L.new(big.outputs["Fac"], mixk.inputs["Value"])
+
+    def two(fname, non_color):
+        a, c = sample(fname, non_color), sample(fname, non_color, 0.37, 1.1)
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        L.new(mixk.outputs[0], mx.inputs["Factor"]); L.new(a.outputs["Color"], mx.inputs["A"]); L.new(c.outputs["Color"], mx.inputs["B"])
+        return mx.outputs["Result"]
+
+    # colour = our hex x luminance remapped round the photo's middle
+    bw = N.new("ShaderNodeRGBToBW")
+    L.new(two("Diffuse.jpg", False), bw.inputs[0])
+    mr = N.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value, mr.inputs["From Max"].default_value = 0.0, 0.5
+    mr.inputs["To Min"].default_value, mr.inputs["To Max"].default_value = 1 - contrast, 1 + contrast
+    mr.clamp = False
+    L.new(bw.outputs[0], mr.inputs["Value"])
+    tint = N.new("ShaderNodeMix"); tint.data_type = "RGBA"; tint.blend_type = "MULTIPLY"
+    tint.inputs["Factor"].default_value = 1.0
+    tint.inputs["A"].default_value = hexc(color)
+    L.new(mr.outputs["Result"], tint.inputs["B"])
+    out = tint.outputs["Result"]
+    if grime > 0:  # darker toward the ground (z = 0)
+        sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Object"], sep.inputs[0])
+        g = N.new("ShaderNodeMapRange")
+        g.inputs["From Min"].default_value, g.inputs["From Max"].default_value = 0.0, 0.8
+        g.inputs["To Min"].default_value, g.inputs["To Max"].default_value = 1 - grime, 1.0
+        L.new(sep.outputs["Z"], g.inputs["Value"])
+        gm = N.new("ShaderNodeMix"); gm.data_type = "RGBA"; gm.blend_type = "MULTIPLY"; gm.inputs["Factor"].default_value = 1
+        L.new(out, gm.inputs["A"]); L.new(g.outputs["Result"], gm.inputs["B"])
+        out = gm.outputs["Result"]
+    L.new(out, b.inputs["Base Color"])
+    rr = N.new("ShaderNodeMapRange")
+    rr.inputs["To Min"].default_value, rr.inputs["To Max"].default_value = max(0, rough - 0.2), min(1, rough + 0.2)
+    rbw = N.new("ShaderNodeRGBToBW")
+    L.new(two("Rough.jpg", True), rbw.inputs[0]); L.new(rbw.outputs[0], rr.inputs["Value"]); L.new(rr.outputs["Result"], b.inputs["Roughness"])
+    nm = N.new("ShaderNodeNormalMap")
+    nm.inputs["Strength"].default_value = nmap
+    L.new(two("nor_gl.jpg", True), nm.inputs["Color"])
+    L.new(nm.outputs["Normal"], b.inputs["Normal"])
+    if coat:
+        b.inputs["Coat Weight"].default_value = coat
+    _M[key] = m
+    return m
+
+
+def hdri_sky(hdri_id, cam_k=1.0, light_k=0.9, sat=1.3, tint="#FFFFFF", sun_dir=None, drift=1.4):
+    """A Poly Haven pure sky, split in two (the kit's world rule): the CAMERA sees it saturated, tinted and drifting
+    about `drift` degrees a second; the LIGHTING sees it still and clamped so its own sun never casts a second shadow.
+    With sun_dir the HDRI is turned so its brightest spot sits where our sun lamp is. Only with `--ph`."""
+    path = os.path.join(PH, "dl_hdri", f"{hdri_id}_2k.hdr")
+    if not S.get("ph") or not os.path.exists(path):
+        return False
+    img = bpy.data.images.load(path, check_existing=True)
+    rot = 0.0
+    if sun_dir is not None:
+        w, h = img.size
+        px = np.empty(w * h * 4, np.float32)
+        img.pixels.foreach_get(px)
+        lum = px.reshape(h, w, 4)[h // 2:, :, :3].sum(2)  # upper half (rows go bottom-up)
+        y, x = np.unravel_index(np.argmax(lum), lum.shape)
+        phi = (x / w - 0.5) * 2 * math.pi  # Blender equirect: u = atan2(dy, -dx) / 2pi + 0.5
+        az_h = math.atan2(math.sin(phi), -math.cos(phi))
+        t = B(sun_dir)
+        rot = az_h - math.atan2(t.y, t.x)
+    wd = bpy.data.worlds.new("sky")
+    S["sc"].world = wd
+    wd.use_nodes = True
+    N, L = wd.node_tree.nodes, wd.node_tree.links
+    N.remove(N["Background"])
+    tc = N.new("ShaderNodeTexCoord")
+
+    def env(keyed):
+        mp = N.new("ShaderNodeMapping")
+        L.new(tc.outputs["Generated"], mp.inputs["Vector"])
+        e = N.new("ShaderNodeTexEnvironment")
+        e.image = img
+        L.new(mp.outputs["Vector"], e.inputs["Vector"])
+        mp.inputs["Rotation"].default_value = (0, 0, rot)
+        if keyed:
+            sc = S["sc"]
+            for F in (sc.frame_start, sc.frame_end):
+                mp.inputs["Rotation"].default_value = (0, 0, rot + math.radians(drift * F / 30))
+                mp.inputs["Rotation"].keyframe_insert("default_value", frame=F)
+        return e
+
+    lit = N.new("ShaderNodeVectorMath"); lit.operation = "MINIMUM"; lit.inputs[1].default_value = (3, 3, 3)
+    L.new(env(False).outputs["Color"], lit.inputs[0])
+    bl = N.new("ShaderNodeBackground"); bl.inputs["Strength"].default_value = light_k
+    L.new(lit.outputs["Vector"], bl.inputs["Color"])
+    hs = N.new("ShaderNodeHueSaturation"); hs.inputs["Saturation"].default_value = sat
+    L.new(env(True).outputs["Color"], hs.inputs["Color"])
+    tm = N.new("ShaderNodeMix"); tm.data_type = "RGBA"; tm.blend_type = "MULTIPLY"; tm.inputs["Factor"].default_value = 1
+    L.new(hs.outputs["Color"], tm.inputs["A"]); tm.inputs["B"].default_value = hexc(tint)
+    bc = N.new("ShaderNodeBackground"); bc.inputs["Strength"].default_value = cam_k
+    L.new(tm.outputs["Result"], bc.inputs["Color"])
+    lp = N.new("ShaderNodeLightPath")
+    ms = N.new("ShaderNodeMixShader")
+    L.new(lp.outputs["Is Camera Ray"], ms.inputs[0]); L.new(bl.outputs[0], ms.inputs[1]); L.new(bc.outputs[0], ms.inputs[2])
+    L.new(ms.outputs[0], N["World Output"].inputs["Surface"])
+    return True
+
+
+# ------------------------------------------------------------------ ink on the world (optional, --ink)
+INK_SKIP = ("ground", "floor", "wall", "ceiling", "sea", "shore", "dune", "grass", "haze", "air", "glass", "pane", "curtain",
+            "sky", "moon", "bulb", "lantern", "glow", "window", "liquid", "formula", "sample", "lamp", "heat", "mist", "path",
+            "rug", "quilt", "poster", "photo", "shadow", "card", "notes", "chalk", "moonpath", "surf", "facade", "deck", "tile")
+
+
+def ink_all(color="#141018"):
+    """An inverted hull on every closed code-built mesh: a solidify shell pushed outward, normals flipped, back faces
+    culled, so only its far side shows as an ink line round the silhouette (thickness grows with the object's size)."""
+    ink = bpy.data.materials.get("ink-hull")
+    if ink is None:
+        ink = bpy.data.materials.new("ink-hull")
+        ink.use_nodes = True
+        N = ink.node_tree.nodes
+        N.remove(N["Principled BSDF"])
+        e = N.new("ShaderNodeEmission"); e.inputs["Color"].default_value = hexc(color)
+        ink.node_tree.links.new(e.outputs[0], N["Material Output"].inputs["Surface"])
+        ink.use_backface_culling = True
+    n = 0
+    for o in list(S["sc"].objects):
+        if o.type != "MESH" or not o.visible_camera or any(k in o.name.lower() for k in INK_SKIP):
+            continue
+        me = o.data
+        if len(me.polygons) < 4 or len(me.polygons) > 60000:
+            continue
+        cnt = {}
+        for poly in me.polygons:
+            for ek in poly.edge_keys:
+                cnt[ek] = cnt.get(ek, 0) + 1
+        if any(c != 2 for c in cnt.values()):  # open meshes would show their whole back as ink
+            continue
+        dims = o.dimensions
+        thick = max(0.006, min(0.035, 0.004 + 0.008 * max(dims)))
+        sc = max(1e-6, sum(o.matrix_world.to_scale()) / 3)
+        if ink.name not in [m.name for m in me.materials if m]:
+            me.materials.append(ink)
+        idx = [m.name if m else "" for m in me.materials].index(ink.name)
+        md = o.modifiers.new("ink", "SOLIDIFY")
+        md.thickness = thick / sc
+        md.offset = 1.0
+        md.use_flip_normals = True
+        md.use_rim = False
+        md.material_offset = idx
+        md.material_offset_rim = idx
+        n += 1
+    print("INK hulls", n)
