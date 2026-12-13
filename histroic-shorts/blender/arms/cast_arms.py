@@ -361,10 +361,17 @@ class Lizard(Char):
                  foot=skin, upperarm=skin, forearm=skin, hand=skin)
         self.body(M)
         # the torn coat: open, no sleeves, ragged at the hem
-        coat = toon("lz-coat", COAT)
-        self.rig.attach(coat_skirt(self, "coat", coat, self.neck_z - 0.005 * H, self.hip_z + 0.09 * H, gap=1.0, flare=1.0, wide=1.12, shoulders=True), "spine")
-        z0, z1 = self.hip_z + 0.11 * H, self.knee_z + 0.06 * H
-        self.rig.skin(coat_skirt(self, "coatlow", coat, z0, z1, gap=0.95, jag=0.08, flare=1.25, wide=1.3), z0, z1, self.hw)
+        coat = toon("lz-coat", "#DCE0D8")  # the same lab coat, dirtier, torn
+        self.rig.attach(coat_skirt(self, "coat", coat, self.neck_z - 0.005 * H, self.hip_z + 0.09 * H, gap=1.0, flare=1.0, wide=1.06, shoulders=True), "spine")
+        # the skirt starts inside the upper coat at the same width, so the two read as one coat (no green band, no step)
+        z0, z1 = self.hip_z + 0.14 * H, self.knee_z + 0.06 * H
+        self.rig.skin(coat_skirt(self, "coatlow", coat, z0, z1, gap=0.95, jag=0.08, flare=1.18, wide=1.06), z0, z1, self.hw)
+        cz = (self.chest_z + self.hip_z) / 2
+        body_lines(self, "coatback", "spine", (0, 0.45, cz), [  # a back seam and two tears, so the back is a coat, not a slab
+            (stroke2d([(0.0, self.neck_z - cz - 0.04), (0.0, self.hip_z + 0.1 * H - cz)], 0.007), None),
+            (stroke2d([(-0.12, -0.02), (-0.09, -0.06), (-0.11, -0.1), (-0.08, -0.14)], 0.006), None),
+            (stroke2d([(0.1, 0.08), (0.13, 0.04), (0.1, 0.0)], 0.006), None),
+        ], part="coat")
         # the tail, one piece per bone, tapering
         r = 0.055 * H
         for i in range(6):

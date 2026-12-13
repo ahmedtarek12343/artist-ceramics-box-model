@@ -218,7 +218,7 @@ def tube():
 
 
 def lights(lx, lz):
-    kit.hdri_sky("kloppenheim_02_puresky", cam_k=1.3, light_k=0.35, sat=1.4, tint="#7088FF") or kit.sky("#1A2440", "#101830", "#060A14", strength=0.6, clouds=0.45, cloud_lit="#5A6A90", cloud_dark="#141C30")
+    kit.sky("#1A2440", "#101830", "#060A14", strength=0.6, clouds=0.45, cloud_lit="#5A6A90", cloud_dark="#141C30")
     kit.sun((-0.15, -0.35, 1), "#9FB4E8", 0.9 if not LAMP else 0.5, angle=0.8)  # the moon through the window
     kit.light("SPOT", (lx, CEIL - 1.35, lz), "#FFD9A0", 900 if LAMP else 550, size=0.1, aim=(lx, 0, lz + 0.4), spot=100, name="lamp")
     kit.light("POINT", (lx, CEIL - 1.3, lz), "#FFD9A0", 60 if LAMP else 35, size=0.2, name="lamp-spill")

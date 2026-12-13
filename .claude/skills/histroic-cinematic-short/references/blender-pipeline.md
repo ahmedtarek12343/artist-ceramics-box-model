@@ -116,3 +116,19 @@ its bone rigidly. Check every walk from the side for legs through cloth.
   keyed half a frame early so motion blur never smears across it).
 - Look test: `blender -b -P blender/arms/look3d.py -- out/arms/look3d <front|close|cl|cr>`.
 
+
+### Lessons from building the whole six-arms Short in 3D (December 13, 2026)
+- Scale: the cast is built in metres; the older sets (room, porch, lab) are built 1.6 units a metre. In those sets
+  scale the rigs by 1.6 (`v4common.place()`), give positions through `rs()`, and pass `size=K` to `show()`.
+  Unscaled, everyone looked child-sized next to doors, rails and desks.
+- Blender merges keys less than 0.01 frame apart. A cut or a visibility switch keyed 0.01 apart becomes one key and
+  the camera swings (or the body shrinks) across the frame before it. Key the pair 0.2 apart, both outside the
+  shutter: old value at c - 0.6, new at c - 0.4.
+- Blender 5 actions have no `action.fcurves`: reach the curves through layers > strips > channelbags
+  (`kit.fcurves()`); `linear_keys()` silently did nothing before that.
+- Never aim a Catmull-Rom camera key at something far away (a moon 100 units off): the spline swings through the
+  floor. Look at a point 10 units toward it (`toward()`, `to_moon()`).
+- Before a big pose change on a cut, blend the poses over a few frames (`blend()`): a one-frame jump smears the
+  frame before it through motion blur.
+- Glass in hands uses the set's blended "glass" material; the transmissive one rendered as a milky, glowing bulb.
+- Use our own skies (`kit.sky`), not HDRI skies: the owner's choice for Poly Haven was textures only.

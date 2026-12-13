@@ -1,16 +1,45 @@
 {
-  "title": "Spider-Man gave himself six arms",
-  "version": 2,
-  "tempo": 1.0,
-  "maxPause": 0,
-  "characterVoiceFx": false,
-  "lines": [
-    { "speaker": "narrator", "id": "hook", "text": "Spider-Man once drank a formula to lose his powers, and woke up with six arms." },
-    { "speaker": "narrator", "id": "gwen", "text": "He only wanted a normal life with Gwen. Good luck finding a shirt now." },
-    { "speaker": "narrator", "id": "hide", "text": "So he hid at Doctor Connors' beach house. Connors, by the way, turns into a lizard when he panics." },
-    { "speaker": "narrator", "id": "vamp", "text": "But then a living vampire called Morbius flew in through the window." },
-    { "speaker": "narrator", "id": "panic", "text": "So, naturally, Connors panicked." },
-    { "speaker": "narrator", "id": "cure", "text": "But the cure was in the vampire's blood, and Peter got his two arms back." },
-    { "speaker": "narrator", "id": "ask", "text": "Would you drink that formula again for Gwen, or keep the powers?" }
-  ]
+ "title": "The cure for Spider-Man's six arms",
+ "version": 3,
+ "tempo": 1.0,
+ "maxPause": 0.35,
+ "characterVoiceFx": false,
+ "placeholderVoice": "kokoro am_michael (until the owner records it)",
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "The cure for Spider-Man's six arms tried to kill him first."
+  },
+  {
+   "speaker": "narrator",
+   "id": "drink",
+   "text": "Peter drank a formula to lose his powers for Gwen, but grew four more arms."
+  },
+  {
+   "speaker": "narrator",
+   "id": "hide",
+   "text": "So he hid at Doctor Connors' beach house, even though Connors turns into a lizard under stress."
+  },
+  {
+   "speaker": "narrator",
+   "id": "morbius",
+   "text": "But Morbius the vampire washed up there, so when he attacked, Connors went full Lizard."
+  },
+  {
+   "speaker": "narrator",
+   "id": "bite",
+   "text": "But when the vampire bit the Lizard, Connors somehow got his mind back."
+  },
+  {
+   "speaker": "narrator",
+   "id": "cure",
+   "text": "So the cure for Peter's arms came from the vampire's blood."
+  },
+  {
+   "speaker": "narrator",
+   "id": "ask",
+   "text": "Which would you take, vampire blood or six arms?"
+  }
+ ]
 }

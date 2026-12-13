@@ -554,11 +554,23 @@ def card_shadows(lift=2.2, w=8, h=6):
         o.visible_shadow = True
 
 
+def fcurves(action):
+    """An action's curves, in Blender 4 (action.fcurves) and 5 (layers > strips > channel bags)."""
+    out = list(getattr(action, "fcurves", None) or [])
+    for layer in getattr(action, "layers", []):
+        for strip in layer.strips:
+            for cb in getattr(strip, "channelbags", []):
+                out += list(cb.fcurves)
+    return out
+
+
 def linear_keys():
+    """Straight lines between keys: a camera cut (two keys half a frame apart) jumps, it does not swing into the
+    frame before it (the smear the Bezier default gave)."""
     for o in bpy.data.objects:
         for a in (o.animation_data, getattr(o.data, "animation_data", None) if o.data else None):
             if a and a.action:
-                for fc in getattr(a.action, "fcurves", []):
+                for fc in fcurves(a.action):
                     for kp in fc.keyframe_points:
                         kp.interpolation = "LINEAR"
 
