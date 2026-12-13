@@ -86,3 +86,31 @@ Only the world-building methods; our sets keep their own look and palette per vi
   0.006-0.04 m) on code-built props and buildings ties the world to the cards. Not on ground, grass, water or trees.
   Show the owner an A/B still before using it: they liked the world without ink.
 - Build busy frames: foreground, midground, background, things happening in the background, gag props big.
+
+## Flicker and wrong light: what caused it (December 2026)
+
+The owner's v3 note "the floor flickers" had a plain cause, found on the 3D test: two surfaces at the same height.
+- **No two faces level with each other.** A floor and the frame or slab under it, a rug and a floor, a shadow
+  catcher and the ground: keep at least 1 cm between them. Level faces fight over which one shows, and the winner
+  changes as the camera moves, so the floor flashes dark and light. Check every new floor for this.
+- **`kit.sun(dir)` takes the way the light travels** (`(0.7, -0.12, 1)` comes down at about 6 degrees). Until
+  December 2026 it aimed the lamp backwards, so every sun sat under the horizon and lit ceilings from below.
+- **`kit.sky` lights from a dark ground below the horizon.** Before, the horizon colour lit every overhang from
+  underneath (the glowing orange porch ceiling).
+- Keep lamps clear of the geometry around them (the porch lamp sat inside the sloping roof).
+
+## The 3D cast (test, December 2026, waiting for the owner's yes)
+
+The owner asked to try the characters in 3D, keeping their simple look, so they can walk and act. Until they say
+yes, `blender-production.md`'s "do not convert 2D characters into 3D" still stands for the real video.
+- `blender/lib/cast3d.py`: toon shader (banded light, colour regions as masks: side panels, belts, web, V-necks,
+  coats), inverted-hull ink, a bone rig with IK legs and planted feet, jointed fingers on every hand, face
+  features as decals on empties (lenses, eyes, brows, mouth shapes) so faces change by keys, a walk with planted
+  footsteps, turns on the spot with two steps, blinks, arm keys that overshoot with the forearm and hand lagging.
+- `blender/arms/cast_arms.py`: Spider-Man (six arms, lenses that act, no mouth), Connors (one arm, coat, side part),
+  the Lizard (coat over scales, tail, jaw), Morbius (high collar, red eyes, fangs).
+- A shot is a small script run through a set with `--cast=blender/arms/shots/<shot>.py`: it builds the cast,
+  bakes the acting frame by frame, and keys the camera (always moving, chest high, wide lens, a cut on action
+  keyed half a frame early so motion blur never smears across it).
+- Look test: `blender -b -P blender/arms/look3d.py -- out/arms/look3d <front|close|cl|cr>`.
+

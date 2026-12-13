@@ -95,3 +95,11 @@ are NOT adopted. What we use, as numbers (we run at 30 fps; the kit's 24 fps num
   before the payoff and does not move during it.
 - **Background characters each get their own arc of reactions**, never the same beat at the same time.
 - Arms never cross more than 40 % of the body's width; a raised arm passes behind the head, never across the face.
+
+## Studied from the owner's reference Short (R-mWVMM-LAs, December 2026)
+
+- A new pose every 0.3-0.7 s, each with anticipation and a settle; the face changes exactly on the stressed word.
+- Talking mouths change every 2-4 frames across about six shapes; blinks are 2 frames, every 2-4 s.
+- Characters keep moving while they talk (walk, turn, point); nobody stands and recites.
+- Props are real objects that hands hold and use.
+

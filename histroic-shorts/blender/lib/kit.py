@@ -43,7 +43,7 @@ def args():
     props = {int(k): v for k, v in cap.get("props", {}).get(shot, {}).items()}
     f0, f1 = (int(a[5]), int(a[6])) if len(a) > 6 else (min(cams), max(cams))
     look = next(iter(cams.values())).get("look", "day") if cams else "day"
-    S.update(look=look, shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a, ink="--ink" in a, ph="--ph" in a)
+    S.update(look=look, shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a, ink="--ink" in a, ph="--ph" in a, cast=next((x.split("=", 1)[1] for x in a if x.startswith("--cast=")), None))
     return S
 
 
@@ -309,12 +309,15 @@ def light(kind, at, color, energy, size=0.2, aim=None, spot=None, name="light", 
 
 
 def sun(dir3, color, k, angle=1.0):
+    """dir3: the way the light TRAVELS, in scene (three.js) axes: (0.7, -0.12, 1) comes down at about 6 degrees.
+    (It used to be aimed the opposite way, which put every sun under the horizon shining up: the glowing porch
+    ceiling and the flickering floors.)"""
     lt = bpy.data.lights.new("sun", "SUN")
     lt.energy = k
     lt.color = hexc(color)[:3]
     lt.angle = math.radians(angle)
     o = bpy.data.objects.new("sun", lt)
-    o.rotation_euler = (-B(dir3).normalized()).to_track_quat("-Z", "Y").to_euler()
+    o.rotation_euler = B(dir3).normalized().to_track_quat("-Z", "Y").to_euler()
     return _link(o, None)
 
 
@@ -334,6 +337,14 @@ def sky(horizon, mid, zenith, strength=1.0, sun_dir=None, sun_col="#FFFFFF", glo
     cr.elements.new(0.18).color = hexc(mid)
     L.new(sep.outputs["Z"], ramp.inputs["Fac"])
     out = ramp.outputs["Color"]
+    # below the horizon the world is ground, not more horizon: without this every ceiling and overhang was lit from
+    # below by a full-strength horizon colour (the glowing orange porch ceiling)
+    gz = N.new("ShaderNodeMath"); gz.operation = "MULTIPLY"; gz.inputs[1].default_value = -4.0; gz.use_clamp = True
+    L.new(sep.outputs["Z"], gz.inputs[0])
+    gnd = N.new("ShaderNodeMix"); gnd.data_type = "RGBA"
+    gnd.inputs["B"].default_value = tuple(c * 0.2 for c in hexc(horizon)[:3]) + (1.0,)
+    L.new(gz.outputs[0], gnd.inputs["Factor"]); L.new(out, gnd.inputs["A"])
+    out = gnd.outputs["Result"]
     if sun_dir is not None and glow > 0:
         dot = N.new("ShaderNodeVectorMath")
         dot.operation = "DOT_PRODUCT"
@@ -553,6 +564,10 @@ def linear_keys():
 
 
 def finish():
+    if S.get("cast"):
+        # the 3D cast for this shot (blender/arms/shots/*.py): characters, their acting, the camera
+        import runpy
+        runpy.run_path(S["cast"], init_globals={"S": S})
     if S.get("ink"):
         ink_all()
     linear_keys()
@@ -724,7 +739,7 @@ def ink_all(color="#141018"):
         ink.use_backface_culling = True
     n = 0
     for o in list(S["sc"].objects):
-        if o.type != "MESH" or not o.visible_camera or any(k in o.name.lower() for k in INK_SKIP):
+        if o.type != "MESH" or not o.visible_camera or o.modifiers.get("ink") or any(k in o.name.lower() for k in INK_SKIP):
             continue
         me = o.data
         if len(me.polygons) < 4 or len(me.polygons) > 60000:
@@ -737,6 +752,8 @@ def ink_all(color="#141018"):
             continue
         dims = o.dimensions
         thick = max(0.006, min(0.035, 0.004 + 0.008 * max(dims)))
+        if min(dims) < 3 * thick:  # thin slats and boards: a hull thicker than the piece itself breaks up into grain
+            continue
         sc = max(1e-6, sum(o.matrix_world.to_scale()) / 3)
         if ink.name not in [m.name for m in me.materials if m]:
             me.materials.append(ink)

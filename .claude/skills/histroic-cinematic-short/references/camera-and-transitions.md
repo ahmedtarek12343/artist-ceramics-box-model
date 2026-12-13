@@ -117,6 +117,16 @@ the way into black.
 - A shake on an impact: `shake(F, t, { amp: 5, dur: 7, seed })`, with `overscan={1.03}` so the edge never shows.
 - A fast move can take a few pixels of CSS blur for one or two frames.
 
+## Studied from the owner's reference Short (R-mWVMM-LAs, December 2026)
+
+- The camera never stops: a slow drift under everything, a bigger move on the beat word (push-in, arc, pan).
+- Low and wide: chest height or below, a wide lens, the floor and ceiling in frame, something in the foreground.
+- Something changes every 0.3-0.7 s on screen: a pose, a face, a move of the camera, a character entering.
+- Cuts on action (mid-turn, mid-step); a place change is a match dissolve of 5-6 frames on a shape both shots
+  share at the same spot on screen.
+- A focus pull carries the eye from one character to the other when the second one speaks.
+- Warm practical lamps against cool sky light; a moon or sun as a fixed anchor in the frame.
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by

@@ -136,7 +136,8 @@ def gable(x, cz, half, y0, h):
 def deck():
     z0, z1 = 0.0, 3.2
     grid((0, DECK, (z0 + z1) / 2), W1 - W0 + 1.0, z1 - z0, M["deck"], name="deck")
-    box((0, DECK - 0.12, (z0 + z1) / 2), (W1 - W0 + 1.0, 0.24, z1 - z0), M["wood"], bevel=0.02, name="deck-frame")
+    # the frame stops 1 cm under the boards: level with them, the two surfaces fought and the floor flickered
+    box((0, DECK - 0.13, (z0 + z1) / 2), (W1 - W0 + 1.0, 0.24, z1 - z0), M["wood"], bevel=0.02, name="deck-frame")
     for x in np.arange(W0 - 0.4, W1 + 0.6, 2.2):
         box((x, DECK / 2, z1 - 0.1), (0.25, DECK, 0.25), M["wood"], bevel=0.02, name="pier")
     # the railing round the deck, with a gap for the steps on the right
@@ -153,6 +154,8 @@ def deck():
     for x in (-3.0, 0.0 + 1.6, 3.6):
         cyl((x, DECK + 1.75, z1 - 0.3), 0.11, 3.5, M["trim"], seg=14, name="porch-post")
     box((0, DECK + 3.55, (z0 + z1) / 2 - 0.1), (8.4, 0.2, z1 + 0.4), M["trim"], rot=(-0.08, 0, 0), bevel=0.02, name="porch-roof")
+    # the porch ceiling: pale blue beadboard (the old coastal habit), so the ceiling reads as boards, not a slab of glow
+    box((0, DECK + 3.44, (z0 + z1) / 2 - 0.1), (8.3, 0.03, z1 + 0.3), mat("ceiling", "#6F93A6", rough=0.85, tex=kit.image("deckb", boards()), tex_scale=0.5, bump=0.1, scale=20), rot=(-0.08, 0, 0), bevel=0.005, name="porch-ceiling")
     lx = -1.05
     box((lx, DECK + 2.9, 0.12), (0.06, 0.3, 0.06), M["brass"], name="lantern-arm")
     lan = box((lx, DECK + 2.55, 0.2), (0.24, 0.38, 0.24), kit.emissive("lantern", "#FFB866", 14 if not DAWN else 2), bevel=0.03, name="lantern")
@@ -216,14 +219,14 @@ def sea():
 def lights():
     if not DAWN:
         # dusk: the sun down over the water behind the house; its last light rims the roofline; lamps on inside
-        kit.hdri_sky("qwantani_dusk_2_puresky", cam_k=1.2, light_k=0.5, sat=1.35, tint="#FFD8C8", sun_dir=(-0.7, 0.06, -1)) or kit.sky("#FF7A2A", "#D2506E", "#24205E", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0, clouds=0.75, cloud_lit="#FFB060", cloud_dark="#5A2E5A")
+        kit.sky("#FF7A2A", "#D2506E", "#24205E", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0, clouds=0.75, cloud_lit="#FFB060", cloud_dark="#5A2E5A")
         kit.sun((0.7, -0.12, 1), "#FF8A4A", 2.2, angle=2.0)
-        kit.light("AREA", (0, DECK + 3.3, 1.6), "#FFB866", 260, size=(6, 2.5), aim=(0, DECK, 1.6), name="porch-light")
+        kit.light("AREA", (0, DECK + 2.95, 1.6), "#FFB866", 260, size=(6, 2.2), aim=(0, DECK, 1.6), name="porch-light")  # clear of the sloping roof
         kit.light("AREA", (0, 9, 18), "#7A6AA8", 450, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
         kit.light("POINT", (0, DECK + 2.2, -1.2), "#FFC27A", 300, size=0.3, name="hall-light")
     else:
         # dawn: the sun just up over the sea, gold on the shingles' edges, a pale clean sky
-        kit.hdri_sky("qwantani_dawn_puresky", cam_k=1.1, light_k=0.6, sat=1.3, sun_dir=(0.75, 0.08, -1)) or kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5, clouds=0.4, cloud_lit="#FFF4E0", cloud_dark="#B8C4D8")
+        kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5, clouds=0.4, cloud_lit="#FFF4E0", cloud_dark="#B8C4D8")
         kit.sun((-0.6, -0.2, 1), "#FFD8A0", 3.0, angle=1.5)
         kit.light("AREA", (0, 9, 18), "#CFE0F4", 700, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
     kit.haze((0, 6, -45), (160, 14, 50), "#FFD8C0" if not DAWN else "#FFF2E0", 0.0008, anis=0.5, name="sea-air")
