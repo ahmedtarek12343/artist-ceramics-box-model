@@ -10,7 +10,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 
 | Before you... | Read in full |
 |---|---|
-| write, pitch or edit ANY script, hook, title or description | `histroic-shorts/script/WRITING_GUIDE.md` (the owner's own guide), then `.claude/skills/histroic-cinematic-short/references/script-format.md` |
+| write, pitch or edit ANY script, hook, title or description | `histroic-shorts/script/SCRIPT_GUIDE_SHORTS.md` and `histroic-shorts/script/WRITING_GUIDE.md` (both the owner's), then `.claude/skills/histroic-cinematic-short/references/script-format.md` |
 | start a new Short, or re-time one to a new recording | `.claude/skills/histroic-cinematic-short/SKILL.md` and its `references/pipeline.md` |
 | animate or pose anyone | `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
 | move the camera, cut, dissolve, place captions | `.claude/skills/histroic-cinematic-short/references/camera-and-transitions.md` |
@@ -51,6 +51,11 @@ panels; we draw and animate the whole story. That is the edge: pitch only storie
 Script, then the owner's own voice recording, then scenes, then check stills, then a low-quality preview, then
 notes, and a full render only when they say so. Then thumbnail, title, description. They pay for every render.
 
+- The owner's words, December 2026: "render low quality first and u get my notes till we render full at last".
+  Build the WHOLE video, every shot, as a low-quality preview first (Blender at half size and low samples). Then
+  notes, fixes, a new preview, round after round, step by step. The full-quality render is the very last step and
+  only when they say so. Never send a one-shot test as if it were the video.
+
 - A placeholder voice only when they ask for one.
 - Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly.
 - Never hard-code a frame number for a story beat: take it from a cue, so a new recording re-times the video.
@@ -77,7 +82,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - A change of place or time is a camera move or a short dissolve on a shape the two shots share. Aim a push-in
   at something worth looking at, in focus.
 - Something new happens every one to two seconds; a stretch where nothing happens gets sent back.
+  The owner sent back a 12-second test that "stays the same for 12 seconds and changes 1 time": the place, the
+  framing or the action changes every couple of seconds, the camera is always travelling, and the characters act
+  all the time (reach, turn, react, go somewhere), not hold a pose.
 - A new place, new action and a new thumbnail picture for every video. Never copy an earlier video's choreography.
+  "Each video must feel different, look different, sound different": a new colour palette and light, new kinds of
+  places, new camera grammar, new music and sound palette. Check the last videos before choosing.
 - The last frame meets the first so the Short loops.
 - Every effect has a reason in the story the viewer can name. No bright white lightning or flashes as dressing,
   and nothing washes the frame white.

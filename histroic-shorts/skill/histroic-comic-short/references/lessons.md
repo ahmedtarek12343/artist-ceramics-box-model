@@ -240,3 +240,13 @@ a moving storm sky, waving cloth flags) with the cards laid over it from the sam
 direction and sent a full production guide (`references/blender-production.md`). The next step they asked for: a
 Spider-Man story Short as the test, with better modelled surroundings, Blender light and shading, and transitions,
 keeping our characters.
+
+## Six-arms test (Spider-Man, December 2026)
+
+- Liked: the Blender room ("i like the env and the 3d and motion blur great").
+- Sent back: "the animations is and scenery is boring it stays the same for 12 seconds and changes 1 time the video
+  needs to be more engaging". Two shots in 12 seconds is far too few: change place, framing or action every couple of
+  seconds, and keep the characters acting.
+- Workflow: build the whole video as a low-quality preview first, take notes round by round, full render last.
+- Sent a new master scriptwriting guide (`script/SCRIPT_GUIDE_SHORTS.md`).
+- "each video must feel different look different sound different we need variety".
