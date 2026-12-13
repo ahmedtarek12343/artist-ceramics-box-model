@@ -70,3 +70,28 @@ each other, and the second reacts to the first one's reaction. Cut to a listener
 - No arm crossing a body or face, no limb through a prop, no T-pose frame.
 - Stills checked at every pose change, contact, impact and turn. Fix the animation; never hide a defect with the
   camera.
+
+## Taken from the owner's cartoon-shorts kit (December 2026): acting and faces only
+
+The owner sent a second kit ("rick-style-short") and said: take its 3D world, character animation and facial
+expression skills, keep our 2D cards and our rules. Its look, its stories, its sound rules and its no-dissolve rule
+are NOT adopted. What we use, as numbers (we run at 30 fps; the kit's 24 fps numbers are scaled):
+
+- **Pose changes anticipate and overshoot.** Every arm, head and lean key eases with about 7 % back first and 7 % past,
+  then settles (`ease "act"` in the scene's `keyed`). Legs and hips ease plainly so feet stay planted.
+  Anticipation for a big comic action is 10-20 f, overshoot settles in 8-12 f, no key gap under 4 f.
+- **Overlap.** The head trails the body's lean by 3 frames and swings past it (clamped to 9 degrees); hair, capes and
+  coat tails trail further. No two parts start or stop on the same frame.
+- **Faces snap, never melt.** A face holds, then swaps on the beat. The card squashes about 5 % in the 2 frames
+  before a big change, pops 6 % tall on the swap and settles in about 10 frames (pivot at the feet), and a blink
+  covers the swap (`takeOf` in the scene). Big = wide eyes, shout, laugh, grit; smaller changes get half.
+- **Change faces often, for a reason.** About every 1-2 seconds while a character is on screen, each face a reaction
+  the viewer can name (shock, effort, relief, fear). Wild faces peak 5-10 frames, then settle to a milder one. After
+  a take, hold the reaction 22-45 frames as a moving hold.
+- **Never a dead still.** Breath 1-2 % over 2-4 s, sway from two slow sines, blinks every 2-5 s never in sync between
+  characters, eye darts every 1-3 s (the `life()` layer already does this; keep it on for the whole shot).
+- **Key poses land 3-5 frames before the word** they illustrate and hold at least 15 frames.
+- **Gags:** setup at least 1 s, a 8-15 f beat, the payoff in 5-12 f, the reaction held 22-45 f. The camera lands
+  before the payoff and does not move during it.
+- **Background characters each get their own arc of reactions**, never the same beat at the same time.
+- Arms never cross more than 40 % of the body's width; a raised arm passes behind the head, never across the face.

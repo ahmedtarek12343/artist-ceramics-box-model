@@ -65,3 +65,24 @@ building any Blender scene.
   fills at 70 W hold colour.
 - A seated card seen from the front reads as standing unless the knees spread (`legR [34, 2]`, `thighK` about 0.38) and
   the camera is a little above the hips.
+
+## World techniques taken from the owner's cartoon-shorts kit (December 2026)
+
+Only the world-building methods; our sets keep their own look and palette per video.
+- **One hard shadow direction.** One sun or moon is the only crisp shadow (sun angle about 2.5 degrees, moon 0.5-0.6).
+  Fills are broad (50-60 degrees) and at most half the key. Practicals (lamps, lanterns, fires) are real point or
+  spot lights that light their surroundings. After building a set, list the lights and check this.
+- **Never a flat sky.** Use a cloudy sky (a Poly Haven puresky HDRI, CC0, once the owner OKs the download) split in
+  two: the camera sees a saturated copy (sat 1.25-1.4, tinted, drifting about 1.4 degrees a second), the lighting
+  sees a clamped copy so the HDRI's own sun never casts a second shadow. Dusk and dawn get a painted gradient
+  multiplied in.
+- **Real textures, our colours.** A Poly Haven texture supplies only luminance; the colour is a hex we choose
+  (luminance remapped round its mean, times the tint), sampled at two scales to hide tiling, with a little per-object
+  brightness variation and grime toward the ground.
+- **Atmosphere** is a volume box, never a World volume: outdoors 0.0006-0.0009 (more washes the sky flat), indoors
+  0.012-0.02 with anisotropy 0.7-0.8 for visible light shafts. Add dust motes in the shafts and low mist where it fits.
+- **Night must read:** a moon disc and stars, warm windows, exposure lifted, shadows blue or violet (never brown).
+- **Ink on the world, optional:** an inverted hull (a pushed-out copy whose back faces draw flat ink `#141018`,
+  0.006-0.04 m) on code-built props and buildings ties the world to the cards. Not on ground, grass, water or trees.
+  Show the owner an A/B still before using it: they liked the world without ink.
+- Build busy frames: foreground, midground, background, things happening in the background, gag props big.
