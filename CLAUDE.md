@@ -65,9 +65,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 
 ## Picture
 
-- From December 2026 the world is built and lit in Blender; the hero cards stay exactly as drawn and are laid over
-  it from the same camera (`blender-pipeline.md`). The surroundings need real models: bevelled edges, architectural
-  detail, a foreground, midground and background in every shot, no primitive blobs, nothing floating.
+- From December 2026 the world is built and lit in Blender. The owner said yes to 3D characters (December 13,
+  2026): the cast is built in Blender as toon-shaded, ink-outlined 3D models that keep the cards' simple look, so
+  they can walk, turn, use their hands and act (`blender/lib/cast3d.py`, `blender-pipeline.md`). The 2D cards stay
+  the design reference for how each character looks. Cloth that hangs over legs (coats) bends with the legs.
 
 - Frame 0 is one big, simple image with the action already happening; the first word starts at once.
 - The cast stays the cast: never hide characters, swap them for placeholders or redesign them without asking.

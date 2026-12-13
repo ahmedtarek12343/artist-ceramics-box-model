@@ -43,7 +43,8 @@ Preserve their existing:
 * Illustration style.
 * Identity.
 
-Do not convert 2D characters into 3D models.
+Do not convert 2D characters into 3D models. (Overruled by the owner on December 13, 2026: the cast is now 3D toon
+models that keep the cards' look. See `blender-pipeline.md`, "The 3D cast".)
 Do not arbitrarily redesign characters or change their established visual identity.
 The objective is to make the characters feel naturally integrated into the 3D world.
 

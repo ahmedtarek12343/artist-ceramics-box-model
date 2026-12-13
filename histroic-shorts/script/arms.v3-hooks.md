@@ -10,7 +10,7 @@ Two story fixes from the fact check:
 - "So naturally Connors panicked" added nothing.
 
 ## Hook options
-1. **The cure for Spider-Man's six arms tried to kill him first.** (top pick)
+1. **The cure for Spider-Man's six arms tried to kill him first.** (top pick; chosen by the owner, December 13, 2026)
    - Frame 0: six-armed Spider-Man, chest up, all six hands up blocking a pale clawed hand lunging out of the dark.
    - Question: how can a cure attack you?
 2. **A vampire attacking Spider-Man was the best thing that could've happened to his six arms.**

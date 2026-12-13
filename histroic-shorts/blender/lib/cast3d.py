@@ -388,7 +388,7 @@ class Rig:
             b.head, b.tail = h, t
             d = (t - h).normalized()
             b.align_roll(XW.cross(d) if abs(d.x) < 0.9 else Vector((0, 0, 1)))
-            b.use_deform = False
+            b.use_deform = n.startswith(("hips", "skirt"))  # only skinned cloth bends; every other part rides a bone
         for n, (h, t, p) in self.bones.items():
             if p:
                 eb[n].parent = eb[p]
@@ -406,6 +406,24 @@ class Rig:
         o.parent_bone = bone
         o.matrix_parent_inverse = (b.matrix_local @ Matrix.Translation((0, b.length, 0))).inverted()
         o.matrix_basis = mw
+        self.parts.append(o)
+        return o
+
+    def skin(self, o, z_top, z_hem, hw):
+        """Bend a coat skirt (built in rest space, unparented) with the hips and the two skirt bones: the waist rides
+        the hips, each side of the hem swings with its own thigh, the back splits between them, so legs never pass
+        through the cloth."""
+        g = {n: o.vertex_groups.new(name=n) for n in ("hips", "skirt.L", "skirt.R")}
+        for v in o.data.vertices:
+            t = clamp((z_top - v.co.z) / (z_top - z_hem)) ** 1.1
+            side = clamp(0.5 + v.co.x / (2.4 * hw))  # +X is the character's left
+            g["hips"].add([v.index], 1 - t, "REPLACE")
+            g["skirt.L"].add([v.index], t * side, "REPLACE")
+            g["skirt.R"].add([v.index], t * (1 - side), "REPLACE")
+        m = o.modifiers.new("rig", "ARMATURE")
+        m.object = self.ob
+        o.modifiers.move(len(o.modifiers) - 1, 0)  # bend first, then smooth and ink
+        o.parent = self.ob
         self.parts.append(o)
         return o
 
@@ -527,7 +545,7 @@ class Char:
                 c = ob.pose.bones[f"skirt.{side}"].constraints.new("COPY_ROTATION")
                 c.target, c.subtarget = ob, f"thigh.{side}"
                 c.target_space = c.owner_space = "LOCAL"
-                c.influence = 0.55
+                c.influence = 0.8
 
     # parts ---------------------------------------------------------
     def P(self, name):

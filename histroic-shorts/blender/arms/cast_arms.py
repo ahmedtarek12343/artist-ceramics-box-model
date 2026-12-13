@@ -282,7 +282,8 @@ class Connors(Char):
                  foot=toon("cn-shoe", "#2A1E16"), upperarm=toon("cn-sleeve", COAT), forearm=toon("cn-sleeve", COAT, below=("#7FA8D8", 0)), hand=toon("cn-skin", SK))
         self.body(M)
         # the coat's skirt: from the waist to the knee, open in front below the last button
-        self.rig.attach(coat_skirt(self, "skirt", toon("cn-coat", COAT), self.hip_z + 0.06 * H, self.knee_z + 0.0 * H, gap=0.1, flare=1.2, wide=1.25), "hips")
+        z0, z1 = self.hip_z + 0.06 * H, self.knee_z + 0.0 * H
+        self.rig.skin(coat_skirt(self, "skirt", toon("cn-coat", COAT), z0, z1, gap=0.2, flare=1.2, wide=1.25), z0, z1, self.hw)
         z0, z1 = self.chest_z + 0.02 * H, self.neck_z + 0.05 * H
         hw = (z1 - z0) / 1.6
         lz = self.neck_z + 0.01 * H
@@ -294,6 +295,16 @@ class Connors(Char):
             (ellipse2d(-0.02, z0 - cz - 0.07, 0.008, 0.008, 10), "#9AA4B4"),
             (ellipse2d(-0.02, z0 - cz - 0.16, 0.008, 0.008, 10), "#9AA4B4"),
             ([(-0.1, 0.06), (-0.05, 0.06), (-0.05, 0.03), (-0.1, 0.03)], "#C4CCD8"),
+        ])
+        # the back: a centre seam and a buttoned half-belt, so his back is a lab coat, not a blank slab
+        bz = self.hip_z + 0.085 * H
+        body_lines(self, "coatback", "chest", (0, 0.4, cz), [
+            (stroke2d([(0.0, lz - cz - 0.02), (0.0, bz - cz)], 0.006), None),
+            ([(-hw * 0.62, bz - cz + 0.022), (hw * 0.62, bz - cz + 0.022), (hw * 0.62, bz - cz - 0.022), (-hw * 0.62, bz - cz - 0.022)], "#C9D0DC"),
+            (stroke2d([(-hw * 0.62, bz - cz + 0.022), (hw * 0.62, bz - cz + 0.022)], 0.005), None),
+            (stroke2d([(-hw * 0.62, bz - cz - 0.022), (hw * 0.62, bz - cz - 0.022)], 0.005), None),
+            (ellipse2d(-hw * 0.48, bz - cz, 0.008, 0.008, 10), "#9AA4B4"),
+            (ellipse2d(hw * 0.48, bz - cz, 0.008, 0.008, 10), "#9AA4B4"),
         ])
         # the empty right sleeve, folded up and pinned at the shoulder
         sh = Vector((-self.sw, 0, self.sh_z))
@@ -352,7 +363,8 @@ class Lizard(Char):
         # the torn coat: open, no sleeves, ragged at the hem
         coat = toon("lz-coat", COAT)
         self.rig.attach(coat_skirt(self, "coat", coat, self.neck_z - 0.005 * H, self.hip_z + 0.09 * H, gap=1.0, flare=1.0, wide=1.12, shoulders=True), "spine")
-        self.rig.attach(coat_skirt(self, "coatlow", coat, self.hip_z + 0.11 * H, self.knee_z + 0.06 * H, gap=0.95, jag=0.08, flare=1.25, wide=1.3), "hips")
+        z0, z1 = self.hip_z + 0.11 * H, self.knee_z + 0.06 * H
+        self.rig.skin(coat_skirt(self, "coatlow", coat, z0, z1, gap=0.95, jag=0.08, flare=1.25, wide=1.3), z0, z1, self.hw)
         # the tail, one piece per bone, tapering
         r = 0.055 * H
         for i in range(6):

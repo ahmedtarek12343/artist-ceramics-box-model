@@ -99,10 +99,12 @@ The owner's v3 note "the floor flickers" had a plain cause, found on the 3D test
   underneath (the glowing orange porch ceiling).
 - Keep lamps clear of the geometry around them (the porch lamp sat inside the sloping roof).
 
-## The 3D cast (test, December 2026, waiting for the owner's yes)
+## The 3D cast (the owner said yes on December 13, 2026)
 
-The owner asked to try the characters in 3D, keeping their simple look, so they can walk and act. Until they say
-yes, `blender-production.md`'s "do not convert 2D characters into 3D" still stands for the real video.
+The owner asked to try the characters in 3D, keeping their simple look, so they can walk and act, saw the porch
+test and said yes. Their first note on it: Connors' legs passed through his coat. Coats and skirts are skinned to
+the hips and two skirt bones that follow the thighs (`Rig.skin`); only those bones deform, every other part rides
+its bone rigidly. Check every walk from the side for legs through cloth.
 - `blender/lib/cast3d.py`: toon shader (banded light, colour regions as masks: side panels, belts, web, V-necks,
   coats), inverted-hull ink, a bone rig with IK legs and planted feet, jointed fingers on every hand, face
   features as decals on empties (lenses, eyes, brows, mouth shapes) so faces change by keys, a walk with planted
