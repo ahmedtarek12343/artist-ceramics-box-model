@@ -2,7 +2,7 @@
 #   python blender/arms/run.py <out dir> <low|preview|final> [passes] [capture] [blender] [composite] [--shots s01,s05]
 # Shot frame ranges come from src/data/arms.layout.json (cue + offset) and the cue file: nothing is typed in here.
 # Everything runs one at a time (one render at once).
-import glob, json, os, re, subprocess, sys
+import glob, json, os, re, subprocess, sys, time
 import numpy as np
 from PIL import Image
 
@@ -29,8 +29,13 @@ P = f"{OUT}/passes"
 def remotion(name, f0, f1, props):
     os.makedirs(P, exist_ok=True)
     cmd = [NPX, "remotion", "render", "src/index.ts", "SpideyArms", f"{P}/{name}", "--sequence", "--image-format=png", f"--frames={f0}-{f1}", f"--scale={SCALE}", f"--props={json.dumps(props)}", "--log=verbose"]
-    with open(f"{P}/{name}.log", "w", encoding="utf-8") as log:
-        subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT, check=True)
+    for attempt in range(3):  # Windows sometimes runs out of sockets (ERR_NO_BUFFER_SPACE) after many renders: retry
+        with open(f"{P}/{name}.log", "w", encoding="utf-8") as log:
+            if subprocess.run(cmd, stdout=log, stderr=subprocess.STDOUT).returncode == 0:
+                break
+        time.sleep(20)
+    else:
+        raise SystemExit(f"remotion failed 3 times: {name}")
     print("done", name, flush=True)
 
 

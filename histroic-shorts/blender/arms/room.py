@@ -459,7 +459,7 @@ def car(at, color, turn=0.0):
 def lights():
     if not NIGHT:
         # early morning: low sun behind the house across the street, through the windows, onto the bed and the floor
-        kit.sky("#F6D9B0", "#C9D9EA", "#6E9CCF", strength=1.2, sun_dir=(0.25, 0.32, 1), sun_col="#FFE2B0", glow=1.5)
+        kit.sky("#F6D9B0", "#C9D9EA", "#6E9CCF", strength=1.2, sun_dir=(0.25, 0.32, 1), sun_col="#FFE2B0", glow=1.5, clouds=0.45, cloud_lit="#FFFFFF", cloud_dark="#B8C8DA")
         kit.sun((0.35, -0.42, 1), "#FFE0B0", 3.2, angle=1.2)
         for (x0, x1, y0, y1) in WIN:  # the window glow that fills the room (a portal of sky light)
             kit.light("AREA", (0.5 * (x0 + x1), 0.5 * (y0 + y1), BACK - 0.05), "#DCE8F4", 70, size=(x1 - x0, y1 - y0), aim=(0.5 * (x0 + x1), 0.5 * (y0 + y1), 0), name="window-fill")
@@ -467,7 +467,7 @@ def lights():
         kit.haze((0, 2.1, 0.3), (8, 4.3, 9), "#FFF3E0", 0.007, anis=0.6, name="room-air")
     else:
         # the night before: the desk lamp is the only light in the room; moonlight and the street lamps through the glass
-        kit.sky("#2A3350", "#1A2238", "#0B1020", strength=0.5)
+        kit.sky("#2A3350", "#1A2238", "#0B1020", strength=0.5, clouds=0.4, cloud_lit="#4A5478", cloud_dark="#141A2C")
         kit.sun((-0.3, -0.6, 1), "#8FA6D8", 0.35, angle=0.6)
         kit.light("SPOT", (2.27, DESK_Y + 0.6, -3.77), "#FFC98A", 320, size=0.05, aim=(1.5, DESK_Y, -3.3), spot=120, name="desk-lamp")
         kit.light("POINT", (2.27, DESK_Y + 0.62, -3.77), "#FFC98A", 25, size=0.1, name="lamp-spill")

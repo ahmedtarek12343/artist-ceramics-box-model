@@ -45,8 +45,14 @@ const orbCam = (F: number, keys: Orb[]): CameraShot => {
   const h = lerp(A.h, B.h, t);
   return { position: [at[0] + Math.sin(yaw) * dist, at[1] + h, at[2] + Math.cos(yaw) * dist], lookAt: at, roll: lerp(A.roll ?? 0, B.roll ?? 0, t), fov: lerp(A.fov ?? 44, B.fov ?? 44, t) };
 };
-type Ease = "io" | "out" | "in";
-const ez = (t: number, e: Ease = "io") => (e === "io" ? e5(t) : e === "out" ? 1 - (1 - clamp01(t)) ** 3 : clamp01(t) ** 3);
+type Ease = "io" | "out" | "in" | "act";
+/** "act": a pose change with anticipation and overshoot (about 7 % back first, 7 % past, then settle), the cutout-acting rule. */
+const back = (t: number, c1 = 1.2) => {
+  const c = clamp01(t);
+  const c2 = c1 * 1.525;
+  return c < 0.5 ? ((2 * c) ** 2 * ((c2 + 1) * 2 * c - c2)) / 2 : ((2 * c - 2) ** 2 * ((c2 + 1) * (c * 2 - 2) + c2) + 2) / 2;
+};
+const ez = (t: number, e: Ease = "io") => (e === "io" ? e5(t) : e === "act" ? back(t) : e === "out" ? 1 - (1 - clamp01(t)) ** 3 : clamp01(t) ** 3);
 /** One number between keys [frame, value, ease into it]. */
 const track = (F: number, keys: [number, number, Ease?][]) => {
   if (F <= keys[0][0]) return keys[0][1];
@@ -55,14 +61,22 @@ const track = (F: number, keys: [number, number, Ease?][]) => {
 };
 const v3k = (F: number, keys: [number, V3, Ease?][]): V3 => [0, 1, 2].map((k) => track(F, keys.map(([f, v, e]) => [f, v[k], e] as [number, number, Ease?]))) as V3;
 const m2 = (a: [number, number], b: [number, number], t: number): [number, number] => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
-/** A pose between keys (arms, extra arms, legs, head, lean). */
+/** A pose between keys (arms, extra arms, legs, head, lean). Arms, head and lean anticipate and overshoot; legs and
+ *  hips ease plainly (feet stay planted); the head trails the body's lean by three frames and swings past it. */
 const keyed = (F: number, keys: [number, Pose, Ease?][]): Pose => {
+  const p = keyedRaw(F, keys);
+  const lag = (keyedRaw(F - 3, keys).lean ?? 0) - (p.lean ?? 0);
+  return { ...p, head: (p.head ?? 0) + Math.max(-9, Math.min(9, lag * 0.6)) };
+};
+const keyedRaw = (F: number, keys: [number, Pose, Ease?][]): Pose => {
   if (F <= keys[0][0]) return keys[0][1];
   let i = 1;
   while (i < keys.length - 1 && F >= keys[i][0]) i++;
   const [fa, A] = keys[i - 1];
   const [fb, B, e] = keys[i];
-  const t = F >= fb ? 1 : ez((F - fa) / (fb - fa), e);
+  const u = F >= fb ? 1 : (F - fa) / (fb - fa);
+  const t = ez(u, e ?? "act");
+  const tl = ez(u, e === "act" || !e ? "io" : e); // legs, hips
   const n = (a?: number, b?: number) => lerp(a ?? 0, b ?? 0, t);
   const ex = A.extra && B.extra ? A.extra.map((x, j) => ({ ...x, w: n(x.w ?? 0.62, B.extra![j].w ?? 0.62), t: n(x.t, B.extra![j].t), armR: m2(x.armR, B.extra![j].armR, t), armL: m2(x.armL, B.extra![j].armL, t) })) : t < 0.5 ? A.extra : B.extra;
   return {
@@ -72,19 +86,37 @@ const keyed = (F: number, keys: [number, Pose, Ease?][]): Pose => {
     head: n(A.head, B.head),
     armR: m2(A.armR!, B.armR!, t),
     armL: m2(A.armL!, B.armL!, t),
-    legR: A.legR && B.legR ? m2(A.legR, B.legR, t) : A.legR,
-    legL: A.legL && B.legL ? m2(A.legL, B.legL, t) : A.legL,
-    thighK: lerp(A.thighK ?? 1, B.thighK ?? 1, t),
-    hipY: A.hipY !== undefined && B.hipY !== undefined ? n(A.hipY, B.hipY) : t < 0.5 ? A.hipY : B.hipY,
+    legR: A.legR && B.legR ? m2(A.legR, B.legR, tl) : A.legR,
+    legL: A.legL && B.legL ? m2(A.legL, B.legL, tl) : A.legL,
+    thighK: lerp(A.thighK ?? 1, B.thighK ?? 1, tl),
+    hipY: A.hipY !== undefined && B.hipY !== undefined ? lerp(A.hipY, B.hipY, tl) : tl < 0.5 ? A.hipY : B.hipY,
     extra: ex,
   };
 };
 /** The face changes on the beat: [from frame, mood, expr?]; the last one started wins. */
-type Face = { mood: HeroProps["mood"]; expr?: HeroProps["expr"] };
+type Face = { mood: HeroProps["mood"]; expr?: HeroProps["expr"]; take?: number; next?: number; big?: boolean };
+/** The face snaps (never melts) on the beat; `take` counts frames since the change and `next` frames to the coming one,
+ *  so the card can squash-pop and blink across the swap (man() does that). */
 const faceAt = (F: number, keys: [number, HeroProps["mood"], HeroProps["expr"]?][]): Face => {
-  let k = keys[0];
-  for (const x of keys) if (F >= x[0]) k = x;
-  return { mood: k[1], expr: k[2] };
+  let i = 0;
+  for (let j = 0; j < keys.length; j++) if (F >= keys[j][0]) i = j;
+  const k = keys[i];
+  const nx = keys[i + 1];
+  const loud = (x?: [number, HeroProps["mood"], HeroProps["expr"]?]) => !!x && (x[1] === "wide" || x[2] === "shout" || x[2] === "laugh" || x[2] === "grit");
+  return { mood: k[1], expr: k[2], take: i > 0 ? F - k[0] : 99, next: nx ? nx[0] - F : 99, big: loud(k) || (nx ? nx[0] - F <= 2 && loud(nx) : false) };
+};
+/** The accent on a face change: a squash just before (2 f), a stretch pop on the swap, a settle over about 10 f.
+ *  Returns [width, height] scale about the feet and an extra blink that hides the swap. */
+const takeOf = (f: Face): [number, number, number] => {
+  const amp = f.big ? 1 : 0.5;
+  let sy = 1;
+  if ((f.next ?? 99) <= 2) sy = 1 - 0.05 * amp * (3 - (f.next ?? 3)) / 2;
+  else if ((f.take ?? 99) < 12) {
+    const t = f.take!;
+    sy = t < 3 ? 1 + 0.06 * amp * e5(t / 2) : 1 + 0.06 * amp * Math.cos(((t - 3) / 9) * Math.PI * 1.5) * (1 - (t - 3) / 9);
+  }
+  const bl = (f.next ?? 99) <= 1 ? 0.6 : (f.take ?? 99) < 3 ? [1, 0.7, 0.3][f.take!] : 0;
+  return [1 / Math.sqrt(sy), sy, bl];
 };
 /** Two-bone reach: the arm angles that put the wrist of `side` on a point in card space. */
 const reachArm = (who: HeroWho, pose: Partial<Pose>, side: "armL" | "armR", to: readonly number[], elbow: "up" | "down" | "out" = "up"): [number, number] => {
@@ -221,13 +253,15 @@ export const SpideyArms: React.FC<{ layer?: ArmsLayer; only?: number; capture?: 
   const boil = boilStep(F);
   const matteOf = layer && layer.startsWith("matte-") ? layer.slice(6) : null;
   /** A card. `group` is whose mask it goes in (a shadow belongs to whoever casts it). */
-  const man = (who: HeroWho, at: V3, p: Partial<HeroProps>, name: string = who, group: string = who) => {
+  const man = (who: HeroWho, at: V3, p0: Partial<HeroProps> & Partial<Face>, name: string = who, group: string = who) => {
     if (matteOf && matteOf !== group) return null;
     if (capture) console.log(`CAPCARD ${JSON.stringify({ F, who: group, at, z: at[2] })}`);
+    const { take, next, big, ...p } = p0;
+    const [sx, sy, bl] = takeOf({ mood: p.mood, take, next, big });
     return (
       <Casts key={name}>
-        <group position={at} scale={[1, 1, 0.25]}>
-          <Hero who={who} frame={onTwos(F)} fps={fps} boil={boil} shadow={false} name={name} glow={0} {...p} />
+        <group position={at} scale={[sx, sy, 0.25]}>
+          <Hero who={who} frame={onTwos(F)} fps={fps} boil={boil} shadow={false} name={name} glow={0} {...p} blink={Math.max(p.blink ?? 0, bl)} />
         </group>
       </Casts>
     );

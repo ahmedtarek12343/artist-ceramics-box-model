@@ -106,8 +106,27 @@ def house():
         box((x, H2 + 0.9, -0.39), (1.0, 1.0, 0.04), WARM, bevel=0, name="dormer-glass")
         for sd in (-1, 1):
             box((x + sd * 0.5, H2 + 1.9, -1.2), (1.2, 0.12, 1.9), M["roof"], rot=(0, 0, sd * -0.7), bevel=0.01, name="dormer-roof")
+    # the gable ends: shingled triangles under the roof, a round vent in each
+    for x in (W0, W1):
+        gable(x, cz, -D / 2, H2, rh)
+        cyl((x + (0.06 if x > 0 else -0.06), H2 + rh * 0.45, cz), 0.32, 0.08, M["trim"], rot=(0, 0, math.pi / 2), seg=20, name="vent")
     box((4.6, H2 + rh, -5.5), (0.9, 3.4, 0.9), mat("brick", "#7A3E30", rough=0.85, bump=0.3, scale=20, noise=0.2), bevel=0.02, name="chimney")
     box((4.6, H2 + rh + 1.75, -5.5), (1.05, 0.15, 1.05), M["trim"], bevel=0.01, name="chimney-cap")
+
+
+def gable(x, cz, half, y0, h):
+    """A triangular wall at the house end (x), base from cz-half to cz+half at height y0, apex h above."""
+    import bpy
+    t = 0.2
+    v = [(x - t, cz - half, y0), (x - t, cz + half, y0), (x - t, cz, y0 + h), (x + t, cz - half, y0), (x + t, cz + half, y0), (x + t, cz, y0 + h)]
+    v = [kit.B(p) for p in ((a, b, c) for a, c, b in [(p[0], p[1], p[2]) for p in v])]
+    me = bpy.data.meshes.new("gable")
+    me.from_pydata([tuple(p) for p in v], [], [(0, 1, 2), (3, 5, 4), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)])
+    me.update()
+    o = bpy.data.objects.new("gable", me)
+    bpy.context.scene.collection.objects.link(o)
+    o.data.materials.append(M["shingle"])
+    return o
 
 
 def deck():
@@ -193,17 +212,17 @@ def sea():
 def lights():
     if not DAWN:
         # dusk: the sun down over the water behind the house; its last light rims the roofline; lamps on inside
-        kit.sky("#FF8A4A", "#C8587A", "#2E2E6A", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0)
+        kit.sky("#FF7A2A", "#D2506E", "#24205E", strength=0.8, sun_dir=(-0.7, 0.06, -1), sun_col="#FFB070", glow=3.0, clouds=0.75, cloud_lit="#FFB060", cloud_dark="#5A2E5A")
         kit.sun((0.7, -0.12, 1), "#FF8A4A", 2.2, angle=2.0)
         kit.light("AREA", (0, DECK + 3.3, 1.6), "#FFB866", 260, size=(6, 2.5), aim=(0, DECK, 1.6), name="porch-light")
         kit.light("AREA", (0, 9, 18), "#7A6AA8", 450, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
         kit.light("POINT", (0, DECK + 2.2, -1.2), "#FFC27A", 300, size=0.3, name="hall-light")
     else:
         # dawn: the sun just up over the sea, gold on the shingles' edges, a pale clean sky
-        kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5)
+        kit.sky("#FFE2B0", "#BFD8EC", "#5E8EC8", strength=1.2, sun_dir=(0.75, 0.08, -1), sun_col="#FFE6B0", glow=2.5, clouds=0.4, cloud_lit="#FFF4E0", cloud_dark="#B8C4D8")
         kit.sun((-0.6, -0.2, 1), "#FFD8A0", 3.0, angle=1.5)
         kit.light("AREA", (0, 9, 18), "#CFE0F4", 700, size=(30, 10), aim=(0, 3, 0), name="sky-fill")
-    kit.haze((0, 6, -45), (160, 14, 50), "#FFD8C0" if not DAWN else "#FFF2E0", 0.0015, anis=0.5, name="sea-air")
+    kit.haze((0, 6, -45), (160, 14, 50), "#FFD8C0" if not DAWN else "#FFF2E0", 0.0008, anis=0.5, name="sea-air")
 
 
 house()

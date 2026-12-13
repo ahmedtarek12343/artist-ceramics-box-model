@@ -318,7 +318,7 @@ def sun(dir3, color, k, angle=1.0):
     return _link(o, None)
 
 
-def sky(horizon, mid, zenith, strength=1.0, sun_dir=None, sun_col="#FFFFFF", glow=0.0):
+def sky(horizon, mid, zenith, strength=1.0, sun_dir=None, sun_col="#FFFFFF", glow=0.0, clouds=0.0, cloud_lit="#FFFFFF", cloud_dark=None, drift=1.4):
     w = bpy.data.worlds.new("sky")
     S["sc"].world = w
     w.use_nodes = True
@@ -347,8 +347,84 @@ def sky(horizon, mid, zenith, strength=1.0, sun_dir=None, sun_col="#FFFFFF", glo
         add.inputs["B"].default_value = hexc(sun_col)
         L.new(k.outputs[0], add.inputs["Factor"]); L.new(out, add.inputs["A"])
         out = add.outputs["Result"]
-    L.new(out, bg.inputs["Color"])
+    if clouds > 0:
+        out = _clouds(N, L, tc, out, clouds, cloud_lit, cloud_dark or mid, sun_dir, drift, bg)
+    else:
+        L.new(out, bg.inputs["Color"])
     bg.inputs["Strength"].default_value = strength
+    if "sky_bg2" in S:
+        S.pop("sky_bg2").inputs["Strength"].default_value = strength
+
+
+def _clouds(N, L, tc, out, cover, lit, dark, sun_dir, drift, bg):
+    """Clouds the CAMERA sees (never a flat sky); the lighting keeps the plain gradient, so clouds cast nothing.
+    Directions are projected onto a cloud layer (xy / (z + 0.12)) and drift with the frame (about `drift` deg/s)."""
+    sep = N.new("ShaderNodeSeparateXYZ")
+    L.new(tc.outputs["Generated"], sep.inputs[0])
+    zz = N.new("ShaderNodeMath"); zz.operation = "ADD"; zz.inputs[1].default_value = 0.12
+    L.new(sep.outputs["Z"], zz.inputs[0])
+    uvs = []
+    for ax in ("X", "Y"):
+        d = N.new("ShaderNodeMath"); d.operation = "DIVIDE"
+        L.new(sep.outputs[ax], d.inputs[0]); L.new(zz.outputs[0], d.inputs[1])
+        uvs.append(d)
+    comb = N.new("ShaderNodeCombineXYZ")
+    L.new(uvs[0].outputs[0], comb.inputs["X"]); L.new(uvs[1].outputs[0], comb.inputs["Y"])
+    mp = N.new("ShaderNodeMapping")
+    L.new(comb.outputs[0], mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = (0.9, 2.2, 1)  # streaks along x
+    sc = S["sc"]
+    for F in (sc.frame_start, sc.frame_end):  # drift: linear over the shot
+        mp.inputs["Location"].default_value = (F / 30 * drift * 0.012, 0, 0)
+        mp.inputs["Location"].keyframe_insert("default_value", frame=F)
+    nz = N.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.6
+    nz.inputs["Detail"].default_value = 8
+    nz.inputs["Roughness"].default_value = 0.6
+    L.new(mp.outputs[0], nz.inputs["Vector"])
+    mr = N.new("ShaderNodeMapRange")
+    mr.inputs["From Min"].default_value = 0.6 - 0.2 * cover
+    mr.inputs["From Max"].default_value = 0.66 - 0.2 * cover  # crisp-edged clouds, not a smear
+    L.new(nz.outputs["Fac"], mr.inputs["Value"])
+    # fade the layer out toward the horizon and below it
+    hz = N.new("ShaderNodeMapRange")
+    hz.inputs["From Min"].default_value, hz.inputs["From Max"].default_value = 0.02, 0.22
+    L.new(sep.outputs["Z"], hz.inputs["Value"])
+    m = N.new("ShaderNodeMath"); m.operation = "MULTIPLY"
+    L.new(mr.outputs[0], m.inputs[0]); L.new(hz.outputs[0], m.inputs[1])
+    # cloud colour: dark bellies, lit edges toward the sun
+    shade = N.new("ShaderNodeMix"); shade.data_type = "RGBA"
+    shade.inputs["A"].default_value = hexc(dark)
+    shade.inputs["B"].default_value = hexc(lit)
+    edge = N.new("ShaderNodeMapRange")
+    edge.inputs["From Min"].default_value, edge.inputs["From Max"].default_value = 0.85, 0.55
+    L.new(nz.outputs["Fac"], edge.inputs["Value"])
+    if sun_dir is not None:
+        dot = N.new("ShaderNodeVectorMath"); dot.operation = "DOT_PRODUCT"
+        dot.inputs[1].default_value = tuple(B(sun_dir).normalized())
+        L.new(tc.outputs["Generated"], dot.inputs[0])
+        sunk = N.new("ShaderNodeMapRange")
+        sunk.inputs["From Min"].default_value, sunk.inputs["From Max"].default_value = 0.2, 1.0
+        sunk.inputs["To Min"].default_value = 0.35
+        L.new(dot.outputs["Value"], sunk.inputs["Value"])
+        both = N.new("ShaderNodeMath"); both.operation = "MULTIPLY"
+        L.new(edge.outputs[0], both.inputs[0]); L.new(sunk.outputs[0], both.inputs[1])
+        L.new(both.outputs[0], shade.inputs["Factor"])
+    else:
+        L.new(edge.outputs[0], shade.inputs["Factor"])
+    mix = N.new("ShaderNodeMix"); mix.data_type = "RGBA"
+    L.new(m.outputs[0], mix.inputs["Factor"]); L.new(out, mix.inputs["A"]); L.new(shade.outputs["Result"], mix.inputs["B"])
+    # camera rays see the clouds, light rays see the plain sky
+    bg2 = N.new("ShaderNodeBackground")
+    L.new(out, bg.inputs["Color"])
+    L.new(mix.outputs["Result"], bg2.inputs["Color"])
+    lp = N.new("ShaderNodeLightPath")
+    ms = N.new("ShaderNodeMixShader")
+    L.new(lp.outputs["Is Camera Ray"], ms.inputs[0]); L.new(bg.outputs[0], ms.inputs[1]); L.new(bg2.outputs[0], ms.inputs[2])
+    o = N["World Output"]
+    L.new(ms.outputs[0], o.inputs["Surface"])
+    S["sky_bg2"] = bg2
+    return mix.outputs["Result"]
 
 
 def haze(at, size, color, density, anis=0.4, name="haze"):
