@@ -74,6 +74,7 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   A new character gets a look test on the real set, and a yes, before scenes are built.
 - No mascot or host. No T-poses, no silhouette or block characters, no limbs clipping through bodies or props,
   no arms or hands drawn over a body or face by accident. Hands stay clear of set pieces they are not holding.
+- Masked heroes (Spider-Man) never get a mouth: they act with the lenses, the head and the body.
 - Faces big; characters look the same in every shot. No dead black or near-blank frames.
 - Captions and labels never sit over a face, and stay out of the top corners and the bottom fifth.
 - Nothing may pop in or out of a shot: if someone is in frame when a shot ends, they leave it or the cut hides it.

@@ -76,3 +76,8 @@ Helpers: `torsoShade`, `physique`, `limbLight`, `belt`, `boots`, `cuffs`, `capeF
 - Real faces and costumes; no block or silhouette characters.
 - Arms must not draw over the body by mistake; force the order with `armRFront` / `armLFront` in the pose.
 - Idle life is always on when `frame` is passed: breathing, blinks, sway.
+- A masked hero has no mouth: the mask covers it (the owner, December 2026: "don't give Spider-Man a mouth, he has a
+  mask on"). Spider-Man acts with the lenses (narrow, wide, tilted), the head and the whole body, never a mouth.
+- Hands have fingers that curl, fan, point and grip (`fingR` / `fingL` on the pose, also on each extra arm). A hand
+  that holds something closes round it; a hand that talks opens.
+- Unmasked faces talk: pass `talk` (0..1) from the voice track; `expr` gives shout, grit, grin, pain and laugh mouths.

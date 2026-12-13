@@ -20,6 +20,10 @@ export type ManOpts = {
   beard?: BeardM;
   beardColor?: string;
   mood?: FaceMood;
+  /** Acting on top of the mood: shout, grit, grin, pain, laugh (open mouths, teeth). */
+  expr?: "shout" | "grit" | "grin" | "pain" | "laugh";
+  /** 0..1 how far the mouth is open while talking (a lip-flap track from the scene). */
+  talk?: number;
   blink?: number;
   gaze?: [number, number];
   browLift?: number;
@@ -139,11 +143,45 @@ export const drawFaceM = (c0: FigureCtx, o: ManOpts): React.ReactNode[] => {
   if (!bearded) out.push(c.detail(c.H([[-0.026, 0.126], [0.03, 0.126], [0.018, 0.112], [-0.014, 0.112]]), sh(0.26), "m-undernose", 0, 1));
   if (age > 0.3 || (stern > 0.8 && !o.young)) for (const s of [-1, 1]) out.push(c.stroke(c.H(mx(s, [[0.042 * nw, 0.148], [0.064, 0.112], [0.068, 0.09]])), 0.007, `m-fold${s}`, sh(0.55)));
 
-  // --- mouth: one firm line
-  const up = mood === "smirk" ? 0.02 : 0;
-  const cd = mood === "smirk" ? 0 : 0.004 + 0.006 * stern;
-  out.push(c.detail(c.H([[-0.04, 0.085], [0, 0.082], [0.042, 0.085 + up * 0.6], [0.026, 0.068], [0, 0.064], [-0.026, 0.068]]), mixHex(skin, "#9A4A4A", bearded ? 0.5 : 0.3), "m-lipL", 0, 1));
-  out.push(c.stroke(c.H([[-0.064, 0.088 - cd], [-0.025, 0.09], [0, 0.087], [0.025, 0.09], [0.066, 0.088 - cd + up]]), 0.013, "m-mouth"));
+  // --- mouth: a closed line, or open (shout, gasp, laugh, grin, gritted teeth, talking) with teeth and a tongue
+  const ex = o.expr;
+  const talk = Math.max(0, Math.min(1, o.talk ?? 0));
+  // open 0..1, width, corners up (+) / down (-), top teeth, bottom teeth, round (an O)
+  let mo = 0, mw = 1, ms = mood === "smirk" ? 0.5 : mood === "sad" ? -0.6 : mood === "angry" ? -0.35 : 0, tTop = false, tBot = false, round = 0;
+  if (ex === "shout") [mo, mw, ms, tTop, tBot] = [1, 1.15, -0.25, true, true];
+  else if (ex === "grit") [mo, mw, ms, tTop, tBot] = [0.32, 1.22, -0.3, true, true];
+  else if (ex === "grin") [mo, mw, ms, tTop] = [0.28, 1.22, 0.85, true];
+  else if (ex === "laugh") [mo, mw, ms, tTop] = [0.8, 1.15, 0.8, true];
+  else if (ex === "pain") [mo, mw, ms, tTop, tBot] = [0.34, 1.1, -0.7, true, true];
+  else if (mood === "wide") [mo, mw, round] = [0.5, 0.82, 0.7];
+  if (talk > 0.02) {
+    mo = Math.max(mo, talk * 0.7);
+    tTop = true;
+    round = Math.max(round, 0.3 * (1 - talk));
+  }
+  const mh = 0.066 * mw * (1 - 0.32 * round);
+  const cy = 0.088;
+  const lipC = mixHex(skin, "#9A4A4A", bearded ? 0.5 : 0.3);
+  if (mo < 0.05) {
+    const up = ms > 0 ? 0.02 * ms : 0;
+    const cd = ms < 0 ? -0.012 * ms : 0;
+    out.push(c.detail(c.H([[-0.04, 0.085], [0, 0.082], [0.042, 0.085 + up * 0.6], [0.026, 0.068], [0, 0.064], [-0.026, 0.068]]), lipC, "m-lipL", 0, 1));
+    out.push(c.stroke(c.H([[-mh, cy - cd + (mood === "smirk" ? 0 : up)], [-0.025, cy + 0.002], [0, cy - 0.001], [0.025, cy + 0.002], [mh, cy - cd + up * 1.6]]), 0.013, "m-mouth"));
+  } else {
+    const dep = 0.014 + 0.064 * mo;
+    const cl = cy + 0.022 * ms - 0.004;
+    const cr = cy + 0.022 * ms * (mood === "smirk" && !ex ? 1.6 : 1) - 0.004;
+    const top: Pt[] = [[-mh, cl], [-mh * 0.55, cy + 0.006 - 0.004 * ms], [0, cy + 0.004 - 0.004 * ms], [mh * 0.55, cy + 0.006 - 0.004 * ms], [mh, cr]];
+    const bot: Pt[] = [[mh * 0.6, cy - dep * 0.82], [0, cy - dep], [-mh * 0.6, cy - dep * 0.82]];
+    const M = [...top, ...bot];
+    out.push(c.detail(c.H(M), "#3A0E18", "m-mouthO", 0.013, 1));
+    if (mo > 0.3 && !tBot) out.push(c.detail(c.H([[-mh * 0.45, cy - dep * 0.7], [mh * 0.45, cy - dep * 0.7], [mh * 0.3, cy - dep * 0.95], [-mh * 0.3, cy - dep * 0.95]]), "#C0505A", "m-tongue", 0, 1));
+    if (tTop) out.push(c.detail(c.H([[-mh * 0.78, cy + 0.002], [mh * 0.78, cy + 0.002], [mh * 0.7, cy - Math.min(0.016, dep * 0.4)], [-mh * 0.7, cy - Math.min(0.016, dep * 0.4)]]), "#F4F0E6", "m-teethT", 0, 1));
+    if (tBot) out.push(c.detail(c.H([[-mh * 0.6, cy - dep * 0.8 + Math.min(0.014, dep * 0.35)], [mh * 0.6, cy - dep * 0.8 + Math.min(0.014, dep * 0.35)], [mh * 0.55, cy - dep * 0.86], [-mh * 0.55, cy - dep * 0.86]]), "#F4F0E6", "m-teethB", 0, 1));
+    if (ex === "grit") out.push(c.stroke(c.H([[-mh * 0.7, cy - dep * 0.42], [mh * 0.7, cy - dep * 0.42]]), 0.006, "m-teethline", "#8A7A70"));
+    // the lower lip and the chin drop with the jaw
+    out.push(c.stroke(c.H([[-mh * 0.5, cy - dep - 0.008], [0, cy - dep - 0.012], [mh * 0.5, cy - dep - 0.008]]), 0.007, "m-lowlip", sh(0.45)));
+  }
   if (!bearded) {
     out.push(c.detail(c.H([[-0.03, 0.06], [0.03, 0.06], [0.018, 0.05], [-0.018, 0.05]]), sh(0.2), "m-underlip", 0, 1));
     out.push(c.stroke(c.H([[-0.034, 0.03], [0, 0.022], [0.034, 0.03]]), 0.007, "m-chin", sh(0.5)));

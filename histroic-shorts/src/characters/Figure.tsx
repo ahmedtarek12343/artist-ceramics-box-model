@@ -48,6 +48,11 @@ const limb = (a: Pt, b: Pt, r0: number, r1: number, belly = 0, side = 0, k = 1):
   return out;
 };
 
+/** A hand's fingers: c curl (0 straight .. 1 a fist), s spread (0 .. 1 fanned), p the index finger held straight (1 =
+ *  pointing while the others curl), t thumb out (0 tucked .. 1 wide). Omit for a relaxed, half-curled hand. */
+export type Fing = { c?: number; s?: number; p?: number; t?: number };
+export const RELAXED: Fing = { c: 0.35, s: 0.12, p: 0, t: 0.35 };
+
 export type Pose = {
   /** 0 = seen from the front, 1 = seen from the side (facing +x). */
   view?: number;
@@ -74,6 +79,9 @@ export type Pose = {
   /** Hand angle (degrees from straight down, like the limbs): bends the wrist, e.g. a hand laid over a shoulder. Omit to follow the forearm. */
   handR?: number;
   handL?: number;
+  /** Fingers of each hand (see Fing). */
+  fingR?: Fing;
+  fingL?: Fing;
   /** Front-view foot length below the ankle (0.12 default). Short when the costume draws its own boots, so no shoe pokes out under the sole. */
   toeFront?: number;
   /** Front view: draw this arm over the body. Omit to decide from the pose (an arm that crosses the chest or face goes in front). */
@@ -81,7 +89,7 @@ export type Pose = {
   armLFront?: boolean;
   /** Extra pairs of arms (Spider-Man's six-arm story), each mounted at spine height `t` (0 hip .. 0.9 the real
    *  shoulders) and `w` of the shoulder width out. Front view only; they come out of the sides, behind the torso. */
-  extra?: { t: number; w?: number; armR: [number, number]; armL: [number, number]; handR?: number; handL?: number }[];
+  extra?: { t: number; w?: number; armR: [number, number]; armL: [number, number]; handR?: number; handL?: number; fingR?: Fing; fingL?: Fing }[];
 };
 
 export type Look = {
@@ -272,20 +280,58 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       look.kind !== "civ" && !mono ? detail(limb(reach(L.knee, 0, 0), add(L.knee, [(L.ankle[0] - L.knee[0]) * 0.16, (L.ankle[1] - L.knee[1]) * 0.16]), 0.09 * b, 0.086 * b, 0, calfSide * 0.1), c(look.leg), `${key}cuff`) : null,
     ];
   };
-  const armParts = (A: typeof S.armR, key: string, far: boolean, th = key === "aR" ? -1 : 1) => {
+  const armParts = (A: typeof S.armR, key: string, far: boolean, th = key === "aR" ? -1 : 1, fg: Fing = RELAXED) => {
     if (key === "aR" && look.noArmR) return [];
     const c = (x: string) => (far && side ? dark(x, 0.34) : tone(x));
-    // a drawn hand: palm, closed fingers and a thumb on the body side, pointing where the forearm points
+    // a drawn hand: a palm, four fingers in two joints each and a thumb on the body side, pointing where the forearm
+    // points. The fingers curl (shortening toward a row of knuckles: a fist), fan out, and the index can stay straight.
     const hl = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1;
     const hu: Pt = [(A.tip[0] - A.ha[0]) / hl, (A.tip[1] - A.ha[1]) / hl];
-    const hp = (along: number, across: number): Pt => [A.ha[0] + hu[0] * along - hu[1] * across, A.ha[1] + hu[1] * along + hu[0] * across];
-    const handPts: Pt[] = [hp(-0.02, -th * 0.042), hp(0.05, -th * 0.056), hp(0.12, -th * 0.054), hp(0.175, -th * 0.044), hp(0.2, -th * 0.022), hp(0.205, 0), hp(0.2, th * 0.022), hp(0.175, th * 0.044), hp(0.12, th * 0.054), hp(0.1, th * 0.06), hp(0.115, th * 0.092), hp(0.085, th * 0.102), hp(0.035, th * 0.06), hp(-0.02, th * 0.042)];
+    // cartoon hands: a third bigger than life, so fingers read on a phone
+    const HS = 1.3;
+    const hp = (along: number, across: number): Pt => [A.ha[0] + (hu[0] * along - hu[1] * across) * HS, A.ha[1] + (hu[1] * along + hu[0] * across) * HS];
+    const dirAt = (deg: number): Pt => {
+      const r = (deg * Math.PI) / 180;
+      return [hu[0] * Math.cos(r) - hu[1] * Math.sin(r), hu[0] * Math.sin(r) + hu[1] * Math.cos(r)];
+    };
+    const cu = Math.max(0, Math.min(1, fg.c ?? RELAXED.c!));
+    const sp = Math.max(0, Math.min(1, fg.s ?? RELAXED.s!));
+    const pt = Math.max(0, Math.min(1, fg.p ?? 0));
+    const tu = Math.max(0, Math.min(1, fg.t ?? RELAXED.t!));
+    const palm: Pt[] = [hp(-0.02, -th * 0.042), hp(0.05, -th * 0.054), hp(0.112, -th * 0.05), hp(0.122, -th * 0.024), hp(0.124, th * 0.004), hp(0.118, th * 0.04), hp(0.1, th * 0.056), hp(0.04, th * 0.058), hp(-0.02, th * 0.042)];
+    const fingers: Pt[][] = [];
+    const knuckles: Pt[] = [];
+    [0.036, 0.012, -0.012, -0.036].forEach((k, i) => {
+      const len = [0.078, 0.086, 0.08, 0.064][i];
+      const ci = i === 0 ? cu * (1 - pt) : cu;
+      const base = hp(0.104 + (i === 1 ? 0.006 : i === 3 ? -0.008 : 0), th * k);
+      const fan = sp * th * [14, 4, -7, -18][i] * (1 - 0.6 * ci);
+      const d1 = dirAt(fan - th * 18 * ci);
+      const m: Pt = [base[0] + d1[0] * len * HS * 0.52 * (1 - 0.42 * ci), base[1] + d1[1] * len * HS * 0.52 * (1 - 0.42 * ci)];
+      const d2 = dirAt(fan - th * 48 * ci);
+      const e: Pt = [m[0] + d2[0] * len * HS * 0.48 * (1 - 0.9 * ci), m[1] + d2[1] * len * HS * 0.48 * (1 - 0.9 * ci)];
+      fingers.push(limb(base, m, 0.0125 * HS, 0.0115 * HS), limb(m, e, 0.0115 * HS, 0.0098 * HS));
+      knuckles.push(m);
+    });
+    // the thumb: from the heel of the palm, out to the side, or folded across the fingers in a fist
+    const tb = hp(0.035, th * 0.05);
+    const ta = dirAt(th * lerp(lerp(30, 6, cu), 62, tu));
+    const tm: Pt = [tb[0] + ta[0] * 0.042 * HS, tb[1] + ta[1] * 0.042 * HS];
+    const tc = dirAt(th * lerp(lerp(14, -40, cu), 40, tu));
+    const te: Pt = [tm[0] + tc[0] * 0.036 * HS, tm[1] + tc[1] * 0.036 * HS];
+    const fist = cu > 0.55;
+    const handParts = [
+      shape(palm, c(look.hand), `${key}ha`, { smoothing: 1 }),
+      ...fingers.map((f, i) => shape(f, c(look.hand), `${key}f${i}`)),
+      shape(limb(tb, tm, 0.016 * HS, 0.013 * HS), c(look.hand), `${key}t0`),
+      shape(limb(tm, te, 0.013 * HS, 0.011 * HS), c(look.hand), `${key}t1`),
+      // knuckle creases on a closed hand
+      ...(fist && !mono ? knuckles.slice(0, 3).map((q, i) => stroke([q, [(q[0] + knuckles[i + 1][0]) / 2, (q[1] + knuckles[i + 1][1]) / 2]], 0.006, `${key}kn${i}`, dark(look.hand, 0.5))) : []),
+    ];
     return [
       shape(limb(A.sh, A.el, 0.098 * b, 0.066 * b, 0.022 * b), c(look.arm), `${key}up`),
       shape(limb(A.el, A.ha, 0.07 * b, 0.048, 0.018 * b), c(look.fore), `${key}fo`),
-      shape(handPts, c(look.hand), `${key}ha`, { smoothing: 1 }),
-      ...[-0.02, 0.0, 0.02].map((o, i) => stroke([hp(0.11, o), hp(0.185, o * 0.9)], 0.009, `${key}fg${i}`)),
-      stroke([hp(0.045, th * 0.046), hp(0.095, th * 0.054)], 0.009, `${key}thl`),
+      ...handParts,
       shape(ellipse(A.sh[0], A.sh[1], 0.1 * b, 0.1 * b, 14), c(look.arm), `${key}de`),
       far && side ? null : detail(limb(A.sh, A.el, 0.045 * b, 0.03 * b, 0.008, -0.5), dark(look.arm), `${key}ups`),
       far && side ? null : detail(limb(A.el, A.ha, 0.03 * b, 0.02, 0.006, -0.55), dark(look.fore), `${key}fos`),
@@ -433,12 +479,12 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       {shadow ? <BlobShadow radius={0.6} color={shadowColor} /> : null}
       <group scale={[facing, 1, 1]}>
         {underNodes}
-        {side ? armParts(S.armL, "aL", true) : null}
+        {side ? armParts(S.armL, "aL", true, 1, pose.fingL) : null}
         {legParts(S.legL, "lL", true)}
         {side ? null : legParts(S.legR, "lR", false)}
-        {!side && !frontL ? armParts(S.armL, "aL", true) : null}
-        {!side && !frontR ? armParts(S.armR, "aR", false) : null}
-        {side ? null : S.extra.flatMap((e, i) => [...armParts(e.L, `x${i}L`, false, 1), ...armParts(e.R, `x${i}R`, false, -1)])}
+        {!side && !frontL ? armParts(S.armL, "aL", true, 1, pose.fingL) : null}
+        {!side && !frontR ? armParts(S.armR, "aR", false, -1, pose.fingR) : null}
+        {side ? null : S.extra.flatMap((e, i) => [...armParts(e.L, `x${i}L`, false, 1, pose.extra?.[i]?.fingL), ...armParts(e.R, `x${i}R`, false, -1, pose.extra?.[i]?.fingR)])}
         {far ? far(ctx) : null}
         {look.skirt ? shape([S.sp(-0.2, 0.22), S.sp(0.2, 0.22), S.sp(0.3, -0.42), S.sp(-0.3, -0.42)], tone(look.skirt), "skirt", { smoothing: 1 }) : null}
         {shape(torsoPts, tone(look.torso), "torso")}
@@ -457,8 +503,8 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         {over ? over(ctx) : null}
         {head}
         {top ? top(ctx) : null}
-        {frontL ? armParts(S.armL, "aL", true) : null}
-        {frontR ? armParts(S.armR, "aR", false) : null}
+        {frontL ? armParts(S.armL, "aL", true, 1, pose.fingL) : null}
+        {frontR ? armParts(S.armR, "aR", false, -1, pose.fingR) : null}
         {last ? last(ctx) : null}
       </group>
     </group>
