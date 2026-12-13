@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius";
 
 export type HeroProps = {
   who: HeroWho;
@@ -3167,6 +3167,135 @@ const DEFS: Record<HeroWho, Def> = {
     },
     under: (c, x) => (x.item && !isSide(c) ? cane(c) : []),
     top: (c, x) => drawHeroFront(c, heroFace(BRUCE_OLD_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF")),
+  },
+  // Dr. Curt Connors (Amazing Spider-Man): the one-armed biologist. Lab coat over a blue shirt, brown slacks, the
+  // empty right sleeve pinned up, brown hair. The Lizard below wears the same coat, torn.
+  connors: {
+    h: 0.94,
+    arms: [8, 8],
+    stance: { legR: [5, 1], legL: [-5, -1] },
+    look: { kind: "civ", torso: COAT, arm: COAT, fore: COAT, hand: "#E6B28C", leg: "#5A3A86", shin: "#5A3A86", foot: "#2A1E16", skin: "#E6B28C", hair: "#E6B28C", hairStyle: "bald", build: 0.8, shade: "#3A4A66", noArmR: true },
+    over: (c) => {
+      const sp = c.S.sp;
+      if (isSide(c)) return [];
+      const sh = sp(0.215, 0.92);
+      return [
+        torsoShade(c, COAT, "#3A4A66"),
+        c.detail([sp(-0.09, 1.03), sp(0.09, 1.03), sp(0.03, 0.56), sp(-0.03, 0.56)], "#7FA8D8", "cn-shirt", 0.01, 0),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.09, 1.04), sp(sd * 0.23, 0.97), sp(sd * 0.2, 0.86), sp(sd * 0.03, 0.54)], sd > 0 ? COAT_SH : COAT, `cn-lapel${sd}`, 0.01, 0)),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.03, 0.54), sp(sd * 0.212, 0.54), sp(sd * 0.225, 0.12), sp(sd * 0.245, -0.4), sp(sd * 0.012, -0.38), sp(sd * 0.004, 0.12)], sd > 0 ? COAT_SH : COAT, `cn-front${sd}`, 0.01, 1)),
+        ...[0.44, 0.28, 0.12].map((t, i) => c.detail(ellipse(sp(-0.03, t)[0], sp(-0.03, t)[1], 0.01, 0.01, 6), "#B8C0CC", `cn-btn${i}`, 0.005)),
+        c.detail([sp(-0.19, 0.76), sp(-0.1, 0.76), sp(-0.1, 0.64), sp(-0.19, 0.64)], COAT_SH, "cn-pocket", 0.007, 0),
+        c.stroke([sp(-0.16, 0.8), sp(-0.16, 0.71)], 0.012, "cn-pen", "#2A2A2A"),
+        // the empty right sleeve, folded up and pinned at the shoulder
+        c.shape([[sh[0] - 0.02, sh[1] + 0.04], [sh[0] + 0.1, sh[1] + 0.0], [sh[0] + 0.11, sh[1] - 0.2], [sh[0] + 0.03, sh[1] - 0.24], [sh[0] - 0.03, sh[1] - 0.1]], COAT_SH, "cn-sleeve", { smoothing: 2 }),
+        c.stroke([[sh[0] + 0.02, sh[1] - 0.2], [sh[0] + 0.1, sh[1] - 0.18]], 0.01, "cn-fold", "#9AA4B4"),
+        c.detail(ellipse(sh[0] + 0.06, sh[1] - 0.03, 0.012, 0.012, 6), "#C8CCD8", "cn-pin", 0.005),
+        cuffOf(c, "armL", "#7FA8D8"),
+      ];
+    },
+    top: (c, x) => man(c, x, { skin: "#E6B28C", iris: "#4A3A2A", brow: "#5A3A22", hair: "part", hairColor: "#6A4426", jaw: 0.5, age: 0.4 }),
+  },
+  // The Lizard (Curt Connors changed): green scales, a pale belly, the torn lab coat over purple slacks, a long tail,
+  // a reptile head with yellow slit eyes. Both arms (the change grows the lost one back). Bigger than Connors.
+  lizard: {
+    h: 1.12,
+    arms: [22, 30],
+    stance: { legR: [16, 10], legL: [-16, -10] },
+    look: { kind: "civ", torso: "#3E8A3A", arm: COAT, fore: "#3E8A3A", hand: "#3E8A3A", leg: "#5A3A86", shin: "#5A3A86", foot: "#3E8A3A", skin: "#3E8A3A", hair: "#3E8A3A", hairStyle: "bald", build: 1.3, shade: "#1E3A1A", ownHead: true },
+    under: (c, x) => {
+      // the tail: out from behind the hips, down to the floor, the tip curling and swaying
+      const h = c.S.hip;
+      const g = Math.min(c.S.legR.ankle[1], c.S.legL.ankle[1]);
+      const sw = 0.06 * Math.sin(x.f / 9);
+      const top: Pt[] = [[h[0] + 0.05, h[1] + 0.05], [h[0] + 0.45, h[1] - 0.35], [h[0] + 0.85, g + 0.1], [h[0] + 1.15 + sw, g + 0.02], [h[0] + 1.32 + sw, g + 0.12 + sw]];
+      const bot: Pt[] = [[h[0] + 1.28 + sw, g + 0.07], [h[0] + 1.1 + sw, g - 0.04], [h[0] + 0.75, g + 0.0], [h[0] + 0.3, h[1] - 0.5], [h[0] - 0.08, h[1] - 0.12]];
+      return [c.shape([...top, ...bot], "#3E8A3A", "lz-tail", { smoothing: 2 }), c.detail([[h[0] + 0.3, h[1] - 0.45], [h[0] + 0.75, g + 0.03], [h[0] + 1.1 + sw, g - 0.01], [h[0] + 0.8, g + 0.06], [h[0] + 0.42, h[1] - 0.3]], "#B8C860", "lz-tailbelly", 0, 2)];
+    },
+    over: (c) => {
+      const sp = c.S.sp;
+      if (isSide(c)) return [];
+      const rag = (sd: number): Pt[] => [sp(sd * 0.215, 0.95), sp(sd * 0.24, 0.5), sp(sd * 0.25, 0.0), sp(sd * 0.27, -0.3), sp(sd * 0.2, -0.22), sp(sd * 0.17, -0.36), sp(sd * 0.12, -0.2), sp(sd * 0.1, 0.3), sp(sd * 0.12, 0.8)];
+      const scales = [0.85, 0.72, 0.6, 0.48, 0.36].flatMap((t, i) => [-0.07, 0.07].map((u) => c.stroke([sp(u - 0.04, t), sp(u, t - 0.04), sp(u + 0.04, t)], 0.008, `lz-sc${i}${u}`, "#2A6A2A")));
+      return [
+        torsoShade(c, "#3E8A3A", "#1E3A1A"),
+        c.detail([sp(-0.11, 0.98), sp(0.11, 0.98), sp(0.12, 0.3), sp(0.08, 0.0), sp(-0.08, 0.0), sp(-0.12, 0.3)], "#B8C860", "lz-belly", 0.008, 1),
+        ...[0.8, 0.62, 0.44, 0.26].map((t, i) => c.stroke([sp(-0.1, t), sp(0.1, t)], 0.007, `lz-band${i}`, "#8A9A40")),
+        ...scales,
+        // the coat, torn: hanging off both shoulders, ragged hems, no buttons left
+        ...[-1, 1].map((sd) => c.detail(rag(sd), sd > 0 ? COAT_SH : COAT, `lz-coat${sd}`, 0.01, 1)),
+        c.detail([sp(-0.2, 0.18), sp(0.2, 0.18), sp(0.21, 0.06), sp(-0.21, 0.06)], "#5A3A86", "lz-belt", 0.008, 1),
+      ];
+    },
+    top: (c, x) => {
+      const H = c.H;
+      const blink = x.L.blink > 0.5;
+      const ang = x.mood === "angry" || x.expr === "shout" || x.expr === "grit";
+      const wide = x.mood === "wide";
+      const sad = x.mood === "sad";
+      const g = x.L.gaze;
+      const open = x.expr === "shout" ? 0.11 : x.expr === "laugh" ? 0.07 : x.expr === "grit" ? 0.0 : wide ? 0.04 : 0.0;
+      const G = "#3E8A3A", GD = "#2A6A2A", BELLY = "#C8D070";
+      const eye = (sd: number) => {
+        const ry = blink ? 0.008 : wide ? 0.05 : ang ? 0.026 : 0.036;
+        return [
+          c.detail(H(ellipse(sd * 0.135, 0.37, 0.05, ry, 14)), "#F2D23A", `lz-eye${sd}`, 0.012),
+          blink ? null : c.detail(H(ellipse(sd * 0.135 + g[0] * 0.01, 0.37 + g[1] * 0.006, wide ? 0.006 : 0.01, ry * 0.85, 8)), "#140C08", `lz-pupil${sd}`, 0),
+          // the brow ridge: down and in when angry, up when shocked, sagging when sad
+          c.stroke(H(ang ? [[sd * 0.07, 0.395], [sd * 0.2, 0.43]] : wide ? [[sd * 0.08, 0.44], [sd * 0.19, 0.44]] : sad ? [[sd * 0.08, 0.425], [sd * 0.2, 0.395]] : [[sd * 0.08, 0.415], [sd * 0.2, 0.425]]), 0.032, `lz-ridge${sd}`, GD),
+        ];
+      };
+      const jaw = -0.16 - open; // where the lower jaw's tip hangs
+      return [
+        c.shape(H([[-0.14, -0.12], [0.14, -0.12], [0.16, 0.1], [-0.16, 0.1]]), G, "lz-neck", { smoothing: 1 }),
+        // lower jaw (drops when he roars), its pale throat
+        c.shape(H([[-0.15, 0.1], [-0.12, -0.02], [-0.07, jaw + 0.03], [0, jaw], [0.07, jaw + 0.03], [0.12, -0.02], [0.15, 0.1]]), G, "lz-jaw", { smoothing: 2 }),
+        c.detail(H([[-0.1, 0.06], [-0.07, jaw + 0.05], [0, jaw + 0.025], [0.07, jaw + 0.05], [0.1, 0.06]]), BELLY, "lz-throat", 0, 1),
+        open > 0.01 ? c.detail(H([[-0.11, 0.04], [0, 0.0 - open * 0.2], [0.11, 0.04], [0.07, jaw + 0.06], [0, jaw + 0.04], [-0.07, jaw + 0.06]]), "#5A1820", "lz-maw", 0.01, 1) : null,
+        open > 0.01 ? c.detail(H([[-0.05, jaw + 0.1], [0.05, jaw + 0.1], [0.03, jaw + 0.06], [-0.03, jaw + 0.06]]), "#C0505A", "lz-tongue", 0, 1) : null,
+        // the skull and the long muzzle coming at us, narrowing to the nose
+        c.shape(H([[-0.22, 0.3], [-0.21, 0.42], [-0.13, 0.5], [0, 0.52], [0.13, 0.5], [0.21, 0.42], [0.22, 0.3], [0.17, 0.2], [0.12, 0.06], [0.1, -0.06 + open * 0.3], [0.05, -0.12 + open * 0.5], [0, -0.13 + open * 0.5], [-0.05, -0.12 + open * 0.5], [-0.1, -0.06 + open * 0.3], [-0.12, 0.06], [-0.17, 0.2]]), G, "lz-skull", { smoothing: 2 }),
+        c.detail(H([[-0.045, 0.24], [0.045, 0.24], [0.06, 0.0], [0.03, -0.1 + open * 0.5], [-0.03, -0.1 + open * 0.5], [-0.06, 0.0]]), mixHex(G, "#FFFFFF", 0.14), "lz-bridge", 0, 1),
+        ...[-1, 1].map((sd) => c.detail(H(ellipse(sd * 0.025, -0.08 + open * 0.5, 0.012, 0.008, 6)), "#14200E", `lz-nostril${sd}`, 0)),
+        // teeth along both sides of the muzzle, more of them showing when it opens
+        ...[-1, 1].flatMap((sd) => [0.06, 0.0, -0.06].map((v, k) => c.detail(H([[sd * (0.112 - k * 0.012), v + 0.012 + open * 0.2 * k], [sd * (0.1 - k * 0.012), v + 0.012 + open * 0.2 * k], [sd * (0.106 - k * 0.012), v - 0.025 + open * 0.2 * k]]), "#F4F0E0", `lz-tooth${sd}${k}`, 0.004))),
+        ...eye(-1),
+        ...eye(1),
+        ...[[-0.1, 0.47], [0, 0.49], [0.1, 0.47], [-0.17, 0.3], [0.17, 0.3], [-0.08, 0.14], [0.08, 0.14]].map(([u, v], i) => c.detail(H(ellipse(u, v, 0.02, 0.013, 6)), GD, `lz-spot${i}`, 0)),
+      ].filter(Boolean) as React.ReactNode[];
+    },
+  },
+  // Morbius, the Living Vampire (his first look, 1971): chalk-white skin, black hair swept back, red eyes, a dark blue
+  // bodysuit open in a deep V down the chest, a tall flared collar lined in red, fangs. Lean and tall.
+  morbius: {
+    h: 1.08,
+    arms: [10, 10],
+    stance: { legR: [7, 2], legL: [-7, -2] },
+    look: { kind: "civ", torso: "#1E3FA0", arm: "#1E3FA0", fore: "#1E3FA0", hand: "#E6E2EA", leg: "#1E3FA0", shin: "#1E3FA0", foot: "#142A70", skin: "#E6E2EA", hair: "#E6E2EA", hairStyle: "bald", build: 0.8, shade: "#0E1A48" },
+    gc: "#E0303A",
+    over: (c) => {
+      const sp = c.S.sp;
+      if (isSide(c)) return [];
+      return [
+        torsoShade(c, "#1E3FA0", "#0E1A48"),
+        // the deep V of bare chest, down to the belt
+        c.detail([sp(-0.12, 1.02), sp(0.12, 1.02), sp(0.02, 0.3), sp(-0.02, 0.3)], "#E6E2EA", "mb-chest", 0.01, 0),
+        c.stroke([sp(-0.05, 0.75), sp(0, 0.72), sp(0.05, 0.75)], 0.008, "mb-ribs", "#B8B0C4"),
+        // the collar: tall, flared out behind the head, red inside
+        ...[-1, 1].map((sd) => c.shape([sp(sd * 0.05, 1.04), sp(sd * 0.2, 1.0), [sp(sd * 0.36, 1.0)[0], sp(0, 1.0)[1] + 0.5], [sp(sd * 0.18, 1.0)[0], sp(0, 1.0)[1] + 0.42], sp(sd * 0.07, 1.12)], "#B01E2E", `mb-collar${sd}`, { smoothing: 1 })),
+        ...[-1, 1].map((sd) => c.detail([sp(sd * 0.2, 1.0), [sp(sd * 0.36, 1.0)[0], sp(0, 1.0)[1] + 0.5], [sp(sd * 0.31, 1.0)[0], sp(0, 1.0)[1] + 0.45], sp(sd * 0.22, 0.98)], "#1E3FA0", `mb-collarout${sd}`, 0, 1)),
+        c.detail([sp(-0.2, 0.2), sp(0.2, 0.2), sp(0.2, 0.12), sp(-0.2, 0.12)], "#B01E2E", "mb-belt", 0.008, 1),
+        ...cuffs(c, "#B01E2E"),
+      ];
+    },
+    top: (c, x) => [
+      ...man(c, x, { skin: "#E6E2EA", iris: "#C0202A", brow: "#14101A", hair: "swept", hairColor: "#14101A", jaw: 0.35, age: 0.2 }),
+      ...[-1, 1].map((sd) => c.detail(c.H([[sd * 0.028, 0.082], [sd * 0.05, 0.082], [sd * 0.039, 0.045]]), "#F6F4F0", `mb-fang${sd}`, 0.005)),
+      // the bat nose: flattened, wide, nostrils turned up; hollow cheeks under the cheekbones
+      c.detail(c.H([[-0.042, 0.19], [0.042, 0.19], [0.05, 0.155], [0, 0.145], [-0.05, 0.155]]), "#D2CCDA", "mb-nose", 0.008, 1),
+      ...[-1, 1].map((sd) => c.detail(c.H(ellipse(sd * 0.022, 0.163, 0.011, 0.007, 6)), "#3A2A3A", `mb-nostril${sd}`, 0)),
+      ...[-1, 1].map((sd) => c.stroke(c.H([[sd * 0.12, 0.2], [sd * 0.1, 0.12], [sd * 0.085, 0.07]]), 0.01, `mb-cheek${sd}`, "#B4ACC0")),
+    ],
   },
   // A doctor: white coat to mid-thigh over a blue shirt and tie, a stethoscope round the neck, pens in the pocket.
   doctor: {

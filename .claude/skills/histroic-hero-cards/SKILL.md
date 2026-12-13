@@ -130,3 +130,15 @@ Ready-made helpers in `Hero.tsx`: `physique` (pecs, abs, serratus), `muscles`, `
 3. `npx tsc --noEmit`.
 4. Render the lineup still with the new character next to two known ones and look at it. Check the face reads at small size, nothing pokes through the body, colours match the costume, and the height and build feel right next to the others.
 5. Show the still to the user before using the character in a scene.
+
+## Owner's note (December 2026): comic-accurate, distinct, expressive
+
+"make the characters look comic accurate and different not all same look and make them more expressions like change
+expressions frequently as the video requires with appropriate ones".
+- Look up the character's look in the era the story comes from (Morbius 1971: Gil Kane's blue and red, the tall collar,
+  the flat bat nose; the Lizard: long crocodile muzzle, Connors' lab coat torn, purple slacks, tail).
+- Every card gets its own silhouette: height (`h`), bulk (`build`), stance and resting arms differ between cast members.
+- Faces change on the beat, about every second while a character is on screen: key them with `faceAt(F, [[frame, mood,
+  expr?], ...])` from the cue frames (shock = wide, effort = angry + grit, relief = smirk + grin, fear = sad + pain).
+  A custom head (the Lizard) must read every mood and expr the scene uses.
+- `look.noArmR` drops the right arm (Curt Connors); the costume draws the pinned sleeve.

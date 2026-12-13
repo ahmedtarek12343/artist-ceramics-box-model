@@ -108,6 +108,8 @@ export type Look = {
   headLift?: number;
   /** true = the rig draws no head at all (front or profile): the costume's `top` layer draws the whole head and neck. */
   ownHead?: boolean;
+  /** No right arm (Curt Connors): the rig skips it; the costume draws the pinned sleeve. */
+  noArmR?: boolean;
   /** The colour the rig mixes into its drawn shadows (default a warm plum). Very dark costumes need a dark one, or their shadows turn maroon. */
   shade?: string;
 };
@@ -271,6 +273,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     ];
   };
   const armParts = (A: typeof S.armR, key: string, far: boolean, th = key === "aR" ? -1 : 1) => {
+    if (key === "aR" && look.noArmR) return [];
     const c = (x: string) => (far && side ? dark(x, 0.34) : tone(x));
     // a drawn hand: palm, closed fingers and a thumb on the body side, pointing where the forearm points
     const hl = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1;

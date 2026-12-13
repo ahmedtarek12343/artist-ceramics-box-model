@@ -1,9 +1,229 @@
 {
-  "_": "Peter's room, shared by SpideyArms.tsx (the cards and camera) and blender/arms/room.py (the set). three.js units, 1.6 to a metre; the back wall (with the window) is at z = -4.16.",
-  "K": 1.6,
-  "seat": [-1.95, 0, -1.78],
+ "_": "Shared by SpideyArms.tsx (cards, camera), blender/arms/*.py (sets) and the pass/composite scripts. three.js units, 1.6 a metre. Shot starts are [cue, frames after it]; a shot ends where the next one has finished dissolving in.",
+ "K": 1.6,
+ "shots": [
+  {
+   "id": "s01",
+   "set": "room",
+   "look": "night",
+   "from": [
+    "zero",
+    0
+   ]
+  },
+  {
+   "id": "s02",
+   "set": "room",
+   "look": "day",
+   "from": [
+    "woke",
+    -6
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s03",
+   "set": "room",
+   "look": "day",
+   "from": [
+    "gwen0",
+    4
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s04",
+   "set": "room",
+   "look": "day",
+   "from": [
+    "shirt",
+    -4
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s05",
+   "set": "beach",
+   "look": "dusk",
+   "from": [
+    "hide",
+    -2
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s06",
+   "set": "beach",
+   "look": "dusk",
+   "from": [
+    "connors2",
+    -8
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s07",
+   "set": "lab",
+   "look": "night",
+   "from": [
+    "vamp",
+    -2
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s08",
+   "set": "lab",
+   "look": "night",
+   "from": [
+    "panic",
+    -2
+   ]
+  },
+  {
+   "id": "s09",
+   "set": "lab",
+   "look": "lamp",
+   "from": [
+    "cure",
+    -2
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s10",
+   "set": "beach",
+   "look": "dawn",
+   "from": [
+    "peter",
+    -6
+   ],
+   "via": "fade"
+  },
+  {
+   "id": "s11",
+   "set": "room",
+   "look": "night",
+   "from": [
+    "ask",
+    -4
+   ],
+   "via": "fade"
+  }
+ ],
+ "room": {
+  "seat": [
+   -1.95,
+   0,
+   -1.78
+  ],
   "seatH": 0.96,
-  "standDesk": [0.72, 0, -2.86],
-  "flask": [1.36, 1.2, -3.26],
-  "photo": [2.25, 1.2, -3.55]
+  "standDesk": [
+   0.72,
+   0,
+   -2.86
+  ],
+  "flask": [
+   1.36,
+   1.2,
+   -3.26
+  ],
+  "photo": [
+   2.25,
+   1.2,
+   -3.55
+  ],
+  "wardrobe": [
+   3.05,
+   0,
+   -2.6
+  ],
+  "dressAt": [
+   1.7,
+   0,
+   -1.2
+  ]
+ },
+ "seat": [
+  -1.95,
+  0,
+  -1.78
+ ],
+ "seatH": 0.96,
+ "standDesk": [
+  0.72,
+  0,
+  -2.86
+ ],
+ "flask": [
+  1.36,
+  1.2,
+  -3.26
+ ],
+ "photo": [
+  2.25,
+  1.2,
+  -3.55
+ ],
+ "beach": {
+  "deckY": 1.6,
+  "door": [
+   0,
+   1.6,
+   0.05
+  ],
+  "porch": [
+   2.4,
+   1.6,
+   1.4
+  ],
+  "doorStand": [
+   0,
+   1.6,
+   0.6
+  ],
+  "anchor": [
+   4.6,
+   13.8,
+   -5.5
+  ],
+  "swingFrom": [
+   14,
+   7,
+   9
+  ]
+ },
+ "lab": {
+  "back": -4.0,
+  "window": [
+   0.0,
+   2.7,
+   -4.0
+  ],
+  "bench": [
+   -1.8,
+   1.4,
+   -3.3
+  ],
+  "connors": [
+   -1.9,
+   0,
+   -2.0
+  ],
+  "spidey": [
+   1.9,
+   0,
+   -2.0
+  ],
+  "morbiusLand": [
+   0.0,
+   0,
+   -2.9
+  ],
+  "tube": [
+   -1.2,
+   1.4,
+   -3.0
+  ]
+ }
 }

@@ -10,8 +10,9 @@ from kit import box, cyl, ball, lathe, grid, mat, hexc, rnd
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 LAY = json.load(open(os.path.join(HERE, "..", "..", "src", "data", "arms.layout.json")))
+ROOM = LAY["room"]
 S = kit.args()
-NIGHT = S["shot"] == "night"
+NIGHT = S["look"] == "night"
 kit.setup(samples=24)
 
 BACK, LEFT, RIGHT, FRONT, CEIL = -4.16, -4.4, 3.6, 4.8, 4.2
@@ -285,9 +286,14 @@ def desk():
     box((0.98, DESK_Y + 0.005, -3.3), (0.44, 0.01, 0.3), M["paper"], rot=(0, 0.12, 0), bevel=0, name="notebook")
     box((0.98, DESK_Y + 0.012, -3.3), (0.01, 0.006, 0.3), M["rubber"], rot=(0, 0.12, 0), bevel=0, name="spine")
     cyl((1.12, DESK_Y + 0.012, -3.24), 0.008, 0.18, M["red"], rot=(0, 0.5, math.pi / 2), seg=8, name="pencil")
-    # Gwen's photo in a frame, tilted back on its stand
-    box((PHOTO[0], DESK_Y + 0.17, PHOTO[2]), (0.26, 0.32, 0.025), M["brass"], rot=(-0.18, -0.25, 0), bevel=0.008, name="frame")
-    box((PHOTO[0] + 0.004, DESK_Y + 0.17, PHOTO[2] + 0.014), (0.2, 0.26, 0.005), mat("photo", "#E8C9A8", rough=0.3, noise=0.35, scale=4), rot=(-0.18, -0.25, 0), bevel=0, name="photo")
+    # Gwen's photo in a frame, tilted back on its stand (in one shot he lifts it: keyed from the capture)
+    held = any("photo" in p for p in S["props"].values())
+    fr = box((PHOTO[0], DESK_Y + 0.17, PHOTO[2]), (0.26, 0.32, 0.025), M["brass"], rot=(0 if held else -0.18, 0 if held else -0.25, 0), bevel=0.008, name="frame")
+    ph = box((PHOTO[0], DESK_Y + 0.17, PHOTO[2] + 0.014), (0.2, 0.26, 0.005), mat("photo", "#E8C9A8", rough=0.3, noise=0.35, scale=4), bevel=0, name="photo")
+    ph.parent = fr
+    ph.matrix_parent_inverse = fr.matrix_world.inverted()
+    if held:
+        kit.key_prop(fr, "photo")
     # the desk lamp: weighted base, two arms, a green shade
     lx, lz = 2.55, -3.85
     cyl((lx, DESK_Y + 0.025, lz), 0.13, 0.05, M["brass"], seg=24, name="lamp-base")
@@ -299,6 +305,23 @@ def desk():
         bulb.visible_shadow = False
     # the chair pushed back from the desk, a jacket over it
     chair((1.95, 0, -2.25), 0.5)
+
+
+def wardrobe():
+    """A tall wardrobe against the right wall, its doors open: shirts on a rail, a drawer, a mirror inside a door."""
+    x, _, z = ROOM["wardrobe"]
+    box((x, 1.9, z), (0.9, 3.8, 1.6), M["darkwood"], bevel=0.02, name="wardrobe")
+    box((x - 0.44, 1.9, z), (0.04, 3.6, 1.46), mat("wardrobe-in", "#2A1A12", rough=0.8), bevel=0, name="wardrobe-in")
+    box((x, 3.85, z), (1.0, 0.12, 1.7), M["wood"], bevel=0.02, name="wardrobe-top")
+    for sd in (-1, 1):
+        box((x - 0.75, 1.95, z + sd * 1.12), (0.05, 3.4, 0.74), M["darkwood"], rot=(0, sd * 0.35, 0), bevel=0.015, name="wardrobe-door")
+        if sd > 0:
+            box((x - 0.79, 2.2, z + sd * 1.1), (0.01, 2.2, 0.56), mat("mirror", "#DDE6EE", rough=0.02, metal=1.0), rot=(0, sd * 0.35, 0), bevel=0, name="mirror")
+    cyl((x - 0.25, 3.3, z), 0.02, 1.4, M["brass"], rot=(math.pi / 2, 0, 0), seg=10, name="rail")
+    for i, c in enumerate(("#C24A3A", "#3E6EA8", "#E8E2D2", "#4F7A3A", "#8E2A2A", "#2F4F6F")):
+        zz = z - 0.6 + i * 0.24
+        box((x - 0.28, 2.75, zz), (0.5, 1.0, 0.05), mat(f"cloth{i}", c, rough=0.95, bump=0.2, scale=20), rot=(0, 0.1 * (rnd(f"sh{i}") - 0.5), 0), bevel=0.03, name="shirt")
+    box((x - 0.3, 0.45, z), (0.6, 0.5, 1.4), M["wood"], bevel=0.015, name="wardrobe-drawer")
 
 
 def chair(at, turn):
@@ -472,6 +495,7 @@ def flask():
 shell()
 bed()
 desk()
+wardrobe()
 wall_dressing()
 outside()
 lights()

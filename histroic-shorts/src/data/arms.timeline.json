@@ -2,464 +2,452 @@
  "placeholder": true,
  "fps": 30,
  "cues": {
-  "six": 56,
-  "arms": 67,
-  "himself": 129,
-  "want": 148,
-  "gwen": 210,
-  "formula": 262,
-  "powers": 324,
-  "drank": 345,
-  "untested": 365,
-  "turn": 385,
-  "end": 1090
+  "drank": 24,
+  "woke": 106,
+  "six": 137,
+  "arms": 148,
+  "gwen0": 169,
+  "gwen": 241,
+  "shirt": 262,
+  "shirtW": 293,
+  "hide": 324,
+  "beach": 386,
+  "connors2": 407,
+  "lizard": 479,
+  "panics": 510,
+  "vamp": 531,
+  "morbius": 593,
+  "window": 645,
+  "panic": 666,
+  "panicked": 697,
+  "cure": 718,
+  "blood": 790,
+  "peter": 811,
+  "back": 862,
+  "ask": 883,
+  "again": 935,
+  "keep": 976,
+  "powers": 997,
+  "end": 1024
  },
  "lines": [
   {
    "id": "hook",
-   "text": "Spider-Man once woke up with six arms, and he did it to himself.",
-   "start": 0.15,
-   "end": 4.633,
+   "text": "Spider-Man once drank a formula to lose his powers, and woke up with six arms.",
+   "start": 0.1,
+   "end": 5.272,
    "words": [
     {
      "w": "Spider-Man",
-     "t": 0.15
+     "t": 0.1
     },
     {
      "w": "once",
-     "t": 0.495
-    },
-    {
-     "w": "woke",
-     "t": 0.84
-    },
-    {
-     "w": "up",
-     "t": 1.184
-    },
-    {
-     "w": "with",
-     "t": 1.529
-    },
-    {
-     "w": "six",
-     "t": 1.874
-    },
-    {
-     "w": "arms",
-     "t": 2.219
-    },
-    {
-     "w": "and",
-     "t": 2.564
-    },
-    {
-     "w": "he",
-     "t": 2.909
-    },
-    {
-     "w": "did",
-     "t": 3.253
-    },
-    {
-     "w": "it",
-     "t": 3.598
-    },
-    {
-     "w": "to",
-     "t": 3.943
-    },
-    {
-     "w": "himself",
-     "t": 4.288
-    }
-   ]
-  },
-  {
-   "id": "want",
-   "text": "He wanted a normal life with Gwen, so he made a formula to get rid of his powers and drank it untested.",
-   "start": 4.933,
-   "end": 12.519,
-   "words": [
-    {
-     "w": "He",
-     "t": 4.933
-    },
-    {
-     "w": "wanted",
-     "t": 5.278
-    },
-    {
-     "w": "a",
-     "t": 5.622
-    },
-    {
-     "w": "normal",
-     "t": 5.967
-    },
-    {
-     "w": "life",
-     "t": 6.312
-    },
-    {
-     "w": "with",
-     "t": 6.657
-    },
-    {
-     "w": "Gwen",
-     "t": 7.002
-    },
-    {
-     "w": "so",
-     "t": 7.347
-    },
-    {
-     "w": "he",
-     "t": 7.691
-    },
-    {
-     "w": "made",
-     "t": 8.036
-    },
-    {
-     "w": "a",
-     "t": 8.381
-    },
-    {
-     "w": "formula",
-     "t": 8.726
-    },
-    {
-     "w": "to",
-     "t": 9.071
-    },
-    {
-     "w": "get",
-     "t": 9.416
-    },
-    {
-     "w": "rid",
-     "t": 9.76
-    },
-    {
-     "w": "of",
-     "t": 10.105
-    },
-    {
-     "w": "his",
-     "t": 10.45
-    },
-    {
-     "w": "powers",
-     "t": 10.795
-    },
-    {
-     "w": "and",
-     "t": 11.14
+     "t": 0.445
     },
     {
      "w": "drank",
-     "t": 11.484
+     "t": 0.79
     },
     {
-     "w": "it",
-     "t": 11.829
+     "w": "a",
+     "t": 1.134
     },
     {
-     "w": "untested",
-     "t": 12.174
+     "w": "formula",
+     "t": 1.479
+    },
+    {
+     "w": "to",
+     "t": 1.824
+    },
+    {
+     "w": "lose",
+     "t": 2.169
+    },
+    {
+     "w": "his",
+     "t": 2.514
+    },
+    {
+     "w": "powers",
+     "t": 2.859
+    },
+    {
+     "w": "and",
+     "t": 3.203
+    },
+    {
+     "w": "woke",
+     "t": 3.548
+    },
+    {
+     "w": "up",
+     "t": 3.893
+    },
+    {
+     "w": "with",
+     "t": 4.238
+    },
+    {
+     "w": "six",
+     "t": 4.583
+    },
+    {
+     "w": "arms",
+     "t": 4.928
     }
    ]
   },
   {
-   "id": "turn",
-   "text": "But it gave him four extra arms, so he hid at Doctor Connors' house to find a cure.",
-   "start": 12.819,
-   "end": 19.026,
+   "id": "gwen",
+   "text": "He only wanted a normal life with Gwen. Good luck finding a shirt now.",
+   "start": 5.622,
+   "end": 10.45,
    "words": [
     {
-     "w": "But",
-     "t": 12.819
+     "w": "He",
+     "t": 5.622
     },
     {
-     "w": "it",
-     "t": 13.164
+     "w": "only",
+     "t": 5.967
     },
     {
-     "w": "gave",
-     "t": 13.509
-    },
-    {
-     "w": "him",
-     "t": 13.853
-    },
-    {
-     "w": "four",
-     "t": 14.198
-    },
-    {
-     "w": "extra",
-     "t": 14.543
-    },
-    {
-     "w": "arms",
-     "t": 14.888
-    },
-    {
-     "w": "so",
-     "t": 15.233
-    },
-    {
-     "w": "he",
-     "t": 15.578
-    },
-    {
-     "w": "hid",
-     "t": 15.922
-    },
-    {
-     "w": "at",
-     "t": 16.267
-    },
-    {
-     "w": "Doctor",
-     "t": 16.612
-    },
-    {
-     "w": "Connors'",
-     "t": 16.957
-    },
-    {
-     "w": "house",
-     "t": 17.302
-    },
-    {
-     "w": "to",
-     "t": 17.647
-    },
-    {
-     "w": "find",
-     "t": 17.991
+     "w": "wanted",
+     "t": 6.312
     },
     {
      "w": "a",
-     "t": 18.336
+     "t": 6.657
     },
     {
-     "w": "cure",
-     "t": 18.681
+     "w": "normal",
+     "t": 7.002
+    },
+    {
+     "w": "life",
+     "t": 7.347
+    },
+    {
+     "w": "with",
+     "t": 7.691
+    },
+    {
+     "w": "Gwen",
+     "t": 8.036
+    },
+    {
+     "w": "Good",
+     "t": 8.381
+    },
+    {
+     "w": "luck",
+     "t": 8.726
+    },
+    {
+     "w": "finding",
+     "t": 9.071
+    },
+    {
+     "w": "a",
+     "t": 9.416
+    },
+    {
+     "w": "shirt",
+     "t": 9.76
+    },
+    {
+     "w": "now",
+     "t": 10.105
+    }
+   ]
+  },
+  {
+   "id": "hide",
+   "text": "So he hid at Doctor Connors' beach house. Connors, by the way, turns into a lizard when he panics.",
+   "start": 10.8,
+   "end": 17.352,
+   "words": [
+    {
+     "w": "So",
+     "t": 10.8
+    },
+    {
+     "w": "he",
+     "t": 11.145
+    },
+    {
+     "w": "hid",
+     "t": 11.49
+    },
+    {
+     "w": "at",
+     "t": 11.834
+    },
+    {
+     "w": "Doctor",
+     "t": 12.179
+    },
+    {
+     "w": "Connors'",
+     "t": 12.524
+    },
+    {
+     "w": "beach",
+     "t": 12.869
+    },
+    {
+     "w": "house",
+     "t": 13.214
+    },
+    {
+     "w": "Connors",
+     "t": 13.559
+    },
+    {
+     "w": "by",
+     "t": 13.903
+    },
+    {
+     "w": "the",
+     "t": 14.248
+    },
+    {
+     "w": "way",
+     "t": 14.593
+    },
+    {
+     "w": "turns",
+     "t": 14.938
+    },
+    {
+     "w": "into",
+     "t": 15.283
+    },
+    {
+     "w": "a",
+     "t": 15.628
+    },
+    {
+     "w": "lizard",
+     "t": 15.972
+    },
+    {
+     "w": "when",
+     "t": 16.317
+    },
+    {
+     "w": "he",
+     "t": 16.662
+    },
+    {
+     "w": "panics",
+     "t": 17.007
     }
    ]
   },
   {
    "id": "vamp",
-   "text": "But a living vampire called Morbius got there first.",
-   "start": 19.326,
-   "end": 22.429,
+   "text": "But then a living vampire called Morbius flew in through the window.",
+   "start": 17.702,
+   "end": 21.84,
    "words": [
     {
      "w": "But",
-     "t": 19.326
+     "t": 17.702
+    },
+    {
+     "w": "then",
+     "t": 18.047
     },
     {
      "w": "a",
-     "t": 19.671
+     "t": 18.391
     },
     {
      "w": "living",
-     "t": 20.016
+     "t": 18.736
     },
     {
      "w": "vampire",
-     "t": 20.36
+     "t": 19.081
     },
     {
      "w": "called",
-     "t": 20.705
+     "t": 19.426
     },
     {
      "w": "Morbius",
-     "t": 21.05
+     "t": 19.771
     },
     {
-     "w": "got",
-     "t": 21.395
+     "w": "flew",
+     "t": 20.116
     },
     {
-     "w": "there",
-     "t": 21.74
+     "w": "in",
+     "t": 20.46
     },
     {
-     "w": "first",
-     "t": 22.084
+     "w": "through",
+     "t": 20.805
+    },
+    {
+     "w": "the",
+     "t": 21.15
+    },
+    {
+     "w": "window",
+     "t": 21.495
     }
    ]
   },
   {
-   "id": "lizard",
-   "text": "So the shock turned Connors into the Lizard.",
-   "start": 22.729,
-   "end": 25.488,
+   "id": "panic",
+   "text": "So, naturally, Connors panicked.",
+   "start": 22.19,
+   "end": 23.569,
    "words": [
     {
      "w": "So",
-     "t": 22.729
+     "t": 22.19
     },
     {
-     "w": "the",
-     "t": 23.074
-    },
-    {
-     "w": "shock",
-     "t": 23.419
-    },
-    {
-     "w": "turned",
-     "t": 23.764
+     "w": "naturally",
+     "t": 22.534
     },
     {
      "w": "Connors",
-     "t": 24.109
+     "t": 22.879
     },
     {
-     "w": "into",
-     "t": 24.453
-    },
-    {
-     "w": "the",
-     "t": 24.798
-    },
-    {
-     "w": "Lizard",
-     "t": 25.143
+     "w": "panicked",
+     "t": 23.224
     }
    ]
   },
   {
    "id": "cure",
-   "text": "But the cure was in the vampire's blood, and it gave Peter his two arms back.",
-   "start": 25.788,
-   "end": 31.305,
+   "text": "But the cure was in the vampire's blood, and Peter got his two arms back.",
+   "start": 23.919,
+   "end": 29.091,
    "words": [
     {
      "w": "But",
-     "t": 25.788
+     "t": 23.919
     },
     {
      "w": "the",
-     "t": 26.133
+     "t": 24.264
     },
     {
      "w": "cure",
-     "t": 26.478
+     "t": 24.609
     },
     {
      "w": "was",
-     "t": 26.822
+     "t": 24.953
     },
     {
      "w": "in",
-     "t": 27.167
+     "t": 25.298
     },
     {
      "w": "the",
-     "t": 27.512
+     "t": 25.643
     },
     {
      "w": "vampire's",
-     "t": 27.857
+     "t": 25.988
     },
     {
      "w": "blood",
-     "t": 28.202
+     "t": 26.333
     },
     {
      "w": "and",
-     "t": 28.547
-    },
-    {
-     "w": "it",
-     "t": 28.891
-    },
-    {
-     "w": "gave",
-     "t": 29.236
+     "t": 26.678
     },
     {
      "w": "Peter",
-     "t": 29.581
+     "t": 27.022
+    },
+    {
+     "w": "got",
+     "t": 27.367
     },
     {
      "w": "his",
-     "t": 29.926
+     "t": 27.712
     },
     {
      "w": "two",
-     "t": 30.271
+     "t": 28.057
     },
     {
      "w": "arms",
-     "t": 30.616
+     "t": 28.402
     },
     {
      "w": "back",
-     "t": 30.96
+     "t": 28.747
     }
    ]
   },
   {
    "id": "ask",
-   "text": "So would you keep the six arms, or go back to two?",
-   "start": 31.605,
-   "end": 35.743,
+   "text": "Would you drink that formula again for Gwen, or keep the powers?",
+   "start": 29.441,
+   "end": 33.579,
    "words": [
     {
-     "w": "So",
-     "t": 31.605
-    },
-    {
-     "w": "would",
-     "t": 31.95
+     "w": "Would",
+     "t": 29.441
     },
     {
      "w": "you",
-     "t": 32.295
+     "t": 29.786
     },
     {
-     "w": "keep",
-     "t": 32.64
+     "w": "drink",
+     "t": 30.131
     },
     {
-     "w": "the",
-     "t": 32.984
+     "w": "that",
+     "t": 30.476
     },
     {
-     "w": "six",
-     "t": 33.329
+     "w": "formula",
+     "t": 30.821
     },
     {
-     "w": "arms",
-     "t": 33.674
+     "w": "again",
+     "t": 31.166
+    },
+    {
+     "w": "for",
+     "t": 31.51
+    },
+    {
+     "w": "Gwen",
+     "t": 31.855
     },
     {
      "w": "or",
-     "t": 34.019
+     "t": 32.2
     },
     {
-     "w": "go",
-     "t": 34.364
+     "w": "keep",
+     "t": 32.545
     },
     {
-     "w": "back",
-     "t": 34.709
+     "w": "the",
+     "t": 32.89
     },
     {
-     "w": "to",
-     "t": 35.053
-    },
-    {
-     "w": "two",
-     "t": 35.398
+     "w": "powers",
+     "t": 33.234
     }
    ]
   }

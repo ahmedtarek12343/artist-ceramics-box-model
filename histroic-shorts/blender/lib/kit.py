@@ -42,7 +42,8 @@ def args():
     cards = {int(k): v for k, v in cap["cards"].get(shot, {}).items()}
     props = {int(k): v for k, v in cap.get("props", {}).get(shot, {}).items()}
     f0, f1 = (int(a[5]), int(a[6])) if len(a) > 6 else (min(cams), max(cams))
-    S.update(shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a)
+    look = next(iter(cams.values())).get("look", "day") if cams else "day"
+    S.update(look=look, shot=shot, cams=cams, cards=cards, props=props, mattes=os.path.abspath(a[2]), out=os.path.abspath(a[3]), quality=a[4] if len(a) > 4 else "preview", f0=f0, f1=f1, norender="--norender" in a)
     return S
 
 
@@ -53,6 +54,10 @@ def setup(samples=24, volumes=True):
     sc.frame_start, sc.frame_end = S["f0"], S["f1"]
     sc.render.fps = 30
     sc.render.resolution_x, sc.render.resolution_y = 1080, 1920
+    low = S["quality"] == "low"  # the owner's notes rounds: half size, few samples (the full render comes last)
+    if low:
+        sc.render.resolution_percentage = 50
+        samples = 8
     for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         try:
             sc.render.engine = eng
@@ -60,13 +65,13 @@ def setup(samples=24, volumes=True):
         except TypeError:
             pass
     ee = sc.eevee
-    tryset(ee, "taa_render_samples", samples if S["quality"] == "preview" else samples * 4)
+    tryset(ee, "taa_render_samples", samples if S["quality"] in ("preview", "low") else samples * 4)
     tryset(ee, "use_raytracing", True)
     tryset(ee, "use_shadows", True)
     tryset(ee, "shadow_ray_count", 2)
     tryset(ee, "shadow_step_count", 8)
     tryset(ee, "use_volumetric_shadows", volumes)
-    tryset(ee, "volumetric_tile_size", "8" if S["quality"] == "preview" else "4")
+    tryset(ee, "volumetric_tile_size", "16" if low else "8" if S["quality"] == "preview" else "4")
     tryset(ee, "volumetric_end", 60.0)
     tryset(ee, "fast_gi_method", "GLOBAL_ILLUMINATION")
     tryset(ee, "use_fast_gi", True)
