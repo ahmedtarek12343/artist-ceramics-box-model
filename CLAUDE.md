@@ -12,7 +12,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 |---|---|
 | write, pitch or edit ANY script, hook, title or description | `histroic-shorts/script/SCRIPT_GUIDE_SHORTS.md` and `histroic-shorts/script/WRITING_GUIDE.md` (both the owner's), then `.claude/skills/histroic-cinematic-short/references/script-format.md` |
 | start a new Short, or re-time one to a new recording | `.claude/skills/histroic-cinematic-short/SKILL.md` and its `references/pipeline.md` |
-| animate or pose anyone | `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
+| animate or pose anyone, stage a fight, a grab or a bite, light or film a 3D shot | `.claude/skills/histroic-cinematic-short/references/animation-rulebook.md` (the owner's master rulebook), `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
 | move the camera, cut, dissolve, place captions | `.claude/skills/histroic-cinematic-short/references/camera-and-transitions.md` |
 | build or light a set | `.claude/skills/histroic-cinematic-short/references/sets-and-light.md` |
 | build anything in Blender (sets, sky, light, shading, camera, transitions) | `.claude/skills/histroic-cinematic-short/references/blender-production.md` (the owner's guide), then `references/blender-pipeline.md` |
@@ -95,6 +95,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - The last frame meets the first so the Short loops.
 - Every effect has a reason in the story the viewer can name. No bright white lightning or flashes as dressing,
   and nothing washes the frame white.
+- Contact is real (the owner's rulebook, December 14, 2026): a grab, punch, hold or bite reaches the exact spot
+  on the other body (hands driven by IK targets on that body), and the one who is hit reacts. Nobody is pushed,
+  knocked back or bitten from a distance; nobody "attacks" by running at someone and doing nothing. Every action
+  reads from one paused frame. Characters look at what they act on.
+- Morbius (from the owner's reference): long black hair, pale grey skin, pointed ears, red eyes, fangs, black suit
+  open to the chest, a high red-lined collar standing behind the neck. Nothing over his head, no hood.
+- Peter drinks a formula with his mask off and the vial at his lips, seen clearly; never a vial through a mask.
+- A bite is a close-up on the neck with the teeth going in (no blood).
 - A character keeps doing what he is doing when he speaks: never turn someone who is running or fighting to face
   the camera for a line.
 - No boxed text tags (black-background labels) on the picture. The word captions carry the words.

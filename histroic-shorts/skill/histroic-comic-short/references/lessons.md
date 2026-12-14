@@ -250,3 +250,16 @@ keeping our characters.
 - Workflow: build the whole video as a low-quality preview first, take notes round by round, full render last.
 - Sent a new master scriptwriting guide (`script/SCRIPT_GUIDE_SHORTS.md`).
 - "each video must feel different look different sound different we need variety".
+
+### Six-arms 3D preview (December 14, 2026): sent back with a master animation rulebook
+
+The owner sent `references/animation-rulebook.md` (contact, body mechanics, faces, camera) and these notes:
+- The hook is weak: Spider-Man just holds his arms out, and Morbius's hands do not even touch them. Show a fight.
+- The drink: the vial went through his mask to his forehead. Take the mask off for it and show him drinking.
+  The second drink (lab) was worse: the vial was sideways.
+- Connors "just waving his hand for 3 seconds": the trembling hand read as a wave. Acting must say what it means.
+- Morbius's face went through the red collar behind him (0:15); and he does not look like that: long black hair,
+  nothing over his head (reference: the modern comic Morbius, black suit, high red collar, pale grey skin).
+- The bite: make it a close-up on the neck with the teeth going in; they bit from a visible distance holding hands.
+- "He attacks" and Morbius just ran forward and did nothing. The Lizard moved his head and Morbius flew 5 metres
+  with no hit. Every attack lands with contact and a reaction.
