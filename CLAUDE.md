@@ -99,6 +99,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   on the other body (hands driven by IK targets on that body), and the one who is hit reacts. Nobody is pushed,
   knocked back or bitten from a distance; nobody "attacks" by running at someone and doing nothing. Every action
   reads from one paused frame. Characters look at what they act on.
+- Nothing phases through anything (the owner, December 14, 2026, sent back preview v5 for it): no head inside a
+  head, no hair through a collar, no hand through a chest, no prop through a palm, no body inside another body.
+  Before any preview goes out, run the intersection check (`v4common.clash`) on every shot and fix every hit;
+  a contact hand rests ON the surface it touches.
+- A fight is an exchange the viewer can follow: punches thrown and landed, blocks, dodges, kicks, throws, with
+  space between the bodies between hits. Two characters holding each other is not a fight.
 - Morbius (from the owner's reference): long black hair, pale grey skin, pointed ears, red eyes, fangs, black suit
   open to the chest, a high red-lined collar standing behind the neck. Nothing over his head, no hood.
 - Peter drinks a formula with his mask off and the vial at his lips, seen clearly; never a vial through a mask.

@@ -263,3 +263,14 @@ The owner sent `references/animation-rulebook.md` (contact, body mechanics, face
 - The bite: make it a close-up on the neck with the teeth going in; they bit from a visible distance holding hands.
 - "He attacks" and Morbius just ran forward and did nothing. The Lizard moved his head and Morbius flew 5 metres
   with no hit. Every attack lands with contact and a reaction.
+
+### Six-arms preview v5 (December 14, 2026): "still so bad", everything phases
+- The hook was still a hold: "they're holding each other and there's nothing", Morbius not even looking at Spider-Man.
+  They want punching, throwing, a fight with engagement.
+- Phasing everywhere: Morbius' head inside Spider-Man's at "first", his hair through his own collar, the flask
+  through Peter's palm, Connors' hand coming out of his chest, Connors' head through Morbius' belly in the attack,
+  Morbius inside the Lizard at the bite, three bodies merged when Spider-Man pulls him off.
+- What they liked: the six arms growing and the trip to Connors' house.
+- Lesson: contacts aimed at bone axes sink into bodies, and close clinches always intersect. Aim at the body's
+  surface, keep space between fighters, and measure intersections on every frame before sending.
+
