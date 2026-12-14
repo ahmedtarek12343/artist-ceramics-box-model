@@ -16,14 +16,14 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "lib"), os.path.join(HERE, ".."),
 import kit
 import cast_arms as A
 from cast3d import arm, fingers, HANDS, stand, keyed, ease, back, Animator, blinks, lerp, clamp, armkeys
-from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, yaw_to, flask, follow, toward
+from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, yaw_to, flask, follow, toward, drink
 
 c = C
 RF = span("f")
 F0, F1 = S["f0"], S["f1"]
 sc = bpy.context.scene
 
-sp, lz = A.SpiderMan(), A.Lizard()
+sp, lz = A.SpiderMan(unmasked=True), A.Lizard()  # the mask off to drink the cure
 place([sp, lz], 0.0)
 SPF = (0.05, 2.0)
 LZF = [(-1.5, 2.2)]  # moved below so his dropper hangs right over the flask
@@ -63,7 +63,8 @@ def sp_pose(f):
 
 def sp_face(f):
     mood = step([(0, "neutral"), (TURNS, "wide"), (TURNS + 14, "neutral"), (SIP[0], "angry"), (SHRINK3[0], "wide"), (SHRINK2[1] + 4, "happy")], f)
-    sp.act(f, mood=mood, blink=0.0 if SIP[0] <= f <= SIP[1] else blinks(f, 3), wide=max(pulse(f, TURNS + 2), pulse(f, SHRINK3[0] + 2)))
+    mouth = "o" if SIP[0] <= f <= SIP[1] + 4 else ("smile" if f >= SHRINK2[1] + 4 else None)
+    sp.act(f, mood=mood, blink=0.0 if SIP[0] <= f <= SIP[1] else blinks(f, 3), wide=max(pulse(f, TURNS + 2), pulse(f, SHRINK3[0] + 2)), mouth=mouth)
 
 
 # ------------------------------------------------------------------ the Lizard, with Connors' mind back: careful, calm
@@ -105,7 +106,7 @@ body.scale = (K, K, K)
 glow = kit.light("POINT", (0, 0, 0), "#8FD0F0", 12, size=0.05, name="cure-glow")
 glow.parent = body
 glow.location = (0, 0, 0.04)
-follow(body, sp, "L", range(F0, F1 + 1), lambda f: (keyed([(SIP[0], 0), (SIP[0] + 6, 70), (SIP[1], 100), (SIP[1] + 8, 0)], f, ease), 0, 0))
+drink(body, sp, "L", [(SIP[0], 0), (SIP[0] + 6, 1), (SIP[1], 1), (SIP[1] + 8, 0)], lambda f: (0, 0, 0), range(F0, F1 + 1))
 
 glass = bpy.data.materials.get("glass") or kit.mat("dropper-glass", "#DDEEF4", rough=0.05, trans=0.9)
 red = kit.emissive("blood-v4", "#C8202C", 1.2)
@@ -189,7 +190,7 @@ SHOTS = [
     [(RF[0], tuple(T0 + Vector((0.25, -1.9, 0.1))), tuple(T0), 36), (DRIP - 2, tuple(T0 + Vector((0.25, -1.85, 0.0))), tuple(T0), 36),
      (DRIP + 6, tuple(MOUTH + Vector((0.25, -1.7, 0.15))), tuple(MOUTH), 38), (TURNS + 8, tuple(MOUTH + Vector((0.2, -1.5, 0.12))), tuple(MOUTH), 42),
      (c["armsC"] + 2, (-0.6, -2.3, 3.1), (-0.7, 2.2, 2.5), 21), (SIP[0] - 2, (-0.2, -1.4, 3.0), (-0.3, 2.1, 2.7), 24),
-     (SIP[1], (0.15, 0.1, 2.95), (0.05, 2.0, 2.8), 28), (SHRINK3[0] + 4, (-0.7, -0.6, 3.0), (0.05, 2.0, 2.55), 24),
+     (SIP[0] + 6, (-0.85, 0.55, 2.95), (0.0, 2.0, 2.82), 28), (SIP[1], (-0.8, 0.65, 2.95), (0.0, 2.0, 2.8), 29), (SHRINK3[0] + 4, (-0.7, -0.6, 3.0), (0.05, 2.0, 2.55), 24),
      (SHRINK2[1] + 4, (-0.75, -1.2, 3.0), (0.0, 2.0, 2.6), 23),
      (RF[1] - FADE, tuple(MOONCAM), toward(MOONCAM, MOONP), 24), (RF[1], tuple(MOONCAM), toward(MOONCAM, MOONP), 24.5)],
 ]

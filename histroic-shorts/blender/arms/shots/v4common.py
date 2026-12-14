@@ -331,3 +331,124 @@ def blend(A, B, w):
         elif isinstance(b, tuple) and len(a) == len(b):
             out[k] = tuple(lerp(x, y, w) for x, y in zip(a, b))
     return out
+
+
+# ------------------------------------------------------------------ contact (the owner's rulebook, 5.1): hands that land
+def on_bone(ch, bone, local=(0.0, 0.0, 0.0), u=0.0):
+    """A world point riding a bone of ch now: u along it (0 head .. 1 tail), then `local` metres in the bone's frame.
+    For the upright bones (spine, chest, neck, head) x is the character's left, y up the bone, z out of his front."""
+    ob = ch.rig.ob
+    pb = ob.pose.bones[bone]
+    return ob.matrix_world @ (pb.matrix @ Vector((local[0], pb.length * u + local[1], local[2])))
+
+
+def contacts(specs, frames, log="CONTACT"):
+    """Drive hands onto points on other bodies. specs: (ch, tag, side, keys, target[, standoff]) with keys
+    [(frame, weight)] eased (0 = the hand acts on its own, 1 = on the spot) and target(f) -> the world point the hand
+    acts on at f (read after frame_set, so it rides the other body). The palm (the hand bone's end) stops `standoff`
+    metres short of it, toward the shoulder (the target is a bone's axis or a surface: a grip on an arm is about
+    0.05 off its axis, a palm on a jaw 0.03). One IK chain per arm (shoulder to wrist), its target keyed every frame,
+    then corrected twice by the miss it leaves. Run one batch per dependency layer (first hands on bodies that only
+    act on their own, then hands on those hands' arms). Prints the worst miss while fully on."""
+    sc = bpy.context.scene
+    rigs = []
+    for spec in specs:
+        ch, tag, side, keys, target = spec[:5]
+        stand = spec[5] if len(spec) > 5 else 0.03
+        ob = ch.rig.ob
+        pb = ob.pose.bones[f"forearm{tag}.{side}"]
+        c = pb.constraints.get("reach")
+        if c is None:
+            c = pb.constraints.new("IK")
+            c.name = "reach"
+            e = bpy.data.objects.new(f"ik-{ch.name}-{tag or '1'}{side}", None)
+            e.empty_display_size = 0.03
+            kit._link(e, None)
+            c.target, c.chain_count, c.use_tail, c.use_stretch = e, 2, True, False
+            c.influence = 0.0
+        rigs.append((ch, tag, side, keys, target, c, stand))
+    path = lambda tag, side: f'pose.bones["forearm{tag}.{side}"].constraints["reach"].influence'
+
+    def aim(ch, tag, side, target, stand, f):
+        ob = ch.rig.ob
+        p = Vector(target(f))
+        sh = ob.matrix_world @ ob.pose.bones[f"upperarm{tag}.{side}"].head
+        return p + (sh - p).normalized() * stand, sh
+
+    def palm(ch, tag, side):
+        ob = ch.rig.ob
+        return ob.matrix_world @ ob.pose.bones[f"hand{tag}.{side}"].tail
+
+    for f in frames:
+        sc.frame_set(f)
+        for ch, tag, side, keys, target, c, stand in rigs:
+            w = keyed(keys, f)
+            if w <= 0.0 and not any(abs(f - k) <= 1 for k, _ in keys):
+                continue
+            ob = ch.rig.ob
+            a, sh = aim(ch, tag, side, target, stand, f)
+            hl = ch.hand_len * ob.scale[0] * (1.0 if tag == "" else 0.92) * 0.55
+            c.target.location = a + (sh - a).normalized() * hl
+            c.target.keyframe_insert("location", frame=f)
+            c.influence = w
+            ob.keyframe_insert(path(tag, side), frame=f)
+    for _ in range(2):  # the hand does not point exactly along the arm: move each target by the miss it left
+        for f in frames:
+            on = [r for r in rigs if keyed(r[3], f) >= 0.5]
+            if not on:
+                continue
+            sc.frame_set(f)
+            fix = []
+            for ch, tag, side, keys, target, c, stand in on:
+                a, _ = aim(ch, tag, side, target, stand, f)
+                fix.append((c, a - palm(ch, tag, side)))
+            for c, d in fix:
+                c.target.location = c.target.location + d
+                c.target.keyframe_insert("location", frame=f)
+    worst = {}
+    for f in frames:
+        on = [r for r in rigs if keyed(r[3], f) > 0.99]
+        if not on:
+            continue
+        sc.frame_set(f)
+        for ch, tag, side, keys, target, c, stand in on:
+            a, _ = aim(ch, tag, side, target, stand, f)
+            d = (palm(ch, tag, side) - a).length
+            k = f"{ch.name}{tag}{side}"
+            if d > worst.get(k, (0, 0))[0]:
+                worst[k] = (d, f)
+    for k, (d, f) in sorted(worst.items()):
+        print(f"{log} {k}: worst miss {d:.3f} at {f}")
+
+
+def drink(o, ch, side, keys, rot, frames, tag="", mid=0.05, rim=0.158, bulb=0.046):
+    """A flask that rides ch's hand (as follow(), turned by rot) and, weighted by keys [(f, w)], goes to his mouth:
+    the rim on his lip, the neck into his mouth, the bulb up in front of his face. His hand is then driven onto the
+    bulb (contact), so the hand holds it where it is, never the other way round. Needs an unmasked face."""
+    from mathutils import Euler
+    sc = bpy.context.scene
+    s = o.scale[2]
+    o.rotation_mode = "XYZ"
+    prev = None
+    for f in frames:
+        sc.frame_set(f)
+        p, _ = grip_world(ch, side, tag)
+        e0 = Euler(tuple(math.radians(a) for a in rot(f)))
+        l0, q0 = p - e0.to_matrix() @ Vector((0, 0, mid * s)), e0.to_quaternion()
+        w = keyed(keys, f)
+        if w > 0:
+            hd = on_bone(ch, "head")
+            front = (on_bone(ch, "head", (0, 0, 1)) - hd).normalized()
+            up = (on_bone(ch, "head", (0, 1, 0)) - hd).normalized()
+            lip = ch.face["mouth"].matrix_world.translation
+            q1 = (-(front * 0.75 + up * 0.55)).to_track_quat("Z", "Y")  # its neck down and back into the mouth
+            l1 = lip - q1.to_matrix() @ Vector((0, 0, rim * s))
+            l0, q0 = l0.lerp(l1, w), q0.slerp(q1, w)
+        e = q0.to_euler("XYZ", prev) if prev else q0.to_euler("XYZ")
+        prev = e
+        o.location, o.rotation_euler = l0, e
+        o.keyframe_insert("location", frame=f)
+        o.keyframe_insert("rotation_euler", frame=f)
+    (a, _), (b, _) = keys[0], keys[-1]
+    hold = [(a - 2, 0), (a, 1), (b, 1), (b + 2, 0)]
+    contacts([(ch, tag, side, hold, lambda f: o.matrix_world @ Vector((0, 0, mid)), bulb * s)], range(a - 3, b + 4), "CONTACT drink")

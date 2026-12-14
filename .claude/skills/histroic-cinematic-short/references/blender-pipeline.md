@@ -132,3 +132,20 @@ its bone rigidly. Check every walk from the side for legs through cloth.
   frame before it through motion blur.
 - Glass in hands uses the set's blended "glass" material; the transmissive one rendered as a milky, glowing bulb.
 - Use our own skies (`kit.sky`), not HDRI skies: the owner's choice for Poly Haven was textures only.
+
+### Contact, the way the rulebook wants it (December 14, 2026)
+- Hands that touch someone are driven, not posed: `v4common.contacts(specs, frames)` puts one IK chain per arm
+  (shoulder to wrist) on a keyed target that rides a point on the other body (`on_bone(ch, bone, local, u)`), with a
+  standoff (a grip on an arm stops ~0.05 off the bone's axis, a palm on a jaw 0.03), then corrects twice by the miss.
+  It prints the worst miss; keep it under 3 cm while the weight is 1.
+- Bake EVERY character before any contact that reads it. The Lizard was baked after the contacts on him and every
+  hand on him missed by 15 to 45 cm.
+- Run hands that land on other hands' arms in a second batch (a dependency layer), after the first.
+- A bite: `mouth_to()` slides the biter across the ground (a few centimetres, weight keyed) so his mouth meets the
+  neck point; height is left to the poses (the bitten one's knees give), so feet stay on the sand. Place the bodies
+  so the slide stays under 10 cm. It keys x and y only, and puts the rig back after: never leave a rig shifted.
+- A drink: `drink(flask, ch, side, keys, rot, frames)` puts the rim on the lower lip (the face's "mouth" feature),
+  the neck down into the mouth and the bulb up in front of the face, then drives the hand onto the bulb. The flask
+  never rides a hand to the face (it went through the mask, and sideways in the lab).
+- After a camera move near a set, ray-cast from the camera (frames that render one flat colour are a camera inside
+  a wardrobe, a head or hair).

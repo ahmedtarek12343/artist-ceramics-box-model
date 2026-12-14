@@ -1,7 +1,7 @@
 # The six-arms cast in 3D, in the colours of their cards (src/characters/Hero.tsx): Spider-Man (six arms, web, big
 # lenses, no mouth: the mask covers it), Doctor Connors (one arm, lab coat, a talking face), the Lizard (snout with a
-# jaw that opens, slit eyes, claws, tail, the torn coat), Morbius (blue suit, the V of bare chest, tall red collar,
-# red eyes, fangs). Each has act(f, **state) to drive the face from a shot.
+# jaw that opens, slit eyes, claws, tail, the torn coat), Morbius (black suit open to the chest, long black hair,
+# a high collar red inside, red eyes, fangs, pointed ears). Each has act(f, **state) to drive the face from a shot.
 import math
 import bpy
 from mathutils import Vector
@@ -12,6 +12,7 @@ from cast3d import Char, blob, limb, loft, toon, flat, ellipse2d, stroke2d, INK,
 RED, RED_D, BLUE, WEB = "#D62A30", "#8C1226", "#2B50C4", "#3A0614"
 COAT, COAT_SH = "#EEF0F2", "#C4CCD8"
 SLACKS = "#5A3A86"
+PETER_SKIN = "#EDBE98"
 
 
 def _key_vis(objs, f, on):
@@ -77,7 +78,8 @@ SP_LENS = [(0.03, 0.222), (0.05, 0.275), (0.092, 0.322), (0.142, 0.345), (0.17, 
 
 
 class SpiderMan(Char):
-    def __init__(self, name="spidey", six=True):
+    def __init__(self, name="spidey", six=True, unmasked=False):
+        self.unmasked = unmasked
         super().__init__(name, dict(H=1.85, head_h=0.175, head_w=0.074, shoulders=0.27, hips=0.098, chest_w=0.118, waist_w=0.078, extra_arms=2 if six else 0, hand_k=1.4, depth=0.62, arm_r=0.03, thigh_r=0.04))
         H = self.H
         cz = self.chest_z
@@ -85,7 +87,7 @@ class SpiderMan(Char):
         M = dict(
             torso=toon("sp-torso", RED, side=(BLUE, 0.42), web=(0.0, cz + 0.02 * H, 12, 0.05, WEB)),
             pelvis=toon("sp-pelvis", BLUE, band=(RED, self.hip_z + 0.05 * H, self.hip_z + 0.09 * H)),
-            neck=toon("sp-neck", RED),
+            neck=toon("pt-skin", PETER_SKIN) if unmasked else toon("sp-neck", RED),
             thigh=toon("sp-thigh", BLUE),
             shin=toon("sp-shin", BLUE, below=(RED, self.knee_z - 0.035 * H)),
             foot=toon("sp-foot", RED),
@@ -95,6 +97,14 @@ class SpiderMan(Char):
         )
         self.body(M)
         hz = self.neck_z + 0.02 * H
+        if unmasked:  # Peter: the mask off
+            self.head(toon("pt-skin", PETER_SKIN))
+            human_face(self, PETER_SKIN, "#7A5232", "#4A2E1A", "#5A3820", hair="part")
+        else:
+            self._mask(H, hz)
+        self._emblem(H, cz)
+
+    def _mask(self, H, hz):
         self.head(toon("sp-head", RED, web=(0.0, hz + 0.47 * (H - hz), 14, 0.032, WEB)),
                   secs=[(0.0, 0.42, 0.5, -0.1), (0.1, 0.7, 0.8, -0.06), (0.3, 0.92, 0.98, -0.02), (0.55, 1.0, 1.02, 0.0), (0.8, 0.92, 0.95, 0.02), (0.95, 0.62, 0.66, 0.03), (1.0, 0.25, 0.28, 0.03)])
         # lenses: the card's teardrops, white with a thick black rim
@@ -106,6 +116,10 @@ class SpiderMan(Char):
                 pts = pts[::-1]
             self.feature(f"lens{side}", self.fpt(s * 0.4, 0.57))
             self.draw(f"lens{side}", f"lens{side}", pts, "#F8FAFF", sc * 0.92, off=0.006, rim=0.017)
+        self.faceobj = Face(self)
+        self.faceobj.remember()
+
+    def _emblem(self, H, cz):
         # the spider on the chest
         e = self.rig.empty(self.P("fx-emblem"), Vector((0, -0.4, cz + 0.06 * H)), "chest")
         self.face["emblem"] = e
@@ -118,11 +132,12 @@ class SpiderMan(Char):
         bpy.context.view_layer.update()
         for i, pts in enumerate(shapes):
             C.decal(self.P(f"emb{i}"), pts, INK, tor, e.matrix_world.translation, 1.25, 0.004, e)
-        self.faceobj = Face(self)
-        self.faceobj.remember()
 
-    def act(self, f, mood="neutral", blink=0.0, wide=0.0, gaze=(0, 0), **_):
-        """The lenses do all the acting: narrowed and tilted in (angry), opened (shock), squeezed (happy), drooped (sad)."""
+    def act(self, f, mood="neutral", blink=0.0, wide=0.0, gaze=(0, 0), **k):
+        """The lenses do all the acting: narrowed and tilted in (angry), opened (shock), squeezed (happy), drooped (sad).
+        Unmasked, Peter's own face acts (mouth=..., talk=... as for any human)."""
+        if self.unmasked:
+            return human_act(self, f, mood=mood, blink=blink, wide=wide, gaze=gaze, **{x: v for x, v in k.items() if x in ("talk", "mouth", "brow")})
         sz, tilt, sx = 1.0, 0.0, 1.0
         if mood == "angry":
             sz, tilt = 0.6, 14
@@ -442,31 +457,71 @@ class Lizard(Char):
 
 # ------------------------------------------------------------------ Morbius
 class Morbius(Char):
+    """From the owner's reference (December 14, 2026, the modern comic Morbius): long black hair swept back off the
+    brow and falling past the nape, pale grey skin, pointed ears, red eyes, fangs, a black suit open to the chest, a
+    high collar standing behind the neck, black outside and red inside, no higher than his ears. Nothing over his head."""
+
     def __init__(self, name="morbius"):
         super().__init__(name, dict(H=1.9, head_h=0.165, head_w=0.066, shoulders=0.26, hips=0.095, chest_w=0.112, waist_w=0.074, hand_k=1.35, depth=0.6, arm_r=0.028, thigh_r=0.038, neck_k=0.95))
         H = self.H
-        SUIT, SK = "#1E3FA0", "#E6E2EA"
-        body = toon("mb-suit", SUIT, front=(SK, self.hip_z + 0.11 * H, 2.8, self.neck_z + 0.05 * H))
-        M = dict(torso=body, pelvis=toon("mb-pelvis", SUIT, band=("#D8303A", self.hip_z + 0.05 * H, self.hip_z + 0.085 * H)), neck=toon("mb-skin", SK), thigh=toon("mb-suit2", SUIT),
-                 shin=toon("mb-suit2", SUIT, below=("#142A70", self.ankle_z + 0.03 * H)), foot=toon("mb-boot", "#142A70"), upperarm=toon("mb-suit2", SUIT), forearm=toon("mb-suit2", SUIT), hand=toon("mb-skin", SK))
+        SUIT, SUIT2, SK, HAIR, RED_IN = "#22212C", "#14131A", "#C9CDD8", "#0E0D14", "#C41E2A"
+        body = toon("mb-suit", SUIT, front=(SK, self.hip_z + 0.13 * H, 2.6, self.neck_z + 0.05 * H))
+        suit = toon("mb-suit2", SUIT)
+        M = dict(torso=body, pelvis=toon("mb-pelvis", SUIT), neck=toon("mb-skin", SK), thigh=suit, shin=toon("mb-suit2", SUIT, below=(SUIT2, self.ankle_z + 0.06 * H)),
+                 foot=toon("mb-boot", SUIT2), upperarm=suit, forearm=suit, hand=toon("mb-skin", SK))
         self.body(M)
-        # the tall collar: a stiff shell behind the head, open in front, flaring out
+        # the collar: a stiff shell round the back of the neck, open in front, flaring out to ear height
         n = 18
-        rings = []
-        z0, z1 = self.neck_z - 0.03 * H, self.neck_z + 0.2 * H
-        for t in (0.0, 0.3, 0.65, 1.0):
-            zz = lerp(z0, z1, t)
-            rx = lerp(0.1, 0.25, t ** 1.2) * H / 1.9
-            ry = lerp(0.085, 0.15, t) * H / 1.9
-            outer, inner = [], []
-            for i in range(n):
-                a = lerp(-0.55, math.pi + 0.55, i / (n - 1))  # round the back (+Y), open at the front
-                outer.append(Vector((rx * math.cos(a), ry * math.sin(a) + 0.02, zz)))
-                inner.append(Vector((rx * 0.9 * math.cos(a), ry * 0.88 * math.sin(a) + 0.02, zz)))
-            rings.append(outer + inner[::-1])
-        self.rig.attach(loft(self.P("collar"), rings, toon("mb-collar", "#C8202C", side=("#E0303A", 0.5)), sub=1, ink=0.009), "chest")
+        z0, z1 = self.neck_z - 0.03 * H, self.neck_z + 0.11 * H
+        for nm, col, ko, ki, ink in (("collar", SUIT2, 1.0, 0.93, 0.009), ("lining", RED_IN, 0.925, 0.86, 0.0)):
+            rings = []
+            for t in (0.0, 0.3, 0.65, 1.0):
+                zz = lerp(z0, z1, t)
+                rx = lerp(0.105, 0.24, t ** 1.2) * H / 1.9
+                ry = lerp(0.088, 0.17, t) * H / 1.9
+                outer, inner = [], []
+                for i in range(n):
+                    a = lerp(-0.45, math.pi + 0.45, i / (n - 1))  # round the back (+Y), open at the front
+                    outer.append(Vector((rx * ko * math.cos(a), ry * ko * math.sin(a) + 0.03, zz)))
+                    inner.append(Vector((rx * ki * math.cos(a), ry * ki * math.sin(a) + 0.03, zz)))
+                rings.append(outer + inner[::-1])
+            self.rig.attach(loft(self.P(nm), rings, toon("mb-" + nm, col), sub=1, ink=ink), "chest")
         self.head(toon("mb-skin", SK), secs=[(0.0, 0.45, 0.52, -0.06), (0.12, 0.72, 0.8, -0.05), (0.35, 0.9, 0.98, -0.02), (0.62, 1.0, 1.02, 0.0), (0.85, 0.9, 0.92, 0.02), (1.0, 0.42, 0.45, 0.02)])
-        human_face(self, SK, "#C0202A", "#14101A", "#14141C", hair="slick", fangs=True, eye_white="#F4E8EC", pupil="#3A0008")
+        human_face(self, SK, "#E0202C", "#14101A", HAIR, hair="slick", fangs=True, eye_white="#F2DCE0", pupil="#3A0008", lower_lid=True)
+        hz0, hh, hr = self.head_z0, self.head_h, self.head_r
+        skin = toon("mb-skin", SK)
+        hm = toon("mb-hair", HAIR)
+        # pointed ears, poking out in front of the hair
+        nz = hz0 + hh * 0.38
+        for s_ in (1, -1):
+            self.rig.attach(limb(self.P(f"eartip{s_}"), (s_ * hr * 1.0, 0.004, nz + 0.012), (s_ * hr * 1.14, 0.03, nz + 0.085), 0.013, 0.0025, skin, ink=0.004, sub=0), "head")
+        # the long hair: strands from the crown round the back, out and down past the nape, the ends flicked out
+        for k in range(9):
+            a = lerp(0.12, 0.88, k / 8) * math.pi  # +Y is the back
+            ca, sa = math.cos(a), math.sin(a)
+            root = Vector((hr * 0.92 * ca, hr * 0.92 * sa + hr * 0.02, hz0 + hh * 0.82))
+            mid = Vector((hr * 1.12 * ca, hr * 1.16 * sa + 0.01, hz0 + hh * 0.3))
+            tip = Vector((hr * 1.42 * ca, hr * 1.3 * sa + 0.03, hz0 - 0.045 * H - 0.012 * abs(math.sin(k * 1.7))))
+            r = 0.026 if 1 < k < 7 else 0.02
+            self.rig.attach(limb(self.P(f"hair{k}a"), root, mid, r, r * 0.95, hm, ink=0.005, sub=1), "head")
+            self.rig.attach(limb(self.P(f"hair{k}b"), mid, tip, r * 0.95, 0.004, hm, ink=0.005, sub=1), "head")
+        # swept back over the crown: strands lying on the cap from the hairline to the back
+        for k in range(7):
+            u = (k - 3) / 3.0  # across the head
+            pts = []
+            for t, (va, rr) in enumerate(((0.66, 1.0), (0.93, 1.07), (0.9, 1.09), (0.62, 1.1))):
+                th = lerp(-1.05, 1.25, t / 3)  # front (-Y) over the top to the back (+Y)
+                x = hr * 0.62 * u * (1 - 0.25 * t / 3)
+                pts.append(Vector((x, hr * rr * math.sin(th), hz0 + hh * (0.55 + 0.47 * math.cos(th)) + (0.004 if t else 0.0))))
+            for q in range(3):
+                self.rig.attach(limb(self.P(f"top{k}{q}"), pts[q], pts[q + 1], 0.011, 0.01 if q < 2 else 0.006, hm, ink=0.004, sub=1), "head")
+        # two locks off the temples, down beside the cheeks
+        for s_ in (1, -1):
+            a = Vector((s_ * hr * 0.7, -hr * 0.62, hz0 + hh * 0.86))
+            b = Vector((s_ * hr * 1.08, -hr * 0.42, hz0 + hh * 0.45))
+            t = Vector((s_ * hr * 1.12, -hr * 0.28, hz0 + hh * 0.1))
+            self.rig.attach(limb(self.P(f"lock{s_}a"), a, b, 0.012, 0.011, hm, ink=0.004, sub=1), "head")
+            self.rig.attach(limb(self.P(f"lock{s_}b"), b, t, 0.011, 0.003, hm, ink=0.004, sub=1), "head")
 
     def act(self, f, **k):
         human_act(self, f, **k)

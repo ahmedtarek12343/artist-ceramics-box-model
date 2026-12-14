@@ -17,7 +17,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "lib"), os.path.join(HERE, ".."),
 import kit
 import cast_arms as A
 from cast3d import arm, fingers, HANDS, stand, keyed, ease, back, Animator, turn, blinks, lerp, clamp, armkeys
-from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, match_cam, MATCH, flask, follow, toward, blend
+from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, match_cam, MATCH, flask, follow, toward, blend, drink
 
 c = C
 RB = span("b")
@@ -27,7 +27,7 @@ F0, F1 = S["f0"], S["f1"]
 for o in [o for o in bpy.data.objects if o.name.startswith(("flask", "formula"))]:
     bpy.data.objects.remove(o, do_unlink=True)
 
-sp = A.SpiderMan()
+sp = A.SpiderMan(unmasked=True)  # the mask off: he drinks it (the dissolve to the porch puts the suit back on)
 place([sp], 0.0)
 SPB = (0.75, 0.8)  # in the room, facing his desk and the window (+Y)
 AT = rs(SPB)
@@ -108,7 +108,8 @@ def pose_b(f):
 def sp_face(f):
     mood = step([(0, "neutral"), (c["drank"] - 2, "angry"), (c["formula"] + 10, "neutral"), (c["gwen"] + 6, "sad"), (TURN[0], "angry"), (c["grew"] + 6, "wide"), (c["four"] - 4, "angry"), (c["four"] + 6, "wide")], f)
     wide = max(pulse(f, c["grew"] + 6), pulse(f, c["four"] + 6), pulse(f, c["arms"], 3, 12, 6))
-    sp.act(f, mood=mood, blink=0.0 if c["drank"] <= f <= c["formula"] + 8 else blinks(f, 3), wide=wide)
+    mouth = "o" if c["drank"] - 2 <= f <= c["formula"] + 6 else ("frown" if c["gwen"] + 6 <= f < TURN[0] else None)
+    sp.act(f, mood=mood, blink=0.0 if c["drank"] <= f <= c["formula"] + 8 else blinks(f, 3), wide=wide, mouth=mouth)
 
 
 Animator(sp).bake(F0, F1, sp_pose, sp_face)
@@ -129,7 +130,7 @@ def flask_rot(f):
     return (tip, 0, 0)  # the neck toward his face (-Y)
 
 
-follow(body, sp, "R", range(F0, F1 + 1), flask_rot)
+drink(body, sp, "R", [(c["drank"] - 4, 0), (c["drank"] + 4, 1), (c["formula"] + 4, 1), (c["formula"] + 12, 0)], flask_rot, range(F0, F1 + 1))
 for f, k in ((c["drank"] + 2, 1.0), (c["formula"] + 4, 0.02)):
     liq.scale = (1, 1, k)
     liq.keyframe_insert("scale", frame=f)
@@ -147,7 +148,7 @@ CAM0 = FL0 + Vector((0.35, 2.35, 0.12))  # over the desk: the bulb as big in fra
 # lights: the night set is lit by the desk lamp alone; add the moon through the window and a soft key from our side
 kit.light("AREA", (1.5, 2.75, -3.9), "#8FA6D8", 120, size=(1.4, 2.0), aim=(0.8, 2.4, -0.8), name="moon-in")
 key = bpy.data.objects.new("face-key", bpy.data.lights.new("face-key", "AREA"))
-key.data.energy, key.data.size, key.data.color = 90, 3.0, kit.hexc("#B8C4E8")[:3]
+key.data.energy, key.data.size, key.data.color = 90, 3.0, kit.hexc("#EBCDB0")[:3]  # warm: his skin, not grey
 kit._link(key, None)
 key.parent = S["cam"]
 key.location = (0.9, -0.4, 0.3)  # below the lens: it lights him, not the ceiling
@@ -167,7 +168,7 @@ SHOTS = [
     # b1: on the moon over the street; down past his right shoulder to the glowing flask held up before the window;
     # the drink from behind; then round over the desk to his face for "powers" and "Gwen"
     [(RB[0], tuple(CAM0 + Vector((0, 0.03, 0))), tuple(FL0), 24.5), (RB[0] + FADE, tuple(CAM0), tuple(FL0), 24),
-     (c["drank"] + 2, (2.3, 1.35, 2.8), (0.8, 0.95, 2.78), 27), (c["formula"] + 4, (2.45, 1.05, 2.85), (0.75, 0.85, 2.75), 25),
+     (c["drank"] + 2, (2.0, 2.25, 2.85), (0.78, 0.95, 2.8), 30), (c["formula"] + 4, (2.05, 2.1, 2.9), (0.76, 0.9, 2.78), 28),  # clear of the wardrobe
      (c["powers"] - 6, (1.5, 3.0, 2.55), (0.75, 0.8, 2.7), 26), (c["gwen"] + 4, (1.25, 3.0, 2.6), (0.8, 0.8, 2.75), 29),
      (TURN[0] - 1, (1.1, 3.0, 2.6), (0.8, 0.8, 2.75), 31)],
     # b2 (cut on the cramp): low at the end of the desk, looking up as he doubles up toward us; a nudge in on each

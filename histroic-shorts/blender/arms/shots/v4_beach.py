@@ -4,9 +4,9 @@
 #   hide    he hunches, pulls his arms in, looks round: is anyone watching
 #   hid     Connors hurries along the porch from the far end
 #   beach   wide: the shingled house, the porch, the dunes; Connors' hand on his shoulder, then toward the door
-#   though  Connors' hand trembles; he looks at it and pulls it in
+#   though  Connors clutches his chest, then lifts his hand and looks at it: the skin going green
 #   lizard  close on him: a grimace, his eyes wide; Spider-Man leans away, arms up
-#   stress  he clutches his head; we crane up over the roof to the sky (dissolve to the night on the shore)
+#   stress  he clutches his head; Spider-Man's hand on his shoulder; we crane up over the roof to the sky
 #   blender -b -P blender/arms/beach.py -- beach <capture> <mattes> <out> low <f0> <f1> --ph --ink --cast=blender/arms/shots/v4_beach.py
 import math, os, sys
 import bpy
@@ -17,7 +17,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "lib"), os.path.join(HERE, ".."),
 import kit
 import cast_arms as A
 from cast3d import arm, fingers, HANDS, stand, walk, walk_body, keyed, ease, back, Animator, turn, blinks, lerp, clamp, armkeys
-from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, match_cam, MATCH, yaw_to, talk_amount
+from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, match_cam, MATCH, yaw_to, talk_amount, on_bone, contacts
 
 c = C
 RC = span("c")
@@ -61,15 +61,16 @@ def sp_pose(f):
 
 
 def sp_face(f):
-    mood = step([(0, "wide"), (c["hide"], "neutral"), (c["beach"] + 4, "happy"), (c["though"] + 6, "sad"), (c["lizard"], "wide"), (c["stress"], "angry")], f)
-    wide = max(pulse(f, c["lizard"] + 2), pulse(f, RC[0] + 4, 1, 8, 6))
+    mood = step([(0, "wide"), (c["hide"], "neutral"), (c["beach"] + 4, "happy"), (c["though"] + 12, "wide"), (c["lizard"] + 10, "sad")], f)
+    wide = max(pulse(f, c["lizard"] + 2), pulse(f, RC[0] + 4, 1, 8, 6), pulse(f, c["though"] + 14))
     sp.act(f, mood=mood, blink=blinks(f, 3), wide=wide)
 
 
 # ------------------------------------------------------------------ Connors
 CN_HELLO = (70, 14, 10, 20, 0)  # his hand on Spider-Man's shoulder
 CN_DOOR = (36, 70, 0, 8, 0)  # toward the door: come in
-CN_HAND = (46, 8, 50, 112, -20)  # his hand before his chest: shaking
+CN_HAND = (40, 4, 60, 118, 0)  # his hand pressed to his chest (contact below)
+CN_LOOK = (70, -28, 70, 125, -30)  # his hand up across before his eyes (to our side), the palm to him: he looks at it
 CN_HEAD = (108, 30, 0, 128, 0)  # clutching his head
 CN_IDLE = (6, 10, 0, 18, 0)
 
@@ -82,14 +83,13 @@ def cn_pose(f):
         return P
     P = stand(cn, rs(CNC), yaw_to(CNC, SPC) + keyed([(c["stress"], 0), (c["stress"] + 8, -40)], f, ease), step=0.05)
     P.update(armkeys([(CN_PATH[-1][0], CN_IDLE), (CN_PATH[-1][0] + 6, CN_HELLO), (c["beach"] + 16, CN_HELLO), (c["beach"] + 22, CN_DOOR), (c["though"] - 8, CN_DOOR),
-                      (c["though"] - 1, CN_HAND), (c["stress"] - 2, CN_HAND), (c["stress"] + 6, CN_HEAD), (RC[1], CN_HEAD)], f, "L"))
-    shake = keyed([(c["though"] - 2, 0), (c["though"] + 2, 1), (c["lizard"] + 14, 1.6), (c["stress"] + 4, 0.4)], f, ease)
-    P["hand.L"] = (P["hand.L"][0] + 9 * shake * math.sin(f * 2.7), 0, 6 * shake * math.sin(f * 3.3))
-    P.update(fingers("L", **(HANDS["claw"] if f >= c["lizard"] else HANDS["open"] if f < c["though"] else dict(c=0.5 + 0.3 * math.sin(f * 2.2), s=0.4, p=0, t=0.4))))
-    hunch = keyed([(c["though"], 0), (c["though"] + 8, 8), (c["lizard"], 10), (c["lizard"] + 6, 24), (c["stress"], 20), (c["stress"] + 6, 32)], f, back)
+                      (c["though"] - 2, CN_HAND), (c["though"] + 8, CN_HAND), (c["though"] + 14, CN_LOOK), (c["lizard"] - 2, CN_LOOK), (c["lizard"] + 6, CN_HEAD), (RC[1], CN_HEAD)], f, "L"))
+    P["hand.L"] = (P["hand.L"][0] + 2.5 * math.sin(f * 1.9) * keyed([(c["though"] + 14, 0), (c["though"] + 18, 1), (c["lizard"], 1), (c["lizard"] + 4, 0)], f, ease), 0, 0)  # a small tremor
+    P.update(fingers("L", **(HANDS["claw"] if f >= c["lizard"] + 2 else HANDS["open"] if f < c["though"] - 2 else HANDS["grip"] if f < c["though"] + 12 else dict(c=0.35, s=0.5, p=0, t=0.3))))
+    hunch = keyed([(c["though"] - 2, 0), (c["though"] + 2, 14), (c["though"] + 12, 10), (c["lizard"], 10), (c["lizard"] + 6, 24), (c["stress"], 20), (c["stress"] + 6, 32)], f, back)
     jit = 2.0 * math.sin(f * 2.3) * keyed([(c["lizard"], 0), (c["lizard"] + 4, 1)], f, ease)
     P["spine"] = (hunch + jit, 0, jit)
-    look = keyed([(CN_PATH[-1][0], -6), (c["beach"] + 20, -4), (c["though"], -2), (c["though"] + 6, 22), (c["lizard"] - 4, 18), (c["lizard"] + 2, -12), (c["stress"], -8), (c["stress"] + 6, 20)], f, back)
+    look = keyed([(CN_PATH[-1][0], -6), (c["beach"] + 20, -4), (c["though"], -2), (c["though"] + 4, 16), (c["though"] + 12, 6), (c["though"] + 16, 14), (c["lizard"] - 2, 14), (c["lizard"] + 2, -12), (c["stress"], -8), (c["stress"] + 6, 20)], f, back)
     away = keyed([(c["beach"] + 16, 0), (c["beach"] + 22, 26), (c["though"] - 8, 20), (c["though"], 0)], f, back)  # to the door as he points
     P["neck"] = (look * 0.4, away * 0.4, 0)
     P["head"] = (look * 0.6, away * 0.6, jit)
@@ -107,6 +107,36 @@ def cn_face(f):
 Animator(sp).bake(F0, F1, sp_pose, sp_face)
 Animator(cn).bake(F0, F1, cn_pose, cn_face)
 grow(sp, ("2", "3"), [(F0, 1.0)], F0, F1)
+
+# hands that land: Connors' on Spider-Man's shoulder and on his own chest; Spider-Man's on Connors' shoulder
+contacts([(cn, "", "L", [(c["beach"] + 8, 0), (c["beach"] + 11, 1), (c["beach"] + 17, 1), (c["beach"] + 20, 0)], lambda f: on_bone(sp, "chest", (-0.15, 0.0, 0.0), 0.92), 0.05)],
+         range(F0, c["though"] - 5), "CONTACT c1")
+contacts([(cn, "", "L", [(c["though"] - 3, 0), (c["though"] + 1, 1), (c["though"] + 8, 1), (c["though"] + 12, 0)], lambda f: on_bone(cn, "chest", (0.03, 0.0, 0.15), 0.55), 0.03)], range(c["though"] - 4, c["though"] + 13), "CONTACT c2")
+contacts([(cn, "", "L", [(c["though"] + 12, 0), (c["though"] + 16, 1), (c["lizard"] - 2, 1), (c["lizard"] + 3, 0)], lambda f: on_bone(cn, "head", (-0.05, -0.03, 0.24)), 0.0)],
+         range(c["though"] + 12, c["lizard"] + 4), "CONTACT c2b")  # his hand up in front of his face, where we see it
+contacts([(sp, "", "R", [(c["stress"] - 2, 0), (c["stress"] + 3, 1), (RC[1], 1)], lambda f: on_bone(cn, "chest", (-0.14, 0.0, 0.0), 0.92), 0.05)], range(F0, F1 + 1), "CONTACT c3")
+
+
+def skin_to(mats, base, keys):
+    """Key a skin colour (every toon mix input holding `base`) through [(frame, hex)]: Connors' skin going green."""
+    b = A.hexc(base) if hasattr(A, "hexc") else kit.hexc(base)
+    n = 0
+    for m in bpy.data.materials:
+        if m.name not in mats or not m.node_tree:
+            continue
+        for nd in m.node_tree.nodes:
+            for sock in nd.inputs:
+                v = getattr(sock, "default_value", None)
+                if v is None or not hasattr(v, "__len__") or len(v) != 4 or any(abs(v[i] - b[i]) > 1e-3 for i in range(3)):
+                    continue
+                n += 1
+                for f, hx in keys:
+                    sock.default_value = kit.hexc(hx)
+                    sock.keyframe_insert("default_value", frame=f)
+    print("SKIN sockets keyed:", n)
+
+
+skin_to(("c3d-cn-skin", "c3d-connors-skin"), "#E6B28C", [(c["though"] + 10, "#E6B28C"), (c["lizard"] + 4, "#B9BE84"), (c["stress"] + 4, "#94B46E")])
 show(sp, [RC], F0, F1, size=K)
 show(cn, [RC], F0, F1, size=K)
 
@@ -126,7 +156,8 @@ SHOTS = [
     [(RC[0],) + M0, (RC[0] + FADE,) + M1,
      (c["hid"], (1.6, -4.1, 4.0), (0.6, -1.6, 4.0), 24), (c["hid"] + 24, (2.4, -4.6, 4.1), (-1.2, -1.2, 3.9), 22),
      (c["beach"] + 6, (3.6, -9.6, 5.2), (-0.5, 0.0, 4.4), 19), (c["beach"] + 26, (0.9, -4.4, 4.0), (-0.1, -1.4, 4.0), 26),
-     (c["though"] + 4, (-0.2, -3.6, 3.9), (-0.4, -1.3, 3.7), 30), (c["lizard"] - 2, (0.55, -3.3, 4.1), (-0.4, -1.3, 4.15), 32),
+     (c["though"] + 4, (-0.2, -3.6, 3.9), (-0.4, -1.3, 3.7), 30), (c["though"] + 14, (0.45, -3.3, 4.05), (-0.35, -1.35, 4.0), 30),
+     (c["lizard"] - 2, (0.55, -3.3, 4.1), (-0.4, -1.3, 4.1), 32),
      (c["stress"] - 2, (0.3, -4.2, 4.2), (-0.4, -1.3, 4.1), 27), (c["stress"] + 5, (0.1, -5.8, 4.7), (-0.2, -0.5, 5.4), 23),
      (RC[1] - FADE, (0.0, -6.0, 6.6), (0.0, 3.0, 9.0), 21),
      (RC[1], (0.0, -5.6, 6.8), (0.0, 3.0, 10.0), 21)],
