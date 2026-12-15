@@ -913,7 +913,7 @@ SHOTS = [
     # d: back, from the two of them to everyone; in as the Lizard goes for him, low, to the bite (both faces and the fangs); with Morbius out to sea;
     # in on the eyes; round to the claw he looks at; back to the two of them
     join("cd", "in", SPL, G(*SPL)) + [
-        (c["washed"] + 14, (0.85, -0.95, 1.36), (1.0, 2.7, 1.06), 21), (NETS + 2, (-0.1, -2.5, 1.28), (0.1, 2.1, 1.04), 20.5), (L2 + 4, (-0.2, -2.3, 1.18), (-0.02, 1.85, 1.12), 20.5),
+        (c["washed"] + 14, (0.85, -0.95, 1.36), (1.0, 2.7, 1.06), 21), (NETS + 2, (-0.1, -2.5, 1.28), (0.1, 2.1, 1.04), 20.5), (L2 + 6, (-0.32, -2.6, 1.2), (-0.3, 1.85, 1.1), 20.5),
         (BIT + 6, (-0.42, -0.22, 1.1), (-0.65, 1.08, 1.3), 24), (YANK - 6, (-0.45, -0.07, 1.1), (-0.65, 1.08, 1.31), 24),
         (SEA_T + 3, (-0.14, -1.15, 1.5), (-0.14, 1.9, 1.28), 21), (MIND + 17, eye((-0.06, -1.5, 0.06)), eye((0.0, -0.06, -0.08)), 24), (c["back"] + 4, eye((-0.1, -1.5, 0.05)), eye((-0.02, -0.06, -0.1)), 24),
         (c["stuck"] - 2, (-0.72, -1.02, 1.6), (-0.88, 1.0, 1.33), 23.5),  # the claw he is looking at
