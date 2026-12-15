@@ -90,7 +90,7 @@ def main():
     d, out = sys.argv[1], sys.argv[2]
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     mix = os.path.join(ROOT, "public", "audio", "arms", "mix.wav")
-    n = C["end"] + 1
+    n = C["end"]  # the mix is exactly this long; the frame after the last one is frame 0 (the loop)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-i", mix, "-c:v", "libx264", "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                            "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
