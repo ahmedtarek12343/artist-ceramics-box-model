@@ -288,8 +288,10 @@ def human_act(ch, f, mood="neutral", talk=0.0, mouth=None, blink=0.0, gaze=(0, 0
 
 # ------------------------------------------------------------------ Connors
 class Connors(Char):
-    def __init__(self, name="connors"):
-        super().__init__(name, dict(H=1.76, head_h=0.17, head_w=0.069, shoulders=0.25, hips=0.1, chest_w=0.115, waist_w=0.09, no_arm_R=True, hand_k=1.35, depth=0.66, arm_r=0.03, skirt=True))
+    """arm=True: the Lizard's right arm is there too, inside his empty sleeve at size 0 until a shot grows it (grow_arm)."""
+
+    def __init__(self, name="connors", arm=False):
+        super().__init__(name, dict(H=1.76, head_h=0.17, head_w=0.069, shoulders=0.25, hips=0.1, chest_w=0.115, waist_w=0.09, no_arm_R=not arm, hand_k=1.35, depth=0.66, arm_r=0.03, skirt=True))
         H = self.H
         SK = "#E6B28C"
         coat = toon("cn-coat", COAT, front=("#7FA8D8", self.chest_z + 0.02 * H, 1.6, self.neck_z + 0.05 * H))
@@ -323,13 +325,33 @@ class Connors(Char):
         ])
         # the empty right sleeve, folded up and pinned at the shoulder
         sh = Vector((-self.sw, 0, self.sh_z))
-        self.rig.attach(limb(self.P("pinned"), sh + Vector((0.0, 0, 0.01)), sh + Vector((-0.02, -0.02, -0.17)), 0.036, 0.03, toon("cn-sleeve", COAT)), "chest")
+        sleeve = lambda nm, bone: self.rig.attach(limb(self.P(nm), sh + Vector((0.0, 0, 0.01)), sh + Vector((-0.02, -0.02, -0.17)), 0.067 if arm else 0.036, 0.062 if arm else 0.03, toon("cn-sleeve", COAT)), bone)  # with the arm in it, wide enough to hold it
+        self.pinned = sleeve("pinned", "chest")
+        if arm:
+            self.worn = sleeve("worn", "upperarm.R")  # the same sleeve with the arm in it: takes over from the pinned one
+            green = toon("cn-lizard-arm", "#3E8A3A")
+            for o in self.rig.parts:
+                if o.type == "MESH" and o.name.split("-", 1)[-1].endswith(".R") and o.name.split("-", 1)[-1][:2] in ("ua", "fa", "pa", "f0", "f1", "f2", "f3", "ta", "tb"):
+                    o.data.materials[0] = green
+            for i in range(4):
+                a, b = self.bone_pts(f"f{i}b.R")
+                self.rig.attach(limb(self.P(f"claw{i}.R"), b, b + (b - a).normalized() * 0.04, 0.012, 0.002, flat("#EDE4C8"), n=6, ink=0.003, sub=0), f"f{i}b.R")
         self.head(toon("cn-skin", SK))
         human_face(self, SK, "#4A3A2A", "#5A3A22", "#6A4426", hair="part", lower_lid=True)
 
 
     def act(self, f, **k):
         human_act(self, f, **k)
+
+    def grow_arm(self, size, f0, f1):
+        """size(f) 0..1: the green arm comes down out of the empty sleeve. Keep it hanging straight until it is out: the
+        pinned sleeve hands over to the worn one there, where the two are the same shape in the same place."""
+        pb = self.rig.ob.pose.bones["upperarm.R"]
+        for f in range(f0, f1 + 1):
+            k = max(0.001, size(f))
+            pb.scale = (k, k, k)
+            pb.keyframe_insert("scale", frame=f)
+            _key_vis([self.pinned], f, k < 0.9)
 
 
 def coat_skirt(ch, name, m, z_top, z_hem, gap=0.3, jag=0.0, flare=1.25, half=None, wide=1.18, shoulders=False):
@@ -415,15 +437,21 @@ class Lizard(Char):
                 x = s * hr * lerp(0.72, 0.4, k / 4)
                 t = limb(self.P(f"tooth{s}{k}"), (x, y, jz + 0.004), (x, y, jz - 0.03), 0.009, 0.001, flat("#F4F0E2"), n=6, ink=0.003, sub=0)
                 self.rig.attach(t, "head")
-        # eyes: yellow, a slit pupil, on the sides of the skull under a brow ridge
+        # eyes: yellow, a slit pupil, on the sides of the skull under a brow ridge (and Connors' own, for when his mind is back)
+        self.eyes = {"lizard": [], "human": []}
         for side, s in (("L", 1), ("R", -1)):
             e = self.rig.empty(self.P(f"fx-eye{side}"), Vector((s * hr * 0.55, -hr * 1.6, z0 + (H - z0) * 0.7)), "head")
             self.face[f"eye{side}"] = e
             bpy.context.view_layer.update()
-            C.decal(self.P(f"eyeY{side}"), ellipse2d(0, 0, 0.036, 0.029, 18), "#F2C41E", hd, e.matrix_world.translation, 1.0, 0.003, e, rim=0.005)
             _emptychild(self, f"pupil{side}", f"eye{side}", Vector((0, 0, 0)))
             pe = self.face[f"pupil{side}"]
-            C.decal(self.P(f"slit{side}"), ellipse2d(0, 0, 0.0065, 0.025, 12), INK, hd, e.matrix_world.translation, 1.0, 0.0045, pe)
+            at = e.matrix_world.translation
+            self.eyes["lizard"] += C.decal(self.P(f"eyeY{side}"), ellipse2d(0, 0, 0.036, 0.029, 18), "#F2C41E", hd, at, 1.0, 0.003, e, rim=0.005)
+            self.eyes["lizard"] += C.decal(self.P(f"slit{side}"), ellipse2d(0, 0, 0.0065, 0.025, 12), INK, hd, at, 1.0, 0.0045, pe)
+            # Connors' own eyes in the Lizard's face: white, his brown iris, a round pupil (his mind is back, the body is not)
+            self.eyes["human"] += C.decal(self.P(f"eyeW{side}"), ellipse2d(0, 0, 0.037, 0.032, 18), "#F6F2EA", hd, at, 1.0, 0.003, e, rim=0.005)
+            self.eyes["human"] += C.decal(self.P(f"hiris{side}"), ellipse2d(0, 0, 0.019, 0.019, 16), "#6A452A", hd, at, 1.0, 0.0045, pe)
+            self.eyes["human"] += C.decal(self.P(f"hpup{side}"), ellipse2d(0, 0, 0.0095, 0.0095, 12), INK, hd, at, 1.0, 0.0055, pe)
             b = self.rig.empty(self.P(f"fx-brow{side}"), Vector((s * hr * 0.55, -hr * 1.6, z0 + (H - z0) * 0.7 + 0.026)), "head")
             self.face[f"brow{side}"] = b
             bpy.context.view_layer.update()
@@ -432,18 +460,32 @@ class Lizard(Char):
             n = self.rig.empty(self.P(f"fx-nos{s}"), Vector((s * 0.025, -0.4 * H * 0.55 - 0.1, z0 + (H - z0) * 0.34 + 0.03)), "head")
             bpy.context.view_layer.update()
             C.decal(self.P(f"nos{s}"), ellipse2d(0, 0, 0.008, 0.004, 8), "#14301A", hd, n.matrix_world.translation, 1.0, 0.003, n)
+        # the vampire's bite: two small marks on the left side of the neck (no blood), shown from the bite on
+        nk = next(o for o in self.rig.parts if o.name == self.P("neck"))
+        mz = self.neck_z + 0.03 * H
+        mk = self.rig.empty(self.P("fx-marks"), Vector((0.068, -0.3, mz)), "neck")
+        self.face["marks"] = mk
+        bpy.context.view_layer.update()
+        self.marks = []
+        for i, x in enumerate((-0.013, 0.013)):
+            self.marks += C.decal(self.P(f"mark{i}"), ellipse2d(x, 0, 0.006, 0.0085, 12), INK, nk, mk.matrix_world.translation, 1.0, 0.004, mk, rim=0.003, rim_color="#1E4A1E")
         self.faceobj = Face(self)
         self.faceobj.remember()
 
-    def act(self, f, mood="neutral", talk=0.0, mouth=None, blink=0.0, gaze=(0, 0), **_):
-        """The jaw opens to talk and roar; the brow ridges knit; the slit pupils narrow."""
+    def act(self, f, mood="neutral", talk=0.0, mouth=None, blink=0.0, gaze=(0, 0), human=False, marks=False, **_):
+        """The jaw opens to talk and roar; the brow ridges knit; the slit pupils narrow. human: Connors' own eyes
+        (switch them inside a blink); marks: the bite marks on his neck."""
         R = self.faceobj.rest
+        _key_vis(self.eyes["lizard"], f, not human)
+        _key_vis(self.eyes["human"], f, human)
+        _key_vis(self.marks, f, marks)
         for side, s in (("L", 1), ("R", -1)):
             eo = (0.7 if mood == "angry" else 1.2 if mood == "wide" else 1.0) * (1 - 0.95 * blink)
             _key_tr(self.face[f"eye{side}"], f, scale=(1, 1, max(0.06, eo)))
-            _key_tr(self.face[f"pupil{side}"], f, loc=R[f"pupil{side}"][0] + Vector((gaze[0] * 0.008, 0, gaze[1] * 0.004)), scale=(0.6 if mood == "angry" else 1.4 if mood == "wide" else 1, 1, 1))
-            tilt = 0.35 if mood == "angry" else -0.25 if mood in ("sad", "wide") else 0.0
-            _key_tr(self.face[f"brow{side}"], f, loc=R[f"brow{side}"][0] + Vector((0, 0, -0.008 if mood == "angry" else 0.01 if mood == "wide" else 0)), rot=(0, s * tilt, 0))
+            _key_tr(self.face[f"pupil{side}"], f, loc=R[f"pupil{side}"][0] + Vector((gaze[0] * 0.008, 0, gaze[1] * 0.004)), scale=(1 if human else 0.6 if mood == "angry" else 1.4 if mood == "wide" else 1, 1, 1))
+            # lifted or tipped any further the ridge runs off the skull and hangs in the air like a spike
+            tilt = 0.35 if mood == "angry" else -0.08 if mood in ("sad", "wide") else 0.0
+            _key_tr(self.face[f"brow{side}"], f, loc=R[f"brow{side}"][0] + Vector((0, 0, -0.008 if mood == "angry" else 0.002 if mood == "wide" else 0)), rot=(0, s * tilt, 0))
 
     def jaw_open(self, mood="neutral", talk=0.0, mouth=None):
         if mouth == "shout":

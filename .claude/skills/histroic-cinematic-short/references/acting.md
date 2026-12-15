@@ -103,3 +103,16 @@ are NOT adopted. What we use, as numbers (we run at 30 fps; the kit's 24 fps num
 - Characters keep moving while they talk (walk, turn, point); nobody stands and recites.
 - Props are real objects that hands hold and use.
 
+## A fight that is easy to follow (the owner's notes on preview v6, December 2026)
+
+- It does not have to be hard, it has to be engaging. Webs do the work: catch, hold, swing, pull away, snap. A web
+  gives both bodies a reason to move, and the eye a line to follow from one to the other.
+- Everyone in the shot wants something you can name in four words (hold him back, get to his neck, get up). They said
+  Spider-Man "was just moving around like an idiot": he had moves and no purpose.
+- Nobody teleports. Someone who is hit, thrown or pulled is seen the whole way, from leaving to landing.
+  `clash_check.py` prints the fastest body movement per frame; look at anything over about half a metre.
+- A change of body (a man turning into a lizard) is calm: he notices his arm, lifts it, lays his other hand on it, the
+  colour climbs. No head shaking, no twitching: it looks like something is wrong with him.
+- What a story event changed must be visible on the body for long enough to read. The bite that gave Connors his mind
+  back shows as two marks on the neck, two blinks, and his own human eyes in the lizard's face; he keeps them in every
+  later shot.

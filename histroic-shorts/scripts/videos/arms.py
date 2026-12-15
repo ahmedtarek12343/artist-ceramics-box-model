@@ -1,4 +1,4 @@
-"""Cue frames and sound for "The cure for Spider-Man's six arms" (v3 script, 3D cast)."""
+"""Cue frames and sound for "The cure for Spider-Man's six arms" (v4 script, 3D cast, the v7 staging)."""
 
 
 def cues(wf, st, L, FPS, x):
@@ -11,7 +11,7 @@ def cues(wf, st, L, FPS, x):
         lizard=wf("hide", "lizard"), stress=wf("hide", "stress"),
         morbius=st("morbius"), vampire=wf("morbius", "vampire"), washed=wf("morbius", "washed"), attacked=wf("morbius", "attacked"),
         went=wf("morbius", "went"), full=wf("morbius", "full"), lizard2=wf("morbius", "lizard"),
-        bite=st("bite"), bit=wf("bite", "bit"), somehow=wf("bite", "somehow"), mind=wf("bite", "mind"), back=wf("bite", "back"),
+        bite=st("bite"), bit=wf("bite", "bit"), got=wf("bite", "got"), mind=wf("bite", "mind"), back=wf("bite", "back"), stuck=wf("bite", "stuck"), body=wf("bite", "body"),
         cure2=st("cure"), cureW=wf("cure", "cure"), armsC=wf("cure", "arms"), came=wf("cure", "came"), blood=wf("cure", "blood"),
         ask=st("ask"), take=wf("ask", "take"), vampire2=wf("ask", "vampire"), blood2=wf("ask", "blood"), six2=wf("ask", "six"), arms2=wf("ask", "arms"),
         end=round(L["ask"]["end"] * FPS) + 12,  # a short tail after the question, then it loops
@@ -21,21 +21,26 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     """One quiet sound per thing that visibly happens; music that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
+    # the frames of the v7 staging (blender/arms/shots/v7_*.py)
     effects = [
-        ("impact", 2, .35, 0.0),                       # Morbius slams into Spider-Man's hands on the sand
-        ("crackle", C["kill"] - 2, .2, 0.0, dict(dur=.3)),  # his fangs snap shut
-        ("impact", C["first"], .3, 0.2),               # Spider-Man shoves him back
+        ("thwip", 3, .3, -0.2),                        # his webs shoot out
+        ("stamp", 10, .22, 0.1),                       # they go taut
+        ("impact", 48, .28, 0.2),                       # Morbius comes down in the surf
         ("squelch", C["grew"], .3, 0.0),               # the new arms push out of his sides
         ("squelch", C["four"] + 4, .25, 0.1),          # the second pair
-        ("ping", C["lizard"], .18, 0.2),               # Connors' hand twitches into a claw
-        ("crackle", C["washed"], .2, 0.0, dict(dur=.6)),  # Morbius drags himself out of the surf
-        ("impact", C["attacked"], .35, -0.1),          # he lunges
-        ("impact", C["lizard2"], .45, 0.0),            # the Lizard rears up
-        ("crackle", C["bit"], .25, 0.0, dict(dur=.3)),  # the bite
-        ("ping", C["mind"], .2, 0.0),                  # the Lizard's eyes clear
+        ("squelch", C["though"] + 9, .25, -0.1),       # the green arm comes down out of Connors' sleeve
+        ("crackle", C["washed"], .2, 0.0, dict(dur=.6)),  # Morbius drags himself up out of the surf
+        ("thwip", C["attacked"] - 3, .3, 0.25),        # the webs catch his back
+        ("stamp", C["attacked"] + 4, .25, 0.1),        # taut: the leash
+        ("rip", C["bite"] - 1, .22, 0.15),             # they snap
+        ("crackle", C["bit"], .28, 0.05, dict(dur=.3)),  # the bite
+        ("thwip", C["bit"] + 15, .28, 0.25),           # webs on his back again
+        ("impact", C["bit"] + 48, .25, 0.1),           # he goes into the sea
+        ("ping", C["mind"], .16, 0.0),                 # the Lizard's eyes are Connors' eyes
         ("pop", C["cure2"] + 5, .16, 0.1),             # the red drop lands in the flask
         ("squelch", C["came"] + 12, .25, 0.0),         # the third pair of arms draws back in
         ("squelch", C["came"] + 24, .22, 0.1),         # then the second
+        ("squelch", C["six2"] + 2, .25, 0.0),          # "six arms?": they burst back out
     ]
 
     def section(t):
@@ -54,4 +59,4 @@ def audio(C, FPS):
         ([45, 52, 57, 60], S["cure2"], S["end"] - S["cure2"], 1100, .3, .26),
     ]
     outdoors = lambda t: 0.5 if (t < S["drink"] or S["hide"] <= t < S["cure2"] or t >= S["ask"]) else 0.0
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["lizard2"], S["mind"])], bpm=96, fx_lowpass=6000, fx_peak=.55, wind=outdoors, fire=False)
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["lizard2"], S["bite"])], bpm=96, fx_lowpass=6000, fx_peak=.55, wind=outdoors, fire=False)

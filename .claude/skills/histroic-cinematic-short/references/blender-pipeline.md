@@ -188,3 +188,17 @@ its bone rigidly. Check every walk from the side for legs through cloth.
 - A drink: the flask's neck goes through the measured hole of the fist (`hand_hole`), the wrist turns with a
   COPY_ROTATION so the neck points at the mouth, and the camera sits on the side away from the drinking arm, or
   the fist hides the mouth.
+
+### One-take fights (preview v7, December 2026)
+- `clash_check.py` now also tests the characters against the set (`SETCLASH`), and prints `TELEPORT` and `SPEED`. Until
+  v7 it only tested bodies against bodies, and the Lizard stood inside the lab bench on every frame of v6 unnoticed.
+- `Camera.key` works out its focus target BEFORE it places the camera. A focus function that steps the frame resets a
+  camera that was already placed, and the shot freezes on one framing.
+- Chain moves with `keyed`, `seq` and `carried` so each one starts from where the last one ended.
+- Bite without a knock-down: `probes/solve_bite7.py` searched the two models for a standing bite over the left shoulder
+  (pose in `shots/v7_bite.json`). Morbius comes up a step behind and upright, then in over the shoulder: straight in
+  along his facing went through the coat.
+- The Lizard's hand cannot reach his own neck (arm too short, jaw on the shoulders): searched, every pose goes through
+  his chest or jaw or stops a quarter of a metre short. Use a sag and two visible marks instead.
+- Both bodies of a contact stand on one level: the sand slopes, so take the ground height of one of them for both.
+- A fixed yaw and a metre of clear floor keep a tail out of the furniture.

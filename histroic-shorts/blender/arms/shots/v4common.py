@@ -106,11 +106,11 @@ class Camera:
     def key(self, f, at=None, roll=0.0):
         at = f if at is None else at
         pos, look, lens = self.at(at)
+        tgt = self.focus(at) if self.focus else look  # before the camera is set: a focus that steps the frame would reset it
         cam, cd = self.cam, self.cd
         cam.location = pos
         cam.rotation_quaternion = (look - pos).to_track_quat("-Z", "Y")
         cd.lens = lens
-        tgt = self.focus(at) if self.focus else look
         cd.dof.focus_distance = max(0.3, (Vector(tgt) - pos).length)
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_quaternion", frame=f)

@@ -1,6 +1,6 @@
 {
  "title": "The cure for Spider-Man's six arms",
- "version": 3,
+ "version": 4,
  "tempo": 1.0,
  "maxPause": 0.35,
  "characterVoiceFx": false,
@@ -29,7 +29,7 @@
   {
    "speaker": "narrator",
    "id": "bite",
-   "text": "But when the vampire bit the Lizard, Connors somehow got his mind back."
+   "text": "But when the vampire bit the Lizard, Connors got his own mind back, still stuck in the lizard's body."
   },
   {
    "speaker": "narrator",

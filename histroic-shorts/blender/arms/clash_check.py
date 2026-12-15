@@ -1,10 +1,12 @@
-# Run the intersection check on a built set: which frames have bodies passing through bodies, and which parts.
+# Run the checks on a built set, every frame: bodies passing through bodies, bodies passing through the SET (benches,
+# walls, posts: the owner saw the Lizard inside the lab's props in v6, which the old check never looked at), and
+# teleports: a body that jumps between two frames faster than its neighbours' speed explains.
 #   blender -b out/arms/v5/shore/shore.blend -P blender/arms/clash_check.py -- 0-112,414-714 [step]
-import os, sys, types
+import os, re, sys, types
 import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "lib"), HERE, os.path.join(HERE, "shots")]
-from v4common import clash, HANDS_RE, BODY_RE
+from v4common import clash, HANDS_RE, BODY_RE, _bvh, _parts, _ink
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 step = int(argv[1]) if len(argv) > 1 else 1
@@ -25,3 +27,50 @@ for nm in ("formula-v4", "cure"):  # the flask in a hand: a body of its own for 
 selfs = [(ch, HANDS_RE, BODY_RE) for ch in chars]
 selfs += [(ch, r"^(hair\d+[ab]|lock-?\d+[ab]|top\d+)$", r"^(collar|lining)$") for ch in chars if ch.name == "morbius"]
 clash(chars, frames, selfs)
+
+
+# ------------------------------------------------------------------ against the set
+SOFT = re.compile(r"^(sand|wetsand|floor|sea|foam|dune|moon|moonpath|sky|haze|grass|rug|deck|boards?|ground|porch-floor|web|splash|drop|splat|liq|glow|curtain)")
+own = {o.name for ch in chars for o in ch.rig.parts} | {ch.rig.ob.name for ch in chars}
+loose = re.compile(r"^(formula|cure|dropper|vial|beaker-held)")
+rig_names = tuple(ch.name + "-" for ch in chars)
+hard = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in own and not o.name.startswith(rig_names) and not SOFT.match(o.name) and not loose.match(o.name)
+        and (o.parent is None or o.parent.name not in own)]
+sc = bpy.context.scene
+bodies = [ch for ch in chars if ch.name != "flask"]
+_ink(bodies, False)
+sc.frame_set(frames[0])
+dg = bpy.context.evaluated_depsgraph_get()
+ST, so = _bvh(hard, dg)
+bad, prev, vel = 0, {}, {}
+for f in frames:
+    sc.frame_set(f)
+    dg = bpy.context.evaluated_depsgraph_get()
+    live = [ch for ch in bodies if ch.rig.ob.matrix_world.to_scale().x > 0.01]
+    for ch in live:
+        T, oa = _bvh(_parts(ch), dg)
+        what = {}
+        for a, b in T.overlap(ST):
+            k = (oa[a], so[b])
+            what[k] = what.get(k, 0) + 1
+        if what:
+            bad += 1
+            print(f"SETCLASH {f}: " + "  ".join(f"{a}/{b}:{n}" for (a, b), n in sorted(what.items(), key=lambda t: -t[1])[:4]))
+    if step == 1:
+        for ch in live:  # teleports: the chest's step against the steps before and after it
+            p = ch.rig.ob.matrix_world @ ch.rig.ob.pose.bones["chest"].head
+            if ch.name in prev and prev[ch.name][0] == f - 1:
+                v = (p - prev[ch.name][1]).length / ch.rig.ob.matrix_world.to_scale().x
+                vel.setdefault(ch.name, {})[f] = v
+            prev[ch.name] = (f, p)
+print(f"SETCLASH total: {bad} character-frames of {len(frames)}")
+jumps = 0
+for nm, V in vel.items():
+    for f, v in V.items():
+        near = [V[g] for g in (f - 2, f - 1, f + 1, f + 2) if g in V]
+        if near and v > 0.16 and v > 2.2 * max(near):
+            jumps += 1
+            print(f"TELEPORT {nm} {f}: {v:.2f} m in one frame (neighbours at most {max(near):.2f})")
+    top = max(V, key=V.get)
+    print(f"SPEED {nm}: fastest {V[top]:.2f} m a frame at {top}")
+print("TELEPORT total:", jumps)

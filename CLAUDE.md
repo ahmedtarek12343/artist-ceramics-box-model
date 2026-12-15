@@ -104,6 +104,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   Before any preview goes out, run the intersection check (`blender/arms/clash_check.py`) on EVERY frame of every
   shot and fix every hit; a contact hand rests ON the surface it touches. The frames between holds (a hand going on
   or off, someone thrown) are where things go through: hands come on and off along the surface, never across a body.
+- One place, one take (the owner, December 2026, sent back preview v6): never a cut per blow. They called it "just
+  frames like a slideshow". A fight runs in front of one travelling camera that follows a thing (a web, a thrown man);
+  a cut or dissolve is for a change of place. Simple and engaging beats hard: webs can do the work.
+- Everyone in a shot wants something you can name; nobody just moves around. Nobody teleports: a thrown body is seen
+  the whole way. A body change (Connors to Lizard) is calm, hand on hand, never a shaking head. What an event changed
+  (the bite gave Connors his mind, not his body) must be visible on him.
+- The clash check covers the set too (`SETCLASH`): nobody stands inside a bench.
 - A fight is an exchange the viewer can follow: punches thrown and landed, blocks, dodges, kicks, throws, with
   space between the bodies between hits. Two characters holding each other is not a fight.
 - Morbius (from the owner's reference): long black hair, pale grey skin, pointed ears, red eyes, fangs, black suit

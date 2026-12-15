@@ -127,6 +127,20 @@ the way into black.
 - A focus pull carries the eye from one character to the other when the second one speaks.
 - Warm practical lamps against cool sky light; a moon or sun as a fixed anchor in the frame.
 
+## One place, one take (the owner's notes on preview v6, December 2026)
+
+They sent v6 back because the fights were "just cuts ... one cut he punch, one cut dodge and one cut moving down ...
+like a slideshow". Going over the reference Short again showed why: it has one take per place, and dissolves only when
+the place changes.
+
+- Everything that happens in one place is ONE continuous take. No cut per blow, ever: the punch, the dodge and the
+  landing happen in front of the same travelling camera.
+- The camera follows a thing, not a list of angles: a web being fired, a thrown man, a hand going to another hand. It
+  arrives just after the action starts and leaves with whatever moves next.
+- Wide enough to see both bodies while they act on each other; close only when a face or a detail carries the beat
+  (the bite, the eyes turning human), and it gets there by travelling in, not by a cut.
+- One clear action at a time, while the other one reacts. Two things at once is what they called "so chaotic".
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by
