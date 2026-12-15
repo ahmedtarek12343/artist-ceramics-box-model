@@ -187,10 +187,15 @@ def hand_point(ch, side, tag=""):
     return hd + (hd - wr) * 0.55 + Vector((-sx * 0.022 * ch.H / 1.85, -0.012, 0))
 
 
+FLASK_RIM = 0.38  # the flask's rim, up its length: far enough past the fist that the neck shows at his lips
+
+
 def flask(name, liquid="#58E070", glow=2.5, scale=1.0):
-    """A small round-bottomed flask with a glowing liquid; its base at the origin, the neck up (+Z)."""
+    """A small round-bottomed flask with a glowing liquid; its base at the origin, a long thin neck up (+Z) to the rim
+    at FLASK_RIM: thin enough for the hole of Peter's closed hand (radius 0.0085 of his hand's units), long enough for the
+    whole fist round it between the bulb and the rim."""
     glass = bpy.data.materials.get("glass") or kit.mat(name + "-glass", "#CFE6F0", rough=0.05, trans=0.9, coat=1.0)  # the set's see-through glass
-    body = kit.lathe((0, 0, 0), [(0.0, 0.0), (0.03, 0.006), (0.045, 0.03), (0.046, 0.055), (0.03, 0.085), (0.013, 0.1), (0.012, 0.15), (0.015, 0.158)], glass, seg=20, name=name)
+    body = kit.lathe((0, 0, 0), [(0.0, 0.0), (0.03, 0.006), (0.045, 0.03), (0.046, 0.055), (0.03, 0.085), (0.0115, 0.104), (0.0078, 0.122), (0.0078, FLASK_RIM - 0.01), (0.0105, FLASK_RIM)], glass, seg=20, name=name)
     liq_m = bpy.data.materials.new(name + "-liquid")
     liq_m.use_nodes = True
     b = liq_m.node_tree.nodes["Principled BSDF"]
@@ -355,6 +360,7 @@ def contacts(specs, frames, log="CONTACT"):
     for spec in specs:
         ch, tag, side, keys, target = spec[:5]
         stand = spec[5] if len(spec) > 5 else 0.03
+        grip = spec[6] if len(spec) > 6 else None  # a function -> the world point of the hand that must land
         ob = ch.rig.ob
         pb = ob.pose.bones[f"forearm{tag}.{side}"]
         c = pb.constraints.get("reach")
@@ -366,7 +372,7 @@ def contacts(specs, frames, log="CONTACT"):
             kit._link(e, None)
             c.target, c.chain_count, c.use_tail, c.use_stretch = e, 2, True, False
             c.influence = 0.0
-        rigs.append((ch, tag, side, keys, target, c, stand))
+        rigs.append((ch, tag, side, keys, target, c, stand, grip))
     path = lambda tag, side: f'pose.bones["forearm{tag}.{side}"].constraints["reach"].influence'
 
     def aim(ch, tag, side, target, stand, f):
@@ -375,13 +381,15 @@ def contacts(specs, frames, log="CONTACT"):
         sh = ob.matrix_world @ ob.pose.bones[f"upperarm{tag}.{side}"].head
         return p + (sh - p).normalized() * stand, sh
 
-    def palm(ch, tag, side):
+    def palm(ch, tag, side, grip=None):
+        if grip:
+            return grip()
         ob = ch.rig.ob
         return ob.matrix_world @ ob.pose.bones[f"hand{tag}.{side}"].tail
 
     for f in frames:
         sc.frame_set(f)
-        for ch, tag, side, keys, target, c, stand in rigs:
+        for ch, tag, side, keys, target, c, stand, grip in rigs:
             w = keyed(keys, f)
             if w <= 0.0 and not any(abs(f - k) <= 1 for k, _ in keys):
                 continue
@@ -392,16 +400,16 @@ def contacts(specs, frames, log="CONTACT"):
             c.target.keyframe_insert("location", frame=f)
             c.influence = w
             ob.keyframe_insert(path(tag, side), frame=f)
-    for _ in range(2):  # the hand does not point exactly along the arm: move each target by the miss it left
+    for _ in range(3):  # the hand does not point exactly along the arm: move each target by the miss it left
         for f in frames:
             on = [r for r in rigs if keyed(r[3], f) >= 0.5]
             if not on:
                 continue
             sc.frame_set(f)
             fix = []
-            for ch, tag, side, keys, target, c, stand in on:
+            for ch, tag, side, keys, target, c, stand, grip in on:
                 a, _ = aim(ch, tag, side, target, stand, f)
-                fix.append((c, a - palm(ch, tag, side)))
+                fix.append((c, a - palm(ch, tag, side, grip)))
             for c, d in fix:
                 c.target.location = c.target.location + d
                 c.target.keyframe_insert("location", frame=f)
@@ -411,9 +419,9 @@ def contacts(specs, frames, log="CONTACT"):
         if not on:
             continue
         sc.frame_set(f)
-        for ch, tag, side, keys, target, c, stand in on:
+        for ch, tag, side, keys, target, c, stand, grip in on:
             a, _ = aim(ch, tag, side, target, stand, f)
-            d = (palm(ch, tag, side) - a).length
+            d = (palm(ch, tag, side, grip) - a).length
             k = f"{ch.name}{tag}{side}"
             if d > worst.get(k, (0, 0))[0]:
                 worst[k] = (d, f)
@@ -421,34 +429,226 @@ def contacts(specs, frames, log="CONTACT"):
         print(f"{log} {k}: worst miss {d:.3f} at {f}")
 
 
-def drink(o, ch, side, keys, rot, frames, tag="", mid=0.05, rim=0.158, bulb=0.046):
-    """A flask that rides ch's hand (as follow(), turned by rot) and, weighted by keys [(f, w)], goes to his mouth:
-    the rim on his lip, the neck into his mouth, the bulb up in front of his face. His hand is then driven onto the
-    bulb (contact), so the hand holds it where it is, never the other way round. Needs an unmasked face."""
-    from mathutils import Euler
+def hand_hole(ch, side, tag=""):
+    """The hole of a closed hand, in its hand bone's own space (a rod through it runs along the bone's z): its centre
+    (x, y), radius, and the z side the thumb is on (+1/-1). Measured from the hand's meshes as they are posed now: the
+    widest circle, inside the hand's outline seen down z, that no palm, finger or thumb point falls in."""
+    from mathutils.kdtree import KDTree
+    ob = ch.rig.ob
+    bpy.context.view_layer.update()
+    dg = bpy.context.evaluated_depsgraph_get()
+    M = (ob.matrix_world @ ob.pose.bones[f"hand{tag}.{side}"].matrix).inverted()
+    P, tz = [], []
+    for o in _parts(ch, rf"^(palm|f\d+a|f\d+b|ta|tb){tag}\.{side}$"):
+        eo = o.evaluated_get(dg)
+        me = eo.to_mesh()
+        W = M @ eo.matrix_world
+        V = [W @ v.co for v in me.vertices]
+        eo.to_mesh_clear()
+        P += V
+        if o.name.split("-")[-1].startswith("t"):
+            tz += [v.z for v in V]
+    kd = KDTree(len(P))
+    for i, v in enumerate(P):
+        kd.insert((v.x, v.y, 0.0), i)
+    kd.balance()
+    pts = sorted({(round(v.x, 4), round(v.y, 4)) for v in P})
+    cr = lambda o, a, b: (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for q in pts:
+        while len(lo) > 1 and cr(lo[-2], lo[-1], q) <= 0:
+            lo.pop()
+        lo.append(q)
+    for q in reversed(pts):
+        while len(up) > 1 and cr(up[-2], up[-1], q) <= 0:
+            up.pop()
+        up.append(q)
+    H = lo[:-1] + up[:-1]  # counter-clockwise outline
+
+    def score(x, y):
+        inner = min(((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / math.hypot(b[0] - a[0], b[1] - a[1])
+                    for a, b in zip(H, H[1:] + H[:1]))
+        d = kd.find((x, y, 0.0))[2]
+        return d if inner > d else -1.0
+    x0, x1 = min(q[0] for q in pts), max(q[0] for q in pts)
+    y0, y1 = min(q[1] for q in pts), max(q[1] for q in pts)
+    best = max((score(x0 + (x1 - x0) * i / 59, y0 + (y1 - y0) * j / 59), x0 + (x1 - x0) * i / 59, y0 + (y1 - y0) * j / 59)
+               for i in range(60) for j in range(60))
+    dx, dy = (x1 - x0) / 59, (y1 - y0) / 59
+    best = max((score(best[1] + dx * i / 8, best[2] + dy * j / 8), best[1] + dx * i / 8, best[2] + dy * j / 8)
+               for i in range(-8, 9) for j in range(-8, 9))
+    return (best[1], best[2]), best[0], (1 if sum(tz) / max(1, len(tz)) > 0 else -1)
+
+
+def drink(o, ch, side, keys, rot, frames, tag="", mid=0.19, rim=FLASK_RIM, tilt=(0.85, 0.45), turn=55):
+    """A long-necked flask (flask()) held by its neck in ch's closed hand: the neck runs through the hole of his fist
+    (hand_hole), the rim on the thumb side, so the glass rides the hand rigidly and never passes through it. Outside
+    the drink his wrist turns the flask toward rot(f) (world Euler, degrees; (0, 0, 0) is upright), never more than
+    `turn` degrees from where his arm holds the hand (a wrist does not twist further); weighted by keys
+    [(f, w)] it goes to his mouth: his wrist tips it (the bulb up in front of his face) and his arm reaches (IK) till
+    the rim is on his lip. Needs an unmasked face and a closed hand ("grip")."""
+    from mathutils import Euler, Quaternion
     sc = bpy.context.scene
     s = o.scale[2]
-    o.rotation_mode = "XYZ"
-    prev = None
-    for f in frames:
+    ob = ch.rig.ob
+    hb = ob.pose.bones[f"hand{tag}.{side}"]
+    sc.frame_set(keys[0][0])
+    (hx, hy), r, th = hand_hole(ch, side, tag)
+    print(f"DRINK hole {hx:.4f},{hy:.4f} radius {r:.4f} (neck 0.0078), thumb on {th:+d}z")
+    flip = Quaternion((1, 0, 0), math.pi) if th < 0 else Quaternion()
+    hand_m = lambda: ob.matrix_world @ hb.matrix
+    hole = lambda: hand_m() @ Vector((hx, hy, 0.0))
+    Q, prev = {}, None
+    for f in frames:  # the wrist: the turn that brings the neck to where it should point, from the arm's own pose
         sc.frame_set(f)
-        p, _ = grip_world(ch, side, tag)
-        e0 = Euler(tuple(math.radians(a) for a in rot(f)))
-        l0, q0 = p - e0.to_matrix() @ Vector((0, 0, mid * s)), e0.to_quaternion()
+        qh = hand_m().to_3x3().normalized().to_quaternion()
+        want = Euler([math.radians(a) for a in rot(f)]).to_matrix() @ Vector((0, 0, 1))
         w = keyed(keys, f)
         if w > 0:
             hd = on_bone(ch, "head")
-            front = (on_bone(ch, "head", (0, 0, 1)) - hd).normalized()
-            up = (on_bone(ch, "head", (0, 1, 0)) - hd).normalized()
-            lip = ch.face["mouth"].matrix_world.translation
-            q1 = (-(front * 0.75 + up * 0.55)).to_track_quat("Z", "Y")  # its neck down and back into the mouth
-            l1 = lip - q1.to_matrix() @ Vector((0, 0, rim * s))
-            l0, q0 = l0.lerp(l1, w), q0.slerp(q1, w)
-        e = q0.to_euler("XYZ", prev) if prev else q0.to_euler("XYZ")
-        prev = e
-        o.location, o.rotation_euler = l0, e
-        o.keyframe_insert("location", frame=f)
-        o.keyframe_insert("rotation_euler", frame=f)
+            zf = -((on_bone(ch, "head", (0, 0, 1)) - hd).normalized() * tilt[0] + (on_bone(ch, "head", (0, 1, 0)) - hd).normalized() * tilt[1])
+            want = want.slerp(zf.normalized(), w)
+        d = ((qh @ flip) @ Vector((0, 0, 1))).rotation_difference(want)
+        if w <= 0 and d.angle > math.radians(turn):
+            d = Quaternion(d.axis, math.radians(turn))
+        q = d @ qh
+        if prev is not None and prev.dot(q) < 0:
+            q.negate()
+        Q[f] = prev = q
+    e = bpy.data.objects.new(f"wrist-{ch.name}-{tag or '1'}{side}", None)
+    kit._link(e, None)
+    e.rotation_mode = "QUATERNION"
+    for f in frames:
+        e.rotation_quaternion = Q[f]
+        e.keyframe_insert("rotation_quaternion", frame=f)
+    c = hb.constraints.new("COPY_ROTATION")
+    c.name, c.target, c.owner_space, c.target_space = "wrist", e, "WORLD", "WORLD"
     (a, _), (b, _) = keys[0], keys[-1]
-    hold = [(a - 2, 0), (a, 1), (b, 1), (b + 2, 0)]
-    contacts([(ch, tag, side, hold, lambda f: o.matrix_world @ Vector((0, 0, mid)), bulb * s)], range(a - 3, b + 4), "CONTACT drink")
+    T = {}
+    for f in range(a - 3, b + 4):  # where the hole goes: from where the turned hand has it, to under his lip
+        sc.frame_set(f)
+        p, w = hole(), keyed(keys, f)
+        if w > 0:
+            zf = Q[f] @ flip @ Vector((0, 0, 1))
+            p = p.lerp(ch.face["mouth"].matrix_world.translation - zf * (rim - mid) * s, w)
+        T[f] = p
+    contacts([(ch, tag, side, [(a - 2, 0), (a, 1), (b, 1), (b + 2, 0)], lambda f: T[f], 0.0, hole)], range(a - 3, b + 4), "CONTACT drink")
+    o.rotation_mode = "QUATERNION"
+    prev = None
+    for f in frames:  # the flask rides the hand
+        sc.frame_set(f)
+        q = hand_m().to_3x3().normalized().to_quaternion() @ flip
+        if prev is not None and prev.dot(q) < 0:
+            q.negate()
+        prev = q
+        o.rotation_quaternion = q
+        o.location = hole() - q @ Vector((0, 0, mid * s))
+        o.keyframe_insert("location", frame=f)
+        o.keyframe_insert("rotation_quaternion", frame=f)
+    worst = (0.0, a)
+    for f in range(keys[1][0], keys[-2][0] + 1):
+        sc.frame_set(f)
+        worst = max(worst, ((o.matrix_world @ Vector((0, 0, rim)) - ch.face["mouth"].matrix_world.translation).length, f))
+    print(f"DRINK rim to lip: worst {worst[0]:.3f} at {worst[1]}")
+
+
+# ------------------------------------------------------------------ bodies never pass through bodies
+import re
+from mathutils.bvhtree import BVHTree
+
+HANDS_RE = r"^(palm|fa|f\d+a|f\d+b|ta|tb)\d*\.[LR]$"  # forearm, palm, fingers, thumb of any pair
+BODY_RE = r"^(torso|pelvis|neck|head|collar|lining|skirt|coat|coatlow|pinned)$"
+
+
+def _parts(ch, pat=None):
+    n = len(ch.name) + 1
+    return [o for o in ch.rig.parts if o.type == "MESH" and (pat is None or re.match(pat, o.name[n:]))]
+
+
+def _ink(chars, on):
+    for ch in chars:
+        for o in _parts(ch):
+            for md in o.modifiers:
+                if md.name == "ink":
+                    md.show_viewport = on
+
+
+def _bvh(objs, dg):
+    V, P, own = [], [], []
+    for o in objs:
+        eo = o.evaluated_get(dg)
+        me = eo.to_mesh()
+        M = eo.matrix_world
+        b = len(V)
+        V.extend(M @ v.co for v in me.vertices)
+        me.calc_loop_triangles()  # real triangles: a fan over a C-shaped face (the collar's rim) covers its hollow
+        for lt in me.loop_triangles:
+            P.append([b + i for i in lt.vertices])
+            own.append(o.name)
+        eo.to_mesh_clear()
+    return (BVHTree.FromPolygons(V, P) if P else None), own
+
+
+_SURF = {}
+
+
+def surf(ch, guide, pat=BODY_RE, off=0.025):
+    """A contact target ON ch's body: the point of its surface (parts matching pat, ink off) nearest to guide(f),
+    pushed out along the surface by off (half the thickness of the hand that rests there)."""
+    def at(f):
+        key = (ch.name, pat, f)
+        if key not in _SURF:
+            _SURF.clear()
+            _ink([ch], False)
+            _SURF[key] = _bvh(_parts(ch, pat), bpy.context.evaluated_depsgraph_get())[0]
+            _ink([ch], True)
+        loc, nrm, _, _ = _SURF[key].find_nearest(Vector(guide(f)))
+        return loc + nrm.normalized() * off
+    return at
+
+
+def clash(chars, frames, selfs=(), log="CLASH", ignore=()):
+    """Measure, frame by frame, where bodies pass through each other (ink off): every pair of characters in shot, and
+    for each character the part groups in selfs [(ch, pattern_a, pattern_b)] (a hand through its own chest, hair
+    through a collar). ignore: (frame range, set of part names) that may touch there. Prints one line per frame with
+    hits (triangle pairs crossing) and the parts involved, and returns {frame: hits}."""
+    sc = bpy.context.scene
+    _ink(chars, False)
+    out = {}
+    try:
+        for f in frames:
+            sc.frame_set(f)
+            dg = bpy.context.evaluated_depsgraph_get()
+            live = [ch for ch in chars if ch.rig.ob.matrix_world.to_scale().x > 0.01]
+            trees = {ch.name: _bvh(_parts(ch), dg) for ch in live}
+            hits, what = 0, {}
+            names = [ch.name for ch in live]
+            for i in range(len(names)):
+                for j in range(i + 1, len(names)):
+                    (ta, oa), (tb, ob) = trees[names[i]], trees[names[j]]
+                    if not ta or not tb:
+                        continue
+                    for a, b in ta.overlap(tb):
+                        pr = tuple(sorted((oa[a], ob[b])))
+                        if any(r[0] <= f <= r[1] and set(pr) <= ps for r, ps in ignore):
+                            continue
+                        what[pr] = what.get(pr, 0) + 1
+                        hits += 1
+            for ch, pa, pb in selfs:
+                if ch not in live:
+                    continue
+                ta, oa = _bvh(_parts(ch, pa), dg)
+                tb, ob = _bvh(_parts(ch, pb), dg)
+                if ta and tb:
+                    for a, b in ta.overlap(tb):
+                        pr = (oa[a], ob[b])
+                        what[pr] = what.get(pr, 0) + 1
+                        hits += 1
+            if hits:
+                out[f] = hits
+                top = sorted(what.items(), key=lambda t: -t[1])[:int(os.environ.get("CLASH_TOP", "4"))]  # CLASH_TOP=99: every pair
+                print(f"{log} {f}: {hits} " + "  ".join(f"{a}/{b}:{n}" for (a, b), n in top))
+    finally:
+        _ink(chars, True)
+    print(f"{log} total: {len(out)} frames with hits of {len(list(frames))}")
+    return out

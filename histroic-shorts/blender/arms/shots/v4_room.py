@@ -78,6 +78,8 @@ def pose_a(f):
 
 
 CLUTCH = (16, 16, 60, 78, 0)  # pair one at his stomach (the right hand still has the flask)
+CLUTCH_R = (34, 30, 25, 58, 0)  # the flask hand held out before him as he doubles over: the glass clears his body
+CLUTCH_L = (36, 25, 45, 80, 0)  # his free hand clutches his stomach, on it (not in it) as he folds
 
 
 def pose_b(f):
@@ -86,7 +88,8 @@ def pose_b(f):
     kk = [(TURN[0], "cramp"), (c["grew"] + 4, "cramp"), (c["grew"] + 10, "fling"), (c["four"] + 10, "fling"), (c["arms"] - 4, "look"), (RB[1], "look")]
     for tag in TAGS:
         for side in "LR":
-            P.update(sp_arm_pose(kk, f, tag, side) if tag else armkeys([(TURN[0], CLUTCH), (c["four"] + 6, CLUTCH), (c["arms"] - 4, SP["look"][""]), (RB[1], SP["look"][""])], f, side))
+            CL = CLUTCH_R if side == "R" else CLUTCH_L
+            P.update(sp_arm_pose(kk, f, tag, side) if tag else armkeys([(TURN[0], CL), (c["four"] + 6, CL), (c["arms"] - 4, SP["look"][""]), (RB[1], SP["look"][""])], f, side))
             P.update(fingers(side, **(HANDS["grip"] if (side == "R" and tag == "") else HANDS["fist"] if f < c["grew"] + 6 else HANDS["open"]), tag=tag))
     if f >= c["arms"]:  # the hands turned over, the fingers wiggling: thirty of them
         for tag in ("2", "3"):
@@ -166,9 +169,9 @@ M0 = match_cam(SPB, 180, 0.0)
 M1 = match_cam(SPB, 180, 0.0, d=MATCH["d"] - 0.1)
 SHOTS = [
     # b1: on the moon over the street; down past his right shoulder to the glowing flask held up before the window;
-    # the drink from behind; then round over the desk to his face for "powers" and "Gwen"
+    # the drink from his left (the neck at his lips); then round over the desk to his face for "powers" and "Gwen"
     [(RB[0], tuple(CAM0 + Vector((0, 0.03, 0))), tuple(FL0), 24.5), (RB[0] + FADE, tuple(CAM0), tuple(FL0), 24),
-     (c["drank"] + 2, (2.0, 2.25, 2.85), (0.78, 0.95, 2.8), 30), (c["formula"] + 4, (2.05, 2.1, 2.9), (0.76, 0.9, 2.78), 28),  # clear of the wardrobe
+     (c["drank"] + 2, (-0.2, 2.5, 2.9), (0.78, 0.95, 2.8), 30), (c["formula"] + 4, (-0.3, 2.3, 2.95), (0.76, 0.9, 2.78), 29),  # from his left: his drinking arm is not between us and his lips
      (c["powers"] - 6, (1.5, 3.0, 2.55), (0.75, 0.8, 2.7), 26), (c["gwen"] + 4, (1.25, 3.0, 2.6), (0.8, 0.8, 2.75), 29),
      (TURN[0] - 1, (1.1, 3.0, 2.6), (0.8, 0.8, 2.75), 31)],
     # b2 (cut on the cramp): low at the end of the desk, looking up as he doubles up toward us; a nudge in on each

@@ -149,3 +149,42 @@ its bone rigidly. Check every walk from the side for legs through cloth.
   never rides a hand to the face (it went through the mask, and sideways in the lab).
 - After a camera move near a set, ray-cast from the camera (frames that render one flat colour are a camera inside
   a wardrobe, a head or hair).
+
+### Nothing phases through anything (the owner's notes on preview v5, December 14, 2026)
+- Run `blender -b X.blend -P blender/arms/clash_check.py -- <f0-f1> 1` on every shot before a preview goes out. It
+  builds a BVH per part (loop triangles, not polygon fans: a fan over a C-shaped collar gave false hits) and lists
+  each frame's touching parts. Zero frames is the target; a hand resting on a surface is the only allowed touch.
+- Put contact targets ON the surface: `surf(ch, guide, parts, off)` finds the point of the other body's surface
+  nearest the guide and pushes it out by half a hand's thickness (0.05). A target on a bone's axis put fingers
+  inside chests and arms. Fingers that rest on a body are "open" or "relax", never a fist or a claw curled into it.
+- Hollow lofts (a high collar) take `caps="band"`: a fan cap closed the hollow and the head went through the lid.
+- Morbius' head turns at most 14° off his chest each way (30° looking down): past that his hair goes into his
+  collar. `mb_neck_limit` carries the rest in the chest.
+- `arm(side, fwd, out, twist, elbow, wrist)`: at fwd near 90 the "out" angle only spins the arm about itself; to
+  sweep a raised arm across or outward, use twist (+ across the body, - outward). A slash written with "out" went
+  straight through the other man's head.
+- Space first, then touch: between blows the bodies stand an arm's length apart (about 0.75 m root to root for
+  these two); a fist travels to the surface and stops. Moves that cross (a slash over a duck, a backhand) pass at
+  least a hand's width above or beside the other body: check the hand's world position per frame, not the pose.
+- A bite needs a neck to reach: the Lizard has almost none (jaw on the shoulders) and Morbius' brow reaches a
+  throat before his mouth does. What worked (v6): the spring knocks the Lizard down sitting (hips 0.75 down, feet
+  0.75 forward, neck held 1.2 long, head turned away, right shoulder dropped) and Morbius kneels behind his right
+  shoulder. The pose was searched on the models themselves (`blender/arms/probes/solve3.py`: every bone against every mesh, ink shells
+  off) and built exactly; guessing angles never got under a few hundred overlaps.
+- Holds are easy; the frames between are where things go through. Hands come ON along the surface normal from a
+  hand's length out and lift OFF the same way, and ride with the body when it is pulled away (lerp the `surf`
+  offset, add the body's travel). Arms reach for their spots through a whole leap (contacts on early) instead of
+  swinging down from overhead: claws up by the head went through his own head.
+- Whoever would be in the way moves first: the Lizard's arm goes to its place before Morbius' hand reaches past
+  it; Spider-Man's first two pairs rise only after Morbius' claw has gone over them. A hand boxed in under someone's
+  arm has no clean way in or out: put it ON that arm instead (Morbius pins the Lizard's forearm).
+- A flat palm rests on a body only with the wrist bent back (about 60°); straight, the fingers dive in. Search
+  clean palm spots on the model (`blender/arms/probes/handspot.py`: palm at each surface point, count overlaps) rather than guess.
+- Morbius' collar is 25% wider (`CK = 1.25`) so his hair clears it when his head moves.
+- His long hair hides his face from most sides. Before keying a close-up, render one small still per angle
+  (`blender/arms/probes/camtry.py`) and pick: the bite reads only from the Lizard's front left. Someone thrown away from the camera
+  shows only his back: cut to the far side. Follow a thrown body with a camera target every 2-4 frames taken from
+  the baked pose (`bone_world`), or the frame empties between keys.
+- A drink: the flask's neck goes through the measured hole of the fist (`hand_hole`), the wrist turns with a
+  COPY_ROTATION so the neck points at the mouth, and the camera sits on the side away from the drinking arm, or
+  the fist hides the mouth.

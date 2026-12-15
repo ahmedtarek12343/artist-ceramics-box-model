@@ -101,8 +101,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   reads from one paused frame. Characters look at what they act on.
 - Nothing phases through anything (the owner, December 14, 2026, sent back preview v5 for it): no head inside a
   head, no hair through a collar, no hand through a chest, no prop through a palm, no body inside another body.
-  Before any preview goes out, run the intersection check (`v4common.clash`) on every shot and fix every hit;
-  a contact hand rests ON the surface it touches.
+  Before any preview goes out, run the intersection check (`blender/arms/clash_check.py`) on EVERY frame of every
+  shot and fix every hit; a contact hand rests ON the surface it touches. The frames between holds (a hand going on
+  or off, someone thrown) are where things go through: hands come on and off along the surface, never across a body.
 - A fight is an exchange the viewer can follow: punches thrown and landed, blocks, dodges, kicks, throws, with
   space between the bodies between hits. Two characters holding each other is not a fight.
 - Morbius (from the owner's reference): long black hair, pale grey skin, pointed ears, red eyes, fangs, black suit

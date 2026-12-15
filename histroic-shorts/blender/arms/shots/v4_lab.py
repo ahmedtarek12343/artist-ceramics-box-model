@@ -16,7 +16,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "..", "lib"), os.path.join(HERE, ".."),
 import kit
 import cast_arms as A
 from cast3d import arm, fingers, HANDS, stand, keyed, ease, back, Animator, blinks, lerp, clamp, armkeys
-from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, yaw_to, flask, follow, toward, drink
+from v4common import C, FADE, K, span, step, pulse, Camera, show, grow, TAGS, SP, sp_arm_pose, place, rs, yaw_to, flask, follow, toward, drink, FLASK_RIM
 
 c = C
 RF = span("f")
@@ -70,12 +70,13 @@ def sp_face(f):
 # ------------------------------------------------------------------ the Lizard, with Connors' mind back: careful, calm
 DROP = (78, 4, -16, 44, 36)  # the claw over the flask, the dropper hanging from it
 LZ_REST = (8, 16, 0, 22, 0)
+DRAW = (70, 10, -10, 100, 20)  # the claw drawn back to his chest first, up and clear of Spider-Man's fist
 
 
 def lz_pose(f):
     at = LZF[0]
     P = stand(lz, rs(at), yaw_to(at, SPF), wide=1.1)
-    P.update(armkeys([(RF[0], DROP), (TURNS + 10, DROP), (TURNS + 20, LZ_REST), (RF[1], LZ_REST)], f, "R"))
+    P.update(armkeys([(RF[0], DROP), (TURNS + 10, DROP), (TURNS + 16, DRAW), (TURNS + 24, LZ_REST), (RF[1], LZ_REST)], f, "R"))
     P.update(armkeys([(RF[0], LZ_REST), (RF[1], LZ_REST)], f, "L"))
     P.update(fingers("R", **HANDS["grip"]))
     P.update(fingers("L", **HANDS["relax"]))
@@ -128,7 +129,7 @@ bake_lizard()
 for _ in range(4):  # step him (his turn to face Spider-Man changes with it) till the dropper hangs over the flask
     sc.frame_set(DRIP)
     tip = dropper.matrix_world.translation.copy()
-    mouth = body.matrix_world @ Vector((0, 0, 0.16))
+    mouth = body.matrix_world @ Vector((0, 0, FLASK_RIM))
     LZF[0] = (LZF[0][0] + mouth.x - tip.x, LZF[0][1] + mouth.y - tip.y)
     bake_lizard()
 sc.frame_set(DRIP)
@@ -140,7 +141,7 @@ drop = kit.ball((0, 0, 0), (0.008 * K,) * 3, kit.emissive("drop-v4", "#E02A32", 
 for f in range(F0, DRIP + 7):
     sc.frame_set(min(f, DRIP))
     t = dropper.matrix_world.translation.copy()
-    m = body.matrix_world @ Vector((0, 0, 0.16))
+    m = body.matrix_world @ Vector((0, 0, FLASK_RIM))
     if f <= DRIP:
         drop.location, s = t - Vector((0, 0, 0.008 * K)), clamp((f - DRIP + 8) / 8)
     else:
@@ -184,7 +185,7 @@ key.location = (0.9, 0.7, 0.4)
 sc.frame_set(RF[0])
 T0 = dropper.matrix_world.translation.copy() + Vector((0, 0, 0.05 * K))
 sc.frame_set(DRIP)
-MOUTH = body.matrix_world @ Vector((0, 0, 0.12))
+MOUTH = body.matrix_world @ Vector((0, 0, 0.25))
 SPE = Vector((SPF[0], SPF[1], 1.72 * K))
 SHOTS = [
     [(RF[0], tuple(T0 + Vector((0.25, -1.9, 0.1))), tuple(T0), 36), (DRIP - 2, tuple(T0 + Vector((0.25, -1.85, 0.0))), tuple(T0), 36),

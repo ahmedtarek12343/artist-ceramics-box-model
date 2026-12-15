@@ -243,7 +243,13 @@ def loft(name, rings, m, sub=1, ink=0.011, caps=True):
     for a, b in zip(R, R[1:]):
         for i in range(n):
             bm.faces.new((a[i], a[(i + 1) % n], b[(i + 1) % n], b[i]))
-    if caps:
+    if caps == "band":  # each ring is a thin band (outer points, then inner ones back): close its two ends only,
+        h = n // 2       # never a lid over the hollow (Morbius' collar had one and his head went through it)
+        for rr, flip in ((R[0], True), (R[-1], False)):
+            for i in range(h - 1):
+                q = (rr[i], rr[i + 1], rr[n - 2 - i], rr[n - 1 - i])
+                bm.faces.new(q[::-1] if flip else q)
+    elif caps:
         for rr, flip in ((R[0], True), (R[-1], False)):
             c = bm.verts.new(sum((v.co for v in rr), Vector()) / n)
             for i in range(n):
@@ -738,7 +744,7 @@ HANDS = {
 
 class Animator:
     """Collects channels per frame and writes keys. A shot fills `pose(f)` -> dict of bone: (x, y, z) degrees plus
-    'root': (x, y, yaw) and 'hip_z' / 'feet' from walk(), 'face': {...}."""
+    'root': (x, y, yaw) and 'hip_z' / 'feet' from walk() (a foot: x, y, z, yaw[, pitch]), 'face': {...}."""
 
     def __init__(self, ch):
         self.ch = ch
@@ -760,11 +766,13 @@ class Animator:
                     pb.rotation_euler = (0, 0, 0)
                     pb.keyframe_insert("rotation_euler", frame=f)
             # world placements for root and feet (top-level bones): rest frame -> pose channels
-            for name, (x, y, z, yaw) in (("root", P.get("root", (0, 0, 0, 0))),) + tuple((f"foot_ik.{s}", P["feet"][s]) for s in ("L", "R") if "feet" in P):
+            for name, v in (("root", P.get("root", (0, 0, 0, 0))),) + tuple((f"foot_ik.{s}", P["feet"][s]) for s in ("L", "R") if "feet" in P):
+                x, y, z, yaw = v[:4]
+                pitch = v[4] if len(v) > 4 else 0.0  # a foot's toes down (kneeling, toes tucked under)
                 pb = pbs[name]
                 R0 = rest[name].to_3x3()
                 h0 = rest[name].translation
-                q = Quaternion((0, 0, 1), math.radians(yaw))
+                q = Quaternion((0, 0, 1), math.radians(yaw)) @ Quaternion((1, 0, 0), math.radians(pitch))
                 pb.rotation_mode = "QUATERNION"
                 pb.rotation_quaternion = (R0.to_quaternion().inverted() @ q @ R0.to_quaternion())
                 pb.location = R0.inverted() @ (Vector((x, y, z)) - h0) if name != "root" else R0.inverted() @ Vector((x, y, z))

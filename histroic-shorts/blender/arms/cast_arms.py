@@ -473,19 +473,23 @@ class Morbius(Char):
         # the collar: a stiff shell round the back of the neck, open in front, flaring out to ear height
         n = 18
         z0, z1 = self.neck_z - 0.03 * H, self.neck_z + 0.11 * H
-        for nm, col, ko, ki, ink in (("collar", SUIT2, 1.0, 0.93, 0.009), ("lining", RED_IN, 0.925, 0.86, 0.0)):
+        # wide and set back, so the head and the hair inside it can turn and tip without touching it: flared a quarter
+        # wider (December 15, 2026) so he can look up and turn his head about 25 degrees (the bite needs it), measured
+        # with the hair against the lining
+        CK = 1.25
+        for nm, col, ko, ki, ink in (("collar", SUIT2, 1.0, 0.95, 0.009), ("lining", RED_IN, 0.95, 0.9, 0.0)):
             rings = []
             for t in (0.0, 0.3, 0.65, 1.0):
                 zz = lerp(z0, z1, t)
-                rx = lerp(0.105, 0.24, t ** 1.2) * H / 1.9
-                ry = lerp(0.088, 0.17, t) * H / 1.9
+                rx = lerp(0.11, 0.28, t ** 1.2) * H / 1.9 * CK
+                ry = lerp(0.09, 0.22, t) * H / 1.9 * CK
                 outer, inner = [], []
                 for i in range(n):
                     a = lerp(-0.45, math.pi + 0.45, i / (n - 1))  # round the back (+Y), open at the front
-                    outer.append(Vector((rx * ko * math.cos(a), ry * ko * math.sin(a) + 0.03, zz)))
-                    inner.append(Vector((rx * ki * math.cos(a), ry * ki * math.sin(a) + 0.03, zz)))
+                    outer.append(Vector((rx * ko * math.cos(a), ry * ko * math.sin(a) + 0.05 * CK, zz)))
+                    inner.append(Vector((rx * ki * math.cos(a), ry * ki * math.sin(a) + 0.05 * CK, zz)))
                 rings.append(outer + inner[::-1])
-            self.rig.attach(loft(self.P(nm), rings, toon("mb-" + nm, col), sub=1, ink=ink), "chest")
+            self.rig.attach(loft(self.P(nm), rings, toon("mb-" + nm, col), sub=1, ink=ink, caps="band"), "chest")
         self.head(toon("mb-skin", SK), secs=[(0.0, 0.45, 0.52, -0.06), (0.12, 0.72, 0.8, -0.05), (0.35, 0.9, 0.98, -0.02), (0.62, 1.0, 1.02, 0.0), (0.85, 0.9, 0.92, 0.02), (1.0, 0.42, 0.45, 0.02)])
         human_face(self, SK, "#E0202C", "#14101A", HAIR, hair="slick", fangs=True, eye_white="#F2DCE0", pupil="#3A0008", lower_lid=True)
         hz0, hh, hr = self.head_z0, self.head_h, self.head_r
@@ -495,13 +499,14 @@ class Morbius(Char):
         nz = hz0 + hh * 0.38
         for s_ in (1, -1):
             self.rig.attach(limb(self.P(f"eartip{s_}"), (s_ * hr * 1.0, 0.004, nz + 0.012), (s_ * hr * 1.14, 0.03, nz + 0.085), 0.013, 0.0025, skin, ink=0.004, sub=0), "head")
-        # the long hair: strands from the crown round the back, out and down past the nape, the ends flicked out
+        # the long hair: strands from the crown round the back, down to the nape, the ends flicked out; all of it inside
+        # the collar's cup, clear of it (the check in v4common.clash measures it)
         for k in range(9):
             a = lerp(0.12, 0.88, k / 8) * math.pi  # +Y is the back
             ca, sa = math.cos(a), math.sin(a)
-            root = Vector((hr * 0.92 * ca, hr * 0.92 * sa + hr * 0.02, hz0 + hh * 0.82))
-            mid = Vector((hr * 1.12 * ca, hr * 1.16 * sa + 0.01, hz0 + hh * 0.3))
-            tip = Vector((hr * 1.42 * ca, hr * 1.3 * sa + 0.03, hz0 - 0.045 * H - 0.012 * abs(math.sin(k * 1.7))))
+            root = Vector((hr * 0.9 * ca, hr * 0.9 * sa + hr * 0.02, hz0 + hh * 0.8))
+            mid = Vector((hr * 1.1 * ca, hr * 1.14 * sa + 0.015, hz0 + hh * 0.45))
+            tip = Vector((hr * 1.17 * ca, hr * 1.13 * sa + 0.015, hz0 + hh * 0.17 - 0.008 * abs(math.sin(k * 1.7))))
             r = 0.026 if 1 < k < 7 else 0.02
             self.rig.attach(limb(self.P(f"hair{k}a"), root, mid, r, r * 0.95, hm, ink=0.005, sub=1), "head")
             self.rig.attach(limb(self.P(f"hair{k}b"), mid, tip, r * 0.95, 0.004, hm, ink=0.005, sub=1), "head")
@@ -519,7 +524,7 @@ class Morbius(Char):
         for s_ in (1, -1):
             a = Vector((s_ * hr * 0.7, -hr * 0.62, hz0 + hh * 0.86))
             b = Vector((s_ * hr * 1.08, -hr * 0.42, hz0 + hh * 0.45))
-            t = Vector((s_ * hr * 1.12, -hr * 0.28, hz0 + hh * 0.1))
+            t = Vector((s_ * hr * 1.06, -hr * 0.38, hz0 + hh * 0.12))
             self.rig.attach(limb(self.P(f"lock{s_}a"), a, b, 0.012, 0.011, hm, ink=0.004, sub=1), "head")
             self.rig.attach(limb(self.P(f"lock{s_}b"), b, t, 0.011, 0.003, hm, ink=0.004, sub=1), "head")
 
