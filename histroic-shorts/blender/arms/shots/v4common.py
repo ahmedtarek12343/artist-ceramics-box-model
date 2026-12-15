@@ -4,7 +4,7 @@
 import json, math, os
 import bpy
 from mathutils import Vector, Matrix
-from cast3d import keyed, ease, back, clamp, lerp, arm, fingers, HANDS, armkeys
+from cast3d import keyed, ease, back, clamp, lerp, arm, fingers, HANDS, armkeys, stand
 import kit
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -652,3 +652,197 @@ def clash(chars, frames, selfs=(), log="CLASH", ignore=()):
         _ink(chars, True)
     print(f"{log} total: {len(out)} frames with hits of {len(list(frames))}")
     return out
+
+
+# ------------------------------------------------------------------ v8 (the owner, December 15, 2026: the camera "little harsh", the joins
+# "arent seamless"; only Peter's room -> Connors' porch was good): one gliding camera a place, and joins like that one
+def lerp_yaw(a, b, w):
+    return a + (((b - a + 180.0) % 360.0) - 180.0) * w
+
+
+def mix(A_, B_, w):
+    """Pose A eased into pose B (w 0..1), every channel: a bone one of them does not set is at rest there. Root and
+    feet are (x, y, z, yaw, pitch); yaws go the short way round."""
+    if w <= 0:
+        return A_
+    if w >= 1:
+        return B_
+    pad = lambda v: tuple(v) + (0.0,) * (5 - len(v))
+    put = lambda a, b: tuple(lerp_yaw(x, y, w) if i == 3 else lerp(x, y, w) for i, (x, y) in enumerate(zip(pad(a), pad(b))))
+    out = {}
+    for k in set(A_) | set(B_):
+        a, b = A_.get(k), B_.get(k)
+        if k == "root":
+            out[k] = put(a, b)
+        elif k == "feet":
+            out[k] = {s_: put(a[s_], b[s_]) for s_ in "LR"}
+        elif isinstance(a if a is not None else b, tuple):
+            z = (0.0, 0.0, 0.0)
+            out[k] = tuple(lerp(x, y, w) for x, y in zip(a or z, b or z))
+        elif not k.startswith("_") and isinstance(a if a is not None else b, (int, float)):
+            out[k] = lerp(a or 0.0, b or 0.0, w)
+    return out
+
+
+class Glide(Camera):
+    """A camera with weight. The keys [(frame, pos, look, lens)] are joined at even speed (no slowing at every key, which
+    is what made the old one pulse), then the whole path is averaged over a bell `soft` frames wide: every start, stop and
+    turn takes about a second. The ends of a shot stay exactly on their keys, still moving, so a dissolve carries on."""
+
+    def __init__(self, cam, shots, focus=None, fstop=4.0, shutter=0.5, soft=8.0):
+        super().__init__(cam, shots, focus, fstop, shutter)
+        import numpy as np
+        self.path = []
+        r = int(3 * soft)
+        bell = np.exp(-0.5 * (np.arange(-r, r + 1) / soft) ** 2)
+        bell /= bell.sum()
+        for s in self.shots:
+            f0, f1 = int(s[0][0]), int(s[-1][0])
+            raw = []
+            for f in range(f0, f1 + 1):
+                i = max([j for j in range(len(s) - 1) if s[j][0] <= f] or [0])
+                a, b = s[i], s[i + 1]
+                u = (f - a[0]) / (b[0] - a[0])
+                # the distance goes by even percents, not metres: what it looks at grows or shrinks at one steady rate
+                da, db = Vector(a[1]) - Vector(a[2]), Vector(b[1]) - Vector(b[2])
+                look = Vector(a[2]).lerp(Vector(b[2]), u)
+                pos = look + da.normalized().lerp(db.normalized(), u).normalized() * math.exp(lerp(math.log(da.length), math.log(db.length), u))
+                row = [*pos, *look, lerp(math.log(a[3]), math.log(b[3]), u)]
+                raw.append(row + list(self.focus(f) if self.focus else row[3:6]))
+            raw = np.array(raw)
+            n = len(raw)
+            head = 2 * raw[0] - raw[[min(i, n - 1) for i in range(r, 0, -1)]]
+            tail = 2 * raw[-1] - raw[[max(n - 1 - i, 0) for i in range(1, r + 1)]]
+            full = np.vstack([head, raw, tail])
+            self.path.append((f0, f1, np.stack([np.convolve(full[:, k], bell, "valid") for k in range(10)], 1)))
+
+    def key(self, f, at=None, roll=0.0):
+        at = f if at is None else at
+        f0, f1, P = [p for p in self.path if at >= p[0]][-1] if at >= self.path[0][0] else self.path[0]
+        v = [float(x) for x in P[int(clamp(at, f0, f1)) - f0]]
+        pos, look, tgt = Vector(v[0:3]), Vector(v[3:6]), Vector(v[7:10])
+        cam, cd = self.cam, self.cd
+        cam.location = pos
+        q = (look - pos).to_track_quat("-Z", "Y")
+        if getattr(self, "_q", None) is not None and self._q.dot(q) < 0:
+            q.negate()
+        self._q = cam.rotation_quaternion = q
+        cd.lens = math.exp(v[6])
+        cd.dof.focus_distance = max(0.3, (tgt - pos).dot((look - pos).normalized()))
+        for o, p in ((cam, "location"), (cam, "rotation_quaternion"), (cd, "lens"), (cd, "dof.focus_distance")):
+            o.keyframe_insert(p, frame=f)
+
+
+# A join: the same person, in the same pose, at the same spot and size in the frame, before and after; only the world
+# changes. The camera stands `pos` from his feet (metres, world directions: everyone keeps his yaw across a join), looks
+# at `look`, and creeps `go` a frame straight through the dissolve on both sides.
+JOIN = {
+    "ab": dict(f0=SHOTS["b"][2], pos=(0.36, -2.55, 1.38), look=(0.36, 0.0, 1.2), lens=21, go=(0.0, 0.026, 0.0)),  # Spider-Man braced on the sand -> Peter with the flask
+    "bc": dict(f0=SHOTS["c"][2], pos=(0.0, -2.0, 1.6), look=(0.0, 0.0, 1.5), lens=21, go=(0.0, 0.0125, 0.0)),  # the one the owner likes, as it was
+    "cd": dict(f0=SHOTS["d"][2], pos=(-0.5, -2.65, 1.42), look=(-0.45, 0.0, 0.8), lens=21, go=(0.0, -0.02, 0.0)),  # Spider-Man watching Connors -> watching Morbius
+    "df": dict(f0=SHOTS["f"][2], pos=(0.5, -2.9, 1.45), look=(0.5, -0.1, 1.2), lens=24, go=(0.0, 0.015, 0.0)),  # the Lizard and Spider-Man, hands out (from the Lizard's feet)
+    "fg": dict(f0=SHOTS["g"][2], pos=(0.0, -2.0, 1.6), look=(0.0, 0.0, 1.5), lens=21, go=(0.0, -0.018, 0.0)),  # Peter, two hands -> Spider-Man, two hands
+}
+LEAD = 10  # the creep runs on this many frames outside the dissolve
+
+
+def join_at(name, t, at, z, k=1.0):
+    """The joined camera t frames after the dissolve starts: (pos, look, lens) in a set where he stands at `at`, floor z, scale k."""
+    j = JOIN[name]
+    w = lambda p: (at[0] + k * p[0], at[1] + k * p[1], z + k * p[2])
+    return w([a + b * t for a, b in zip(j["pos"], j["go"])]), w(j["look"]), j["lens"]
+
+
+def join(name, side, at, z, k=1.0):
+    """Its two camera keys, for the shot going out or the one coming in."""
+    f0 = JOIN[name]["f0"]
+    return [(f0 + t,) + join_at(name, t, at, z, k) for t in ((-LEAD, FADE) if side == "out" else (0, FADE + LEAD))]
+
+
+# the poses people hold through the joins
+LAB_GAP = (0.9364, -0.3073)  # Spider-Man from the Lizard, metres, in the lab (v8_lab checks it)
+SHORE_MOON = Vector((14.0, 160.0, 26.0))  # and its radius, 5: the same moon hangs in every night window
+
+
+def moon_in(name, at, z, k):
+    """Hang the shore's moon in a set's window: same direction and size from the joined camera."""
+    old = bpy.data.objects.get("moon")
+    if old:
+        bpy.data.objects.remove(old, do_unlink=True)
+    sh = {"ab": (-0.35, 1.5), "df": (-0.75, 1.05)}[name]
+    d = (SHORE_MOON - Vector(join_at(name, 4, sh, 0.1)[0]))
+    p = Vector(join_at(name, 4, at, z, k)[0]) + d
+    return kit.ball((p.x, p.z, -p.y), (5.0, 5.0, 5.0), kit.emissive("moon-v8", "#F4F0DE", 7), name="moon")
+
+
+GUARD_YAW = 58
+
+
+def sp_guard(sp, at, f):
+    """Three quarters to us, braced, the left hand up before his face: a guard on the sand, a flask in the room."""
+    P = stand(sp, at, GUARD_YAW, wide=1.1, step=-0.1)
+    P["spine"], P["chest"] = (-2 + 1.2 * math.sin(f / 30 * 2 * math.pi * 0.3), 0, 0), (0, 0, 0)
+    P["neck"], P["head"] = (-2, 8, 0), (-4, 13, 0)  # his eyes on what is in front of that hand
+    P.update(arm("L", 72, 14, 0, 100, 0))
+    P.update(arm("R", 14, 14, 0, 44, 0))
+    P.update(fingers("L", **HANDS["grip"]))
+    P.update(fingers("R", **HANDS["fist"]))
+    return P
+
+
+def sp_watch(sp, at, f):
+    """Half turned to whatever is at his right hand side, head down to it, leaning away a little."""
+    P = stand(sp, at, -40)
+    P["spine"], P["chest"] = (-6 + 1.2 * math.sin(f / 30 * 2 * math.pi * 0.3), 0, 0), (-2, 0, 0)
+    P["neck"], P["head"] = (6, -12, 0), (9, -18, 4)
+    for tag in TAGS:
+        for side in "LR":
+            P.update(arm(side, *SP["rest"][tag], tag=tag))
+            P.update(fingers(side, **HANDS["relax"], tag=tag))
+    return P
+
+
+GIVE_SP = (40, 6, 0, 62, 0)  # his left hand held out (the flask)
+GIVE_LZ = (60, 4, -16, 56, 42)  # the Lizard's right claw out over it (the dropper)
+
+
+def lz_give(lz, at, f):
+    P = stand(lz, at, 70, wide=1.1)
+    P.update(arm("R", *GIVE_LZ))
+    P.update(arm("L", 8, 16, 0, 22, 0))
+    P.update(fingers("R", **HANDS["grip"]))
+    P.update(fingers("L", **HANDS["relax"]))
+    P["spine"] = (14 + 1.2 * math.sin(f / 30 * 2 * math.pi * 0.27), 0, 0)
+    P["neck"], P["head"] = (14 * 0.4, 0, 0), (14 * 0.6, 0, 0)
+    for i in range(6):
+        P[f"tail{i}"] = (3 * math.sin(f * 0.08 + i * 0.5), 0, 5 * math.sin(f * 0.1) * (i + 1) / 6 + 14)
+    return P
+
+
+def sp_give(sp, at, f):
+    P = stand(sp, at, -70)
+    P.update(arm("L", *GIVE_SP))
+    P.update(fingers("L", **HANDS["grip"]))
+    for tag in TAGS:
+        for side in "LR":
+            if tag or side == "R":
+                P.update(arm(side, *SP["rest"][tag], tag=tag))
+                P.update(fingers(side, **HANDS["open" if tag else "relax"], tag=tag))
+    P["spine"] = (1.2 * math.sin(f / 30 * 2 * math.pi * 0.3), 0, 0)
+    P["neck"], P["head"] = (18 * 0.4, 0, 0), (18 * 0.6, 0, 0)
+    return P
+
+
+def sp_hands(sp, at, f):
+    """Facing us, two hands up before him, looking at them."""
+    P = stand(sp, at, 0)
+    P["spine"] = (4 + 1.2 * math.sin(f / 30 * 2 * math.pi * 0.3), 0, 0)
+    P["neck"], P["head"] = (22 * 0.4, 0, 0), (22 * 0.6, 0, 0)
+    for side in "LR":
+        P.update(arm(side, *SP["look"][""]))
+        w = 0.5 + 0.5 * math.sin(f * 0.5 + (0.8 if side == "L" else 0))
+        P.update(fingers(side, c=0.1 + 0.5 * w, s=0.8 * (1 - w), t=0.7))
+        for tag in ("2", "3"):
+            P.update(arm(side, *SP["rest"][tag], tag=tag))
+            P.update(fingers(side, **HANDS["relax"], tag=tag))
+    return P

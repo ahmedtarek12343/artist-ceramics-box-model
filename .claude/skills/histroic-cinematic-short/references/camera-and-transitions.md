@@ -141,6 +141,26 @@ the place changes.
   (the bite, the eyes turning human), and it gets there by travelling in, not by a cut.
 - One clear action at a time, while the other one reacts. Two things at once is what they called "so chaotic".
 
+## Calm camera, joins that match (the owner's notes on preview v7, December 15, 2026)
+
+Their words: "the camera movemetns arent smooth and they are little harsh or intense also transitions arent seamless
+enough onlt the one when peter went to conors house is good also work on camera moving and make it cinematic". This
+wins over "the camera almost never stops" and "long flying takes" above: it drifts, it does not fly.
+
+- One slow move a place, with one reason: in on a face, back to show who else is there, along with a thrown man. The
+  move starts and stops over about a second. Between beats it only creeps.
+- Dolly, do not zoom: the lens stays near 21 mm (24 for a close-up).
+- It is measured, not guessed: `blender/arms/probes/cam_report.py` on every shot. What the camera looks at moves at most
+  about 1.5% of the frame height a frame and grows or shrinks at most about 2.5% a frame. (v7 reached 20% and 19%.)
+- The people do the fast things; the camera stays calm while they do. Someone thrown or running stays in the frame.
+- **Every change of place is a join like the liked one**: the same person at the same spot in the frame, the same size,
+  the same pose, facing the same way, lit from the same side, the moon in the same place in the sky, and the camera
+  creeping at the same speed on both sides. Only the world behind changes. Two people can carry it too (the Lizard and
+  Spider-Man, hands held out), or one stays and the one beside him changes (Connors, then Morbius).
+- Never dissolve between two different shapes, or while the camera is still in a big move.
+- A window behind someone beats a dark wall: film a night room toward its window, moon and lamp in the picture.
+- Choose the angle of a close-up from tests (`probes/trycam.py`): a bite needs both faces and the fangs in view.
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by

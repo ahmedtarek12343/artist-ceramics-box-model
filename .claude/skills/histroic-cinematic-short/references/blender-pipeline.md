@@ -202,3 +202,15 @@ its bone rigidly. Check every walk from the side for legs through cloth.
   his chest or jaw or stops a quarter of a metre short. Use a sag and two visible marks instead.
 - Both bodies of a contact stand on one level: the sand slopes, so take the ground height of one of them for both.
 - A fixed yaw and a metre of clear floor keep a tail out of the furniture.
+
+### The gliding camera and the joins (preview v8, December 2026)
+
+- `v4common.Glide` replaces `Camera`. The old one slowed down and sped up again at every key, which is what felt harsh.
+  Glide joins the keys at an even speed (the distance by even percents, not metres) and averages the whole path over
+  about a second. The ends of a shot stay exactly on their keys, still moving, so a dissolve carries on.
+- `v4common.JOIN` holds one camera for each change of place, in metres from a person's feet, used by both shots
+  (`join(name, "out"|"in", his place, floor height, set scale)`). The poses held through a join are shared as well
+  (`sp_guard`, `sp_watch`, `sp_give`, `lz_give`, `sp_hands`), and `moon_in` hangs the shore's moon in a window.
+- Two people in a join need the same gap between them in both sets (`LAB_GAP`; `v8_lab` stops with an error if not).
+- Check with `probes/cam_report.py` (speed), then lay both sides of every join next to each other and look.
+- Window panes rendered as grey paper and hid the sky and the moon: leave them out at night.
