@@ -107,8 +107,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - One place, one take (the owner, December 2026, sent back preview v6): never a cut per blow. They called it "just
   frames like a slideshow". A fight runs in front of one travelling camera that follows a thing (a web, a thrown man);
   a cut or dissolve is for a change of place. Simple and engaging beats hard: webs can do the work.
-- Calm, cinematic camera (the owner, December 15, 2026, sent back preview v7: "little harsh or intense"): one slow move
-  a place, near one lens, measured with `blender/arms/probes/cam_report.py`. Every change of place is a join like
+- A travelling camera, close to the characters, without jerks (the owner, December 15, 2026: v7 was "little harsh or
+  intense", v8 was "just stationary ... make it like preview 7 and just make camera moves little closer"). Preview v9 is
+  the model; measure with `blender/arms/probes/cam_report.py`. Every change of place is a join like
   Peter's room to Connors' porch: same person, same spot, size and pose on both sides; only the world changes.
 - Everyone in a shot wants something you can name; nobody just moves around. Nobody teleports: a thrown body is seen
   the whole way. A body change (Connors to Lizard) is calm, hand on hand, never a shaking head. What an event changed

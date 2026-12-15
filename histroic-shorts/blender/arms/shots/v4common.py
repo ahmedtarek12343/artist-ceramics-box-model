@@ -753,10 +753,10 @@ def join_at(name, t, at, z, k=1.0):
     return w([a + b * t for a, b in zip(j["pos"], j["go"])]), w(j["look"]), j["lens"]
 
 
-def join(name, side, at, z, k=1.0):
+def join(name, side, at, z, k=1.0, lead=LEAD):
     """Its two camera keys, for the shot going out or the one coming in."""
     f0 = JOIN[name]["f0"]
-    return [(f0 + t,) + join_at(name, t, at, z, k) for t in ((-LEAD, FADE) if side == "out" else (0, FADE + LEAD))]
+    return [(f0 + t,) + join_at(name, t, at, z, k) for t in ((-lead, FADE) if side == "out" else (0, FADE + lead))]
 
 
 # the poses people hold through the joins
@@ -846,3 +846,12 @@ def sp_hands(sp, at, f):
             P.update(arm(side, *SP["rest"][tag], tag=tag))
             P.update(fingers(side, **HANDS["relax"], tag=tag))
     return P
+
+
+# ------------------------------------------------------------------ v9 (the owner, December 15, 2026, on v8: "camera is just stationary ... make it
+# like preview 7 and just make camera moves little closer to characters"): v7's travelling moves, closer, on Glide; v8's joins, moving more
+JOIN9 = {
+    "ab": dict(JOIN["ab"], pos=(0.3, -2.15, 1.44), look=(0.3, 0.0, 1.28), go=(-0.006, 0.034, 0.0)),
+    "cd": dict(JOIN["cd"], pos=(-0.6, -2.55, 1.4), look=(-0.54, 0.0, 0.72), go=(0.012, 0.012, -0.004)),
+    "df": dict(JOIN["df"], pos=(0.5, -2.85, 1.45), go=(0.004, 0.03, 0.0)),
+}
