@@ -46,7 +46,7 @@ hard = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in own an
 sc = bpy.context.scene
 bodies = [ch for ch in chars if ch.name != "flask"]
 _ink(bodies, False)
-sc.frame_set(frames[0])
+sc.frame_set(int(frames[0]))
 dg = bpy.context.evaluated_depsgraph_get()
 ST, so = _bvh(hard, dg)
 bad, prev, vel = 0, {}, {}

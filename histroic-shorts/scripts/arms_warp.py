@@ -11,7 +11,10 @@ cues = lambda name: json.load(open(os.path.join(ROOT, "src", "data", name), enco
 OLD, NEW = cues("arms.v7.timeline.json"), cues("arms.timeline.json")
 SOFT = 12.0  # frames: the speed changes over this long, so no beat visibly speeds up or brakes
 FADE = 8
-CUTS = [OLD["but"]]  # hard cuts in v7 (Peter's room): never a moment in between two sides of one
+# never a moment in between v7 frames c - 1 and c: the hard cut in Peter's room, and the frames where a hand snaps on or
+# off what it holds (the flask, the Lizard's arm) and would pass through it on the way (found by clash_check.py shot=)
+CUTS = [OLD["drank"] - 5, OLD["formula"] + 14, OLD["but"], OLD["bit"] + 4, OLD["bit"] + 25]
+EASE = 5  # frames: the neighbours share the small shift, so the camera does not hitch
 
 
 def _shots(c):
@@ -33,7 +36,14 @@ def _curve():
     r = int(3 * SOFT)
     bell = [math.exp(-0.5 * (k / SOFT) ** 2) for k in range(-r, r + 1)]
     at = lambda i: 2 * raw[0] - raw[-i] if i < 0 else 2 * raw[-1] - raw[2 * END - i] if i > END else raw[i]  # both ends stay put: the loop
-    return [sum(w * at(f + k) for k, w in zip(range(-r, r + 1), bell)) / sum(bell) for f in range(END + 1)]
+    out = [sum(w * at(f + k) for k, w in zip(range(-r, r + 1), bell)) / sum(bell) for f in range(END + 1)]
+    for c in CUTS:  # the last frame before it lands on c - 1, the next one on c, their neighbours sharing the shift
+        before = [f for f in range(END + 1) if out[f] < c - 0.5]
+        after = [f for f in range(END + 1) if out[f] >= c - 0.5]
+        for f0, step, d in ((before[-1], -1, c - 1 - out[before[-1]]), (after[0], 1, c - out[after[0]])):
+            for k in range(EASE):
+                out[f0 + step * k] += d * (1 - k / EASE)
+    return out
 
 
 W = _curve()
@@ -45,10 +55,7 @@ def warp(f, sid=None):
     if sid:
         _, a, b = SHOTS_V7[sid]
         x = min(max(x, a), b)
-    for c in CUTS:
-        if c - 1 < x < c:
-            x = float(round(x))
-    return x
+    return float(round(x)) if abs(x - round(x)) < 1e-6 else x
 
 
 def unwarp(x):
@@ -64,6 +71,7 @@ if __name__ == "__main__":
     print(f"speed {min(speed):.2f}x at {speed.index(min(speed))} .. {max(speed):.2f}x at {speed.index(max(speed))}; change of speed a frame at most {max(abs(b - a) for a, b in zip(speed, speed[1:])):.3f}")
     assert min(speed) > 0.5 and max(speed) < 1.5, "a stretch runs too slow or too fast: this reading needs its own staging there"
     assert max(abs(v) for v in off.values()) < 5, "a beat lands more than 5 frames off its word"
+    assert not any(c - 1 < warp(f) < c for c in CUTS for f in range(END + 1)), "a frame falls inside a cut"
     assert abs(W[0]) < 1e-6 and abs(W[END] - OLD["end"]) < 1e-6
     for sid, (s, a, b) in SHOTS.items():
         print(f"shot {sid} {s}: {a}-{b} <- v7 {warp(a, sid):.1f}-{warp(b, sid):.1f} of {SHOTS_V7[sid][1]}-{SHOTS_V7[sid][2]}")
