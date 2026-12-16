@@ -2,7 +2,7 @@
  "title": "The cure for Spider-Man's six arms",
  "version": 4,
  "tempo": 1.0,
- "maxPause": 0.35,
+ "maxPause": 0.17,
  "characterVoiceFx": false,
  "voice": "script/arms-vo.mp3, sent by the owner December 16, 2026",
  "lines": [

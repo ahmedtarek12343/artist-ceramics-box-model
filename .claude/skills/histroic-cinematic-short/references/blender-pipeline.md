@@ -214,6 +214,19 @@ and bend time (`scripts/arms_warp.py`): each new frame shows the moment of the k
 3. `make_audio.py` moves the effects the same way; `v4_stills.py` and `clash_check.py` take `shot=<a..g>` and read the
    new recording's frame numbers. A hard cut goes in `CUTS`, so no frame falls between its two sides.
 4. Check stills against the kept film's own frames: where the times line up they are the same picture.
+5. The shot scripts read the cues they were staged to (`arms.v7.timeline.json`, in `v4common.py`), so a rebuild of a set
+   gives the same film; only `arms_warp.py` and the compositor read the new recording's cues.
+
+### A new camera on built sets, without a rebuild (v10, December 16, 2026)
+
+- `probes/cam_dump.py` writes a built set's camera and everyone's head, chest and feet on every frame.
+- `scripts/arms_cam.py <dump dir>` pieces each shot's path together from those dumps (`PIECES`: the kept film's framings in
+  the middle, the matched joins at both ends), puts the speed limit on it and writes `src/data/arms.camera.json`. It prints
+  each shot's speeds and, with `-v`, where every head is in the picture.
+- `v4_stills.py ... shot=<id> cam=src/data/arms.camera.json` renders with that camera; `pct=` sets the size, `swell=` grows
+  a character through a crossfade.
+- v10 is v9's built sets (v7's acting with a join pose at each end of a shot) filmed with v7's path under the limit:
+  `out/arms/v10/render_low.sh`. A frame where a prop reaches a body (the flask at his lips) goes in `CUTS` like a hand.
 
 ### The gliding camera and the joins (preview v8, December 2026)
 

@@ -111,6 +111,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   redone closer and smoother) were both turned down, so v7 is the camera to start from: travelling the whole time. A
   camera note means small changes to the version they have, never a rebuilt camera. Every change of place is a join like
   Peter's room to Connors' porch: same person, same spot, size and pose on both sides; only the world changes.
+- On v7 with their voice (December 16, 2026): "it's good but camera moves a little harsh bro and sometimes move too fast
+  can u fix that without making stay still the whole clip also some transitions aren't seamlessly and don't make sense",
+  and "make pacing slightly faster". So: keep the kept version's path and put a speed limit on it
+  (`scripts/arms_cam.py`), never a new camera; a faster pace comes from shorter pauses in the voice, never a sped-up line.
 - Everyone in a shot wants something you can name; nobody just moves around. Nobody teleports: a thrown body is seen
   the whole way. A body change (Connors to Lizard) is calm, hand on hand, never a shaking head. What an event changed
   (the bite gave Connors his mind, not his body) must be visible on him.

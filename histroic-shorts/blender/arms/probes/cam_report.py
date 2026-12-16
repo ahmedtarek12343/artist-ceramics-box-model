@@ -1,18 +1,24 @@
 # How hard the camera works, every frame: what the viewer feels, not metres.
-#   blender -b X.blend -P blender/arms/probes/cam_report.py -- f0-f1 [f0-f1 ...]
+#   blender -b X.blend -P blender/arms/probes/cam_report.py -- f0-f1 [f0-f1 ...] [shot=<a..g>]
+# shot=: the frames are the new recording's (scripts/arms_warp.py)
 # slide: how far a point at the focus distance moves across the frame, in % of the frame's height
 # swing: the same for the far background (pure rotation)      grow: how much bigger or smaller it gets, in %
 # jolt:  the change of slide from one frame to the next (a camera that starts, stops or turns suddenly)
-import math, sys
+import math, os, sys
 import bpy
 from mathutils import Vector
 sc = bpy.context.scene
 cam = sc.camera
 rows = []
+sid = next((o[5:] for o in sys.argv if o.startswith("shot=")), None)
+if sid:
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "scripts"))
+    from arms_warp import warp
 
 
 def at(f):
-    sc.frame_set(f)
+    x = warp(f, sid) if sid else f
+    sc.frame_set(int(x // 1), subframe=x % 1)
     M = cam.matrix_world.copy()
     return M, cam.data.lens, cam.data.dof.focus_distance
 
@@ -22,7 +28,7 @@ def proj(M, lens, p):
     return Vector((q.x, q.y)) / -q.z * lens / cam.data.sensor_height, -q.z
 
 
-for a in sys.argv[sys.argv.index("--") + 1:]:
+for a in [o for o in sys.argv[sys.argv.index("--") + 1:] if "=" not in o]:
     f0, f1 = map(int, a.split("-"))
     out, last = [], None
     for f in range(f0, f1):

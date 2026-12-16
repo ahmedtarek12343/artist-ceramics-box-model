@@ -11,9 +11,9 @@ cues = lambda name: json.load(open(os.path.join(ROOT, "src", "data", name), enco
 OLD, NEW = cues("arms.v7.timeline.json"), cues("arms.timeline.json")
 SOFT = 12.0  # frames: the speed changes over this long, so no beat visibly speeds up or brakes
 FADE = 8
-# never a moment in between v7 frames c - 1 and c: the hard cut in Peter's room, and the frames where a hand snaps on or
-# off what it holds (the flask, the Lizard's arm) and would pass through it on the way (found by clash_check.py shot=)
-CUTS = [OLD["drank"] - 5, OLD["formula"] + 14, OLD["but"], OLD["bit"] + 4, OLD["bit"] + 25]
+# never a moment in between v7 frames c - 1 and c: the frames where a hand snaps on or off what it holds, or the flask
+# comes to his lips (the flask, the Lizard's arm), and would pass through it on the way (found by clash_check.py shot=)
+CUTS = [OLD["drank"] - 5, OLD["drank"] + 2, OLD["formula"] + 14, OLD["bit"] + 4, OLD["bit"] + 25]
 EASE = 5  # frames: the neighbours share the small shift, so the camera does not hitch
 
 

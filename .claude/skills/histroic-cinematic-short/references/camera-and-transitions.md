@@ -167,6 +167,27 @@ did not say what was wrong with v9. Next time, change only the moments a note na
 - A window behind someone beats a dark wall: film a night room toward its window, moon and lamp in the picture.
 - Choose the angle of a close-up from tests (`probes/trycam.py`): a bite needs both faces and the fangs in view.
 
+### v10: the kept camera with a speed limit (the owner on v7 with their voice, December 16, 2026)
+
+Their words: "Look it's good but camera moves a little harsh bro and sometimes move too fast can u fix that without making
+stay still the whole clip also some transitions aren't seamlessly and don't make sense u feel ?", then "Also can u make
+pacing slightly faster".
+
+- **Too fast has a number.** In v7 the subject crossed up to 18% of the picture's height in one frame and grew up to 20%
+  in one frame. v10 keeps v7's path and lets nothing go past about 2.5% across and 5% growth a frame, with the change of
+  speed under 0.25 a frame. The camera still travels the whole time: check that the calmest second of each shot still
+  moves (the script prints it).
+- The limit is put on the path they kept (`scripts/arms_cam.py`): calm stretches stay as they were, only a stretch over
+  the limit lets go and flows between its neighbours. Where the flow leaves someone outside the picture, the camera turns
+  to keep his head in (`AIM`). Look at stills of every shot afterwards: a smoothed path can pass through a porch post.
+- **A transition that "doesn't make sense" is one where the picture changes for no reason the viewer can name**: a
+  dissolve from one shape to a different one, a crane up to an empty sky, a hard cut inside one room. Each is replaced by
+  a join (above), and the room is one take.
+- A body change is a join too: Connors swells to the Lizard's size from his feet while he melts into him
+  (`v4_stills.py swell=`), so the outline grows instead of jumping.
+- **A slightly faster pace**: shorten the pauses between phrases (`maxPause` in `script/<id>.json`, 0.35 to 0.17 took
+  1.3 seconds out of 32). Never speed up a spoken line.
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by

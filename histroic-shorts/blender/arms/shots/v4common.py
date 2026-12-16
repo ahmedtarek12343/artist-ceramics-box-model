@@ -1,6 +1,7 @@
 # Shared by the v4 shot scripts (the whole six-arms Short in 3D): the cue frames, the shot table, a travelling camera
 # with cuts, character visibility per shot, growing arms, props held in hands, and the face/mood helpers.
-# Every story beat is a cue from src/data/arms.timeline.json, so a new recording re-times the film.
+# Every story beat is a cue of the recording the sets were staged to (src/data/arms.v7.timeline.json); a newer recording
+# re-times the built film instead (scripts/arms_warp.py).
 import json, math, os
 import bpy
 from mathutils import Vector, Matrix
@@ -8,7 +9,7 @@ from cast3d import keyed, ease, back, clamp, lerp, arm, fingers, HANDS, armkeys,
 import kit
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
-C = json.load(open(os.path.join(ROOT, "src", "data", "arms.timeline.json")))["cues"]
+C = json.load(open(os.path.join(ROOT, "src", "data", "arms.v7.timeline.json")))["cues"]
 FADE = 8  # frames of each dissolve
 SWAP = (C["full"] - 2, C["lizard2"])  # Connors melts into the Lizard: rendered both ways, crossfaded
 
