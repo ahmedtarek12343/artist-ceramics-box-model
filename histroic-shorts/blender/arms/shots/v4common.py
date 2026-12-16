@@ -617,7 +617,7 @@ def clash(chars, frames, selfs=(), log="CLASH", ignore=()):
     out = {}
     try:
         for f in frames:
-            sc.frame_set(f)
+            sc.frame_set(int(f // 1), subframe=f % 1)
             dg = bpy.context.evaluated_depsgraph_get()
             live = [ch for ch in chars if ch.rig.ob.matrix_world.to_scale().x > 0.01]
             trees = {ch.name: _bvh(_parts(ch), dg) for ch in live}

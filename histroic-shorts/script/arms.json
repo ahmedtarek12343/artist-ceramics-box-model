@@ -4,7 +4,7 @@
  "tempo": 1.0,
  "maxPause": 0.35,
  "characterVoiceFx": false,
- "placeholderVoice": "kokoro am_michael (until the owner records it)",
+ "voice": "script/arms-vo.mp3, sent by the owner December 16, 2026",
  "lines": [
   {
    "speaker": "narrator",

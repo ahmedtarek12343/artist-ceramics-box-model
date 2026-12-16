@@ -203,6 +203,18 @@ its bone rigidly. Check every walk from the side for legs through cloth.
 - Both bodies of a contact stand on one level: the sand slopes, so take the ground height of one of them for both.
 - A fixed yaw and a metre of clear floor keep a tail out of the furniture.
 
+### Putting a new recording on a film the owner already kept (December 16, 2026)
+
+Do not rebuild the shots: a rebuild moves poses and cameras and brings back clashes. Leave the built `.blend` files alone
+and bend time (`scripts/arms_warp.py`): each new frame shows the moment of the kept film that belongs to its word.
+
+1. Freeze the old timing (`src/data/arms.v7.timeline.json`), then `python scripts/use_vo.py <recording> --video arms`.
+2. `python scripts/arms_warp.py` says how far each beat lands from its word and how fast each stretch runs. It stops with
+   an error past 5 frames or outside 0.5x to 1.5x: then that stretch does need its own staging.
+3. `make_audio.py` moves the effects the same way; `v4_stills.py` and `clash_check.py` take `shot=<a..g>` and read the
+   new recording's frame numbers. A hard cut goes in `CUTS`, so no frame falls between its two sides.
+4. Check stills against the kept film's own frames: where the times line up they are the same picture.
+
 ### The gliding camera and the joins (preview v8, December 2026)
 
 - `v4common.Glide` replaces `Camera`. The old one slowed down and sped up again at every key, which is what felt harsh.
@@ -215,5 +227,6 @@ its bone rigidly. Check every walk from the side for legs through cloth.
 - Check with `probes/cam_report.py` (speed), then lay both sides of every join next to each other and look.
 - The owner kept preview v7, filmed with the older `Camera`, over v8 (`Glide`, soft 8.0) and v9 (`Glide`, soft 5.0, more
   keys, closer). Start a camera from the v7 shot files, not from `Glide`.
-- The film to finish is v7: `out/arms/v7/{shore,beach,lab}` plus `out/arms/v6/room` (the room did not change in v7).
+- The film to finish is v7: `out/arms/v7/{shore,beach,lab}` plus `out/arms/v6/room` (the room did not change in v7), on the
+  owner's recording through `scripts/arms_warp.py` (above; `out/arms/v7voice/render_low.sh` renders it).
 - Window panes rendered as grey paper and hid the sky and the moon: leave them out at night.

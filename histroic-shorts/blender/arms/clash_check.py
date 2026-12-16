@@ -1,7 +1,8 @@
 # Run the checks on a built set, every frame: bodies passing through bodies, bodies passing through the SET (benches,
 # walls, posts: the owner saw the Lizard inside the lab's props in v6, which the old check never looked at), and
 # teleports: a body that jumps between two frames faster than its neighbours' speed explains.
-#   blender -b out/arms/v5/shore/shore.blend -P blender/arms/clash_check.py -- 0-112,414-714 [step]
+#   blender -b out/arms/v5/shore/shore.blend -P blender/arms/clash_check.py -- 0-112,414-714 [step] [shot=<a..g>]
+# shot=: the frames are the new recording's; each is checked at the v7 moment shown there (scripts/arms_warp.py)
 import os, re, sys, types
 import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -14,6 +15,12 @@ frames = []
 for r in argv[0].split(","):
     a, b = (r.split("-") + [r])[:2]
     frames += list(range(int(a), int(b) + 1, step))
+nums = frames[:]
+for o in argv:
+    if o.startswith("shot="):
+        sys.path.insert(0, os.path.join(HERE, "..", "..", "scripts"))
+        from arms_warp import warp
+        frames = [warp(f, o[5:]) for f in frames]
 chars = []
 for ob in bpy.data.objects:
     if ob.type == "ARMATURE":
@@ -43,8 +50,8 @@ sc.frame_set(frames[0])
 dg = bpy.context.evaluated_depsgraph_get()
 ST, so = _bvh(hard, dg)
 bad, prev, vel = 0, {}, {}
-for f in frames:
-    sc.frame_set(f)
+for n, f in zip(nums, frames):  # n: the frame's own number
+    sc.frame_set(int(f // 1), subframe=f % 1)
     dg = bpy.context.evaluated_depsgraph_get()
     live = [ch for ch in bodies if ch.rig.ob.matrix_world.to_scale().x > 0.01]
     for ch in live:
@@ -55,14 +62,14 @@ for f in frames:
             what[k] = what.get(k, 0) + 1
         if what:
             bad += 1
-            print(f"SETCLASH {f}: " + "  ".join(f"{a}/{b}:{n}" for (a, b), n in sorted(what.items(), key=lambda t: -t[1])[:4]))
+            print(f"SETCLASH {n}: " + "  ".join(f"{a}/{b}:{n}" for (a, b), n in sorted(what.items(), key=lambda t: -t[1])[:4]))
     if step == 1:
         for ch in live:  # teleports: the chest's step against the steps before and after it
             p = ch.rig.ob.matrix_world @ ch.rig.ob.pose.bones["chest"].head
-            if ch.name in prev and prev[ch.name][0] == f - 1:
+            if ch.name in prev and prev[ch.name][0] == n - 1:
                 v = (p - prev[ch.name][1]).length / ch.rig.ob.matrix_world.to_scale().x
-                vel.setdefault(ch.name, {})[f] = v
-            prev[ch.name] = (f, p)
+                vel.setdefault(ch.name, {})[n] = v
+            prev[ch.name] = (n, p)
 print(f"SETCLASH total: {bad} character-frames of {len(frames)}")
 jumps = 0
 for nm, V in vel.items():

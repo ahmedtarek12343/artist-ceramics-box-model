@@ -21,7 +21,11 @@ def cues(wf, st, L, FPS, x):
 def audio(C, FPS):
     """One quiet sound per thing that visibly happens; music that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
-    # the frames of the v7 staging (blender/arms/shots/v7_*.py)
+    # the frames of the v7 staging (blender/arms/shots/v7_*.py), then moved to where the new recording shows them
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+    from arms_warp import OLD, unwarp
+    C = OLD
     effects = [
         ("thwip", 3, .3, -0.2),                        # his webs shoot out
         ("stamp", 10, .22, 0.1),                       # they go taut
@@ -42,6 +46,7 @@ def audio(C, FPS):
         ("squelch", C["came"] + 24, .22, 0.1),         # then the second
         ("squelch", C["six2"] + 2, .25, 0.0),          # "six arms?": they burst back out
     ]
+    effects = [(e[0], unwarp(e[1]), *e[2:]) for e in effects]
 
     def section(t):
         if t < S["drink"]: return (0.9, "drive", 0.45)     # the fight at frame 0
