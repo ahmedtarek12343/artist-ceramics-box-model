@@ -220,6 +220,8 @@ def human_face(ch, skin, iris, brow_col, hair_col, hair="part", fangs=False, eye
         "grin": [[(-0.046, 0.012), (-0.02, -0.004), (0.02, -0.004), (0.046, 0.012), (0.02, -0.026), (-0.02, -0.026)]],
         "grit": [[(-0.042, 0.006), (0.042, 0.006), (0.036, -0.018), (-0.036, -0.018)]],
     }
+    if fangs:  # the jaw dropped and the fangs out long, for the moment before he bites (the owner: "showing the two teeth")
+        shapes["bite"] = [[(-0.046, 0.012), (0.046, 0.012), (0.036, -0.044), (0, -0.058), (-0.036, -0.044)]]
     ch.mouths = {}
     for k, polys in shapes.items():
         objs = []
@@ -228,18 +230,19 @@ def human_face(ch, skin, iris, brow_col, hair_col, hair="part", fangs=False, eye
             objs += ch.draw(f"m-{k}{i}", "mouth", P, lip, 1.0, off=0.005)
             if not closed_line:
                 # teeth along the top, a tongue low
-                if k in ("open", "shout", "grin", "grit"):
+                if k in ("open", "shout", "grin", "grit", "bite"):
                     top = max(y for _, y in P)
                     w = max(x for x, _ in P) * 0.8
                     objs += ch.draw(f"m-{k}t", "mouth", [(-w, top - 0.002), (w, top - 0.002), (w * 0.92, top - 0.011), (-w * 0.92, top - 0.011)], "#F4F0E6", 1.0, off=0.0065)
                 if k in ("grit",):
                     objs += ch.draw(f"m-{k}b", "mouth", [(-0.034, -0.008), (0.034, -0.008), (0.032, -0.016), (-0.032, -0.016)], "#F4F0E6", 1.0, off=0.0065)
-                if k in ("open", "shout"):
-                    objs += ch.draw(f"m-{k}g", "mouth", ellipse2d(0, -0.024 if k == "shout" else -0.016, 0.016, 0.007, 10), "#C0505A", 1.0, off=0.006)
-                if fangs and k in ("open", "shout", "grin", "grit"):
+                if k in ("open", "shout", "bite"):
+                    objs += ch.draw(f"m-{k}g", "mouth", ellipse2d(0, {"shout": -0.024, "bite": -0.04}.get(k, -0.016), 0.016, 0.007, 10), "#C0505A", 1.0, off=0.006)
+                if fangs and k in ("open", "shout", "grin", "grit", "bite"):
                     top = max(y for _, y in P) - 0.006
+                    a, b, long = (0.013, 0.03, 0.042) if k == "bite" else (0.016, 0.026, 0.02)
                     for s in (1, -1):
-                        objs += ch.draw(f"m-{k}f{s}", "mouth", [(s * 0.016, top), (s * 0.026, top), (s * 0.021, top - 0.02)], "#FFFFFF", 1.0, off=0.0075)
+                        objs += ch.draw(f"m-{k}f{s}", "mouth", [(s * a, top), (s * b, top), (s * (a + b) / 2, top - long)], "#FFFFFF", 1.0, off=0.0075)
         ch.mouths[k] = objs
     if fangs:  # with the mouth shut the fangs still show over the lip
         ch.mouths["line"] += sum((ch.draw(f"m-fangc{s}", "mouth", [(s * 0.012, 0.0), (s * 0.02, 0.0), (s * 0.016, -0.014)], "#FFFFFF", 1.0, off=0.007) for s in (1, -1)), [])

@@ -188,6 +188,22 @@ pacing slightly faster".
 - **A slightly faster pace**: shorten the pauses between phrases (`maxPause` in `script/<id>.json`, 0.35 to 0.17 took
   1.3 seconds out of 32). Never speed up a spoken line.
 
+### v11: a zoom on the beat (the owner on v10, December 16, 2026)
+
+They found v10 "still and boring" and the bite "weak": "I want the bite to be close camera zoom showing the two teeth
+and his neck".
+
+- The speed limit is for travelling between beats. The beat itself gets a zoom that is over the limit on purpose: a hold
+  marked `HARD` in `scripts/arms_cam.py` is never loosened, so the camera is on the fangs when they are bared.
+- Zoom with the LENS from a metre and a half away (20 mm to 64 mm), not by flying in. Half a metre from a body that is
+  turning, the camera went through its jaw, its coat and its tail for a second of green and white frames.
+- Get there in steps that each show something: everyone (the swipe), the one about to be bitten alone, looking the
+  wrong way, with room over his shoulder (where the other one comes up), then the mouth. A straight zoom from the wide
+  to the mouth spent its middle on the back of a coat.
+- Aim the close-up at where the action will be, so the strike comes down INTO the frame; do not chase it.
+- Pull back in time for whoever is thrown to be seen the whole way: the next hold is a two-shot (the bitten one near,
+  the thrown one going away behind him), not the close-up held on.
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by

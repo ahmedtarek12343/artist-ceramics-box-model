@@ -228,6 +228,20 @@ and bend time (`scripts/arms_warp.py`): each new frame shows the moment of the k
 - v10 is v9's built sets (v7's acting with a join pose at each end of a shot) filmed with v7's path under the limit:
   `out/arms/v10/render_low.sh`. A frame where a prop reaches a body (the flask at his lips) goes in `CUTS` like a hand.
 
+### A bite that reads (v11, December 16, 2026)
+
+- The faces are flat shapes on the head. A mouth pressed onto a shoulder points at the ground and is seen edge-on from
+  everywhere, so the teeth are shown BEFORE they go in: the biter comes up behind the shoulder and holds there for a
+  third of a second, leaning back, mouth open, face to the camera (`v11_shore.py`, `FANG`), then strikes in three frames.
+- Fangs one centimetre wide do not read even in close-up. Morbius has a `"bite"` mouth (`cast_arms.human_face`): the jaw
+  dropped, the fangs twice as long. Use it only for a bite.
+- The one bitten takes it with his whole body: jaw thrown open, eyes wide, the free claw flung out, the tail lashing,
+  and both bodies dip under the weight and sag while it lasts.
+- A move shared by two bodies in a searched contact pose (the dip) is added AFTER `seq` has melted each one's moves
+  together, the same number on the same frame for both. Added inside one move, it faded in over the melt for one body
+  only, and for two frames one was five centimetres inside the other.
+- When a contact's timing moves, move its guard in `scripts/arms_warp.py` `CUTS` too (the frame a hand snaps on).
+
 ### The gliding camera and the joins (preview v8, December 2026)
 
 - `v4common.Glide` replaces `Camera`. The old one slowed down and sped up again at every key, which is what felt harsh.

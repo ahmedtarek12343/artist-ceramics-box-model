@@ -115,6 +115,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   can u fix that without making stay still the whole clip also some transitions aren't seamlessly and don't make sense",
   and "make pacing slightly faster". So: keep the kept version's path and put a speed limit on it
   (`scripts/arms_cam.py`), never a new camera; a faster pace comes from shorter pauses in the voice, never a sped-up line.
+- On v10 (December 16, 2026): "when he bit him it's weak", "now it also feel like still and boring", "I want the bite
+  to be close camera zoom showing the two teeth and his neck", and the whole video "could be better": the storytelling
+  "is weird", the scenes, motion blur, camera moves and transitions. So: the speed limit is for the travel between beats,
+  never for the beats. A big beat (a bite, a change, a reveal) gets a fast zoom right onto it, and it is acted big:
+  the fangs are bared and HELD where the camera can see both of them, then the strike, then the one bitten takes it with
+  his whole body. Motion blur is on and strong enough to see (`v4_stills.py blur=0.8`). Ask which scene's story reads
+  wrong before rebuilding scenes on a guess.
 - Everyone in a shot wants something you can name; nobody just moves around. Nobody teleports: a thrown body is seen
   the whole way. A body change (Connors to Lizard) is calm, hand on hand, never a shaking head. What an event changed
   (the bite gave Connors his mind, not his body) must be visible on him.

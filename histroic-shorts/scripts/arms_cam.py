@@ -6,6 +6,9 @@ Each shot's path is pieced together (PIECES), then smoothed only as much as it t
 that stretch is let go of, little by little, and flows between its neighbours instead. Calm stretches stay v7's. The
 dissolve frames are pinned, so both sides of a join stay the same picture.
 
+v11 (the owner on v10: "still and boring", "close camera zoom showing the two teeth and his neck"): the limit is for the
+travel between beats; the bite's framings are HARD holds the limit never loosens, so the camera zooms onto the fangs.
+
     python scripts/arms_cam.py <dump dir> [out.json]     dumps: blender/arms/probes/cam_dump.py on the built sets
 writes src/data/arms.camera.json: {shot: {new frame: [x y z, qw qx qy qz, lens, focus]}} (blender/arms/v4_stills.py cam=)
 """
@@ -16,17 +19,28 @@ from arms_warp import OLD as c, SHOTS, SHOTS_V7, FADE, ROOT, warp
 
 # the limits, a frame, in % of the picture's height: near = the subject, far = the sky behind it, size = its growth,
 # jolt = how much the speed may change from one frame to the next
-LIMIT = dict(near=1.6, far=1.9, size=2.8, jolt=0.14)
+LIMIT = dict(near=2.2, far=2.7, size=3.9, jolt=0.2)  # v10 ran at 1.6 / 1.9 / 2.8 / 0.14 and the owner found it "still and boring"
 SOFT = 6.0  # frames: how long any start, stop or turn takes at the least
 
 # shot: [(source, first v7 frame, last v7 frame, how hard it holds on)], a source being a dump or one (pos, look, lens): the framings the story needs, and what is between
 # two of them flows. A stretch that is over the limit loosens its hold until it is not, the weak ones first.
+# v11, the bite (the owner: "close camera zoom showing the two teeth and his neck"): from the Lizard's front left, where
+# Morbius' open mouth faces us over the shoulder (probes/camtry.py); the neck below it in the same picture, so he strikes
+# down INTO the frame; then closer still while he holds on. Positions read off the built set (morbius-fx-mouth).
+MED = ((-0.6, -0.9, 1.4), (-0.68, 1.2, 1.48), 34)  # the Lizard, turned to us by his own swing, looking the wrong way: the room over his shoulder is where Morbius comes up
+# The camera stays a metre and a half off and the LENS goes in: up close it flew through the Lizard's jaw as he swung round.
+FANGS = ((-0.83, -0.26, 1.44), (-0.55, 1.62, 1.40), 64)  # his mouth, open, both fangs, over the Lizard's neck
+BITE = ((-0.36, -0.34, 1.28), (-0.74, 1.12, 1.31), 50)  # his face in the neck, the Lizard's head thrown round beside it
+BITE2 = ((-0.36, -0.34, 1.28), (-0.74, 1.12, 1.31), 60)
+YANKED = ((-0.36, -0.5, 1.3), (-0.34, 1.2, 1.4), 27)  # out again as the webs haul him off: the Lizard on the left, Morbius going away over the sea on the right, seen the whole way
+HARD = 12.0  # a hold this strong is never let go of: the zoom the owner asked for is over the limit on purpose
 PIECES = {
     "a": [("shore7", 0, 26, 1), (((0.95, 0.5, 1.1), (1.34, 3.2, 1.12), 26), 68, 74, 30), (((0.55, -0.05, 1.2), (0.62, 2.3, 1.28), 23.5), 89, 89, 2), ("shore9", 101, 112, 1)],  # the web fight; his red eyes; Spider-Man braced
     "b": [("room9", 104, 251, 1)],
     "c": [("beach7", 243, 251, 1), (((0.25, -7.9, 4.75), (-0.1, -1.35, 4.2), 20), 303, 307, 8), ("beach7", 356, 386, 4), ("beach9", 411, 422, 1)],  # the house; Connors and his arm; the two of them
-    "d": [("shore9", 414, 425, 1), ("shore7", 452, 464, 2), ("shore7", 500, 582, 1), ("shore9", 614, 632, 30), ("shore9", 648, 658, 4), ("shore9", 680, 698, 8), ("shore9", 716, 728, 2),
-          ("shore9", 756, 772, 1)],  # Morbius in the surf; all of them; the bite; thrown out to sea; the eyes; the claw; the two of them
+    "d": [("shore9", 414, 425, 1), ("shore7", 452, 464, 2), ("shore7", 500, 584, 1), (MED, 594, 597, HARD),
+          (FANGS, 610, 613, HARD), (BITE, 621, 623, HARD), (BITE2, 634, 635, HARD), (YANKED, 647, 661, HARD), ("shore9", 680, 698, 8), ("shore9", 716, 728, 2),
+          ("shore9", 756, 772, 1)],  # Morbius in the surf; all of them; the Lizard alone; the fangs; the bite; thrown out to sea; the eyes; the claw; the two of them
     "f": [("lab9", 764, 794, 2), ("lab7", 826, 862, 2), ("lab9", 873, 884, 1)],  # the drop in the flask; he drinks; the arms go
     "g": [("shore9", 876, 887, 1), ("shore7", c["ask"] + 22, 979, 1)],
 }
@@ -35,7 +49,6 @@ PIECES = {
 # the picture, and how much closer the lens goes there; who None: as it is. Between two of them it turns evenly.
 AIM = {
     "a": [(34, None), (46, "morbius", 0.15, 0.1), (56, "morbius", 0.1, 0.06, 1.08), (64, "morbius", 0.06, 0.09, 1.22), (76, "morbius", 0.04, 0.16, 1.42), (84, "morbius", 0.1, 0.12, 1.22), (91, "morbius", 0.2, 0.08, 1.05), (101, None)],
-    "d": [(596, None), (618, "lizard", -0.2, 0.12), (640, "lizard", -0.21, 0.12), (656, "lizard", -0.24, 0.1), (670, "lizard", -0.16, 0.16), (684, None)],
 }
 
 
@@ -147,7 +160,7 @@ def solve(sid):
         if it % 25 == 24:
             lim = lim * 1.03  # this much happens in too little time: the limit gives a little
         hot = np.convolve(np.r_[np.maximum(over - 1, 0), 0], np.ones(17) / 4, "same")
-        w = np.maximum(w * np.exp(-np.minimum(hot, 0.7)), 1e-9)
+        w = np.where(w >= HARD, w, np.maximum(w * np.exp(-np.minimum(hot, 0.7)), 1e-9))
     if sid in AIM:
         F, keys = dump(NEWEST[SHOTS[sid][0]]), []
         for x, who, *to in AIM[sid]:

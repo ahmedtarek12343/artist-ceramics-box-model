@@ -37,7 +37,7 @@ def audio(C, FPS):
         ("thwip", C["attacked"] - 3, .3, 0.25),        # the webs catch his back
         ("stamp", C["attacked"] + 4, .25, 0.1),        # taut: the leash
         ("rip", C["bite"] - 1, .22, 0.15),             # they snap
-        ("crackle", C["bit"], .28, 0.05, dict(dur=.3)),  # the bite
+        ("crackle", C["bit"] + 4, .34, 0.05, dict(dur=.3)),  # the bite: the fangs go in (v11_shore.FANG)
         ("thwip", C["bit"] + 15, .28, 0.25),           # webs on his back again
         ("impact", C["bit"] + 48, .25, 0.1),           # he goes into the sea
         ("ping", C["mind"], .16, 0.0),                 # the Lizard's eyes are Connors' eyes
@@ -64,4 +64,4 @@ def audio(C, FPS):
         ([45, 52, 57, 60], S["cure2"], S["end"] - S["cure2"], 1100, .3, .26),
     ]
     outdoors = lambda t: 0.5 if (t < S["drink"] or S["hide"] <= t < S["cure2"] or t >= S["ask"]) else 0.0
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["lizard2"], S["bite"])], bpm=96, fx_lowpass=6000, fx_peak=.55, wind=outdoors, fire=False)
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["lizard2"], S["bite"]), (unwarp(C["bit"] + 4) / FPS, unwarp(C["bit"] + 18) / FPS)], bpm=96, fx_lowpass=6000, fx_peak=.55, wind=outdoors, fire=False)

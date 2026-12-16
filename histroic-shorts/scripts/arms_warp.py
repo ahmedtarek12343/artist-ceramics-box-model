@@ -13,7 +13,7 @@ SOFT = 12.0  # frames: the speed changes over this long, so no beat visibly spee
 FADE = 8
 # never a moment in between v7 frames c - 1 and c: the frames where a hand snaps on or off what it holds, or the flask
 # comes to his lips (the flask, the Lizard's arm), and would pass through it on the way (found by clash_check.py shot=)
-CUTS = [OLD["drank"] - 5, OLD["drank"] + 2, OLD["formula"] + 14, OLD["bit"] + 4, OLD["bit"] + 25]
+CUTS = [OLD["drank"] - 5, OLD["drank"] + 2, OLD["formula"] + 14, OLD["bit"] + 7, OLD["bit"] + 25]  # v11: his hand lands on the arm three frames later (the fangs are held up first)
 EASE = 5  # frames: the neighbours share the small shift, so the camera does not hitch
 
 
