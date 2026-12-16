@@ -146,7 +146,9 @@ the place changes.
 Their words: "the camera movemetns arent smooth and they are little harsh or intense also transitions arent seamless
 enough onlt the one when peter went to conors house is good also work on camera moving and make it cinematic". Preview v8
 then went too far the other way: "No it's bad camera is just stationary like that bro maie it like preview 7 ans just
-make camera moves little closer to characters". So: v7's moves, closer, with the jerks taken out.
+make camera moves little closer to characters". Preview v9 rebuilt v7's moves closer and smoother, and was turned down
+too: "Keep v7" (December 16, 2026). **v7 is the version they kept, so v7's camera is the model**, not v8's or v9's. They
+did not say what was wrong with v9. Next time, change only the moments a note names and leave the rest of the camera alone.
 
 - **The camera travels the whole time and goes to the story**: along with a thrown man, low into the surf to his red
   eyes, back in front of him as he runs, round a face, in on a bite, off after the yank. A new framing every one to two
@@ -154,8 +156,8 @@ make camera moves little closer to characters". So: v7's moves, closer, with the
 - **Close**: faces and upper bodies fill the frame; wide only for a moment, to show who is where.
 - Smooth, not slow: what felt harsh in v7 was the jolt at every key, not the travelling.
 - Dolly, do not zoom: 20 to 25 mm, up to 29 for eyes.
-- It is measured (`blender/arms/probes/cam_report.py`). Good range, from v9: typical growth 0.5 to 2.5% a frame, peaks of 3
-  to 5.5% on a throw or a yank, jolt under 0.3. Too still: v8 (hook typical 0.2%). Too harsh: v7 (peaks of 19%, jolt 10).
+- `blender/arms/probes/cam_report.py` measures the moves, to compare two versions. It does not say which one is good: v9
+  had the best numbers (peaks of 5.5% growth a frame, jolt under 0.3) and lost to v7 (peaks of 19%, jolt 10).
 - Someone thrown or running stays in the frame.
 - **Every change of place is a join like the liked one**: the same person at the same spot in the frame, the same size,
   the same pose, facing the same way, lit from the same side, the moon in the same place in the sky, and the camera

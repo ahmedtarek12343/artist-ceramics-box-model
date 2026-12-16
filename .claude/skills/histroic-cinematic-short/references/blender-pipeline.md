@@ -213,6 +213,7 @@ its bone rigidly. Check every walk from the side for legs through cloth.
   (`sp_guard`, `sp_watch`, `sp_give`, `lz_give`, `sp_hands`), and `moon_in` hangs the shore's moon in a window.
 - Two people in a join need the same gap between them in both sets (`LAB_GAP`; `v8_lab` stops with an error if not).
 - Check with `probes/cam_report.py` (speed), then lay both sides of every join next to each other and look.
-- Preview v9 is the model for the camera: `Glide(..., soft=5.0)` (v8's 8.0 and few keys came out stationary), a key about
-  every half second to a second, joins from `JOIN9` with a faster creep.
+- The owner kept preview v7, filmed with the older `Camera`, over v8 (`Glide`, soft 8.0) and v9 (`Glide`, soft 5.0, more
+  keys, closer). Start a camera from the v7 shot files, not from `Glide`.
+- The film to finish is v7: `out/arms/v7/{shore,beach,lab}` plus `out/arms/v6/room` (the room did not change in v7).
 - Window panes rendered as grey paper and hid the sky and the moon: leave them out at night.
