@@ -28,6 +28,11 @@ Write the way a person tells a friend something interesting.
 - Do not say the same consequence twice in different words.
 - Years and numbers the way people say them aloud.
 - Read every sentence aloud in your head. If you would not say it in conversation, rewrite it.
+- The owner sent back the first Mogo draft (December 17, 2026): "Its not humane bro follow script guidelines". It was
+  the but/so skeleton and nothing else: clipped summary lines, a sentence fragment for the reveal, a pun for the
+  ending. The formula is the order of the beats, never the voice. Write it the way the Bag-Man script is written
+  (the channel's best): full sentences a friend would say, with one or two dry observations of the narrator's own
+  ("a 'kick me' sign he didn't know about"). Bag-Man is 114 words; a human line is worth going past 95 for.
 
 ## File: `script/<id>.json`
 
