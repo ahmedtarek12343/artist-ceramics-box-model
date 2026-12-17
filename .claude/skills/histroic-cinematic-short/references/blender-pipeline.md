@@ -335,3 +335,36 @@ What the first build taught:
   up exactly there: tilt until he is out of the frame, or keep his face above the middle.
 - Re-render only what changed: `v4_stills.py` takes a frame range and overwrites those files, then `hal_comp.py` again.
   A camera key moves the frames up to three `soft` widths (15 frames) either side of it.
+
+### Better models, and constructs that are seen being made (preview v2, December 17, 2026)
+
+The owner sent back v1: "the animations of creating the constructs could be better", "the animations are bad",
+"we need better 3D and blender models". What was built for it, and what it taught.
+
+- **A thing made by a power draws itself.** `cast_hal.light_mat(group, color, period, lead)` is one material for
+  every construct: below a world height (a Value node named `Build`) it is solid light, for `lead` metres above it
+  only a lattice of pale lines stands, and a hot edge rides the top of the solid. `cast_hal.build_key(group, f, h)`
+  keys that height. A city: each tower's height starts later the farther it stands from where the beam landed
+  (`coast.city()` gives the distance), and the streets are the same idea with a radius. Never a z scale from zero.
+- **A person made of light** is the same character with every material swapped (`constructify(ch, group)`), drawn
+  from the feet up with the same `Build` height. Call it once, in the character's own `__init__`; the group is then
+  his name.
+- **A copy of a body part as a construct**: `halcommon.light_copy(name, parts, frame, anchor, group, k)` takes the
+  real hand as it stands on one frame and makes it a light mesh seven times the size. A fist of light is then HIS
+  fist, with fingers and a thumb, and not a lump.
+- **AgX turns a bright green emission pale mint.** Keep emission near 1 with a saturated colour (`#12C24E`,
+  strength about 1.25). To make something glow, darken what is round it; never raise the strength.
+- **A rim light in the toon shader**: set `cast3d.RIM = (colour, world direction, strength)` before the cast is
+  built. On Oa it is the battery behind them (a green edge on every body); in the crater, the pale sky.
+- **A hero is not a tube figure**: `build_up` (shoulder caps wider than the arm, chest and belly lines), `hero_hair`
+  (locks swept one way), wider shoulders than hips by almost three to one, a squarer head. A sausage for a chin
+  reads as a balloon: change the head's sections.
+- **A place has things in it at three distances.** Oa: riser lights, fins and bolts on the battery (near), a
+  colonnade (middle), towers with lit windows, a planet (far). The crater: footings where each tower stood, cracks,
+  wrecked cars, ruins with floors and bars, ridges and sea.
+- **A hand on a shoulder is seen from the camera's side**: the NEAR hand on the outside of the NEAR shoulder cap, the
+  target pushed 0.16 towards the other man's own shoulder before `surf()`. The far hand on the far shoulder draws
+  over the jaw however exact it is in 3D.
+- **A blow shows the face of the one who takes it**: the camera goes past the hitter's shoulder. A side view puts the
+  big man's own shoulder over his face.
+- In `_G`, `g.step(x, edge, soft)` wants a number for `edge`: subtract the socket from `x` and step at 0.

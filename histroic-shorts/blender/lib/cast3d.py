@@ -93,6 +93,9 @@ class _G:
         return self.math("MULTIPLY", self.math("SUBTRACT", x, edge - soft), 1.0 / (2 * soft), clamp_=True)
 
 
+RIM = None  # (colour, the world direction its light comes from, strength): a lit edge on every toon body in the scene
+
+
 def toon(name, base, shade=None, side=None, below=None, above=None, front=None, web=None, band=None, coat=None):
     """A toon colour: the light (with its shadows) read as a few flat bands, tinted a little by the light's colour.
     side=(colour, k): another colour where the surface faces sideways (Spider-Man's blue panels).
@@ -100,7 +103,7 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     front=(colour, z0, slope, z1): a V on the front from z0 up to z1 (Morbius' bare chest), slope = rise per unit x.
     web=(cx, cz, spokes, step, colour): ink web lines round a centre seen from the front (Spider-Man).
     band=(colour, z0, z1): a stripe between two heights (a belt)."""
-    key = (name, base, shade, side, below, above, front, web, band, coat)
+    key = (name, base, shade, side, below, above, front, web, band, coat, RIM)
     if key in _MATS:
         return _MATS[key]
     m = bpy.data.materials.new("c3d-" + name)
@@ -202,8 +205,24 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     tinted.inputs[0].default_value = 1.0
     L.new(shaded.outputs[2], tinted.inputs[6])
     L.new(tint, tinted.inputs[7])
+    out = tinted.outputs[2]
+    if RIM:  # an edge of light where the surface turns away from us and toward the light behind it
+        lw = N.new("ShaderNodeLayerWeight")
+        lw.inputs["Blend"].default_value = 0.5
+        geo = N.new("ShaderNodeNewGeometry")
+        dn = N.new("ShaderNodeVectorMath")
+        dn.operation = "DOT_PRODUCT"
+        L.new(geo.outputs["Normal"], dn.inputs[0])
+        dn.inputs[1].default_value = Vector(RIM[1]).normalized()
+        r = g.math("MULTIPLY", g.step(lw.outputs["Facing"], 0.6, 0.05), g.step(dn.outputs["Value"], 0.1, 0.12))
+        add = N.new("ShaderNodeMix")
+        add.data_type, add.blend_type = "RGBA", "ADD"
+        L.new(g.math("MULTIPLY", r, RIM[2]), add.inputs[0])
+        L.new(out, add.inputs[6])
+        add.inputs[7].default_value = hexc(RIM[0])
+        out = add.outputs[2]
     em = N.new("ShaderNodeEmission")
-    L.new(tinted.outputs[2], em.inputs["Color"])
+    L.new(out, em.inputs["Color"])
     L.new(em.outputs[0], N["Material Output"].inputs["Surface"])
     _MATS[key] = m
     return m

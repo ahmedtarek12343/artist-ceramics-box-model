@@ -12,7 +12,7 @@ sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "arms"
 import kit
 import cast3d as C
 from cast3d import Char, blob, limb, loft, toon, flat, ellipse2d, stroke2d, INK, lerp
-from cast_arms import human_face, human_act, coat_skirt, _key_vis
+from cast_arms import human_face, human_act, coat_skirt, _key_vis, body_lines
 
 GREEN, GREEN_D, BLACK, WHITE = "#1FA64A", "#147A36", "#1D1E26", "#F2F4F0"
 GLOW = "#2BE86A"  # ring light, constructs
@@ -21,7 +21,7 @@ _RING = {}
 
 def ring_mat():
     if "m" not in _RING:
-        _RING["m"] = kit.emissive("gl-ring", GLOW, 1.5)
+        _RING["m"] = kit.emissive("gl-ring", "#0FC048", 1.0)
     return _RING["m"]
 
 
@@ -35,7 +35,7 @@ def uniform(ch, skin, n):
         pelvis=toon(n + "-pelvis", BLACK, band=(GREEN_D, ch.hip_z + 0.05 * H, ch.hip_z + 0.085 * H)),
         neck=toon(n + "-skin", skin),
         thigh=toon(n + "-leg", BLACK), shin=toon(n + "-shin", BLACK, below=(GREEN, ch.knee_z - 0.03 * H)), foot=toon(n + "-boot", GREEN),
-        upperarm=toon(n + "-arm", BLACK), forearm=toon(n + "-glove", BLACK, below=(WHITE, lerp(elbow_z, wrist_z, 0.3))), hand=toon(n + "-hand", WHITE),
+        upperarm=toon(n + "-arm", BLACK, above=(GREEN, ch.sh_z - 0.062 * H)), forearm=toon(n + "-glove", BLACK, below=(WHITE, lerp(elbow_z, wrist_z, 0.3))), hand=toon(n + "-hand", WHITE),
     )
 
 
@@ -52,36 +52,84 @@ def emblem(ch, z, k=1.0, disc=WHITE, sym=GREEN):
 
 
 def rings(ch, fingers):
-    """A power ring on each (finger index, side): a glowing band round the first joint."""
+    """A power ring on each (finger index, side): a dark green band round the first joint and, on the back of the
+    finger, a round face that glows. Returns one list of parts per ring."""
     fr = 0.0105 * ch.H * ch.spec.get("hand_k", 1.3)
+    band = toon("gl-band", "#0E6A30")
     out = []
     for i, side in fingers:
+        sx = 1 if side == "L" else -1
         a, b = ch.bone_pts(f"f{i}a.{side}")
-        o = limb(ch.P(f"ring{i}{side}"), a + (b - a) * 0.4, a + (b - a) * 0.52, fr * 1.22, fr * 1.22, ring_mat(), n=10, ink=0.004, sub=0)
-        out.append(ch.rig.attach(o, f"f{i}a.{side}"))
+        c = a + (b - a) * 0.5
+        o = limb(ch.P(f"ring{i}{side}"), a + (b - a) * 0.36, a + (b - a) * 0.64, fr * 1.3, fr * 1.3, band, n=10, ink=0.004, sub=0)
+        f = limb(ch.P(f"ringface{i}{side}"), c + Vector((sx * fr * 1.0, 0, 0)), c + Vector((sx * fr * 1.3, 0, 0)), fr * 0.95, fr * 0.85, ring_mat(), n=12, ink=0.004, sub=0)
+        out.append([ch.rig.attach(o, f"f{i}a.{side}"), ch.rig.attach(f, f"f{i}a.{side}")])
     return out
+
+
+def build_up(ch, delt_m, k=1.0, chin=None, lines=True):
+    """What makes a body a hero's and not a mannequin's: a cap of muscle over each shoulder, a square chin, and the
+    drawn lines of the chest and the belly (ink, the way the comics do it)."""
+    H, s = ch.H, ch.spec
+    ar = s.get("arm_r", 0.032) * H * s.get("build", 1.0)
+    for side, sx in (("L", 1), ("R", -1)):
+        sh, el = ch.bone_pts(f"upperarm.{side}")
+        d = limb(ch.P(f"delt.{side}"), sh + Vector((-sx * 0.014 * H, 0, 0.012 * H)), sh + Vector((sx * 0.004 * H, 0, -0.04 * H)), ar * 1.26 * k, ar * 1.2 * k, delt_m, belly=0.004 * H, ink=0.008)
+        ch.rig.attach(d, f"upperarm.{side}")
+    if lines:
+        z = ch.chest_z
+        pec = lambda sx: stroke2d([(sx * 0.014, -0.012), (sx * 0.06, -0.03), (sx * 0.125, -0.022), (sx * 0.165, 0.012)], 0.0045, 0.002)
+        ab = lambda y, w: stroke2d([(-w, y), (0.0, y - 0.006), (w, y)], 0.003, 0.0015)
+        body_lines(ch, "chestline", "spine", (0, -0.5, z - 0.012 * H), [(pec(1), None), (pec(-1), None), (stroke2d([(0, -0.03), (0, -0.2)], 0.003, 0.001), None), (ab(-0.09, 0.05), None), (ab(-0.15, 0.045), None)])
+    if chin:
+        hr, z0, hh = ch.head_r, ch.head_z0, ch.head_h
+        w, r, y, zc = chin
+        ch.rig.attach(limb(ch.P("chin"), (-hr * w, -hr * y, z0 + hh * zc), (hr * w, -hr * y, z0 + hh * zc), hr * r, hr * r, toon(f"{ch.name}-skin", ch.skin), n=10, ink=0.006), "head")
+
+
+def hero_hair(ch, col, temple=None):
+    """Short hair with a parting and a lifted front: thick locks laid from the hairline up and back over the cap, a
+    sideburn in front of each ear (grey at the temples, for a man who has been at this a long time)."""
+    z0, hh, hr = ch.head_z0, ch.head_h, ch.head_r
+    hm = toon(f"{ch.name}-hair", col)
+    for k in range(9):
+        u = (k - 4) / 4.0  # across the head
+        x0 = u * hr * 0.84
+        front = Vector((x0, -hr * (1.0 - 0.3 * u * u), z0 + hh * (0.79 + 0.04 * (1 - abs(u)))))
+        top = Vector((x0 * 1.0 + 0.03, -hr * (0.62 - 0.2 * u * u), z0 + hh * (0.985 + 0.045 * (1 - u * u) + 0.02 * u)))  # swept to his left, highest off the parting
+        back_ = Vector((x0 * 0.86 + 0.045, hr * 0.35, z0 + hh * (1.0 - 0.08 * u * u)))
+        r = 0.027 - 0.006 * abs(u)
+        ch.rig.attach(limb(ch.P(f"lock{k}a"), front, top, r * 0.7, r, hm, n=8, ink=0.005, sub=1), "head")
+        ch.rig.attach(limb(ch.P(f"lock{k}b"), top, back_, r, r * 0.75, hm, n=8, ink=0.005, sub=1), "head")
+    tm = toon(f"{ch.name}-temple", temple) if temple else hm
+    for s_ in (1, -1):
+        ch.rig.attach(limb(ch.P(f"temple{s_}"), (s_ * hr * 0.95, -hr * 0.36, z0 + hh * 0.72), (s_ * hr * 0.955, -hr * 0.3, z0 + hh * 0.5), 0.017, 0.008, tm, n=8, squash=0.5, ink=0.004, sub=1), "head")
 
 
 # ------------------------------------------------------------------ Hal Jordan
 class Hal(Char):
     def __init__(self, name="hal"):
-        super().__init__(name, dict(H=1.86, head_h=0.172, head_w=0.072, shoulders=0.285, hips=0.1, chest_w=0.125, waist_w=0.08, hand_k=1.4, depth=0.62, arm_r=0.033, thigh_r=0.042))
+        super().__init__(name, dict(H=1.88, head_h=0.152, head_w=0.066, shoulders=0.288, hips=0.1, chest_w=0.134, waist_w=0.074, chest_out=1.7, hand_k=1.22, depth=0.6,
+                                    arm_r=0.037, elbow_r=0.028, wrist_r=0.022, thigh_r=0.05, knee_r=0.034, ankle_r=0.024, neck_k=1.3))
         H = self.H
-        SK = "#E8B48E"
-        self.body(uniform(self, SK, "hal"))
+        SK = self.skin = "#E2A882"
+        M = uniform(self, SK, "hal")
+        self.body(M)
         emblem(self, self.chest_z + 0.055 * H)
-        self.head(toon("hal-skin", SK))
-        human_face(self, SK, "#6A4A2A", "#4A2E1A", "#5A3A20", hair="part")
+        self.head(toon("hal-skin", SK), secs=[(0.0, 0.66, 0.64, -0.12), (0.09, 0.9, 0.88, -0.09), (0.33, 0.95, 0.99, -0.03), (0.62, 1.0, 1.02, 0.0), (0.86, 0.9, 0.92, 0.02), (1.0, 0.45, 0.48, 0.02)])
+        human_face(self, SK, "#6A4A2A", "#3A2414", "#4E3220", hair="part")
+        build_up(self, toon("hal-delt", GREEN))
+        hero_hair(self, "#4E3220", temple="#C9C6BE")
         # the domino mask: under the eyes' whites and the brows, so they still act
         self.feature("mask", self.fpt(0.0, 0.535))
         self.draw("mask", "mask", [(-0.118, 0.03), (-0.06, 0.04), (0.0, 0.022), (0.06, 0.04), (0.118, 0.03), (0.128, 0.0), (0.094, -0.03), (0.042, -0.035), (0.0, -0.012), (-0.042, -0.035), (-0.094, -0.03), (-0.128, 0.0)], GREEN, 1.0, off=0.002, rim=0.005)
         # his own ring first (right middle finger), then one for every Lantern he beats
-        self.rings = rings(self, [(1, "R"), (0, "R"), (2, "R"), (3, "R"), (1, "L"), (0, "L"), (2, "L"), (3, "L")])
+        self.rings = rings(self, [(1, "R"), (1, "L"), (0, "L"), (2, "L"), (3, "L"), (0, "R"), (2, "R"), (3, "R")])
 
     def act(self, f, rings=1, **k):
         human_act(self, f, **k)
         for i, o in enumerate(self.rings):
-            _key_vis([o], f, i < rings)
+            _key_vis(o, f, i < rings)
 
 
 # ------------------------------------------------------------------ a Guardian of the Universe
@@ -107,7 +155,7 @@ class TomarTu(Char):
     """Orange-skinned, a beak instead of a nose and mouth, a fin over the crown. He acts with the eyes and the brows."""
 
     def __init__(self, name="tomar"):
-        super().__init__(name, dict(H=1.9, head_h=0.165, head_w=0.068, shoulders=0.27, hips=0.098, chest_w=0.118, waist_w=0.078, hand_k=1.35, depth=0.6, arm_r=0.03, thigh_r=0.04))
+        super().__init__(name, dict(H=1.92, head_h=0.15, head_w=0.064, shoulders=0.285, hips=0.098, chest_w=0.122, waist_w=0.072, chest_out=1.4, hand_k=1.2, depth=0.6, arm_r=0.034, elbow_r=0.026, wrist_r=0.02, thigh_r=0.044, neck_k=1.1))
         SK, BEAK = "#E89A34", "#F4CC52"
         self.body(uniform(self, SK, "tm"))
         emblem(self, self.chest_z + 0.055 * self.H)
@@ -122,18 +170,20 @@ class TomarTu(Char):
         self.rig.attach(limb(self.P("beak"), (0, -hr * 0.8, zb + 0.02), (0, -hr * 1.8, zb - 0.035), 0.062, 0.012, toon("tm-beak", BEAK), ink=0.007), "head")
         zt = z0 + hh * 0.86
         self.rig.attach(blob(self.P("fin"), [(zt - 0.05, 0.012, 0.1, 0.02), (zt + 0.04, 0.014, 0.105, 0.04), (zt + 0.11, 0.01, 0.06, 0.08), (zt + 0.15, 0.004, 0.015, 0.11)], toon("tm-fin", "#C46E1E"), n=12, sub=1, ink=0.007), "head")
-        self.rings = rings(self, [(1, "R")])
+        self.skin = SK
+        build_up(self, toon("tm-delt", GREEN))
+        self.rings = rings(self, [(0, "L")])  # on the first finger of the hand nearest the camera in the hook
 
     def act(self, f, ring=True, **k):
         human_act(self, f, **{x: v for x, v in k.items() if x not in ("talk", "mouth")})
-        _key_vis(self.rings, f, ring)
+        _key_vis(self.rings[0], f, ring)
 
 
 class Kilowog(Char):
     """Huge and pink, a wide flat head on a thick neck, small eyes under a heavy brow."""
 
     def __init__(self, name="kilowog"):
-        super().__init__(name, dict(H=2.25, head_h=0.165, head_w=0.1, shoulders=0.37, hips=0.13, chest_w=0.165, waist_w=0.125, build=1.12, hand_k=1.6, depth=0.7, arm_r=0.044, thigh_r=0.052, neck_k=1.7))
+        super().__init__(name, dict(H=2.3, head_h=0.155, head_w=0.1, shoulders=0.41, hips=0.13, chest_w=0.18, waist_w=0.125, chest_out=1.6, build=1.12, hand_k=1.5, depth=0.7, arm_r=0.054, elbow_r=0.036, wrist_r=0.028, thigh_r=0.058, knee_r=0.038, neck_k=1.9))
         SK = "#E89AA0"
         self.body(uniform(self, SK, "kw"))
         emblem(self, self.chest_z + 0.05 * self.H, k=1.25)
@@ -143,28 +193,95 @@ class Kilowog(Char):
         for s_ in (1, -1):  # the fins that flare from his jaw, and a brow like a shelf
             self.rig.attach(limb(self.P(f"jowl{s_}"), (s_ * hr * 0.86, 0.01, z0 + hh * 0.3), (s_ * hr * 1.42, 0.05, z0 + hh * 0.62), 0.06, 0.016, toon("kw-fin", "#D07E88"), squash=0.5, ink=0.008), "head")
         self.rig.attach(limb(self.P("ridge"), (-hr * 0.7, -hr * 0.86, z0 + hh * 0.72), (hr * 0.7, -hr * 0.86, z0 + hh * 0.72), 0.034, 0.034, toon("kw-skin", SK), ink=0.006), "head")
+        self.skin = SK
+        build_up(self, toon("kw-delt", GREEN), k=1.12, chin=(0.6, 0.27, 0.8, 0.05))
         self.rings = rings(self, [(1, "R")])
 
     def act(self, f, ring=True, **k):
         human_act(self, f, **k)
-        _key_vis(self.rings, f, ring)
+        _key_vis(self.rings[0], f, ring)
 
 
 # ------------------------------------------------------------------ made of green light
-def constructify(ch, ink="#D8FFE6"):
-    """Turn a built character into a ring construct: every lit colour becomes the same colour unlit (it glows, it takes
-    no shadow), and the ink outline becomes a pale edge of light."""
-    base = {id(m): k[1] for k, m in C._MATS.items() if k[0] != "flat"}
-    edge = flat(ink).copy()  # an inverted hull: only its back faces may draw, or it covers the body
-    edge.use_backface_culling = True
+_LIGHT = {}  # group -> {key: material}: everything in a group is drawn and undrawn together
+
+
+def light_mat(group, color, period=(1.2, 1.2, 1.6), lead=6.0, edge=False, lw=0.05, grid=0.3):
+    """Ring light that is SEEN being made. A height in the world (the Build node, keyed with build_key) decides: under
+    it the thing is solid; for `lead` metres above it only its plan stands, a lattice of pale lines; where the solid
+    ends, a hot edge. Lower Build and it is undrawn the same way. period: the lattice's spacing (x, y in the part's own
+    space, z in the world); grid: how much of the lattice shows on the solid (floors and mullions on a tower).
+    edge=True: the pale outline (an inverted hull), solid part only."""
+    key = (color, edge, period, lead)
+    D = _LIGHT.setdefault(group, {})
+    if key in D:
+        return D[key]
+    m = bpy.data.materials.new(f"glow-{group}-{len(D)}")
+    m.use_nodes = True
+    nt = m.node_tree
+    g = C._G(nt)
+    N, L = g.N, g.L
+    N.remove(N["Principled BSDF"])
+    geo, tc = N.new("ShaderNodeNewGeometry"), N.new("ShaderNodeTexCoord")
+    sw, so, sn = (N.new("ShaderNodeSeparateXYZ") for _ in range(3))
+    L.new(geo.outputs["Position"], sw.inputs[0]); L.new(tc.outputs["Object"], so.inputs[0]); L.new(tc.outputs["Normal"], sn.inputs[0])
+    bd = N.new("ShaderNodeValue")
+    bd.name = "Build"
+    bd.outputs[0].default_value = 1e4
+    z = sw.outputs[2]
+    under = g.step(g.math("SUBTRACT", bd.outputs[0], z), 0.0, 0.01)
+    if edge:
+        alpha, col = under, kit.hexc("#D8FFE6")
+    else:
+        plan = g.step(g.math("SUBTRACT", g.math("ADD", bd.outputs[0], lead), z), 0.0, 0.01)
+
+        def line(t, per, nrm):
+            d = g.math("ABSOLUTE", g.math("SUBTRACT", g.math("FRACT", g.math("DIVIDE", t, per)), 0.5))
+            return g.math("MULTIPLY", g.step(d, 0.5 - lw, 0.008), g.math("SUBTRACT", 1.0, g.step(g.math("ABSOLUTE", nrm), 0.6, 0.05)))
+
+        lines = g.math("MAXIMUM", g.math("MAXIMUM", line(so.outputs[0], period[0], sn.outputs[0]), line(so.outputs[1], period[1], sn.outputs[1])), line(z, period[2], sn.outputs[2]))
+        alpha = g.math("MAXIMUM", under, g.math("MULTIPLY", plan, lines))
+        hot = g.math("MULTIPLY", under, g.step(g.math("SUBTRACT", z, g.math("SUBTRACT", bd.outputs[0], lead * 0.07)), 0.0, 0.01))
+        base = kit.hexc(color)
+        pale = (0.5, 1.25, 0.72, 1.0)
+        col = g.mix(g.math("MULTIPLY", lines, grid), base, pale)   # the lattice shows on the solid
+        col = g.mix(under, pale, col)                                # above the solid: only the plan, pale
+        col = g.mix(hot, col, (0.85, 1.9, 1.1, 1.0))                 # the edge it is being drawn at
+    e, tr, mx = N.new("ShaderNodeEmission"), N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeMixShader")
+    if isinstance(col, tuple):
+        e.inputs["Color"].default_value = col
+    else:
+        L.new(col, e.inputs["Color"])
+    L.new(alpha, mx.inputs[0]); L.new(tr.outputs[0], mx.inputs[1]); L.new(e.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], N["Material Output"].inputs["Surface"])
+    kit.tryset(m, "surface_render_method", "DITHERED")
+    kit.tryset(m, "blend_method", "HASHED")
+    m.use_backface_culling = edge
+    D[key] = m
+    return m
+
+
+def build_key(group, f, h):
+    """Key the height a group of light is drawn up to (world metres)."""
+    for m in _LIGHT.get(group, {}).values():
+        s = m.node_tree.nodes["Build"].outputs[0]
+        s.default_value = h
+        s.keyframe_insert("default_value", frame=f)
+
+
+def constructify(ch, group=None, period=(0.11, 0.11, 0.11), lead=0.5, grid=0.0):
+    """Turn a built character into a ring construct: every colour becomes the same colour as light (unlit, no shadow),
+    the ink outline a pale edge of light; the whole of him can be drawn from the ground up (build_key)."""
+    group = group or ch.name
+    base = {id(m): k[1] for k, m in C._MATS.items()}
     for o in bpy.data.objects:
         if o.type != "MESH" or not o.name.startswith(ch.name + "-"):
             continue
         for i, m in enumerate(o.data.materials):
             if m is not None and m.name == "c3d-ink":
-                o.data.materials[i] = edge
+                o.data.materials[i] = light_mat(group, "#D8FFE6", period, lead, edge=True)
             elif m is not None and id(m) in base:
-                o.data.materials[i] = flat(base[id(m)])
+                o.data.materials[i] = light_mat(group, base[id(m)], period, lead, lw=0.09, grid=grid)
         kit.tryset(o, "visible_shadow", False)
 
 

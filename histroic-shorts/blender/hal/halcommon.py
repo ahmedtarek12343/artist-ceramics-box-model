@@ -61,7 +61,7 @@ def both(P, spec, shape="relax"):
     return P
 
 
-A_REST, A_RING = (4, 10, 0, 12, 0), (38, 6, 25, 118, 0)  # an arm hanging; the right fist up before his chest, the ring to his eyes
+A_REST, A_RING = (4, 10, 0, 12, 0), (26, 10, 25, 100, 0)  # an arm hanging; the right fist up before his chest, the ring to his eyes
 
 
 def ring_look(P):
@@ -169,7 +169,8 @@ def glow_key(m, f, k):
 
 
 def color_key(m, f, hexcol):
-    s = m.node_tree.nodes["Emission"].inputs["Color"]
+    N = m.node_tree.nodes
+    s = N["Tint"].outputs[0] if "Tint" in N else N["Emission"].inputs["Color"]  # the battery's window has a pattern under its colour
     s.default_value = kit.hexc(hexcol)
     s.keyframe_insert("default_value", frame=f)
 
@@ -207,3 +208,56 @@ def join(name, side, at_fn, lead=LEAD):
         a = Vector(at_fn(f))
         out.append((f, tuple(a + Vector(j["pos"]) + Vector(j["go"]) * t), tuple(a + Vector(j["look"])), j["lens"]))
     return out
+
+
+def flare(name, at_fn, frames, k_fn, r=0.07, watts=400.0, color=GLOW):
+    """A ring at work: a ball of light on the fist that swells with k_fn(f) 0..1, and the light it throws on him."""
+    o = kit.ball((0, 0, 0), (r, r, r), kit.emissive("glow-" + name, "#7CFFA8", 2.2), name="glow-" + name)
+    o.visible_shadow = False
+    lt = kit.light("POINT", (0, 0, 0), color, 0, size=0.15, name=name + "-light", shadow=False)
+    sc = bpy.context.scene
+    for f in frames:
+        k = max(0.0, k_fn(f))
+        sc.frame_set(f)
+        p = Vector(at_fn(f))
+        key_tr(o, f, loc=p, scale=max(k, 1e-4))
+        lt.location = p
+        lt.keyframe_insert("location", frame=f)
+        energy_key(lt, f, watts * k)
+    return o
+
+
+def light_copy(name, parts, frame, anchor, group, k=7.0, period=(0.035, 0.035, 0.25), lead=0.5):
+    """A thing of light in the shape of something real: the parts as they stand on `frame` (a fist, say), copied into
+    one mesh round `anchor` (a world matrix), blown up k times. Returns its root empty (move, turn, scale that)."""
+    import bmesh
+    import cast_hal
+    sc = bpy.context.scene
+    sc.frame_set(frame)
+    dg = bpy.context.evaluated_depsgraph_get()
+    inv = anchor().inverted()
+    bm = bmesh.new()
+    for o in parts:
+        eo = o.evaluated_get(dg)
+        me = bpy.data.meshes.new_from_object(eo)
+        me.transform(inv @ eo.matrix_world)
+        n0 = len(bm.faces)
+        bm.from_mesh(me)
+        bm.faces.ensure_lookup_table()
+        bpy.data.meshes.remove(me)
+    me = bpy.data.meshes.new("glow-" + name)
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(cast_hal.light_mat(group, color="#16B450", period=period, lead=lead, lw=0.07, grid=0.12))
+    me.materials.append(cast_hal.light_mat(group, "#D8FFE6", period, lead, edge=True))
+    for p in me.polygons:
+        p.material_index = min(p.material_index, 1)
+        p.use_smooth = True
+    root = bpy.data.objects.new("glow-" + name, None)
+    kit._link(root, None)
+    o = bpy.data.objects.new("glow-" + name + "-mesh", me)
+    kit._link(o, None)
+    o.parent = root
+    o.scale = (k, k, k)
+    o.visible_shadow = False
+    return root

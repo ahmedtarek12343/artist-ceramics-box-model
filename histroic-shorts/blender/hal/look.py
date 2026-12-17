@@ -17,6 +17,8 @@ out = os.path.abspath(a[0])
 opts = dict(o.split("=", 1) for o in a[1:] if "=" in o)
 VIEWS = {  # name: (width, height, camera, target, lens)
     "line": (1920, 1080, (0.0, -10.8, 1.45), (0.0, 0.0, 1.2), 36),
+    "face": (1080, 1080, (0.5, -1.5, 1.72), (0.0, 0.0, 1.66), 50),
+    "side": (1080, 1920, (-3.0, -1.6, 1.4), (0.0, 0.0, 1.2), 40),
     "hal": (1080, 1920, (0.45, -3.3, 1.62), (0.0, 0.0, 1.42), 40),
     "halwide": (1080, 1920, (-1.3, -6.4, 0.9), (0.0, 0.0, 1.5), 30),
     "left": (1080, 1920, (-2.2, -6.6, 1.5), (-2.65, 0.0, 1.35), 28),
@@ -30,6 +32,7 @@ sc = kit.setup(samples=int(opts.get("spp", 16)))
 sc.render.resolution_percentage = int(opts.get("pct", 50))
 kit.tryset(sc.render, "use_motion_blur", False)
 oa.build()
+C.RIM = ("#8CFFB8", (0.0, 1.0, 0.45), 0.55)  # the battery behind them: a green edge of light on every body
 
 cast = [("kilowog", G.Kilowog(), -3.5), ("tomar", G.TomarTu(), -1.75), ("hal", G.Hal(), 0.0), ("guardian", G.Guardian(), 1.45), ("martin", G.Martin(), 2.95)]
 hands = lambda side, k: fingers(side, **HANDS[k])
