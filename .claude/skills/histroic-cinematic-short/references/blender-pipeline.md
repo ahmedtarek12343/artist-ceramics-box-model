@@ -257,3 +257,11 @@ and bend time (`scripts/arms_warp.py`): each new frame shows the moment of the k
 - The film to finish is v7: `out/arms/v7/{shore,beach,lab}` plus `out/arms/v6/room` (the room did not change in v7), on the
   owner's recording through `scripts/arms_warp.py` (above; `out/arms/v7voice/render_low.sh` renders it).
 - Window panes rendered as grey paper and hid the sky and the moon: leave them out at night.
+
+## The full-quality render (v11, December 17, 2026)
+
+The sets are built "low" for the notes rounds, and the full render does not rebuild them: `v4_stills.py q=final` renders
+the same checked files at full size. Measured on a lab frame: 96 samples take about four minutes a frame, 32 samples
+about one, and the two pictures differ by at most 9 in 255 (54 dB), so the full render runs at `q=final spp=32`
+(about six hours for 950 frames instead of about twenty-three). `resume=1` skips frames already on disk, so a render
+that stops carries on when the script is run again. `arms_v4_comp.py --crf 16` for the file that goes to YouTube.

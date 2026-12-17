@@ -1,5 +1,5 @@
 # Render chosen frames of a built .blend (stills to check before the full preview).
-#   blender -b <file.blend> -P blender/arms/v4_stills.py -- <out dir> f1,f2,a-b,... [show=<name>] [hide=<name>] [shot=<a..g>] [cam=<file.json>] [pct=<size>] [swell=<a-b>] [blur=<shutter>]
+#   blender -b <file.blend> -P blender/arms/v4_stills.py -- <out dir> f1,f2,a-b,... [show=<name>] [hide=<name>] [shot=<a..g>] [cam=<file.json>] [pct=<size>] [swell=<a-b>] [blur=<shutter>] [q=final [spp=<samples>] [tile=<volume tile>]] [resume=1]
 # shot=: the frames are the new recording's; each shows the v7 moment that belongs there (scripts/arms_warp.py)
 # cam=: that camera instead of the built one (src/data/arms.camera.json, from scripts/arms_cam.py); needs shot=
 # swell=0.82-1: the character of show= grows by that much over these frames, from his feet (Connors swells to the Lizard's size as he melts into him)
@@ -16,6 +16,9 @@ if sid:
 opts = dict(o.split("=", 1) for o in a[2:])
 if "pct" in opts:
     sc.render.resolution_percentage = int(opts["pct"])
+if opts.get("q") == "final":  # the last render: what kit.setup gives a set built at "final" (the sets are built "low" for the notes rounds)
+    sc.render.resolution_percentage = 100
+    sc.eevee.taa_render_samples, sc.eevee.volumetric_tile_size = int(opts.get("spp", 96)), opts.get("tile", "4")
 if "blur" in opts:  # how long the shutter is open, in frames (the sets are built with 0.5): fast moves smear more
     sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, float(opts["blur"])
 if "cam" in opts:
@@ -48,6 +51,9 @@ for opt in [o for o in a[2:] if o[:5] in ("show=", "hide=")]:  # variants: force
 os.makedirs(out, exist_ok=True)
 swell = [float(v) for v in opts["swell"].split("-")] if "swell" in opts else None
 for f in frames:
+    png = os.path.join(out, f"{f:04d}.png")
+    if "resume" in opts and os.path.exists(png) and os.path.getsize(png) > 0:
+        continue  # resume=1: a long render picks up where it stopped
     x = warp(f, sid) if sid else f
     sc.frame_set(int(x // 1), subframe=x % 1)
     if swell:
@@ -62,5 +68,5 @@ for f in frames:
         at = ob.matrix_world @ ob.pose.bones["chest"].head
         c.min_x = c.min_y = c.min_z = c.max_x = c.max_y = c.max_z = k
         ob.delta_location = (1 - k) * (mathutils.Vector((at.x, at.y, min(p.z for p in P))) - ob.matrix_world.translation)
-    sc.render.filepath = os.path.join(out, f"{f:04d}.png")
+    sc.render.filepath = png
     bpy.ops.render.render(write_still=True)
