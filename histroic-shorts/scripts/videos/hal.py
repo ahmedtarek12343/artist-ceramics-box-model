@@ -17,7 +17,34 @@ def cues(wf, st, L, FPS, x):
 
 
 def audio(C, FPS):
-    """Voice and a quiet bed only until the scenes exist: each effect is added with the thing it belongs to."""
+    """One quiet sound per thing that visibly happens (the frames are the shot scripts', blender/hal/shot_*.py), a bed
+    that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
-    return dict(effects=[], section=lambda t: (0.5, None, 0.5), pads=[([40, 47, 52], 0, S["end"], 900, .2, .26)],
-                growls=[], bpm=88, fx_lowpass=6000, fx_peak=.5, wind=lambda t: 0.0, fire=False)
+    effects = [
+        ("pop", C["took"] - 3, .16, 0.0),                                   # the ring comes off his finger
+        ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["dry"] + 8 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums
+        ("ping", C["bosses"] - 3, .12, 0.1),                               # the Guardian's image comes out of the ring
+        ("stamp", C["word"] - 8, .2, -0.1),                                # he lands on Oa
+        ("impact", C["beat"] - 2, .28, 0.1),                               # his fist on the big man's jaw
+        ("boom", C["beat"] + 26, .13, 0.25),                               # the big man hits the floor
+        ("impact", C["sent"] - 5, .2, 0.1, dict(weight=.6)),               # the fist of light comes down
+        ("swell", C["battery"] - 8, .17, 0.0, dict(dur=(C["monster"] + 2 - C["battery"]) / FPS)),  # the battery runs out into him
+    ]
+
+    def section(t):
+        if t < S["city"]: return (0.8, "drive", 0.45)      # the hook: the ring torn off
+        if t < S["dry"]: return (0.5, None, 0.5)           # the crater, the city of light, his father
+        if t < S["fight"]: return (0.4, None, 0.5)         # it all goes out
+        if t < S["monster"]: return (1.0, "drive", 0.45)   # Oa: the fight, the battery
+        if t < S["ask"]: return (0.55, "slow", 0.5)        # the thing in the window
+        return (0.4, None, 0.5)
+
+    pads = [
+        ([38, 45, 50], 0, S["city"], 900, .15, .26),
+        ([41, 48, 53, 57], S["city"], S["dry"] - S["city"], 1100, .25, .24),
+        ([40, 47, 52], S["dry"], S["fight"] - S["dry"], 700, .25, .24),
+        ([38, 45, 50, 53], S["fight"], S["monster"] - S["fight"], 900, .15, .26),
+        ([37, 44, 49], S["monster"], S["end"] - S["monster"], 600, .3, .26),
+    ]
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=88, fx_lowpass=6000, fx_peak=.5,
+                wind=lambda t: 0.0, fire=False)

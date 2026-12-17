@@ -1,0 +1,209 @@
+# Shared by the Hal Jordan shot scripts: the cue frames, the three takes, moves that melt into each other, bodies
+# carried through the air, and things made of ring light (beams, a giant fist) that ride hands frame by frame.
+# Every story beat is a cue of the recording (src/data/hal.timeline.json): a new recording re-times the film.
+import json, math, os, sys
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(HERE, "..", "lib"), os.path.join(HERE, "..", "arms"), os.path.join(HERE, "..", "arms", "shots"), HERE]
+import kit
+import cast3d
+from cast3d import arm, fingers, HANDS, stand, keyed, ease, back, lerp, clamp, flat, limb, blob
+from v4common import mix
+
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+T = json.load(open(os.path.join(ROOT, "src", "data", "hal.timeline.json")))
+C = T["cues"]
+FADE = 8  # frames of each dissolve
+# the takes: id -> (set, first frame, last frame). Neighbours overlap by FADE frames: the dissolve.
+SHOTS = {
+    "a": ("oa", 0, C["city"] + 2),                 # the hook: Hal takes a ring off a beaten Lantern
+    "b": ("coast", C["city"] + 2 - FADE, C["fight"]),  # the crater, the city of light, his father, the Guardian
+    "c": ("oa", C["fight"] - FADE, C["end"]),      # he lands on Oa, the fight, the battery, the thing inside it
+}
+GLOW = "#2BE86A"
+
+
+def span(sid):
+    return SHOTS[sid][1], SHOTS[sid][2]
+
+
+def seq(f, parts):
+    """One chain of moves: parts [(from frame, pose fn, frames to melt in)]. Each move takes over from the one before
+    it while both run on, so the body never jumps."""
+    P = parts[0][1](f)
+    for f0, fn, n in parts[1:]:
+        if f < f0:
+            break
+        P = mix(P, fn(f), ease(clamp((f - f0) / max(1, n))))
+    return P
+
+
+def carried(ch, hip, yaw, pitch, tuck=0.0, wide=1.0, split=0.0):
+    """The whole body off its feet: hips at `hip` (metres), turned yaw, pitched forward (90 = flat, face down;
+    -90 = on his back); the legs trail, tucked 0..1, split one forward one back."""
+    R = Matrix.Rotation(math.radians(yaw), 3, "Z") @ Matrix.Rotation(math.radians(pitch), 3, "X")
+    root = Vector(hip) - R @ Vector((0, 0, ch.hip_z))
+    feet = {}
+    for side, sx in (("L", 1), ("R", -1)):
+        leg = (ch.hip_z - ch.ankle_z) * (0.97 - 0.4 * tuck)
+        p = Vector(hip) + R @ Vector((sx * ch.hw * wide, 0.3 * tuck + 0.2 * split * sx, -leg))
+        feet[side] = (p.x, p.y, p.z, yaw, pitch + 20)
+    return {"root": (root.x, root.y, root.z, yaw, pitch), "feet": feet}
+
+
+def both(P, spec, shape="relax"):
+    """Both arms from arm() numbers (one tuple, or {"L":, "R":}) and one hand shape (or {"L":, "R":})."""
+    for side in "LR":
+        P.update(arm(side, *(spec[side] if isinstance(spec, dict) else spec)))
+        P.update(fingers(side, **HANDS[shape[side] if isinstance(shape, dict) else shape]))
+    return P
+
+
+A_REST, A_RING = (4, 10, 0, 12, 0), (38, 6, 25, 118, 0)  # an arm hanging; the right fist up before his chest, the ring to his eyes
+
+
+def ring_look(P):
+    """The pose both sides of the Oa -> crater join hold: the right fist up, his eyes on the ring."""
+    P.update(arm("R", *A_RING)); P.update(fingers("R", **HANDS["fist"]))
+    P.update(arm("L", *A_REST)); P.update(fingers("L", **HANDS["relax"]))
+    P["neck"], P["head"] = (8, -3, 0), (16, -8, 0)
+    return P
+
+
+def kneel(ch, at, yaw, sit=0.0):
+    """On both knees at `at` (the knees under the hips, the feet behind, toes down); sit 0..1 sinks him back on his heels."""
+    P = stand(ch, at, yaw)
+    shin = ch.knee_z - ch.ankle_z
+    P["feet"] = {s: cast3d.foot_rest(ch, s, at, yaw, fwd=-shin)[:2] + (0.11, yaw, 75) for s in "LR"}
+    P["hip_z"] = -(ch.knee_z - 0.06) - 0.12 * sit
+    return P
+
+
+def breathe(P, f, seed=0.0, k=1.0):
+    """The life under every pose: breath in the spine, a slow sway."""
+    s = P.get("spine", (0, 0, 0))
+    P["spine"] = (s[0] + 1.2 * k * math.sin(f / 30 * 2 * math.pi * 0.3 + seed), s[1], s[2] + 0.8 * k * math.sin(f / 30 * 2 * math.pi * 0.17 + seed * 2))
+    return P
+
+
+# ------------------------------------------------------------------ made of ring light
+_EDGE = {}
+
+
+def edge_mat(color="#D8FFE6"):
+    if color not in _EDGE:
+        m = flat(color).copy()  # an inverted hull: only its back faces may draw, or it covers the body
+        m.use_backface_culling = True
+        _EDGE[color] = m
+    return _EDGE[color]
+
+
+def as_light(o, edge="#D8FFE6"):
+    """A part built with the cast kit becomes a thing of light: a pale edge for the ink, no shadow."""
+    for i, m in enumerate(o.data.materials):
+        if m is not None and m.name == "c3d-ink":
+            o.data.materials[i] = edge_mat(edge)
+    kit.tryset(o, "visible_shadow", False)
+    return o
+
+
+def key_tr(o, f, loc=None, rot=None, scale=None):
+    if loc is not None:
+        o.location = loc
+        o.keyframe_insert("location", frame=f)
+    if rot is not None:
+        o.rotation_euler = rot
+        o.keyframe_insert("rotation_euler", frame=f)
+    if scale is not None:
+        o.scale = tuple(max(1e-4, v) for v in (scale if isinstance(scale, (tuple, list)) else (scale,) * 3))
+        o.keyframe_insert("scale", frame=f)
+
+
+def beam(name, r, pa, pb, frames, width, color=GLOW):
+    """A rod of light from pa(f) to pb(f) (world points, read after the cast is baked), `width(f)` 0..1 thick: it
+    comes out of a ring and goes back into it, it never just appears. Named glow-*: the set check leaves it alone."""
+    o = as_light(limb("glow-" + name, (0, 0, 0), (0, 0, 1), r, r, flat(color), n=10, ink=r * 0.5, sub=0))
+    o.rotation_mode = "QUATERNION"
+    sc = bpy.context.scene
+    last = None
+    for f in frames:
+        w = width(f)
+        if w <= 0 and last is not None and last <= 0:
+            continue  # stays shut
+        sc.frame_set(f)
+        a, b = Vector(pa(f)), Vector(pb(f))
+        d = b - a
+        o.location = a
+        if d.length > 1e-4:
+            o.rotation_quaternion = d.to_track_quat("Z", "Y")
+        o.scale = (max(w, 1e-4), max(w, 1e-4), max(d.length, 1e-4) if w > 0 else 1e-4)
+        for k in ("location", "rotation_quaternion", "scale"):
+            o.keyframe_insert(k, frame=f)
+        last = w
+    return o
+
+
+def fist(name="glow-fist", color=GLOW):
+    """A giant fist of light, knuckles down (-Z), about 0.8 m; its origin in the middle of the fist."""
+    m = flat(color)
+    root = bpy.data.objects.new(name, None)
+    kit._link(root, None)
+    parts = [blob(name + "-palm", [(-0.3, 0.2, 0.22, 0.0), (-0.2, 0.34, 0.33, 0.0), (0.08, 0.36, 0.36, 0.0), (0.26, 0.3, 0.3, 0.02), (0.36, 0.2, 0.2, 0.04)], m, n=16, sub=2, ink=0.03)]
+    for i in range(4):  # the knuckles, a row along the bottom front
+        x = -0.24 + 0.16 * i
+        parts.append(limb(f"{name}-k{i}", (x, -0.16, -0.22), (x, -0.3, -0.02), 0.085, 0.08, m, n=10, ink=0.02))
+    parts.append(limb(name + "-thumb", (0.3, -0.12, 0.1), (-0.04, -0.36, -0.06), 0.09, 0.075, m, n=10, ink=0.02))
+    parts.append(limb(name + "-wrist", (0, 0.03, 0.3), (0, 0.06, 0.62), 0.24, 0.2, m, n=14, ink=0.03))
+    for o in parts:
+        as_light(o).parent = root
+    return root
+
+
+def glow_key(m, f, k):
+    """Key how bright an emissive material is (kit.emissive)."""
+    s = m.node_tree.nodes["Emission"].inputs["Strength"]
+    s.default_value = k
+    s.keyframe_insert("default_value", frame=f)
+
+
+def color_key(m, f, hexcol):
+    s = m.node_tree.nodes["Emission"].inputs["Color"]
+    s.default_value = kit.hexc(hexcol)
+    s.keyframe_insert("default_value", frame=f)
+
+
+def energy_key(light, f, e):
+    light.data.energy = e
+    light.data.keyframe_insert("energy", frame=f)
+
+
+def new_camera():
+    cd = bpy.data.cameras.new("cam")
+    cam = bpy.data.objects.new("cam", cd)
+    kit._link(cam, None)
+    bpy.context.scene.camera = cam
+    cd.clip_start, cd.clip_end, cd.sensor_fit, cd.sensor_height = 0.05, 800, "VERTICAL", 24
+    return cam
+
+
+# ------------------------------------------------------------------ the joins (camera-and-transitions.md): the same
+# man, in the same pose, at the same spot and size in the frame, before and after; only the world changes. The camera
+# stands `pos` from a point that rides him (metres, world directions), looks at `look`, creeps `go` a frame.
+JOIN = {
+    "ab": dict(f0=SHOTS["b"][1], pos=(0.75, -1.7, 1.5), look=(0.12, 0.0, 1.47), lens=30, go=(-0.005, 0.014, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
+    "bc": dict(f0=SHOTS["c"][1], pos=(1.1, -4.2, -0.2), look=(0.5, 0.0, 0.05), lens=24, go=(-0.01, 0.02, 0.0)),  # Hal in flight (from his hips): the grey sky -> Oa's sky
+}
+LEAD = 6  # the creep runs on this many frames outside the dissolve
+
+
+def join(name, side, at_fn, lead=LEAD):
+    """Its camera keys for the shot going out or the one coming in. at_fn(f) -> the world point the join rides."""
+    j = JOIN[name]
+    out = []
+    for t in ((-lead, 0, FADE) if side == "out" else (0, FADE, FADE + lead)):
+        f = j["f0"] + t
+        a = Vector(at_fn(f))
+        out.append((f, tuple(a + Vector(j["pos"]) + Vector(j["go"]) * t), tuple(a + Vector(j["look"])), j["lens"]))
+    return out

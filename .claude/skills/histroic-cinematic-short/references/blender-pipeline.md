@@ -286,3 +286,42 @@ Their own recording replaces it later and re-times everything through the cues.
   by side need about 28 mm from six metres.
 - Which Lanterns he fights in #49 is not in any page we could read (the DC wiki refuses automated reading). Tomar-Tu and
   Kilowog are from memory and need the owner's yes or a source before the scenes are built.
+
+### The scenes: three takes on two sets (first build, December 17, 2026)
+
+Three takes on two sets, every beat from a cue of `src/data/hal.timeline.json`:
+
+| take | set | what happens |
+|---|---|---|
+| a | `oa` | the hook: Hal tears the ring off a Lantern on his knees |
+| b | `coast` | the crater, the city of green light, his father, the Guardian's image, the take-off |
+| c | `oa` | he lands, the fight, the battery drained, the thing in the window; the last frame is frame 0 |
+
+```
+blender -b -P blender/hal/build.py -- <oa|coast> out/hal/v1 low        # builds <set>.blend, no render
+blender -b out/hal/v1/oa.blend -P blender/arms/v4_stills.py -- out/hal/v1/frames/oa 0-180,565-1027 resume=1
+blender -b out/hal/v1/coast.blend -P blender/arms/v4_stills.py -- out/hal/v1/frames/coast 172-573 resume=1
+blender -b out/hal/v1/oa.blend -P blender/arms/clash_check.py -- 0-180,565-1027
+python scripts/make_audio.py --video hal
+python scripts/hal_comp.py out/hal/v1/frames out/hal/hal-preview-v1.mp4 --sheet out/hal/v1/sheet.jpg
+python scripts/hal_sheet.py <stills dir> <sheet.jpg> [columns]         # a contact sheet of check stills
+```
+
+What the first build taught:
+
+- `build.py` prints `VIEW ... out of frame at`: the frames where the one the shot is about (`S["watch"]`) is not in the
+  picture. Read it before rendering stills. An empty frame is nearly always a camera key that looks at a point far
+  from him: the `Glide` blends the LOOK points of two keys, so keep every look point within a couple of metres of the
+  subject and move the camera's position instead.
+- A hit lands BEFORE the one who is hit reacts. The first uppercut missed by 0.7 m because Kilowog's head was already
+  snapping back on the frame the fist arrived. Key the reaction to start one frame after the contact is fully on.
+- A tall man is hit on the jaw by bringing the jaw down to the fist: his own missed swing carries him over.
+- Oa's obelisks stand at (±2.17, 0.89) and (±5.94, 3.06). A camera south of y = 0.9 looks through them: keep it
+  inside the ring, or between x = -1.6 and 1.6.
+- A body that falls along the screen needs four metres of width. Turn him as he staggers so he falls away from the
+  camera, and pan after him.
+- The battery's window at emission 2.2 fills a close shot with pale mint; 1.25 keeps it green. Its light is 5000 W
+  in the shots (16000 W washed the plaza).
+- Things made of ring light are named `glow-*` (the set check leaves them alone) and come out of a ring along a beam
+  and go back into it: `halcommon.beam`, `halcommon.fist`. Towers rise by a z scale on a root on the ground.
+- The join pose lives in one place (`halcommon.ring_look`), used by both takes of the join.

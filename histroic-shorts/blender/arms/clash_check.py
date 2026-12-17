@@ -37,7 +37,7 @@ clash(chars, frames, selfs)
 
 
 # ------------------------------------------------------------------ against the set
-SOFT = re.compile(r"^(sand|wetsand|floor|sea|foam|dune|moon|moonpath|sky|haze|grass|rug|deck|boards?|ground|porch-floor|web|splash|drop|splat|liq|glow|curtain)")
+SOFT = re.compile(r"^(sand|wetsand|floor|sea|foam|dune|moon|moonpath|sky|haze|grass|rug|deck|boards?|ground|porch-floor|web|splash|drop|splat|liq|glow|curtain|plaza|inlay|spoke|rock|stars|bowl|road|scorch|dash|kerb|line)")  # the last ones: the Hal Jordan sets' ground
 own = {o.name for ch in chars for o in ch.rig.parts} | {ch.rig.ob.name for ch in chars}
 loose = re.compile(r"^(formula|cure|dropper|vial|beaker-held)")
 rig_names = tuple(ch.name + "-" for ch in chars)

@@ -563,7 +563,9 @@ BODY_RE = r"^(torso|pelvis|neck|head|collar|lining|skirt|coat|coatlow|pinned)$"
 
 def _parts(ch, pat=None):
     n = len(ch.name) + 1
-    return [o for o in ch.rig.parts if o.type == "MESH" and (pat is None or re.match(pat, o.name[n:]))]
+    # a part that is hidden on this frame (a ring that has been taken, a mouth shape not in use) is not in the picture,
+    # and Blender leaves it where it was when it was last shown: it must not count as a hit
+    return [o for o in ch.rig.parts if o.type == "MESH" and not o.hide_render and (pat is None or re.match(pat, o.name[n:]))]
 
 
 def _ink(chars, on):
