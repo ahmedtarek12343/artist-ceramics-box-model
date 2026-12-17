@@ -135,6 +135,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - A character keeps doing what he is doing when he speaks: never turn someone who is running or fighting to face
   the camera for a line.
 - No boxed text tags (black-background labels) on the picture. The word captions carry the words.
+- On the Hal Jordan preview v1 (December 17, 2026): "i dont like it the animations of creating the constructs could be
+  better", "the animations are bad", "the models and the sceneries we need better 3D and blender models". So: a
+  mannequin of plain tubes and a set of plain rings and blocks is not a finished model. A hero has a build (shoulders,
+  chest, jaw), real hair, and costume parts you can see (cuffs, boots, a ring that reads). A place has ruins, machines
+  or architecture modelled in, near, middle and far. A thing made by a power is SEEN being made: it draws itself out of
+  its source (a lattice of light first, then it fills in), it never just scales up. Send look stills of new models
+  before the next preview.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

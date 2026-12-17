@@ -278,3 +278,14 @@ The owner sent `references/animation-rulebook.md` (contact, body mechanics, face
 Offered three sharp stills from the film (Peter with the six arms fanned out, masked Spider-Man with six fists, Morbius'
 bared fangs) and the first also with "SIX ARMS?". The owner picked the first, clean. That is the second thumbnail in a
 row picked without words (Flash race was the first): offer the clean picture first, words only as an extra.
+
+## Hal Jordan Short, preview v1 (December 17, 2026)
+
+The owner: "yes bro" to fixing my own list (hook not clear, hands touching, weak punch, the fist of light a lump, the
+pale battery window, the bare crater, a caption on a chin, the ring hardly showing), and then: "i dont like it the
+animations of creating the constructs could be better bro and like it could be better the animations are bad and the
+models and the sceneries we need better 3D and blender models".
+
+What that means for the next ones: the six-arms mannequins passed because that film was close-ups in the dark. In
+daylight and in wide shots the plain tube bodies, the cap of hair and the sets of rings and boxes read as unfinished.
+Models and sets get real modelling before any scene is built, and anything a power creates is animated being created.
