@@ -21,7 +21,7 @@ _RING = {}
 
 def ring_mat():
     if "m" not in _RING:
-        _RING["m"] = kit.emissive("gl-ring", GLOW, 3.0)
+        _RING["m"] = kit.emissive("gl-ring", GLOW, 1.5)
     return _RING["m"]
 
 

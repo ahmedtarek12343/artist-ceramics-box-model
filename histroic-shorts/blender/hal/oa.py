@@ -43,7 +43,7 @@ def build():
     far = kit.mat("oa-far", "#27323E", rough=0.8, noise=0.25, scale=0.3)
     metal = kit.mat("oa-metal", "#1E7442", rough=0.45, metal=0.6, noise=0.12, scale=2.0)
     metal_d = kit.mat("oa-metal-d", "#0E3A24", rough=0.4, metal=0.6)
-    glow, glow_s = kit.emissive("oa-glow", GLOW, 7.0), kit.emissive("oa-glow-s", GLOW, 2.5)
+    glow, glow_s = kit.emissive("oa-glow", "#2FE874", 2.2), kit.emissive("oa-glow-s", "#2FE874", 1.4)  # green, never white: at 7 the window washed out
     # the ground: far rock, then the plaza with rings set into it
     kit.cyl((0, -1.2, -20), 260, 0.4, far, seg=64, name="rock")
     kit.cyl((bx, -0.5, bz + 5), 36, 1.0, stone, seg=96, name="plaza", bevel=0.06)
