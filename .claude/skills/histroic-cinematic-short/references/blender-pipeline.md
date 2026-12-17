@@ -265,3 +265,24 @@ the same checked files at full size. Measured on a lab frame: 96 samples take ab
 about one, and the two pictures differ by at most 9 in 255 (54 dB), so the full render runs at `q=final spp=32`
 (about six hours for 950 frames instead of about twenty-three). `resume=1` skips frames already on disk, so a render
 that stops carries on when the script is run again. `arms_v4_comp.py --crf 16` for the file that goes to YouTube.
+
+## The Hal Jordan Short (started December 17, 2026)
+
+The owner picked the Hal Jordan story ("Emerald Twilight") and asked for a test with a stand-in voice
+(`scripts/placeholder_vo.py hal`, then `use_vo.py`): `script/hal.json`, `scripts/videos/hal.py`, `src/data/hal.timeline.json`.
+Their own recording replaces it later and re-times everything through the cues.
+
+- `blender/hal/cast_hal.py`: Hal (green front, black sides, white gloves, a domino mask drawn under the eyes and brows so
+  they still act, a ring for every finger, shown with `act(f, rings=n)`), a Guardian (small, blue, red robe skinned like a
+  coat), Tomar-Tu (a beak covers the mouth shapes, a head fin), Kilowog (jaw fins, a brow shelf), Martin Jordan as a ring
+  construct, and `parallax()` (the fear creature: parts round one empty, no rig).
+- `blender/hal/oa.py`: `build()` makes the Central Power Battery's plaza (three.js axes, metres). The battery stands at
+  `BAT`; a ring of obelisks 8.4 m round it passes just behind anyone standing at the origin.
+- Look test: `blender -b -P blender/hal/look.py -- out/hal/look <views|all> pct=100 spp=32`.
+- A ring construct: build the character in greens, then `constructify(ch)` swaps every lit colour for the same colour
+  unlit and the ink for a pale edge. The edge material must cull back faces like the ink does: without it the inverted
+  hull drew over the whole body and the man came out white.
+- The camera's sensor fits the height (24 mm): a 40 mm lens sees only 19 degrees across a vertical frame. Two people side
+  by side need about 28 mm from six metres.
+- Which Lanterns he fights in #49 is not in any page we could read (the DC wiki refuses automated reading). Tomar-Tu and
+  Kilowog are from memory and need the owner's yes or a source before the scenes are built.

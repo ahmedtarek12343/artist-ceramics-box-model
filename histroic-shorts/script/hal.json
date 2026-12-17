@@ -1,0 +1,16 @@
+{
+ "title": "Hal Jordan took the ring off every Lantern who tried to stop him",
+ "version": 1,
+ "tempo": 1.0,
+ "maxPause": 0.17,
+ "characterVoiceFx": false,
+ "voice": "a stand-in voice (scripts/placeholder_vo.py), asked for by the owner December 17, 2026; their own recording replaces it",
+ "lines": [
+  {"speaker": "narrator", "id": "hook", "text": "Hal Jordan, the greatest Green Lantern, once took the ring off every Lantern who tried to stop him."},
+  {"speaker": "narrator", "id": "city", "text": "His home town had just been wiped out, seven million people, so he rebuilt it out of green light, right down to his dad, who'd died years earlier."},
+  {"speaker": "narrator", "id": "ring", "text": "But the ring ran dry, and his bosses told him rings aren't for personal use."},
+  {"speaker": "narrator", "id": "fight", "text": "So he flew out to have a word with them, beat every Lantern they sent, and drained the giant battery that powers the rings."},
+  {"speaker": "narrator", "id": "monster", "text": "Ten years later the comics said a fear monster locked in that battery had been in his head all along."},
+  {"speaker": "narrator", "id": "ask", "text": "So who do you blame, Hal or the monster?"}
+ ]
+}
