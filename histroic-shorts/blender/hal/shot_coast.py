@@ -184,7 +184,7 @@ dad.rig.ob.location = (MP[0], MP[1], 0.0)
 
 def dad_pose(f):
     P = stand(dad, (0, 0), YAW_D)
-    P.update(armkeys([(ON0 - 10, A_REST), (ON0 - 2, (108, 20, 0, 50, -28)), (ON1, (70, 4, 0, 40, -28)), (OFF0, (70, 4, 0, 40, -28)), (OFF1 + 4, (40, 8, 30, 96, 0)), (THIN1, (40, 8, 30, 96, 0))], f, "R"))  # on his son's shoulder; then he looks at that hand
+    P.update(armkeys([(ON0 - 10, A_REST), (ON0 - 2, (66, 28, 0, 46, -28)), (ON1, (70, 4, 0, 40, -28)), (OFF0, (70, 4, 0, 40, -28)), (OFF1 + 4, (40, 8, 30, 96, 0)), (THIN1, (40, 8, 30, 96, 0))], f, "R"))  # on his son's shoulder; then he looks at that hand
     P.update(arm("L", *A_REST))
     P.update(fingers("R", c=-0.12, s=0.2, t=0.7) if f < OFF1 else fingers("R", **HANDS["open"])); P.update(fingers("L", **HANDS["relax"]))  # a flat hand ON his shoulder
     nod = keyed([(DAD1, -4), (ON1, 2), (OFF0, 2), (OFF1 + 6, 20)], f)

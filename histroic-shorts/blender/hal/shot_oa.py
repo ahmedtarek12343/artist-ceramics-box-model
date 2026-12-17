@@ -431,7 +431,7 @@ KEYS_C = join("bc", "in", flyc) + [
     (TF1 + 4, (-0.1, 0.4, 1.35), (-0.4, 2.6, 1.5), 28),              # his face, his rings
     (MO0, (-0.7, 0.5, 1.1), (-0.35, 2.6, 1.9), 24),                  # down a little: the dark window over him
     (MO1 + 2, (-0.5, 1.0, 1.0), (-0.1, 5.5, 4.1), 30),               # fast, up: the thing in it
-    (c["locked"] + 28, (-0.45, 1.3, 1.05), (-0.1, 5.5, 4.0), 32),
+    (c["locked"] + 28, (-0.45, 1.3, 1.3), (-0.1, 5.5, 4.9), 32),          # up off him: the caption must not sit on his face
     (HEAD + 4, (-0.35, 1.5, 1.25), (-0.38, 2.6, 1.75), 36),          # his face: his eyes
     (TE1, (0.2, -0.6, 1.2), (0.0, 2.6, 1.5), 22),                    # back: the two of them, the thing above
     (c["hal"] + 6, (0.0, 0.6, 1.4), (-0.3, 2.6, 1.6), 28),           # "Hal"

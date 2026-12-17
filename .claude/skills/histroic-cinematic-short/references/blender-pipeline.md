@@ -325,3 +325,13 @@ What the first build taught:
 - Things made of ring light are named `glow-*` (the set check leaves them alone) and come out of a ring along a beam
   and go back into it: `halcommon.beam`, `halcommon.fist`. Towers rise by a z scale on a root on the ground.
 - The join pose lives in one place (`halcommon.ring_look`), used by both takes of the join.
+- A grip that passes the check is set the way six arms set it: the target is `surf(...)` ON the limb with `off=0.075`
+  and no extra standoff, and the hand keeps the `grip` shape. A looser hand does worse: the IK points the hand AT the
+  target, so straight fingers go into the arm. A hand that pushes is a fist; a hand laid on a shoulder comes on from
+  the side with the fingers curled back a little (`c=-0.12`).
+- The check must skip parts hidden on that frame (`_parts` in `v4common.py` does now): Blender leaves a hidden ring
+  where it was last shown, and it counted as a hit for forty frames.
+- A caption sits at 0.745 of the height. When the camera looks up at something over a character's head, his face ends
+  up exactly there: tilt until he is out of the frame, or keep his face above the middle.
+- Re-render only what changed: `v4_stills.py` takes a frame range and overwrites those files, then `hal_comp.py` again.
+  A camera key moves the frames up to three `soft` widths (15 frames) either side of it.
