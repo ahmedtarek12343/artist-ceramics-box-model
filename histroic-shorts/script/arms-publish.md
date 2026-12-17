@@ -40,3 +40,7 @@ At phone size C reads strongest (one big face); in A the face is small because t
 - Checked for the script (see `arms.json`): the formula and the four extra arms (#100), Connors' house, Morbius and
   the Lizard (#101), the cure from Morbius's blood (#102). 1971.
 - "The last place he'd have looked" is ours, not the comic's.
+
+## Final picks
+- Thumbnail (the owner, December 17, 2026: "A without text"): `out/arms/v11/thumb/arms-thumb-A-sixarms.png`.
+- Title: not picked yet.

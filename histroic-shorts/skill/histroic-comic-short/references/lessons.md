@@ -274,3 +274,7 @@ The owner sent `references/animation-rulebook.md` (contact, body mechanics, face
 - Lesson: contacts aimed at bone axes sink into bodies, and close clinches always intersect. Aim at the body's
   surface, keep space between fighters, and measure intersections on every frame before sending.
 
+### Six-arms thumbnail (December 17, 2026): "A without text"
+Offered three sharp stills from the film (Peter with the six arms fanned out, masked Spider-Man with six fists, Morbius'
+bared fangs) and the first also with "SIX ARMS?". The owner picked the first, clean. That is the second thumbnail in a
+row picked without words (Flash race was the first): offer the clean picture first, words only as an extra.
