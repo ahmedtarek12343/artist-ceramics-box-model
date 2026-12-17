@@ -20,7 +20,7 @@ if opts.get("q") == "final":  # the last render: what kit.setup gives a set buil
     sc.render.resolution_percentage = 100
     sc.eevee.taa_render_samples, sc.eevee.volumetric_tile_size = int(opts.get("spp", 96)), opts.get("tile", "4")
 if "blur" in opts:  # how long the shutter is open, in frames (the sets are built with 0.5): fast moves smear more
-    sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, float(opts["blur"])
+    sc.render.use_motion_blur, sc.render.motion_blur_shutter = float(opts["blur"]) > 0, max(float(opts["blur"]), 0.01)  # blur=0: off (a sharp still for a thumbnail)
 if "cam" in opts:
     path, cam = {int(f): v for f, v in json.load(open(opts["cam"]))[sid].items()}, sc.camera
     for idb in (cam, cam.data):
