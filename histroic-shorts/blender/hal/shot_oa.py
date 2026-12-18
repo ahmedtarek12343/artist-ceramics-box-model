@@ -619,8 +619,8 @@ KEYS_C = join("bc", "in", lambda f: (HA[0], HA[1], fall_z(f)), lead=1) + [   # b
     (c["locked"] + 28, (-0.45, 0.9, 1.2), (-0.1, 4.7, 5.0), 26),     # up off him: the caption must not sit on his face
     (HEAD + 4, (-0.35, 1.45, 1.5), (-0.38, 2.6, 1.56), 34),          # his face: his eyes (high in the frame, clear of the words)
     (HEAD + 15, (-0.36, 1.55, 1.5), (-0.38, 2.6, 1.57), 36),         # held: his eyes
-    (c["ask"] + 6, S.get("cam_e1", (-0.45, 0.6, 1.0)), S.get("cam_e1l", (-0.35, 3.2, 2.5)), 22),  # back a step and low: Hal, his own eyes again, and the thing over him
-    (c["monster2"] - 4, S.get("cam_e2", (-0.45, 0.3, 1.02)), S.get("cam_e1l", (-0.35, 3.2, 2.5)), 22),
+    (c["ask"] + 6, S.get("cam_e1", (-0.45, 0.45, 1.0)), S.get("cam_e1l", (-0.35, 3.2, 2.25)), 19),  # back a step and low: Hal, his own eyes again, and the thing over him
+    (c["monster2"] - 4, S.get("cam_e2", (-0.45, 0.3, 1.02)), S.get("cam_e1l", (-0.35, 3.2, 2.25)), 19),  # (his face over the caption, the thing whole over him)
     (C1 - 5, ch_(-5, CH_POS), ch_(-5, CH_LOOK), 26),                 # he comes at us: we go back before him
     (C1, ch_(0, CH_POS), ch_(0, CH_LOOK), 26),                       # the first frame
 ]
