@@ -142,6 +142,23 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   or architecture modelled in, near, middle and far. A thing made by a power is SEEN being made: it draws itself out of
   its source (a lattice of light first, then it fills in), it never just scales up. Send look stills of new models
   before the next preview.
+- On the six-arms Short's numbers and the Hal preview v2 (December 18, 2026; 290 views, 68% swiped away): "it looks
+  freaking ass", "we are losing views", "rework the whole video", with the St Kilda short as the reference
+  (`C:/YT channels/Stiix/rick-match/stories/02-st-kilda-mailboat`): its pacing, sound effects, transitions, 3D and
+  light, and "a reason to stay". So: the hook's action is done inside the first second and a half and it MOVES (Hal
+  flying, making a construct, taking a ring), never two people standing. A new place every three to six seconds. A
+  change of place is a move the story makes (he launches up into the sky and comes down out of the other sky), never
+  a dissolve between two stands. Nobody "teleports" into flight: a take-off is a crouch, a push and a climb the camera
+  follows. A fight is ONE framing wide enough for everyone, the camera on one slow arc, with one fast zoom on the big
+  hit: a new framing per blow is the "slideshow". A ring is aimed AT the thing it makes, at its height, never at the
+  floor. Acting is loose and off the beat ("spontaneous"): the eyes go first, the two arms never move together,
+  weight shifts, a settle after every move.
+- Flicker (same note): nothing finer than about three pixels at the size it is rendered (thin lattice lines and fine
+  noise crawl), fill lights cast no shadows (one shadow per light source you can name), motion blur in steps
+  (`motion_blur_steps` 4 or more, or a fast head becomes four ghost heads). `scripts/flicker_check.py` on the frames
+  before a preview goes out.
+- The reference project's Poly Haven files (skies, rock and ground textures, boulders) are on the owner's disk in
+  `C:/YT channels/Stiix/rick-match/assets`: use those; a NEW download still needs a yes.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

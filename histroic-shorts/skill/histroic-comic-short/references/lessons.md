@@ -289,3 +289,26 @@ models and the sceneries we need better 3D and blender models".
 What that means for the next ones: the six-arms mannequins passed because that film was close-ups in the dark. In
 daylight and in wide shots the plain tube bodies, the cap of hair and the sets of rings and boxes read as unfinished.
 Models and sets get real modelling before any scene is built, and anything a power creates is animated being created.
+
+## Six-arms numbers and Hal Jordan preview v2 (December 18, 2026)
+
+The six-arms Short: 290 views in its first day, 31.8% stayed, 68.2% swiped away, 3 likes, 0 subscribers. The owner:
+"the spiderman video didnt perform bro we need to do better than this i want 3d and transitions to be better and
+meaningful and for the scenes to actually match and look better", "rework the whole video use the references i sent",
+"look at pacing of the video the sfx the transitions its engaging and good it gives u a reason to stay", "the spider
+man video was flickering and stuff ... the shadows there were flickering", "we need something that makes people
+comment", "character movements and animations felt a bit weird and unnatural make them sponteneous", "the hook is so
+freaking weak show him flying maybe making constructs taking rings idk its just still", "pacing good and other parts
+kinda good but at his father constuct he pointed the ring on the floor", "he just teleported to the flying position
+make the transition to flying smooth bro its too quick", "the fights are ass as always just a slideshow".
+
+What the reference (St Kilda, 70 s, 24 fps) does that ours did not:
+- The hook's action is over in 1.5 s (he ties, throws, the camera follows the buoy down to the splash) and a question
+  is asked out loud in the next three ("Who's going to read it? A fish?"); the answer is the last line.
+- Nine places in a minute, a new one every 3 to 6 s; no cut is hard (scene detection finds none): each is a whip, a
+  dive into water or sky, or a shape that fills the lens, with motion blur across it.
+- The camera lands on its framing a few frames BEFORE the word and holds; a payoff plays in a still frame.
+- Real sun and sky (Poly Haven HDRIs), textured ground, one clear shadow per body, depth of field, a grade and a soft
+  glow in post.
+- Sound: a bed for every place that changes on the join, one effect on the exact frame of every visible action, an
+  effect ends when its action ends, silence used as a punchline.
