@@ -153,6 +153,16 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   hit: a new framing per blow is the "slideshow". A ring is aimed AT the thing it makes, at its height, never at the
   floor. Acting is loose and off the beat ("spontaneous"): the eyes go first, the two arms never move together,
   weight shifts, a settle after every move.
+- On the Hal preview v3 (December 18, 2026): the hook "works". The rest: "there is a picture of his hand at its initial
+  state and at its final state and you just show them. There is no animation", "they just suddenly move, suddenly
+  fly", "make it slower, make it understandable what is happening. The pacing need to be fast, but we need to also
+  see what is happening". So: no move starts at full speed (ease in AND out; `halcommon.settle`), a gesture takes eight
+  frames or more with a wind-up before it and a settle after it, one move melts into the next over eight frames or
+  more, and a second of screen time holds one or two actions, never five. A blow is wind-up, strike, a held contact,
+  follow-through, recovery. A hand comes down slowly. The camera in a place makes one slow move per story beat and
+  stays on one side of the hero: never out to the scenery and back to him in a second ("it stayed on the street and
+  then moved quickly to the crash and then went back to him"). Light a ring makes comes out of the RING's face, seen
+  from the camera, never from behind the hand. Parallax "could look better": a creature is a model too.
 - Flicker (same note): nothing finer than about three pixels at the size it is rendered (thin lattice lines and fine
   noise crawl), fill lights cast no shadows (one shadow per light source you can name), motion blur in steps
   (`motion_blur_steps` 4 or more, or a fast head becomes four ghost heads). `scripts/flicker_check.py` on the frames

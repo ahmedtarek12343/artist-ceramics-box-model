@@ -312,3 +312,20 @@ What the reference (St Kilda, 70 s, 24 fps) does that ours did not:
   glow in post.
 - Sound: a bed for every place that changes on the join, one effect on the exact frame of every visible action, an
   effect ends when its action ends, silence used as a punchline.
+
+## Hal Jordan preview v3 (December 18, 2026, spoken note)
+
+The hook "we can say it works". The rest, in the owner's words: "once we go to his hometown the camera moves are so
+freaking weird, you just move it so fast and it's not clear what is even happening. It stayed on the street and then
+moved quickly to the crash and then went back to him"; "the green light flows from behind his hand, not from the
+ring"; "when the ring ran dry, he moved his hand down so quickly, as if it's just snapped"; "you didn't fix the
+flying. He still just put his hand down so quickly and just flied like that fast. Just make it slower, make it
+understandable what is happening. The pacing need to be fast, but we need to also see what is happening"; "the
+snapping and the sudden movement of the body ... they just suddenly move, suddenly fly"; the fight "is still some
+slideshows. It doesn't feel like he's punching ... it feels like there is a picture of his hand at its initial state
+and at its final state and you just show them. There is no animation"; "the draining and stuff is okay"; "Parallax
+could look better than this"; "it's not totally bad, but it could look way better and be more engaging".
+
+What caused it (see blender-pipeline.md, "No snapping"): every arm move used an ease that starts at full speed, moves
+melted into each other in 3 to 5 frames, one list of arm keys was out of order (a jump on one frame), and a second of
+screen time held five actions.
