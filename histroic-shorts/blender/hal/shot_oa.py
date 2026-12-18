@@ -153,7 +153,7 @@ def h_hook(f):
     P = stand(hal, HK, 90, wide=1.25, step=-0.16)
     P.update(arm("L", 60, 40, 0, 80, 0)); P.update(arm("R", 70, 60, 0, 100, 0))  # both elbows out: his arms come at the hand from the sides, clear of his chest
     P.update(fingers("L", **HANDS["grip"])); P.update(fingers("R", **PINCH))
-    P["spine"], P["chest"], P["neck"], P["head"] = (7 - 3 * tug, 0, 0), (2, 0, 0), (-2, 0, 0), (-4, 0, 0)
+    P["spine"], P["chest"], P["neck"], P["head"] = (4.5 - 3 * tug, 0, 0), (2, 0, 0), (-2, 0, 0), (-4, 0, 0)  # (leaning less: at 7 his chest met his own thumb)
     return hover(P, ZH + bob(f))
 
 
