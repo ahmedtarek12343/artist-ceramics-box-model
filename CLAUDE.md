@@ -163,6 +163,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   stays on one side of the hero: never out to the scenery and back to him in a second ("it stayed on the street and
   then moved quickly to the crash and then went back to him"). Light a ring makes comes out of the RING's face, seen
   from the camera, never from behind the hand. Parallax "could look better": a creature is a model too.
+- On the Hal preview v4 (December 18, 2026): "from 0:17 it still feels fast I didnt understand what's going on every
+  scene needs to be understood well", "lighting and depth and shading 3d of Oa is bad and in the whole video it could
+  be better and make cinematic". So: ONE thing happens per line of the voice, in one framing that is held until it is
+  over; if a line has no room for an action, the action is cut, not squeezed in. Before a preview goes out, look at a
+  sheet of every eighth frame and say in a few words what happens in each second: if it takes more than one sentence,
+  it is too much. Light for depth: a key light with a direction and a dark side, a rim light that cuts every character
+  out of the background, a background darker and less saturated than the people (never green people on a green set),
+  haze that fades the far things, a floor that catches light, a grade and a vignette.
 - Flicker (same note): nothing finer than about three pixels at the size it is rendered (thin lattice lines and fine
   noise crawl), fill lights cast no shadows (one shadow per light source you can name), motion blur in steps
   (`motion_blur_steps` 4 or more, or a fast head becomes four ghost heads). `scripts/flicker_check.py` on the frames

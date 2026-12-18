@@ -329,3 +329,15 @@ could look better than this"; "it's not totally bad, but it could look way bette
 What caused it (see blender-pipeline.md, "No snapping"): every arm move used an ease that starts at full speed, moves
 melted into each other in 3 to 5 frames, one list of arm keys was out of order (a jump on one frame), and a second of
 screen time held five actions.
+
+## Hal Jordan preview v4 (December 18, 2026)
+
+"fix the leftovers also it feels from 0:17 it still feels fast I didnt understand what's going on every scene needs to
+be understood well also lighting and depth and shading 3d of Oa is bad and in the whole video it could be better and
+make cinematic".
+
+So: the easing was not the whole problem. From the Guardian's image to the drain, seven seconds held ten actions
+(image, pull into the ring, crouch, take-off, drop, landing, a swing that misses, an uppercut, a beam on a shield, a
+fist of light). Each line of the voice gets ONE thing that happens, in one framing held until it is over. And the
+picture: green people on a green set under flat light has no depth. See blender-pipeline.md, "One thing per line" and
+"Light for depth".
