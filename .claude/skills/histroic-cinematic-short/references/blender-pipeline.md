@@ -435,3 +435,48 @@ and what stops it:
   (a look point out in the scenery drops him out of frame on the way back). Check a frame in the MIDDLE of every move.
 - The teleport check divides by the rig's scale: something shrinking into a ring is flagged falsely. A hand in a part
   of a light-figure that is already undrawn is flagged too: time the reach to arrive after that part has gone.
+
+### One thing per line (preview v5, December 18, 2026)
+
+The owner on v4: "from 0:17 it still feels fast I didnt understand what's going on every scene needs to be understood
+well". What v5 changed, as a method:
+
+- Write the action list from the voice: one line of the voice gets ONE action. If two want the same line, one is cut.
+  v4 had a shield, a beam on it, a splash, a landing wave and two punches inside "beat them, the lantern they sent";
+  v5 has one punch on "beat" and one fist of light on "sent".
+- One framing per action, held until the action is over. The camera makes its one move, then the next line.
+- A blow that reads: a straight punch up onto the chin of a man who is standing up, his own fist still raised.
+  An uppercut under the chin of a man who leans in cannot be seen and puts fingers in his face.
+- The one who is hit is moved by it (pushed back a step, then down) and is out of the way before the next man acts.
+- A take-off: he turns to the camera, looks up first, bends, then pushes. The join camera rides in FRONT of him, a
+  little above, on his ring side, so both sides of the join show his face and fist against the sky.
+- A landing is soft (ease into the floor), with no wave or flash: nothing in the story makes one.
+- A thing made of light (the Guardian's image, the fist) draws itself from one end to the other and is undrawn the
+  same way; it is scaled to zero only on frames where nothing of it is drawn.
+- A character who is gone is gone a frame BEFORE his last frame of fading (scale 0), or a reaching hand is "inside" him.
+- Before the preview: a sheet of every eighth frame, and one short sentence per second of film. More than one
+  sentence means too much is happening.
+
+### Light for depth (preview v5)
+
+The owner on v4: "lighting and depth and shading 3d of Oa is bad and in the whole video it could be better and make
+cinematic". What worked:
+
+- The set is darker and less saturated than the people. Oa's battery and floor went from mid green to near-black
+  green and slate; the only bright things behind the cast are the battery's window and the sky.
+- One key with a direction: a low, warm sun from the side (`oa.build(L)` key `(-0.85, -0.5, -0.2)`), so every body
+  has a lit side and a dark side. In the crater the sun is low AHEAD of Hal (`coast.SUN`), never behind the camera:
+  a sun behind the camera flattens everything.
+- A cool fill at a tenth of the key, casting no shadow. A rim spot from behind (`plaza-rim`) and a stronger toon rim
+  (`G.C.RIM`, 0.7 to 0.85) cut every character out of the background.
+- Haze with a colour (blue-green on Oa, warm dust in the crater) fades the far things.
+- The grade is in the compose step (`scripts/hal_comp.py grade`): a soft glow on the brights, a gentle S of
+  contrast, cool shadows and warm lights, a vignette. Look at stills WITH the grade (`scripts/hal_graded.py`).
+- Try light values without editing the set: `try=l_key=...`, `l_keyk`, `l_fill`, `l_rim`, `l_up`, `l_haze`.
+
+### Distinct models
+
+The owner: "make models different and distinct not him and his father looking the same". Hal's father was Hal's
+model with a cap. He is now a head shorter and stockier, with a wider head, slicked hair, a moustache and a fur
+collar (`cast_hal.Martin`). A shorter man's hand on a taller man's shoulder needs its target moved out
+(`capoff`), or his fingers go into the chest.

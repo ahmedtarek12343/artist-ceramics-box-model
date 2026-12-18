@@ -116,14 +116,16 @@ def _tower(x, z, h, r, stone, glow, i):
         kit.box((x + r * 1.25 * math.sin(a), 2.0 + h * 0.12, z + r * 1.25 * math.cos(a)), (r * 0.3, h * 0.26, r * 0.9), stone, rot=(0, a, 0), bevel=0.05, name=f"tower{i}-fin")
 
 
-def build():
+def build(L=None):
+    """L: numbers to try for the light (the look test hands them in)."""
+    L = L or {}
     bx, _, bz = BAT
-    stone = kit.mat("oa-stone", "#7E8C9C", rough=0.55, noise=0.22, bump=0.25, scale=1.2)
-    stone_d = kit.mat("oa-stone-d", "#3E4A5C", rough=0.55, noise=0.2, bump=0.2, scale=1.5)
+    stone = kit.mat("oa-stone", "#47505E", rough=0.3, noise=0.22, bump=0.12, scale=1.2)  # dark and polished: the floor catches the window and the lamps
+    stone_d = kit.mat("oa-stone-d", "#1E242E", rough=0.35, noise=0.2, bump=0.15, scale=1.5)
     far = kit.mat("oa-far", "#1A2430", rough=0.8, noise=0.25, scale=0.3)
-    metal = kit.mat("oa-metal", "#0C5230", rough=0.45, metal=0.25, noise=0.12, scale=2.0)
-    metal_d = kit.mat("oa-metal-d", "#072C1A", rough=0.4, metal=0.3)
-    brass = kit.mat("oa-brass", "#6E7A50", rough=0.4, metal=0.8, noise=0.1, scale=4.0)
+    metal = kit.mat("oa-metal", "#0B2A1E", rough=0.34, metal=0.7, noise=0.12, scale=2.0)  # near black: a machine with a window of fire in it, not a green wall behind green men
+    metal_d = kit.mat("oa-metal-d", "#05100C", rough=0.36, metal=0.6)
+    brass = kit.mat("oa-brass", "#C09A48", rough=0.32, metal=0.9, noise=0.1, scale=4.0)
     glow, glow_s = _lens_mat(), kit.emissive("oa-glow-s", "#2E9CF0", 1.1)  # the city's own light is cold blue: green is the ring's and the battery's
     lit = _windows("oa-lit", "#2A3040", "#FFB25A", 2.0)
     planet = kit.mat("oa-planet", "#3A6E78", rough=0.9, noise=0.4, scale=0.02)
@@ -196,14 +198,16 @@ def build():
     for i, (x, z, h, r) in enumerate(((-70, -120, 34, 60), (20, -140, 46, 70), (95, -110, 30, 55), (-130, -80, 26, 50), (140, -70, 28, 50))):
         kit.cyl((x, -1.0 + h / 2, z), r, h, far, seg=10, r2=r * 0.12, name=f"peak{i}")
     # the sky: black-green space, stars, a ringed world low behind the citadel and a small moon
-    kit.sky("#2A3C7C", "#0E1440", "#03040E", strength=0.7)
+    kit.sky("#2A3C7C", "#0E1440", "#03040E", strength=0.45)
     _stars()
     kit.ball((-64, 52, -150), (26, 26, 26), planet, name="stars-planet")
     kit.lathe((-64, 52, -150), [(32, -0.2), (44, -0.2), (44, 0.2), (32, 0.2)], kit.mat("oa-ringdust", "#8AA8A0", rough=0.9), seg=64, name="stars-ring", rot=(math.radians(18), 0, math.radians(24)))
     kit.ball((58, 74, -160), (7, 7, 7), kit.mat("oa-moon", "#9AA6A8", rough=0.9, noise=0.4, scale=0.06), name="stars-moon")
-    # the light: a cold key from the front left, a little of it from the other side, thin green air
-    kit.sun((0.45, -0.8, -1.0), "#DCEBFF", 3.0, angle=1.0)
-    kit.sun((-0.7, -0.35, -0.3), "#6E8ED8", 0.8, angle=6.0, shadow=False)  # fill: it casts no second shadow
+    # the light, for depth: a pale warm key low from the side (a lit side and a dark side on every body, long shadows
+    # over the floor), a little cold fill, the battery's own green from behind them, and air you can see it in
+    kit.sun(L.get("key", (-0.85, -0.5, -0.2)), "#FFE8D0", L.get("keyk", 3.4), angle=1.5)
+    kit.sun((0.7, -0.35, 0.3), "#5E7ED8", L.get("fill", 0.3), angle=6.0, shadow=False)  # fill: it casts no second shadow
+    kit.light("SPOT", (-5.0, 6.5, -7.6), "#BFE0FF", L.get("rim", 2600), size=1.2, aim=(0.3, 1.1, -2.9), spot=60, name="plaza-rim", shadow=False)  # from behind them, high: an edge of light round every body, a sheen on the floor toward us
     for sx_ in (-1, 1):  # two lamps at its foot, so the battery stands out of the dark
-        kit.light("SPOT", (bx + sx_ * 5.6, 0.6, bz + 4.6), "#9CE8C0", 3500, size=0.8, aim=(bx + sx_ * 0.8, 7.0, bz), spot=70, name="battery-up", shadow=False)
-    kit.haze((bx, 13, bz), (110, 28, 110), "#28408A", 0.0007, anis=0.55)
+        kit.light("SPOT", (bx + sx_ * 5.6, 0.6, bz + 4.6), "#9CE8C0", L.get("up", 900), size=0.8, aim=(bx + sx_ * 0.8, 7.0, bz), spot=70, name="battery-up", shadow=False)
+    kit.haze((bx, 13, bz), (110, 28, 110), L.get("hazec", "#2A5A78"), L.get("haze", 0.006), anis=0.6)

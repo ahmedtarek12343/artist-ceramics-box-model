@@ -241,7 +241,7 @@ def new_camera():
 # stands `pos` from a point that rides him (metres, world directions), looks at `look`, creeps `go` a frame.
 JOIN = {
     "ab": dict(f0=SHOTS["b"][1], pos=(0.75, -1.7, 1.5), look=(0.12, 0.0, 1.47), lens=30, go=(-0.005, 0.014, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
-    "bc": dict(f0=SHOTS["c"][1], pos=(0.35, -0.45, 3.0), look=(0.0, 0.0, 0.75), lens=24, go=(0.0, 0.0, -0.04)),  # over his head, looking down (from his hips): he comes up at us out of the crater's sky, and drops away from us into Oa's
+    "bc": dict(f0=SHOTS["c"][1], pos=(1.87, -1.5, 1.2), look=(0.0, 0.0, 0.55), lens=24, go=(-0.006, 0.005, 0.0)),  # before him and a little above, on his ring side (he faces +X on both sides): his face and his fist come up at us, the crater falls away behind him; then Oa's sky is behind him and he comes down
 }
 LEAD = 6  # the creep runs on this many frames outside the dissolve
 

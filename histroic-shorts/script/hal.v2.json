@@ -1,0 +1,48 @@
+{
+  "title": "Hal Jordan beat up his own friends and took their rings (draft 2, December 18, 2026: plain telling, no question on the end)",
+  "tempo": 1.0,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Hal Jordan was the greatest Green Lantern there's ever been, and one day he beat up his own friends and took their rings."
+    },
+    {
+      "speaker": "narrator",
+      "id": "town",
+      "text": "It started when his home town, seven million people, was wiped off the map while he was away in space."
+    },
+    {
+      "speaker": "narrator",
+      "id": "rebuild",
+      "text": "So he stood at the edge of the crater and rebuilt the whole city out of green light, right down to his dad, who'd died when Hal was a kid."
+    },
+    {
+      "speaker": "narrator",
+      "id": "proud",
+      "text": "His dad was halfway through telling him he was proud of him when the ring ran out of power, and all of it faded."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bosses",
+      "text": "His bosses picked that moment to call, tell him a ring isn't for personal use, and order him in to be punished."
+    },
+    {
+      "speaker": "narrator",
+      "id": "went",
+      "text": "So he went. Every Lantern they sent to stop him, he knocked down and kept their ring, and then he drained the giant battery that powers all of them."
+    },
+    {
+      "speaker": "narrator",
+      "id": "fear",
+      "text": "Ten years later a writer went back and added one thing: a creature made of fear had been locked inside that battery, working on him for years."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I still think he'd have done it anyway."
+    }
+  ]
+}

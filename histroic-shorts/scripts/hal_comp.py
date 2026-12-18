@@ -6,7 +6,8 @@ the spoken word in gold), the mix. The same composer as six arms (scripts/arms_v
 <frames dir> holds oa/ and coast/ (####.png, from blender/arms/v4_stills.py). The takes repeat blender/hal/halcommon.py.
 """
 import json, os, subprocess, sys
-from PIL import Image, ImageDraw, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 T = json.load(open(os.path.join(ROOT, "src", "data", "hal.timeline.json")))
@@ -26,13 +27,33 @@ def shot_image(d, sid, s, f):
     return load(d, s, f)
 
 
+_VIG = {}
+
+
+def grade(img):
+    """The film's look, the same on every frame: a soft glow round what is bright (ring light, the battery's window,
+    the sun), a gentle S of contrast, cool shadows and warm lights, darker corners. Nothing goes to white."""
+    a = np.asarray(img, np.float32) / 255
+    hi = np.clip((a.max(2, keepdims=True) - 0.6) / 0.4, 0, 1) ** 2 * a
+    g = np.asarray(Image.fromarray((hi * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(img.width / 40)), np.float32) / 255
+    a = 1 - (1 - a) * (1 - 0.5 * g)
+    a = a + 0.4 * (a * a * (3 - 2 * a) - a)
+    lum = a.mean(2, keepdims=True)
+    a = a + (1 - lum) ** 2 * np.float32((-0.012, 0.004, 0.022)) + lum ** 2 * np.float32((0.018, 0.006, -0.014))
+    if img.size not in _VIG:
+        y, x = np.mgrid[0:img.height, 0:img.width].astype(np.float32)
+        r = np.hypot((x / img.width - 0.5) * 2 * img.width / img.height, (y / img.height - 0.5) * 2) / np.hypot(img.width / img.height, 1)
+        _VIG[img.size] = (1 - 0.28 * r ** 2.2)[..., None]
+    return Image.fromarray((np.clip(a * _VIG[img.size], 0, 1) * 255).astype(np.uint8))
+
+
 def picture(d, f):
     on = [(sid, s, a, b) for sid, s, a, b in SHOTS if a <= f <= b]
     img = shot_image(d, on[0][0], on[0][1], f)
     if len(on) > 1:  # a dissolve: the incoming shot over FADE + 1 frames
         sid, s, a, b = on[1]
         img = Image.blend(img, shot_image(d, sid, s, f), (f - a + 1) / (FADE + 2))
-    return img.resize((W, H), Image.LANCZOS)
+    return grade(img).resize((W, H), Image.LANCZOS)
 
 
 # ------------------------------------------------------------------ captions: up to 3 words / 15 letters a chunk

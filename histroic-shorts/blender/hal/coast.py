@@ -39,6 +39,9 @@ def depth(p):
 SPOTS = [(9.5, -24, 2.4, 9), (11, 20, 2.8, 12), (13, 46, 2.2, 7), (14, -48, 2.4, 8), (15, -6, 3.0, 17), (17, 34, 3.2, 13), (19, -36, 3.4, 15), (23, 12, 3.8, 26), (25, -18, 4.2, 22),
          (27, 48, 3.4, 14), (28, -50, 3.6, 16), (30, 30, 4.4, 20), (31, -2, 4.6, 34), (33, -32, 4.4, 24), (39, 16, 5.2, 30), (41, -14, 5.4, 40), (44, 40, 4.6, 22), (45, -42, 4.8, 24),
          (47, 2, 6.0, 46), (49, 28, 5.4, 28), (50, -28, 5.6, 32), (60, -8, 6.4, 38), (62, 14, 6.4, 36)]  # the city: (metres from him, degrees off the road, width, height)
+_s = (FWD * math.cos(math.radians(35)) + LEFT * math.sin(math.radians(35))) * math.cos(math.radians(22))
+SUN = Vector((_s.x, _s.y, math.sin(math.radians(22))))  # the way TO the sun (Blender axes): ahead of him, to his left, low
+SUN3 = (SUN.x, SUN.z, -SUN.y)                           # the same in the kit's axes
 HITP = None  # where his beam lands in the bowl (set by build)
 
 
@@ -230,11 +233,14 @@ def build():
     kit.box(T(CEN + FWD * 190, 0.05), (700, 0.2, 260), sea, rot=ROAD_ROT, bevel=0.0, name="sea")
     # the light: a low sun through dust behind the camera's left shoulder, long shadows, air you can see over the bowl
     sky_file = "C:/YT channels/Stiix/rick-match/assets/dl_hdri/belfast_sunset_4k.hdr"  # Poly Haven, CC0: already on the owner's disk (the St Kilda project)
-    if not kit.hdri_sky("belfast_sunset", cam_k=0.9, light_k=0.55, sat=1.15, sun_dir=(-0.35, 0.32, 0.75), drift=0.5, path=sky_file):
-        kit.sky("#D8C2A2", "#8690A6", "#3C4A66", strength=0.9, sun_dir=(-0.35, 0.32, 0.75), sun_col="#FFE6C0", glow=0.6, clouds=0.6, cloud_lit="#EADCC4", cloud_dark="#5E667A", drift=0.8)
-    kit.sun((0.35, -0.32, -0.75), "#FFDDB0", 4.2, angle=1.6)
-    kit.sun((-0.6, -0.35, 0.6), "#8EA8D8", 0.7, angle=6.0, shadow=False)  # the sky's fill from the other side, so no face goes black
-    kit.haze(T(CEN, 6), (150, 26, 150), "#C8B8A0", 0.0026, anis=0.5)
+    # For depth the sun is AHEAD of him and to his left, low over the far rim: the wreckage is lit from behind (bright
+    # edges, long shadows coming at us), the dust between glows, and the far side fades into it.
+    sd = SUN3
+    if not kit.hdri_sky("belfast_sunset", cam_k=0.8, light_k=0.5, sat=1.2, sun_dir=sd, drift=0.5, path=sky_file):
+        kit.sky("#D8C2A2", "#8690A6", "#3C4A66", strength=0.9, sun_dir=sd, sun_col="#FFE6C0", glow=0.6, clouds=0.6, cloud_lit="#EADCC4", cloud_dark="#5E667A", drift=0.8)
+    kit.sun(tuple(-v for v in sd), "#FFD2A0", 4.6, angle=1.6)
+    kit.sun((-sd[0] * -0.8, -0.35, -sd[2] * -0.8 + 0.5), "#8EA8D8", 1.0, angle=6.0, shadow=False)  # the sky's fill from the camera's side, so no face goes black
+    kit.haze(T(CEN, 6), (150, 26, 150), "#D0B898", 0.0042, anis=0.6)
 
 
 def city():

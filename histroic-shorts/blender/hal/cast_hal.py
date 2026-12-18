@@ -286,17 +286,29 @@ def constructify(ch, group=None, period=(0.11, 0.11, 0.11), lead=0.5, grid=0.0):
 
 
 class Martin(Char):
-    """Hal's father, Martin Jordan, as the ring draws him: a pilot in a flight jacket, all in green light."""
+    """Hal's father, Martin Jordan, as the ring draws him, all in green light. NOT his son with a cap on (the owner,
+    December 18, 2026: "not him and his father looking the same"): an older man, a head shorter and thick in the
+    middle, a big round head, hair combed straight back off a high forehead, a heavy moustache, and a pilot's jacket
+    with a fat fur collar that stands up round his neck."""
 
     def __init__(self, name="martin"):
-        super().__init__(name, dict(H=1.82, head_h=0.172, head_w=0.072, shoulders=0.28, hips=0.102, chest_w=0.125, waist_w=0.092, hand_k=1.35, depth=0.66, arm_r=0.036, thigh_r=0.043))
+        super().__init__(name, dict(H=1.72, head_h=0.2, head_w=0.084, shoulders=0.25, hips=0.112, chest_w=0.12, waist_w=0.112, hand_k=1.35, depth=0.72, arm_r=0.034, thigh_r=0.046))
         H = self.H
         SK, JACKET, FUR, TROUSER, SHOE, HAIR = "#C8FFDC", "#22B45E", "#9CF4BC", "#168A48", "#0C5E30", "#0E7A3C"
         jacket = toon("mj-jacket", JACKET, front=(FUR, self.chest_z + 0.03 * H, 2.4, self.neck_z + 0.05 * H), band=(TROUSER, self.hip_z + 0.07 * H, self.hip_z + 0.1 * H))
         self.body(dict(torso=jacket, pelvis=toon("mj-trouser", TROUSER), neck=toon("mj-skin", SK), thigh=toon("mj-trouser", TROUSER), shin=toon("mj-trouser", TROUSER), foot=toon("mj-shoe", SHOE),
                        upperarm=toon("mj-sleeve", JACKET), forearm=toon("mj-sleeve2", JACKET, below=(TROUSER, self.sh_z - 0.295 * H)), hand=toon("mj-skin", SK)))
         self.head(toon("mj-skin", SK))
-        human_face(self, SK, "#0F6E3A", "#0F6E3A", HAIR, hair="part", eye_white="#F0FFF4", pupil="#06381C")
+        human_face(self, SK, "#0F6E3A", "#0F6E3A", HAIR, hair="slick", eye_white="#F0FFF4", pupil="#06381C")
+        hr, z0, hh = self.head_r, self.head_z0, self.head_h
+        tash = toon("mj-tash", HAIR)
+        for sx in (1, -1):  # the moustache: two thick wings under his nose, down past the corners of his mouth
+            self.rig.attach(limb(self.P(f"tash{sx}"), (sx * hr * 0.04, -hr * 1.04, z0 + hh * 0.335), (sx * hr * 0.5, -hr * 0.9, z0 + hh * 0.27), hr * 0.13, hr * 0.07, tash, n=8, squash=0.7, ink=0.004), "head")
+        fur = toon("mj-fur", FUR)
+        nz = self.neck_z
+        for sx in (1, -1):  # the collar: round the back of his neck and down each side onto his chest
+            self.rig.attach(limb(self.P(f"fur{sx}a"), (sx * 0.012 * H, 0.05 * H, nz + 0.012 * H), (sx * 0.062 * H, 0.0, nz + 0.004 * H), 0.028 * H, 0.03 * H, fur, n=10, ink=0.006), "chest")
+            self.rig.attach(limb(self.P(f"fur{sx}b"), (sx * 0.062 * H, 0.0, nz + 0.004 * H), (sx * 0.03 * H, -0.062 * H, nz - 0.06 * H), 0.03 * H, 0.02 * H, fur, n=10, ink=0.006), "chest")
         constructify(self)
 
     def act(self, f, **k):
