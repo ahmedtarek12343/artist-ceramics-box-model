@@ -322,15 +322,23 @@ def parallax(name="parallax"):
     # the skull: long, low, running forward
     hz = 1.02
     add(blob(f"{name}-head", [(hz - 0.05, 0.14, 0.3, -0.3), (hz + 0.06, 0.24, 0.52, -0.34), (hz + 0.2, 0.26, 0.56, -0.28), (hz + 0.33, 0.2, 0.44, -0.16), (hz + 0.42, 0.09, 0.2, -0.02)], skin, n=18, sub=2, ink=0.016))
-    add(blob(f"{name}-jaw", [(hz - 0.3, 0.1, 0.26, -0.42), (hz - 0.2, 0.19, 0.44, -0.44), (hz - 0.12, 0.2, 0.48, -0.42)], belly, n=16, sub=2, ink=0.012))
+    add(blob(f"{name}-jaw", [(hz - 0.44, 0.1, 0.26, -0.42), (hz - 0.34, 0.19, 0.44, -0.44), (hz - 0.26, 0.2, 0.48, -0.42)], belly, n=16, sub=2, ink=0.012))  # hanging open
+    maw, eye = flat("#2A0C02"), kit.emissive(name + "-eye", "#FFF2A0", 3.0)
+    add(limb(f"{name}-maw", (0, -0.2, hz - 0.14), (0, -0.74, hz - 0.14), 0.2, 0.15, maw, n=12, squash=0.6, ink=0.0, sub=1))  # the dark inside its mouth
+    for i in range(3):  # a crest down the skull
+        add(limb(f"{name}-crest{i}", (0, -0.46 + 0.26 * i, hz + 0.4), (0, -0.3 + 0.26 * i, hz + 0.74 - 0.06 * i), 0.07, 0.006, dark, n=8, ink=0.01, sub=0))
     for s in (1, -1):
         for k in range(6):  # teeth down from the skull's edge, up from the jaw's
             y = -0.34 - 0.1 * k
             x = s * lerp(0.2, 0.07, k / 5)
-            add(limb(f"{name}-tu{s}{k}", (x, y, hz + 0.0), (x, y - 0.01, hz - 0.11), 0.026, 0.003, flat("#FFFDF0"), n=6, ink=0.004, sub=0))
-            add(limb(f"{name}-tl{s}{k}", (x * 0.9, y + 0.03, hz - 0.14), (x * 0.9, y + 0.02, hz - 0.05), 0.022, 0.003, flat("#FFFDF0"), n=6, ink=0.004, sub=0))
+            add(limb(f"{name}-tu{s}{k}", (x, y, hz + 0.0), (x, y - 0.02, hz - (0.24 if k >= 4 else 0.13)), 0.03, 0.003, flat("#FFFDF0"), n=6, ink=0.004, sub=0))  # the front ones are fangs
+            add(limb(f"{name}-tl{s}{k}", (x * 0.9, y + 0.03, hz - 0.28), (x * 0.9, y + 0.02, hz - 0.17), 0.024, 0.003, flat("#FFFDF0"), n=6, ink=0.004, sub=0))
         # a slanted eye, burning white
-        add(limb(f"{name}-eye{s}", (s * 0.275, -0.44, hz + 0.17), (s * 0.2, -0.74, hz + 0.1), 0.075, 0.03, flat("#FFFFFF"), n=8, squash=0.5, ink=0.01, sub=1))
+        add(limb(f"{name}-socket{s}", (s * 0.06, -0.8, hz + 0.16), (s * 0.27, -0.58, hz + 0.29), 0.075, 0.05, maw, n=8, squash=0.6, ink=0.0, sub=1))  # deep sockets on the FRONT of the skull, slanted up and out
+        add(limb(f"{name}-eye{s}", (s * 0.08, -0.83, hz + 0.165), (s * 0.24, -0.635, hz + 0.275), 0.05, 0.028, eye, n=8, squash=0.6, ink=0.0, sub=1))  # and they burn
+        add(limb(f"{name}-brow{s}", (s * 0.03, -0.86, hz + 0.24), (s * 0.32, -0.52, hz + 0.43), 0.055, 0.02, dark, n=8, ink=0.01, sub=1))  # a ridge over each: angry
+        add(limb(f"{name}-mand{s}a", (s * 0.24, -0.5, hz - 0.1), (s * 0.36, -0.82, hz - 0.3), 0.055, 0.035, dark, n=8, ink=0.01, sub=1))  # mandibles: out, and hooked in
+        add(limb(f"{name}-mand{s}b", (s * 0.36, -0.82, hz - 0.3), (s * 0.13, -1.02, hz - 0.4), 0.035, 0.004, dark, n=8, ink=0.008, sub=1))
         # horns sweeping back
         add(limb(f"{name}-horn{s}", (s * 0.2, 0.0, hz + 0.34), (s * 0.34, 0.6, hz + 0.62), 0.07, 0.008, dark, n=8, ink=0.01, sub=1))
         # two hooked arms a side
@@ -340,6 +348,9 @@ def parallax(name="parallax"):
             tip = el + Vector((s * 0.15 * reach, -0.6 * reach, -0.3))
             add(limb(f"{name}-arm{s}{j}a", sh, el, 0.08, 0.05, skin, ink=0.011))
             add(limb(f"{name}-arm{s}{j}b", el, tip, 0.05, 0.006, dark, ink=0.01))
+            mid = el.lerp(tip, 0.55)
+            for q, d in enumerate((Vector((s * 0.16, -0.1, 0.1)), Vector((-s * 0.12, -0.12, -0.14)))):  # three claws to a hand, not one hook
+                add(limb(f"{name}-arm{s}{j}c{q}", mid, tip + d * reach, 0.035, 0.005, dark, n=8, ink=0.008, sub=0))
     for o in parts:
         o.parent = root
     return root, parts

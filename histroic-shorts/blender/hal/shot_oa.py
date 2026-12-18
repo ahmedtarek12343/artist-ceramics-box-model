@@ -15,7 +15,7 @@ from mathutils import Vector, Matrix
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 import halcommon as H
-from halcommon import C as c, seq, carried, both, breathe, beam, key_tr, glow_key, color_key, energy_key, join, kneel
+from halcommon import C as c, seq, carried, both, breathe, beam, key_tr, glow_key, color_key, energy_key, join, kneel, kf, armseq, strike, ring_at
 import kit
 import cast_hal as G
 import oa
@@ -43,7 +43,7 @@ T0, T_UP = (1.2, 4.3), 0.5               # Tomar-Tu, up on the battery's first s
 GC, G_UP, G_DOWN = (2.6, 4.9), 1.6, 0.68  # (down: on the step, when the light he stands on goes out)
 YT, YG = yaw_to(T0, HA), yaw_to(GC, HA)
 LENS = Vector((0.0, 6.15, 4.65))        # the battery's window
-M_IN, M_OUT = Vector((0.0, 9.6, 4.0)), Vector((0.0, 7.5, 4.0))  # the thing inside it: hidden; its head and claws out
+M_IN, M_OUT = Vector((0.0, 9.6, 4.0)), Vector(S.get("mout", (0.0, 6.7, 4.1)))  # the thing inside it: hidden; its head and claws out
 
 # the chase (the end of take c runs into the start of take a: one clock, tt, 0 on the loop)
 V0, LT, ZH = 0.4, 22, 3.4                # metres a frame; frames from his push to the loop; how high they end up
@@ -71,14 +71,16 @@ DROP = OFF + 12              # the hand lets the man go
 # take c
 J = C0
 LAND = c["word"] - 8
-PT = c["word"] - 3           # he points at the Guardian
-RUN0, RUN1 = c["word"] - 1, c["beat"] - 11
-SW0, HIT = c["beat"] - 13, c["beat"] - 2
+RUN0, RUN1 = LAND - 16, LAND + 6             # the big man is already coming as Hal drops: he is there when Hal lands
+KS0, KS1, KS2 = LAND + 4, LAND + 11, LAND + 17  # his swing: the fist starts back, is back, has gone over Hal
+HIT = c["beat"] - 2
+WIND = HIT - 11                              # Hal's fist starts back (five frames back, five to the jaw, two held there)
 FALL0, FALL1 = c["beat"] + 13, c["beat"] + 27
-BM0 = HIT + 5                                # Tomar-Tu fires
-SH0 = HIT + 3                                # Hal's shield goes up
-F0, F1, F2, F3 = c["sent"] - 16, c["sent"] - 10, c["sent"] - 5, c["sent"] - 1  # the fist forms, starts down, lands, lets go
-F4 = c["sent"] + 6
+SH0 = HIT + 6                                # Hal's shield hand starts up
+BM0 = HIT + 10                               # Tomar-Tu fires
+F0, F1, F2, F3 = c["sent"] - 16, c["sent"] - 10, c["sent"] - 5, c["sent"] + 2  # the fist forms, starts down, lands, lets go
+F4 = c["sent"] + 9
+ZTOP = 9.0                                   # how high the join leaves him over Oa
 TB0, TB1 = c["drained"] - 7, c["drained"] + 7  # he turns to the battery
 DR0, DR1 = c["battery"] - 8, c["monster"] - 6  # the light runs out of it into him
 TF0, TF1 = c["monster"] - 3, c["monster"] + 13  # he turns back to us
@@ -157,7 +159,7 @@ def h_have(f):
     """It is off. He holds it up, then both fists: a ring on every finger."""
     P = stand(hal, HK, 90, wide=1.15)
     P.update(armkeys([(OFF - 1, (84, 16, 0, 70, 0)), (OFF + 5, (50, 18, 0, 100, 0)), (UP1 + 5, A_SHOW), (UP2 - 6, A_SHOW), (UP2 + 4, A_UP), (LOOK, A_UP)], f, "R"))
-    P.update(armkeys([(OFF + 4, (78, 4, 0, 55, 0)), (OFF + 8, (44, 26, 0, 48, 0)), (OFF + 12, (6, 16, 0, 30, 0)), (UP2 - 2, (6, 16, 0, 30, 0)), (UP2 + 7, A_UP), (LOOK, A_UP)], f, "L"))  # the second fist comes up after the first
+    P.update(armkeys([(OFF + 4, (78, 4, 0, 55, 0)), (OFF + 8, (44, 36, 0, 48, 0)), (OFF + 13, (6, 16, 0, 30, 0)), (UP2 - 2, (6, 16, 0, 30, 0)), (UP2 + 7, A_UP), (LOOK, A_UP)], f, "L"))  # the second fist comes up after the first
     P.update(fingers("R", **(PINCH if f < UP2 - 5 else HANDS["fist"]))); P.update(fingers("L", **HANDS["grip" if f < OFF + 8 else "fist"]))
     lean = keyed([(OFF - 2, 5), (OFF + 3, -11), (UP1 + 6, -3), (UP2 + 4, -6)], f, back)  # it comes off: he goes back with it
     look = keyed([(OFF, -4), (UP1 + 4, 2), (UP2 - 6, 2), (UP2 + 8, -2)], f)
@@ -175,8 +177,8 @@ APEX = J + H.FADE + 2  # the top of his climb, just after the join
 def fall_z(f):
     """Up out of the join to the top of his climb, then down onto his mark, faster and faster, feet first."""
     if f <= APEX:
-        return 15.4 - 0.5 * 0.05 * (APEX - f) ** 2
-    return lerp(15.4, hal.hip_z - 0.3, clamp((f - APEX) / (LAND - APEX)) ** 2)
+        return ZTOP - 0.5 * 0.05 * (APEX - f) ** 2
+    return lerp(ZTOP, hal.hip_z - 0.3, clamp((f - APEX) / (LAND - APEX)) ** 2)
 
 
 def h_fall(f):
@@ -189,30 +191,25 @@ def h_fall(f):
     return P
 
 
-def h_land(f):
-    P = stand(hal, HA, 90, wide=1.2)
-    sink = keyed([(LAND, 0.3), (LAND + 3, 0.4), (LAND + 10, 0.0)], f)
-    P["hip_z"] = -sink
-    P["spine"] = (44 * sink, 0, 0)
-    P.update(armkeys([(LAND, (12, 30, 0, 40, 0)), (LAND + 3, (-16, 34, 0, 30, 0)), (PT - 1, (10, 14, 0, 30, 0)), (PT + 5, (88, 34, 0, 6, 0)), (RUN1 - 8, (88, 34, 0, 6, 0)), (RUN1 - 2, (48, 10, 0, 104, 0))], f, "L"))  # he points at the Guardian: out to his left, and up
-    P.update(armkeys([(LAND, (12, 30, 0, 40, 0)), (LAND + 3, (-16, 34, 0, 30, 0)), (PT + 2, (6, 12, 0, 24, 0)), (RUN1 - 8, (6, 12, 0, 24, 0)), (RUN1 - 2, (40, 10, 0, 110, 0))], f, "R"))
-    P.update(fingers("L", **HANDS["point" if PT + 1 <= f < RUN1 - 6 else "fist"])); P.update(fingers("R", **HANDS["fist"]))
-    side = keyed([(LAND + 4, 0), (PT, 34), (RUN1 - 10, 34), (RUN1 - 3, 0)], f)  # his head goes to the Guardian before his arm does, and comes back to the big man first
-    P["neck"], P["head"] = (-12 * sink, side * 0.4, 0), (-3, side * 0.6, 0)
-    return P
+G_R, G_L = (40, 10, 0, 110, 0), (48, 10, 0, 104, 0)  # his guard
 
 
-def h_punch(f):
-    """He ducks the swing and comes up under it: his fist on the big man's jaw."""
+def h_fight(f):
+    """He lands in a crouch and stays down: the big man's swing goes over him. Then the blow, every part of it: the
+    fist goes back and down and his shoulder with it, his legs drive him up, the fist lands under the jaw and stays
+    there for two frames, and goes on through."""
     P = stand(hal, HA, 90, wide=1.3, step=-0.18)
-    d = keyed([(SW0, 0.0), (SW0 + 5, 1.0), (HIT - 4, 1.0), (HIT, -0.15), (HIT + 10, 0.0)], f)
-    P["hip_z"] = -0.4 * max(d, 0)
-    P["spine"], P["chest"] = (36 * d, 0, 0), (8 * d, 0, 0)
-    P.update(armkeys([(SW0, (40, 10, 0, 110, 0)), (HIT - 5, (-30, 16, 0, 112, 0)), (HIT, (118, 4, 0, 58, 0)), (HIT + 4, (130, 8, 0, 50, 0)), (HIT + 12, (40, 14, 0, 96, 0))], f, "R"))
-    P.update(armkeys([(SW0, (48, 10, 0, 104, 0)), (SW0 + 5, (6, 18, 0, 60, 0)), (HIT, (-14, 20, 0, 26, 0)), (SH0 + 1, (-6, 20, 0, 40, 0))], f, "L"))  # his other arm down and back, out of the swing's way
+    low = kf([(LAND, 0.3), (LAND + 4, 0.42), (KS0 + 3, 0.3), (KS2 - 3, 0.46), (HIT - 5, 0.5), (HIT, 0.0, strike), (HIT + 2, 0.0), (HIT + 16, 0.0)], f)
+    bend = kf([(LAND, 30), (LAND + 4, 44), (KS0 + 3, 26), (KS2 - 3, 42), (HIT - 5, 34), (HIT, -8, strike), (HIT + 2, -9), (HIT + 16, 0)], f)
+    twist = kf([(WIND, 0), (HIT - 5, -30), (HIT, 26, strike), (HIT + 2, 28), (HIT + 16, 0)], f)  # his right shoulder back, then through
+    P["hip_z"] = -low
+    P["spine"], P["chest"] = (bend, twist * 0.4, 0), (bend * 0.2, twist * 0.6, 0)
+    P.update(armseq([(LAND, (12, 30, 0, 40, 0)), (LAND + 4, (-16, 34, 0, 30, 0)), (LAND + 13, G_R), (WIND, G_R), (HIT - 5, (-30, 16, 0, 112, 0)), (HIT, (118, 4, 0, 58, 0), strike),
+                     (HIT + 2, (118, 4, 0, 58, 0)), (HIT + 9, (136, 8, 0, 44, 0)), (HIT + 20, (40, 14, 0, 96, 0))], f, "R"))
+    P.update(armseq([(LAND, (12, 30, 0, 40, 0)), (LAND + 4, (-16, 34, 0, 30, 0)), (LAND + 15, G_L), (WIND, G_L), (HIT - 5, (62, 8, 0, 96, 0)), (HIT, (-14, 20, 0, 26, 0), strike), (SH0 + 1, (-6, 20, 0, 40, 0))], f, "L"))  # the other arm forward as the fist goes back, back as it goes in
     P.update(fingers("R", **HANDS["fist"])); P.update(fingers("L", **HANDS["fist"]))
-    nod = keyed([(SW0, 0), (SW0 + 5, -14), (HIT, -16), (HIT + 12, 4)], f)
-    P["neck"], P["head"] = (nod * 0.4, 0, 0), (nod * 0.6, 0, 0)
+    nod = kf([(LAND, 14), (LAND + 7, -16), (HIT, -16), (HIT + 14, 4)], f)  # the floor as he lands; then his eyes up at the man coming
+    P["neck"], P["head"] = (nod * 0.4, -twist * 0.3, 0), (nod * 0.6, -twist * 0.3, 0)
     return P
 
 
@@ -220,13 +217,13 @@ def h_shield(f):
     """The other one fires from the step. His left hand goes up, open: a shield. Then his right fist: a fist of light."""
     P = stand(hal, HA, 90, wide=1.3, step=0.14)
     push = 2.5 * math.sin(f * 1.3) * clamp((f - BM0) / 3) * clamp((F2 - f) / 3)  # the beam shoves at him
-    P.update(armkeys([(SH0, (-6, 20, 0, 40, 0)), (SH0 + 6, (84, 40, 0, 34, -30)), (F2 + 2, (84, 40, 0, 34, -30)), (F4 + 4, (8, 14, 0, 30, 0))], f, "L"))
-    P.update(armkeys([(F0 - 6, (40, 14, 0, 96, 0)), (F0 - 3, (95, 30, 0, 70, 0)), (F0, (160, 4, 0, 8, 0)), (F1, (168, 4, 0, 6, 0)), (F2, (40, 26, 0, 80, 0)), (F3, (40, 26, 0, 80, 0)), (F4 + 4, (8, 14, 0, 30, 0))], f, "R"))  # up, and down with it
-    P.update(fingers("L", **(HANDS["open"] if SH0 + 3 <= f < F2 + 4 else HANDS["fist"]))); P.update(fingers("R", **HANDS["fist"]))
-    side = keyed([(SH0, 0), (SH0 + 4, 46), (F3, 46), (F4 + 2, 10)], f)   # his eyes on the man who is firing
+    P.update(armseq([(SH0, (-6, 20, 0, 40, 0)), (SH0 + 9, (84, 40, 0, 34, -30)), (F2 + 4, (84, 40, 0, 34, -30)), (F4 + 10, (8, 14, 0, 30, 0))], f, "L"))
+    P.update(armseq([(F0 - 10, (40, 14, 0, 96, 0)), (F0 - 5, (28, 24, 0, 112, 0)), (F0, (95, 30, 0, 70, 0)), (F0 + 5, (160, 4, 0, 8, 0)), (F1 + 1, (168, 4, 0, 6, 0)), (F2, (40, 26, 0, 80, 0), strike), (F3, (40, 26, 0, 80, 0)), (F4 + 10, (8, 14, 0, 30, 0))], f, "R"))  # up, and down with it
+    P.update(fingers("L", **(HANDS["open"] if SH0 + 4 <= f < F2 + 4 else HANDS["fist"]))); P.update(fingers("R", **HANDS["fist"]))
+    side = keyed([(SH0, 0), (SH0 + 6, 46), (F3, 46), (F4 + 4, 10)], f)   # his eyes on the man who is firing
     up = keyed([(SH0, 0), (F0, -6), (F1, -16), (F2 + 2, 6)], f)
-    tw = 14 * clamp((f - SH0) / 6) * clamp((F4 - f) / 6)
-    P["spine"], P["chest"], P["neck"], P["head"] = (keyed([(SH0, 0), (BM0 + 2, -7), (F1, -4), (F2, 9), (F4, 2)], f, back) + push, 0, 0), (0, tw, 0), (up * 0.4, side * 0.4, 0), (up * 0.6, side * 0.6, 0)
+    tw = 14 * ease(clamp((f - SH0) / 9)) * ease(clamp((F4 - f) / 9))
+    P["spine"], P["chest"], P["neck"], P["head"] = (kf([(SH0, 0), (BM0 + 3, -7), (F1, -4), (F2, 9, strike), (F4, 2)], f) + push, 0, 0), (0, tw, 0), (up * 0.4, side * 0.4, 0), (up * 0.6, side * 0.6, 0)
     return P
 
 
@@ -249,7 +246,7 @@ def h_mine(f):
     low = keyed([(HEAD - 14, 0.0), (HEAD - 4, 1.0)], f)  # his fists sink as his eyes change: nothing between his face and us
     both(P, (lerp(A_FISTS[0] + 3 * math.sin(f * 0.12), 16, low), lerp(A_FISTS[1], 14, low), 10 * (1 - low), lerp(A_FISTS[3], 56, low), 0), "fist")
     look = keyed([(TF0, -10), (TF1, 16), (HEAD - 10, 16), (HEAD + 2, -5)], f)   # down at his rings; at "his head", up at us
-    after = keyed([(RISE + 6, 0), (C1 + TT0 + 12, 54), (C1 + TT0 + 20, 20), (LCH + 3, 0)], f)  # the man gets up and goes: his head goes with him
+    after = keyed([(RISE + 6, 0), (C1 + TT0 + 6, 50), (C1 - LT + 2, 16)], f)  # the man gets up and goes: his head goes with him
     go = ease(clamp((f - LCH) / (C1 - LT - LCH)))
     P["hip_z"] = P.get("hip_z", 0.0) - 0.3 * go
     P["spine"], P["neck"], P["head"] = (2 + 24 * go, 0, 0), (look * 0.4 - 8 * go, after * 0.4, 3 * math.sin(f * 0.07)), (look * 0.6 - 12 * go, after * 0.6, 0)
@@ -260,7 +257,7 @@ def hal_pose(f):
     if IN_A(f):
         P = seq(f, [(-99, h_chase, 0), (ARR - 8, h_hook, 12), (OFF - 1, h_have, 4), (LOOK, h_ringlook, 8)])
         return breathe(P, f, 0.0, clamp((f - ARR + 8) / 12))
-    P = seq(f, [(-99, h_fall, 0), (LAND, h_land, 3), (SW0, h_punch, 4), (SH0, h_shield, 5), (TB0, h_drain, 5), (TF0, h_mine, 6), (C1 - LT, h_chase, 5)])
+    P = seq(f, [(-99, h_fall, 0), (LAND, h_fight, 4), (SH0, h_shield, 8), (TB0, h_drain, 8), (TF0, h_mine, 8), (C1 - LT, h_chase, 5)])
     return breathe(P, f, 0.0, 0.0 if f < LAND or f >= C1 - LT else 1.0)
 
 
@@ -270,7 +267,7 @@ def hal_face(f):
         hal.act(f, rings=7 if f < UP2 - 5 else 8, mood=mood, mouth="grit" if f < OFF + 4 else None, blink=blinks(f, 5))
     else:
         mood = step([(0, "angry"), (DR1 + 4, "smirk"), (HEAD, "wide"), (HEAD + 12, "smirk"), (RISE + 10, "angry")], f)
-        mouth = "grit" if f < LAND or SW0 <= f < HIT + 8 or F0 <= f < F3 or f >= LCH else "shout" if DR0 <= f < DR1 else "line" if HEAD <= f < HEAD + 12 else None
+        mouth = "grit" if f < LAND + 4 or KS1 <= f < HIT + 8 or F0 <= f < F3 or f >= LCH else "shout" if DR0 <= f < DR1 else "line" if HEAD <= f < HEAD + 12 else None
         hal.act(f, rings=5 if f < DR0 else 8 if f < C1 - LT else 7, mood=mood, mouth=mouth, blink=0.0 if HEAD - 4 <= f < HEAD + 30 else blinks(f, 5), wide=pulse(f, HEAD, 3, 10, 8))
     _key_vis(yellow, f, HEAD <= f < c["monster2"] + 3)  # what was in his head, in his eyes
 
@@ -330,11 +327,11 @@ def t_wait(f):
 
 def t_hit(f):
     """The fist of light on his back: down on his knees, on the step."""
-    u = keyed([(F2 - 1, 0.0), (F2 + 3, 1.0)], f)
+    u = keyed([(F2, 0.0), (F2 + 7, 1.0)], f, eo)  # the fist is on him, and takes him down
     P = mix(stand(tm, T0, YT, wide=1.2), kneel(tm, T0, YT, sit=1.0), u)
     both(P, (lerp(40, -6, u), 14, 0, 50, 0), "relax")
     P["spine"], P["chest"], P["neck"], P["head"] = (10 + 38 * u - 8 * clamp((f - F4) / 20), 0, 0), (6 * u, 0, 0), (8 * u, 0, 0), (30 * u, 0, 0)
-    return hover(P, T_UP + 0.14 * u)  # (his shins and toes ON the step, not in it)
+    return hover(P, T_UP + 0.14 * u + 0.09 * math.sin(math.pi * u))  # (his shins and toes ON the step, not in it)
 
 
 def t_rise(f):
@@ -342,13 +339,13 @@ def t_rise(f):
     P = mix(kneel(tm, T0, YT, sit=1.0), stand(tm, T0, lerp(YT, 0, u), wide=1.1), u)
     both(P, (10 + 20 * u, 14, 0, 50, 0), "fist")
     P["spine"], P["neck"], P["head"] = (22 * (1 - u) + 8 * u, 0, 0), (0, 0, 0), (8 * (1 - u), 0, 0)
-    return hover(P, T_UP + 0.14 * (1 - u))
+    return hover(P, T_UP + 0.14 * (1 - u) + 0.09 * math.sin(math.pi * u))
 
 
 def tm_pose(f):
     if IN_A(f):
         return breathe(seq(f, [(-99, t_flee, 0), (CATCH + 1, t_hook, 11), (OFF + 5, t_slump, 10)]), f, 2.1, clamp((f - CATCH) / 10))
-    return breathe(seq(f, [(-99, t_wait, 0), (F2 - 1, t_hit, 3), (RISE, t_rise, 4), (C1 + TT0, t_flee, 5)]), f, 2.1, 0.0 if f >= C1 + TT0 else 1.0)
+    return breathe(seq(f, [(-99, t_wait, 0), (F2, t_hit, 3), (RISE, t_rise, 6), (C1 + TT0, t_flee, 5)]), f, 2.1, 0.0 if f >= C1 + TT0 else 1.0)
 
 
 def tm_face(f):
@@ -392,21 +389,24 @@ def k_run(f):
 
 
 def k_swing(f):
+    """A big right hand: the fist and the shoulder go back, come round, go over the man who has ducked; the miss
+    carries him over, his jaw down to where the fist is coming up."""
     at = (keyed([(HIT + 2, K1[0]), (FALL0, K2[0])], f), keyed([(HIT + 2, K1[1]), (FALL0, K2[1])], f))  # the blow walks him back
-    P = stand(kw, at, lerp(-90, YK, ease(clamp((f - HIT - 2) / (FALL0 - HIT - 2)))), wide=1.35, step=-0.3 if f < HIT + 3 else 0.25)
-    P.update(armkeys([(SW0 - 2, A_GUARD), (SW0 + 3, (-44, 42, 0, 104, 0)), (SW0 + 8, (100, 36, 0, 28, 0)), (HIT, (94, 42, 0, 30, 0)), (HIT + 6, (50, 56, 0, 30, 0))], f, "R"))  # a big right hand: it goes over him
-    P.update(armkeys([(SW0 - 2, A_GUARD), (HIT, (24, 18, 0, 80, 0)), (HIT + 6, (44, 60, 0, 30, 0))], f, "L"))
-    P.update(fingers("R", **HANDS["fist" if f < HIT + 3 else "open"])); P.update(fingers("L", **HANDS["fist" if f < HIT + 3 else "open"]))
-    snap = keyed([(HIT + 1, 0.0), (HIT + 7, 1.0), (FALL0, 0.7)], f, ease)  # his head goes back AFTER the fist is on it
-    lean = keyed([(SW0, 6), (SW0 + 8, 30), (HIT - 1, 33)], f)  # the miss carries him over: his jaw comes down to the fist
-    P["spine"], P["chest"], P["neck"], P["head"] = (lean * (1 - snap) - 22 * snap, 0, 0), (lean * 0.25 * (1 - snap) - 12 * snap, 0, 0), (-10 * (1 - snap) - 16 * snap, 0, 0), (-12 * (1 - snap) - 40 * snap, 0, 0)  # his chin up at us even as he swings
+    P = stand(kw, at, lerp(-90, YK, ease(clamp((f - HIT - 2) / (FALL0 - HIT - 2)))), wide=1.35, step=kf([(HIT + 2, -0.3), (HIT + 9, 0.25)], f))
+    P.update(armseq([(KS0 - 2, A_GUARD), (KS1, (-44, 42, 0, 104, 0)), (KS2, (100, 36, 0, 28, 0), strike), (KS2 + 8, (56, 52, 0, 40, 0)), (HIT + 2, (52, 54, 0, 36, 0)), (HIT + 10, (50, 56, 0, 30, 0))], f, "R"))  # the miss swings on, down and wide on his far side: clear of the man coming up under him
+    P.update(armseq([(KS0 - 2, A_GUARD), (KS1, (50, 14, 0, 90, 0)), (KS2, (10, 20, 0, 70, 0)), (HIT + 2, (24, 18, 0, 80, 0)), (HIT + 10, (44, 60, 0, 30, 0))], f, "L"))
+    P.update(fingers("R", **HANDS["fist" if f < HIT + 4 else "open"])); P.update(fingers("L", **HANDS["fist" if f < HIT + 4 else "open"]))
+    snap = kf([(HIT + 2, 0.0), (HIT + 8, 1.0), (FALL0, 0.7)], f)  # his head goes back AFTER the fist has been on it
+    lean = kf([(KS0, 6), (KS1, -8), (KS2, 26, strike), (KS2 + 5, 32), (HIT - 1, 33)], f)
+    tw = kf([(KS0, 0), (KS1, -24), (KS2, 22, strike), (HIT, 12)], f) * (1 - snap)  # the shoulder back, and through
+    P["spine"], P["chest"], P["neck"], P["head"] = (lean * (1 - snap) - 22 * snap, tw * 0.4, 0), (lean * 0.25 * (1 - snap) - 12 * snap, tw * 0.6, 0), (-10 * (1 - snap) - 16 * snap, -tw * 0.4, 0), (-12 * (1 - snap) - 40 * snap, -tw * 0.4, 0)  # his chin up at us even as he swings
     return P
 
 
 def kw_pose(f):
     if IN_A(f):
         return breathe(k_down(f), f, 4.0, 0.5)
-    return breathe(seq(f, [(-99, k_wait, 0), (RUN0, k_run, 3), (RUN1 - 1, k_swing, 3), (FALL0, lambda g: k_down(g, ease(clamp((g - FALL0) / (FALL1 - FALL0)))), 5)]), f, 4.0, 0.5 if f > FALL1 else 1.0)
+    return breathe(seq(f, [(-99, k_wait, 0), (RUN0, k_run, 4), (RUN1 - 2, k_swing, 6), (FALL0, lambda g: k_down(g, ease(clamp((g - FALL0) / (FALL1 - FALL0)))), 6)]), f, 4.0, 0.5 if f > FALL1 else 1.0)
 
 
 def kw_face(f):
@@ -427,7 +427,7 @@ def gd_pose(f):
         P["hip_z"] = -0.2
         P["spine"], P["neck"], P["head"] = (22, 0, 0), (8, 0, 0), (14, 0, 0)
         return hover(P, G_DOWN)
-    send = keyed([(PT + 1, 0), (PT + 6, 1), (RUN1, 1), (RUN1 + 8, 0)], f)        # "take him"
+    send = keyed([(RUN0 - 8, 0), (RUN0 - 1, 1), (RUN1, 1), (RUN1 + 10, 0)], f)        # "take him": he points as Hal comes down
     fear = keyed([(HIT, 0), (HIT + 8, 0.4), (DR0 + 4, 0.4), (DR0 + 16, 1.0)], f)  # then his hands before his face
     P.update(arm("R", lerp(lerp(8, 82, send), 76, fear), 10 + 18 * fear, 0, lerp(18, 58, fear), 0)); P.update(arm("L", 72 * fear, 10 + 18 * fear, 0, 24 + 34 * fear, 0))
     P.update(fingers("R", **HANDS["point" if send > 0.5 else "open"])); P.update(fingers("L", **HANDS["open" if fear > 0.3 else "relax"]))
@@ -439,25 +439,27 @@ def gd_pose(f):
 
 
 def gd_face(f):
-    gd.act(f, mood="sad" if IN_A(f) or f >= DR1 else "angry" if f < HIT else "wide", talk=0.0 if IN_A(f) else talk_amount(f, PT + 2, RUN1), blink=blinks(f, 17))
+    gd.act(f, mood="sad" if IN_A(f) or f >= DR1 else "angry" if f < HIT else "wide", talk=0.0 if IN_A(f) else talk_amount(f, RUN0 - 8, RUN1), blink=blinks(f, 17))
 
 
 Animator(gd).bake(A0, C1, gd_pose, gd_face)
 
 # ------------------------------------------------------------------ hands on bodies
 _tail = lambda b: hal.rig.ob.matrix_world @ hal.rig.ob.pose.bones[b].tail
+_headp = lambda b: hal.rig.ob.matrix_world @ hal.rig.ob.pose.bones[b].head
+_flat = lambda: (_tail("f1a.R") + _tail("f2a.R") + _headp("f1a.R") + _headp("f2a.R")) / 4
 _tip = lambda: (_tail("f0b.R") + _tail("tb.R")) / 2  # between his finger and thumb: that is what lands on the ring
 def ringspot(f):  # just past the end of the man's first finger: the ring is drawn off to there
     b = tm.rig.ob.pose.bones["f0b.L"]
     h, t = tm.rig.ob.matrix_world @ b.head, tm.rig.ob.matrix_world @ b.tail
     return t + (t - h).normalized() * 0.1
-jaw = surf(kw, lambda f: on_bone(kw, "head", (0, 0.05, 0.16), 0.16), pat=r"^(head|chin|nose)$", off=0.11)
+jaw = surf(kw, lambda f: on_bone(kw, "head", (0, 0.05, 0.16), 0.16), pat=r"^(head|chin|nose)$", off=S.get("jawgap", (0.13,))[0])
 wrist = surf(tm, lambda f: on_bone(tm, "forearm.L", (0, 0, 0), 0.62) + Vector((-0.08, 0.04, 0.0)), pat=r"^fa\.L$", off=0.075)   # Hal's side of the forearm
 contacts([
-    (hal, "", "R", [(A0, 0), (ARR - 2, 0), (ARR + 8, 1), (OFF, 1), (OFF + 5, 0), (HIT - 3, 0), (HIT, 1), (HIT + 1, 1), (HIT + 4, 0), (C1, 0)], lambda f: ringspot(f) if IN_A(f) else jaw(f) + Vector(S.get("jawoff", (0.07, 0.0, -0.08))), 0.0,  # under his chin: the forearm stays below his nose
-     lambda: _tip() if IN_A(sc.frame_current) else _tail("hand.R")),
+    (hal, "", "R", [(A0, 0), (ARR - 2, 0), (ARR + 8, 1), (OFF, 1), (OFF + 5, 0), (HIT - 5, 0), (HIT, 1), (HIT + 2, 1), (HIT + 7, 0), (C1, 0)], lambda f: ringspot(f) if IN_A(f) else jaw(f) + Vector(S.get("jawoff", (-0.03, 0.0, -0.12))), 0.0,  # under his chin: the forearm stays below his nose
+     lambda: _tip() if IN_A(sc.frame_current) else _flat()),  # the flat of his fist under the chin, not the end of his wrist
     (hal, "", "L", [(A0, 0), (ARR - 4, 0), (ARR + 6, 1), (OFF + 5, 1), (OFF + 11, 0), (C1, 0)], wrist, 0.0),
-], [f for f in range(A0, C1 + 1) if ARR - 6 <= f <= OFF + 12 or HIT - 4 <= f <= HIT + 6], "CONTACT oa")
+], [f for f in range(A0, C1 + 1) if ARR - 6 <= f <= OFF + 12 or HIT - 6 <= f <= HIT + 9], "CONTACT oa")
 
 # ------------------------------------------------------------------ ring light
 hand = lambda ch, s: (lambda f: on_bone(ch, f"hand.{s}", (0, 0, 0), 1.0))
@@ -465,7 +467,7 @@ hparts = lambda s: [o for o in hal.rig.parts if re.match(r"^hal-(palm|f\d[ab]|t[
 hmat = lambda s: (lambda: hal.rig.ob.matrix_world @ hal.rig.ob.pose.bones["hand." + s].matrix)
 
 # the shield: a disc of light before his left hand, square to the beam it stops. Drawn from its foot up, undrawn the same way.
-SR = 0.62
+SR = 0.5
 shield = bpy.data.objects.new("glow-shield", bpy.data.meshes.new("glow-shield"))
 kit._link(shield, None)
 _bm = bmesh.new()
@@ -474,7 +476,8 @@ bmesh.ops.create_cone(_bm, cap_ends=True, cap_tris=False, segments=40, radius1=S
 _bm.to_mesh(shield.data); _bm.free()
 shield.data.materials.append(G.light_mat("shield", "#16B450", period=(0.21, 0.21, 0.21), lead=0.5, lw=0.09, grid=0.35))
 shield.rotation_mode, shield.visible_shadow = "QUATERNION", False
-ring_of = lambda f: on_bone(tm, "hand.L", (0, 0, 0), 1.0)
+ring_of = lambda f: ring_at(tm, "L", 0)
+ringpt = lambda s: (lambda f: ring_at(hal, s))  # his light comes out of the RING, not out of the back of his hand
 LOOP = lambda f: IN_A(f) or f > C1 - 12
 miss = lambda f: hal_hip(tt(f)) + Vector((-1.6, 4.5, -0.3))  # in the chase the man fires back over his shoulder, and misses
 
@@ -484,7 +487,7 @@ def shield_at(f):
     h = hand(hal, "L")(f)
     d = ring_of(f) - h
     d.normalize()
-    return h + d * 0.34, d, clamp((f - SH0 - 2) / 4) * (1 - clamp((f - F2) / 4))
+    return h + d * 0.34, d, clamp((f - SH0 - 4) / 6) * (1 - clamp((f - F2) / 5))
 
 
 def tbeam_w(f):
@@ -503,7 +506,7 @@ for f in SHF + [F2 + 7]:
     shield.keyframe_insert("location", frame=f); shield.keyframe_insert("rotation_quaternion", frame=f)
     key_tr(shield, f, scale=1.0 if k > 0 else 0.0)
     G.build_key("shield", f, p.z - SR - 0.55 + (2 * SR + 0.6) * k)  # the lattice first, then it fills
-beam("tbeam", 0.045, ring_of, lambda f: miss(f) if LOOP(f) else shield_at(f)[0], [f for f in range(A0, C1 + 1) if f <= THROW + 9 or f in SHF or f >= C1 - 12], tbeam_w)
+beam("tbeam", 0.045, ring_of, lambda f: miss(f) if LOOP(f) else shield_at(f)[0], [f for f in range(A0, C1 + 1) if f <= THROW + 9 or f in SHF or f >= C1 - 12], tbeam_w, r0=0.018)
 H.flare("splash", lambda f: shield_at(f)[0], SHF, lambda f: 0.7 * min(1.0, tbeam_w(f)) * (1 + 0.3 * math.sin(f * 2.3)), r=0.09, watts=250.0)
 
 # the hand of light: his own left hand as he throws it out, shut on nothing, many times the size. It draws itself round
@@ -539,12 +542,13 @@ for f in range(G0 - 1, DROP + 3):
     lo, hi = p.z + GZ0 - 0.9, p.z + GZ1 + 0.05
     G.build_key("grab", f, lerp(lo, hi, clamp((f - G0) / (G1 - G0))) if f <= G1 else lerp(hi, lo, clamp((f - DROP + 8) / 8)))
 key_tr(grab, DROP + 3, scale=0.0)
-beam("grabbeam", 0.03, hand(hal, "L"), lambda f: gat.get(f, Vector((TK[0], YH, ZH))), range(G0 - 3, DROP + 2), lambda f: keyed([(G0 - 2, 0.0), (G0 + 1, 1.0), (DROP - 6, 1.0), (DROP - 1, 0.0)], f))
+beam("grabbeam", 0.03, ringpt("L"), lambda f: gat.get(f, Vector((TK[0], YH, ZH))), range(G0 - 3, DROP + 2), lambda f: keyed([(G0 - 2, 0.0), (G0 + 1, 1.0), (DROP - 6, 1.0), (DROP - 1, 0.0)], f), r0=0.014)
 
 # the fist of light: his own right fist as he throws it up, seven times the size, drawn from the knuckles up
-fist = H.light_copy("fist", hparts("R"), F1, hmat("R"), "fist", k=7.0)
-FLEN = 0.75  # from its wrist (its origin) down to its knuckles
-FORM = Vector((T0[0], T0[1], T_UP + 3.7))
+FK = 10.0
+fist = H.light_copy("fist", hparts("R"), F1, hmat("R"), "fist", k=FK)
+FLEN = 0.75 * FK / 7  # from its wrist (its origin) down to its knuckles
+FORM = Vector((T0[0], T0[1], T_UP + 4.9))
 DOWN = (-math.pi / 2, 0.0, math.radians(90))  # knuckles down, the back of it our way
 fpos = {}
 for f in range(C0 - 1, C1 + 1):
@@ -553,17 +557,17 @@ for f in range(C0 - 1, C1 + 1):
         continue
     sc.frame_set(f)
     rest = on_bone(tm, "chest", (0, 0, -0.24), 0.9) + Vector((0, 0, FLEN + 0.03))  # its knuckles on his back, between the shoulders
-    p = FORM.lerp(rest, keyed([(F1, 0.0), (F2, 1.0)], f, lambda t: t * t))
+    p = FORM.lerp(rest, keyed([(F1, 0.0), (F2, 1.0)], f, strike))
     k = 1 - ease(clamp((f - F3) / (F4 - F3)))
     if f > F3:
         p = p.lerp(hand(hal, "R")(f), ease(clamp((f - F3) / (F4 - F3))))  # back into the ring it came from
     fpos[f] = p
     key_tr(fist, f, loc=p, rot=DOWN, scale=max(k, 0.001))
-    G.build_key("fist", f, 1e4 if f >= F1 else lerp(FORM.z - FLEN - 0.6, FORM.z + 0.2, clamp((f - F0) / (F1 - 1 - F0))))  # drawn from the knuckles up
-beam("fistbeam", 0.035, hand(hal, "R"), lambda f: fpos.get(f, FORM), range(F0 - 2, F4 + 2), lambda f: keyed([(F0 - 1, 0.0), (F0 + 2, 1.0), (F4 - 2, 1.0), (F4, 0.0)], f))
+    G.build_key("fist", f, 1e4 if f >= F1 else lerp(FORM.z - FLEN - 0.8, FORM.z + 0.4, clamp((f - F0) / (F1 - 1 - F0))))  # drawn from the knuckles up
+beam("fistbeam", 0.035, ringpt("R"), lambda f: fpos.get(f, FORM), range(F0 - 2, F4 + 2), lambda f: keyed([(F0 - 1, 0.0), (F0 + 2, 1.0), (F4 - 2, 1.0), (F4, 0.0)], f), r0=0.014)
 for s in "LR":
-    beam("drain" + s, 0.11, lambda f: LENS, hand(hal, s), range(DR0 - 2, DR1 + 4),
-         lambda f, s=s: keyed([(DR0, 0.0), (DR0 + 5, 1.0), (DR1 - 6, 1.0), (DR1, 0.0)], f) * (1 + 0.25 * math.sin(f * 1.7 + (1.3 if s == "L" else 0))))
+    beam("drain" + s, 0.035, lambda f: LENS, ringpt(s), range(DR0 - 2, DR1 + 4), r0=0.13,
+         width=lambda f, s=s: keyed([(DR0, 0.0), (DR0 + 5, 1.0), (DR1 - 6, 1.0), (DR1, 0.0)], f) * (1 + 0.25 * math.sin(f * 1.7 + (1.3 if s == "L" else 0))))
 
 # where he lands: a ring of his light runs out over the floor from his feet, and thins to nothing
 wave = kit.lathe((0, 0, 0), [(0.86, 0.0), (0.86, 0.035), (1.0, 0.035), (1.0, 0.0)], kit.emissive("glow-wave", "#12C24E", 1.2), seg=64, name="glow-wave")
@@ -593,10 +597,10 @@ pinch = lambda f: (on_bone(hal, "f0b.R", (0, 0, 0), 1.0) + on_bone(hal, "tb.R", 
 H.flare("taken", pinch, range(OFF - 2, UP2 + 2), lambda f: keyed([(OFF - 1, 0.0), (OFF + 1, 1.0), (UP2 - 6, 1.0), (UP2 - 3, 0.0)], f) * (1 + 0.15 * math.sin(f * 0.9)), r=0.024, watts=40.0)
 FISTS = list(range(A0, A1 + 1)) + list(range(DR0 - 4, C1 + 1))
 fk = lambda f: keyed([(A0, 0.9), (LOOK, 0.9), (A1 - 12, 0.0)], f) if IN_A(f) else keyed([(DR0, 0.0), (DR0 + 6, 1.6), (DR1, 2.2), (DR1 + 10, 0.9), (C1, 0.9)], f)
-H.flare("drainL", hand(hal, "L"), FISTS, fk, r=0.06, watts=300.0)
-H.flare("drainR", hand(hal, "R"), FISTS, fk, r=0.06, watts=300.0)
+H.flare("drainL", ringpt("L"), FISTS, fk, r=0.035, watts=300.0)
+H.flare("drainR", ringpt("R"), FISTS, fk, r=0.035, watts=300.0)
 
-MK = 1.5
+MK = S.get("mk", (2.0,))[0]
 for f in range(A0, C1 + 1):
     if f < MO0 - 1 or f > C1 - 5:
         if f in (A0, MO0 - 2, C1 - 4, C1):
@@ -624,22 +628,22 @@ KEYS_A = [
     (LOOK - 4, hk((0.95, -2.3, 1.35)), hk((0.2, 0.0, 1.42)), 27),    # round him
 ] + join("ab", "out", lambda f: (HK[0], HK[1], ZH))
 KEYS_C = join("bc", "in", lambda f: (HA[0], HA[1], fall_z(f)), lead=1) + [   # over his head, looking down on Oa
-    (APEX + 6, (HA[0] + 0.4, HA[1] - 0.6, 16.6), (HA[0], HA[1], fall_z(APEX + 6) + 0.5), 22),   # we stay up: he drops away from us onto the plaza
-    (APEX + 14, (HA[0] + 0.6, HA[1] - 1.0, 14.5), (HA[0], HA[1], fall_z(APEX + 14)), 22),
-    (LAND - 2, (1.2, -1.8, 6.0), (HA[0], HA[1], 1.0), 21),           # then down after him
+    (APEX + 6, (HA[0] + 0.4, HA[1] - 0.6, ZTOP + 3.0), (HA[0], HA[1], fall_z(APEX + 6) + 0.5), 22),   # we stay up a moment: he drops away from us
+    (APEX + 14, (HA[0] + 0.9, HA[1] - 2.6, 6.6), (HA[0], HA[1], fall_z(APEX + 14)), 22),               # then down after him: the big man is already running at where he will land
+    (LAND, (0.7, -1.4, 2.4), (0.0, 2.6, 1.0), 21),
     # the fight: ONE framing, square on from the front, on one slow drift; one fast push on the blow
-    (PT + 8, (0.5, -1.2, 1.4), (-0.3, 3.2, 1.6), 21),                # he points up at the Guardian, over the steps behind him
-    (HIT - 6, (-0.1, -1.2, 1.45), (0.1, 2.6, 1.45), 22),             # the big one is on him
-    (HIT + 1, (-0.1, -1.1, 1.5), (0.1, 2.6, 1.8), 32),               # the same place, fast in: the fist on his jaw
-    (HIT + 16, (-0.4, -1.5, 1.5), (0.7, 3.6, 1.7), 21),               # out again: the big man going down, the beam on the shield
-    (F2, (-0.6, -1.7, 1.6), (1.4, 4.2, 2.2), 21),                    # up a little: the fist of light comes down on the man on the step
+    (LAND + 10, (0.3, -0.7, 1.5), (0.1, 2.6, 1.25), 20),             # he is down; the swing goes over him
+    (HIT - 7, (0.0, -0.6, 1.4), (0.1, 2.6, 1.35), 20),             # the fist goes back
+    (HIT + 1, (0.0, -0.5, 1.5), (0.15, 2.6, 1.8), 30),               # the same place, fast in: the fist on his jaw
+    (HIT + 18, (0.2, -1.5, 1.5), (0.7, 3.6, 1.7), 21),              # out again: the big man going down, the beam on the shield
+    (F2, (0.3, -1.8, 1.6), (1.2, 4.2, 2.4), 21),                    # up a little: the fist of light comes down on the man on the step
     (F4 + 4, (0.2, -1.0, 1.45), (-0.1, 3.0, 1.5), 23),
     (DR0 - 4, (-2.5, 2.9, 0.8), (-0.1, 4.4, 2.8), 20),               # round to his side: his fists up at the window
     (DR1 - 18, (-2.2, 1.2, 0.7), (-0.2, 4.3, 3.0), 20),              # behind him as it runs out
     (TF1 + 4, (-0.1, 0.4, 1.35), (-0.4, 2.6, 1.5), 28),              # his face, his rings
     (MO0, (-0.7, 0.5, 1.1), (-0.35, 2.6, 1.9), 24),                  # down a little: the dark window over him
-    (MO1 + 2, (-0.5, 1.0, 1.0), (-0.1, 5.5, 4.1), 30),               # fast, up: the thing in it
-    (c["locked"] + 28, (-0.45, 1.3, 1.3), (-0.1, 5.5, 4.9), 32),     # up off him: the caption must not sit on his face
+    (MO1 + 2, (-0.5, 0.6, 1.0), (-0.1, 4.8, 4.5), 24),               # fast, up: the thing in it
+    (c["locked"] + 28, (-0.45, 0.9, 1.2), (-0.1, 4.7, 5.0), 26),     # up off him: the caption must not sit on his face
     (HEAD + 4, (-0.35, 1.45, 1.5), (-0.38, 2.6, 1.56), 34),          # his face: his eyes (high in the frame, clear of the words)
     (HEAD + 15, (-0.36, 1.55, 1.5), (-0.38, 2.6, 1.57), 36),         # held: his eyes
     (c["ask"] + 6, (-0.5, -0.9, 1.1), (-0.3, 3.6, 2.5), 22),          # back and low: Hal below, the thing over him. Which of them?
@@ -664,4 +668,4 @@ def head(f):
 
 sharp = lambda f: Vector((0.0, 6.0, 4.6)) if MO1 - 4 <= f < HEAD - 8 else head(f) or Vector((HA[0], HA[1], 1.6))  # the thing in the window, while we look at it
 S["watch"] = head
-Glide(S["cam"], [KEYS_A, KEYS_C], focus=sharp, fstop=4.0, soft=4.0).bake([(A0, A1), (C0, C1)])
+Glide(S["cam"], [KEYS_A, KEYS_C], focus=sharp, fstop=4.0, soft=4.0, rigid=[(C0, C0 + 9)]).bake([(A0, A1), (C0, C1)])

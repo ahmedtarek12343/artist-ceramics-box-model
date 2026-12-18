@@ -713,9 +713,16 @@ def back(t, s=1.4):
     return 1 + t * t * ((s + 1) * t + s)
 
 
+_BADKEYS = set()
+ARM_EASE = None  # a film may set this: how armkeys() eases (the default, back, starts at full speed: a move of five frames is over in two)
+
+
 def keyed(keys, f, fn=ease, lag=0):
     """keys: [(frame, value or tuple)], sorted. Eased between keys (fn), held outside."""
     f = f - lag
+    if any(a[0] > b[0] for a, b in zip(keys, keys[1:])) and id(keys) not in _BADKEYS:  # out of order: the value jumps on one frame
+        _BADKEYS.add(id(keys))
+        print("KEYS OUT OF ORDER", [k[0] for k in keys])
     if f <= keys[0][0]:
         return keys[0][1]
     for (f0, a), (f1, b) in zip(keys, keys[1:]):
@@ -959,7 +966,7 @@ def blinks(f, seed=0, every=(60, 110)):
 
 def armkeys(keys, f, side, tag="", fn=None):
     """Arm keys [(frame, (fwd, out, twist, elbow, wrist))] eased with overshoot; the forearm and hand lag behind."""
-    fn = fn or back
+    fn = fn or ARM_EASE or back
     a = keyed(keys, f, fn)
     b = keyed(keys, f, fn, lag=2)
     c = keyed(keys, f, fn, lag=3)

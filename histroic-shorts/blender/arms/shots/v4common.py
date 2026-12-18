@@ -692,7 +692,9 @@ class Glide(Camera):
     is what made the old one pulse), then the whole path is averaged over a bell `soft` frames wide: every start, stop and
     turn takes about a second. The ends of a shot stay exactly on their keys, still moving, so a dissolve carries on."""
 
-    def __init__(self, cam, shots, focus=None, fstop=4.0, shutter=0.5, soft=8.0):
+    def __init__(self, cam, shots, focus=None, fstop=4.0, shutter=0.5, soft=8.0, rigid=()):
+        """rigid: [(first, last frame)] where the path is NOT averaged (the camera rides someone who speeds up or slows:
+        averaged, it runs ahead of him or falls behind, and the two sides of a join stop matching)."""
         super().__init__(cam, shots, focus, fstop, shutter)
         import numpy as np
         self.path = []
@@ -717,7 +719,13 @@ class Glide(Camera):
             head = 2 * raw[0] - raw[[min(i, n - 1) for i in range(r, 0, -1)]]
             tail = 2 * raw[-1] - raw[[max(n - 1 - i, 0) for i in range(1, r + 1)]]
             full = np.vstack([head, raw, tail])
-            self.path.append((f0, f1, np.stack([np.convolve(full[:, k], bell, "valid") for k in range(10)], 1)))
+            sm = np.stack([np.convolve(full[:, k], bell, "valid") for k in range(10)], 1)
+            for a, b in rigid:
+                for i in range(n):
+                    w = max(0.0, min(1.0, min(f0 + i - a, b - f0 - i) / (2 * soft) + 1))
+                    w = w * w * (3 - 2 * w)
+                    sm[i] = sm[i] * (1 - w) + raw[i] * w
+            self.path.append((f0, f1, sm))
 
     def key(self, f, at=None, roll=0.0):
         at = f if at is None else at

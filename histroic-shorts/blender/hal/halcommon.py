@@ -40,6 +40,47 @@ def seq(f, parts):
     return P
 
 
+def settle(t):
+    """How a limb moves: slow out of the pose it was in, fast through the middle, a little past where it is going
+    and back. It never starts at full speed (that reads as two pictures, not a move)."""
+    g = ease(t)
+    return g + 0.5 * math.sin(math.pi * g) * g ** 3
+
+
+cast3d.ARM_EASE = settle
+strike = lambda t: clamp(t) ** 2  # a blow: faster and faster until it lands, and it stops there
+
+
+def kf(keys, f):
+    """keys [(frame, value or tuple[, ease into this key])], in order (default: ease)."""
+    if f <= keys[0][0]:
+        return keys[0][1]
+    for k0, k1 in zip(keys, keys[1:]):
+        assert k0[0] <= k1[0], ("keys out of order", [k[0] for k in keys])
+        if f <= k1[0]:
+            t = (k1[2] if len(k1) > 2 else ease)((f - k0[0]) / max(1e-6, k1[0] - k0[0]))
+            a, b = k0[1], k1[1]
+            return tuple(lerp(x, y, t) for x, y in zip(a, b)) if isinstance(a, (tuple, list)) else lerp(a, b, t)
+    return keys[-1][1]
+
+
+def armseq(keys, f, side):
+    """Arm keys [(frame, (fwd, out, twist, elbow, wrist)[, ease into this key])]: settle by default, strike for a
+    blow. The forearm and the hand run a frame or two behind the upper arm."""
+    keys = [k if len(k) > 2 else (k[0], k[1], settle) for k in keys]
+    a, b, c_ = kf(keys, f), kf(keys, f - 1), kf(keys, f - 2)
+    return arm(side, a[0], a[1], a[2], b[3], c_[4])
+
+
+def ring_at(ch, side="R", i=1, out=0.03):
+    """The face of the ring on that finger (world), a little off it: where his light comes out. Read after frame_set."""
+    o = bpy.data.objects[ch.P(f"ringface{i}{side}")]
+    c = o.matrix_world @ (sum((Vector(v) for v in o.bound_box), Vector()) / 8)
+    b = ch.rig.ob.matrix_world @ ch.rig.ob.pose.bones[f"f{i}a.{side}"].matrix @ Vector((0, 0.5 * ch.rig.ob.pose.bones[f"f{i}a.{side}"].length, 0))
+    d = c - b
+    return c + (d.normalized() * out if d.length > 1e-5 else Vector())
+
+
 def carried(ch, hip, yaw, pitch, tuck=0.0, wide=1.0, split=0.0):
     """The whole body off its feet: hips at `hip` (metres), turned yaw, pitched forward (90 = flat, face down;
     -90 = on his back); the legs trail, tucked 0..1, split one forward one back."""
@@ -122,10 +163,12 @@ def key_tr(o, f, loc=None, rot=None, scale=None):
         o.keyframe_insert("scale", frame=f)
 
 
-def beam(name, r, pa, pb, frames, width, color=GLOW):
+def beam(name, r, pa, pb, frames, width, color=GLOW, r0=None):
     """A rod of light from pa(f) to pb(f) (world points, read after the cast is baked), `width(f)` 0..1 thick: it
     comes out of a ring and goes back into it, it never just appears. Named glow-*: the set check leaves it alone."""
-    o = as_light(limb("glow-" + name, (0, 0, 0), (0, 0, 1), r, r, flat(color), n=10, ink=r * 0.5, sub=0))
+    o = as_light(limb("glow-" + name, (0, 0, 0), (0, 0, 1), r if r0 is None else r0, r, flat(color), n=10, ink=r * 0.5, sub=0))  # r0: thin where it leaves a ring
+    for v in o.data.vertices:  # no domes: stretched to the beam's length, the one at the ring reaches a metre back BEHIND the hand
+        v.co.z = min(1.0, max(0.0, v.co.z))
     o.rotation_mode = "QUATERNION"
     sc = bpy.context.scene
     last = None
@@ -198,7 +241,7 @@ def new_camera():
 # stands `pos` from a point that rides him (metres, world directions), looks at `look`, creeps `go` a frame.
 JOIN = {
     "ab": dict(f0=SHOTS["b"][1], pos=(0.75, -1.7, 1.5), look=(0.12, 0.0, 1.47), lens=30, go=(-0.005, 0.014, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
-    "bc": dict(f0=SHOTS["c"][1], pos=(0.35, -0.45, 2.0), look=(0.0, 0.0, 0.75), lens=24, go=(0.0, 0.0, -0.08)),  # over his head, looking down (from his hips): he comes up at us out of the crater's sky, and drops away from us into Oa's
+    "bc": dict(f0=SHOTS["c"][1], pos=(0.35, -0.45, 3.0), look=(0.0, 0.0, 0.75), lens=24, go=(0.0, 0.0, -0.04)),  # over his head, looking down (from his hips): he comes up at us out of the crater's sky, and drops away from us into Oa's
 }
 LEAD = 6  # the creep runs on this many frames outside the dissolve
 
@@ -207,7 +250,7 @@ def join(name, side, at_fn, lead=LEAD):
     """Its camera keys for the shot going out or the one coming in. at_fn(f) -> the world point the join rides."""
     j = JOIN[name]
     out = []
-    for t in ((-lead, 0, FADE) if side == "out" else (0, FADE, FADE + lead)):
+    for t in (range(-lead, FADE + 1) if side == "out" else range(0, FADE + lead + 1)):  # a key on EVERY frame: three keys ride a man who speeds up or slows half a metre off, and the lens is in his hair
         f = j["f0"] + t
         a = Vector(at_fn(f))
         out.append((f, tuple(a + Vector(j["pos"]) + Vector(j["go"]) * t), tuple(a + Vector(j["look"])), j["lens"]))

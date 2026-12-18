@@ -404,3 +404,34 @@ The owner's note is in `lessons.md` and `CLAUDE.md`. What the rebuild taught:
   half of what the camera sees. Fill suns `shadow=False`. `kit.S["steady"]` gives 16 samples, 4 blur steps.
 - `blender/hal/dbg.py` looks at one frame of a built .blend from any camera, with an object turned or moved: use it
   to choose a framing or a turn before rebuilding. `build.py ... try=key=v,v,v` hands numbers to the shot script.
+
+### No snapping (the owner's note on preview v3, December 18, 2026)
+
+"There is a picture of his hand at its initial state and at its final state and you just show them." What made it so,
+and what stops it:
+
+- **`armkeys` eased with `back`**, which starts at full speed: a move of five frames was over in two. A film now sets
+  `cast3d.ARM_EASE` (Hal: `halcommon.settle`, slow out, fast through the middle, a little past and back). For keys
+  with their own ease use `halcommon.armseq` / `kf`: `(frame, value, ease)`, the ease INTO that key.
+- **A blow has five parts, each with frames of its own**: the wind-up (five or six frames: the fist AND the shoulder
+  go back, the other arm comes forward), the strike (`strike`, faster and faster, it stops on the contact), the
+  contact held two frames (the IK target stays at 1), the follow-through (six to eight frames), the recovery (ten or
+  more). The legs and the twist of the chest drive it; the head of the one who is hit goes back AFTER the hold.
+- **`seq()` melts of three to five frames are jumps.** Eight or more, except onto an impact (a landing).
+- **Key lists out of order jump on one frame** (a hand "snaps" down). `keyed()` prints `KEYS OUT OF ORDER` now and
+  `kf()` refuses them: grep the build log for it. Three were found in v3.
+- **A step change in a pose argument is a one-frame jump too** (`step=-0.3 if f < X else 0.25` in `stand`): key it.
+- **Too much in a second.** Landing, pointing, a charge, a swing, a duck and an uppercut in 32 frames cannot be
+  animated, only shown. Cut an action (the pointing went) or start one earlier (the big man is already running while
+  Hal drops), so each has ten frames or more.
+- **A take-off is twenty frames, not six**: the hand comes down (ten), the knees bend and the eyes go up (ten, and a
+  hold), the push, and a climb at 0.04 m a frame a frame. The camera that rides it gets a key on EVERY frame
+  (`join()`), and `Glide(..., rigid=[(first, last)])` there: averaged, a camera riding a man who speeds up runs
+  0.7 m off him, and the two sides of the join are different sizes.
+- **`beam()` flattens its ends.** A limb's domed end, stretched to the beam's length, reached a metre back behind the
+  fist: that was "the light flows from behind his hand". A beam starts thin at the ring's face (`r0`,
+  `halcommon.ring_at`), and the camera is on the RING hand's side when he fires.
+- **The camera in a place**: one side of him, one slow move for each thing that happens, the look point always on him
+  (a look point out in the scenery drops him out of frame on the way back). Check a frame in the MIDDLE of every move.
+- The teleport check divides by the rig's scale: something shrinking into a ring is flagged falsely. A hand in a part
+  of a light-figure that is already undrawn is flagged too: time the reach to arrive after that part has gone.
