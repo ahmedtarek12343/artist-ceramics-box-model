@@ -403,6 +403,10 @@ Every Short tells one comic story. Lists and explainers are out: a viewer can le
 
 14. THE COMMENT QUESTION
 
+(WITHDRAWN by the owner on December 18, 2026: "the baiting question is bad like just tell the story in a humane way
+and remove all aspects of Ai slop". No question is put on the end to get comments. End the way a person ends a story:
+the last fact, or the narrator's own honest opinion. What follows is kept as the record of what was tried.)
+
 (Added December 12, 2026. The channel owner asked for scripts that bring comments, after a Short that got
 hundreds of likes and none: it ended on a statement, with its question only in the description. The method below
 was proposed in that session and not objected to; change it if the owner says otherwise.)
@@ -418,6 +422,10 @@ was proposed in that session and not objected to; change it if the owner says ot
 ---
 
 15. WHAT WE MAKE
+
+(December 18, 2026, the owner: "we need more interesting ideas for our videos people love ranking and fights and
+comparing", and "the video can be longer no problem can tolerate till 1 min". So fights, rankings and comparisons are
+wanted, each told as one story we can animate; and a script may run up to a minute when the scenes need it.)
 
 (The channel owner, December 2026.)
 

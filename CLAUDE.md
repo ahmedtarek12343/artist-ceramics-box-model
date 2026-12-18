@@ -25,8 +25,13 @@ add a line here. Commit and push it in the same turn.
 ## What the channel is (the owner's words, December 2026)
 
 Strange true stories and little-known characters from the comics (Spider-Man, Injustice, Green Lantern and the
-rest) that most fans never heard of. Not "who would win", not power rankings. Other channels show the comic
-panels; we draw and animate the whole story. That is the edge: pitch only stories that are worth seeing animated.
+rest) that most fans never heard of. Other channels show the comic panels; we draw and animate the whole story. That
+is the edge: pitch only stories that are worth seeing animated.
+
+December 18, 2026, after the six-arms numbers: "we need more interesting ideas for our videos people love ranking and
+fights and comparing". So fights, rankings and comparisons are wanted now (the earlier "not who would win, not power
+rankings" is withdrawn): a real fight from the comics we can animate blow by blow, a ranking or a comparison told as
+one story with a winner the viewer can argue with. Every claim is still checked against the comic.
 
 ## Scripts (the ones that keep getting broken)
 
@@ -35,12 +40,17 @@ panels; we draw and animate the whole story. That is the edge: pitch only storie
   dashes, no generic endings ("could you handle it?").
 - Years and numbers are written the way they are spoken ("back in nineteen sixty-seven"), only when the year
   matters, never as a row of "In [year]" sentences.
-- 25 to 35 seconds, about 75 to 95 words, five to seven lines, one line per scene.
+- 25 to 35 seconds was the rule; on December 18, 2026 the owner said "the video can be longer no problem can tolerate
+  till 1 min" so that "each scene be understood". So: as long as the story needs for every scene to be understood, up
+  to a minute (about 3 words a second in their voice), one line per scene. Longer is allowed, never padding.
 - The STAY formula (guide section 13): one comic story, never a list. One gap opened in the first two seconds.
   Follow one character who wants something. Beats joined with "but" or "so", never "and" or "also". A second,
   smaller question in the middle. The answer held back until the last three seconds: the hook must not give it away.
   The last line makes the first worth hearing again, so the loop pays off.
-- The comment question (section 14): the last line, spoken and on screen, gives two sides to pick from.
+- No bait question on the end (the owner, December 18, 2026, on the Hal script's "So who do you blame, Hal or the
+  monster?": "the baiting question is bad like just tell the story in a humane way and remove all aspects of Ai
+  slop"). The Short ends the way a person ends a story: on the last fact, or on the narrator's own honest opinion,
+  which people may argue with. This replaces the two-sides comment question of guide section 14.
 - Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
   labelled. Never the word "god"; ask before other loaded words. No gore.
 - Run the guide's section 12 checks on the draft before showing it.
@@ -73,6 +83,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   in every shot, no primitive blobs, nothing floating.
 
 - Frame 0 is one big, simple image with the action already happening; the first word starts at once.
+- Every character is told apart at a glance (the owner, December 18, 2026: "make models different and distinct not
+  him and his father looking the same"): a different height, build, head shape, hair and one thing only he has (a
+  moustache, a collar), never the hero's model with a hat on.
 - The cast stays the cast: never hide characters, swap them for placeholders or redesign them without asking.
   A new character gets a look test on the real set, and a yes, before scenes are built.
 - No mascot or host. No T-poses, no silhouette or block characters, no limbs clipping through bodies or props,

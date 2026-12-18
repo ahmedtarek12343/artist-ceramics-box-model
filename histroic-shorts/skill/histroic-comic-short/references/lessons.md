@@ -341,3 +341,11 @@ So: the easing was not the whole problem. From the Guardian's image to the drain
 fist of light). Each line of the voice gets ONE thing that happens, in one framing held until it is over. And the
 picture: green people on a green set under flat light has no depth. See blender-pipeline.md, "One thing per line" and
 "Light for depth".
+
+Later the same day, while v5 was being made: "Look at our channel bro our popular videos and learn it look for videos
+like us that has lots of views on YouTube and learn what they r doing differently and what could apply to us", "the
+script is still ass and I dont like it the baiting question is bad like just tell the story in a humane way and
+remove all aspects of Ai slop", "search for advices and things to do in the video to get more viewers work more we
+need engagement", "make models different and distinct not him and his father looking the same", "let each scene be
+understood the video can be longer no problem can tolerate till 1 min", "we need more interesting ideas for our
+videos people love ranking and fights and comparing".

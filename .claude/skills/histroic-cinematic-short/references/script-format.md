@@ -15,8 +15,9 @@ plus the file format.
 - Answer the first question only in the last three seconds.
 - The last line should make the first line worth hearing again, so the loop pays off.
 - The gap must be real and the answer true to the source.
-- **End on a comment question** (guide section 14): the last line, spoken and on screen, gives two sides to pick
-  from or asks for one name. It comes after the answer and still lets the Short loop.
+- **No bait question on the end** (the owner, December 18, 2026; guide section 14 is withdrawn). End on the last
+  fact or the narrator's own opinion, said the way a friend would say it. It still lets the Short loop.
+- Length: up to a minute when every scene needs its time to be understood (the owner, the same day).
 
 ## Voice
 
