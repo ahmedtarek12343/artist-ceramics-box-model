@@ -520,3 +520,19 @@ fetch them again with `git clone --depth 1` if that folder is gone.
   Windsurf, Antigravity), telemetry is off in the two Claude entries, and the addon is enabled in Blender 5.3. It
   talks to a Blender that is OPEN; headless builds and renders do not use it. Asset downloads and anything paid
   (generation, cloud render) still need the owner's yes.
+
+### Preview v7: beams out of the ring, one-take fight, strings (December 18, 2026)
+
+- `shot_coast.py`: `ring_n()` is the way the ring's face looks; the city beam (`build`) runs along it, so it always
+  leaves the ring. `A_AIM0` to `A_AIM1` is the arm raised from the bowl's floor to over the far side. `draw` is the
+  second beam, for his father, on between `B2` and `DAD1`. The build prints `RINGAIM`: how far the beam is off the
+  ring's face. Try an arm on the built set first (set the pose bones on one frame and print), it is cheaper than a
+  rebuild.
+- `shot_oa.py`: `t_hit` carries the man on the step off along `_d` at `TV` metres a frame for `TL_S` metres; the fist
+  of light follows his chest. `string()` makes the three threads; `A_PUP` is the hung pose. `S.get("cam_*")` framings
+  can be tried with `try=`.
+- A zigzag drawn as one polygon is filled in flat by the decal's triangulation: draw each point as its own triangle
+  (the `fangs` mouth in `cast_hal.Hal`).
+- `cast3d.RAMP` (set in `halcommon.py`) replaces the banded light-to-shade ramp for one film.
+- `oa.py`: stone is plum, the city's lamps amber, the battery's body gunmetal; the battery's lamp is 500 W in the shot
+  (`bat`), or the floor goes green.

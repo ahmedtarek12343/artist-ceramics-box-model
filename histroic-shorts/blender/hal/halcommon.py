@@ -48,6 +48,9 @@ def settle(t):
 
 
 cast3d.ARM_EASE = settle
+# shading painted, not cut: the light falls off through a soft gradient, the shadows go blue-violet and the lights a
+# little warm (the owner's reference Short jj32su5sFaQ: "our models to look like it", with our own shading)
+cast3d.RAMP = [(0.0, (0.33, 0.35, 0.54)), (0.24, (0.52, 0.54, 0.72)), (0.5, (0.86, 0.87, 0.93)), (0.72, (1.0, 1.0, 1.0)), (0.9, (1.13, 1.1, 1.03))]
 strike = lambda t: clamp(t) ** 2  # a blow: faster and faster until it lands, and it stops there
 
 

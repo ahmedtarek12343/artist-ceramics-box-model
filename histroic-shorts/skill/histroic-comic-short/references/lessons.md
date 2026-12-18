@@ -388,3 +388,37 @@ owner in YouTube Studio.
 - While v6 was being built: "the rings on his fingers are bad and not shown well", then "not bigger just to be
   obvious and well seen". The glow ball on his fist hid every ring. Now: the same size, a near-black band and seat
   on the white glove, a bright green face standing clear of it, and only a small hot heart of light on the face.
+
+## Hal Jordan, preview v6 with the owner's own voice (December 18, 2026)
+
+They recorded draft 3 themselves (so the script was accepted) and sent these notes with it:
+
+- "its slow make the pacing faster a bit", "it's really slow", said three times. The recording was 45.2 s; only its
+  pauses were cut (`maxPause` 0.13, no `padAfter`): 41.1 s, about 3.8 words a second. Every moment is re-timed to it.
+- Hook: "there is a green beam under Hal Jordan. I don't know where is it coming from, but once Hal raises his other
+  arm, the green beam teleported to his hand." It was the fleeing Lantern firing back from behind the camera. Removed:
+  nobody off screen fires anything.
+- City: "the beam also is starting from outside his ring", "he's just pointing his hand on the ground. Like he could
+  point it like raising it from the bottom to up so that he's building the city." A glow ball as big as the fist hid
+  the ring. Now a small heart on the ring's face, the beam along the ring's own direction, and the arm raised from the
+  floor of the bowl to over the far towers while they stand up.
+- Father: "he suddenly switched to make his father, make the beam at least go away and then appear again to form his
+  father." Now the city's beam goes out, he turns, and a second beam draws his father.
+- Guardian: "he has green stripes on him, horizontal stripes." The lattice he is drawn with stayed on him. Gone.
+- Fight: "it literally feels like a slideshow", and the finned Lantern "just got beaten up and he was kneeling there …
+  at least make the punch throw him away out of the screen." v6 had seven framings in three seconds. Now one framing
+  on one slow drift with one lens push on the punch, and the fist of light carries the man out of the picture.
+- Parallax: "you could have something better that shows that Hal was controlled by parallax, a better frame, a better
+  animation … make Hal, when you zoom on him, look like Parallax from the comics when he had sharp teeth." Now the
+  thing's strings come down onto his wrists and head and lift his arms; then the zoom: yellow eyes, a snarl of points.
+- "it's not bad, but it could look way better than this", "OA could look better than this."
+
+The reference Short they sent for the look (jj32su5sFaQ, "Can The Smartest Man Alive Survive The Titanic?",
+@OneSmartGuy, 78.5 s): 6,494,726 views and 132,568 likes two days after it went up (about 2.0 % likes, the same as
+our six-arms and Flash Shorts, so likes are not what holds us back). Its look: big heads, thin ink, soft painted
+shading with coloured shadows, folds drawn in cloth, hair in chunky locks, big detailed eyes; sets with strong local
+colours and patterns; night blue against warm lamp light; a new place or prop every two to four seconds. It ends on a
+question to the viewer; we do not (the owner: "in a humane way as well not just bait").
+
+Their idea for after Hal: famous real events with a hero dropped into them ("what if some hero existed there how he
+could have actually solved it"). To pitch once this Short is out.

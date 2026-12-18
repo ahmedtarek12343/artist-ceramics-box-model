@@ -94,6 +94,7 @@ class _G:
 
 
 SHEEN = None  # (strength, roughness, the part names it is on): a soft band of highlight where a light glances off a suit, so it looks made of something
+RAMP = None  # [(position 0..1, (r, g, b)), ...]: a film's own light-to-shade ramp in place of the banded one below
 RIM = None  # (colour, the world direction its light comes from, strength): a lit edge on every toon body in the scene
 
 
@@ -104,7 +105,7 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     front=(colour, z0, slope, z1): a V on the front from z0 up to z1 (Morbius' bare chest), slope = rise per unit x.
     web=(cx, cz, spokes, step, colour): ink web lines round a centre seen from the front (Spider-Man).
     band=(colour, z0, z1): a stripe between two heights (a belt)."""
-    key = (name, base, shade, side, below, above, front, web, band, coat, RIM, SHEEN)
+    key = (name, base, shade, side, below, above, front, web, band, coat, RIM, SHEEN, str(RAMP))
     if key in _MATS:
         return _MATS[key]
     m = bpy.data.materials.new("c3d-" + name)
@@ -180,6 +181,11 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     for p, v in ((0.36, 0.92), (0.72, 1.0), (0.8, 1.14)):
         e = cr.elements.new(p)
         e.color = (v, v, v, 1)
+    if RAMP:
+        while len(cr.elements) > len(RAMP):
+            cr.elements.remove(cr.elements[-1])
+        for e, (p, v) in zip(cr.elements, RAMP):
+            e.position, e.color = p, (*v, 1)
     L.new(tone, ramp.inputs[0])
     # the light's hue, half strength, so a dusk key warms him without changing his colours
     hue = N.new("ShaderNodeVectorMath")

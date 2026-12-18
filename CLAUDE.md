@@ -203,6 +203,24 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - Rings (same day): "the rings on his fingers are bad and not shown well", "not bigger just to be obvious and well
   seen". A small thing that matters to the story reads by contrast and its own light, never by size, and no glow
   ball may cover it.
+- On the Hal preview v6 with their own voice (December 18, 2026): "its slow make the pacing faster", "it literally
+  feels like a slideshow", "there is a green beam under Hal Jordan. I don't know where is it coming from … it
+  teleported to his hand", "the beam also is starting from outside his ring … he's just pointing his hand on the
+  ground. Like he could point it like raising it from the bottom to up so that he's building the city", "make the
+  beam at least go away and then appear again to form his father", "he has green stripes on him", "make the punch
+  like throw him away out of the screen so he's not just standing", "make Hal, when you zoom on him, look like
+  Parallax from the comics when he had sharp teeth". So: a light is never fired by someone the camera cannot see.
+  A beam leaves the ring's FACE along the way the ring looks (`ring_n` in `shot_coast.py`), with a small hot heart on
+  the ring, never a ball that hides it; the arm sweeps the way the thing grows. One beam for one thing: it goes out
+  before the next one starts. Whoever is beaten leaves the picture (carried off by the blow) or lies down; nobody
+  kneels in the background. A fight keeps ONE framing on one slow drift, with one push by the lens on the big hit.
+  Being controlled is SHOWN: strings from the creature to his wrists lift his arms, then his own face changes (eyes,
+  teeth) behind a blink. A lattice a construct is drawn with is gone once it is drawn (`grid=0`).
+- The look they want (same day, the reference Short jj32su5sFaQ): models "to look like it" with our own shading,
+  light and 3D. So: shading that falls off through a soft gradient into blue-violet shadows (`cast3d.RAMP`), eyes with
+  a ring round the iris and two lights, a set in two or three strong local colours with warm light against a cool
+  night, and the hero's own colour kept OFF the set (Oa is plum stone and amber lamps; green is only the rings, the
+  uniforms and the battery's window). Technique only: never that creator's character.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

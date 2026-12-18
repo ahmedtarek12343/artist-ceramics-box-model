@@ -120,13 +120,13 @@ def build(L=None):
     """L: numbers to try for the light (the look test hands them in)."""
     L = L or {}
     bx, _, bz = BAT
-    stone = kit.mat("oa-stone", "#47505E", rough=0.3, noise=0.22, bump=0.12, scale=1.2)  # dark and polished: the floor catches the window and the lamps
-    stone_d = kit.mat("oa-stone-d", "#1E242E", rough=0.35, noise=0.2, bump=0.15, scale=1.5)
+    stone = kit.mat("oa-stone", "#7C6C7A", rough=0.3, noise=0.22, bump=0.12, scale=1.2)  # dark and polished: the floor catches the window and the lamps
+    stone_d = kit.mat("oa-stone-d", "#3A3048", rough=0.35, noise=0.2, bump=0.15, scale=1.5)
     far = kit.mat("oa-far", "#1A2430", rough=0.8, noise=0.25, scale=0.3)
-    metal = kit.mat("oa-metal", "#0B2A1E", rough=0.34, metal=0.7, noise=0.12, scale=2.0)  # near black: a machine with a window of fire in it, not a green wall behind green men
-    metal_d = kit.mat("oa-metal-d", "#05100C", rough=0.36, metal=0.6)
+    metal = kit.mat("oa-metal", "#1C1E30", rough=0.34, metal=0.7, noise=0.12, scale=2.0)  # near black: a machine with a window of fire in it, not a green wall behind green men
+    metal_d = kit.mat("oa-metal-d", "#0C0C18", rough=0.36, metal=0.6)
     brass = kit.mat("oa-brass", "#C09A48", rough=0.32, metal=0.9, noise=0.1, scale=4.0)
-    glow, glow_s = _lens_mat(), kit.emissive("oa-glow-s", "#2E9CF0", 1.1)  # the city's own light is cold blue: green is the ring's and the battery's
+    glow, glow_s = _lens_mat(), kit.emissive("oa-glow-s", "#FFAE42", 1.3)  # v7: the city's own light is warm amber against a blue night and plum stone; green is ONLY the ring's and the battery's
     lit = _windows("oa-lit", "#2A3040", "#FFB25A", 2.0)
     planet = kit.mat("oa-planet", "#3A6E78", rough=0.9, noise=0.4, scale=0.02)
     # the ground: far rock, then the plaza with rings set into it
@@ -172,7 +172,7 @@ def build(L=None):
         kit.box((x, 2.72, z), (0.36, 0.24, 0.36), glow_s, rot=(0, a, 0), bevel=0.03, name="ob-lamp")
         kit.box((x, 2.92, z), (0.56, 0.16, 0.56), stone_d, rot=(0, a, 0), bevel=0.04, name="ob-cap")
         if abs(x - bx) < 8.5 and z > bz:
-            kit.light("POINT", (x, 2.72, z), "#4EA8FF", 60, size=0.2, name="ob-light", shadow=False)
+            kit.light("POINT", (x, 2.72, z), "#FFB060", 90, size=0.2, name="ob-light", shadow=False)
     # a colonnade round the plaza: tall columns, a lit ring under each capital, a beam from head to head
     NC, RC = 20, 19.0
     for k in range(NC):

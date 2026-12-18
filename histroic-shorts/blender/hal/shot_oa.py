@@ -25,10 +25,11 @@ from v4common import step, pulse, yaw_to, on_bone, contacts, surf, Glide, talk_a
 
 oa.build({k[2:]: (v[0] if len(v) == 1 else v) for k, v in S.items() if k.startswith("l_")})
 G.C.SHEEN = (S.get("sheen", (0.13,))[0], 0.32, ("leg", "shin", "boot", "arm", "glove"))  # a band of highlight on the limbs (on the chest it was a pale smear over the lantern)
-G.C.RIM = ("#8CFFB8", (0.0, 1.0, 0.45), 0.85)  # the battery behind them: a green edge of light on every body
+G.C.RIM = ("#DFF6FF", (0.0, 1.0, 0.45), 0.8)  # the light behind them: a pale cold edge on every body (a green edge on green men against a green window was all one colour)
 hal, tm, kw, gd = G.Hal(), G.TomarTu(), G.Kilowog(), G.Guardian()
 mon, _ = G.parallax()
-yellow = [o for s in "LR" for o in (lambda r: r if isinstance(r, (list, tuple)) else [r])(hal.draw(f"yiris{s}", f"pupil{s}", ellipse2d(0, -0.001, 0.0158, 0.0158, 16), "#FFD21E", 1.0, off=0.005))]
+_L = lambda r: list(r) if isinstance(r, (list, tuple)) else [r]
+yellow = [o for s in "LR" for o in _L(hal.draw(f"ywhite{s}", f"eye{s}", ellipse2d(0, 0, 0.031, 0.02, 20), "#FFE23C", 1.0, off=0.0038)) + _L(hal.draw(f"yiris{s}", f"pupil{s}", ellipse2d(0, -0.001, 0.0158, 0.0158, 16), "#FF7A00", 1.0, off=0.005))]  # the fear thing's eyes in his face: yellow where they were white, burning orange round the pupil
 A0, A1 = H.span("a")
 C0, C1 = H.span("c")
 lin = lambda t: clamp(t)
@@ -41,19 +42,20 @@ HA = (-0.4, 2.6)                          # Hal's mark before the battery
 K0, K1, K2 = (3.5, 2.6), S.get("k1", (0.85, 2.6)), (1.3, 2.9)  # Kilowog: waiting, where the blow finds him (a clear gap between the two bodies), where he staggers to
 YK = -60                                 # Kilowog turns as he staggers: he goes down away from us, his face our way
 T0, T_UP = (1.2, 4.3), 0.5               # Tomar-Tu, up on the battery's first step
-GC, G_UP, G_DOWN = (2.6, 4.9), 1.6, 0.68  # (down: on the step, when the light he stands on goes out)
+GC, G_UP, G_DOWN = (3.2, 5.0), 2.2, 0.68  # (v7: to the side of and above the line the man on the step is thrown along)  # (down: on the step, when the light he stands on goes out)
 YT, YG = yaw_to(T0, HA), yaw_to(GC, HA)
 YH_ = yaw_to(HA, T0)                     # Hal, turned to the man on the step
 _d = Vector((T0[0] - HA[0], T0[1] - HA[1])).normalized()
-T1 = (T0[0] + 0.3 * _d.x, T0[1] + 0.3 * _d.y)  # where the fist of light leaves him: back along its line
+TL_S, TV = 8.0, 0.5                     # how far the fist of light carries him, and how fast (metres a frame): out of the picture (the owner on v6: "make the punch throw him away out of the screen")
+T1 = (T0[0] + TL_S * _d.x, T0[1] + TL_S * _d.y)  # where it leaves him: on the plaza, far past the battery
 LENS = Vector((0.0, 6.15, 4.65))        # the battery's window
 M_IN, M_OUT = Vector((0.0, 9.6, 4.0)), Vector(S.get("mout", (0.0, 6.7, 4.1)))  # the thing inside it: hidden; its head and claws out
 
 # the chase (the end of take c runs into the start of take a: one clock, tt, 0 on the loop)
 V0, LT, ZH = 0.4, 22, 3.4                # metres a frame; frames from his push to the loop; how high they end up
 TT0 = -34                                # the beaten man leaves the step
-CATCH, STOP = 50, 8                      # the hand has him; he is stopped in this many frames
-CRUISE, BRAKE = 4, 16                    # Hal: flat out for this long after it, then slowing
+CATCH, STOP = 40, 8                      # the hand has him; he is stopped in this many frames
+CRUISE, BRAKE = 2, 14                    # Hal: flat out for this long after it, then slowing
 ARR = CATCH + CRUISE + BRAKE             # Hal is with him
 Y0 = HA[1] - 0.5 * V0 * LT
 YB = Y0 - V0 * (CATCH + CRUISE)
@@ -70,24 +72,27 @@ bob = lambda f: 0.04 * math.sin(f * 0.12)
 OFF = c["took"] - 3          # the ring comes off his finger
 UP1, UP2 = c["ring"], c["every"]
 LOOK = c["stop"] - 8         # his eyes go to the ring: the join pose
-THROW = 22                   # his left hand goes out
+THROW = 14                   # his left hand goes out
 DROP = OFF + 12              # the hand lets the man go
 # take c
 J = C0
-LAND = c["word"] - 8
-RUN0, RUN1 = LAND - 8, LAND + 12              # the big man walks at him as he lands
-HIT = c["beat"] - 2
+LAND = c["flew"] + 18
+RUN0, RUN1 = LAND - 8, LAND + 10              # the big man walks at him as he lands
+HIT = c["beat"] + 4
 KS0, KS1 = LAND + 8, HIT - 5                  # his fist goes up and back as he comes: it is still up there when Hal's lands
 WIND = HIT - 11                              # Hal's fist starts back (five frames back, five to the chin, two held there)
-FALL0, FALL1 = c["beat"] + 8, c["beat"] + 20
-TW = c["sent"] - 26                          # Hal's fist starts back again: the man on the step
-F0, F1, F2, F3, F4 = c["sent"] - 15, c["sent"] - 9, c["sent"] - 4, c["sent"] + 3, c["sent"] + 9  # his arm is out and the fist of light starts to draw; it is drawn and goes; it lands; it lets go; it is gone
-ZTOP = 9.0                                   # how high the join leaves him over Oa
+FALL0, FALL1 = HIT + 10, HIT + 22
+TW = c["sent"] - 22                          # Hal's fist starts back again: the man on the step
+F0, F1, F2, F3, F4 = c["sent"] - 12, c["sent"] - 6, c["sent"] - 1, c["sent"] + 9, c["sent"] + 15  # his arm is out and the fist of light starts to draw; it is drawn and goes; it lands, and goes ON with him; he is out of the picture; it is gone
+ZTOP = 7.5                                   # how high the join leaves him over Oa
 TB0, TB1 = c["drained"] - 7, c["drained"] + 7  # he turns to the battery
 DR0, DR1 = c["battery"] - 8, c["monster"] - 6  # the light runs out of it into him
 TF0, TF1 = c["monster"] - 3, c["monster"] + 13  # he turns back to us
 MO0, MO1 = c["fear"] - 4, c["fear"] + 10       # the thing comes out of the dark
-HEAD = c["head"]
+HEAD = c["head"]                               # his face: the eyes, the teeth
+STR0 = c["locked"]                             # the thing's strings come down onto him
+PUP0, PUP1 = STR0 + 12, STR0 + 28              # ... and lift his arms
+REL0 = c["ask"] - 8                            # they let go of him
 RISE = C1 + TT0 - 10                           # the man on his knees gets up
 LCH = C1 - LT - 6                              # Hal bends his knees
 
@@ -240,17 +245,30 @@ def h_drain(f):
     return P
 
 
+A_PUP = {"R": S.get("pupr", (8, 124, 0, 40, 0)), "L": S.get("pupl", (4, 116, 0, 52, 0))}  # hung by the wrists, out and up, not level (no T)
+A_DOWN = (16, 14, 0, 56, 0)
+
+
 def h_mine(f):
-    """Back to us, his fists full of rings; he does not see what is behind him. At the end his head follows the man
-    who flies past him, and his knees bend."""
+    """Back to us, his fists full of rings; he does not see what is behind him. Its strings come down onto his wrists
+    and his head: his head sinks, his hands go limp, and his arms are lifted out and up, one after the other. Then his
+    head comes up: it is not him looking. At the end they let go; his head follows the man who flies past him, and
+    his knees bend."""
     P = turn(hal, HA, 180, 372, TF0, TF1, f) if f < TF1 else stand(hal, HA, 12, wide=1.1)  # (round by the side the camera is on: his face comes to us, never his back)
-    low = keyed([(HEAD - 14, 0.0), (HEAD - 4, 1.0)], f)  # his fists sink as his eyes change: nothing between his face and us
-    both(P, (lerp(A_FISTS[0] + 3 * math.sin(f * 0.12), 16, low), lerp(A_FISTS[1], 14, low), 10 * (1 - low), lerp(A_FISTS[3], 56, low), 0), "fist")
-    look = keyed([(TF0, -10), (TF1, 16), (HEAD - 10, 16), (HEAD + 2, -5)], f)   # down at his rings; at "his head", up at us
+    fists = (A_FISTS[0] + 3 * math.sin(f * 0.12),) + A_FISTS[1:]
+    P.update(armseq([(TF1, fists), (PUP0, fists), (PUP1 - 4, A_PUP["R"], ease), (REL0, A_PUP["R"]), (REL0 + 14, A_DOWN)], f, "R"))
+    P.update(armseq([(TF1, fists), (PUP0 + 5, fists), (PUP1, A_PUP["L"], ease), (REL0 + 3, A_PUP["L"]), (REL0 + 18, A_DOWN)], f, "L"))
+    limp = PUP0 - 4 <= f < REL0 + 6
+    P.update(fingers("R", **HANDS["relax" if limp else "fist"])); P.update(fingers("L", **HANDS["relax" if limp else "fist"]))
+    if limp:  # the hands hang from the wrists
+        for s_ in "LR":
+            P[f"hand.{s_}"] = (-50 * ease(clamp((f - PUP0 + 4) / 8)) * (1 - ease(clamp((f - REL0) / 6))), 0, 0)
+    look = keyed([(TF0, -10), (TF1, 16), (STR0 + 2, 16), (PUP0 + 2, 30), (HEAD - 6, 30), (HEAD + 2, -4), (REL0, -4), (REL0 + 10, 6)], f)   # down at his rings; lower as it takes him; at "him", up at us
     after = keyed([(RISE + 6, 0), (C1 + TT0 + 6, 50), (C1 - LT + 2, 16)], f)  # the man gets up and goes: his head goes with him
     go = ease(clamp((f - LCH) / (C1 - LT - LCH)))
-    P["hip_z"] = P.get("hip_z", 0.0) - 0.3 * go
-    P["spine"], P["neck"], P["head"] = (2 + 24 * go, 0, 0), (look * 0.4 - 8 * go, after * 0.4, 3 * math.sin(f * 0.07)), (look * 0.6 - 12 * go, after * 0.6, 0)
+    up = keyed([(PUP0, 0.0), (PUP1, 1.0), (REL0, 1.0), (REL0 + 10, 0.0)], f)  # pulled up on them: his chest out, his heels nearly off the floor
+    P["hip_z"] = P.get("hip_z", 0.0) - 0.3 * go + 0.03 * up
+    P["spine"], P["neck"], P["head"] = (2 + 24 * go - 7 * up, 0, 0), (look * 0.4 - 8 * go, after * 0.4, 3 * math.sin(f * 0.07)), (look * 0.6 - 12 * go, after * 0.6, 0)
     return P
 
 
@@ -267,10 +285,12 @@ def hal_face(f):
         mood = step([(0, "angry"), (UP1, "smirk"), (LOOK + 4, "sad")], f)
         hal.act(f, rings=7 if f < UP2 - 5 else 8, mood=mood, mouth="grit" if f < OFF + 4 else None, blink=blinks(f, 5))
     else:
-        mood = step([(0, "angry"), (DR1 + 4, "smirk"), (HEAD, "wide"), (HEAD + 12, "neutral"), (c["ask"] - 4, "angry")], f)
-        mouth = "grit" if f < LAND + 4 or WIND <= f < HIT + 8 or TW + 2 <= f < F3 or f >= LCH else "shout" if DR0 <= f < DR1 else "line" if HEAD <= f < LCH else None
-        hal.act(f, rings=5 if f < DR0 else 8 if f < C1 - LT else 7, mood=mood, mouth=mouth, blink=0.0 if HEAD - 4 <= f < HEAD + 30 else blinks(f, 5), wide=pulse(f, HEAD, 3, 10, 8))
-    _key_vis(yellow, f, HEAD <= f < c["ask"] - 4)  # ... and they are his own again for the last line: he would have done it anyway  # what was in his head, in his eyes
+        mood = step([(0, "angry"), (DR1 + 4, "smirk"), (STR0 + 3, "wide"), (PUP0, "sad"), (HEAD - 1, "angry"), (REL0 + 1, "neutral"), (c["ask"] + 4, "angry")], f)
+        taken = HEAD - 1 <= f < REL0 + 1
+        mouth = "fangs" if taken else "grit" if f < LAND + 4 or WIND <= f < HIT + 8 or TW + 2 <= f < F3 or f >= LCH else "shout" if DR0 <= f < DR1 else "line" if f >= REL0 + 1 else None
+        shut = HEAD - 5 <= f < HEAD or REL0 - 3 <= f < REL0 + 2  # his eyes are shut when they change, and when they change back
+        hal.act(f, rings=5 if f < DR0 else 8 if f < C1 - LT else 7, mood=mood, mouth=mouth, blink=1.0 if shut else 0.0 if taken else blinks(f, 5), wide=pulse(f, HEAD + 1, 3, 10, 8))
+    _key_vis(yellow, f, HEAD - 2 <= f < REL0)  # ... and they are his own again for the last line: he would have done it anyway  # what was in his head, in his eyes
 
 
 Animator(hal).bake(A0, C1, hal_pose, hal_face)
@@ -284,8 +304,8 @@ def t_flee(f):
     k = ease(clamp((t - TT0 - 4) / 14)) * (1 - ease(clamp((t - CATCH + 16) / 10)))  # he sees the hand, and rears up in it
     yaw = lerp(YT, 0, ease(clamp((t - TT0 + 2) / 10))) if t < 20 else lerp(0, -90, ease(clamp((t - CATCH + 8) / 12)))
     P = carried(tm, tm_hip(t), yaw, 58 * k, tuck=0.1 + 0.3 * (1 - k), split=0.3 * k, wide=1.0)
-    fire = ease(clamp((t + 14) / 8)) * (1 - clamp((t - THROW - 6) / 6))
-    P.update(arm("L", lerp(20, -34, fire), 14, 0, lerp(60, 6, fire), 0)); P.update(arm("R", 120 * k, 10, 0, 30, 0))
+    fire = ease(clamp((t + 14) / 8)) * (1 - clamp((t - THROW - 6) / 6))  # (v7: he does not fire: a beam from a man we cannot see was "a green beam under Hal, I don't know where it is coming from")
+    P.update(arm("L", 20, 14, 0, 60, 0)); P.update(arm("R", 120 * k, 10, 0, 30, 0))
     P.update(fingers("L", **HANDS["fist"])); P.update(fingers("R", **HANDS["open" if t > THROW + 6 else "fist"]))
     back_ = 50 * fire  # he looks back over his shoulder at what is coming
     P["spine"], P["neck"], P["head"] = (-10 * k, 0, 0), (-14 * k, back_ * 0.4, 0), (-20 * k, back_ * 0.6, 0)
@@ -326,14 +346,20 @@ def t_wait(f):
 
 
 def t_hit(f):
-    """The fist of light in his chest: back he goes along its line, folded over it, and down on his knees on the step."""
-    u = keyed([(F2, 0.0), (F2 + 8, 1.0)], f, eo)
-    d = keyed([(F2 + 2, 0.0), (F2 + 11, 1.0)], f, eo)
-    at = (lerp(T0[0], T1[0], u), lerp(T0[1], T1[1], u))
-    P = mix(stand(tm, at, YT, wide=1.2), kneel(tm, at, YT, sit=1.0), d)
-    both(P, (lerp(62, -6, d), 14, 0, 50, 0), "relax")  # his arms are thrown out before him as his chest goes back
-    P["spine"], P["chest"], P["neck"], P["head"] = (10 + 38 * u - 8 * clamp((f - F4) / 20), 0, 0), (6 * u, 0, 0), (8 * u, 0, 0), (30 * u, 0, 0)
-    return hover(P, T_UP + 0.14 * d + 0.09 * math.sin(math.pi * d))  # (his shins and toes ON the step, not in it)
+    """The fist of light in his chest, and it does not stop: he goes with it, folded over its knuckles, off the step
+    and away past the battery, out of the picture. He lies where it leaves him until the end."""
+    s = min(TL_S, TV * max(0.0, f - F2))
+    u = ease(clamp((f - F2) / 3))
+    dn = ease(clamp((s - TL_S + 1.5) / 1.5))  # where it lets go of him: down on his knees (nobody sees it)
+    P = carried(tm, Vector((T0[0] + _d.x * s, T0[1] + _d.y * s, tm.hip_z + T_UP + 0.25 * u)), YT, -40 * u, tuck=0.3 * u, wide=1.2)
+    both(P, (lerp(62, 84, u), 16, 0, 28, 0), "open")  # his arms and legs are thrown out before him as his chest goes back
+    P["spine"], P["chest"], P["neck"], P["head"] = (10 + 30 * u, 0, 0), (6 * u, 0, 0), (8 * u, 0, 0), (26 * u, 0, 0)
+    if dn > 0:
+        K_ = hover(kneel(tm, T1, YT, sit=1.0), 0.14)
+        both(K_, (-6, 14, 0, 50, 0), "relax")
+        K_["spine"], K_["neck"], K_["head"] = (22, 0, 0), (0, 0, 0), (8, 0, 0)
+        P = mix(P, K_, dn)
+    return P
 
 
 def t_rise(f):
@@ -341,13 +367,13 @@ def t_rise(f):
     P = mix(kneel(tm, T1, YT, sit=1.0), stand(tm, T1, lerp(YT, 0, u), wide=1.1), u)
     both(P, (10 + 20 * u, 14, 0, 50, 0), "fist")
     P["spine"], P["neck"], P["head"] = (22 * (1 - u) + 8 * u, 0, 0), (0, 0, 0), (8 * (1 - u), 0, 0)
-    return hover(P, T_UP + 0.14 * (1 - u) + 0.09 * math.sin(math.pi * u))
+    return hover(P, 0.14 * (1 - u) + T_UP * u)
 
 
 def tm_pose(f):
     if IN_A(f):
         return breathe(seq(f, [(-99, t_flee, 0), (CATCH + 1, t_hook, 11), (OFF + 5, t_slump, 10)]), f, 2.1, clamp((f - CATCH) / 10))
-    return breathe(seq(f, [(-99, t_wait, 0), (F2, t_hit, 3), (RISE, t_rise, 6), (C1 + TT0, t_flee, 5)]), f, 2.1, 0.0 if f >= C1 + TT0 else 1.0)
+    return breathe(seq(f, [(-99, t_wait, 0), (F2, t_hit, 2), (RISE, t_rise, 6), (C1 + TT0, t_flee, 5)]), f, 2.1, 0.0 if f >= C1 + TT0 else 1.0)
 
 
 def tm_face(f):
@@ -471,15 +497,6 @@ hmat = lambda s: (lambda: hal.rig.ob.matrix_world @ hal.rig.ob.pose.bones["hand.
 ring_of = lambda f: ring_at(tm, "L", 0)
 ringpt = lambda s: (lambda f: ring_at(hal, s))  # his light comes out of the RING, not out of the back of his hand
 LOOP = lambda f: IN_A(f) or f > C1 - 12
-miss = lambda f: hal_hip(tt(f)) + Vector((-1.6, 4.5, -0.3))  # in the chase the man fires back over his shoulder, and misses
-
-
-def tbeam_w(f):
-    t = tt(f)
-    return clamp((t + 6) / 3) * (1 - clamp((t - THROW - 4) / 3)) * (1 + 0.2 * math.sin(f * 1.7))
-
-
-beam("tbeam", 0.045, ring_of, miss, [f for f in range(A0, C1 + 1) if f <= THROW + 9 or f >= C1 - 12], tbeam_w, r0=0.018)
 H.flare("tcharge", ring_of, range(FALL1 - 2, F2 + 4), lambda f: keyed([(FALL1, 0.0), (F1, 1.0), (F2, 1.0), (F2 + 2, 0.0)], f) * (1 + 0.15 * math.sin(f * 0.9)), r=0.03, watts=60.0)  # his ring, coming up at Hal: it never fires
 
 # the hand of light: his own left hand as he throws it out, shut on nothing, many times the size. It draws itself round
@@ -534,11 +551,9 @@ for f in range(C0 - 1, C1 + 1):
         continue
     sc.frame_set(f)
     r = ring_at(hal, "R")
-    rest = on_bone(tm, "chest", (0, 0, S.get("chest", (0.2,))[0]), 0.5) - FD * (FLEN + 0.04)  # its knuckles on his chest
+    rest = on_bone(tm, "chest", (0, 0, S.get("chest", (0.2,))[0]), 0.5) - FD * (FLEN + 0.04)  # its knuckles on his chest, and they STAY on it: it carries him off (v7)
     p = (r + FD * 0.1).lerp(rest, keyed([(F1, 0.0), (F2, 1.0)], f, strike))
     k = 1 - ease(clamp((f - F3) / (F4 - F3)))
-    if f > F3:
-        p = p.lerp(r, ease(clamp((f - F3) / (F4 - F3))))  # back into the ring it came from
     fpos[f] = p
     key_tr(fist, f, loc=p, rot=FROT, scale=max(k, 0.001))
     zc = (p + FD * FLEN * 0.8).z
@@ -550,7 +565,7 @@ for s in "LR":
 
 # the battery. The hook is AFTER he drained it (the last frame runs into the first): its window is dark there too.
 glow, ring = bpy.data.materials["oa-glow"], G.ring_mat()
-FULL, DRY_ = (1.25, 2600, 1.3), (0.5, 300, 2.0)
+FULL, DRY_ = (1.25, S.get("bat", (500,))[0], 1.3), (0.5, 300, 2.0)  # (2600: the whole plaza went green)
 for f, (k, e, r) in ((A0, DRY_), (A1 + 2, DRY_), (C0 - 2, FULL), (DR0, FULL), (DR1, DRY_), (C1, DRY_)):
     glow_key(glow, f, k); glow_key(ring, f, 0.9 * r)
     for o in bpy.data.objects:
@@ -578,9 +593,22 @@ for f in range(A0, C1 + 1):
         if f in (A0, MO0 - 2, C1 - 4, C1):
             key_tr(mon, f, loc=M_IN, rot=(math.radians(50), 0, 0), scale=0.001)
         continue
-    out = keyed([(MO0, 0.0), (MO1, 1.0), (c["locked"] - 6, 0.8), (c["locked"], 1.12), (c["locked"] + 10, 0.78), (c["locked"] + 26, 1.05), (HEAD - 8, 0.85), (HEAD, 1.0), (C1 - LT, 1.0), (C1 - 6, 0.0)], f, ease)  # it comes, strains, is held; at the end it sinks back
+    out = keyed([(MO0, 0.0), (MO1, 1.0), (STR0 - 8, 1.0), (STR0, 1.1), (PUP0, 1.0), (PUP1, 0.9), (HEAD, 1.05), (REL0, 1.0), (C1 - LT, 1.0), (C1 - 6, 0.0)], f, ease)  # it comes; leans down as its strings go; draws back, and his arms come up with it; at the end it sinks back
     p = M_IN.lerp(M_OUT, out) + Vector((0.06 * math.sin(f * 0.37), 0, 0.05 * math.sin(f * 0.23)))
     key_tr(mon, f, loc=p, rot=(math.radians(50 + 5 * math.sin(f * 0.29)), math.radians(4 * math.sin(f * 0.41)), math.radians(7 * math.sin(f * 0.19))), scale=MK)
+
+# its strings: threads of yellow light from its claws to his wrists and from its jaw to the crown of his head. They
+# grow down onto him, hold him, and are drawn back up when it lets go. THIS is "working on him the whole time".
+def string(name, a, b):
+    grow = lambda f: keyed([(STR0, 0.0), (STR0 + 10, 1.0), (REL0, 1.0), (REL0 + 8, 0.0)], f)
+    o = beam(name, 0.012, a, lambda f: Vector(a(f)).lerp(Vector(b(f)), grow(f)), range(STR0 - 1, REL0 + 10), lambda f: 1.0 if STR0 <= f <= REL0 + 8 else 0.0, color="#FFD21E", r0=0.012)
+    o.data.materials[1] = H.edge_mat("#FFF2A0")
+    return o
+
+
+for s_, sx_ in (("L", 1), ("R", -1)):
+    string("string" + s_, lambda f, sx_=sx_: mon.matrix_world @ Vector((sx_ * 1.0, -0.9, 0.5)), lambda f, s_=s_: on_bone(hal, f"hand.{s_}", (0, 0, 0), 0.0))
+string("stringH", lambda f: mon.matrix_world @ Vector((0.0, -0.74, 0.88)), lambda f: on_bone(hal, "head", (0, 0, 0), 1.0))
 
 # ------------------------------------------------------------------ the camera: each take one shot
 V = lambda p, d: tuple(Vector(p) + Vector(d))
@@ -602,25 +630,26 @@ KEYS_A = [
 KEYS_C = join("bc", "in", lambda f: (HA[0], HA[1], fall_z(f)), lead=1) + [   # before him and above, as he comes down out of Oa's sky
     (APEX + 12, (HA[0] + 1.5, HA[1] - 2.9, fall_z(APEX + 12) + 1.3), (HA[0] + 0.2, HA[1], fall_z(APEX + 12) + 0.6), 23),  # round to his side as he comes down: the battery, the three who wait for him
     (LAND, (0.5, -1.3, 1.9), (0.35, 2.6, 1.2), 21),
-    # the fight: ONE framing, square on from the side, on one slow drift; one fast push on the blow
-    # in close, past the big man's shoulder: Hal's face is to us the whole fight (a vertical frame holds two men side on only from far off)
-    (LAND + 14, S.get("cam_f1", (0.35, -1.0, 1.6)), (0.3, 2.6, 1.35), 27),  # he stands up; the big man walks at him, his fist going up
-    (HIT - 7, S.get("cam_f2", (0.25, -0.8, 1.55)), (0.25, 2.6, 1.5), 28),   # Hal's fist goes back
-    (HIT + 1, S.get("cam_f3", (0.2, -0.6, 1.55)), (0.1, 2.6, 1.75), 32),    # the same place, fast in: the fist on his chin
-    (HIT + 18, S.get("cam_f4", (0.4, -1.3, 1.6)), (0.55, 3.0, 1.5), 23),    # out again: the big man goes down
-    (F0, S.get("cam_f5", (1.8, -0.4, 1.7)), (0.25, 3.35, 1.65), 19),         # round to Hal's ring side, his face in profile: the man on the step, his ring coming up; Hal's fist thrown
-    (F3, S.get("cam_f6", (1.9, -0.3, 1.75)), (0.3, 3.4, 1.7), 19),          # held: the fist of light goes out of his ring into the man's chest
-    (F4 + 6, (1.0, -0.7, 1.5), (-0.1, 3.0, 1.5), 23),
+    # the fight: ONE framing wide enough for the three of them, the camera on ONE slow drift to its right (Hal side on, his face to us; then round
+    # behind him to the battery); one fast push on the blow, by the lens alone. (v6 had a new framing for every blow: "a slideshow")
+    (LAND + 12, S.get("cam_f1", (-0.3, -1.9, 1.55)), S.get("cam_fl", (0.4, 3.0, 1.45)), 21),   # he stands up; the big man walks at him, his fist going up
+    (HIT - 6, S.get("cam_f2", (-0.15, -1.92, 1.55)), S.get("cam_fl", (0.4, 3.0, 1.45)), 21),    # Hal's fist goes back
+    (HIT + 1, S.get("cam_f3", (-0.05, -1.93, 1.55)), (0.35, 3.0, 1.6), 27),                    # fast in: the fist on his chin
+    (HIT + 14, S.get("cam_f4", (0.2, -1.95, 1.55)), S.get("cam_fl", (0.4, 3.0, 1.45)), 21),   # out again: the big man goes down; behind him, the one on the step, his ring coming up
+    (F2, S.get("cam_f5", (0.5, -2.0, 1.55)), S.get("cam_fl2", (0.5, 3.2, 1.55)), 21),       # the fist of light goes out of his ring, into the man's chest
+    (F4, S.get("cam_f6", (0.7, -1.9, 1.5)), S.get("cam_fl3", (0.5, 3.2, 1.6)), 21),          # ... and on: it carries him out of the picture
     (DR0 - 4, S.get("cam_d1", (-1.6, -0.8, 0.8)), S.get("cam_d1l", (-0.5, 3.05, 1.65)), 20),  # behind him, low: his fists up, the window over him, the light coming down into them
     (DR1 - 18, S.get("cam_d2", (-1.4, -0.5, 0.8)), S.get("cam_d1l", (-0.5, 3.1, 1.7)), 20),   # held, a slow creep in, as it runs out
     (TF1 + 4, (-0.1, 0.4, 1.35), (-0.4, 2.6, 1.5), 28),              # his face, his rings
     (MO0, (-0.7, 0.5, 1.1), (-0.35, 2.6, 1.9), 24),                  # down a little: the dark window over him
-    (MO1 + 2, (-0.5, 0.6, 1.0), (-0.1, 4.8, 4.5), 24),               # fast, up: the thing in it
-    (c["locked"] + 28, (-0.45, 0.9, 1.2), (-0.1, 4.7, 5.0), 26),     # up off him: the caption must not sit on his face
-    (HEAD + 4, (-0.35, 1.45, 1.5), (-0.38, 2.6, 1.56), 34),          # his face: his eyes (high in the frame, clear of the words)
-    (HEAD + 15, (-0.36, 1.55, 1.5), (-0.38, 2.6, 1.57), 36),         # held: his eyes
-    (c["ask"] + 6, S.get("cam_e1", (-0.45, 0.45, 1.0)), S.get("cam_e1l", (-0.35, 3.2, 2.25)), 19),  # back a step and low: Hal, his own eyes again, and the thing over him
+    (MO1 + 4, S.get("cam_p1", (-0.45, -0.6, 0.95)), S.get("cam_pl", (-0.35, 3.2, 2.3)), 19),   # back and low: the thing comes out of the window, over him
+    (STR0 + 6, S.get("cam_p2", (-0.4, -0.7, 0.95)), S.get("cam_pl", (-0.35, 3.2, 2.3)), 19),   # held, creeping: its strings come down onto him
+    (PUP1 - 2, S.get("cam_p3", (-0.36, -0.78, 0.97)), S.get("cam_pl", (-0.35, 3.2, 2.3)), 19),  # held: his arms go up on them
+    (HEAD + 2, S.get("cam_h1", (-0.36, 1.5, 1.53)), S.get("cam_hl", (-0.38, 2.6, 1.6)), 36),   # fast in: his face comes up. The eyes, the teeth
+    (REL0 - 4, S.get("cam_h2", (-0.37, 1.58, 1.53)), S.get("cam_hl", (-0.38, 2.6, 1.6)), 38),  # held
+    (c["ask"] + 8, S.get("cam_e1", (-0.45, 0.45, 1.0)), S.get("cam_e1l", (-0.35, 3.2, 2.25)), 19),  # back a step and low: Hal, his own eyes again, and the thing over him
     (c["monster2"] - 4, S.get("cam_e2", (-0.45, 0.3, 1.02)), S.get("cam_e1l", (-0.35, 3.2, 2.25)), 19),  # (his face over the caption, the thing whole over him)
+    (C1 - LT + 2, S.get("cam_e3", (-0.2, 0.3, 1.1)), (-0.4, 2.6, 1.25), 22),  # down onto him: his knees bend, the man flies past
     (C1 - 5, ch_(-5, CH_POS), ch_(-5, CH_LOOK), 26),                 # he comes at us: we go back before him
     (C1, ch_(0, CH_POS), ch_(0, CH_LOOK), 26),                       # the first frame
 ]
@@ -639,7 +668,7 @@ def head(f):
     return Vector((HA[0], HA[1], 1.6))
 
 
-sharp = lambda f: Vector((0.0, 6.0, 4.6)) if MO1 - 4 <= f < HEAD - 8 else head(f) or Vector((HA[0], HA[1], 1.6))  # the thing in the window, while we look at it
+sharp = lambda f: Vector((HA[0], HA[1] - 0.1, 1.69)) if HEAD - 6 <= f < REL0 + 4 else Vector((HA[0], HA[1], 1.6)).lerp(Vector((0.0, 6.0, 4.6)), 0.3) if MO1 - 4 <= f < HEAD - 6 else head(f) or Vector((HA[0], HA[1], 1.6))  # his face when we are in on it (v6: it was soft); him and the thing while we look at both
 S["watch"] = head
 Glide(S["cam"], [KEYS_A, KEYS_C], focus=sharp, fstop=4.0, soft=4.0, rigid=[(C0, C0 + 9)]).bake([(A0, A1), (C0, C1)])
 

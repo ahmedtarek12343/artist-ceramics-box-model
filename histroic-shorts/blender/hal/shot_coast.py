@@ -28,7 +28,7 @@ towers = K.city()
 G.C.SHEEN = (S.get("sheen", (0.13,))[0], 0.32, ("leg", "shin", "boot", "arm", "glove"))  # a band of highlight on the limbs (on the chest it was a pale smear over the lantern)
 G.C.RIM = ("#FFD9A8", tuple(K.SUN), 0.7)  # the low sun behind him: a warm edge of light on every body
 hal, dad, holo = G.Hal(), G.Martin(), G.Guardian("holo")
-G.constructify(holo, "holo", period=(0.5, 0.5, 0.09), lead=0.3, grid=0.3)  # an image sent from Oa: his own colours, unlit, drawn in lines
+G.constructify(holo, "holo", period=(0.5, 0.5, 0.09), lead=0.3, grid=0.0)  # an image sent from Oa: his own colours, unlit, a pale edge of light (the lattice it is drawn with stayed on him as green stripes: the owner, on v6)
 R0, R1 = H.span("b")
 xy = lambda v: (v.x, v.y)
 on = K.on
@@ -43,8 +43,11 @@ GP = on(0.25, 1.1) + Vector((0, 0, 1.4))  # the Guardian's image hangs here (its
 G_K = 1.5
 TURN0, TURN1, WALK1 = c["city"] + 8, c["city"] + 24, c["wiped"] + 2
 LOOK, BACK, THR = c["rebuilt"] - 18, c["rebuilt"] - 3, c["rebuilt"] + 2  # his eyes go to the ring; the fist is back; it is thrown
-SWEEP0, SWEEP1 = c["dad"] - 26, c["dad"] - 15
-DAD0, DAD1 = c["dad"] - 15, c["dad"] + 5
+RAISE1 = c["green"] - 8                            # his arm is all the way up: the far towers stand
+OFFB0, OFFB1 = c["green"] + 4, c["green"] + 10      # the beam that built the city goes out
+SWEEP0, SWEEP1 = c["dad"] - 30, c["dad"] - 20      # he turns to his side, his fist coming up again
+B2 = c["dad"] - 18                                 # a NEW beam, for his father
+DAD0, DAD1 = c["dad"] - 16, c["dad"] + 4
 ON0, ON1 = c["died"] - 6, c["died"] + 2
 DRY = c["dry"]
 OFF0, OFF1 = DRY + 8, DRY + 14
@@ -63,7 +66,9 @@ A_REST, A_RING = H.A_REST, H.A_RING
 A_BACK, A_THR, A_REACH = (-25, 16, 0, 95, 0), (64, 6, -30, 6, 0), (60, -24, 0, 64, 0)  # (the reach: across to the middle of his father's chest, and short of it)  # the thrust points down into the bowl, where the beam lands
 A_HOLD = (84, 8, -20, 14, 0)  # the ring thrust up at the image: he pulls its light into it
 A_LOW = (14, 12, 0, 50, 0)  # the fist half down, forgotten
-A_DRAW = (46, 12, 0, 100, 0)  # the fist up before his chest, the forearm level: the ring looks at the chest of the man it draws
+A_DRAW = S.get("draw", (-10, 14, 50, 112, 0))  # the fist before his own belt, the forearm across him: the ring looks at the chest of the man it draws (tried on the built set: 22 degrees off it or less)
+A_AIM0 = S.get("aim0", (50, 8, 0, 8, 0))    # thrown LOW: the ring looks at the floor of the bowl before him
+A_AIM1 = S.get("aim1", (128, 8, 0, 8, 0))   # ... and he raises it, slowly, all the way up over the far side: the city stands up under it
 
 
 def fly(f):
@@ -104,18 +109,21 @@ def h_rim(f):
 
 
 def h_thrust(f):
-    """The ring: a look, the fist drawn back, thrown at the bowl; then the whole of him swings the beam to his side."""
-    P = stand(hal, HB1, YW, wide=1.0 + 0.35 * keyed([(BACK - 2, 0), (THR, 1), (SWEEP0, 1), (SWEEP0 + 4, 0)], f), step=-0.22 * keyed([(BACK, 0), (THR, 1), (SWEEP0 - 2, 1), (SWEEP0 + 2, 0)], f))  # he steps into it
+    """The ring: a look, the fist drawn back and thrown low at the bowl; then he RAISES it, from the bottom up, and the
+    city stands up under the beam. It goes out. He turns to his side and the fist comes up again: a new beam, his father."""
+    on_ = keyed([(BACK - 2, 0), (THR, 1), (OFFB1, 1), (SWEEP0, 0)], f)
+    P = stand(hal, HB1, YW, wide=1.0 + 0.35 * on_, step=-0.22 * on_)  # he steps into it
     if f >= SWEEP0:
         P = mix(P, turn(hal, HB1, YW, YAW_M, SWEEP0, SWEEP1, f), ease(clamp((f - SWEEP0) / 4)))
-    P.update(armseq([(LOOK, A_REST), (LOOK + 8, A_RING), (BACK - 5, A_RING), (BACK, A_BACK), (THR, A_THR, strike), (SWEEP0, A_THR), (SWEEP1, A_DRAW), (DAD1 + 2, A_DRAW), (DAD1 + 16, A_REST)], f, "R"))  # round to his side: the fist before his own chest, the ring at his father's
-    P.update(armkeys([(LOOK, A_REST), (BACK, (20, 14, 0, 60, 0)), (THR, (58, -20, 0, 52, 0)), (SWEEP0, (58, -20, 0, 52, 0)), (SWEEP0 + 14, A_REST)], f, "L"))  # his other hand braces the wrist; then it hangs, clear of his father's hand coming up
-    P.update(fingers("R", **HANDS["fist"])); P.update(fingers("L", **HANDS["grip" if THR - 2 <= f < SWEEP0 + 4 else "fist" if f < SWEEP0 + 8 else "relax"]))
-    lean = keyed([(LOOK, 4), (BACK, -10), (THR, 18), (THR + 8, 14), (SWEEP0, 12), (DAD1, 6), (DAD1 + 12, -2)], f, back)
-    shake = 0.7 * math.sin(f * 1.9) * clamp((f - THR) / 6) * clamp((SWEEP0 - f) / 10)  # the effort of it
+    P.update(armseq([(LOOK, A_REST), (LOOK + 8, A_RING), (BACK - 5, A_RING), (BACK, A_BACK), (THR, A_AIM0, strike), (THR + 4, A_AIM0), (RAISE1, A_AIM1, ease), (OFFB1, A_AIM1), (SWEEP0 + 2, A_LOW),
+                     (SWEEP1 + 2, A_DRAW), (DAD1 + 2, A_DRAW), (DAD1 + 16, A_REST)], f, "R"))
+    P.update(armseq([(LOOK, A_REST), (BACK + 1, (20, 14, 0, 60, 0)), (THR + 3, (-22, 26, 0, 34, 0)), (RAISE1 + 4, (-30, 20, 0, 24, 0)), (OFFB1 + 6, A_REST)], f, "L"))  # the other arm back and out: his weight against the beam (it comes after the fist, and stops after it)
+    P.update(fingers("R", **HANDS["fist"])); P.update(fingers("L", **HANDS["fist" if f < OFFB1 + 2 else "relax"]))
+    lean = keyed([(LOOK, 4), (BACK, -10), (THR, 16), (RAISE1, -7), (OFFB1, -4), (SWEEP1, 4), (DAD1, 6), (DAD1 + 12, -2)], f)
+    shake = 0.7 * math.sin(f * 1.9) * clamp((f - THR) / 6) * clamp((OFFB0 - f) / 10)  # the effort of it
     P["spine"], P["chest"] = (lean + shake, 0, 0), (lean * 0.3, 0, 0)
-    P["hip_z"] = P.get("hip_z", 0.0) + keyed([(BACK - 3, 0.0), (BACK, -0.07), (THR, -0.04), (DAD1 + 10, 0.0)], f)
-    nod = keyed([(LOOK, 6), (LOOK + 6, 18), (BACK, 10), (THR, -6), (c["green"] + 10, -12), (SWEEP0, -4)], f)
+    P["hip_z"] = P.get("hip_z", 0.0) + keyed([(BACK - 3, 0.0), (BACK, -0.07), (THR, -0.05), (RAISE1, 0.0)], f)
+    nod = keyed([(LOOK, 6), (LOOK + 6, 18), (BACK, 10), (THR, 10), (RAISE1, -24), (OFFB1, -20), (SWEEP0 + 4, 0), (SWEEP1, -2)], f)  # his eyes go where the ring points: down into the bowl, then up the towers
     P["neck"], P["head"] = (nod * 0.4 - lean * 0.3, 0, 0), (nod * 0.6 - lean * 0.3, 0, 0)
     return P
 
@@ -138,7 +146,7 @@ def h_dry(f):
     P.update(fingers("L", c=lerp(0.1, 1.0, grab) if f > REACH - 3 else 0.35, s=0.5 * (1 - grab), t=0.6 * (1 - grab)))
     nod = keyed([(DRY - 2, 3), (DRY + 8, 18), (REACH - 4, 18), (REACH + 4, 0), (GONE + 6, 2), (CITYOUT - 2, -6), (CITYOUT + 24, -8), (CITYOUT + 42, 20)], f)
     lean = keyed([(REACH - 3, -3), (REACH + 8, 9), (GONE + 8, 9), (GONE + 22, 5)], f)
-    away = keyed([(GONE + 10, 0), (CITYOUT, -34), (CITYOUT + 24, -38), (CITYOUT + 42, 0)], f)  # his head goes round to the towers as they go out
+    away = keyed([(CITYOUT - 8, 0), (CITYOUT + 4, -34), (CITYOUT + 24, -38), (CITYOUT + 42, 0)], f)  # his head goes round to the towers as they go out
     P["spine"], P["neck"], P["head"] = (lean, 0, 0), (nod * 0.4, away * 0.4, 0), (nod * 0.6, away * 0.6, 0)
     return P
 
@@ -257,25 +265,31 @@ for f in range(R0 - 1, R1 + 1):
     key_tr(holo.rig.ob, f, loc=GP + Vector((0, 0, 0.04 * math.sin(f * 0.21))), scale=G_K)
     top = GP.z + 1.3 * G_K * 1.05
     h = lerp(GP.z - 0.4, top, clamp((f - BOSS0) / (BOSS1 - BOSS0))) if f < PULL1 else lerp(top, GP.z - 0.8, clamp((f - PULL1) / (OUT1 - PULL1)))  # drawn from its feet up; undrawn from its head down
-    if BOSS1 < f < PULL1:
-        h -= 0.25 * max(0.0, math.sin(f * 0.3)) ** 4  # it wavers, slowly: a blink every frame or two reads as a render fault
     G.build_key("holo", f, h)
 
 # ------------------------------------------------------------------ ring light: the beam, the streets, the towers, the ring itself
 HIT0 = THR + 3  # the beam lands in the bowl
+ring_n = lambda: (H.ring_at(hal, "R", out=1.0) - H.ring_at(hal, "R", out=0.0)).normalized()  # the way the ring's face looks
 
 
 def aim(f):
-    """Where the beam ends: out of his fist to the spot in the bowl; swung round to where his father stands up, at the height of his chest."""
-    a = fist_at(f)
-    far = a.lerp(K.HITP, clamp((f - THR) / (HIT0 - THR)))
-    return far.lerp(Vector((MP[0], MP[1], 1.25)), ease(clamp((f - SWEEP0) / (SWEEP1 - SWEEP0))))  # his father's chest
+    """Where the city's beam ends: straight out of the ring's FACE, wherever he points it: the floor of the bowl first,
+    then up and over the far side as he raises it."""
+    a, n = fist_at(f), ring_n()
+    return a + n * (min(160.0, (a.z - K.HITP.z) / -n.z) if n.z < -0.02 else 160.0)
 
 
+DADC = Vector((MP[0], MP[1], 1.22))  # his father's chest
 strain = lambda f: 1 + 0.2 * math.sin(f * 1.3) + 0.1 * math.sin(f * 3.1)
-beam("build", 0.06, fist_at, aim, range(THR - 2, DAD1 + 8), lambda f: keyed([(THR - 1, 0.0), (THR + 2, 1.0), (DAD1, 1.0), (DAD1 + 5, 0.0)], f) * strain(f), r0=0.02)
-H.flare("ringflare", fist_at, range(R0 - 1, R1 + 1), lambda f: max(keyed([(BACK - 2, 0.0), (BACK + 2, 0.5), (THR, 1.5), (THR + 6, 1.0), (DAD1, 1.0), (DAD1 + 6, 0.0)], f) * strain(f) if f < DRY - 6 else 0.0,
-                                                                  keyed([(BOSS0 - 3, 0.0), (BOSS0 + 2, 0.7), (PULL0, 0.6), (PULL1, 0.3), (R1, 0.3)], f)))
+beam("build", 0.06, fist_at, aim, range(THR - 2, OFFB1 + 2), lambda f: keyed([(THR - 1, 0.0), (THR + 2, 1.0), (OFFB0, 1.0), (OFFB1, 0.0)], f) * strain(f), r0=0.014)
+beam("draw", 0.03, fist_at, lambda f: fist_at(f) + ring_n() * max(0.2, (DADC - fist_at(f)).dot(ring_n())), range(B2 - 2, DAD1 + 8), lambda f: keyed([(B2 - 1, 0.0), (B2 + 2, 1.0), (DAD1, 1.0), (DAD1 + 5, 0.0)], f) * strain(f), r0=0.012)
+for f in (THR + 4, (THR + RAISE1) // 2, RAISE1, B2 + 4, DAD1):
+    sc.frame_set(f)
+    n, a = ring_n(), fist_at(f)
+    print("RINGAIM", f, "ring looks", tuple(round(v, 2) for v in n), "beam off it by", round(math.degrees(n.angle((aim(f) if f <= RAISE1 else DADC) - a)), 1), "deg; fist to his chest", round((DADC - a).length, 2))
+# a small hot heart ON the ring's face (a ball as big as the fist hid the ring and the beam's start: "starting from outside his ring")
+H.flare("ringflare", fist_at, range(R0 - 1, R1 + 1), lambda f: max(keyed([(BACK - 2, 0.0), (BACK + 2, 0.5), (THR, 1.5), (THR + 6, 1.0), (OFFB0, 1.0), (OFFB1, 0.0), (B2 - 2, 0.0), (B2 + 1, 1.0), (DAD1, 1.0), (DAD1 + 6, 0.0)], f) * strain(f) if f < DRY - 6 else 0.0,
+                                                                  keyed([(BOSS0 - 3, 0.0), (BOSS0 + 2, 0.7), (PULL0, 0.6), (PULL1, 0.3), (R1, 0.3)], f)), r=0.016, watts=300.0)
 H.flare("hit", lambda f: K.HITP + Vector((0, 0, 0.3)), range(THR, CITYOUT + 30), lambda f: keyed([(HIT0 - 1, 0.0), (HIT0 + 2, 9.0), (HIT0 + 10, 4.0), (CITYOUT - 6, 4.0), (CITYOUT + 20, 0.0)], f) * strain(f), r=0.12, watts=6000.0)
 R_MAX = 80.0
 run = lambda f: R_MAX * ease(clamp((f - HIT0) / 30)) * (1 - ease(clamp((f - CITYOUT + 4) / 26)))  # the streets run out from where it landed; when the ring fails they run back
@@ -313,17 +327,19 @@ KEYS = join("ab", "in", lambda f: (HB0[0], HB0[1], 0.0)) + [
     (c["seven"] - 8, cam(*S.get("k2", (-1.5, -0.8, 3.0))), cam(0.8, 0.0, 0.5), 20),   # up and over his shoulder: the hole is all there is
     (c["seven"] + 28, cam(*S.get("k3", (0.9, -1.7, 1.5))), cam(0.0, 0.0, 1.52), 32),  # down round to his face: his head sinks, his eyes shut
     (LOOK + 8, cam(0.5, -2.1, 1.55), cam(0.15, 0.0, 1.42), 28),             # down at his RING side, a little ahead of him: his face, the ring before it
-    (THR + 8, cam(0.2, -2.4, 1.5), cam(0.6, 0.0, 1.3), 24),                 # the same side: the fist goes back, is thrown, the beam leaves the ring
-    (c["green"] + 8, cam(-2.9, -0.7, 0.9), cam(1.5, 0.0, 2.7), 20),         # back and low behind him: the towers stand up over him
-    (c["dad"] - 4, cam(-2.7, 0.45, 1.45), cam(0.0, 0.36, 1.35), 27),        # up a little: his father stands up before him, the two face to face
+    (THR + 6, cam(*S.get("k9", (0.2, -2.4, 1.5))), cam(0.6, 0.0, 1.3), 24),  # the same side: the fist goes back, is thrown low, the beam leaves the ring
+    ((THR + RAISE1) // 2, cam(*S.get("k11", (-1.5, -2.0, 1.25))), cam(0.5, 0.0, 1.6), 22),  # round behind his ring side as he raises it (he stays in the picture all the way round)
+    (RAISE1 - 4, cam(*S.get("k10", (-2.9, -0.7, 0.9))), cam(1.5, 0.0, 2.7), 20),  # back and low behind him as he raises it: the towers stand up over him
+    (OFFB1, cam(-2.8, -0.5, 1.0), cam(1.4, 0.0, 2.6), 20),                  # held: the beam goes out
+    (c["dad"] - 6, cam(-2.7, 0.45, 1.45), cam(0.0, 0.36, 1.35), 27),        # up a little: he turns, a new beam, his father stands up before him
     (c["died"] + 12, cam(-2.3, 0.4, 1.52), cam(0.0, 0.36, 1.5), 27),        # slowly in: the hand on his shoulder
     (PROUD + 24, cam(*S.get("k4", (-0.34, 1.55, 1.62))), cam(0.0, 0.05, 1.58), 38),   # round behind his father's shoulder: his son's face, hearing it
     (DRY - 4, cam(*S.get("k5", (-0.28, 1.45, 1.6))), cam(0.0, 0.05, 1.58), 42),      # slowly in
     (THIN0 + 6, cam(-0.3, 1.5, 1.6), cam(0.0, 0.05, 1.58), 40),            # his father thins before him, between him and us
     (GONE + 12, cam(*S.get("k6", (-1.9, 1.4, 1.55))), cam(0.25, 0.2, 1.5), 28),      # out to his side: his hand shut on nothing, the towers behind him
     (CITYOUT + 28, cam(-2.0, 1.1, 1.4), cam(0.2, 0.2, 1.7), 26),            # back and low: they go out, and there is only him
-    (BOSS1 + 10, cam(*S.get("k7", (-1.5, -0.5, 1.0))), cam(0.1, 0.4, 1.8), 20),      # low behind his ring side: the image stands up out of the ring, over him
-    (BOSS1 + 40, cam(*S.get("k8", (-0.9, 0.15, 2.3))), cam(*S.get("k8l", (0.25, 1.1, 2.85))), 40),  # up to its face: the finger
+    (BOSS1 + 10, cam(*S.get("k7", (-1.8, -0.9, 1.0))), cam(0.15, 0.55, 1.9), 19),      # low behind his ring side: the image stands up out of the ring, over him
+    (BOSS1 + 40, cam(*S.get("k8", (-1.1, 0.0, 2.2))), cam(*S.get("k8l", (0.25, 1.0, 2.7))), 30),  # up to its face: the finger
     (PULL0 - 16, cam(-2.5, -0.1, 1.4), cam(0.05, 0.35, 1.9), 18),           # back: the two of them; its arm goes up, his fist comes down
     (PULL0 + 4, cam(-2.4, -0.1, 1.4), cam(0.05, 0.35, 1.9), 18),
     (UP - 4, tuple(Vector((HB1[0], HB1[1], 0.0)) + Vector((1.87, -1.5, 1.85))), (HB1[0], HB1[1], 1.2), 24),  # he turns his back on it, to us; his eyes go up; his knees bend. The image goes out behind him

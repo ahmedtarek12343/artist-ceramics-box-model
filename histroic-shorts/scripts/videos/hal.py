@@ -24,17 +24,18 @@ def audio(C, FPS):
     that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
     effects = [
-        ("swell", 27, .1, 0.1, dict(dur=23 / FPS)),                         # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
+        ("swell", 19, .1, 0.1, dict(dur=21 / FPS)),                         # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
         ("pop", C["took"] - 3, .16, 0.0),                                   # the ring comes off his finger
         ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["cityout"] + 10 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums, until it goes out
         ("ping", C["bosses"] - 3, .12, 0.1),                               # the Guardian's image comes out of the ring
         ("boom", C["fight"] - 21, .1, 0.0),                                # he pushes off the road (shot_coast: UP)
-        ("stamp", C["word"] - 8, .12, -0.1),                               # he lands on Oa
-        ("impact", C["beat"] - 2, .28, 0.1),                               # his fist on the big man's jaw
-        ("boom", C["beat"] + 20, .13, 0.25),                              # the big man hits the floor
-        ("buzz", C["sent"] - 15, .1, 0.2, dict(dur=11 / FPS)),                # the fist of light draws itself before his fist, and goes
-        ("impact", C["sent"] - 4, .2, 0.1, dict(weight=.6)),               # the fist of light in the man's chest
+        ("stamp", C["flew"] + 18, .12, -0.1),                               # he lands on Oa
+        ("impact", C["beat"] + 4, .28, 0.1),                               # his fist on the big man's jaw
+        ("boom", C["beat"] + 26, .13, 0.25),                              # the big man hits the floor
+        ("buzz", C["sent"] - 12, .1, 0.2, dict(dur=11 / FPS)),                # the fist of light draws itself before his fist, and goes
+        ("impact", C["sent"] - 1, .2, 0.1, dict(weight=.6)),               # the fist of light in the man's chest
         ("swell", C["battery"] - 8, .17, 0.0, dict(dur=(C["monster"] + 2 - C["battery"]) / FPS)),  # the battery runs out into him
+        ("swell", C["locked"], .08, 0.0, dict(dur=28 / FPS)),              # the thing's strings come down onto him and lift his arms (shot_oa: STR0 .. PUP1)
     ]
 
     def section(t):
@@ -52,5 +53,5 @@ def audio(C, FPS):
         ([38, 45, 50, 53], S["fight"], S["monster"] - S["fight"], 900, .15, .26),
         ([37, 44, 49], S["monster"], S["end"] - S["monster"], 600, .3, .26),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=90.75, fx_lowpass=6000, fx_peak=.5,
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=94, fx_lowpass=6000, fx_peak=.5,
                 wind=lambda t: 0.0, fire=False)

@@ -91,6 +91,13 @@ def build_up(ch, delt_m, k=1.0, chin=None, lines=True):
         ch.rig.attach(limb(ch.P("chin"), (-hr * w, -hr * y, z0 + hh * zc), (hr * w, -hr * y, z0 + hh * zc), hr * r, hr * r, toon(f"{ch.name}-skin", ch.skin), n=10, ink=0.006), "head")
 
 
+def rich_eyes(ch, rim="#1A1210"):
+    """Eyes with more in them: a dark ring round the iris and a second, smaller light low on the other side."""
+    for side in "LR":
+        ch.draw(f"irim{side}", f"pupil{side}", ellipse2d(0, -0.001, 0.0172, 0.0172, 18), rim, 1.0, off=0.0042)
+        ch.draw(f"glint2{side}", f"pupil{side}", ellipse2d(0.005, -0.0045, 0.0017, 0.0017, 8), "#FFFFFF", 1.0, off=0.0068)
+
+
 def hero_hair(ch, col, temple=None):
     """Short hair with a parting and a lifted front: thick locks laid from the hairline up and back over the cap, a
     sideburn in front of each ear (grey at the temples, for a man who has been at this a long time)."""
@@ -122,8 +129,21 @@ class Hal(Char):
         emblem(self, self.chest_z + 0.055 * H)
         self.head(toon("hal-skin", SK), secs=[(0.0, 0.66, 0.64, -0.12), (0.09, 0.9, 0.88, -0.09), (0.33, 0.95, 0.99, -0.03), (0.62, 1.0, 1.02, 0.0), (0.86, 0.9, 0.92, 0.02), (1.0, 0.45, 0.48, 0.02)])
         human_face(self, SK, "#6A4A2A", "#3A2414", "#4E3220", hair="part")
+        rich_eyes(self)
         build_up(self, toon("hal-delt", GREEN))
         hero_hair(self, "#4E3220", temple="#C9C6BE")
+        # what the fear thing makes of his mouth (the owner on v6: "look like Parallax from the comics when he had sharp
+        # teeth"): a wide dark grin, every tooth a point, a row down and a row up
+        # (each tooth its own triangle: one zigzag polygon was filled in to a flat white band, a laugh)
+        fang = self.draw("m-fangs0", "mouth", [(-0.05, 0.005), (0.0, 0.013), (0.05, 0.005), (0.043, -0.033), (0.0, -0.038), (-0.043, -0.033)], "#1E0608", 1.0, off=0.005)  # a snarl: the corners pulled down
+        for i in range(6):  # the upper row, the eye teeth longest
+            x0, x1 = -0.042 + 0.014 * i, -0.028 + 0.014 * i
+            yb = 0.012 - 0.008 * abs(x0 + x1) / 0.1
+            fang += self.draw(f"m-fangsu{i}", "mouth", [(x0 + 0.001, yb), (x1 - 0.001, yb), ((x0 + x1) / 2, yb - (0.027 if i in (1, 4) else 0.02))], "#FFFDF0", 1.0, off=0.0065)
+        for i in range(5):  # the lower row, each point up between two of the upper
+            x0, x1 = -0.035 + 0.014 * i, -0.021 + 0.014 * i
+            fang += self.draw(f"m-fangsl{i}", "mouth", [(x0 + 0.001, -0.034), (x1 - 0.001, -0.034), ((x0 + x1) / 2, -0.034 + (0.019 if i in (0, 4) else 0.014))], "#FFFDF0", 1.0, off=0.0065)
+        self.mouths["fangs"] = fang
         # the domino mask: under the eyes' whites and the brows, so they still act
         self.feature("mask", self.fpt(0.0, 0.535))
         self.draw("mask", "mask", [(-0.118, 0.03), (-0.06, 0.04), (0.0, 0.022), (0.06, 0.04), (0.118, 0.03), (0.128, 0.0), (0.094, -0.03), (0.042, -0.035), (0.0, -0.012), (-0.042, -0.035), (-0.094, -0.03), (-0.128, 0.0)], GREEN, 1.0, off=0.002, rim=0.005)
@@ -149,6 +169,7 @@ class Guardian(Char):
         emblem(self, self.chest_z + 0.03 * H, k=0.8)
         self.head(toon("gd-skin", SK))
         human_face(self, SK, "#1E2E7A", "#F2F2F6", "#F2F2F6", hair="part", lower_lid=True)
+        rich_eyes(self)
 
     def act(self, f, **k):
         human_act(self, f, **k)
@@ -165,6 +186,7 @@ class TomarTu(Char):
         emblem(self, self.chest_z + 0.055 * self.H)
         self.head(toon("tm-skin", SK))
         human_face(self, SK, "#2A1E10", "#8A4E14", None, hair=None)
+        rich_eyes(self)
         for objs in self.mouths.values():  # the beak is his mouth
             for o in objs:
                 o.hide_render = o.hide_viewport = True
@@ -193,6 +215,7 @@ class Kilowog(Char):
         emblem(self, self.chest_z + 0.05 * self.H, k=1.25)
         self.head(toon("kw-skin", SK), secs=[(0.0, 0.78, 0.74, -0.06), (0.2, 1.06, 0.98, -0.06), (0.5, 1.02, 1.0, -0.02), (0.8, 0.84, 0.9, 0.0), (1.0, 0.4, 0.45, 0.0)])
         human_face(self, SK, "#3A1E22", "#A8585E", None, hair=None)
+        rich_eyes(self)
         hr, z0, hh = self.head_r, self.head_z0, self.head_h
         for s_ in (1, -1):  # the fins that flare from his jaw, and a brow like a shelf
             self.rig.attach(limb(self.P(f"jowl{s_}"), (s_ * hr * 0.86, 0.01, z0 + hh * 0.3), (s_ * hr * 1.42, 0.05, z0 + hh * 0.62), 0.06, 0.016, toon("kw-fin", "#D07E88"), squash=0.5, ink=0.008), "head")
