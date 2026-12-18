@@ -234,7 +234,7 @@ def holo_pose(f):
     P = stand(holo, (0, 0), yaw_to(xy(GP), HB1))
     W0, W1 = BOSS1 + 34, PULL0 - 10
     wag = 14 * math.sin(f * 0.8) * clamp((f - W0) / 4) * clamp((W1 - f) / 4)
-    P.update(armkeys([(BOSS0, A_REST), (BOSS1, (56, 4, 0, 12, 18)), (W0 - 10, (56, 4, 0, 12, 18)), (W0, (48, 26, 0, 70, 0)), (W1, (48, 26, 0, 70, 0)), (PULL0 + 2, (150, 12, 0, 10, 0)), (OUT1, (150, 12, 0, 10, 0))], f, "R"))  # it points down at the ring on his fist; the finger wags; then the arm goes up: come in
+    P.update(armkeys([(BOSS0, A_REST), (BOSS1, (56, 4, 0, 12, 18)), (W0 - 10, (56, 4, 0, 12, 18)), (W0, (48, 26, 0, 70, 0)), (W1, (48, 26, 0, 70, 0)), (PULL0 + 2, S.get("up", (112, 38, 0, 8, 0))), (OUT1, S.get("up", (112, 38, 0, 8, 0)))], f, "R"))  # it points down at the ring on his fist; the finger wags; then the arm goes up: come in
     fa = P["forearm.R"]
     P["forearm.R"] = (fa[0] + wag, fa[1], fa[2])
     P.update(arm("L", -10, 10, 0, 30, 0))
