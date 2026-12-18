@@ -66,7 +66,7 @@ A_REST, A_RING = H.A_REST, H.A_RING
 A_BACK, A_THR, A_REACH = (-25, 16, 0, 95, 0), (64, 6, -30, 6, 0), (60, -24, 0, 64, 0)  # (the reach: across to the middle of his father's chest, and short of it)  # the thrust points down into the bowl, where the beam lands
 A_HOLD = (84, 8, -20, 14, 0)  # the ring thrust up at the image: he pulls its light into it
 A_LOW = (14, 12, 0, 50, 0)  # the fist half down, forgotten
-A_DRAW = S.get("draw", (-10, 14, 50, 112, 0))  # the fist before his own belt, the forearm across him: the ring looks at the chest of the man it draws (tried on the built set: 22 degrees off it or less)
+A_DRAW = S.get("draw", (8, 20, 40, 105, 0))  # the fist before his own belt, the forearm across him: the ring looks at the chest of the man it draws (tried on the built set: 22 degrees off it or less)
 A_AIM0 = S.get("aim0", (50, 8, 0, 8, 0))    # thrown LOW: the ring looks at the floor of the bowl before him
 A_AIM1 = S.get("aim1", (128, 8, 0, 8, 0))   # ... and he raises it, slowly, all the way up over the far side: the city stands up under it
 

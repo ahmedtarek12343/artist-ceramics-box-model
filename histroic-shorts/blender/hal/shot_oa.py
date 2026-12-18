@@ -53,7 +53,7 @@ M_IN, M_OUT = Vector((0.0, 9.6, 4.0)), Vector(S.get("mout", (0.0, 6.7, 4.1)))  #
 
 # the chase (the end of take c runs into the start of take a: one clock, tt, 0 on the loop)
 V0, LT, ZH = 0.4, 22, 3.4                # metres a frame; frames from his push to the loop; how high they end up
-TT0 = -34                                # the beaten man leaves the step
+TT0 = -50                                # the beaten man leaves the step
 CATCH, STOP = 40, 8                      # the hand has him; he is stopped in this many frames
 CRUISE, BRAKE = 2, 14                    # Hal: flat out for this long after it, then slowing
 ARR = CATCH + CRUISE + BRAKE             # Hal is with him
@@ -129,7 +129,8 @@ def tm_hip(t):
         u = clamp((t - TT0) / -TT0)
         D = YT0 - T1[1]
         h1 = V0 * TT0 / D  # his speed on the loop, as a slope: he is at full speed there
-        return Vector((lerp(T1[0], TX, ease(u)), T1[1] + D * ((3 - h1) * u * u + (h1 - 2) * u ** 3), tm.hip_z + T_UP + (ZH - T_UP) * ease(u / 0.7) + low))
+        F_ = (3 - h1) * u * u + (h1 - 2) * u ** 3  # how far along he is; he goes across only as fast as he comes: round the battery, never past its window
+        return Vector((lerp(T1[0], TX, ease(F_)), T1[1] + D * F_, tm.hip_z + T_UP + (ZH - T_UP) * ease(u / 0.7) + low))
     if t <= CATCH:
         return Vector((TX, YT0 - V0 * t, tm.hip_z + ZH + low))
     u = eo((t - CATCH) / STOP)
@@ -385,6 +386,10 @@ def tm_face(f):
 
 
 Animator(tm).bake(A0, C1, tm_pose, tm_face)
+for o in {tm.rig.ob, *tm.rig.ob.children_recursive, *tm.rig.parts}:  # his way to the loop cuts across the lens, over Hal's face: the camera does not see him cross (he is out of the picture before it and after it)
+    for f_, on_ in ((A0, True), (LCH, False)):
+        o.visible_camera = on_
+        o.keyframe_insert("visible_camera", frame=f_)
 
 
 # ------------------------------------------------------------------ Kilowog
@@ -486,7 +491,7 @@ wrist = surf(tm, lambda f: on_bone(tm, "forearm.L", (0, 0, 0), 0.62) + Vector((-
 contacts([
     (hal, "", "R", [(A0, 0), (ARR - 2, 0), (ARR + 8, 1), (OFF, 1), (OFF + 5, 0), (HIT - 5, 0), (HIT, 1), (HIT + 2, 1), (HIT + 7, 0), (C1, 0)], lambda f: ringspot(f) if IN_A(f) else jaw(f) + Vector(S.get("jawoff", (0.0, 0.0, 0.0))), 0.0,  # the front of his fist on the front of his chin, his arm straight behind it
      lambda: _tip() if IN_A(sc.frame_current) else _flat()),  # (the flat of his fist, not the end of his wrist)
-    (hal, "", "L", [(A0, 0), (ARR - 4, 0), (ARR + 6, 1), (OFF + 5, 1), (OFF + 11, 0), (C1, 0)], lambda f: wrist(f) + Vector((0.0, 0.16, 0.0)) * (1 - ease(clamp((f - ARR + 2) / 7))), 0.0),  # his hand comes onto the wrist from its far side, not through the man's fingers
+    (hal, "", "L", [(A0, 0), (ARR - 4, 0), (ARR + 6, 1), (OFF + 5, 1), (OFF + 11, 0), (C1, 0)], lambda f: wrist(f) + Vector((0.0, 0.24, 0.07)) * (1 - ease(clamp((f - ARR + 2) / 7))), 0.0),  # his hand comes onto the wrist from its far side, not through the man's fingers
 ], [f for f in range(A0, C1 + 1) if ARR - 6 <= f <= OFF + 12 or HIT - 6 <= f <= HIT + 9], "CONTACT oa")
 
 # ------------------------------------------------------------------ ring light
