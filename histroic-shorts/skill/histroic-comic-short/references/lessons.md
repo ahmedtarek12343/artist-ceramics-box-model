@@ -349,3 +349,26 @@ remove all aspects of Ai slop", "search for advices and things to do in the vide
 need engagement", "make models different and distinct not him and his father looking the same", "let each scene be
 understood the video can be longer no problem can tolerate till 1 min", "we need more interesting ideas for our
 videos people love ranking and fights and comparing".
+
+## What the channel's own numbers say (public pages, read December 18, 2026)
+
+The owner asked to study the channel and channels like it. Public view counts only; retention is visible only to the
+owner in YouTube Studio.
+
+- Our Shorts by views: paper bag 98K (34 s), Latverian witches 96K (27 s), Sentry vs Superman 40K, Doomsday survivors
+  34K, Flash vs Superman race 29K, Avengers doomed 29K, Spider-Man lost everything 28K, Batman 25K, Doctor Doom 22K,
+  Sentry vs Doom 16K, six arms 15K (one day old), Thor's lightning 9.7K, Doom actually won 2.7K (46 s). History
+  Shorts 0.3K to 3.6K, GTA 1.4K to 10K. Comics is the niche; stay in it.
+- The two best share: a famous name plus ONE odd picture in the title and thumbnail, a first line that says the
+  title again with the name first, one event, and an ending on a second famous name (Venom) with no question.
+- Six arms opens on "The cure for Spider-Man's six arms tried to kill him first": it assumes the viewer already knows
+  he had six arms, then stacks three more names. One event per Short; the little-known character is the surprise,
+  never the setup.
+- Big comic channels (Comics Unlocked, Comicz, Dan Exclaims, Comic Escape, Your Guy Max; 10 to 30 million views a
+  Short): an A-list hero in every title, one shocking event, the first sentence IS the event, a hard stop on the
+  last fact, no question. Lengths 36 to 160 s, so a minute is not the problem; a slow first three seconds is.
+  Rankings count down from three and end on number one. Small animated channels with wordless action in frame 0
+  reached hundreds of thousands in days.
+- Advice with a source: since March 31, 2025 a Short's public "view" counts every start, so judge by "stayed to
+  watch" in Studio (creator studies put good Shorts at 70 to 90% staying); the hook window is one to three seconds;
+  cutting a dead second off the end raises retention; do not delete or re-upload.
