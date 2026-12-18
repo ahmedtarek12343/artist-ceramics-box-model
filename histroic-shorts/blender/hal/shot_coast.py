@@ -205,7 +205,7 @@ for f in range(R0 - 1, R1 + 1):
     key_tr(dad.rig.ob, f, scale=1.0 if DAD0 - 1 <= f <= GONE + 1 else 0.0)
     h = lerp(-0.5, 2.3, ease(clamp((f - DAD0) / (DAD1 - DAD0)))) if f < THIN0 else lerp(2.3, -0.6, ease(clamp((f - THIN0) / (GONE - THIN0))))
     if THIN0 - 14 <= f < THIN0:
-        h -= 0.5 * abs(math.sin(f * 1.9)) * clamp((f - THIN0 + 14) / 10)  # the ring is failing: his head and shoulders come and go
+        h -= 0.5 * abs(math.sin(f * 0.45)) * clamp((f - THIN0 + 14) / 10)  # the ring is failing: his head and shoulders come and go
     G.build_key("martin", f, h)
 
 _dsh = lambda: dad.rig.ob.matrix_world @ dad.rig.ob.pose.bones["upperarm.R"].head
@@ -245,8 +245,8 @@ for f in range(R0 - 1, R1 + 1):
     key_tr(holo.rig.ob, f, loc=at.lerp(fist_at(f), u), scale=G_K * max(1 - u, 0.001))
     top = GP.z + 1.3 * G_K * 1.05
     h = lerp(GP.z - 0.4, top, clamp((f - BOSS0) / (BOSS1 - BOSS0)))
-    if int(f * 0.5) % 9 == 0 and BOSS1 < f < SHUT0:
-        h -= 0.5  # it flickers: the top of it drops out for a frame or two
+    if BOSS1 < f < SHUT0:
+        h -= 0.25 * max(0.0, math.sin(f * 0.3)) ** 4  # it wavers, slowly: a blink every frame or two reads as a render fault
     G.build_key("holo", f, 1e4 if f >= SHUT0 else h)
 
 # ------------------------------------------------------------------ ring light: the beam, the streets, the towers, the ring itself
@@ -276,7 +276,7 @@ for grp, z0, z1, dist in towers:
     for f in range(R0 - 1, R1 + 1):
         h = lerp(z0 - 8.0, z1 + 0.5, ease(clamp((f - up0) / 26))) if f < dn0 else lerp(z1 + 0.5, z0 - 8.0, clamp((f - dn0) / 16) ** 2)
         if DRY - 6 <= f < dn0:
-            h -= (z1 - z0) * 0.3 * abs(math.sin(f * 2.3 + dist)) * clamp((f - DRY + 6) / 8)  # the ring gutters: the tops come and go
+            h -= (z1 - z0) * 0.3 * abs(math.sin(f * 0.4 + dist)) * clamp((f - DRY + 6) / 8)  # the ring gutters: the tops come and go
         G.build_key(grp, f, h)
 lamp = kit.light("POINT", K.T(xy(on(16, 0)), 10.0), H.GLOW, 0, size=4.0, name="city-light", shadow=False)
 for f, e in ((R0, 0), (c["rebuilt"] + 6, 0), (c["rebuilt"] + 52, 60000), (DRY + 6, 60000), (DRY + 34, 0), (R1, 0)):
@@ -285,7 +285,7 @@ ring = G.ring_mat()
 for f in range(R0 - 1, R1 + 1):
     k = 1.5
     if DRY - 4 <= f < BOSS0 - 2:
-        k = max(0.05, 1.5 * (0.25 + 0.75 * abs(math.sin(f * 1.3))) * (1 - clamp((f - DRY + 4) / 24)))
+        k = max(0.05, 1.5 * (0.25 + 0.75 * abs(math.sin(f * 0.45))) * (1 - clamp((f - DRY + 4) / 24)))
     elif f >= BOSS0 - 2:
         k = lerp(0.05, 2.0, clamp((f - BOSS0 + 2) / 6))
     glow_key(ring, f, k)
