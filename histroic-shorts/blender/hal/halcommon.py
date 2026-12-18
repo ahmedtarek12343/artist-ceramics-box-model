@@ -239,8 +239,12 @@ def new_camera():
 # ------------------------------------------------------------------ the joins (camera-and-transitions.md): the same
 # man, in the same pose, at the same spot and size in the frame, before and after; only the world changes. The camera
 # stands `pos` from a point that rides him (metres, world directions), looks at `look`, creeps `go` a frame.
+# Where the ring on his right fist is in the pose both sides of the first join share, from the point the join rides
+# (the builds print it: "RINGAT"). The join is a push in onto that ring and a pull out of it: on Oa his fist is full
+# of other men's rings, in the crater there is only his own, so the dissolve says "before" by itself.
+RING_J = (0.332, -0.289, 1.401)
 JOIN = {
-    "ab": dict(f0=SHOTS["b"][1], pos=(0.75, -1.7, 1.5), look=(0.12, 0.0, 1.47), lens=30, go=(-0.005, 0.014, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
+    "ab": dict(f0=SHOTS["b"][1], pos=kit.S.get("jpos", (0.45, -0.69, 1.43)), look=RING_J, lens=kit.S.get("jlens", (40,))[0], go=(-0.002, 0.005, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
     "bc": dict(f0=SHOTS["c"][1], pos=(1.87, -1.5, 1.2), look=(0.0, 0.0, 0.55), lens=24, go=(-0.006, 0.005, 0.0)),  # before him and a little above, on his ring side (he faces +X on both sides): his face and his fist come up at us, the crater falls away behind him; then Oa's sky is behind him and he comes down
 }
 LEAD = 6  # the creep runs on this many frames outside the dissolve

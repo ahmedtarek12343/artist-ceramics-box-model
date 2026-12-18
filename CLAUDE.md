@@ -52,6 +52,10 @@ one story with a winner the viewer can argue with. Every claim is still checked 
   monster?": "the baiting question is bad like just tell the story in a humane way and remove all aspects of Ai
   slop"). The Short ends the way a person ends a story: on the last fact, or on the narrator's own honest opinion,
   which people may argue with. This replaces the two-sides comment question of guide section 14.
+- The telling itself makes people comment (the owner, December 18, 2026): "as if you're telling a story in a humane
+  way that would make people just listen and want to talk about it after", "not this cringy question at the end …
+  Just by telling the story, they would feel prompted to comment". So the last line is the narrator's own view of
+  what happened, said plainly, that a fan can disagree with.
 - Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
   labelled. Never the word "god"; ask before other loaded words. No gore.
 - Run the guide's section 12 checks on the draft before showing it.
@@ -191,6 +195,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   before a preview goes out.
 - The reference project's Poly Haven files (skies, rock and ground textures, boulders) are on the owner's disk in
   `C:/YT channels/Stiix/rick-match/assets`: use those; a NEW download still needs a yes.
+- On the Hal preview v5 (December 18, 2026), with the St Kilda clip sent again as the reference: "Look at the
+  transitions. Look at how the story is unfolding", "whatever is being said to match what they're seeing", "make it
+  look unique". So: every line of the voice has its own picture (the person the words are about, doing what the words
+  say, at the moment they say it), and a change of place is a camera move onto and out of one thing (the ring on his
+  fist), see "The St Kilda clip" in `camera-and-transitions.md`.
+- Rings (same day): "the rings on his fingers are bad and not shown well", "not bigger just to be obvious and well
+  seen". A small thing that matters to the story reads by contrast and its own light, never by size, and no glow
+  ball may cover it.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

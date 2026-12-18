@@ -3,16 +3,19 @@
 
 def cues(wf, st, L, FPS, x):
     """One named frame per story beat. wf(line, word) = the frame a word is spoken, st(line) = the frame a line starts."""
-    return dict(
+    S = st("went")
+    return dict(  # the cue names are the shots' (blender/hal/shot_*.py); the words are draft 3's (script/hal.v3.json)
         greatest=wf("hook", "greatest"), took=wf("hook", "took"), ring=wf("hook", "ring"), every=wf("hook", "every"), stop=wf("hook", "stop"),
-        city=st("city"), wiped=wf("city", "wiped"), seven=wf("city", "seven"), rebuilt=wf("city", "rebuilt"), green=wf("city", "green"),
-        dad=wf("city", "dad"), died=wf("city", "died"),
-        dry=st("ring"), ran=wf("ring", "ran"), bosses=wf("ring", "bosses"), personal=wf("ring", "personal"),
-        fight=st("fight"), flew=wf("fight", "flew"), word=wf("fight", "word"), beat=wf("fight", "beat"), sent=wf("fight", "sent"),
-        drained=wf("fight", "drained"), battery=wf("fight", "battery"), powers=wf("fight", "powers"),
-        monster=st("monster"), ten=wf("monster", "ten"), fear=wf("monster", "fear"), locked=wf("monster", "locked"), head=wf("monster", "head"),
-        ask=st("ask"), blame=wf("ask", "blame"), hal=wf("ask", "hal"), monster2=wf("ask", "monster"),
-        end=round(L["ask"]["end"] * FPS) + 12,  # a short tail after the question, then it loops
+        city=st("town"), wiped=wf("town", "wiped"), seven=wf("town", "seven"),
+        rebuilt=wf("rebuild", "built"), green=wf("rebuild", "green"), dad=wf("rebuild", "dad"), died=wf("rebuild", "died"),
+        proud=st("proud"), dry=wf("proud", "ran") - 20, ran=wf("proud", "ran"), cityout=wf("proud", "city"),   # his father is still speaking when the ring wavers
+        bosses=wf("bosses", "bosses"), personal=wf("bosses", "come"),             # he has heard enough at "personal use"; he is in the air on "punished"
+        fight=S - 6, flew=S, word=wf("went", "went") + 18,                          # he comes down on "So he went" and lands just after it
+        beat=wf("went", "down"), sent=wf("went", "stop"),                          # the punch on "knocked down"; the fist of light on "to stop him"
+        drained=wf("went", "turned"), battery=wf("went", "powers"), powers=wf("went", "powers"),  # the light starts to run on "that powers every ring" and is all in him on "drained it"
+        monster=st("fear"), ten=wf("fear", "ten"), fear=wf("fear", "fear"), locked=wf("fear", "locked"), head=wf("fear", "working"),
+        ask=st("end"), blame=wf("end", "think"), hal=wf("end", "done"), monster2=wf("end", "anyway"),
+        end=round(L["end"]["end"] * FPS) + 12,  # a short tail after the last word, then it loops
     )
 
 
@@ -23,7 +26,7 @@ def audio(C, FPS):
     effects = [
         ("swell", 27, .1, 0.1, dict(dur=23 / FPS)),                         # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
         ("pop", C["took"] - 3, .16, 0.0),                                   # the ring comes off his finger
-        ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["dry"] + 8 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums
+        ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["cityout"] + 10 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums, until it goes out
         ("ping", C["bosses"] - 3, .12, 0.1),                               # the Guardian's image comes out of the ring
         ("boom", C["fight"] - 21, .1, 0.0),                                # he pushes off the road (shot_coast: UP)
         ("stamp", C["word"] - 8, .12, -0.1),                               # he lands on Oa
@@ -49,5 +52,5 @@ def audio(C, FPS):
         ([38, 45, 50, 53], S["fight"], S["monster"] - S["fight"], 900, .15, .26),
         ([37, 44, 49], S["monster"], S["end"] - S["monster"], 600, .3, .26),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=91.25, fx_lowpass=6000, fx_peak=.5,
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=90.75, fx_lowpass=6000, fx_peak=.5,
                 wind=lambda t: 0.0, fire=False)

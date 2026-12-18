@@ -21,7 +21,7 @@ _RING = {}
 
 def ring_mat():
     if "m" not in _RING:
-        _RING["m"] = kit.emissive("gl-ring", "#0FC048", 1.0)
+        _RING["m"] = kit.emissive("gl-ring", "#19E05C", 2.0)
     return _RING["m"]
 
 
@@ -52,18 +52,22 @@ def emblem(ch, z, k=1.0, disc=WHITE, sym=GREEN):
 
 
 def rings(ch, fingers):
-    """A power ring on each (finger index, side): a dark green band round the first joint and, on the back of the
-    finger, a round face that glows. Returns one list of parts per ring."""
+    """A power ring on each (finger index, side): a dark band round the first joint and, on the back of the finger, a
+    round face that glows inside a dark rim. The owner, December 18, 2026: "the rings on his fingers are bad and not
+    shown well", "not bigger just to be obvious and well seen": so the same size, and read by contrast: a near-black
+    band and rim on the white glove, a bright face standing clear of the band. Returns one list of parts per ring."""
     fr = 0.0105 * ch.H * ch.spec.get("hand_k", 1.3)
-    band = toon("gl-band", "#0E6A30")
+    band = toon("gl-band", "#06381B")
     out = []
     for i, side in fingers:
         sx = 1 if side == "L" else -1
         a, b = ch.bone_pts(f"f{i}a.{side}")
         c = a + (b - a) * 0.5
-        o = limb(ch.P(f"ring{i}{side}"), a + (b - a) * 0.36, a + (b - a) * 0.64, fr * 1.3, fr * 1.3, band, n=10, ink=0.004, sub=0)
-        f = limb(ch.P(f"ringface{i}{side}"), c + Vector((sx * fr * 1.0, 0, 0)), c + Vector((sx * fr * 1.3, 0, 0)), fr * 0.95, fr * 0.85, ring_mat(), n=12, ink=0.004, sub=0)
-        out.append([ch.rig.attach(o, f"f{i}a.{side}"), ch.rig.attach(f, f"f{i}a.{side}")])
+        o = limb(ch.P(f"ring{i}{side}"), a + (b - a) * 0.36, a + (b - a) * 0.64, fr * 1.18, fr * 1.18, band, n=10, ink=0.004, sub=0)
+        disc = lambda h, rad: [c + Vector((sx * fr * h, rad * math.cos(t), rad * math.sin(t))) for t in (2 * math.pi * k / 14 for k in range(14))]
+        r = C.loft(ch.P(f"ringrim{i}{side}"), [disc(0.9, fr * 0.85), disc(1.55, fr * 0.85)], band, sub=0, ink=0.004)   # a flat dark seat (a domed one swallowed the face), narrower than the finger: four rings on one fist stay four lights, not one slab
+        f = C.loft(ch.P(f"ringface{i}{side}"), [disc(1.5, fr * 0.62), disc(1.8, fr * 0.58)], ring_mat(), sub=0, ink=0.0)  # the face stands clear of it: a green light with a dark edge
+        out.append([ch.rig.attach(o, f"f{i}a.{side}"), ch.rig.attach(r, f"f{i}a.{side}"), ch.rig.attach(f, f"f{i}a.{side}")])
     return out
 
 

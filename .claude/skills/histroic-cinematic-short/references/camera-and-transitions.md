@@ -204,6 +204,27 @@ and his neck".
 - Pull back in time for whoever is thrown to be seen the whole way: the next hold is a two-shot (the bitten one near,
   the thrown one going away behind him), not the close-up held on.
 
+## The St Kilda clip (the owner's reference for joins and story flow, December 18, 2026)
+
+`C:/YT channels/Stiix/rick-match/stories/02-st-kilda-mailboat/clips/r8_test_s01-s03_seamless_v1.mp4`, 15.6 seconds.
+The owner: "Look at the transitions. Look at how the story is unfolding."
+
+- The hook is one odd action, done inside three seconds, and the camera goes WITH the thing (a man throws a
+  lifebuoy; we follow it down the cliff into the sea).
+- Then faces fill the frame: the crowd laughs, one man runs up to the lens.
+- Then ONE continuous pull up from the village through the clouds until the island is a dot, on the words that say
+  where and when.
+- Then a whip down into the next place, and three faces walk up to the camera.
+- No dissolves between two stands. Every change of place is a camera move. Every chunk of the caption has a new
+  picture: what is said is what is seen.
+
+What we took for the Hal Short (v6): the first join is a push in onto the ring on his fist and a pull out of the
+same ring in the crater (`halcommon.JOIN["ab"]`, `RING_J`): on Oa the fist is full of other men's rings, in the
+crater there is one, so the join says "before" by itself. The second join is his take-off (kept). A new line of the
+voice gets a new framing or a new action in the same framing: his face when the words are about him ("all seven
+million people": his head sinks, his eyes shut), his father's mouth moving when the words are that his father is
+speaking, the city going out on "and the city went with it", not before.
+
 ## Captions
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by

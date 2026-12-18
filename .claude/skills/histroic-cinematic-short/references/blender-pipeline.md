@@ -496,3 +496,27 @@ fetch them again with `git clone --depth 1` if that folder is gone.
 | pixelfx (`out/tools/pixelfx`, 244 pixel-art effects, Node only) | `node tools/list.mjs <words>`, `node tools/render.mjs <effect>` | Pixel art at about 128 pixels: it does NOT match the toon 3D look, so not over a Blender shot. For a Short made in pixel art on purpose (an 8-bit fight), or game-style hit sparks in a 2D Short. |
 | Blender MCP (`uvx mcp-for-blender`) | the owner runs `uvx mcp-for-blender setup` once and restarts the app | A live Blender the agent can see, and its asset libraries (Poly Haven, Poly Pizza, Sketchfab) for real models. Set `DISABLE_TELEMETRY=true`. A download still needs the owner's yes. Our renders stay headless scripts. |
 | React Three Rapier (in `package.json`, installed, unused) | three.js / Remotion scenes only | Physics for debris and thrown things in a three.js scene. Blender shots use Blender's own rigid bodies, baked, for the same job. |
+
+### Preview v6: the words match the picture (December 18, 2026)
+
+- The script is draft 3 (`script/hal.v3.json`), longer and plainer; the cues in `scripts/videos/hal.py` map the
+  shots' moments onto its words. New cues: `proud` (his father starts to say it) and `cityout` ("and the city went
+  with it": the towers, the streets and their light go out THERE, after the father).
+- `scripts/hal_probe.py` tries framings on a built set without a rebuild: one still per
+  `name:frame:px,py,pz:lx,ly,lz:lens` (a name that starts with `c` takes crater coordinates). Use it before
+  touching camera keys; a rebuild per guess costs two minutes. The Glide smooths, so a key is not reached on its
+  own frame: hold a framing with two keys.
+- The frame is 13.5 mm wide (sensor 24 high, fit vertical): half the width is `atan(6.75 / lens)`, so a 24 mm lens
+  sees 16 degrees each side, not 23. Two men side by side need to be inside that.
+- The fight is seen from the side with Hal's face three-quarters to us; going behind the big man's shoulder put
+  his back over everything, and a pillar in the lens.
+- The rings (`cast_hal.rings`): a near-black band, a flat dark seat narrower than the finger and a green face that
+  stands clear of it. `limb()` domes its ends, and a domed seat swallowed the face. The flare on a fist full of
+  rings is a small heart on the ring's face (`r=0.014`), not a ball as big as the fist.
+- `cast3d.SHEEN = (strength, roughness, part names)`: a band of white highlight on the limbs. Not on the chest
+  (a pale smear over the lantern), and plain white, never the light's own colour (a flare burned the chest out).
+- Blender MCP: `uvx mcp-for-blender setup` was run on December 18, 2026 (with `PYTHONIOENCODING=utf-8`, or it
+  crashes printing a tick). It wrote entries for every app it found (Claude Desktop, Claude Code, Cursor, VS Code,
+  Windsurf, Antigravity), telemetry is off in the two Claude entries, and the addon is enabled in Blender 5.3. It
+  talks to a Blender that is OPEN; headless builds and renders do not use it. Asset downloads and anything paid
+  (generation, cloud render) still need the owner's yes.

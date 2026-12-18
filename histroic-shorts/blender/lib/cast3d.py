@@ -93,6 +93,7 @@ class _G:
         return self.math("MULTIPLY", self.math("SUBTRACT", x, edge - soft), 1.0 / (2 * soft), clamp_=True)
 
 
+SHEEN = None  # (strength, roughness, the part names it is on): a soft band of highlight where a light glances off a suit, so it looks made of something
 RIM = None  # (colour, the world direction its light comes from, strength): a lit edge on every toon body in the scene
 
 
@@ -103,7 +104,7 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     front=(colour, z0, slope, z1): a V on the front from z0 up to z1 (Morbius' bare chest), slope = rise per unit x.
     web=(cx, cz, spokes, step, colour): ink web lines round a centre seen from the front (Spider-Man).
     band=(colour, z0, z1): a stripe between two heights (a belt)."""
-    key = (name, base, shade, side, below, above, front, web, band, coat, RIM)
+    key = (name, base, shade, side, below, above, front, web, band, coat, RIM, SHEEN)
     if key in _MATS:
         return _MATS[key]
     m = bpy.data.materials.new("c3d-" + name)
@@ -221,6 +222,19 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
         L.new(out, add.inputs[6])
         add.inputs[7].default_value = hexc(RIM[0])
         out = add.outputs[2]
+    if SHEEN and name.rsplit("-", 1)[-1] in SHEEN[2]:
+        gl = N.new("ShaderNodeBsdfGlossy")
+        gl.inputs["Color"].default_value, gl.inputs["Roughness"].default_value = (1, 1, 1, 1), SHEEN[1]
+        g2 = N.new("ShaderNodeShaderToRGB")
+        L.new(gl.outputs[0], g2.inputs[0])
+        b2 = N.new("ShaderNodeRGBToBW")
+        L.new(g2.outputs["Color"], b2.inputs[0])
+        hi = N.new("ShaderNodeMix")
+        hi.data_type, hi.blend_type = "RGBA", "ADD"
+        L.new(g.math("MULTIPLY", g.step(b2.outputs[0], 0.55, 0.25), SHEEN[0]), hi.inputs[0])
+        L.new(out, hi.inputs[6])
+        hi.inputs[7].default_value = (1, 1, 1, 1)  # (plain white: the light's own colour is as bright as the lamp, and a ring's flare burned the chest out)
+        out = hi.outputs[2]
     em = N.new("ShaderNodeEmission")
     L.new(out, em.inputs["Color"])
     L.new(em.outputs[0], N["Material Output"].inputs["Surface"])

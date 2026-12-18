@@ -1,16 +1,52 @@
 {
- "title": "Hal Jordan took the ring off every Lantern who tried to stop him",
- "version": 1,
- "tempo": 1.0,
- "maxPause": 0.17,
- "characterVoiceFx": false,
- "voice": "a stand-in voice (scripts/placeholder_vo.py), asked for by the owner December 17, 2026; their own recording replaces it",
- "lines": [
-  {"speaker": "narrator", "id": "hook", "text": "Hal Jordan, the greatest Green Lantern, once took the ring off every Lantern who tried to stop him."},
-  {"speaker": "narrator", "id": "city", "text": "His home town had just been wiped out, seven million people, so he rebuilt it out of green light, right down to his dad, who'd died years earlier."},
-  {"speaker": "narrator", "id": "ring", "text": "But the ring ran dry, and his bosses told him rings aren't for personal use."},
-  {"speaker": "narrator", "id": "fight", "text": "So he flew out to have a word with them, beat every Lantern they sent, and drained the giant battery that powers the rings."},
-  {"speaker": "narrator", "id": "monster", "text": "Ten years later the comics said a fear monster locked in that battery had been in his head all along."},
-  {"speaker": "narrator", "id": "ask", "text": "So who do you blame, Hal or the monster?"}
- ]
+  "title": "Hal Jordan took the ring off every Lantern who tried to stop him (draft 3, December 18, 2026: every line is what the picture shows, no question on the end)",
+  "tempo": 1.0,
+  "maxPause": 0,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Hal Jordan, the greatest Green Lantern, once took the ring off every Lantern who tried to stop him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "town",
+      "text": "It started when his home town was wiped off the map, all seven million people."
+    },
+    {
+      "speaker": "narrator",
+      "id": "rebuild",
+      "text": "So he built the whole city again out of green light, right down to his dad, who'd died when Hal was a kid."
+    },
+    {
+      "speaker": "narrator",
+      "id": "proud",
+      "text": "His dad was halfway through saying he was proud of him when the ring ran out, and the city went with it.",
+      "padAfter": 0.25
+    },
+    {
+      "speaker": "narrator",
+      "id": "bosses",
+      "text": "That's when his bosses showed up to tell him a ring isn't for personal use, and to come in and be punished.",
+      "padAfter": 0.2
+    },
+    {
+      "speaker": "narrator",
+      "id": "went",
+      "text": "So he went. He knocked down every Lantern they sent to stop him, then turned to the giant battery that powers every ring, and drained it.",
+      "padAfter": 0.3
+    },
+    {
+      "speaker": "narrator",
+      "id": "fear",
+      "text": "Ten years later a writer added a fear monster that had been locked in that battery, working on him the whole time.",
+      "padAfter": 0.15
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I still think he'd have done it anyway."
+    }
+  ]
 }

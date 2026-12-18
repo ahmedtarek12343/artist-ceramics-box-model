@@ -372,3 +372,19 @@ owner in YouTube Studio.
 - Advice with a source: since March 31, 2025 a Short's public "view" counts every start, so judge by "stayed to
   watch" in Studio (creator studies put good Shorts at 70 to 90% staying); the hook window is one to three seconds;
   cutting a dead second off the end raises retention; do not delete or re-upload.
+
+## Hal Jordan, preview v5 and the St Kilda clip (the owner, December 18, 2026)
+
+- They sent `C:/YT channels/Stiix/rick-match/stories/02-st-kilda-mailboat/clips/r8_test_s01-s03_seamless_v1.mp4`:
+  "Look at the transitions. Look at how the story is unfolding." What it does is written down in
+  `camera-and-transitions.md` ("The St Kilda clip").
+- "The video ultimately needs to look way better", "make it look unique", "like people would stay to watch this".
+  Pacing, telling, transitions and shading are all on the list again.
+- The telling: "as if you're telling a story in a humane way that would make people just listen and want to talk
+  about it after they hear it. They would add their own opinion". "We need something to make the people comment and
+  not this cringy question at the end … Just by telling the story, they would feel prompted to comment."
+- "The story have to make sense … whatever is being said to match what they're seeing."
+- Rankings, fights and comparisons are "what gets views": for the videos after the Green Lantern one.
+- While v6 was being built: "the rings on his fingers are bad and not shown well", then "not bigger just to be
+  obvious and well seen". The glow ball on his fist hid every ring. Now: the same size, a near-black band and seat
+  on the white glove, a bright green face standing clear of it, and only a small hot heart of light on the face.
