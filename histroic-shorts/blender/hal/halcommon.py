@@ -61,6 +61,7 @@ def both(P, spec, shape="relax"):
     return P
 
 
+A_SKY = {"R": (172, 8, 0, 6, 0), "L": (-14, 12, 0, 24, 0)}  # going up: one fist over his head, the other arm back (both sides of the crater -> Oa join)
 A_REST, A_RING = (4, 10, 0, 12, 0), (26, 10, 25, 100, 0)  # an arm hanging; the right fist up before his chest, the ring to his eyes
 
 
@@ -132,6 +133,9 @@ def beam(name, r, pa, pb, frames, width, color=GLOW):
         w = width(f)
         if w <= 0 and last is not None and last <= 0:
             continue  # stays shut
+        if w > 0 and last is not None and last <= 0:  # it was shut, perhaps for a long time: shut until the frame before, so it does not grow all that while
+            o.scale = (1e-4, 1e-4, 1e-4)
+            o.keyframe_insert("scale", frame=f - 1)
         sc.frame_set(f)
         a, b = Vector(pa(f)), Vector(pb(f))
         d = b - a
@@ -194,7 +198,7 @@ def new_camera():
 # stands `pos` from a point that rides him (metres, world directions), looks at `look`, creeps `go` a frame.
 JOIN = {
     "ab": dict(f0=SHOTS["b"][1], pos=(0.75, -1.7, 1.5), look=(0.12, 0.0, 1.47), lens=30, go=(-0.005, 0.014, 0.0)),  # Hal and the ring on his fist: Oa -> the crater
-    "bc": dict(f0=SHOTS["c"][1], pos=(1.1, -4.2, -0.2), look=(0.5, 0.0, 0.05), lens=24, go=(-0.01, 0.02, 0.0)),  # Hal in flight (from his hips): the grey sky -> Oa's sky
+    "bc": dict(f0=SHOTS["c"][1], pos=(0.35, -0.45, 2.0), look=(0.0, 0.0, 0.75), lens=24, go=(0.0, 0.0, -0.08)),  # over his head, looking down (from his hips): he comes up at us out of the crater's sky, and drops away from us into Oa's
 }
 LEAD = 6  # the creep runs on this many frames outside the dissolve
 

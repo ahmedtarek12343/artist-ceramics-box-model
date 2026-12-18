@@ -57,7 +57,7 @@ def setup(samples=24, volumes=True):
     low = S["quality"] == "low"  # the owner's notes rounds: half size, few samples (the full render comes last)
     if low:
         sc.render.resolution_percentage = 50
-        samples = 8
+        samples = 16 if S.get("steady") else 8
     for eng in ("BLENDER_EEVEE", "BLENDER_EEVEE_NEXT"):
         try:
             sc.render.engine = eng
@@ -77,6 +77,9 @@ def setup(samples=24, volumes=True):
     tryset(ee, "use_fast_gi", True)
     tryset(sc.render, "use_motion_blur", True)
     tryset(sc.render, "motion_blur_shutter", 0.5)
+    if S.get("steady"):  # against flicker: the blur is rendered in steps (one step smears a fast head into ghost copies)
+        tryset(ee, "motion_blur_steps", 4)
+        tryset(ee, "shadow_ray_count", 3)
     sc.view_settings.view_transform = "AgX"
     tryset(sc.view_settings, "look", "AgX - Medium High Contrast")
     sc.render.image_settings.file_format = "PNG"
@@ -308,7 +311,7 @@ def light(kind, at, color, energy, size=0.2, aim=None, spot=None, name="light", 
     return _link(o, None)
 
 
-def sun(dir3, color, k, angle=1.0):
+def sun(dir3, color, k, angle=1.0, shadow=True):
     """dir3: the way the light TRAVELS, in scene (three.js) axes: (0.7, -0.12, 1) comes down at about 6 degrees.
     (It used to be aimed the opposite way, which put every sun under the horizon shining up: the glowing porch
     ceiling and the flickering floors.)"""
@@ -316,6 +319,7 @@ def sun(dir3, color, k, angle=1.0):
     lt.energy = k
     lt.color = hexc(color)[:3]
     lt.angle = math.radians(angle)
+    tryset(lt, "use_shadow", shadow)
     o = bpy.data.objects.new("sun", lt)
     o.rotation_euler = B(dir3).normalized().to_track_quat("-Z", "Y").to_euler()
     return _link(o, None)
@@ -674,12 +678,13 @@ def ph(name, tex_id, color, contrast=0.8, size=1.0, rough=0.75, nmap=0.8, coat=0
     return m
 
 
-def hdri_sky(hdri_id, cam_k=1.0, light_k=0.9, sat=1.3, tint="#FFFFFF", sun_dir=None, drift=1.4):
+def hdri_sky(hdri_id, cam_k=1.0, light_k=0.9, sat=1.3, tint="#FFFFFF", sun_dir=None, drift=1.4, path=None):
     """A Poly Haven pure sky, split in two (the kit's world rule): the CAMERA sees it saturated, tinted and drifting
     about `drift` degrees a second; the LIGHTING sees it still and clamped so its own sun never casts a second shadow.
     With sun_dir the HDRI is turned so its brightest spot sits where our sun lamp is. Only with `--ph`."""
-    path = os.path.join(PH, "dl_hdri", f"{hdri_id}_2k.hdr")
-    if not S.get("ph") or not os.path.exists(path):
+    if path is None:  # (path: a file already on the owner's disk, given in full)
+        path = os.path.join(PH, "dl_hdri", f"{hdri_id}_2k.hdr") if S.get("ph") else ""
+    if not os.path.exists(path):
         return False
     img = bpy.data.images.load(path, check_existing=True)
     rot = 0.0

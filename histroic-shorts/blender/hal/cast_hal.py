@@ -231,7 +231,7 @@ def light_mat(group, color, period=(1.2, 1.2, 1.6), lead=6.0, edge=False, lw=0.0
     z = sw.outputs[2]
     under = g.step(g.math("SUBTRACT", bd.outputs[0], z), 0.0, 0.01)
     if edge:
-        alpha, col = under, kit.hexc("#D8FFE6")
+        alpha, col = under, kit.hexc("#7CF2A6")
     else:
         plan = g.step(g.math("SUBTRACT", g.math("ADD", bd.outputs[0], lead), z), 0.0, 0.01)
 
@@ -243,10 +243,10 @@ def light_mat(group, color, period=(1.2, 1.2, 1.6), lead=6.0, edge=False, lw=0.0
         alpha = g.math("MAXIMUM", under, g.math("MULTIPLY", plan, lines))
         hot = g.math("MULTIPLY", under, g.step(g.math("SUBTRACT", z, g.math("SUBTRACT", bd.outputs[0], lead * 0.07)), 0.0, 0.01))
         base = kit.hexc(color)
-        pale = (0.5, 1.25, 0.72, 1.0)
+        pale = (0.14, 0.8, 0.32, 1.0)
         col = g.mix(g.math("MULTIPLY", lines, grid), base, pale)   # the lattice shows on the solid
         col = g.mix(under, pale, col)                                # above the solid: only the plan, pale
-        col = g.mix(hot, col, (0.85, 1.9, 1.1, 1.0))                 # the edge it is being drawn at
+        col = g.mix(hot, col, (0.25, 1.05, 0.45, 1.0))                 # the edge it is being drawn at
     e, tr, mx = N.new("ShaderNodeEmission"), N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeMixShader")
     if isinstance(col, tuple):
         e.inputs["Color"].default_value = col

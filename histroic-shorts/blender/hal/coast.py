@@ -229,9 +229,11 @@ def build():
             kit.cyl(T(q, hh / 2 - 1), w * 0.6, hh, hill, seg=18, r2=w * 0.06, name=f"hill{i}{k}")
     kit.box(T(CEN + FWD * 190, 0.05), (700, 0.2, 260), sea, rot=ROAD_ROT, bevel=0.0, name="sea")
     # the light: a low sun through dust behind the camera's left shoulder, long shadows, air you can see over the bowl
-    kit.sky("#D8C2A2", "#8690A6", "#3C4A66", strength=0.9, sun_dir=(-0.35, 0.32, 0.75), sun_col="#FFE6C0", glow=0.6, clouds=0.6, cloud_lit="#EADCC4", cloud_dark="#5E667A", drift=0.8)
+    sky_file = "C:/YT channels/Stiix/rick-match/assets/dl_hdri/belfast_sunset_4k.hdr"  # Poly Haven, CC0: already on the owner's disk (the St Kilda project)
+    if not kit.hdri_sky("belfast_sunset", cam_k=0.9, light_k=0.55, sat=1.15, sun_dir=(-0.35, 0.32, 0.75), drift=0.5, path=sky_file):
+        kit.sky("#D8C2A2", "#8690A6", "#3C4A66", strength=0.9, sun_dir=(-0.35, 0.32, 0.75), sun_col="#FFE6C0", glow=0.6, clouds=0.6, cloud_lit="#EADCC4", cloud_dark="#5E667A", drift=0.8)
     kit.sun((0.35, -0.32, -0.75), "#FFDDB0", 4.2, angle=1.6)
-    kit.sun((-0.6, -0.35, 0.6), "#8EA8D8", 0.7, angle=6.0)  # the sky's fill from the other side, so no face goes black
+    kit.sun((-0.6, -0.35, 0.6), "#8EA8D8", 0.7, angle=6.0, shadow=False)  # the sky's fill from the other side, so no face goes black
     kit.haze(T(CEN, 6), (150, 26, 150), "#C8B8A0", 0.0026, anis=0.5)
 
 
@@ -239,14 +241,14 @@ def city():
     """Coast City in green light, standing where it stood. Returns [(group, base height, top height, metres from where
     his beam lands)] for the shot to draw each tower (cast_hal.build_key), and makes "streets": the lines of light that
     run out over the bowl from that point first."""
-    edge_of = lambda grp: G.light_mat(grp, "#D8FFE6", edge=True)
+    edge_of = lambda grp: G.light_mat(grp, "#7CF2A6", edge=True)
     out = []
 
-    def piece(root, grp, kind, at, size, color="#14A24A", period=(1.3, 1.3, 1.7)):
-        m = [G.light_mat(grp, color, period=period, lead=7.0), edge_of(grp)]
+    def piece(root, grp, kind, at, size, color="#14A24A", period=(2.6, 2.6, 3.4)):  # coarse: a line thinner than three pixels crawls
+        m = [G.light_mat(grp, color, period=period, lead=7.0, lw=0.08), edge_of(grp)]
         o = kit.cyl(at, size[0] / 2, size[1], m, parent=root, seg=20, name="glow-tower") if kind == "cyl" else kit.box(at, size, m, parent=root, bevel=0.0, name="glow-tower")
         md = o.modifiers.new("ink", "SOLIDIFY")  # a pale edge of light round every block
-        md.thickness, md.offset, md.use_flip_normals, md.use_rim, md.material_offset = 0.1, 1.0, True, False, 1
+        md.thickness, md.offset, md.use_flip_normals, md.use_rim, md.material_offset = 0.3, 1.0, True, False, 1
         o.visible_shadow = False
         return o
 

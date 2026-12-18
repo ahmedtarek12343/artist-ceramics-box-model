@@ -21,12 +21,15 @@ def audio(C, FPS):
     that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
     effects = [
+        ("swell", 27, .1, 0.1, dict(dur=23 / FPS)),                         # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
         ("pop", C["took"] - 3, .16, 0.0),                                   # the ring comes off his finger
         ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["dry"] + 8 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums
         ("ping", C["bosses"] - 3, .12, 0.1),                               # the Guardian's image comes out of the ring
+        ("boom", C["fight"] - 21, .1, 0.0),                                # he pushes off the road (shot_coast: UP)
         ("stamp", C["word"] - 8, .2, -0.1),                                # he lands on Oa
         ("impact", C["beat"] - 2, .28, 0.1),                               # his fist on the big man's jaw
         ("boom", C["beat"] + 26, .13, 0.25),                               # the big man hits the floor
+        ("buzz", C["beat"] + 3, .1, 0.2, dict(dur=(C["sent"] - 7 - C["beat"] - 3) / FPS)),  # the other man's beam on his shield
         ("impact", C["sent"] - 5, .2, 0.1, dict(weight=.6)),               # the fist of light comes down
         ("swell", C["battery"] - 8, .17, 0.0, dict(dur=(C["monster"] + 2 - C["battery"]) / FPS)),  # the battery runs out into him
     ]

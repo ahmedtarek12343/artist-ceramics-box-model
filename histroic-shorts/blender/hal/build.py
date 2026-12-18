@@ -12,9 +12,13 @@ import halcommon as H
 a = sys.argv[sys.argv.index("--") + 1:]
 name, out, q = a[0], os.path.abspath(a[1]), a[2] if len(a) > 2 else "low"
 spans = [H.span(s) for s, v in H.SHOTS.items() if v[0] == name]
-kit.S.update(f0=min(s[0] for s in spans), f1=max(s[1] for s in spans), quality=q, out=out, shot=name, norender=True, ink=False)
+kit.S.update(f0=min(s[0] for s in spans), f1=max(s[1] for s in spans), quality=q, out=out, shot=name, norender=True, ink=False, steady=True)
 kit.setup()
 kit.S["cam"] = H.new_camera()
+for o in a[3:]:  # try=key=v,v,v : a number or a few, handed to the shot script as S[key] (to try a placing without editing it)
+    if o.startswith("try="):
+        _, k, v = o.split("=", 2)
+        kit.S[k] = tuple(float(x) for x in v.split(","))
 runpy.run_path(os.path.join(HERE, f"shot_{name}.py"), init_globals={"S": kit.S})
 kit.linear_keys()
 if kit.S.get("watch"):  # the check: is the one the shot is about in the picture? (x, y of S["watch"](f) in the frame, 0..1)

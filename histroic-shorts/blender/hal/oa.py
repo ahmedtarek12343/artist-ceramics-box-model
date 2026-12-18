@@ -121,11 +121,11 @@ def build():
     stone = kit.mat("oa-stone", "#7E8C9C", rough=0.55, noise=0.22, bump=0.25, scale=1.2)
     stone_d = kit.mat("oa-stone-d", "#3E4A5C", rough=0.55, noise=0.2, bump=0.2, scale=1.5)
     far = kit.mat("oa-far", "#1A2430", rough=0.8, noise=0.25, scale=0.3)
-    metal = kit.mat("oa-metal", "#1C8C4C", rough=0.45, metal=0.25, noise=0.12, scale=2.0)
-    metal_d = kit.mat("oa-metal-d", "#0E4A2C", rough=0.4, metal=0.3)
+    metal = kit.mat("oa-metal", "#0C5230", rough=0.45, metal=0.25, noise=0.12, scale=2.0)
+    metal_d = kit.mat("oa-metal-d", "#072C1A", rough=0.4, metal=0.3)
     brass = kit.mat("oa-brass", "#6E7A50", rough=0.4, metal=0.8, noise=0.1, scale=4.0)
-    glow, glow_s = _lens_mat(), kit.emissive("oa-glow-s", "#14C854", 1.0)  # deep green, never white
-    lit = _windows("oa-lit", "#2A3442", "#3CE882", 2.2)
+    glow, glow_s = _lens_mat(), kit.emissive("oa-glow-s", "#2E9CF0", 1.1)  # the city's own light is cold blue: green is the ring's and the battery's
+    lit = _windows("oa-lit", "#2A3040", "#FFB25A", 2.0)
     planet = kit.mat("oa-planet", "#3A6E78", rough=0.9, noise=0.4, scale=0.02)
     # the ground: far rock, then the plaza with rings set into it
     kit.cyl((0, -1.2, -20), 260, 0.4, far, seg=64, name="rock")
@@ -159,7 +159,7 @@ def build():
         a = 2 * math.pi * (k + 0.5) / 12
         kit.cyl((bx + 2.16 * math.sin(a), ly + 2.16 * math.cos(a), bz + 2.5), 0.085, 0.16, brass, rot=(math.pi / 2, 0, 0), seg=8, name="bolt", bevel=0.01)
     _torus((bx, 0.9 + 9.1 + 1.15, bz), 1.3, 0.2, metal_d, "handle")
-    kit.light("POINT", (bx, ly, bz + 3.6), "#1FE070", 5000, size=1.7, name="battery-light")
+    kit.light("POINT", (bx, ly, bz + 3.6), "#1FE070", 2600, size=1.7, name="battery-light")
     # markers round the battery: a ring of short obelisks with a light in the head of each
     for k in range(12):
         a = 2 * math.pi * (k + 0.5) / 12
@@ -170,7 +170,7 @@ def build():
         kit.box((x, 2.72, z), (0.36, 0.24, 0.36), glow_s, rot=(0, a, 0), bevel=0.03, name="ob-lamp")
         kit.box((x, 2.92, z), (0.56, 0.16, 0.56), stone_d, rot=(0, a, 0), bevel=0.04, name="ob-cap")
         if abs(x - bx) < 8.5 and z > bz:
-            kit.light("POINT", (x, 2.72, z), "#1FE070", 60, size=0.2, name="ob-light", shadow=False)
+            kit.light("POINT", (x, 2.72, z), "#4EA8FF", 60, size=0.2, name="ob-light", shadow=False)
     # a colonnade round the plaza: tall columns, a lit ring under each capital, a beam from head to head
     NC, RC = 20, 19.0
     for k in range(NC):
@@ -196,14 +196,14 @@ def build():
     for i, (x, z, h, r) in enumerate(((-70, -120, 34, 60), (20, -140, 46, 70), (95, -110, 30, 55), (-130, -80, 26, 50), (140, -70, 28, 50))):
         kit.cyl((x, -1.0 + h / 2, z), r, h, far, seg=10, r2=r * 0.12, name=f"peak{i}")
     # the sky: black-green space, stars, a ringed world low behind the citadel and a small moon
-    kit.sky("#0C3A34", "#051620", "#010308", strength=0.4)
+    kit.sky("#2A3C7C", "#0E1440", "#03040E", strength=0.7)
     _stars()
     kit.ball((-64, 52, -150), (26, 26, 26), planet, name="stars-planet")
     kit.lathe((-64, 52, -150), [(32, -0.2), (44, -0.2), (44, 0.2), (32, 0.2)], kit.mat("oa-ringdust", "#8AA8A0", rough=0.9), seg=64, name="stars-ring", rot=(math.radians(18), 0, math.radians(24)))
     kit.ball((58, 74, -160), (7, 7, 7), kit.mat("oa-moon", "#9AA6A8", rough=0.9, noise=0.4, scale=0.06), name="stars-moon")
     # the light: a cold key from the front left, a little of it from the other side, thin green air
     kit.sun((0.45, -0.8, -1.0), "#DCEBFF", 3.0, angle=1.0)
-    kit.sun((-0.7, -0.35, -0.3), "#5E86C8", 0.6, angle=6.0)
+    kit.sun((-0.7, -0.35, -0.3), "#6E8ED8", 0.8, angle=6.0, shadow=False)  # fill: it casts no second shadow
     for sx_ in (-1, 1):  # two lamps at its foot, so the battery stands out of the dark
-        kit.light("SPOT", (bx + sx_ * 5.6, 0.6, bz + 4.6), "#B8FFD0", 9000, size=0.8, aim=(bx + sx_ * 0.8, 7.0, bz), spot=70, name="battery-up", shadow=False)
-    kit.haze((bx, 13, bz), (110, 28, 110), "#1E7A56", 0.0007, anis=0.55)
+        kit.light("SPOT", (bx + sx_ * 5.6, 0.6, bz + 4.6), "#9CE8C0", 3500, size=0.8, aim=(bx + sx_ * 0.8, 7.0, bz), spot=70, name="battery-up", shadow=False)
+    kit.haze((bx, 13, bz), (110, 28, 110), "#28408A", 0.0007, anis=0.55)

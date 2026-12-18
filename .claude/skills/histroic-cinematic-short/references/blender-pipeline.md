@@ -368,3 +368,39 @@ The owner sent back v1: "the animations of creating the constructs could be bett
 - **A blow shows the face of the one who takes it**: the camera goes past the hitter's shoulder. A side view puts the
   big man's own shoulder over his face.
 - In `_G`, `g.step(x, edge, soft)` wants a number for `edge`: subtract the socket from `x` and step at 0.
+
+### The rework after the six-arms numbers (preview v3, December 18, 2026)
+
+The owner's note is in `lessons.md` and `CLAUDE.md`. What the rebuild taught:
+
+- **The hook is the hero alone, big, already moving.** The first try put the camera ahead of the man he chases: the
+  wrong man filled frame 0 and Hal was hidden behind him. The one who flees flies OUT of frame, behind the camera; the
+  camera is beside and ahead of Hal, level with him. A shield of light in front of a fist is a wall in front of a
+  face: nothing made of light stands between the lens and the hero in a close shot.
+- **A chase that loops is one clock.** `tt = f` in the hook and `f - C1` at the end of the last take; the hips of both
+  men are functions of `tt` (`hal_hip`, `tm_hip`), so the last frame IS the first. Give every stop a braking distance
+  (`0.5 * speed * frames`) and work the gap between the two men out from it (`GAP`), or somebody's speed jumps.
+- **A giant hand that holds a man** is the hero's own hand copied on the frame he throws it (`light_copy`), turned so
+  the palm is at the man's back and the fingers round his body, small enough that his head and one arm come out of
+  the top (7.5 times, not 11). Work the turn out from the hand's own bones (`yl`, `nl` in `shot_oa.py`), do not guess
+  angles. It cannot close, so it DRAWS itself round him from below while he rears up in it.
+- **A change of place the story makes**: he crouches, pushes off and goes straight up, faster and faster
+  (`0.5 * a * t * t`), with the camera over his head looking down, riding with him and closing on him
+  (`JOIN["bc"]`); the next take opens on the same picture over the other place, he tops out and drops away from the
+  lens. Key the camera's look point on where he really is on that frame (`fall_z(f)`), or he is out of frame for half
+  a second.
+- **One framing for a fight** is square on from the front, about three metres back, drifting; the one push-in is a
+  lens change on the blow. Whoever fires a beam stands to the SIDE of the frame, so the beam crosses it: a beam that
+  comes from behind a shield is hidden by the shield.
+- **Green is the power's colour only.** City windows amber, floor inlays and lamps cold blue, sky indigo, the battery
+  a dark emerald with one bright window. Green men on a pale green battery under green light do not read.
+- **Ring light under AgX**: its lattice lines and edges at about (0.14, 0.8, 0.32); anything near 1.2 in green with
+  red and blue at 0.5 turns white.
+- **`beam()` keys only while it is open**: when it opens again long after, key it shut on the frame before, or it
+  grows for the whole gap (a rod of light across the landing, 600 frames after the hook's beam).
+- **Kneeling on a step** needs the body lifted about 0.14: toes and shins sink into it otherwise (the ground is left
+  out of the set check, a step is not).
+- **The real sky** is `kit.hdri_sky(..., path=<file>)` with a file already on the owner's disk; it lights at about
+  half of what the camera sees. Fill suns `shadow=False`. `kit.S["steady"]` gives 16 samples, 4 blur steps.
+- `blender/hal/dbg.py` looks at one frame of a built .blend from any camera, with an object turned or moved: use it
+  to choose a framing or a turn before rebuilding. `build.py ... try=key=v,v,v` hands numbers to the shot script.
