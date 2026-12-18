@@ -480,3 +480,19 @@ The owner: "make models different and distinct not him and his father looking th
 model with a cap. He is now a head shorter and stockier, with a wider head, slicked hair, a moustache and a fur
 collar (`cast_hal.Martin`). A shorter man's hand on a taller man's shoulder needs its target moved out
 (`capoff`), or his fingers go into the chest.
+
+### The seven tools the owner asked us to use (December 18, 2026)
+
+"Use these": Lemo-Opuscar, Manim, pixelfx, librosa, Video ShotCraft, Blender MCP, React Three Rapier. What each is
+for here, and where it lives. The three skill repos are fetched (not in git) under `histroic-shorts/out/tools/`;
+fetch them again with `git clone --depth 1` if that folder is gone.
+
+| Tool | Where | What we use it for |
+|---|---|---|
+| librosa (`pip`, installed) | `scripts/beat_check.py --video <id>` | After every mix: how far each hard hit (punch, landing, take-off) is from the music's grid, and the tempo near the plan's that fits best. Set `bpm` in `scripts/videos/<id>.py`, remix. Run it again after a new recording. Its own beat tracking of a mix with a voice on top is unreliable (it heard 129 bpm in an 88 bpm mix): trust the grid numbers, not the "heard" ones. |
+| Lemo-Opuscar (`out/tools/lemo-opuscar`, 99 film styles) | `DIRECTOR.md`, `TECHNIQUE.md`, `styles/<name>/STYLE.md` | A style's `STYLE.md` when a Short needs a look of its own ("each video must look different"): `comic-history`, `manga-panels`, `halftone-dossier`, `pop-art`, `cel-anime-80s`, `scifi-toon`, `countdown` (rankings), `telestrator` (a fight explained). Its director's checks: the subject fills a third of the frame height at key moments, two real near-silences before the turn, a held breath, 0.2 s strips of every key action. Its docs are CC BY-NC: read and follow them, never copy them into this repo. Films made with it are ours. |
+| Manim (`pip`, installed, tested) | `python -m manim` | Number pictures for ranking and comparison Shorts: bars that grow, counters, a bracket. Render with a transparent background and lay it over the Blender frames in the compose step. |
+| Video ShotCraft (Remotion shot recipes; in the plugin directory, the owner installs it from the card) | Remotion project in `histroic-shorts/` | Title cards, countdown numbers and "versus" cards for rankings and comparisons. Its guide is in Chinese. |
+| pixelfx (`out/tools/pixelfx`, 244 pixel-art effects, Node only) | `node tools/list.mjs <words>`, `node tools/render.mjs <effect>` | Pixel art at about 128 pixels: it does NOT match the toon 3D look, so not over a Blender shot. For a Short made in pixel art on purpose (an 8-bit fight), or game-style hit sparks in a 2D Short. |
+| Blender MCP (`uvx mcp-for-blender`) | the owner runs `uvx mcp-for-blender setup` once and restarts the app | A live Blender the agent can see, and its asset libraries (Poly Haven, Poly Pizza, Sketchfab) for real models. Set `DISABLE_TELEMETRY=true`. A download still needs the owner's yes. Our renders stay headless scripts. |
+| React Three Rapier (in `package.json`, installed, unused) | three.js / Remotion scenes only | Physics for debris and thrown things in a three.js scene. Blender shots use Blender's own rigid bodies, baked, for the same job. |

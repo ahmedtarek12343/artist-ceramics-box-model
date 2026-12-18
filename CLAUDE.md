@@ -17,6 +17,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 | build or light a set | `.claude/skills/histroic-cinematic-short/references/sets-and-light.md` |
 | build anything in Blender (sets, sky, light, shading, camera, transitions) | `.claude/skills/histroic-cinematic-short/references/blender-production.md` (the owner's guide), then `references/blender-pipeline.md` |
 | add or change a character | `.claude/skills/histroic-hero-cards/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/characters.md` |
+| reach for a tool (beat check, film styles, number graphics, pixel effects, physics, Blender MCP) | `references/blender-pipeline.md`, section "The seven tools the owner asked us to use" |
 | choose sounds, thumbnails, pacing, or wonder what they liked before | `histroic-shorts/skill/histroic-comic-short/references/lessons.md` (their feedback, video by video) |
 
 When the owner gives a new rule, write it into the guide it belongs to and, if it is the kind that gets forgotten,

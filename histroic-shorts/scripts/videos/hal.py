@@ -49,5 +49,5 @@ def audio(C, FPS):
         ([38, 45, 50, 53], S["fight"], S["monster"] - S["fight"], 900, .15, .26),
         ([37, 44, 49], S["monster"], S["end"] - S["monster"], 600, .3, .26),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=88, fx_lowpass=6000, fx_peak=.5,
+    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=91.25, fx_lowpass=6000, fx_peak=.5,
                 wind=lambda t: 0.0, fire=False)
