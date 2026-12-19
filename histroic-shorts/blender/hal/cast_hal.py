@@ -147,6 +147,14 @@ class Hal(Char):
         # the domino mask: under the eyes' whites and the brows, so they still act
         self.feature("mask", self.fpt(0.0, 0.535))
         self.draw("mask", "mask", [(-0.118, 0.03), (-0.06, 0.04), (0.0, 0.022), (0.06, 0.04), (0.118, 0.03), (0.128, 0.0), (0.094, -0.03), (0.042, -0.035), (0.0, -0.012), (-0.042, -0.035), (-0.094, -0.03), (-0.128, 0.0)], GREEN, 1.0, off=0.002, rim=0.005)
+        # full size showed black nicks in the mask: the eyes' outlines lay UNDER it, and it was too coarse for the curve of his head
+        for n in ("mask0", "mask1", "whiteL0", "whiteL1", "whiteR0", "whiteR1"):
+            o = bpy.data.objects[self.P(n)]
+            m = o.modifiers.new("fine", "SUBSURF")
+            m.subdivision_type, m.levels, m.render_levels = "SIMPLE", *((4, 4) if "mask" in n else (2, 2))
+            o.modifiers.move(len(o.modifiers) - 1, 0)
+            if n in ("whiteL0", "whiteR0"):
+                o.modifiers["wrap"].offset = 0.0026  # over the mask (0.002), under the white (0.003)
         # his own ring first (right middle finger), then one for every Lantern he beats
         self.rings = rings(self, [(1, "R"), (1, "L"), (0, "L"), (2, "L"), (3, "L"), (0, "R"), (2, "R"), (3, "R")])
 
