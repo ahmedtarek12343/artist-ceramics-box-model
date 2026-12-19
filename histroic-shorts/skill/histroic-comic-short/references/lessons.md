@@ -422,3 +422,20 @@ question to the viewer; we do not (the owner: "in a humane way as well not just 
 
 Their idea for after Hal: famous real events with a hero dropped into them ("what if some hero existed there how he
 could have actually solved it"). To pitch once this Short is out.
+
+## The next format: a hero at a real event (the owner, December 19, 2026)
+
+Their idea ("famous events irl and say what if some hero existed there how he could have actually solved it"). What they
+told us to use: "a twist where the power causes a new problem, an ending that loops, and older or lighter events instead
+of recent tragedies"; no question on the end ("cringy"); do not chase the "3 to 5 % likes" rule. On Magneto at the Suez
+Canal: "i prefer a better known event". So: pick an event everybody knows, find the real detail of it that turns the
+hero's own power against him, and end on a line that makes the first one worth hearing again.
+
+First one: the Flash at Pompeii (`script/pompeii.json`). Real: stones fell from the early afternoon for about 18 hours and
+brought roofs down; the hot cloud reached the town early the next morning; about 11,000 people lived there (estimates go
+from 10,000 to 20,000). Comic: in JLA #89 the Flash runs people out of Chongjin ahead of a nuclear bomb. Ours, and said as
+ours: that his bang would bring the loaded roofs down.
+
+The voice: they asked for "ai voice of me using qwen" from a clip of their own (`out/voice/`, not in git).
+`scripts/qwen_vo.py <id>` (Qwen3-TTS 0.6B on the processor, about 9 s for each second of voice; pause a render first, the
+memory does not hold both), then `scripts/qwen_pick.py <id>` (keeps the take whose words are heard right), then `use_vo.py`.

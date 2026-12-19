@@ -56,6 +56,9 @@ one story with a winner the viewer can argue with. Every claim is still checked 
   way that would make people just listen and want to talk about it after", "not this cringy question at the end …
   Just by telling the story, they would feel prompted to comment". So the last line is the narrator's own view of
   what happened, said plainly, that a fan can disagree with.
+- A hero at a real event (the owner, December 19, 2026): an event everybody knows ("i prefer a better known event"),
+  older or light, never a recent tragedy. The twist: his own power makes the new problem. The last line loops into the
+  first. No question on the end. See the end of `lessons.md`, which also says how their AI voice is made.
 - Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
   labelled. Never the word "god"; ask before other loaded words. No gore.
 - Run the guide's section 12 checks on the draft before showing it.
