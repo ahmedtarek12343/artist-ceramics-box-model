@@ -300,7 +300,7 @@ music = music + 0.12 * np.stack([fftconvolve(music[:, c], ir[:, c])[:N] for c in
 vm = np.abs(voice).mean(1); e = lp(vm, 6, 1); gate = e > np.percentile(e[e > 0], 40) * .5
 vref = np.sqrt(np.mean(voice[gate] ** 2)); vpk = np.abs(voice).max()
 speech = np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
-def level(x, db): return x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
+def level(x, db): return x if not x.any() else x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
 music = level(music, -15) * (1 - .45 * speech)[:, None]
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]
 beds = beds * vref * (1 - .35 * speech)[:, None]

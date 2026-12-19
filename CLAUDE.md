@@ -232,5 +232,7 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 
 - No whooshes. Quiet effects. Every sound has a source on screen. No laughter.
 - One quiet sound per visible thing; do not repeat the same effect over and over.
+- Effects are built from recorded parts with earshot (as in the St Kilda Short), never computed tones or noise, and no hum
+  or buzz is ever held under a scene (the owner, December 19, 2026, on Hal: "so slop", "so annoying"). See `lessons.md`.
 - No square waves, bare high tones or bright noise bursts. Music changes with the story.
 - Processing never changes the length of a spoken line.

@@ -23,20 +23,30 @@ def audio(C, FPS):
     """One quiet sound per thing that visibly happens (the frames are the shot scripts', blender/hal/shot_*.py), a bed
     that changes with the story. No whooshes."""
     S = {k: v / FPS for k, v in C.items()}
+    # Recorded parts, made by earshot from script/hal-sfx.json into public/audio/hal/ (the owner on the first mix, December
+    # 19, 2026: "the sfx is bad so slop", "the sfx of the ring when he builds the city is so annoying": it was a mains hum
+    # held for nine seconds). An effect ends when its action ends; what lasts is a place (the beds), never a tone.
     effects = [
-        ("swell", 19, .1, 0.1, dict(dur=21 / FPS)),                         # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
-        ("pop", C["took"] - 3, .16, 0.0),                                   # the ring comes off his finger
-        ("buzz", C["rebuilt"] + 1, .13, 0.0, dict(dur=(C["cityout"] + 10 - C["rebuilt"]) / FPS)),  # the city of light stands, and hums, until it goes out
-        ("ping", C["bosses"] - 3, .12, 0.1),                               # the Guardian's image comes out of the ring
-        ("boom", C["fight"] - 21, .1, 0.0),                                # he pushes off the road (shot_coast: UP)
-        ("stamp", C["flew"] + 18, .12, -0.1),                               # he lands on Oa
-        ("impact", C["beat"] + 4, .28, 0.1),                               # his fist on the big man's jaw
-        ("boom", C["beat"] + 26, .13, 0.25),                              # the big man hits the floor
-        ("buzz", C["sent"] - 12, .1, 0.2, dict(dur=11 / FPS)),                # the fist of light draws itself before his fist, and goes
-        ("impact", C["sent"] - 1, .2, 0.1, dict(weight=.6)),               # the fist of light in the man's chest
-        ("swell", C["battery"] - 8, .17, 0.0, dict(dur=(C["monster"] + 2 - C["battery"]) / FPS)),  # the battery runs out into him
-        ("swell", C["locked"], .08, 0.0, dict(dur=28 / FPS)),              # the thing's strings come down onto him and lift his arms (shot_oa: STR0 .. PUP1)
+        ("lit", 19, .075, 0),                          # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
+        ("ring_off", C["took"] - 3, .1, 0, dict(dur=.3, lp=4500)),  # the ring comes off his finger
+        ("city_rise", C["rebuilt"] + 3, .16, 0),       # the city stands up out of the ground; then only the wind
+        ("lit_small", C["dad"] - 16, .07, 0),         # his father, out of a new beam
+        ("gutter", C["dry"], .07, 0),                 # the ring gutters
+        ("city_out", C["cityout"] - 6, .09, 0),       # the towers go out
+        ("lit_small", C["bosses"] - 3, .07, 0),       # the Guardian's image comes out of the ring
+        ("push_off", C["fight"] - 21, .12, 0, dict(lp=4000)),  # he pushes off the road (shot_coast: UP)
+        ("landing", C["flew"] + 18, .16, 0, dict(lp=5000)),    # he lands on Oa
+        ("punch_big", C["beat"] + 2, .34, 0),         # his fist on the big man's jaw
+        ("body_down", C["beat"] + 26, .2, 0),         # the big man hits the floor
+        ("lit_small", C["sent"] - 12, .08, 0),        # the fist of light draws itself before his fist
+        ("fist_hit", C["sent"] - 1, .26, 0),          # ... in the man's chest
+        ("drain", C["battery"] - 8, .18, 0, dict(dur=(C["monster"] - 6 - C["battery"] + 8) / FPS)),  # the battery runs out into him
+        ("monster", C["fear"] - 4, .15, 0),            # the thing comes out of the dark
+        ("strings", C["locked"], .06, 0, dict(dur=.8, lp=3000)),  # its strings pull tight and lift his arms
+        ("teeth", C["head"], .13, 0),                 # his own face turns into its face
     ]
+    beds = [("bed_crater", C["city"], C["fight"] - 4, -25, .6),    # wind over the hole where the city was
+            ("bed_battery", C["fight"] - 4, C["monster"] - 6, -26, 1.2)]  # the battery burns, until he drains it
 
     def section(t):
         if t < S["city"]: return (0.8, "drive", 0.45)      # the hook: the ring torn off
@@ -53,5 +63,5 @@ def audio(C, FPS):
         ([38, 45, 50, 53], S["fight"], S["monster"] - S["fight"], 900, .15, .26),
         ([37, 44, 49], S["monster"], S["end"] - S["monster"], 600, .3, .26),
     ]
-    return dict(effects=effects, section=section, pads=pads, growls=[(S["fear"], S["locked"] + 1.2)], bpm=94, fx_lowpass=6000, fx_peak=.5,
+    return dict(effects=effects, section=section, pads=pads, beds=beds, bpm=94, fx_lowpass=6000, fx_peak=.5,
                 wind=lambda t: 0.0, fire=False)

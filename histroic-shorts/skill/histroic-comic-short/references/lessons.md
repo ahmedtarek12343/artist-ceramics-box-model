@@ -439,3 +439,13 @@ ours: that his bang would bring the loaded roofs down.
 The voice: they asked for "ai voice of me using qwen" from a clip of their own (`out/voice/`, not in git).
 `scripts/qwen_vo.py <id>` (Qwen3-TTS 0.6B on the processor, about 9 s for each second of voice; pause a render first, the
 memory does not hold both), then `scripts/qwen_pick.py <id>` (keeps the take whose words are heard right), then `use_vo.py`.
+
+### Hal full render, the sound (December 19, 2026): "the sfx is bad so slop", "the sfx of the ring when he builds the city is so annoying"
+
+The city had a 60 Hz mains hum held for nine seconds, and every other effect was a computed tone or noise burst. So:
+- No hum, buzz or tone held under a scene, ever. A thing made of light sounds when it is made and when it goes out; in
+  between, only the place is heard (wind over the crater, the battery burning).
+- No computed effects. Effects are built from recorded parts with earshot, which made the sounds of the St Kilda Short
+  (the one they like): the list is `script/hal-sfx.json`, made with
+  `~/.venvs/earshot/Scripts/earshot.exe make --spec script/hal-sfx.json -o out/hal/sfx`, copied to `public/audio/<id>/`
+  and named in the video's `effects` and `beds`.

@@ -1,0 +1,37 @@
+{"sounds": [
+  {"name": "lit", "recipe": {"name": "ring_light", "says": "a ring's light catching, soft", "space": "room", "layers": [
+    {"sound": "fire/whoosh", "pitch": -4, "cut": [0, 1.0], "lowpass": 1800, "highpass": 90, "fade_in": 0.05, "fade_out": 0.5},
+    {"source": "sine", "hz": 62, "dur": 0.6, "gain": -10, "fade_in": 0.08, "decay": 0.3}]}},
+  {"name": "lit_small", "recipe": {"name": "ring_light_small", "says": "a small light catching, soft", "space": "room", "layers": [
+    {"sound": "fire/whoosh", "seed": 1, "cut": [0, 0.6], "lowpass": 1600, "highpass": 160, "fade_in": 0.04, "fade_out": 0.35}]}},
+  {"name": "city_rise", "recipe": {"name": "city_rise", "says": "a city standing up out of the ground", "space": "hall", "layers": [
+    {"sound": "thunder/roll", "pitch": -3, "cut": [0, 2.6], "lowpass": 420, "fade_in": 0.5, "fade_out": 1.0},
+    {"sound": "break/rock", "pitch": -9, "at": 0.15, "gain": -7, "lowpass": 1100, "fade_out": 0.5},
+    {"sound": "break/rock", "seed": 1, "pitch": -12, "at": 0.85, "gain": -8, "lowpass": 900, "fade_out": 0.5},
+    {"sound": "land/heavy", "pitch": -6, "at": 1.55, "gain": -5, "lowpass": 700}]}},
+  {"name": "city_out", "recipe": {"name": "city_out", "says": "the light of a city going out", "space": "hall", "layers": [
+    {"sound": "fall/air", "pitch": -5, "lowpass": [1500, 250], "fade_out": 0.6},
+    {"sound": "thunder/roll", "seed": 1, "pitch": -5, "cut": [0, 1.6], "gain": -8, "lowpass": 250, "fade_in": 0.1, "fade_out": 0.9}]}},
+  {"name": "gutter", "recipe": {"name": "gutter", "says": "a flame running out", "layers": [
+    {"sound": "fire/small", "cut": [0, 1.0], "lowpass": 2200, "fade_in": 0.05, "fade_out": 0.7}]}},
+  {"name": "ring_off", "sound": "coin/flip", "want": "a ring pulled off"},
+  {"name": "push_off", "sound": "step/gravel", "want": "a footstep on gravel", "events": 1},
+  {"name": "landing", "sound": "land/concrete", "want": "someone landing a jump on concrete"},
+  {"name": "punch_big", "recipe": {"name": "punch_big", "says": "a heavy punch on a big man", "space": "room", "layers": [
+    {"sound": "punch/body", "pitch": -3}, {"sound": "land/heavy", "gain": -8, "lowpass": 500, "at": 0.01}]}},
+  {"name": "body_down", "recipe": {"name": "body_down", "says": "a big man hitting a stone floor", "space": "hall", "layers": [
+    {"sound": "land/heavy"}, {"sound": "land/concrete", "pitch": -4, "gain": -6, "at": 0.03}, {"sound": "cloth/rustle", "gain": -14, "at": 0.06}]}},
+  {"name": "fist_hit", "recipe": {"name": "fist_hit", "says": "a fist of light in a man's chest", "space": "room", "layers": [
+    {"sound": "punch/body", "seed": 1, "pitch": -5}, {"sound": "fire/whoosh", "seed": 2, "cut": [0, 0.5], "gain": -10, "lowpass": 1500, "fade_out": 0.3}]}},
+  {"name": "drain", "recipe": {"name": "drain", "says": "a great fire drawn out and gone", "space": "hall", "layers": [
+    {"sound": "fire/large", "dur": 2.6, "pitch": -5, "lowpass": [500, 1800], "fade_in": 0.9, "fade_out": 0.25},
+    {"sound": "rumble/quake", "dur": 2.6, "gain": -6, "lowpass": 200, "fade_in": 1.2, "fade_out": 0.4}]}},
+  {"name": "monster", "recipe": {"name": "monster", "says": "a huge creature growling, low", "space": "hall", "layers": [
+    {"sound": "lion/roar", "pitch": -9, "cut": [0, 2.4], "lowpass": 2200, "fade_in": 0.15, "fade_out": 0.9},
+    {"sound": "snore/person", "pitch": -10, "cut": [0, 2.0], "gain": -8, "lowpass": 1200, "fade_in": 0.2, "fade_out": 0.6}]}},
+  {"name": "strings", "sound": "door/creak", "want": "a rope creaking tight", "dur": 0.9},
+  {"name": "teeth", "recipe": {"name": "teeth", "says": "a short close growl", "space": "booth", "layers": [
+    {"sound": "lion/roar", "seed": 1, "pitch": -6, "cut": [0, 1.1], "lowpass": 1600, "fade_in": 0.08, "fade_out": 0.5}]}},
+  {"name": "bed_crater", "sound": "wind/open", "want": "wind blowing over open land, 24 seconds"},
+  {"name": "bed_battery", "sound": "fire/large", "want": "a large fire, 12 seconds", "dur": 12}
+]}
