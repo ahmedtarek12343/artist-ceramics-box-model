@@ -29,7 +29,7 @@ def audio(C, FPS):
     effects = [
         ("lit", 19, .075, 0),                          # the hand of light draws itself round the man (shot_oa: THROW + 5 .. CATCH)
         ("ring_off", C["took"] - 3, .1, 0, dict(dur=.3, lp=4500)),  # the ring comes off his finger
-        ("city_rise", C["rebuilt"] + 3, .16, 0),       # the city stands up out of the ground; then only the wind
+        ("city_rise", C["rebuilt"] + 3, .11, 0),       # the city stands up out of the ground; then only the wind
         ("lit_small", C["dad"] - 16, .07, 0),         # his father, out of a new beam
         ("gutter", C["dry"], .07, 0),                 # the ring gutters
         ("city_out", C["cityout"] - 6, .09, 0),       # the towers go out
@@ -45,8 +45,8 @@ def audio(C, FPS):
         ("strings", C["locked"], .06, 0, dict(dur=.8, lp=3000)),  # its strings pull tight and lift his arms
         ("teeth", C["head"], .13, 0),                 # his own face turns into its face
     ]
-    beds = [("bed_crater", C["city"], C["fight"] - 4, -25, .6),    # wind over the hole where the city was
-            ("bed_battery", C["fight"] - 4, C["monster"] - 6, -26, 1.2)]  # the battery burns, until he drains it
+    # no wind over the crater: its gusts (17 dB up and down) were the "weird noises ... so apparent at 0:15"
+    beds = [("bed_battery", C["fight"] - 4, C["monster"] - 6, -26, 1.2)]  # the battery burns, until he drains it
 
     def section(t):
         if t < S["city"]: return (0.8, "drive", 0.45)      # the hook: the ring torn off

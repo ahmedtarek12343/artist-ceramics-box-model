@@ -444,7 +444,10 @@ memory does not hold both), then `scripts/qwen_pick.py <id>` (keeps the take who
 
 The city had a 60 Hz mains hum held for nine seconds, and every other effect was a computed tone or noise burst. So:
 - No hum, buzz or tone held under a scene, ever. A thing made of light sounds when it is made and when it goes out; in
-  between, only the place is heard (wind over the crater, the battery burning).
+  between, nothing but the voice and the music.
+- The next version had wind over the crater: "there are weird noises when he went to see his city and its so apparent at
+  0:15". Its gusts went 17 dB up and down and came out where the voice pauses. No wind bed; any bed stays steady and
+  well under the music (measure it every half second, also in the pauses), or it is left out.
 - No computed effects. Effects are built from recorded parts with earshot, which made the sounds of the St Kilda Short
   (the one they like): the list is `script/hal-sfx.json`, made with
   `~/.venvs/earshot/Scripts/earshot.exe make --spec script/hal-sfx.json -o out/hal/sfx`, copied to `public/audio/<id>/`
