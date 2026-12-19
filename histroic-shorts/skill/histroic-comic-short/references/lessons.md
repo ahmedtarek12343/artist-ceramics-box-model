@@ -452,3 +452,4 @@ The city had a 60 Hz mains hum held for nine seconds, and every other effect was
   (the one they like): the list is `script/hal-sfx.json`, made with
   `~/.venvs/earshot/Scripts/earshot.exe make --spec script/hal-sfx.json -o out/hal/sfx`, copied to `public/audio/<id>/`
   and named in the video's `effects` and `beds`.
+- Check every new sound for a held tone (a whistle) before it goes in: the first "city goes out" had 400 Hz through 89% of it.
