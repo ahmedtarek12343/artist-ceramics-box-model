@@ -1,0 +1,360 @@
+# A street in Pompeii on the afternoon of the eruption: basalt paving with its stepping stones, raised pavements, plaster
+# houses and shops under tiled roofs that are loading up with pumice, the town gate, Vesuvius and its column behind.
+# Blender axes (x, y, up), metres. The road runs along +Y to the mountain; house fronts stand at x = -WALL and +WALL.
+# Colours: sun ochre, chalk white, sea blue and dark basalt. Red is the Flash's: it is kept OFF the set.
+import math, random
+import bpy, bmesh
+from mathutils import Matrix, Vector, noise
+import kit
+
+ROAD, WALL, Y0, Y1 = 2.3, 3.9, -9.0, 34.0   # half the roadway, the house fronts, the two ends of the street
+KERB = 0.26                                  # how high the pavements stand over the road
+GATE_Y = 36.5
+HOUSES = []                                  # (side, y0, y1, eaves height): what a shot needs to bring a roof down
+
+
+def bx(x, y, z, w, d, h, m, yaw=0.0, tilt=0.0, roll=0.0, bevel=0.02, name="st", parent=None):
+    """A box by its middle: w across (x), d along the street (y), h up."""
+    return kit.box((x, z, -y), (w, h, d), m, rot=(tilt, yaw, roll), bevel=bevel, name=name, parent=parent)
+
+
+def painted(name, rough=0.95):
+    """A material whose colour is painted on the mesh's own points (for the far things: rock, vines, ash)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    at = N.new("ShaderNodeAttribute")
+    at.attribute_name = "Col"
+    b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    L.new(at.outputs["Color"], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = rough
+    return m
+
+
+def mixc(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return [x + (y - x) * t for x, y in zip(kit.hexc(a) if isinstance(a, str) else a, kit.hexc(b) if isinstance(b, str) else b)]
+
+
+def obj(name, bm, m, smooth=False):
+    me = bpy.data.meshes.new(name)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(me)
+    bm.free()
+    me.materials.append(m)
+    for p in me.polygons:
+        p.use_smooth = smooth
+    o = bpy.data.objects.new(name, me)
+    kit._link(o, None)
+    return o
+
+
+def paving(M):
+    """The road: big dark stones fitted together, each its own height, the seams between them deep."""
+    bm = bmesh.new()
+    R = kit.rnd
+    rows, cols = int((Y1 + 14 - Y0) / 0.62), 7
+
+    def pt(i, j):
+        x = -ROAD + 2 * ROAD * i / cols
+        if 0 < i < cols:
+            x += 0.5 * (R(f"px{i},{j}") - 0.5) + (0.18 if j % 2 else -0.18)
+        return Vector((x, Y0 - 6 + 0.62 * j + 0.42 * (R(f"py{i},{j}") - 0.5), 0))
+
+    for j in range(rows + 7):
+        for i in range(cols):
+            c = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)]
+            mid = sum(c, Vector()) / 4
+            z = 0.02 + 0.035 * R(f"pz{i},{j}") - 0.03 * (abs(abs(mid.x) - 0.75) < 0.3)  # worn low where the carts run
+            ring = lambda k, zz: [bm.verts.new(mid + (p - mid) * k + Vector((0, 0, zz))) for p in c]
+            a, b, t = ring(0.965, -0.12), ring(0.95, z - 0.03), ring(0.86, z)
+            bm.faces.new(t)
+            for lo, hi in ((a, b), (b, t)):
+                for k in range(4):
+                    bm.faces.new((lo[k], lo[(k + 1) % 4], hi[(k + 1) % 4], hi[k]))
+    obj("ground-paving", bm, M["basalt"])
+    bx(0, (Y0 + Y1) / 2, -0.12, 2 * ROAD + 0.2, Y1 - Y0 + 30, 0.1, M["seam"], bevel=0, name="ground-bed")
+
+
+def stones(name, n, spot, size, m, seed="s", squash=0.75):
+    """Loose pumice: n rough lumps in one mesh. spot(i, R) -> where (or None), size (smallest, biggest)."""
+    bm = bmesh.new()
+    for i in range(n):
+        rs = {}
+        g = random.Random(f"{seed}/{i}")  # (kit.rnd gives near numbers for near names: the stones stood in rows)
+        R = lambda k: rs.setdefault(k, g.random())
+        p = spot(i, R)
+        if p is None:
+            continue
+        s = size[0] + (size[1] - size[0]) * R("s") ** 2.2
+        mt = Matrix.Translation(p) @ Matrix.Rotation(R("a") * 6.28, 4, "Z") @ Matrix.Rotation(R("b") * 1.2, 4, "X") @ Matrix.Diagonal((s, s * (0.7 + 0.4 * R("w")), s * squash, 1))
+        for k, q in enumerate(bmesh.ops.create_icosphere(bm, subdivisions=2 if s > 0.11 else 1, radius=0.5, matrix=mt)["verts"]):
+            q.co += (q.co - p) * 0.35 * (R(f"v{k}") - 0.5)
+    return obj(name, bm, m)
+
+
+def roof(i, sx, y0, y1, z, M, depth=6.0, load=0.32, over=0.55):
+    """A tiled roof that slopes down to the street: flat tiles with round ones over every joint, and the fallen pumice
+    lying on it (its own objects, "load{i}" and "loadstones{i}": they go down with the roof)."""
+    rise = depth * 0.36
+    run = depth + over
+    ang = math.atan2(rise, depth)
+    xe = sx * (WALL - over)  # the eaves hang over the pavement
+    up = lambda t, lift=0.0: (xe + sx * run * t, z - over * 0.36 + (rise + over * 0.36) * t + lift)
+    bm = bmesh.new()
+    (x0, z0), (x1, z1) = up(0), up(1)
+    b = [bm.verts.new(v) for v in ((x0, y0, z0 - 0.1), (x0, y1, z0 - 0.1), (x1, y1, z1 - 0.1), (x1, y0, z1 - 0.1), (x0, y0, z0), (x0, y1, z0), (x1, y1, z1), (x1, y0, z1))]
+    for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+        bm.faces.new([b[k] for k in q])
+    n = max(6, int((y1 - y0) / 0.36))
+    prof = [(math.cos(a), math.sin(a)) for a in (0.0, 0.7, 1.57, 2.44, 3.14)]
+    for k in range(n + 1):  # the round tiles, in overlapping lengths
+        yc = y0 + (y1 - y0) * k / n
+        for s in range(7):
+            (xa, za), (xb, zb) = up(s / 7), up((s + 1.08) / 7 if s < 6 else 1.0)
+            ra, rb = 0.095, 0.075
+            A = [bm.verts.new((xa - sx * rz * ra * math.sin(ang), yc + ry * ra, za + rz * ra + 0.01)) for ry, rz in prof]
+            B = [bm.verts.new((xb - sx * rz * rb * math.sin(ang), yc + ry * rb, zb + rz * rb)) for ry, rz in prof]
+            for q in range(4):
+                bm.faces.new((A[q], A[q + 1], B[q + 1], B[q]))
+            bm.faces.new(A)
+    obj(f"roof{i}", bm, M["tile"])
+    ba = bmesh.new()  # the pumice: a lumpy blanket, thickest in the middle of the roof
+    ny, nx = int((y1 - y0) / 0.22), 22
+    V = []
+    for a in range(nx + 1):
+        row = []
+        for c in range(ny + 1):
+            t, yy = a / nx, y0 + (y1 - y0) * c / ny
+            e = min(1.0, 5 * min(t + 0.04, 1.04 - t), 4.0 * min(c / ny + 0.03, 1.03 - c / ny))
+            lump = 0.55 + 0.35 * noise.noise(Vector((t * 5 + i * 7, yy * 0.9, 0))) + 0.22 * noise.noise(Vector((t * 17, yy * 3.1, i)))
+            x, zz = up(t, load * e * lump + 0.02)
+            row.append(ba.verts.new((x, yy, zz)))
+        V.append(row)
+    for a in range(nx):
+        for c in range(ny):
+            ba.faces.new((V[a][c], V[a + 1][c], V[a + 1][c + 1], V[a][c + 1]))
+    obj(f"load{i}", ba, M["pumice"], smooth=True)
+
+    def spot(k, R):
+        x, zz = up(R("t") ** 1.3, load * 0.6)
+        return Vector((x, y0 + 0.15 + (y1 - y0 - 0.3) * R("y"), zz))
+    stones(f"loadstones{i}", int(26 * (y1 - y0)), spot, (0.06, 0.3), M["pumice"], seed=f"rl{i}")
+    for k in range(5):  # the beam ends under the eaves
+        bx(sx * (WALL - 0.2), y0 + (y1 - y0) * (k + 0.5) / 5, z - 0.18, 0.75, 0.12, 0.14, M["wood"], bevel=0.015, name="beam")
+
+
+AMPHORA = [(0.0, 0.0), (0.05, 0.02), (0.14, 0.22), (0.2, 0.5), (0.2, 0.66), (0.1, 0.8), (0.06, 0.95), (0.085, 1.0), (0.06, 1.0)]
+
+
+def house(i, sx, y0, y1, h, wall, dado, kind, M, load=0.32):
+    """One front: plaster with a painted band at the bottom, a door or a shop, small high windows, its roof."""
+    yc, w = (y0 + y1) / 2, y1 - y0
+    xw = sx * (WALL + 3.0)
+    f = lambda y, z, d, hh, m, t=0.06, name="front": bx(sx * (WALL - t / 2 + 0.01), y, z, t, d, hh, m, bevel=0.012, name=name)  # a thing on the front
+    off = (i % 3 - 1) * w * 0.2
+    op0, op1 = (yc - 1.35, yc + 1.35) if kind == "shop" else (yc - 0.62 + off, yc + 0.62 + off)
+    om = (op0 + op1) / 2
+    oh = 2.45 if kind == "shop" else 2.35
+    for a, b, z0, z1 in ((y0, op0, 0, h), (op1, y1, 0, h), (op0, op1, KERB + oh, h)):  # the wall round its opening
+        bx(xw, (a + b) / 2, (z0 + z1) / 2, 6.0, b - a, z1 - z0, wall, bevel=0.02, name="wall")
+    bx(sx * (WALL + 3.1), om, KERB + oh / 2, 4.6, op1 - op0 + 0.1, oh, M["dark"], bevel=0, name="inside")
+    for a, b in ((y0, op0), (op1, y1)):
+        f((a + b) / 2, KERB + 0.55, b - a, 1.1, dado)
+        f((a + b) / 2, KERB + 1.13, b - a, 0.07, M["chalk"], 0.08)
+    if kind == "shop":  # a food counter with its jars sunk in, an awning over it
+        bx(sx * (WALL + 0.32), yc - 0.45, KERB + 0.48, 0.62, 1.7, 0.96, M["counter"], bevel=0.04, name="counter")
+        bx(sx * (WALL + 0.32), yc - 0.45, KERB + 0.99, 0.74, 1.82, 0.08, M["marble"], bevel=0.02, name="counter-top")
+        for k in range(3):
+            kit.lathe((sx * (WALL + 0.32), KERB + 1.02, -(yc - 1.0 + 0.55 * k)), [(0.19, 0.0), (0.21, 0.06), (0.15, 0.07), (0.13, -0.05), (0.0, -0.06)], M["clay"], seg=24, name="jar")
+        aw = M["cloth"][i % len(M["cloth"])]
+        for k in range(8):  # striped cloth, sagging
+            u = (k + 0.5) / 8
+            bx(sx * (WALL - 0.62), yc - 1.5 + 3.0 * u, KERB + 2.5 - 0.05 * math.sin(math.pi * u), 1.35, 0.379, 0.03, aw if k % 2 else M["chalk"], roll=sx * 0.2, bevel=0.005, name="awning")
+        for s in (-1.48, 1.48):
+            kit.cyl((sx * (WALL - 1.22), KERB + 1.18, -(yc + s)), 0.035, 2.36, M["wood"], seg=8, name="awning-pole")
+    else:  # a double door in its frame
+        for s in (-1, 1):
+            bx(sx * (WALL + 0.12), om + s * 0.31, KERB + 1.12, 0.07, 0.58, 2.2, M["door"], bevel=0.02, name="door")
+            for k in range(3):
+                bx(sx * (WALL + 0.07), om + s * 0.31, KERB + 0.45 + 0.68 * k, 0.04, 0.4, 0.5, M["wood"], bevel=0.02, name="door-panel")
+            f(om + s * 0.72, KERB + 1.2, 0.2, 2.4, M["stone"], 0.14, "door-frame")
+        f(om, KERB + 2.48, 1.8, 0.2, M["stone"], 0.18, "lintel")
+    nw = 2 if w > 5 else 1
+    for k in range(nw):  # small windows up high with bars
+        yy, zz = y0 + w * (k + 0.5) / nw, h - 0.85
+        f(yy, zz, 0.62, 0.72, M["dark"], 0.03, "window")
+        for s in (-1, 1):
+            f(yy + s * 0.36, zz, 0.1, 0.86, M["stone"], 0.1, "window-frame")
+            f(yy, zz + s * 0.4, 0.86, 0.1, M["stone"], 0.12, "window-frame")
+        for s in (-0.15, 0.0, 0.15):
+            f(yy + s, zz, 0.035, 0.7, M["wood"], 0.07, "window-bar")
+    if kind == "balcony":  # an upper floor with a wooden balcony over the pavement
+        bx(sx * (WALL - 0.5), yc, 2.95, 1.05, w * 0.7, 0.14, M["wood"], bevel=0.02, name="balcony")
+        for k in range(int(w * 0.7 / 0.28)):
+            bx(sx * (WALL - 0.98), yc - w * 0.35 + 0.14 + 0.28 * k, 3.4, 0.05, 0.06, 0.8, M["wood"], bevel=0.01, name="balcony-post")
+        bx(sx * (WALL - 0.98), yc, 3.84, 0.1, w * 0.7, 0.08, M["wood"], bevel=0.02, name="balcony-rail")
+    roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
+    HOUSES.append((sx, y0, y1, h))
+
+
+def vesuvius(top=118.0, dist=330.0):
+    """The mountain as it was: one tall cone, vineyards low, bare rock high, its head gone into the column."""
+    at = Vector((-18.0, dist, -6.0))
+    bm = bmesh.new()
+    nr, na = 60, 220
+    V = []
+    col = bm.verts.layers.float_color.new("Col")
+    for r in range(nr + 1):
+        t = r / nr
+        rad, h = 9 + 265 * t ** 1.25, top * (1 - t) ** 1.55
+        row = []
+        for a in range(na):
+            th = 2 * math.pi * a / na
+            p = Vector((math.cos(th) * rad, math.sin(th) * rad, 0))
+            gully = 0.5 + 0.5 * math.sin(th * 17 + 2.5 * noise.noise(Vector((math.cos(th) * 3, math.sin(th) * 3, t * 2))))
+            v = bm.verts.new(at + p + Vector((0, 0, h * (1 - 0.16 * gully * (0.25 + t)) + 6.0 * noise.noise(p * 0.03) * min(1, 3 * t) + 2.2 * noise.noise(p * 0.11))))
+            n1, n2 = noise.noise(p * 0.05), noise.noise(p * 0.16)
+            rock = mixc("#453C38", "#8C7458", 0.5 + n2 - 0.5 * gully)                   # bare rock near the top, dark in the gullies
+            green = mixc("#37482C", "#7E7C3A", 0.5 + 0.9 * n1 + 0.5 * n2)                # vineyards and fields lower down
+            c = mixc(rock, green, (t - 0.34 + 0.22 * n1 + 0.1 * n2) / 0.12)
+            v[col] = mixc(c, "#B8AC9C", (0.16 - t + 0.05 * n2) / 0.08)                   # fresh ash round the mouth
+            row.append(v)
+        V.append(row)
+    for r in range(nr):
+        for a in range(na):
+            bm.faces.new((V[r][a], V[r + 1][a], V[r + 1][(a + 1) % na], V[r][(a + 1) % na]))
+    obj("far-vesuvius", bm, painted("po-slope"), smooth=True)
+    return at + Vector((0, 0, top * 0.97))
+
+
+def puffs(name, blobs, seed):
+    """Boiling ash: each (centre, radius) a lump covered in smaller lumps, all one mesh."""
+    bm = bmesh.new()
+    col = bm.verts.layers.float_color.new("Col")
+    for i, (c, r) in enumerate(blobs):
+        for q in bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r, matrix=Matrix.Translation(c))["verts"]:
+            n = (q.co - c).normalized()
+            s = q.co * (1.6 / r) + Vector((seed * 3.7, i * 1.3, 0))
+            # round lumps with sharp creases between them: a cauliflower
+            d1, d2 = noise.voronoi(s)[0][0], noise.voronoi(s * 2.3)[0][0]
+            q.co += n * r * (0.34 * (0.6 - d1) + 0.14 * (0.5 - d2))
+            q[col] = mixc("#8F827A", "#262228", 1.0 * d1 + 0.6 * d2 - 0.12 - 0.3 * n.z)  # dark in the creases, dusty on top
+    return obj(name, bm, painted(name), smooth=True)
+
+
+def column(foot):
+    """The eruption: a stem straight up out of the mountain, then a flat crown that spreads over the town (the "pine
+    tree" in Pliny's letter)."""
+    R = lambda k: kit.rnd("co" + k)
+    b = []
+    for i in range(30):
+        t = i / 29
+        rad = 13 + 17 * t ** 1.6 + 5 * math.exp(-t * 18)
+        for k in range(2):
+            a = math.pi * k + i * 1.13
+            b.append((foot + Vector((math.cos(a) * rad * 0.55, math.sin(a) * rad * 0.55, -4 + 205 * t)), rad * (0.8 + 0.35 * R(f"s{i}{k}"))))
+    for i in range(66):  # the crown, leaning toward us (the wind blew south-east, over Pompeii)
+        a, d = R(f"a{i}") * 6.283, R(f"d{i}") ** 0.6
+        b.append((foot + Vector((math.cos(a) * 190 * d, -60 + math.sin(a) * 205 * d, 205 + 26 * (1 - d) + 12 * R(f"z{i}"))), 28 + 24 * R(f"r{i}") * (1.2 - 0.5 * d)))
+    return puffs("far-column", b, 1)
+
+
+def materials():
+    mt = kit.mat
+    return dict(
+        basalt=mt("po-basalt", "#85807C", rough=0.6, noise=0.4, bump=0.5, scale=1.3), seam=mt("po-seam", "#4A443E", rough=0.95),
+        kerb=mt("po-kerb", "#8E8778", rough=0.85, noise=0.35, bump=0.5, scale=1.4), path=mt("po-path", "#B09C7C", rough=0.92, noise=0.3, bump=0.4, scale=1.1),
+        ochre=mt("po-ochre", "#D9A048", rough=0.9, noise=0.28, bump=0.25, scale=0.8), cream=mt("po-cream", "#E6D6B4", rough=0.9, noise=0.25, bump=0.25, scale=0.7),
+        chalk=mt("po-chalk", "#EFE9DA", rough=0.9, noise=0.15, scale=1.2), sea=mt("po-sea", "#3F7F8C", rough=0.85, noise=0.3, bump=0.2, scale=0.9),
+        umber=mt("po-umber", "#6A4A34", rough=0.88, noise=0.3, bump=0.2, scale=1.0), slate=mt("po-slate", "#3C4658", rough=0.85, noise=0.25, scale=1.0),
+        tile=mt("po-tile", "#B0714A", rough=0.85, noise=0.4, bump=0.3, scale=1.6), pumice=mt("po-pumice", "#CFC8BA", rough=0.95, noise=0.35, bump=0.8, scale=5.0),
+        wood=mt("po-wood", "#5E4028", rough=0.8, noise=0.35, bump=0.3, scale=3.0), door=mt("po-door", "#2F6066", rough=0.7, noise=0.25, bump=0.2, scale=2.0),
+        stone=mt("po-stone", "#BDB39C", rough=0.85, noise=0.25, bump=0.3, scale=2.0), dark=mt("po-dark", "#15110F", rough=0.9),
+        counter=mt("po-counter", "#C98B3C", rough=0.8, noise=0.3, scale=2.0), marble=mt("po-marble", "#E8E4DA", rough=0.35, noise=0.2, scale=2.5),
+        clay=mt("po-clay", "#A8623C", rough=0.75, noise=0.25, bump=0.15, scale=4.0), field=mt("po-field", "#8C8658", rough=0.95, noise=0.4, bump=0.3, scale=0.06),
+        cloth=[mt("po-cloth-a", "#2F7F93", rough=0.95), mt("po-cloth-b", "#C88A2C", rough=0.95), mt("po-cloth-c", "#4C5C86", rough=0.95)])
+
+
+PLAN = [  # side, then each house: length along the street, eaves height, wall, dado, what it is, pumice on it
+    (-1, [(6.2, 4.4, "cream", "slate", "door", 0.30), (5.4, 3.7, "ochre", "umber", "shop", 0.40), (6.6, 5.3, "cream", "sea", "balcony", 0.34), (5.2, 4.0, "ochre", "slate", "door", 0.42),
+          (6.0, 4.8, "cream", "umber", "shop", 0.36), (6.4, 4.2, "ochre", "sea", "door", 0.4), (6.0, 5.0, "cream", "slate", "door", 0.36)]),
+    (1, [(5.6, 3.9, "ochre", "sea", "shop", 0.38), (6.4, 5.0, "cream", "umber", "door", 0.34), (5.6, 4.1, "ochre", "slate", "door", 0.44), (6.8, 5.4, "cream", "sea", "balcony", 0.32),
+         (5.2, 3.8, "ochre", "umber", "shop", 0.42), (6.2, 4.9, "cream", "slate", "door", 0.36), (6.0, 4.3, "ochre", "sea", "door", 0.4)])]
+
+
+def build(when="day"):
+    M = materials()
+    HOUSES.clear()
+    paving(M)
+    for sx in (-1, 1):  # the pavements and their kerb stones
+        bx(sx * ((ROAD + WALL) / 2 + 0.1), (Y0 + Y1) / 2, KERB / 2 - 0.06, WALL - ROAD - 0.1, Y1 - Y0 + 6, KERB + 0.1, M["path"], name="ground-path")
+        y, k = Y0 - 3, 0
+        while y < Y1 + 3:
+            L = 0.8 + 0.7 * kit.rnd(f"kb{sx}{k}")
+            bx(sx * (ROAD + 0.14), y + L / 2, KERB / 2, 0.3, L - 0.03, KERB + 0.06 + 0.04 * kit.rnd(f"kh{sx}{k}"), M["kerb"], bevel=0.04, name="ground-kerb")
+            y, k = y + L, k + 1
+    for sy in (3.0, 17.5):  # the stepping stones people crossed on, gaps left for cart wheels
+        for x in (-1.45, 0.0, 1.45):
+            bx(x, sy, 0.13, 0.72, 0.44, 0.3, M["kerb"], yaw=0.1 * x, bevel=0.1, name="ground-step")
+    n = 0
+    for sx, row in PLAN:
+        y = Y0
+        for L, h, wall, dado, kind, load in row:
+            house(n, sx, y, y + L, h, M[wall], M[dado], kind, M, load)
+            y, n = y + L + 0.06, n + 1
+    # the gate at the end: two doors for people, a tall arch for carts
+    for x, w in ((-3.4, 1.6), (3.4, 1.6), (-1.75, 0.7), (1.75, 0.7)):
+        bx(x, GATE_Y, 2.4, w, 2.4, 4.8, M["stone"], bevel=0.05, name="gate")
+    bx(0, GATE_Y, 5.2, 8.6, 2.4, 1.0, M["stone"], bevel=0.05, name="gate-top")
+    bx(0, GATE_Y, 5.8, 9.0, 2.7, 0.24, M["kerb"], bevel=0.04, name="gate-cornice")
+    for k in range(9):
+        a = math.pi * (k + 0.5) / 9
+        bx(1.5 * math.cos(a), GATE_Y, 3.5 + 1.25 * math.sin(a), 0.5, 2.46, 0.34, M["kerb"], roll=a - math.pi / 2, bevel=0.03, name="gate-arch")
+    for s in (-1, 1):
+        bx(s * 14, GATE_Y, 2.3, 19, 1.6, 4.6, M["stone"], bevel=0.05, name="town-wall")
+    bx(0, 190, -0.5, 900, 310, 0.6, M["field"], bevel=0, name="ground-field")
+    # the life of the street: a fountain, jars, a cart left standing
+    bx(2.75, 8.6, 0.62, 1.0, 1.5, 0.72, M["kerb"], bevel=0.06, name="fountain")
+    bx(2.75, 8.6, 0.96, 0.74, 1.22, 0.08, M["sea"], bevel=0.0, name="fountain-water")
+    bx(3.2, 8.6, 1.15, 0.3, 0.5, 1.1, M["stone"], bevel=0.05, name="fountain-post")
+    for x, y, ln in ((-3.5, 2.0, 0.12), (-3.45, 2.5, 0.16), (-3.55, 1.55, 0.1), (3.5, -4.0, -0.12), (3.52, -4.5, -0.15), (-3.5, 14.0, 0.14), (3.5, 19.5, -0.14)):
+        kit.lathe((x, KERB, -y), AMPHORA, M["clay"], seg=20, name="amphora", rot=(0, 0, ln))
+    cx, cy = -1.2, 21.0
+    bx(cx, cy, 0.95, 1.35, 2.3, 0.12, M["wood"], bevel=0.02, name="cart")
+    for s in (-1, 1):
+        bx(cx + s * 0.66, cy, 1.2, 0.07, 2.3, 0.42, M["wood"], bevel=0.02, name="cart-side")
+        kit.cyl((cx + s * 0.8, 0.62, -cy), 0.6, 0.1, M["wood"], rot=(0, 0, math.pi / 2), seg=22, name="cart-wheel", bevel=0.02)
+
+    def lie(k, R):  # what has come down so far: drifts against the kerbs, stones all over the road
+        x = (1 if R("x") > 0.5 else -1) * (ROAD - 0.05 - 0.5 * R("u") ** 2) if R("k") < 0.6 else (R("x") - 0.5) * 2 * (WALL - 0.15)
+        return Vector((x, Y0 + (Y1 - Y0) * R("y"), (KERB if abs(x) > ROAD else 0.03) + 0.03))
+    stones("ground-pumice", 2600, lie, (0.03, 0.16), M["pumice"], seed="lie")
+    foot = vesuvius()
+    column(foot)
+    if when != "day":  # embers in the mouth of the mountain light the foot of the column
+        for dx, dz, e in ((-26, 8, 5.0e5), (24, 26, 3.2e5)):
+            kit.light("POINT", (foot.x + dx, foot.z + dz, -(foot.y - 42)), "#FF8A3C", e, size=12, name="ember-light", shadow=False)
+    sky_light(when)
+    return M
+
+
+def sky_light(when):
+    if when == "day":  # about two in the afternoon: the sun still reaches the street under the edge of the ash
+        sd = (0.5, 0.66, 0.56)  # three.js axes: from the right, behind the camera
+        kit.sky("#FFD890", "#E0B878", "#4E7088", strength=0.95, sun_dir=sd, sun_col="#FFE8BE", glow=0.3)
+        kit.sun(tuple(-v for v in sd), "#FFDDA8", 7.0, angle=1.2)
+        kit.sun((0.7, -0.3, 0.6), "#92AEDC", 1.3, angle=8.0, shadow=False)
+        kit.haze((0, 40, -190), (700, 100, 330), "#E8CC9C", 0.0007, anis=0.4)
+    else:  # before dawn: moonlight, lamps in the hands of the people
+        sd = (-0.5, 0.55, -0.6)
+        kit.sky("#6A6288", "#3C4670", "#1A2038", strength=1.5, sun_dir=sd, sun_col="#8FA8E0", glow=0.1)
+        kit.sun(tuple(-v for v in sd), "#9AB0F0", 3.2, angle=2.5)
+        kit.haze((0, 40, -190), (700, 100, 330), "#4A4660", 0.001, anis=0.4)
+        flame = kit.emissive("po-flame", "#FFC060", 9.0)
+        for sx, y in ((-1, -1.2), (1, 2.4), (-1, 6.0), (1, 11.5), (-1, 15.5), (1, 22.0), (-1, 27.0)):  # oil lamps on brackets by the doors
+            x = sx * (WALL - 0.42)
+            bx(sx * (WALL - 0.2), y, 2.36, 0.44, 0.05, 0.05, bpy.data.materials["po-wood"], bevel=0.01, name="lamp-arm")
+            kit.lathe((x, 2.1, -y), [(0.0, 0.0), (0.09, 0.01), (0.13, 0.06), (0.1, 0.11), (0.0, 0.12)], bpy.data.materials["po-clay"], seg=20, name="lamp")
+            kit.lathe((x, 2.21, -y), [(0.0, 0.0), (0.035, 0.03), (0.028, 0.08), (0.0, 0.15)], flame, seg=12, name="lamp-flame")
+            kit.light("POINT", (x - sx * 0.1, 2.32, -y), "#FF9C48", 170, size=0.12, name="lamp-light")
