@@ -15,6 +15,7 @@ C, FPS = T["cues"], T["fps"]
 FADE = 8
 SHOTS = [("a", "oa", 0, C["city"] + 2), ("b", "coast", C["city"] + 2 - FADE, C["fight"]), ("c", "oa", C["fight"] - FADE, C["end"])]
 W, H = 1080, 1920
+MIX = os.path.join(ROOT, "public", "audio", "hal", "mix.wav")
 FONT = os.path.join(ROOT, "public", "fonts", "bangers.woff2")
 GOLD, WHITE = (255, 206, 58), (255, 255, 255)
 
@@ -98,7 +99,7 @@ def caption(img, t):
 def main():
     d, out = sys.argv[1], sys.argv[2]
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
-    mix = os.path.join(ROOT, "public", "audio", "hal", "mix.wav")
+    mix = MIX
     n = C["end"]  # the mix is exactly this long; the frame after the last one is frame 0 (the loop)
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
                            "-i", mix, "-c:v", "libx264", "-crf", sys.argv[sys.argv.index("--crf") + 1] if "--crf" in sys.argv else "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",

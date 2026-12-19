@@ -1,0 +1,33 @@
+{"sounds": [
+  {"name": "skid", "recipe": {"name": "skid", "says": "heels dragging to a stop on small stones", "layers": [
+    {"sound": "step/pebbles", "pitch": -3, "cut": [0, 0.8], "lowpass": 4500, "fade_in": 0.03, "fade_out": 0.4}]}},
+  {"name": "skid2", "recipe": {"name": "skid2", "says": "heels dragging to a stop on small stones, longer", "layers": [
+    {"sound": "step/pebbles", "seed": 1, "pitch": -5, "cut": [0, 1.1], "lowpass": 3800, "fade_in": 0.03, "fade_out": 0.6}]}},
+  {"name": "tile", "recipe": {"name": "tile", "says": "a roof tile breaking on the road", "layers": [
+    {"sound": "break/rock", "pitch": 3, "cut": [0, 0.8], "lowpass": 5200, "fade_out": 0.3},
+    {"sound": "step/gravel", "at": 0.1, "gain": -8}]}},
+  {"name": "volcano", "recipe": {"name": "volcano", "says": "a volcano far away", "space": "hall", "layers": [
+    {"sound": "thunder/distant", "pitch": -4, "cut": [0, 3.2], "lowpass": 600, "fade_in": 0.2, "fade_out": 2.0}]}},
+  {"name": "patter", "recipe": {"name": "patter", "says": "small light stones landing on a cushion and the road", "layers": [
+    {"sound": "step/gravel", "pitch": 3, "events": {"count": 4, "gap": 0.22}, "gain": -3, "lowpass": 4200}]}},
+  {"name": "bomb", "recipe": {"name": "bomb", "says": "a rocket far up in the sky", "space": "hall", "layers": [
+    {"sound": "rocket/launch", "pitch": -3, "cut": [0.6, 3.0], "lowpass": 900, "fade_in": 0.6, "fade_out": 1.2}]}},
+  {"name": "lift", "sound": "cloth/rustle", "want": "clothing rustling as someone moves"},
+  {"name": "lift2", "sound": "cloth/rustle", "want": "clothing rustling as someone moves", "seed": 2},
+  {"name": "bang", "recipe": {"name": "bang", "says": "a sonic boom right overhead", "space": "hall", "layers": [
+    {"sound": "thunder/crack", "pitch": -5, "cut": [0, 2.6], "lowpass": 2600, "fade_out": 1.6},
+    {"sound": "explosion/distant", "pitch": -3, "gain": -3, "lowpass": 700}]}},
+  {"name": "creak", "sound": "door/creak", "want": "old roof beams creaking", "dur": 1.0},
+  {"name": "roof", "recipe": {"name": "roof", "says": "a tiled roof loaded with stone falling into a street", "space": "hall", "layers": [
+    {"sound": "break/crate", "pitch": -5, "gain": -2, "lowpass": 3200},
+    {"sound": "break/rock", "pitch": -6, "at": 0.12, "lowpass": 2600},
+    {"sound": "break/rock", "seed": 1, "pitch": -3, "at": 0.4, "gain": -3, "lowpass": 3000},
+    {"sound": "land/heavy", "pitch": -5, "at": 0.3, "gain": -2, "lowpass": 600},
+    {"sound": "step/pebbles", "pitch": -4, "at": 0.6, "gain": -9, "lowpass": 3000, "fade_out": 0.6}]}},
+  {"name": "cloud", "recipe": {"name": "cloud", "says": "an avalanche of ash coming nearer", "space": "hall", "layers": [
+    {"sound": "thunder/roll", "pitch": -5, "cut": [0, 4.2], "lowpass": [250, 800], "fade_in": 2.2, "fade_out": 0.9},
+    {"sound": "break/rock", "seed": 2, "pitch": -12, "at": 2.2, "gain": -8, "lowpass": 700, "fade_out": 0.5}]}},
+  {"name": "step_a", "sound": "step/stone", "want": "a footstep on stone", "events": 1},
+  {"name": "step_b", "sound": "step/stone", "want": "a footstep on stone", "events": 1, "seed": 1},
+  {"name": "harp", "want": "a single harp note", "voice": "harp", "pitch": "D4"}
+]}

@@ -258,6 +258,9 @@ BPM = PLAN.get("bpm", 112); beat = 60 / BPM; e8 = beat / 2
 music = np.zeros((N, 2))
 hz = lambda n: 440 * 2 ** ((n - 69) / 12)
 def pluck(n, dur=.26, bright=1400):
+    if PLAN.get("pluck"):  # a recorded note (file, the note it plays) instead of the synth one
+        x, root = PLAN["pluck"]; x = sample(x).mean(1); r = hz(n) / hz(root)
+        return lp(np.interp(np.arange(0, len(x), r), np.arange(len(x)), x), 2600)
     t = tt(dur); f = hz(n); saw = 2 * ((f * t) % 1) - 1 + .6 * (2 * ((f * 1.007 * t) % 1) - 1)
     return lp(saw, bright) * np.exp(-t * 11) * (1 - np.exp(-t * 400))
 def taiko(big=True):
@@ -276,12 +279,12 @@ def heart():
 
 S = {k: sec(v) for k, v in C.items()}
 section = PLAN["section"]   # t (seconds) -> (pulse level, drum mode, tick level)
-PATTERN = [38, 38, 41, 38, 38, 38, 36, 38, 38, 38, 41, 43, 41, 38, 36, 33]   # D2-based ostinato
+PATTERN = PLAN.get("pattern") or [38, 38, 41, 38, 38, 38, 36, 38, 38, 38, 41, 43, 41, 38, 36, 33]   # D2-based ostinato
 k = 0; t = 0.0
 while t < t_all[-1]:
     lvl, drums, tk = section(t)
-    if lvl > 0: place(music, pluck(PATTERN[k % 16], bright=900 + 900 * lvl), t, .5 * lvl, -.15, .3)
-    if lvl > 0 and k % 2 == 0: place(music, pluck(PATTERN[k % 16] - 12, .32, 500), t, .55 * lvl, 0.0, 0.0)
+    if lvl > 0: place(music, pluck(PATTERN[k % len(PATTERN)], bright=900 + 900 * lvl), t, .5 * lvl, -.15, .3)
+    if lvl > 0 and k % 2 == 0: place(music, pluck(PATTERN[k % len(PATTERN)] - 12, .32, 500), t, .55 * lvl, 0.0, 0.0)
     if tk > 0: place(music, tick(), t, .12 * tk, .4 if k % 2 else -.4, 0.0)
     if drums == "drive":
         if k % 8 in (0, 3, 6): place(music, taiko(True), t, .5, 0.0, .2)
@@ -293,7 +296,7 @@ for notes, start, dur, cutoff, rise, gain in PLAN.get("pads", []):   # held chor
     place(music, pad(notes, dur, cutoff, rise), start, gain, 0.0, 1.0)
 # low drone throughout
 drone = sum(np.sin(2 * np.pi * f * t_all + i) for i, f in enumerate((36.7, 73.4, 55.0)))
-music += (lp(drone, 300) * (0.6 + 0.4 * np.interp(t_all, np.linspace(0, t_all[-1], 12), rng.random(12))) * np.minimum(1, t_all / .4))[:, None] * .06
+music += (lp(drone, 300) * (0.6 + 0.4 * np.interp(t_all, np.linspace(0, t_all[-1], 12), rng.random(12))) * np.minimum(1, t_all / .4))[:, None] * PLAN.get("drone", .06)
 music = music + 0.12 * np.stack([fftconvolve(music[:, c], ir[:, c])[:N] for c in range(2)], 1)
 
 # ------------------------------------------------------------------ levels: everything relative to the voice; duck under speech

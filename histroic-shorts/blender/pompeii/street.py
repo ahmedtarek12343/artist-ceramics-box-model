@@ -10,6 +10,7 @@ import kit
 ROAD, WALL, Y0, Y1 = 2.3, 3.9, -9.0, 34.0   # half the roadway, the house fronts, the two ends of the street
 KERB = 0.26                                  # how high the pavements stand over the road
 GATE_Y = 36.5
+BREAK = None                                 # the number of the house whose roof comes down (built in pieces)
 HOUSES = []                                  # (side, y0, y1, eaves height): what a shot needs to bring a roof down
 
 
@@ -91,6 +92,59 @@ def stones(name, n, spot, size, m, seed="s", squash=0.75):
         for k, q in enumerate(bmesh.ops.create_icosphere(bm, subdivisions=2 if s > 0.11 else 1, radius=0.5, matrix=mt)["verts"]):
             q.co += (q.co - p) * 0.35 * (R(f"v{k}") - 0.5)
     return obj(name, bm, m)
+
+
+PIECES = []  # the roof a shot brings down: (the slab of tiles, the pumice on it, where they lie, how far up the slope 0..1)
+
+
+def broken_roof(i, sx, y0, y1, z, M, depth=6.0, load=0.32, over=0.55, nt=6, ny=7):
+    """The same roof as roof(), cut into nt x ny slabs that hang together until a shot lets them go."""
+    PIECES.clear()
+    rise, run = depth * 0.36, depth + over
+    ang = math.atan2(rise, depth)
+    xe = sx * (WALL - over)
+    up = lambda t, lift=0.0: Vector((xe + sx * run * t, 0, z - over * 0.36 + (rise + over * 0.36) * t + lift))
+    for a in range(nt):
+        for c in range(ny):
+            ta, tb, ya, yb = a / nt, (a + 1) / nt, lerp_(y0, y1, c / ny), lerp_(y0, y1, (c + 1) / ny)
+            mid = (up(ta) + up(tb)) / 2 + Vector((0, (ya + yb) / 2, 0))
+            bm = bmesh.new()
+            V = [bm.verts.new(p + Vector((0, y, dz)) - mid) for dz in (-0.1, 0.0) for p, y in ((up(ta), ya), (up(ta), yb), (up(tb), yb), (up(tb), ya))]
+            for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
+                bm.faces.new([V[k] for k in q])
+            n = max(2, round((yb - ya) / 0.36))
+            for k in range(n):
+                yc = ya + (yb - ya) * (k + 0.5) / n
+                for s in range(2):
+                    p, q = up(ta + (tb - ta) * s / 2), up(ta + (tb - ta) * (s + 1.04) / 2)
+                    rings = []
+                    for e, rr in ((p, 0.095), (q, 0.078)):
+                        rings.append([bm.verts.new(e + Vector((-sx * rr * math.sin(w) * math.sin(ang), yc + rr * math.cos(w), rr * math.sin(w))) - mid) for w in (0.0, 0.7, 1.57, 2.44, 3.14)])
+                    for j in range(4):
+                        bm.faces.new((rings[0][j], rings[0][j + 1], rings[1][j + 1], rings[1][j]))
+                    bm.faces.new(rings[0])
+            o = obj(f"fall-roof{a}-{c}", bm, M["tile"])
+            bm = bmesh.new()
+            gx, gy = 5, 6  # its own patch of pumice
+            W = []
+            for u in range(gx + 1):
+                row = []
+                for w in range(gy + 1):
+                    t, yy = ta + (tb - ta) * u / gx, ya + (yb - ya) * w / gy
+                    e = min(1.0, 5 * min(t + 0.04, 1.04 - t), 4.0 * min((yy - y0) / (y1 - y0) + 0.03, 1.03 - (yy - y0) / (y1 - y0)))
+                    lump = 0.55 + 0.35 * noise.noise(Vector((t * 5 + i * 7, yy * 0.9, 0))) + 0.22 * noise.noise(Vector((t * 17, yy * 3.1, i)))
+                    row.append(bm.verts.new(up(t, load * e * lump + 0.04) + Vector((0, yy, 0)) - mid))
+                W.append(row)
+            for u in range(gx):
+                for w in range(gy):
+                    bm.faces.new((W[u][w], W[u + 1][w], W[u + 1][w + 1], W[u][w + 1]))
+            ld = obj(f"fall-load{a}-{c}", bm, M["pumice"])
+            o.location = ld.location = mid
+            PIECES.append((o, ld, mid.copy(), ta))
+
+
+def lerp_(a, b, t):
+    return a + (b - a) * t
 
 
 def roof(i, sx, y0, y1, z, M, depth=6.0, load=0.32, over=0.55):
@@ -194,7 +248,11 @@ def house(i, sx, y0, y1, h, wall, dado, kind, M, load=0.32):
         for k in range(int(w * 0.7 / 0.28)):
             bx(sx * (WALL - 0.98), yc - w * 0.35 + 0.14 + 0.28 * k, 3.4, 0.05, 0.06, 0.8, M["wood"], bevel=0.01, name="balcony-post")
         bx(sx * (WALL - 0.98), yc, 3.84, 0.1, w * 0.7, 0.08, M["wood"], bevel=0.02, name="balcony-rail")
-    roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
+    if i == BREAK:
+        broken_roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
+        bx(sx * (WALL + 3.0), yc, h + 0.01, 5.4, w - 0.6, 0.04, M["dark"], bevel=0, name="inside-top")  # what is under it: the dark of the room
+    else:
+        roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
     HOUSES.append((sx, y0, y1, h))
 
 
@@ -228,19 +286,19 @@ def vesuvius(top=118.0, dist=330.0):
     return at + Vector((0, 0, top * 0.97))
 
 
-def puffs(name, blobs, seed):
+def puffs(name, blobs, seed, light="#8F827A", dark="#262228", m=None, fine=4):
     """Boiling ash: each (centre, radius) a lump covered in smaller lumps, all one mesh."""
     bm = bmesh.new()
     col = bm.verts.layers.float_color.new("Col")
     for i, (c, r) in enumerate(blobs):
-        for q in bmesh.ops.create_icosphere(bm, subdivisions=4, radius=r, matrix=Matrix.Translation(c))["verts"]:
+        for q in bmesh.ops.create_icosphere(bm, subdivisions=fine, radius=r, matrix=Matrix.Translation(c))["verts"]:
             n = (q.co - c).normalized()
             s = q.co * (1.6 / r) + Vector((seed * 3.7, i * 1.3, 0))
             # round lumps with sharp creases between them: a cauliflower
             d1, d2 = noise.voronoi(s)[0][0], noise.voronoi(s * 2.3)[0][0]
             q.co += n * r * (0.34 * (0.6 - d1) + 0.14 * (0.5 - d2))
-            q[col] = mixc("#8F827A", "#262228", 1.0 * d1 + 0.6 * d2 - 0.12 - 0.3 * n.z)  # dark in the creases, dusty on top
-    return obj(name, bm, painted(name), smooth=True)
+            q[col] = mixc(light, dark, 1.0 * d1 + 0.6 * d2 - 0.12 - 0.3 * n.z)  # dark in the creases, dusty on top
+    return obj(name, bm, m or bpy.data.materials.get("puff-ash") or painted("puff-ash"), smooth=True)
 
 
 def column(foot):
@@ -283,7 +341,9 @@ PLAN = [  # side, then each house: length along the street, eaves height, wall, 
          (5.2, 3.8, "ochre", "umber", "shop", 0.42), (6.2, 4.9, "cream", "slate", "door", 0.36), (6.0, 4.3, "ochre", "sea", "door", 0.4)])]
 
 
-def build(when="day"):
+def build(when="day", brk=None):
+    global BREAK
+    BREAK = brk
     M = materials()
     HOUSES.clear()
     paving(M)
@@ -294,7 +354,7 @@ def build(when="day"):
             L = 0.8 + 0.7 * kit.rnd(f"kb{sx}{k}")
             bx(sx * (ROAD + 0.14), y + L / 2, KERB / 2, 0.3, L - 0.03, KERB + 0.06 + 0.04 * kit.rnd(f"kh{sx}{k}"), M["kerb"], bevel=0.04, name="ground-kerb")
             y, k = y + L, k + 1
-    for sy in (3.0, 17.5):  # the stepping stones people crossed on, gaps left for cart wheels
+    for sy in (17.5, 31.5):  # the stepping stones people crossed on, gaps left for cart wheels
         for x in (-1.45, 0.0, 1.45):
             bx(x, sy, 0.13, 0.72, 0.44, 0.3, M["kerb"], yaw=0.1 * x, bevel=0.1, name="ground-step")
     n = 0
@@ -320,7 +380,7 @@ def build(when="day"):
     bx(3.2, 8.6, 1.15, 0.3, 0.5, 1.1, M["stone"], bevel=0.05, name="fountain-post")
     for x, y, ln in ((-3.5, 2.0, 0.12), (-3.45, 2.5, 0.16), (-3.55, 1.55, 0.1), (3.5, -4.0, -0.12), (3.52, -4.5, -0.15), (-3.5, 14.0, 0.14), (3.5, 19.5, -0.14)):
         kit.lathe((x, KERB, -y), AMPHORA, M["clay"], seg=20, name="amphora", rot=(0, 0, ln))
-    cx, cy = -1.2, 21.0
+    cx, cy = 1.35, 19.6
     bx(cx, cy, 0.95, 1.35, 2.3, 0.12, M["wood"], bevel=0.02, name="cart")
     for s in (-1, 1):
         bx(cx + s * 0.66, cy, 1.2, 0.07, 2.3, 0.42, M["wood"], bevel=0.02, name="cart-side")
@@ -332,7 +392,7 @@ def build(when="day"):
     stones("ground-pumice", 2600, lie, (0.03, 0.16), M["pumice"], seed="lie")
     foot = vesuvius()
     column(foot)
-    if when != "day":  # embers in the mouth of the mountain light the foot of the column
+    if when == "night":  # embers in the mouth of the mountain light the foot of the column
         for dx, dz, e in ((-26, 8, 5.0e5), (24, 26, 3.2e5)):
             kit.light("POINT", (foot.x + dx, foot.z + dz, -(foot.y - 42)), "#FF8A3C", e, size=12, name="ember-light", shadow=False)
     sky_light(when)
@@ -346,6 +406,12 @@ def sky_light(when):
         kit.sun(tuple(-v for v in sd), "#FFDDA8", 7.0, angle=1.2)
         kit.sun((0.7, -0.3, 0.6), "#92AEDC", 1.3, angle=8.0, shadow=False)
         kit.haze((0, 40, -190), (700, 100, 330), "#E8CC9C", 0.0007, anis=0.4)
+    elif when == "dawn":
+        sd = (0.75, 0.12, -0.66)
+        kit.sky("#FFB070", "#B08AA0", "#3E5078", strength=1.0, sun_dir=sd, sun_col="#FFC890", glow=0.5)
+        kit.sun(tuple(-v for v in (0.9, 0.35, 0.1)), "#FFB078", 4.2, angle=2.0)
+        kit.sun((0.5, -0.5, -0.7), "#7C86C0", 1.6, angle=8.0, shadow=False)
+        kit.haze((0, 40, -190), (700, 100, 330), "#C89A88", 0.0008, anis=0.4)
     else:  # before dawn: moonlight, lamps in the hands of the people
         sd = (-0.5, 0.55, -0.6)
         kit.sky("#6A6288", "#3C4670", "#1A2038", strength=1.5, sun_dir=sd, sun_col="#8FA8E0", glow=0.1)

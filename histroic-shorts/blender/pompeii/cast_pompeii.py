@@ -73,20 +73,27 @@ class Roman(Char):
     """Someone from the town, in a belted tunic. long: to the ankle; cushion: tied on top of the head against the stones,
     as Pliny wrote that people did."""
 
-    def __init__(self, name, H=1.7, skin="#D89A70", tunic="#E4D4AE", belt="#6A4A30", hair="#2E2018", iris="#4A3018", style="part", long=False, cushion=None, beard=None, shawl=None, **spec):
+    def __init__(self, name, H=1.7, skin="#D89A70", tunic="#E4D4AE", belt="#6A4A30", hair="#2E2018", iris="#4A3018", style="part", long=False, cushion=None, beard=None, shawl=None, trousers=None, **spec):
         kid = H < 1.35
-        s = dict(H=H, head_h=0.25 if kid else 0.185, head_w=0.112 if kid else 0.08, shoulders=0.22 if kid else 0.235, hips=0.1, chest_w=0.105, waist_w=0.09, hand_k=1.3, depth=0.7, arm_r=0.03, skirt=True, neck_k=0.9)
+        s = dict(H=H, head_h=0.25 if kid else 0.185, head_w=0.112 if kid else 0.08, shoulders=0.22 if kid else 0.235, hips=0.1, chest_w=0.105, waist_w=0.09, hand_k=1.3, depth=0.7, arm_r=0.03, skirt=not trousers, neck_k=0.9)
         s.update(spec)
         super().__init__(name, s)
-        n = name
+        n, self.long = name, long
         cloth, sk = toon(n + "-tunic", tunic, band=(belt, self.hip_z + 0.075 * H, self.hip_z + 0.1 * H)), toon(n + "-skin", skin)
         self.skin = skin
-        self.body(dict(torso=cloth, pelvis=toon(n + "-cloth", tunic), neck=sk, thigh=sk, shin=sk, foot=toon(n + "-sandal", "#7A4E2C"),
-                       upperarm=toon(n + "-sleeve", skin, above=(tunic, self.sh_z - 0.1 * H)), forearm=sk, hand=sk))
+        if trousers:  # someone from our own time (the comic's city): a jacket, trousers, shoes
+            leg, sl = toon(n + "-trousers", trousers), toon(n + "-jacket", tunic)
+            self.body(dict(torso=cloth, pelvis=leg, neck=sk, thigh=leg, shin=leg, foot=toon(n + "-shoe", "#22262C"), upperarm=sl, forearm=sl, hand=sk))
+        else:
+            self.body(dict(torso=cloth, pelvis=toon(n + "-cloth", tunic), neck=sk, thigh=sk, shin=sk, foot=toon(n + "-sandal", "#7A4E2C"),
+                           upperarm=toon(n + "-sleeve", skin, above=(tunic, self.sh_z - 0.1 * H)), forearm=sk, hand=sk))
         z0, z1 = self.hip_z + 0.08 * H, self.ankle_z + 0.02 * H if long else self.knee_z + 0.005 * H
-        sk_ = coat_skirt(self, "skirt", toon(n + "-cloth", tunic), z0, z1, gap=0.03, flare=1.55 if long else 1.5, wide=1.2)
-        sk_.data.transform(Matrix.Rotation(math.pi, 4, "Z"))  # its seam goes to the back
-        self.rig.skin(sk_, z0, z1, self.hw)
+        if trousers:
+            z1 = None
+        sk_ = z1 and coat_skirt(self, "skirt", toon(n + "-cloth", tunic), z0, z1, gap=0.03, flare=1.55 if long else 1.5, wide=1.2)
+        if sk_:
+            sk_.data.transform(Matrix.Rotation(math.pi, 4, "Z"))  # its seam goes to the back
+            self.rig.skin(sk_, z0, z1, self.hw)
         self.head(sk)
         human_face(self, skin, iris, beard or hair, hair, hair=None if style == "bald" else "slick" if style == "bun" else "part")
         rich_eyes(self)
@@ -137,10 +144,20 @@ class Roman(Char):
 
 TOWN = dict(
     boy=dict(H=1.18, skin="#D08E62", tunic="#5E9AA8", belt="#E4D4AE", hair="#231812", style="curls"),
-    girl=dict(H=1.06, skin="#E2AA80", tunic="#F0C862", belt="#4E6EA0", hair="#6A3E20", style="tail", long=True),
+    girl=dict(H=1.06, skin="#E2AA80", tunic="#F0C862", belt="#4E6EA0", hair="#6A3E20", style="tail"),
     mother=dict(H=1.68, skin="#DCA078", tunic="#6C86B8", belt="#EAD9A8", hair="#3A2418", style="bun", long=True, chest_w=0.1, waist_w=0.076, hips=0.115, shawl="#E8DCC0"),
     elder=dict(H=1.6, skin="#C98A62", tunic="#EDE6D2", belt="#8A7A5A", hair="#E6E2D8", style="bald", beard="#E6E2D8", long=True, chest_w=0.092, waist_w=0.085, shoulders=0.205, arm_r=0.024),
     baker=dict(H=1.74, skin="#E0A27C", tunic="#B98A4A", belt="#F0E8D4", hair="#1E1612", style="bald", beard="#1E1612", cushion="#8FB0B8", chest_w=0.15, waist_w=0.15, shoulders=0.28, arm_r=0.04, hips=0.14, thigh_r=0.05),
+    # the comic's city
+    passenger=dict(H=1.62, skin="#E8B892", tunic="#3F8A8C", belt="#2C4E58", hair="#1C1614", style="bun", trousers="#4A4E62", chest_w=0.098, waist_w=0.074, hips=0.11),
+    guard=dict(H=1.8, skin="#DCA880", tunic="#6A7484", belt="#2A2E36", hair="#17130F", style="part", trousers="#3A4250", chest_w=0.13, shoulders=0.27),
+    student=dict(H=1.55, skin="#E6B48C", tunic="#C9A040", belt="#7A5A20", hair="#1A1512", style="tail", trousers="#3E4C6A"),
+    baker2=dict(H=1.7, skin="#D8A27A", tunic="#8C9AA4", belt="#4A5560", hair="#4A4440", style="bald", beard="#8A8680", trousers="#4C4440", waist_w=0.13, chest_w=0.13, hips=0.125),
+    aunt=dict(H=1.56, skin="#E2B28C", tunic="#7C5A86", belt="#40304A", hair="#6C6662", style="bun", trousers="#35323E", waist_w=0.1),
+    porter=dict(H=1.7, skin="#B87850", tunic="#8C6A9A", belt="#E4D4AE", hair="#2A1C12", style="curls", chest_w=0.13, shoulders=0.27, arm_r=0.036),
+    widow=dict(H=1.58, skin="#CE966C", tunic="#4E5C50", belt="#C8B48A", hair="#8C8478", style="bun", long=True, waist_w=0.1, hips=0.12, shawl="#B7A07A"),
+    clerk=dict(H=1.78, skin="#E4B08A", tunic="#D8C49A", belt="#5C7A8C", hair="#5A3A20", style="part", long=True, chest_w=0.092, waist_w=0.072, shoulders=0.215, cushion="#9AA86A"),
+    maid=dict(H=1.52, skin="#9A6040", tunic="#C98F3E", belt="#3E5A66", hair="#17110D", style="tail", long=True, chest_w=0.096, waist_w=0.074, hips=0.11),
     weaver=dict(H=1.84, skin="#A86A44", tunic="#7E8A58", belt="#3A2E22", hair="#17110D", cushion="#D8A85A", chest_w=0.1, waist_w=0.075, shoulders=0.23))
 
 
