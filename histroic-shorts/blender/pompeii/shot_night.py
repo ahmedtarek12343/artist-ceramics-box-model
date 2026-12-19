@@ -32,7 +32,7 @@ YF = -66                                         # facing him, and a little to u
 W0, W1 = R0 - 6, c["house"] - 2                  # he walks up to the door
 ASK = c["house"] + 4
 LIFT0, LIFT1 = c["house"] + 24, c["carry"] - 8   # he bends, he has him
-GO = LIFT1 + 4
+GO = LIFT1 - 8                                  # he turns out to the street as he stands up
 END = c["end"]
 
 
@@ -60,7 +60,7 @@ def out_path():
 
 # ------------------------------------------------------------------ the Flash
 IN = [(W0, (-0.9, DOOR_Y - 3.6)), (W1, AT)]
-OUT = [(GO, AT), (GO + 1, (-1.75, DOOR_Y - 0.75)), (END + 24, (LOOP_AT[0] + 0.07, LOOP_AT[1] - 0.46))]
+OUT = [(GO, AT), (GO + 1, (-1.75, DOOR_Y - 0.75)), (END + 24, (LOOP_AT[0] + 0.063, LOOP_AT[1] - 0.385))]
 HOLD = {}
 
 
@@ -102,7 +102,9 @@ def w_out(f):
 
 
 def flash_pose(f):
-    P = seq(f, [(-99, w_in, 0), (W1 - 4, w_ask, 8), (LIFT0 - 2, w_lift, 8), (GO, w_out, 12)])
+    if f == REF:
+        return ground(w_lift(LIFT1 + 2))
+    P = seq(f, [(-99, w_in, 0), (W1 - 4, w_ask, 8), (LIFT0 - 2, w_lift, 8), (GO, w_out, 18)])
     return breathe(ground(P), f)
 
 
@@ -111,7 +113,7 @@ def flash_face(f):
 
 
 # ------------------------------------------------------------------ the old man
-REF = LIFT1 + 2
+REF = R0 - 50  # a frame nobody sees: him standing with the old man in his arms; every hold is measured there
 EHOLD = {}
 
 
@@ -137,6 +139,8 @@ def el_held(f):
 
 
 def elder_pose(f):
+    if f == REF:
+        return el_held(LIFT1 + 2)
     return breathe(mix(el_stand(f), el_held(f), ease(clamp((f - LIFT0 - 8) / (LIFT1 - LIFT0 - 10)))), f, 2.0)
 
 
@@ -216,8 +220,8 @@ K_ = [
     (LIFT0, (-1.75, DOOR_Y - 2.7, 1.5), (-2.95, DOOR_Y - 0.1, 1.45), 27),         # the two of them in the doorway
     (LIFT1, (-1.6, DOOR_Y - 3.1, 1.4), (-2.75, DOOR_Y - 0.1, 1.42), 25),           # he lifts him
     (GO + 34, (-0.4, loop_at(GO + 34)[1] - 3.3, 1.2), (-1.2, loop_at(GO + 34)[1], 1.35), 23),
-    (c["out"] + 20, (-0.2, loop_at(c["out"] + 20)[1] - 5.1, 1.55), (-0.6, loop_at(c["out"] + 20)[1] + 1.2, 1.8), 22),  # all of them, and the mountain
-    (c["slowest"] - 8, (-0.2, loop_at(c["slowest"] - 8)[1] - 3.9, 1.25), (-0.65, loop_at(c["slowest"] - 8)[1], 1.5), 22),
+    (c["out"] + 20, (-0.2, loop_at(c["out"] + 20)[1] - 5.1, 1.55), (-0.72, loop_at(c["out"] + 20)[1] + 1.2, 1.8), 22),  # all of them, and the mountain
+    (c["slowest"] - 8, (-0.2, loop_at(c["slowest"] - 8)[1] - 3.9, 1.25), (-0.77, loop_at(c["slowest"] - 8)[1], 1.5), 22),
 ] + loop_keys(loop_at, range(T_IN, R1 + 9, 6))
 
 

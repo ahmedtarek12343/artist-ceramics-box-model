@@ -9,7 +9,7 @@ FADE = 8  # frames of each dissolve
 CITY0 = C["comics"] - 2        # into the bolt on his chest ...
 CITY1 = C["kids"] - 30         # ... and out of it again
 DAWN0 = C["morning"] - 12      # the same mountain, the next morning
-NIGHT0 = C["walks"] - 20       # out of the dark of the cloud: the night before it
+NIGHT0 = C["walks"] - 32       # out of the dark of the cloud: the night before it
 # id -> (set, first frame, last frame). Neighbours overlap by FADE frames: the dissolve.
 SHOTS = {
     "a": ("day", 0, CITY0 + FADE),             # he turns up, the stones, the people
