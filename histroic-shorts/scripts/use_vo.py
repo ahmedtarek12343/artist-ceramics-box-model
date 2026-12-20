@@ -104,6 +104,15 @@ def st(i): return round(L[i]["start"] * FPS)
 import importlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 C = importlib.import_module(f"videos.{VIDEO}").cues(wf, st, L, FPS, dict(na=na, total=len(x) / SR))
+# --keep-until <line id>: the shots before that line are rendered already and the new reading says them at the same pace:
+# their cues stay where they are (the words may sit up to 5 frames off them); everything from that line on is timed anew
+if "--keep-until" in sys.argv:
+    old = json.load(open(TIMELINE)); y = next(round(l["start"] * FPS) for l in old["lines"] if l["id"] == sys.argv[sys.argv.index("--keep-until") + 1])
+    for k, v in old["cues"].items():
+        if v < y and k in C:
+            assert abs(C[k] - v) <= 5, f"{k}: the new reading says it {C[k] - v:+d} frames off, render that shot again"
+            print(f"kept {k} {v} (the word: {C[k] - v:+d})", end="; "); C[k] = v
+    print()
 n = int(np.ceil(len(x) / SR * FPS)); amp = []
 for i in range(n):
     seg = x[int(i * SR / FPS): int((i + 1) * SR / FPS)]; amp.append(float(np.sqrt(np.mean(seg ** 2))) if len(seg) else 0.0)

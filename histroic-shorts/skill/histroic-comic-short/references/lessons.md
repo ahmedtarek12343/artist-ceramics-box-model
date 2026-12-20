@@ -470,6 +470,11 @@ On Pompeii preview v1, in their words, and what each one means from now on:
   with one emotion tag a line, a second one where the line turns, capitals on the one word that matters, no break tags. The
   clip to clone from is four of their lively Shorts recordings joined (`out/voice/my-voice-lively-for-elevenlabs.mp3`).
   They also want a free track that fits: name real ones with the credit line, and a timed prompt for ElevenLabs' music.
+- A recorded track is cut to the story, never laid under it: find its own big moments (the theme coming in, the stabs, the last
+  chord) and put each one on a beat of the film (`score` in `scripts/videos/pompeii.py`: a film moment, the track moment that falls
+  on it). It stops dead where something big happens, joins only on a bar line, and ends on the note it starts on (the loop).
+- Their reading came at almost the pace of the stand-in voice for the first three lines, so those shots were kept:
+  `use_vo.py <file> --video <id> --keep-until <line>` keeps the cues before a line when the words are within 5 frames of them.
 - "the hook is not interesting": "We need to like start in the middle of the story and actually something happening every 1
   or 2 seconds". Frame 0 is already inside the danger (the roof is over him, the kids are on his arms), the first line says
   what went wrong and whose fault it is, and how it got there comes after.

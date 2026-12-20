@@ -297,6 +297,17 @@ for notes, start, dur, cutoff, rise, gain in PLAN.get("pads", []):   # held chor
 # low drone throughout
 drone = sum(np.sin(2 * np.pi * f * t_all + i) for i, f in enumerate((36.7, 73.4, 55.0)))
 music += (lp(drone, 300) * (0.6 + 0.4 * np.interp(t_all, np.linspace(0, t_all[-1], 12), rng.random(12))) * np.minimum(1, t_all / .4))[:, None] * PLAN.get("drone", .06)
+# a recorded track instead of the notes above, cut to the story: PLAN["score"] = (file in public/audio/<id>/, [(a moment of the
+# film, the moment of the track that falls on it, from, to (film seconds), [(film seconds, dB), ...], fade in, fade out), ...])
+if PLAN.get("score"):
+    f_, parts = PLAN["score"]
+    trk = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{AUDIO}/{f_}", "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
+    music = np.zeros((N, 2))
+    for film, track, a, b, env, fi, fo in parts:
+        i = int((a + track - film) * SR); y = trk[i:i + int((b - a) * SR)].copy(); assert i >= 0 and len(y), (film, track)
+        u = a + np.arange(len(y)) / SR
+        y *= (10 ** (np.interp(u, *zip(*env)) / 20) * np.clip((u - a) / fi, 0, 1) * np.clip((b - u) / fo, 0, 1))[:, None]
+        place(music, y, a)
 music = music + 0.12 * np.stack([fftconvolve(music[:, c], ir[:, c])[:N] for c in range(2)], 1)
 
 # ------------------------------------------------------------------ levels: everything relative to the voice; duck under speech

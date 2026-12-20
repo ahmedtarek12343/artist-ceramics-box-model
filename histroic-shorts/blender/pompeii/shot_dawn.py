@@ -128,7 +128,7 @@ for k in range(22):
         p = MOUTH + v * t - Vector((0, 0, 0.2 * t * t))
         d = clamp((FOOT.y - p.y - 9) / 265) ** 0.8
         down = p.z < FOOT.z + 118 * (1 - d) ** 1.55 and t > 8
-        key_tr(o, f, loc=p if t > 0 else MOUTH, rot=(0.2 * t, 0.1 * t, k), scale=1.0 if t > 0 and not down else 1e-4)
+        key_tr(o, f, loc=p if t > 0 else MOUTH, rot=(0.2 * t, 0.1 * t, k), scale=max(1e-4, 1 - ease(clamp((f - c["hotter"] + 6) / 9))) if t > 0 and not down else 1e-4)  # (burnt out before the camera gets there)
 fl_ = kit.light("POINT", (MOUTH.x, MOUTH.z + 14, -(MOUTH.y - 26)), "#FF7A30", 0, size=14, name="cough", shadow=False)
 for f, e in ((T1 - 2, 0), (T1 + 6, 8e5), (T1 + 16, 5e5), (T1 + 36, 2e5), (R1, 0)):
     energy_key(fl_, f, e)

@@ -1,5 +1,4 @@
 """Cue frames and sound for the Flash at Pompeii (script/pompeii.json)."""
-HARP = 62  # the note public/audio/pompeii/harp.wav plays
 
 
 def cues(wf, st, L, FPS, x):
@@ -19,7 +18,7 @@ def cues(wf, st, L, FPS, x):
 
 def audio(C, FPS):
     """One quiet recorded sound per thing that is seen to happen (earshot, script/pompeii-sfx.json; the frames are the shot
-    scripts', blender/pompeii/shot_*.py), and a harp that stops dead at the crash, the bang and the step. No hum, no wind, no
+    scripts', blender/pompeii/shot_*.py), and one track that stops dead at the crash, the bang and the step. No hum, no wind, no
     drone, no whoosh (the camera's whips are silent)."""
     S = {k: v / FPS for k, v in C.items()}
     snap, bang, gone, step = C["roof"] + 1, C["bang"] + 1, C["yell"] - 1, C["jog"] - 8
@@ -48,25 +47,17 @@ def audio(C, FPS):
         ("step_b", C["think"] + 16, .04, 0), ("step_a", C["think"] + 27, .04, 0),
         ("steps", C["hurry"] + 6, .07, 0),             # and he is off
     ]
-    bpm = 96
-    bar = 4 * 60 / bpm
-    chords = [(38, 45, 50, 53), (36, 43, 48, 52), (34, 41, 46, 50), (33, 40, 45, 49)]  # D minor, C, B flat, A
-    pattern = [n for a, b, c, d in chords for n in (a + 12, b + 12, c + 12, d + 12, c + 12, b + 12, d + 12, b + 12)]
-    sil = [(snap / FPS - .1, snap / FPS + 1.3), (bang / FPS - .1, bang / FPS + 1.5), (step / FPS + .2, S["only"] - .1)]  # nothing but the crash, the bang, the step
-
-    def section(t):
-        if any(a < t < b for a, b in sil): return (0, None, 0)
-        if t < snap / FPS: return (0.7, "drive", 0)       # he is running
-        if t < S["showed"]: return (0.55, None, 0)        # the town under the rocks
-        if t < bang / FPS: return (0.8, "drive", 0)       # here he comes
-        if t < S["comics"]: return (0.5, None, 0)         # told off
-        if t < S["here"]: return (0.85, "drive", 0)       # the comic's city
-        if t < S["only"]: return (0.35, None, 0)
-        if t < S["walks"] - .4: return (0.55, "slow", 0)  # the cloud
-        if t < S["hurry"]: return (0.65, None, 0)         # the walk
-        return (0.8, "drive", 0)                          # and he runs: the first bar again
-
-    loud = lambda t: 0 if any(a - bar < t < b for a, b in sil) else .12 if t < S["morning"] else .17
-    pads = [(list(chords[k % 4]), k * bar, bar + .25, 700, .6, loud(k * bar)) for k in range(int(S["end"] / bar) + 1)]
-    return dict(effects=effects, section=section, pads=[p for p in pads if p[5]], pattern=pattern, pluck=("harp", HARP), bpm=bpm, drone=0,
-                fx_lowpass=6000, fx_peak=.5, wind=lambda t: 0.0, fire=False)
+    # "The Builder" by Kevin MacLeod (the owner's pick, December 20, 2026; CC BY 4.0: the credit is in script/pompeii-publish.md),
+    # cut so that its own big moments are the story's. The track's: 7.59 the theme comes in, 35.17 and 66.37 a last stab and then
+    # nothing, 70.28 the theme again, 107.35 a bar line near its end, 113.21 its last chord.
+    last, away = snap / FPS + .13, (C["walks"] - 17) / FPS
+    back = S["end"] - (113.21 - last) + 107.35     # the film ends on the very note it starts on: the loop has no seam in it
+    score = ("the-builder.mp3", [
+        (last, 113.21, 0, last + 1.1, [(0, 0)], .005, .6),                                              # he runs; its last chord is the roof coming down
+        (S["showed"], 7.59, S["showed"] - 7.55, bang / FPS - .03, [(S["showed"] - .5, 9), (S["showed"], 0)], .3, .03),   # the sneaky beginning under the rocks; he arrives: the theme; the bang cuts it dead
+        (S["comics"], 70.28, S["yell"] + .1, S["here"], [(S["comics"] - 3.3, -3), (S["comics"] - 2.9, 8), (S["comics"] - 1, 8), (S["comics"] - .3, 0)], .1, .12),   # one stab as he is yelled at, then tiptoe; the comic's city: the theme
+        (away, 35.17, S["only"], S["walks"], [(S["only"], -5), (S["mountain"], 0)], .6, .5),            # (nothing for his one step) the cloud: the stabs, the last one as it takes us
+        (back, 7.59, S["walks"] - .15, back, [(back - 1, 9), (back, 2)], .5, .02),                       # the walk: the quiet beginning again
+        (back, 107.35, back, S["end"], [(back, -6), (S["hurry"], 0)], .02, .005),                       # and he starts to hurry
+    ])
+    return dict(effects=effects, section=lambda t: (0, None, 0), score=score, drone=0, fx_lowpass=6000, fx_peak=.5, wind=lambda t: 0.0, fire=False)
