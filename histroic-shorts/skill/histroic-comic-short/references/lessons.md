@@ -470,6 +470,8 @@ On Pompeii preview v1, in their words, and what each one means from now on:
   with one emotion tag a line, a second one where the line turns, capitals on the one word that matters, no break tags. The
   clip to clone from is four of their lively Shorts recordings joined (`out/voice/my-voice-lively-for-elevenlabs.mp3`).
   They also want a free track that fits: name real ones with the credit line, and a timed prompt for ElevenLabs' music.
+- Their first ElevenLabs take moves 7.8 semitones (their own recordings 11 to 16). They were told the number and said "Keep this take":
+  report the measurement once, then their ear decides.
 - A recorded track is cut to the story, never laid under it: find its own big moments (the theme coming in, the stabs, the last
   chord) and put each one on a beat of the film (`score` in `scripts/videos/pompeii.py`: a film moment, the track moment that falls
   on it). It stops dead where something big happens, joins only on a bar line, and ends on the note it starts on (the loop).
