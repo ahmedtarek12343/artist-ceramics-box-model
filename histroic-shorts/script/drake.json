@@ -1,0 +1,43 @@
+{
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 1, December 21, 2026: a real sealed treasure, his habit of wrecking lost cities is the problem, the last line loops into the first)",
+ "tempo": 1.0,
+ "maxPause": 0.2,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Nathan Drake just made it past every trap in the tomb of China's first emperor, and now he won't touch any of it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "army",
+   "text": "Farmers digging a well hit the emperor's clay army back in nineteen seventy-four, but nobody's opened the tomb itself in over two thousand years."
+  },
+  {
+   "speaker": "narrator",
+   "id": "traps",
+   "text": "The oldest account says there are rivers of mercury inside and crossbows set to shoot whoever breaks in, and the dirt on top really does test high for it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "dodge",
+   "text": "The crossbows were a problem, but Drake gets shot at for a living."
+  },
+  {
+   "speaker": "narrator",
+   "id": "paint",
+   "text": "What stops him is the paint. Those clay soldiers came out of the ground red, green and purple, and the color started curling off in about fifteen seconds."
+  },
+  {
+   "speaker": "narrator",
+   "id": "record",
+   "text": "Whatever's in there needs somebody really careful, but this is the guy who found Shambhala and brought it down, then found a lost city in the desert and watched it sink."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "So he walks out with nothing, and honestly, I think that's the hardest thing he's ever done."
+  }
+ ]
+}
