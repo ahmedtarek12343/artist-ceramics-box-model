@@ -40,6 +40,7 @@ def audio(C, FPS):
         ("bomb", C["nuclear"] - 12, .08, .1),          # it comes down the sky
         ("step_a", step + 7, .1, 0),                   # his one step
         ("tiles", step + 22, .12, .3),                 # what it does
+        ("volcano", C["morning"] + 13, .12, 0),        # the mountain coughs
         ("cloud", C["walks"] - 126, .24, 0),           # the ash, down the mountain and up the street
         ("step_a", C["walks"] - 2, .05, -.05), ("step_b", C["walks"] + 11, .045, -.05),   # on his toes
         ("steps", C["night"] - 2, .07, .3),            # a man comes out running

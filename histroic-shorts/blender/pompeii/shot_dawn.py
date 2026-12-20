@@ -115,6 +115,24 @@ for k in range(44):  # and a skirt of thin dust round its foot, all the way down
         return (p.x + sidew * lerp(2.8, lerp(80, 13, far ** 0.8), near), p.y - lead * lerp(0.7, 1.8, near), p.z + 0.5 + 1.2 * near), (0.12 * f, 0, k), max(1e-4, sz * lerp(1.1, 6.5, near) * up)
     bake_by(o, range(R0 - 1, R1 + 1), skirt)
 
+# before it comes: the mountain coughs. The mouth flares and throws burning rocks (version 2's first pass: two seconds of a still mountain)
+T1, MOUTH = R0 + 9, FOOT + Vector((0, -16, 114))
+bomb_m, rb = kit.emissive("po-bomb", "#FF5A14", 2.0), random.Random("bombs")
+for k in range(22):
+    sz = 2.0 + 2.8 * rb.random()
+    t0, v = T1 + int(9 * rb.random() ** 2), Vector((3.4 * (rb.random() * 2 - 1), -0.4 - 1.6 * rb.random(), 4.6 + 3.2 * rb.random()))
+    for j, f in [(j, f) for j in range(6) for f in range(R0 - 1, R1 + 1)]:  # each one with a tail that thins out behind it
+        if f == R0 - 1:
+            o = stone(f"bomb{k}-{j}", sz * (1 - 0.15 * j), bomb_m, seed=f"bomb{k}")
+        t = f - t0 - 0.55 * j
+        p = MOUTH + v * t - Vector((0, 0, 0.2 * t * t))
+        d = clamp((FOOT.y - p.y - 9) / 265) ** 0.8
+        down = p.z < FOOT.z + 118 * (1 - d) ** 1.55 and t > 8
+        key_tr(o, f, loc=p if t > 0 else MOUTH, rot=(0.2 * t, 0.1 * t, k), scale=1.0 if t > 0 and not down else 1e-4)
+fl_ = kit.light("POINT", (MOUTH.x, MOUTH.z + 14, -(MOUTH.y - 26)), "#FF7A30", 0, size=14, name="cough", shadow=False)
+for f, e in ((T1 - 2, 0), (T1 + 6, 8e5), (T1 + 16, 5e5), (T1 + 36, 2e5), (R1, 0)):
+    energy_key(fl_, f, e)
+
 # its own light on the houses as it comes: ember, low
 gl = kit.light("POINT", (0, 0, 0), "#FF7A30", 0, size=3.0, name="glow-cloud", shadow=False)
 for f in range(R0 - 1, R1 + 1):
@@ -126,10 +144,11 @@ air_stones(M, R1 - R0, spots=[(0.5, y, 0.8) for y in range(2, 14)], speed=0.24, 
 
 # ------------------------------------------------------------------ the camera: where the afternoon left it; up the valley; back in the street
 W_UP = c["morning"] - 8  # (shot_day's last framing, the same numbers: only the light changes)
+go_ = lambda f: 0.02 * (f - W_UP - 2) + 0.0016 * max(0, f - R0 - 8) ** 2  # the afternoon's own drift; once it is gone, the camera starts to go to it
 take = [
-    F(W_UP + 2, c["hotter"] - 4, (0.6, 4.9, 2.3), (-0.9, 24.6, 7.6), 24, vel=(-0.002, 0.02, 0), lvel=(0, 0.02, 0), foc=(0, 60, 8)),
+    F(W_UP + 2, c["hotter"] - 4, lambda f: (0.6 - 0.002 * (f - W_UP - 2), 4.9 + go_(f), 2.3), lambda f: (-0.9, 24.6 + go_(f), 7.6 + 0.02 * max(0, f - R0 - 8)), 24, foc=(0, 60, 8)),
     F(c["hotter"] + 9, c["mountain"] + 2, (0.15, 20.0, 5.6), lambda f: tuple(FR[f].lerp(FOOT + slope(0.55), 0.45) + Vector((0, 0, 9))), 46, vel=(0, 0.05, 0.004), via=(0, 0, 0.8), foc=(0, 200, 30)),
     F(c["mountain"] + 15, R1 + 2, (0.35, 5.6, 1.15), (-0.25, 27.0, 4.6), 22, vel=(0, -0.03, 0), via=(0, 0, 0.8), foc=(0, 22, 3)),
 ]
-Whip(S["cam"], [take], fstop=8.0, shakes=[(T_WALL, 0.7), (T_WALL + 14, 0.8), (T_WALL + 26, 1.0)]).bake([(R0, R1)])
+Whip(S["cam"], [take], fstop=8.0, shakes=[(T1 + 1, 1.0), (T_WALL, 0.7), (T_WALL + 14, 0.8), (T_WALL + 26, 1.0)]).bake([(R0, R1)])
 print("CLOUD foot", T_FOOT, "wall", T_WALL, "us", T_US, "of", R0, R1)
