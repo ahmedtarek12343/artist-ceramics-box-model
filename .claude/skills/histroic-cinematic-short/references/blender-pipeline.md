@@ -266,6 +266,12 @@ about one, and the two pictures differ by at most 9 in 255 (54 dB), so the full 
 (about six hours for 950 frames instead of about twenty-three). `resume=1` skips frames already on disk, so a render
 that stops carries on when the script is run again. `arms_v4_comp.py --crf 16` for the file that goes to YouTube.
 
+Pompeii (December 20, 2026): 32 samples again (16 looked the same, 47 to 57 dB apart, and saved only a few seconds a
+frame); full-size frames took 10 s (street), 10 s (city), 14 s (dawn) and 17 s (night), about six hours for 1,325
+frames with the jobs in chunks of 120 frames. `open=START|END` sets where the shutter opens around a frame: a frame
+just before someone changes place inside a whip takes `open=END`, the frame after it `open=START`, so the blur never
+shows him in both places at once (`out/pompeii/full/render.sh` did this for the four night jumps).
+
 ## The Hal Jordan Short (started December 17, 2026)
 
 The owner picked the Hal Jordan story ("Emerald Twilight") and asked for a test with a stand-in voice
