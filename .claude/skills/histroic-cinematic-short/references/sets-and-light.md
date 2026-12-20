@@ -67,3 +67,11 @@ lamp) and a few saturated props, or it reads as a grey box.
 - A sign lit only by a side sun goes unreadable. Give sign faces their own unlit texture.
 - In 9:16 the view is narrow. Dressing far off to the side is never on screen; keep it near the centre line or far
   away, and keep the camera's path clear of geometry.
+
+## Closed on every side (the owner, December 20, 2026: "The roofs are standing on nothing")
+
+- Before a set piece is used, look at it from the front, the back and both ends (`blender/pompeii/look.py ... roofs`): a
+  roof has two slopes, a ridge, gable walls up to it and something under the eaves.
+- Daylight in Blender: a blue sky with white clouds (the Poly Haven sky already on disk), one hard warm sun, a soft cool fill
+  from the other side at about a fifth of it, no haze volume in a street. Ash and smoke by day are brown-grey, never black.
+- Hot ash is GREY; only its cracks glow. Lit warm all over it reads as flesh.

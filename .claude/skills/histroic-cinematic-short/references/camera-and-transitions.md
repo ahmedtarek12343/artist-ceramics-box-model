@@ -229,3 +229,22 @@ speaking, the city going out on "and the city went with it", not before.
 
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by
 word. Show one to three words, low-centre (`y` about 0.72), and never over a face. Hide them during a black frame.
+
+## Land, hold, whip (the owner's second reference, gNAviiNK0y4, and their camera kit; December 20, 2026)
+
+On Pompeii preview v1: "the camera moves are not that good with the transitions. Like, study the camera moves from the
+references I sent and make better transitions". The reference, frame by frame: 44 seconds, NO hard cut, about 20 whips (one
+every 2.2 seconds). What we took, with our own stories and look:
+
+- A framing LANDS on a composed picture and holds it (half a second to three seconds) with a slow drift, while one thing
+  happens. Then the camera whips to the next one in 10 to 20 frames, blurred hard, and lands again. It arrives 6 to 12 frames
+  before the word it is for. The old `Glide` averaged its keys, so it drifted all the time and never arrived anywhere.
+- A whip goes along the real place: up the street to the mountain, across the road to the other door. The viewer always
+  knows where they are. A jump in time hides in the middle of one.
+- A change of place is a whip up into the sky that comes down out of the other place's sky (both cameras are looking at
+  sky while the pictures mix), the light changing over one held picture, or something that covers the lens.
+- In code: `F(a, b, pos, look, lens, vel, lvel, via)` and `Whip` in `blender/pompeii/pcommon.py`. Eevee's `motion_blur_max`
+  is 32 pixels by default, which cuts a whip's blur short: 160, six steps, a shutter of 0.6.
+- A camera nailed to a walking man makes a still picture of him. It rides with him a little slower or faster than he goes.
+- Things that fall run on the story's own clock (`sec(f)` in `shot_day.py`): the same roof comes down in slow time, in the
+  hook and from another side later, and is always in the right state.

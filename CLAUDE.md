@@ -219,6 +219,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   kneels in the background. A fight keeps ONE framing on one slow drift, with one push by the lens on the big hit.
   Being controlled is SHOWN: strings from the creature to his wrists lift his arms, then his own face changes (eyes,
   teeth) behind a blink. A lattice a construct is drawn with is gone once it is drawn (`grid=0`).
+- On Pompeii preview v1 and Hal's numbers (December 20, 2026; 73% stayed, 18.5 of 42 seconds watched): "we need an edge",
+  "start in the middle of the story and actually something happening every 1 or 2 seconds", "my voice is so emotionless",
+  "he's wearing a dress, and this is a man", "The roofs are standing on nothing", "the Flash did a 360", "just slideshow of
+  the Flash walking". So: frame 0 is inside the danger and the first line says whose fault it is. The camera LANDS, holds
+  one thing happening, and whips along the place to the next (`Whip` in `pcommon.py`; see "Land, hold, whip"), never one
+  long drift and never nailed to a walking man. Debris is big, hits something and somebody ducks. Nobody stands in a
+  runner's lane. Turns go the short way round. The AI voice is cloned from a LIVELY recording of theirs and measured (over
+  10 semitones) before anything is timed to it. Men's tunics are straight and end at the knee. Roofs are closed all round.
 - The look they want (same day, the reference Short jj32su5sFaQ): models "to look like it" with our own shading,
   light and 3D. So: shading that falls off through a soft gradient into blue-violet shadows (`cast3d.RAMP`), eyes with
   a ring round the iris and two lights, a set in two or three strong local colours with warm light against a cool

@@ -81,3 +81,12 @@ Helpers: `torsoShade`, `physique`, `limbLight`, `belt`, `boots`, `cuffs`, `capeF
 - Hands have fingers that curl, fan, point and grip (`fingR` / `fingL` on the pose, also on each extra arm). A hand
   that holds something closes round it; a hand that talks opens.
 - Unmasked faces talk: pass `talk` (0..1) from the voice track; `expr` gives shout, grit, grin, pain and laugh mouths.
+
+## Clothes (the owner, December 20, 2026: "he's wearing a dress, and this is a man ... he looks so weird")
+
+- A man's tunic is straight, belted low with the cloth bloused over the belt, loose short sleeves, and it ends at the knee;
+  no puffed skirt. The legs, the sandals with their straps and the hem are all seen. Women and old women: to the ankle.
+- Each one has one thing only they have (a purple cloak and a long white beard, a veil, a cushion on the head, two woven
+  stripes), a different head shape, height and build (`TOWN` and `HEADS` in `blender/pompeii/cast_pompeii.py`).
+- A face is big enough to read at waist-up size on a phone: head about 1/6.5 of the body for our 3D people, eyes first.
+- A long robe hides the legs, and a lifted body in one is a white tube: whoever gets carried wears something short.

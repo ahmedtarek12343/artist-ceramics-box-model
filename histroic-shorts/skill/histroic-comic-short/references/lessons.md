@@ -453,3 +453,29 @@ The city had a 60 Hz mains hum held for nine seconds, and every other effect was
   `~/.venvs/earshot/Scripts/earshot.exe make --spec script/hal-sfx.json -o out/hal/sfx`, copied to `public/audio/<id>/`
   and named in the video's `effects` and `beds`.
 - Check every new sound for a held tone (a whistle) before it goes in: the first "city goes out" had 400 Hz through 89% of it.
+
+### Hal, 17 hours after it went up, and the notes on Pompeii preview v1 (December 20, 2026)
+
+Hal's numbers: 5.2K views, 73.3% stayed to watch and 26.7% swiped away (the best of ours: the six arms lost 68%), about
+18.5 seconds watched out of 42. The owner: "it flopped bro we need an edge". The hook held people; the MIDDLE lost them.
+
+On Pompeii preview v1, in their words, and what each one means from now on:
+- "my voice is so emotionless and it doesn't match with the video". The clone copies the TONE of its reference clip, not
+  only the voice. The first reference moved 5.7 semitones and so did every line; the owner's own recordings for the Shorts
+  move 10 to 16. So the reference is one of those (`REFS` in `scripts/qwen_vo.py`; "race" gave 14.2), one reference for the
+  whole film, two takes a line, and `qwen_pick.py` takes the liveliest one that says the words. Measure it before building:
+  under 10 semitones is flat. Their own recording of the lines still beats it.
+- "the hook is not interesting": "We need to like start in the middle of the story and actually something happening every 1
+  or 2 seconds". Frame 0 is already inside the danger (the roof is over him, the kids are on his arms), the first line says
+  what went wrong and whose fault it is, and how it got there comes after.
+- "The Flash just runs through a woman": nobody stands in a runner's lane, on any frame. Write the lanes down first.
+- "a man next to the Flash ... he's wearing a dress": see "Clothes" in `characters.md`.
+- "the roofs are standing on nothing ... It's only the right side": a roof is closed on every side it can be seen from (two
+  slopes, the gable walls, a ridge, boards under the eaves). Walk the camera round a set piece once before it is used.
+- "show more debris coming out that it actually would make harm": debris is big (half a metre and up), it HITS something
+  that breaks (a cart, a roof), and somebody ducks.
+- "the Flash did a 360 ... He just spinned": never turn somebody by adding 360 to an angle; take the short way round.
+- "just slideshow of the Flash walking ... it's just a frame of him spinning": it was 30 different frames a second, but the
+  camera was nailed to him, his arms could not move and the walk was slow, so nothing in the picture changed. Someone who
+  carries someone is filmed with the feet in the picture, the hips sway, the legs he carries swing, and the camera goes at
+  its own speed, not at his.
