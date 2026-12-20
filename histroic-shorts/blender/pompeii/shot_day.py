@@ -38,9 +38,9 @@ REF = -60  # a frame nobody sees: the holds are measured there
 
 # ------------------------------------------------------------------ marks (every one from a cue)
 LX, LY = LOOP_AT
-SNAP = c["roof"] + 1                      # time comes back, and the roof with it
-STOP_H = SNAP + 22                        # he has stopped, the kids safe
-W_FACE = c["one"] - 2                     # close on them
+SNAP = c["kids"] + 6                      # time comes back, and the roof with it (version 3: at a second and a half, not 2.7)
+STOP_H = SNAP + 18                        # he has stopped, the kids safe
+W_FACE = c["pompeii"] + 4                 # close on them
 W_MTN = c["volcano"] + 5                  # the mountain
 HITS = [c["rocks"] + 1, c["foot"] - 2]    # a rock hits the cart; another one a roof
 W_ROOF = c["every"] + 2
@@ -61,8 +61,8 @@ def sec(f):
     """The story's clock, in frames after the bang."""
     if f < J1 or J2 <= f:
         if f <= SNAP:
-            return LETGO + 13 + 0.075 * f  # his own slow time
-        t = LETGO + 13 + 0.075 * SNAP + (f - SNAP)
+            return LETGO + 13 + 6.0 * f / SNAP  # his own slow time
+        t = LETGO + 19 + (f - SNAP)
         return t if f < J2 else t - (J2 - J1)
     if f < BANG:
         return 0.04 * (f - BANG)
@@ -73,16 +73,20 @@ SOONER = range(J1, J2)  # the frames that show what happened before
 BT = LETGO + 40         # when all of it has come to rest
 
 # ------------------------------------------------------------------ the Flash
-YH = LY - LOOP_V * SNAP                   # where he is when time snaps back
-STOP_Y = YH - LOOP_V * 22 / 2
+STOP_Y = 5.265                            # (metres up the street) where he stops with them
+BRAKE = STOP_H - SNAP
+# he starts at the speed the film's last frame leaves him with, gains all the way, then brakes: the two add up to the way to STOP_Y
+GAIN = (LY - STOP_Y - LOOP_V * (SNAP + BRAKE / 2)) / (SNAP ** 2 + SNAP * BRAKE)
+V_TOP = LOOP_V + 2 * GAIN * SNAP
+YH = LY - LOOP_V * SNAP - GAIN * SNAP ** 2  # where he is when time snaps back
 IN_Y0, IN_Y1 = 31.0, 5.4
 HOLD = {}
 
 
 def hook_y(f):
     if f <= SNAP:
-        return LY - LOOP_V * f
-    u = clamp((f - SNAP) / 22)
+        return LY - LOOP_V * f - GAIN * f * f
+    u = clamp((f - SNAP) / BRAKE)
     return lerp(YH, STOP_Y, 1 - (1 - u) ** 2)
 
 
@@ -98,7 +102,7 @@ def arms_hold(P):
 
 
 def f_hook(f):
-    return arms_hold(run(fl, (LX, hook_y(f)), 0, LOOP_PH + f * LOOP_V / 1.2, k=0.95, lean=13, arms=False))
+    return arms_hold(run(fl, (LX, hook_y(f)), 0, LOOP_PH + (LY - hook_y(f)) / 1.2, k=0.95, lean=13, arms=False))
 
 
 def f_skid(f):
@@ -110,10 +114,10 @@ def f_skid(f):
 def f_guilty(f):
     """He looks back at it over his shoulder, then at us."""
     P = arms_hold(stand(fl, (LX, STOP_Y), 0, wide=1.15))
-    s = kf([(W_FACE - 14, 0), (W_FACE - 2, 58), (c["knocked"] - 2, 58), (c["knocked"] + 9, -4)], f)
-    duck = kf([(c["knocked"] + 2, 0), (c["knocked"] + 12, 1)], f)
+    s = kf([(W_FACE - 14, 0), (W_FACE - 2, 58), (c["one"] - 2, 58), (c["one"] + 10, -4)], f)
+    duck = kf([(c["knocked"] - 2, 0), (c["knocked"] + 9, 1)], f)
     P["spine"], P["chest"] = (4 + 5 * duck, s * 0.22, 0), (0, s * 0.2, 0)
-    return look(P, nod=kf([(W_FACE - 14, 4), (W_FACE - 2, -8), (c["knocked"] + 9, 9)], f), side=s * 0.75, tilt=5 * duck)
+    return look(P, nod=kf([(W_FACE - 14, 4), (W_FACE - 2, -8), (c["one"] + 10, 0), (c["knocked"] + 9, 11)], f), side=s * 0.75, tilt=5 * duck)
 
 
 def f_in(f):
@@ -199,6 +203,8 @@ def flash_face(f):
 SEAT = {"boy": (-0.41, -0.13, 1.08), "girl": (0.41, -0.13, 1.1)}  # (his right arm, his left arm)
 UNDER = {"boy": (-2.05, 11.5), "girl": (-1.45, 11.75)}
 KHOLD = {"boy": {}, "girl": {}}
+BLAME = {"boy": {}, "girl": {}}  # the arm that points at him
+PT = c["one"]
 
 
 def sat(ch):
@@ -223,8 +229,12 @@ def kid(ch, seed):
     def on_arm(f):
         P = sat(ch)
         # the free arm: over the head while it comes down, then it points back at what he did
-        P.update(armseq([(0, (58, 20, 0, 118, 0)), (STOP_H + 6, (58, 20, 0, 118, 0)), (STOP_H + 18, (20, 14, 0, 60, 0))] + ([(c["knocked"] - 6, (20, 14, 0, 60, 0)), (c["knocked"] + 6, (34, 40, 0, 88, 0))] if n == "girl" else []), f, free))
-        s = kf([(SNAP, 0), (STOP_H, sx * 10), (W_FACE, sx * 34), (c["knocked"], sx * 34), (c["knocked"] + 8, -sx * 40), (J2, -sx * 6), (W_OLD, 26), (c["honest"], 26), (c["honest"] + 9, -44), (TILE + 20, -44)], f)
+        P.update(armseq([(0, (58, 20, 0, 118, 0)), (STOP_H + 6, (58, 20, 0, 118, 0)), (STOP_H + 18, (20, 14, 0, 60, 0))] + ([(PT - 6, (20, 14, 0, 60, 0))] if BLAME[n] else []), f, free))
+        if BLAME[n]:  # "he's the one": a finger comes up at him
+            k = kf([(PT - 6, 0), (PT + 5, 1), (c["volcano"] + 6, 1)], f) if f < J1 else 0.0
+            P = mix(P, {**P, **BLAME[n]}, k)
+            P.update(fingers(free, **HANDS["point" if k > 0.3 and f < J1 else "relax"]))
+        s = kf([(SNAP, 0), (STOP_H, sx * 10), (W_FACE, sx * 34), (PT - 8, sx * 34), (PT + 1, -sx * 40), (J2, -sx * 6), (W_OLD, 26), (c["honest"], 26), (c["honest"] + 9, -44), (TILE + 20, -44)], f)
         return look(P, nod=kf([(SNAP - 6, 14), (STOP_H + 8, 0)], f), side=s)
 
     def below(f):
@@ -264,6 +274,10 @@ Animator(fl).bake(REF, REF, flash_pose)
 nape = lambda sx: (lambda f: on_bone(fl, "neck", (sx * 0.1, 0, 0), 0.0) + Vector((0, 0.075, 0.02)))
 KHOLD["boy"] = solve(boy, REF, {"L": nape(-1)}, 0.02)
 KHOLD["girl"] = solve(girl, REF, {"R": nape(1)}, 0.02)
+for ch, sd, p in ((boy, "R", boy_p), (girl, "L", girl_p)):
+    Animator(ch).bake(REF, REF, p)
+    sx = 1 if sd == "L" else -1
+    BLAME[ch.name] = solve(ch, REF, {sd: lambda f, sx=sx: Vector((LX + sx * 0.27, STOP_Y - 0.5, 1.335))}, 0.0)
 for a, b in SPANS:
     Animator(fl).bake(a, b, flash_pose, flash_face)
     Animator(boy).bake(a, b, boy_p, boy_f)
@@ -619,8 +633,8 @@ L_ = LOOP_CAM
 ride_ = lambda p, yy: (lambda f: (LX + p[0], yy(f) + p[1], p[2]))
 PY = STOP_Y
 take_a = [
-    F(0, SNAP - 4, ride_(L_["pos"], hook_y), ride_(L_["look"], hook_y), L_["lens"]),                                  # he comes out from under it at us
-    F(SNAP + 12, W_FACE - 13, (-0.05, PY - 3.5, 0.95), (-0.95, PY + 2.0, 1.75), 23, vel=(0.004, -0.008, 0.002)),      # and it crashes behind him
+    F(0, SNAP - 4, lambda f: (LX + L_["pos"][0], hook_y(f) + L_["pos"][1] + 0.45 * ease(clamp(f / SNAP)), L_["pos"][2]), ride_(L_["look"], hook_y), L_["lens"]),  # he comes out from under it at us, gaining on the camera
+    F(SNAP + 10, W_FACE - 13, (-0.05, PY - 3.5, 0.95), (-0.95, PY + 2.0, 1.75), 23, vel=(0.004, -0.008, 0.002)),      # and it crashes behind him
     F(W_FACE, c["volcano"] - 7, (-0.55, PY - 2.35, 1.42), (-0.72, PY, 1.42), 24, vel=(-0.002, 0.004, 0)),                  # the three of them
     F(W_MTN, W_ROOF - 13, (0.05, 6.5, 2.7), (-0.1, 24.0, 5.6), 22, vel=(0.003, 0.02, 0.004), via=(0.9, 0, 0.5), foc=(0.6, 15, 1)),  # the mountain, the street, the rocks
     F(W_ROOF, c["showed"] - 9, (1.2, 1.2, 5.75), (4.05, 9.6, 4.3), 24, vel=(0.006, 0.016, -0.002), via=(0, 0, 1.2)),      # along the roofs

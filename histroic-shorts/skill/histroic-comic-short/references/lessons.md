@@ -491,3 +491,18 @@ On Pompeii preview v1, in their words, and what each one means from now on:
   camera was nailed to him, his arms could not move and the walk was slow, so nothing in the picture changed. Someone who
   carries someone is filmed with the feet in the picture, the hips sway, the legs he carries swing, and the camera goes at
   its own speed, not at his.
+
+### Pompeii preview v2 (December 20, 2026): "other than that i like it"
+
+They liked it: the land-hold-whip camera, the rebuilt people, their ElevenLabs take and The Builder are the version to keep.
+Two notes: "in 0:22 there are black boxes or stripes idk whats that" and "hook could be faster a bit so people stay".
+
+- **Nothing thin and black across a picture, and no side of a street left black.** At 0:22 it was the wires over the road, dark
+  rails and balconies against the sky, shutters with eleven thin bars each and a parked car with black windows. People do not read
+  those as a street, they read them as a fault in the video. Wires are out, metal and window glass are mid-tone, bars are few and thick, and the
+  side the key light misses gets a soft fill without a shadow.
+- **The first big event lands by a second and a half.** The roof came down at 2.7 seconds; now at 1.5, he has stopped at 2, and at
+  3.3 the camera is on his face. The run covers the same ground but gains speed all the way, so the loop still closes.
+- A faster hook takes time out of the pauses only (`scripts/tighten.py`): whole frames, so every picture after it can be used
+  again under its new number. No word is sped up.
+- Blame is shown by the people in the shot: on "he's the one" both kids point at him and glare.

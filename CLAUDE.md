@@ -227,6 +227,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   long drift and never nailed to a walking man. Debris is big, hits something and somebody ducks. Nobody stands in a
   runner's lane. Turns go the short way round. The AI voice is cloned from a LIVELY recording of theirs and measured (over
   10 semitones) before anything is timed to it. Men's tunics are straight and end at the knee. Roofs are closed all round.
+- On Pompeii preview v2 (December 20, 2026): "i like it", but "in 0:22 there are black boxes or stripes" and "hook could be
+  faster a bit so people stay". So: no thin black wires, rails or bars across a picture, no side of a street left black, no black
+  car windows. The first big event of a hook lands by a second and a half. Time comes out of pauses, never out of a word.
 - The look they want (same day, the reference Short jj32su5sFaQ): models "to look like it" with our own shading,
   light and 3D. So: shading that falls off through a soft gradient into blue-violet shadows (`cast3d.RAMP`), eyes with
   a ring round the iris and two lights, a set in two or three strong local colours with warm light against a cool

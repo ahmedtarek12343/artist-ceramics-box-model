@@ -1,7 +1,7 @@
 # The comic, take b (run by build.py): "In the comics, the Flash emptied an entire city before a nuclear bomb hit."
 # A port city at dusk, cold blue against the bomb's orange tail. Down out of the sky: he is already running at us, a
 # woman in his arms, the rest of the street running behind him. Whip up: the bomb. And on up into the sky (the join back).
-# (In JLA #89 the city is Chongjin. The set is ours: blocks of flats, a tram wire, parked cars.)
+# (In JLA #89 the city is Chongjin. The set is ours: blocks of flats, parked cars.)
 import math, os, random, sys
 import bpy, bmesh
 from mathutils import Matrix, Vector
@@ -18,10 +18,10 @@ mt = kit.mat
 R0, R1 = S["spans"][0]
 W = 5.4  # the house fronts
 M = dict(wall=[mt("ci-wall-a", "#7C8A98", rough=0.9, noise=0.35, bump=0.3, scale=0.8), mt("ci-wall-b", "#A89C90", rough=0.9, noise=0.35, bump=0.3, scale=0.7), mt("ci-wall-c", "#6C7C80", rough=0.9, noise=0.3, bump=0.3, scale=0.9)],
-         trim=mt("ci-trim", "#C4C8C8", rough=0.8, noise=0.2), dark=mt("ci-dark", "#1A2028", rough=0.3), lit=kit.emissive("ci-lit", "#FFC878", 1.7), metal=mt("ci-metal", "#3A444C", rough=0.5, metal=0.4),
+         trim=mt("ci-trim", "#C4C8C8", rough=0.8, noise=0.2), dark=mt("ci-dark", "#4A5A74", rough=0.3), lit=kit.emissive("ci-lit", "#FFC878", 1.7), metal=mt("ci-metal", "#8A96A0", rough=0.6),
          road=mt("ci-road", "#39424C", rough=0.45, noise=0.4, bump=0.35, scale=1.2), path=mt("ci-path", "#77808A", rough=0.85, noise=0.3, bump=0.3, scale=1.0), paint=mt("ci-paint", "#B8BCB8", rough=0.8, noise=0.3),
          shut=[mt("ci-shut-a", "#3F6E78", rough=0.6, noise=0.2), mt("ci-shut-b", "#6E5A7C", rough=0.6, noise=0.2), mt("ci-shut-c", "#7C6A48", rough=0.6, noise=0.2)],
-         car=[mt("ci-car-a", "#48707C", rough=0.3, coat=0.5), mt("ci-car-b", "#B0A68C", rough=0.3, coat=0.5), mt("ci-car-c", "#4E5670", rough=0.3, coat=0.5)], glass=mt("ci-glass", "#141C26", rough=0.12), tyre=mt("ci-tyre", "#17191C", rough=0.9))
+         car=[mt("ci-car-a", "#48707C", rough=0.3, coat=0.5), mt("ci-car-b", "#B0A68C", rough=0.3, coat=0.5), mt("ci-car-c", "#4E5670", rough=0.3, coat=0.5)], glass=mt("ci-glass", "#6C86A0", rough=0.25), tyre=mt("ci-tyre", "#17191C", rough=0.9))
 rnd = random.Random("city")
 
 
@@ -38,7 +38,7 @@ bx(0, 22, -0.1, 2 * W - 3.0, 110, 0.2, M["road"], bevel=0, name="ground-road")
 for s in (-1, 1):
     bx(s * (W - 0.85), 22, 0.02, 1.75, 110, 0.28, M["path"], bevel=0.02, name="ground-path")
 boxes("ground-lines", [(0, -8 + 3.2 * k, 0.005, 0.14, 1.7, 0.012) for k in range(24)] + [(-2.9 + 0.72 * k, 12.4, 0.006, 0.4, 2.6, 0.014) for k in range(9)], M["paint"])
-win, lit, sill, rail, bars = [], [], [], [], []
+win, lit, sill, rail, bars = [], [], [], [], [[], [], []]
 for s in (-1, 1):
     y, n = -10.0, 0
     while y < 62:
@@ -50,7 +50,7 @@ for s in (-1, 1):
         for k in range(int(L / 2.4)):  # the ground floor: shops with their shutters down, doors
             yy = y + (k + 0.5) * L / int(L / 2.4)
             bx(s * (W - 0.02), yy, 1.5, 0.12, 1.9, 2.5, M["shut"][(k + n) % 3], bevel=0.02, name="shutter")
-            bars += [(s * (W - 0.1), yy, 0.4 + 0.22 * q, 0.03, 1.84, 0.035) for q in range(11)]
+            bars[(k + n) % 3] += [(s * (W - 0.1), yy, 0.55 + 0.48 * q, 0.05, 1.84, 0.12) for q in range(5)]
             bx(s * (W - 0.35), yy, 2.95, 0.85, 2.0, 0.07, M["shut"][(k + n + 1) % 3], roll=s * 0.18, bevel=0.01, name="shop-awning")
         for f in range(fl_):
             for k in range(int(L / 1.8)):
@@ -63,18 +63,15 @@ for s in (-1, 1):
                 elif rnd.random() < 0.25:
                     sill.append((s * (W - 0.2), yy + 0.75, zz - 0.4, 0.42, 0.5, 0.45))  # an air conditioner
         y, n = y + L, n + 1
-for nm, L_, m in (("block-window", win, M["dark"]), ("block-lit", lit, M["lit"]), ("block-sill", sill, M["trim"]), ("block-rail", rail, M["metal"]), ("shutter-bar", bars, M["metal"])):
+for nm, L_, m in (("block-window", win, M["dark"]), ("block-lit", lit, M["lit"]), ("block-sill", sill, M["trim"]), ("block-rail", rail, M["metal"]), *((f"shutter-bar{q}", bars[q], M["shut"][q]) for q in range(3))):
     boxes(nm, L_, m)
-for k in range(8):  # street lamps, wires over the road
+for k in range(8):  # street lamps (no wires over the road: the owner, on version 2, saw "black stripes")
     s, y = (-1 if k % 2 else 1), -4 + 7.5 * k
     kit.cyl((s * (W - 1.35), 2.6, -y), 0.06, 5.2, M["metal"], seg=10, r2=0.045, name="lamp-post")
     bx(s * (W - 1.9), y, 5.2, 1.2, 0.07, 0.07, M["metal"], bevel=0.01, name="lamp-arm")
     bx(s * (W - 2.45), y, 5.14, 0.42, 0.2, 0.1, M["lit"], bevel=0.02, name="lamp-head")
     if k < 6:
         kit.light("SPOT", (s * (W - 2.45), 5.0, -y), "#FFC98A", 420, size=0.2, aim=(s * (W - 2.45), 0, -y), spot=110, name="lamp-light", shadow=False)
-    bx(0, y + 2, 7.4, 2 * W, 0.025, 0.025, M["metal"], bevel=0, name="wire")
-for x in (-0.9, 0.9):
-    bx(x, 25, 7.3, 0.025, 90, 0.025, M["metal"], bevel=0, name="wire")
 
 
 def car(x, y, m, yaw=0.0):
@@ -110,6 +107,8 @@ sd = (0.25, 0.22, -0.9)
 kit.sky("#E8946C", "#66709A", "#202C4C", strength=0.9, sun_dir=sd, sun_col="#FFB080", glow=0.4)
 kit.sun((-0.35, -0.75, -0.6), "#8FA8DC", 3.0, angle=3.0)
 kit.sun((-0.3, -0.35, 0.9), "#FF9C62", 2.4, angle=3.0)
+kit.sun((0.9, -0.35, -0.35), "#8E9CD0", 1.7, angle=4.0, shadow=False)  # the right-hand side of the street, or its balconies are black boxes on the sky
+kit.sun((-0.2, 0.9, -0.2), "#A890B8", 0.7, angle=4.0, shadow=False)     # and under the balconies
 kit.haze((0, 30, -90), (300, 70, 220), "#7C86A8", 0.0035, anis=0.4)
 C3.RIM = ("#FFA66A", (0.2, 1.0, 0.1), 0.8)
 

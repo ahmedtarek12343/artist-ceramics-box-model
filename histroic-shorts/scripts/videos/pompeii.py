@@ -21,7 +21,7 @@ def audio(C, FPS):
     scripts', blender/pompeii/shot_*.py), and one track that stops dead at the crash, the bang and the step. No hum, no wind, no
     drone, no whoosh (the camera's whips are silent)."""
     S = {k: v / FPS for k, v in C.items()}
-    snap, bang, gone, step = C["roof"] + 1, C["bang"] + 1, C["yell"] - 1, C["jog"] - 8
+    snap, bang, gone, step = C["kids"] + 6, C["bang"] + 1, C["yell"] - 1, C["jog"] - 8
     effects = [
         ("creak", 3, .07, -.2),                        # the roof over him, in his own slow time
         ("roof", snap + 5, .32, -.2),                  # time comes back, and the roof with it
@@ -53,7 +53,7 @@ def audio(C, FPS):
     last, away = snap / FPS + .13, (C["walks"] - 17) / FPS
     back = S["end"] - (113.21 - last) + 107.35     # the film ends on the very note it starts on: the loop has no seam in it
     score = ("the-builder.mp3", [
-        (last, 113.21, 0, last + 1.1, [(0, 0)], .005, .6),                                              # he runs; its last chord is the roof coming down
+        (last, 113.21, 0, S["showed"] - 7.45, [(0, 0)], .005, .9),                                              # he runs; its last chord is the roof coming down
         (S["showed"], 7.59, S["showed"] - 7.55, bang / FPS - .03, [(S["showed"] - .5, 9), (S["showed"], 0)], .3, .03),   # the sneaky beginning under the rocks; he arrives: the theme; the bang cuts it dead
         (S["comics"], 70.28, S["yell"] + .1, S["here"], [(S["comics"] - 3.3, -3), (S["comics"] - 2.9, 8), (S["comics"] - 1, 8), (S["comics"] - .3, 0)], .1, .12),   # one stab as he is yelled at, then tiptoe; the comic's city: the theme
         (away, 35.17, S["only"], S["walks"], [(S["only"], -5), (S["mountain"], 0)], .6, .5),            # (nothing for his one step) the cloud: the stabs, the last one as it takes us
