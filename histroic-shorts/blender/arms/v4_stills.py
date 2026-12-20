@@ -1,5 +1,5 @@
 # Render chosen frames of a built .blend (stills to check before the full preview).
-#   blender -b <file.blend> -P blender/arms/v4_stills.py -- <out dir> f1,f2,a-b,... [show=<name>] [hide=<name>] [shot=<a..g>] [cam=<file.json>] [pct=<size>] [swell=<a-b>] [blur=<shutter>] [q=final [spp=<samples>] [tile=<volume tile>]] [resume=1]
+#   blender -b <file.blend> -P blender/arms/v4_stills.py -- <out dir> f1,f2,a-b,... [show=<name>] [hide=<name>] [shot=<a..g>] [cam=<file.json>] [pct=<size>] [swell=<a-b>] [blur=<shutter>] [open=START|CENTER|END] [q=final [spp=<samples>] [tile=<volume tile>]] [resume=1]
 # shot=: the frames are the new recording's; each shows the v7 moment that belongs there (scripts/arms_warp.py)
 # cam=: that camera instead of the built one (src/data/arms.camera.json, from scripts/arms_cam.py); needs shot=
 # swell=0.82-1: the character of show= grows by that much over these frames, from his feet (Connors swells to the Lizard's size as he melts into him)
@@ -21,6 +21,8 @@ if opts.get("q") == "final":  # the last render: what kit.setup gives a set buil
     sc.eevee.taa_render_samples, sc.eevee.volumetric_tile_size = int(opts.get("spp", 96)), opts.get("tile", "4")
 if "blur" in opts:  # how long the shutter is open, in frames (the sets are built with 0.5): fast moves smear more
     sc.render.use_motion_blur, sc.render.motion_blur_shutter = float(opts["blur"]) > 0, max(float(opts["blur"]), 0.01)  # blur=0: off (a sharp still for a thumbnail)
+if "open" in opts:  # open=END: the shutter closes on the frame, open=START: it opens on it. For the last frame before and the first after somebody changes place inside a whip: CENTER smears them between the two places (ghosts)
+    sc.render.motion_blur_position = opts["open"]
 if "cam" in opts:
     path, cam = {int(f): v for f, v in json.load(open(opts["cam"]))[sid].items()}, sc.camera
     for idb in (cam, cam.data):
