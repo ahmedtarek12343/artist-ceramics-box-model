@@ -465,6 +465,11 @@ On Pompeii preview v1, in their words, and what each one means from now on:
   move 10 to 16. So the reference is one of those (`REFS` in `scripts/qwen_vo.py`; "race" gave 14.2), one reference for the
   whole film, two takes a line, and `qwen_pick.py` takes the liveliest one that says the words. Measure it before building:
   under 10 semitones is flat. Their own recording of the lines still beats it.
+- Same day: "i will use eleven labs with emotions and stuff and cloned my voice". So the voice now comes from them, made in
+  ElevenLabs (Eleven v4, or v3: same tags). With every script send `script/<id>-elevenlabs.txt` too: the script word for word
+  with one emotion tag a line, a second one where the line turns, capitals on the one word that matters, no break tags. The
+  clip to clone from is four of their lively Shorts recordings joined (`out/voice/my-voice-lively-for-elevenlabs.mp3`).
+  They also want a free track that fits: name real ones with the credit line, and a timed prompt for ElevenLabs' music.
 - "the hook is not interesting": "We need to like start in the middle of the story and actually something happening every 1
   or 2 seconds". Frame 0 is already inside the danger (the roof is over him, the kids are on his arms), the first line says
   what went wrong and whose fault it is, and how it got there comes after.
