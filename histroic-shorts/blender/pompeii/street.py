@@ -10,6 +10,7 @@ import kit
 ROAD, WALL, Y0, Y1 = 2.3, 3.9, -9.0, 34.0   # half the roadway, the house fronts, the two ends of the street
 KERB = 0.26                                  # how high the pavements stand over the road
 GATE_Y = 36.5
+SKY = "C:/YT channels/Stiix/rick-match/assets/dl_hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr"  # (Poly Haven, CC0, already on the owner's disk)
 BREAK = None                                 # the number of the house whose roof comes down (built in pieces)
 HOUSES = []                                  # (side, y0, y1, eaves height): what a shot needs to bring a roof down
 
@@ -94,108 +95,125 @@ def stones(name, n, spot, size, m, seed="s", squash=0.75):
     return obj(name, bm, m)
 
 
-PIECES = []  # the roof a shot brings down: (the slab of tiles, the pumice on it, where they lie, how far up the slope 0..1)
-
-
-def broken_roof(i, sx, y0, y1, z, M, depth=6.0, load=0.32, over=0.55, nt=6, ny=7):
-    """The same roof as roof(), cut into nt x ny slabs that hang together until a shot lets them go."""
-    PIECES.clear()
-    rise, run = depth * 0.36, depth + over
-    ang = math.atan2(rise, depth)
-    xe = sx * (WALL - over)
-    up = lambda t, lift=0.0: Vector((xe + sx * run * t, 0, z - over * 0.36 + (rise + over * 0.36) * t + lift))
-    for a in range(nt):
-        for c in range(ny):
-            ta, tb, ya, yb = a / nt, (a + 1) / nt, lerp_(y0, y1, c / ny), lerp_(y0, y1, (c + 1) / ny)
-            mid = (up(ta) + up(tb)) / 2 + Vector((0, (ya + yb) / 2, 0))
-            bm = bmesh.new()
-            V = [bm.verts.new(p + Vector((0, y, dz)) - mid) for dz in (-0.1, 0.0) for p, y in ((up(ta), ya), (up(ta), yb), (up(tb), yb), (up(tb), ya))]
-            for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-                bm.faces.new([V[k] for k in q])
-            n = max(2, round((yb - ya) / 0.36))
-            for k in range(n):
-                yc = ya + (yb - ya) * (k + 0.5) / n
-                for s in range(2):
-                    p, q = up(ta + (tb - ta) * s / 2), up(ta + (tb - ta) * (s + 1.04) / 2)
-                    rings = []
-                    for e, rr in ((p, 0.095), (q, 0.078)):
-                        rings.append([bm.verts.new(e + Vector((-sx * rr * math.sin(w) * math.sin(ang), yc + rr * math.cos(w), rr * math.sin(w))) - mid) for w in (0.0, 0.7, 1.57, 2.44, 3.14)])
-                    for j in range(4):
-                        bm.faces.new((rings[0][j], rings[0][j + 1], rings[1][j + 1], rings[1][j]))
-                    bm.faces.new(rings[0])
-            o = obj(f"fall-roof{a}-{c}", bm, M["tile"])
-            bm = bmesh.new()
-            gx, gy = 5, 6  # its own patch of pumice
-            W = []
-            for u in range(gx + 1):
-                row = []
-                for w in range(gy + 1):
-                    t, yy = ta + (tb - ta) * u / gx, ya + (yb - ya) * w / gy
-                    e = min(1.0, 5 * min(t + 0.04, 1.04 - t), 4.0 * min((yy - y0) / (y1 - y0) + 0.03, 1.03 - (yy - y0) / (y1 - y0)))
-                    lump = 0.55 + 0.35 * noise.noise(Vector((t * 5 + i * 7, yy * 0.9, 0))) + 0.22 * noise.noise(Vector((t * 17, yy * 3.1, i)))
-                    row.append(bm.verts.new(up(t, load * e * lump + 0.04) + Vector((0, yy, 0)) - mid))
-                W.append(row)
-            for u in range(gx):
-                for w in range(gy):
-                    bm.faces.new((W[u][w], W[u + 1][w], W[u + 1][w + 1], W[u][w + 1]))
-            ld = obj(f"fall-load{a}-{c}", bm, M["pumice"])
-            o.location = ld.location = mid
-            PIECES.append((o, ld, mid.copy(), ta))
+PIECES = []   # the roof a shot brings down: (the slab of tiles, the pumice on it, where they lie, how far up 0 eaves .. 1 ridge, front?)
+RAFTERS = []  # and the beams under it: (the beam, where it lies)
+DEPTH, SLOPE, OVER = 6.0, 0.42, 0.55  # a house from front to back, how steep its roof is, how far it hangs over the pavement
 
 
 def lerp_(a, b, t):
     return a + (b - a) * t
 
 
-def roof(i, sx, y0, y1, z, M, depth=6.0, load=0.32, over=0.55):
-    """A tiled roof that slopes down to the street: flat tiles with round ones over every joint, and the fallen pumice
-    lying on it (its own objects, "load{i}" and "loadstones{i}": they go down with the roof)."""
-    rise = depth * 0.36
-    run = depth + over
-    ang = math.atan2(rise, depth)
-    xe = sx * (WALL - over)  # the eaves hang over the pavement
-    up = lambda t, lift=0.0: (xe + sx * run * t, z - over * 0.36 + (rise + over * 0.36) * t + lift)
+def slope_at(sx, z, front, t, lift=0.0):
+    """A point of a roof, across the street: front slope t 0 the eaves .. 1 the ridge, back slope the same from behind."""
+    run = DEPTH / 2 + (OVER if front else 0.35)
+    ridge = WALL + DEPTH / 2
+    x = ridge + (1 if not front else -1) * run * (1 - t)
+    return sx * x, z + 0.12 + SLOPE * (DEPTH / 2 - run * (1 - t)) + lift
+
+
+def tiled(name, sx, z, front, ya, yb, ta, tb, M, mid=Vector()):
+    """Roof tiles from ya to yb along the street and ta to tb up the slope: flat ones, and round ones over every joint."""
     bm = bmesh.new()
-    (x0, z0), (x1, z1) = up(0), up(1)
-    b = [bm.verts.new(v) for v in ((x0, y0, z0 - 0.1), (x0, y1, z0 - 0.1), (x1, y1, z1 - 0.1), (x1, y0, z1 - 0.1), (x0, y0, z0), (x0, y1, z0), (x1, y1, z1), (x1, y0, z1))]
+    s = sx * (1 if front else -1)
+    ang = math.atan(SLOPE)
+    up = lambda t, y, dz=0.0: Vector((slope_at(sx, z, front, t)[0], y, slope_at(sx, z, front, t)[1] + dz)) - mid
+    V = [bm.verts.new(up(t, y, dz)) for dz in (-0.1, 0.0) for t, y in ((ta, ya), (ta, yb), (tb, yb), (tb, ya))]
     for q in ((0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)):
-        bm.faces.new([b[k] for k in q])
-    n = max(6, int((y1 - y0) / 0.36))
+        bm.faces.new([V[k] for k in q])
+    n, m = max(2, round((yb - ya) / 0.36)), max(1, round((tb - ta) * 6))
     prof = [(math.cos(a), math.sin(a)) for a in (0.0, 0.7, 1.57, 2.44, 3.14)]
-    for k in range(n + 1):  # the round tiles, in overlapping lengths
-        yc = y0 + (y1 - y0) * k / n
-        for s in range(7):
-            (xa, za), (xb, zb) = up(s / 7), up((s + 1.08) / 7 if s < 6 else 1.0)
-            ra, rb = 0.095, 0.075
-            A = [bm.verts.new((xa - sx * rz * ra * math.sin(ang), yc + ry * ra, za + rz * ra + 0.01)) for ry, rz in prof]
-            B = [bm.verts.new((xb - sx * rz * rb * math.sin(ang), yc + ry * rb, zb + rz * rb)) for ry, rz in prof]
-            for q in range(4):
-                bm.faces.new((A[q], A[q + 1], B[q + 1], B[q]))
-            bm.faces.new(A)
-    obj(f"roof{i}", bm, M["tile"])
-    ba = bmesh.new()  # the pumice: a lumpy blanket, thickest in the middle of the roof
-    ny, nx = int((y1 - y0) / 0.22), 22
+    for k in range(n + 1 if tb - ta > 0.9 else n):
+        yc = ya + (yb - ya) * (k if tb - ta > 0.9 else k + 0.5) / n
+        for q in range(m):
+            rings = []
+            for t, rr in ((ta + (tb - ta) * q / m, 0.095), (min(tb, ta + (tb - ta) * (q + 1.08) / m), 0.076)):
+                c = up(t, yc)
+                rings.append([bm.verts.new(c + Vector((-s * rz * rr * math.sin(ang), ry * rr, rz * rr + 0.01))) for ry, rz in prof])
+            for j in range(4):
+                bm.faces.new((rings[0][j], rings[0][j + 1], rings[1][j + 1], rings[1][j]))
+            bm.faces.new(rings[0])
+    return obj(name, bm, M["tile"])
+
+
+def blanket(name, i, sx, z, front, y0, y1, ya, yb, ta, tb, load, M, mid=Vector(), gx=20, per=4.5):
+    """The pumice lying on it: lumpy, thickest in the middle of the roof, thin at its edges."""
+    bm = bmesh.new()
+    gy = max(5, int((yb - ya) * per))
     V = []
-    for a in range(nx + 1):
+    for u in range(gx + 1):
         row = []
-        for c in range(ny + 1):
-            t, yy = a / nx, y0 + (y1 - y0) * c / ny
-            e = min(1.0, 5 * min(t + 0.04, 1.04 - t), 4.0 * min(c / ny + 0.03, 1.03 - c / ny))
+        for w in range(gy + 1):
+            t, yy = ta + (tb - ta) * u / gx, ya + (yb - ya) * w / gy
+            v = (yy - y0) / (y1 - y0)
+            e = min(1.0, 5 * (t + 0.04), 4.0 * min(v + 0.03, 1.03 - v))
             lump = 0.55 + 0.35 * noise.noise(Vector((t * 5 + i * 7, yy * 0.9, 0))) + 0.22 * noise.noise(Vector((t * 17, yy * 3.1, i)))
-            x, zz = up(t, load * e * lump + 0.02)
-            row.append(ba.verts.new((x, yy, zz)))
+            x, zz = slope_at(sx, z, front, t, load * e * lump + 0.03)
+            row.append(bm.verts.new(Vector((x, yy, zz)) - mid))
         V.append(row)
-    for a in range(nx):
-        for c in range(ny):
-            ba.faces.new((V[a][c], V[a + 1][c], V[a + 1][c + 1], V[a][c + 1]))
-    obj(f"load{i}", ba, M["pumice"], smooth=True)
+    for u in range(gx):
+        for w in range(gy):
+            bm.faces.new((V[u][w], V[u + 1][w], V[u + 1][w + 1], V[u][w + 1]))
+    return obj(name, bm, M["pumice"], smooth=True)
+
+
+def gable(name, sx, y0, y1, z, m):
+    """The wall goes on up under the roof to the ridge, as thick as y0 to y1."""
+    bm = bmesh.new()
+    P = [(WALL, z - 0.02), (WALL + DEPTH, z - 0.02), (WALL + DEPTH, z + 0.06), (WALL + DEPTH / 2, z + 0.06 + SLOPE * DEPTH / 2), (WALL, z + 0.06)]
+    A, B = [bm.verts.new((sx * x, y0, zz)) for x, zz in P], [bm.verts.new((sx * x, y1, zz)) for x, zz in P]
+    bm.faces.new(A); bm.faces.new(B[::-1])
+    for k in range(5):
+        bm.faces.new((A[k], B[k], B[(k + 1) % 5], A[(k + 1) % 5]))
+    return obj(name, bm, m)
+
+
+def roof(i, sx, y0, y1, z, M, wall, load=0.32, broken=False):
+    """A whole tiled roof: a slope to the street, one to the back, a ridge with its own tiles between them, the gable walls
+    up to it at both ends, rafters and a board under the eaves. The pumice on it is its own objects ("load{i}",
+    "loadstones{i}"). broken: in slabs and beams that hang together until a shot lets them go."""
+    if broken:
+        PIECES.clear(); RAFTERS.clear()
+        for g, yy in enumerate((y0 + 0.02, y1 - 0.3)):
+            gable(f"gable{i}-{g}", sx, yy, yy + 0.28, z, wall)
+        ny = 7
+        for front, nt in ((True, 4), (False, 3)):
+            for a in range(nt):
+                for c in range(ny):
+                    ta, tb, ya, yb = a / nt, (a + 1) / nt, lerp_(y0, y1, c / ny), lerp_(y0, y1, (c + 1) / ny)
+                    x, zz = slope_at(sx, z, front, (ta + tb) / 2)
+                    mid = Vector((x, (ya + yb) / 2, zz))
+                    o = tiled(f"fall-roof{int(front)}{a}-{c}", sx, z, front, ya, yb, ta, tb, M, mid)
+                    ld = blanket(f"fall-load{int(front)}{a}-{c}", i, sx, z, front, y0, y1, ya, yb, ta, tb, load, M, mid, gx=5, per=7)
+                    o.location = ld.location = mid
+                    PIECES.append((o, ld, mid.copy(), ta, front))
+        for k in range(7):  # rafters, from the eaves to the ridge
+            y = lerp_(y0 + 0.35, y1 - 0.35, k / 6)
+            (xa, za), (xb, zb) = slope_at(sx, z, True, 0.02), slope_at(sx, z, True, 1.0)
+            p = Vector(((xa + xb) / 2, y, (za + zb) / 2 - 0.2))
+            o = kit.box((0, 0, 0), (math.hypot(xb - xa, zb - za), 0.2, 0.17), M["wood"], rot=(0, 0, 0), bevel=0.02, name=f"fall-rafter{k}")
+            o.rotation_euler = (0, -sx * math.atan(SLOPE), 0)
+            o.location = p
+            RAFTERS.append((o, p.copy(), tuple(o.rotation_euler)))
+        return
+    for front in (True, False):
+        nm = "" if front else "b"
+        tiled(f"roof{i}{nm}", sx, z, front, y0, y1, 0.0, 1.0, M)
+        blanket(f"load{i}{nm}", i, sx, z, front, y0, y1, y0, y1, 0.0, 1.0, load, M, gx=22 if front else 10)
+    gable(f"gable{i}", sx, y0 + 0.02, y1 - 0.02, z, wall)
+    xr, zr = slope_at(sx, z, True, 1.0)
+    n = int((y1 - y0) / 0.46)
+    for k in range(n):  # the ridge's own tiles
+        kit.cyl((xr, zr + 0.02, -(y0 + (y1 - y0) * (k + 0.5) / n)), 0.15, (y1 - y0) / n * 1.06, M["tile"], rot=(math.pi / 2, 0, 0), seg=12, r2=0.125, name=f"roof{i}r")
 
     def spot(k, R):
-        x, zz = up(R("t") ** 1.3, load * 0.6)
+        x, zz = slope_at(sx, z, R("f") < 0.75, R("t") ** 1.2, load * 0.6)
         return Vector((x, y0 + 0.15 + (y1 - y0 - 0.3) * R("y"), zz))
-    stones(f"loadstones{i}", int(26 * (y1 - y0)), spot, (0.06, 0.3), M["pumice"], seed=f"rl{i}")
-    for k in range(5):  # the beam ends under the eaves
-        bx(sx * (WALL - 0.2), y0 + (y1 - y0) * (k + 0.5) / 5, z - 0.18, 0.75, 0.12, 0.14, M["wood"], bevel=0.015, name="beam")
+    stones(f"loadstones{i}", int(30 * (y1 - y0)), spot, (0.06, 0.32), M["pumice"], seed=f"rl{i}")
+    xe, ze = slope_at(sx, z, True, 0.0)
+    bx(xe + sx * 0.05, (y0 + y1) / 2, ze - 0.16, 0.06, y1 - y0, 0.2, M["wood"], bevel=0.01, name="eaves")
+    for k in range(6):  # the rafters under the eaves
+        bx(sx * (WALL - 0.22), y0 + (y1 - y0) * (k + 0.5) / 6, z + 0.12 - 0.16 - SLOPE * 0.2, 0.75, 0.12, 0.14, M["wood"], roll=sx * math.atan(SLOPE), bevel=0.015, name="beam")
 
 
 AMPHORA = [(0.0, 0.0), (0.05, 0.02), (0.14, 0.22), (0.2, 0.5), (0.2, 0.66), (0.1, 0.8), (0.06, 0.95), (0.085, 1.0), (0.06, 1.0)]
@@ -248,11 +266,9 @@ def house(i, sx, y0, y1, h, wall, dado, kind, M, load=0.32):
         for k in range(int(w * 0.7 / 0.28)):
             bx(sx * (WALL - 0.98), yc - w * 0.35 + 0.14 + 0.28 * k, 3.4, 0.05, 0.06, 0.8, M["wood"], bevel=0.01, name="balcony-post")
         bx(sx * (WALL - 0.98), yc, 3.84, 0.1, w * 0.7, 0.08, M["wood"], bevel=0.02, name="balcony-rail")
+    roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, wall, load=load, broken=i == BREAK)
     if i == BREAK:
-        broken_roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
         bx(sx * (WALL + 3.0), yc, h + 0.01, 5.4, w - 0.6, 0.04, M["dark"], bevel=0, name="inside-top")  # what is under it: the dark of the room
-    else:
-        roof(i, sx, y0 + 0.02, y1 - 0.02, h, M, load=load)
     HOUSES.append((sx, y0, y1, h))
 
 
@@ -301,7 +317,7 @@ def puffs(name, blobs, seed, light="#8F827A", dark="#262228", m=None, fine=4):
     return obj(name, bm, m or bpy.data.materials.get("puff-ash") or painted("puff-ash"), smooth=True)
 
 
-def column(foot):
+def column(foot, when="day"):
     """The eruption: a stem straight up out of the mountain, then a flat crown that spreads over the town (the "pine
     tree" in Pliny's letter)."""
     R = lambda k: kit.rnd("co" + k)
@@ -315,22 +331,29 @@ def column(foot):
     for i in range(66):  # the crown, leaning toward us (the wind blew south-east, over Pompeii)
         a, d = R(f"a{i}") * 6.283, R(f"d{i}") ** 0.6
         b.append((foot + Vector((math.cos(a) * 190 * d, -60 + math.sin(a) * 205 * d, 205 + 26 * (1 - d) + 12 * R(f"z{i}"))), 28 + 24 * R(f"r{i}") * (1.2 - 0.5 * d)))
-    return puffs("far-column", b, 1)
+    if when == "night":
+        return puffs("far-column", b, 1)
+    m = painted("puff-dayash")  # by day and at dawn the sun goes into it: brown-grey, never black
+    N, L = m.node_tree.nodes, m.node_tree.links
+    q = next(n for n in N if n.type == "BSDF_PRINCIPLED")
+    L.new(next(n for n in N if n.type == "ATTRIBUTE").outputs["Color"], q.inputs["Emission Color"])
+    q.inputs["Emission Strength"].default_value = 0.16
+    return puffs("far-column", b, 1, light="#B4A496", dark="#58483F", m=m)
 
 
 def materials():
     mt = kit.mat
     return dict(
-        basalt=mt("po-basalt", "#85807C", rough=0.6, noise=0.4, bump=0.5, scale=1.3), seam=mt("po-seam", "#4A443E", rough=0.95),
-        kerb=mt("po-kerb", "#8E8778", rough=0.85, noise=0.35, bump=0.5, scale=1.4), path=mt("po-path", "#B09C7C", rough=0.92, noise=0.3, bump=0.4, scale=1.1),
-        ochre=mt("po-ochre", "#D9A048", rough=0.9, noise=0.28, bump=0.25, scale=0.8), cream=mt("po-cream", "#E6D6B4", rough=0.9, noise=0.25, bump=0.25, scale=0.7),
-        chalk=mt("po-chalk", "#EFE9DA", rough=0.9, noise=0.15, scale=1.2), sea=mt("po-sea", "#3F7F8C", rough=0.85, noise=0.3, bump=0.2, scale=0.9),
-        umber=mt("po-umber", "#6A4A34", rough=0.88, noise=0.3, bump=0.2, scale=1.0), slate=mt("po-slate", "#3C4658", rough=0.85, noise=0.25, scale=1.0),
-        tile=mt("po-tile", "#B0714A", rough=0.85, noise=0.4, bump=0.3, scale=1.6), pumice=mt("po-pumice", "#CFC8BA", rough=0.95, noise=0.35, bump=0.8, scale=5.0),
-        wood=mt("po-wood", "#5E4028", rough=0.8, noise=0.35, bump=0.3, scale=3.0), door=mt("po-door", "#2F6066", rough=0.7, noise=0.25, bump=0.2, scale=2.0),
+        basalt=mt("po-basalt", "#A29A92", rough=0.6, noise=0.4, bump=0.5, scale=1.3), seam=mt("po-seam", "#4A443E", rough=0.95),
+        kerb=mt("po-kerb", "#8E8778", rough=0.85, noise=0.35, bump=0.5, scale=1.4), path=mt("po-path", "#D0B68C", rough=0.92, noise=0.3, bump=0.4, scale=1.1),
+        ochre=mt("po-ochre", "#EDA832", rough=0.9, noise=0.28, bump=0.25, scale=0.8), cream=mt("po-cream", "#F4E4BE", rough=0.9, noise=0.25, bump=0.25, scale=0.7),
+        chalk=mt("po-chalk", "#EFE9DA", rough=0.9, noise=0.15, scale=1.2), sea=mt("po-sea", "#2C8CA0", rough=0.85, noise=0.3, bump=0.2, scale=0.9),
+        umber=mt("po-umber", "#8A5230", rough=0.88, noise=0.3, bump=0.2, scale=1.0), slate=mt("po-slate", "#3A5484", rough=0.85, noise=0.25, scale=1.0),
+        tile=mt("po-tile", "#D27A44", rough=0.85, noise=0.4, bump=0.3, scale=1.6), pumice=mt("po-pumice", "#DAD4C8", rough=0.95, noise=0.35, bump=0.8, scale=5.0),
+        wood=mt("po-wood", "#5E4028", rough=0.8, noise=0.35, bump=0.3, scale=3.0), door=mt("po-door", "#1F7A86", rough=0.7, noise=0.25, bump=0.2, scale=2.0),
         stone=mt("po-stone", "#BDB39C", rough=0.85, noise=0.25, bump=0.3, scale=2.0), dark=mt("po-dark", "#15110F", rough=0.9),
         counter=mt("po-counter", "#C98B3C", rough=0.8, noise=0.3, scale=2.0), marble=mt("po-marble", "#E8E4DA", rough=0.35, noise=0.2, scale=2.5),
-        clay=mt("po-clay", "#A8623C", rough=0.75, noise=0.25, bump=0.15, scale=4.0), field=mt("po-field", "#8C8658", rough=0.95, noise=0.4, bump=0.3, scale=0.06),
+        clay=mt("po-clay", "#A8623C", rough=0.75, noise=0.25, bump=0.15, scale=4.0), field=mt("po-field", "#7FA04A", rough=0.95, noise=0.4, bump=0.3, scale=0.06),
         cloth=[mt("po-cloth-a", "#2F7F93", rough=0.95), mt("po-cloth-b", "#C88A2C", rough=0.95), mt("po-cloth-c", "#4C5C86", rough=0.95)])
 
 
@@ -354,7 +377,7 @@ def build(when="day", brk=None):
             L = 0.8 + 0.7 * kit.rnd(f"kb{sx}{k}")
             bx(sx * (ROAD + 0.14), y + L / 2, KERB / 2, 0.3, L - 0.03, KERB + 0.06 + 0.04 * kit.rnd(f"kh{sx}{k}"), M["kerb"], bevel=0.04, name="ground-kerb")
             y, k = y + L, k + 1
-    for sy in (17.5, 31.5):  # the stepping stones people crossed on, gaps left for cart wheels
+    for sy in (-5.0, 31.5):  # the stepping stones people crossed on, gaps left for cart wheels
         for x in (-1.45, 0.0, 1.45):
             bx(x, sy, 0.13, 0.72, 0.44, 0.3, M["kerb"], yaw=0.1 * x, bevel=0.1, name="ground-step")
     n = 0
@@ -380,7 +403,7 @@ def build(when="day", brk=None):
     bx(3.2, 8.6, 1.15, 0.3, 0.5, 1.1, M["stone"], bevel=0.05, name="fountain-post")
     for x, y, ln in ((-3.5, 2.0, 0.12), (-3.45, 2.5, 0.16), (-3.55, 1.55, 0.1), (3.5, -4.0, -0.12), (3.52, -4.5, -0.15), (-3.5, 14.0, 0.14), (3.5, 19.5, -0.14)):
         kit.lathe((x, KERB, -y), AMPHORA, M["clay"], seg=20, name="amphora", rot=(0, 0, ln))
-    cx, cy = 1.35, 19.6
+    cx, cy = 1.4, 11.6
     bx(cx, cy, 0.95, 1.35, 2.3, 0.12, M["wood"], bevel=0.02, name="cart")
     for s in (-1, 1):
         bx(cx + s * 0.66, cy, 1.2, 0.07, 2.3, 0.42, M["wood"], bevel=0.02, name="cart-side")
@@ -391,7 +414,7 @@ def build(when="day", brk=None):
         return Vector((x, Y0 + (Y1 - Y0) * R("y"), (KERB if abs(x) > ROAD else 0.03) + 0.03))
     stones("ground-pumice", 2600, lie, (0.03, 0.16), M["pumice"], seed="lie")
     foot = vesuvius()
-    column(foot)
+    column(foot, when)
     if when == "night":  # embers in the mouth of the mountain light the foot of the column
         for dx, dz, e in ((-26, 8, 5.0e5), (24, 26, 3.2e5)):
             kit.light("POINT", (foot.x + dx, foot.z + dz, -(foot.y - 42)), "#FF8A3C", e, size=12, name="ember-light", shadow=False)
@@ -400,12 +423,12 @@ def build(when="day", brk=None):
 
 
 def sky_light(when):
-    if when == "day":  # about two in the afternoon: the sun still reaches the street under the edge of the ash
-        sd = (0.5, 0.66, 0.56)  # three.js axes: from the right, behind the camera
-        kit.sky("#FFD890", "#E0B878", "#4E7088", strength=0.95, sun_dir=sd, sun_col="#FFE8BE", glow=0.3)
-        kit.sun(tuple(-v for v in sd), "#FFDDA8", 7.0, angle=1.2)
-        kit.sun((0.7, -0.3, 0.6), "#92AEDC", 1.3, angle=8.0, shadow=False)
-        kit.haze((0, 40, -190), (700, 100, 330), "#E8CC9C", 0.0007, anis=0.4)
+    if when == "day":  # about two in the afternoon: blue sky still, on the side the wind does not blow the ash to
+        sd = (0.5, 0.86, 0.5)  # three.js axes: from the right, behind the camera
+        if not kit.hdri_sky(None, cam_k=1.0, light_k=0.75, sat=1.35, tint="#BFD8FF", sun_dir=sd, drift=0.6, path=SKY):
+            kit.sky("#BFE0F4", "#6FB0E4", "#2468B8", strength=1.0, sun_dir=sd, sun_col="#FFF0CC", glow=0.2)
+        kit.sun(tuple(-v for v in sd), "#FFE6B8", 7.5, angle=1.6)
+        kit.sun((0.7, -0.3, 0.6), "#9CB8F0", 1.5, angle=30.0, shadow=False)
     elif when == "dawn":
         sd = (0.75, 0.12, -0.66)
         kit.sky("#FFB070", "#B08AA0", "#3E5078", strength=1.0, sun_dir=sd, sun_col="#FFC890", glow=0.5)

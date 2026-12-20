@@ -29,5 +29,11 @@
     {"sound": "break/rock", "seed": 2, "pitch": -12, "at": 2.2, "gain": -8, "lowpass": 700, "fade_out": 0.5}]}},
   {"name": "step_a", "sound": "step/stone", "want": "a footstep on stone", "events": 1},
   {"name": "step_b", "sound": "step/stone", "want": "a footstep on stone", "events": 1, "seed": 1},
-  {"name": "harp", "want": "a single harp note", "voice": "harp", "pitch": "D4"}
+  {"name": "harp", "want": "a single harp note", "voice": "harp", "pitch": "D4"},
+  {"name": "crash", "recipe": {"name": "crash", "says": "a falling rock smashing a wooden cart", "layers": [{"sound": "land/heavy", "pitch": -4, "lowpass": 900}, {"sound": "break/crate", "pitch": -2, "at": 0.02, "gain": -1, "lowpass": 4200}, {"sound": "step/pebbles", "at": 0.35, "gain": -10, "lowpass": 3500, "fade_out": 0.5}]}},
+  {"name": "thud", "recipe": {"name": "thud", "says": "a rock landing on a tiled roof deep in stones", "layers": [{"sound": "land/heavy", "seed": 1, "pitch": -6, "lowpass": 700}, {"sound": "break/rock", "seed": 1, "pitch": -2, "gain": -6, "lowpass": 3200, "fade_out": 0.4}]}},
+  {"name": "tiles", "recipe": {"name": "tiles", "says": "a few roof tiles sliding off and breaking in the road", "layers": [{"sound": "break/rock", "pitch": 4, "cut": [0, 0.6], "lowpass": 4800, "fade_out": 0.25}, {"sound": "break/rock", "seed": 1, "pitch": 6, "at": 0.24, "gain": -4, "cut": [0, 0.5], "lowpass": 4800, "fade_out": 0.25}, {"sound": "break/rock", "seed": 2, "pitch": 3, "at": 0.5, "gain": -2, "cut": [0, 0.6], "lowpass": 4800, "fade_out": 0.3}]}},
+  {"name": "creak2", "sound": "door/creak", "want": "old roof beams creaking", "dur": 1.0, "seed": 1},
+  {"name": "roof2", "recipe": {"name": "roof2", "says": "a roof giving way right overhead", "space": "hall", "layers": [{"sound": "break/crate", "seed": 1, "pitch": -6, "cut": [0, 1.2], "lowpass": 2400, "fade_out": 0.5}, {"sound": "break/rock", "seed": 2, "pitch": -5, "at": 0.1, "cut": [0, 1.2], "lowpass": 2200, "fade_out": 0.5}]}},
+  {"name": "steps", "recipe": {"name": "steps", "says": "somebody running on stone, four quick steps", "layers": [{"sound": "step/stone", "events": {"count": 4, "gap": 0.2}, "lowpass": 4500}]}}
 ]}

@@ -22,8 +22,10 @@ VIEWS = {  # name: (camera, target, lens)
     "town": ((0.3, -4.6, 1.3), (0.15, 1.6, 1.15), 22),
     "kids": ((0.0, -1.3, 0.95), (-1.15, 1.2, 0.85), 30),
     "people": ((0.0, -4.6, 1.3), (-0.1, 1.9, 1.25), 22),
+    "men": ((-0.5, -0.2, 1.4), (-0.7, 3.2, 1.2), 24),
+    "women": ((0.9, -1.4, 1.3), (1.0, 2.6, 1.1), 24),
     "run": ((0.75, -3.3, 0.55), (-0.05, 0.0, 1.25), 21),
-    "roofs": ((1.6, -6.5, 8.6), (-2.2, 12.0, 5.0), 24),
+    "roofs": ((2.2, -6.5, 10.2), (-2.6, 10.0, 4.6), 24),
 }
 views = a[1].split(",") if len(a) > 1 and "=" not in a[1] and a[1] != "all" else list(VIEWS)
 kit.S.update(f0=0, f1=1, quality="preview", out=out, shot="look", norender=False, ink=False)
@@ -31,7 +33,7 @@ sc = kit.setup(samples=int(opts.get("spp", 16)))
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1080, 1920, int(opts.get("pct", 50))
 kit.tryset(sc.render, "use_motion_blur", False)
 when = opts.get("when", "day")
-M = street.build(when)
+M = street.build(when, brk=3)
 C.RIM = ("#FFE2B0" if when == "day" else "#9DB6F0", (0.15, 1.0, 0.4), 0.6)
 H_ = lambda k: {**fingers("L", **HANDS[k]), **fingers("R", **HANDS[k])}
 rest = {**arm("L", 4, 10, elbow=14), **arm("R", 4, 10, elbow=14), **H_("relax")}
@@ -54,6 +56,10 @@ CAST = [  # who, where, yaw, pose, face
     (G.person("elder"), (1.75, 1.7), -24, rest, dict(mood="sad")),
     (G.person("baker"), (-2.0, 3.0), 20, rest, dict(mood="wide", mouth="open")),
     (G.person("weaver"), (0.3, 3.5), -4, rest, dict(mood="sad")),
+    (G.person("porter"), (-1.1, 3.4), 10, rest, dict(mood="angry")),
+    (G.person("clerk"), (1.3, 3.6), -10, rest, dict(mood="wide")),
+    (G.person("widow"), (-0.15, 1.9), 6, rest, dict(mood="sad")),
+    (G.person("maid"), (2.0, 3.2), -24, rest, dict(mood="happy")),
 ]
 for ch, at, yaw, P, act in CAST:
     Animator(ch).bake(0, 1, flash_pose if ch.name == "flash" else lambda f, ch=ch, at=at, yaw=yaw, P=P: {**stand(ch, at, yaw, wide=1.15), **P}, lambda f, ch=ch, act=act: ch.act(f, **act))
@@ -71,7 +77,7 @@ for v in views:
     sc.frame_set(1 if v == "run" else 0)
     for o in bpy.data.objects:  # the townspeople on their own
         if o.name.startswith("flash-"):
-            o.hide_render = v in ("people", "kids")
+            o.hide_render = v in ("people", "kids", "men", "women")
     at, tgt, lens = VIEWS[v]
     cam.location, cd.lens = at, lens
     cam.rotation_quaternion = (Vector(tgt) - Vector(at)).to_track_quat("-Z", "Y")

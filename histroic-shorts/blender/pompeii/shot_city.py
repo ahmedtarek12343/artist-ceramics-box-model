@@ -1,7 +1,7 @@
-# The comic, take b (run by build.py): "In the comics he's run people out of a city with a nuclear bomb on its way".
-# A port city at dusk, cold blue against the bomb's orange tail. Out of the bolt on his chest: he is already running, a
-# woman in his arms, people still waiting behind him. The bomb comes down the sky behind him.
-# Back into the bolt. (In JLA #89 the city is Chongjin. The set is ours: blocks of flats, a tram wire, parked cars.)
+# The comic, take b (run by build.py): "In the comics, the Flash emptied an entire city before a nuclear bomb hit."
+# A port city at dusk, cold blue against the bomb's orange tail. Down out of the sky: he is already running at us, a
+# woman in his arms, the rest of the street running behind him. Whip up: the bomb. And on up into the sky (the join back).
+# (In JLA #89 the city is Chongjin. The set is ours: blocks of flats, a tram wire, parked cars.)
 import math, os, random, sys
 import bpy, bmesh
 from mathutils import Matrix, Vector
@@ -138,7 +138,8 @@ def her_pose(f):
     P = cradled(her, pos(REF), 0, lift=0.9)
     both(P, (26, 10, 0, 70, 0), "relax")
     P.update(HERS)
-    return look(P, nod=8, side=kf([(R0 + 20, 20), (R0 + 40, -14), (R0 + 70, -14), (R0 + 84, 20)], f))
+    look(P, nod=8, side=kf([(R0 + 24, 56), (R0 + 40, 46), (R0 + 58, 46), (R0 + 72, 56)], f))  # (her face to us: on version 2's first try it was the back of her hair)
+    return P if f == REF else dangle(P, 0.2 + V * (f - R0) / 1.2)
 
 
 Animator(fl).bake(REF, REF, flash_pose)
@@ -150,18 +151,14 @@ Animator(fl).bake(R0, R1, flash_pose, lambda f: fl.act(f, mood="angry", mouth="l
 Animator(her).bake(R0, R1, her_pose, lambda f: her.act(f, mood="wide", blink=blinks(f, 4)))
 ride(her, fl, REF, range(R0, R1 + 1))
 
-# the ones still to fetch: they look up at it, and at him
-for k, (who, at, yaw, seed) in enumerate((("guard", (1.9, 11.5), -20, 1.0), ("student", (2.2, 13.0), -30, 2.0), ("baker2", (-2.1, 20.5), 25, 3.0), ("aunt", (1.7, 18.0), -10, 4.0))):
+# the rest of the street, running the same way, slower than him: he leaves them behind him and comes back for them
+for k, (who, at, v, seed) in enumerate((("guard", (1.05, 1.5), 0.165, 1.0), ("student", (-1.35, 2.3), 0.16, 2.0), ("baker2", (0.55, 4.6), 0.15, 3.0), ("aunt", (1.6, 3.4), 0.155, 4.0))):
     ch = K.person(who)
 
-    def pose(f, ch=ch, at=at, yaw=yaw, seed=seed):
-        P = stand(ch, at, yaw, wide=1.15)
-        near = pos(f)[1] - at[1]
-        point = kf([(R0 + 30 + 5 * seed, 0.0), (R0 + 42 + 5 * seed, 1.0)], f) if who != "aunt" else 1.0
-        P["spine"] = (-4 * point, 12 * math.sin(seed), 0)
-        both(P, {"L": (6, 12, 0, 20, 0), "R": (lerp(6, 40, point), 16, 0, lerp(20, 118, point), 0)}, "relax")
-        return breathe(look(P, nod=-18 * point, side=16 * math.sin(f * 0.06 + seed)), f, seed)
-    Animator(ch).bake(R0, R1, pose, lambda f, ch=ch, seed=seed: ch.act(f, mood="wide", blink=blinks(f, int(seed * 9))))
+    def pose(f, ch=ch, at=at, v=v, seed=seed):
+        P = run(ch, (at[0], Y0 + at[1] - v * (f - R0)), 0, seed * 0.37 + v * (f - R0) / (0.6 * ch.H), k=0.8, lean=14)
+        return look(P, nod=-12, side=kf([(R0 + 26 + 8 * seed, 0), (R0 + 36 + 8 * seed, 34 if seed % 2 else -34), (R0 + 52 + 8 * seed, 34 if seed % 2 else -34), (R0 + 62 + 8 * seed, 0)], f))
+    Animator(ch).bake(R0, R1, pose, lambda f, ch=ch, seed=seed: ch.act(f, mood="wide", mouth="open" if int(f / 14 + seed) % 2 else None, blink=blinks(f, int(seed * 9))))
 
 bolts("zap", 8, range(R0, R1 + 1), pos, lambda f: 1.0, length=3.4)
 
@@ -178,22 +175,25 @@ A, B_ = Vector((22, 150, 98)), Vector((2.5, 92, 36))
 dirn = (B_ - A).normalized()
 tail = street.puffs("far-tail", [(Vector((0.35 * math.sin(k * 1.7), 0.35 * math.cos(k * 2.3), 6.5 + 2.1 * k)), 0.55 + 0.13 * k) for k in range(20)], 41, light="#F0B48C", dark="#8C6470", fine=3)
 tail.parent = bomb
+bomb_at = lambda f: A.lerp(B_, (f - R0) / (R1 - R0))
 for f in range(R0, R1 + 1):
-    u = (f - R0) / (R1 - R0)
-    key_tr(bomb, f, loc=A.lerp(B_, u), scale=2.6)
+    key_tr(bomb, f, loc=bomb_at(f), scale=3.4)
     key_tr(flame, f, scale=(1 + 0.15 * math.sin(f * 2.1), 1, 1 + 0.2 * math.sin(f * 1.3)))
 bomb.rotation_mode = "QUATERNION"
 bomb.rotation_quaternion = (-dirn).to_track_quat("Z", "Y")
 kit.light("POINT", (6, 60, -95), "#FF8A40", 6.0e4, size=6, name="bomb-light", shadow=False)
 
-# ------------------------------------------------------------------ the camera: before him all the way, low, the bomb over his shoulder
-off = lambda f, p: (pos(f)[0] + p[0], pos(f)[1] + p[1], p[2])
-ride_ = lambda f, p, l, lens: (f, off(f, p), off(f, l), lens)
-K_ = bolt_keys(fl, (R0, R0 + 3, R0 + 6)) + [
-    ride_(R0 + 22, (0.35, -2.3, 1.05), (0.05, 0, 1.3), 24),
-    ride_(R0 + 48, (0.1, -3.2, 0.7), (0.12, 0, 1.75), 22),
-    ride_(R0 + 78, (-0.3, -3.3, 0.6), (0.15, 0, 1.9), 22),
-    ride_(R1 - 20, (0.15, -2.3, 1.0), (0.0, 0, 1.35), 25),
-] + bolt_keys(fl, (R1 - 8, R1 - 5, R1 - 2, R1))
-S["watch"] = lambda f: Vector((*pos(f), 1.4))
-Glide(S["cam"], [K_], focus=lambda f: Vector((*pos(f), 1.4)), fstop=5.0, soft=4.0, rigid=[(R0, R0 + 6), (R1 - 8, R1)]).bake([(R0, R1)])
+# ------------------------------------------------------------------ the camera: down out of the sky, before him all the way, up to the bomb, on up
+c = C
+y_ = lambda f: pos(f)[1]
+ride_ = lambda x, dy, z, k=1.0: (lambda f: (X + x, lerp(y_(R0 + 12), y_(f), k) + dy, z))  # (k: how much of his speed the camera has; he gains on it)
+UP = c["nuclear"] - 14
+take = [
+    F(R0 - 1, R0 + 1, (X + 0.5, y_(R0 + 12) - 3.0, 1.6), (X, y_(R0) + 9, 22.0), 24),
+    F(R0 + 12, c["emptied"] + 8, ride_(0.35, -2.7, 1.15, 0.97), ride_(0.05, 0, 1.32, 1.0), 24),
+    F(c["emptied"] + 20, UP, ride_(0.75, -3.7, 0.6, 1.0), ride_(0.2, 1.0, 1.5, 1.0), 22, via=(0.3, 0, -0.1)),
+    F(c["nuclear"] - 2, CITY1 - 6, (X + 0.6, y_(c["nuclear"]) - 3.6, 1.5), lambda f: tuple(bomb_at(f) + Vector((0, 0, 2))), 38, vel=(0, -0.05, 0.01), via=(0, 0, 0.4), foc=(1, 60, 20)),
+    F(CITY1 + WHIP + 1, CITY1 + WHIP + 1, (X + 0.6, y_(c["nuclear"]) - 4.6, 1.8), (X, y_(c["nuclear"]) + 3, 24.0), 24),
+]
+S["watch"] = lambda f: Vector((*pos(f), 1.4)) if R0 + 13 < f < UP - 1 else bomb_at(f) if c["nuclear"] < f < CITY1 - 7 else None
+Whip(S["cam"], [take], fstop=5.0).bake([(R0, R1)])

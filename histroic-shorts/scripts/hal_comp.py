@@ -51,9 +51,9 @@ def grade(img):
 def picture(d, f):
     on = [(sid, s, a, b) for sid, s, a, b in SHOTS if a <= f <= b]
     img = shot_image(d, on[0][0], on[0][1], f)
-    if len(on) > 1:  # a dissolve: the incoming shot over FADE + 1 frames
+    if len(on) > 1:  # a dissolve: the incoming shot over the frames the two takes share
         sid, s, a, b = on[1]
-        img = Image.blend(img, shot_image(d, sid, s, f), (f - a + 1) / (FADE + 2))
+        img = Image.blend(img, shot_image(d, sid, s, f), (f - a + 1) / (on[0][3] - a + 2))
     return grade(img).resize((W, H), Image.LANCZOS)
 
 

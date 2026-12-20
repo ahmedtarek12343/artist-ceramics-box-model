@@ -1,5 +1,5 @@
 {
- "title": "The Flash at Pompeii: the worst thing he could do is run (draft 1, December 19, 2026: a hero at a real event, the power makes the problem, no question on the end)",
+ "title": "The Flash at Pompeii (draft 2, December 20, 2026: starts in the middle, an old man to argue with, the last line loops into the first)",
  "tempo": 1.0,
  "maxPause": 0.2,
  "characterVoiceFx": false,
@@ -7,47 +7,42 @@
   {
    "speaker": "narrator",
    "id": "hook",
-   "text": "If the Flash turned up in Pompeii the day it got buried, the worst thing he could do is run."
+   "text": "The Flash just pulled two kids out from under a falling roof in Pompeii, and he's the one who knocked it down."
   },
   {
    "speaker": "narrator",
-   "id": "town",
-   "text": "It's early afternoon, there's about eleven thousand people in town, and the volcano's dropping stones on their heads."
+   "id": "rocks",
+   "text": "The volcano's been dropping rocks on this town since lunch, so every roof's already holding up about a foot of them."
   },
   {
    "speaker": "narrator",
-   "id": "grab",
-   "text": "In the comics he's run people out of a city with a nuclear bomb on its way, so he picks up two kids and takes off."
+   "id": "bang",
+   "text": "And the Flash showed up faster than sound, so the bang behind him hit that whole street at once."
   },
   {
    "speaker": "narrator",
-   "id": "boom",
-   "text": "But he's faster than sound, so there's a huge bang behind him, and every roof on that street already has a foot of rock sitting on it."
+   "id": "yell",
+   "text": "Now an old man's yelling at him to stop running, and honestly, he's got a point."
   },
   {
    "speaker": "narrator",
-   "id": "roof",
-   "text": "The first one comes down right where he'd been standing."
-  },
-  {
-   "speaker": "narrator",
-   "id": "stop",
-   "text": "So that's it for running."
+   "id": "comic",
+   "text": "In the comics, the Flash emptied an entire city before a nuclear bomb hit. Here, he can't even jog."
   },
   {
    "speaker": "narrator",
    "id": "cloud",
-   "text": "And he's only got till morning, because that's when a cloud hotter than your oven comes down the mountain and kills everyone who's still in town."
+   "text": "But he's only got till morning, because that's when a cloud hotter than your oven comes down the mountain, and nobody who's still in town makes it."
   },
   {
    "speaker": "narrator",
    "id": "walk",
-   "text": "So he walks it, house by house, all night, carrying whoever can't keep up."
+   "text": "So he walks. House by house, all night, and when the old man's legs give out, he carries him."
   },
   {
    "speaker": "narrator",
    "id": "end",
-   "text": "I think he gets them all out. It's just the slowest he's ever gone in his life."
+   "text": "I think he gets them all out, as long as nobody tells him to hurry."
   }
  ]
 }

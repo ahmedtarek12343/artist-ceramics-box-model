@@ -12,14 +12,15 @@ import halcommon as H
 from halcommon import seq, kf, armseq, settle, strike, carried, both, breathe, key_tr, energy_key
 from cast3d import arm, fingers, HANDS, stand, foot_rest, walk, walk_body, keyed, ease, back, Animator, turn, blinks, lerp, clamp, flat, limb
 from v4common import step, pulse, yaw_to, on_bone, contacts, surf, Glide, talk_amount, mix
-from shots import C, SHOTS, FADE, CITY0, CITY1, DAWN0, NIGHT0
+from shots import C, SHOTS, FADE, WHIP, CITY0, CITY1, DAWN0, NIGHT0
 
 G = 9.8 / 900            # gravity, metres a frame a frame
 REST = (4, 10, 0, 14, 0)  # an arm hanging
 GOLD = "#FFC93A"
 # the loop: the first frame and the last one have him at this spot, with the camera standing off him like this
-LOOP_AT = (-0.72, 22.0)
-LOOP_CAM = dict(pos=(0.34, -2.35, 0.95), look=(0.1, 0.0, 1.34), lens=23)
+LOOP_AT = (-0.72, 13.0)
+LOOP_CAM = dict(pos=(0.3, -3.0, 0.74), look=(0.02, 0.0, 1.5), lens=22)
+LOOP_V, LOOP_PH = 0.085, 0.35  # how fast he goes there (his own slow time), and where in a step
 
 
 def hands(P, shape):
@@ -147,13 +148,13 @@ def clear_skirt(ch, P):
 
 def cradle_hands(ch):
     """Where his hands go under someone cradled: the left behind their back, the right under their knees."""
-    return {"L": lambda f: on_bone(ch, "chest", (0.0, 0.0, -0.1), 0.35) + Vector((0, 0, -0.085)),
-            "R": lambda f: (on_bone(ch, "thigh.L", (0, 0, 0), 0.85) + on_bone(ch, "thigh.R", (0, 0, 0), 0.85)) / 2 + Vector((0, 0, -0.125))}
+    return {"L": lambda f: on_bone(ch, "chest", (0.0, 0.0, -0.1), 0.35) + Vector((0, 0, -0.108)),
+            "R": lambda f: (on_bone(ch, "thigh.L", (0, 0, 0), 0.85) + on_bone(ch, "thigh.R", (0, 0, 0), 0.85)) / 2 + Vector((0, 0, -0.16))}
 
 
 def cradled_hands(ch, fl):
     """And theirs: the near one round his neck, the other lying on their belly."""
-    return {"R": lambda f: on_bone(fl, "neck", (0.07, 0.0, -0.085), 0.0), "L": lambda f: on_bone(ch, "hips", (0.05, 0.12, 0.19), 1.0)}
+    return {"R": lambda f: on_bone(fl, "neck", (0.07, 0.0, -0.085), 0.0), "L": lambda f: on_bone(ch, "hips", (0.05, 0.12, 0.22), 1.0)}
 
 
 # ------------------------------------------------------------------ things that fall
@@ -287,3 +288,163 @@ def air_stones(M, n_frames, spots=(), speed=0.24, per_m=46, x=5.2, y=(2.0, 32.0)
     o = street.stones("air-pumice", int(per_m * top), spot, size, M["pumice"], seed=seed)
     key_tr(o, f0, loc=(0, 0, 0)); key_tr(o, f0 + n_frames, loc=(0, 0, -speed * n_frames))
     return o
+
+
+# ------------------------------------------------------------------ the camera of version 2: land, hold, whip
+# From the owner's reference Short (gNAviiNK0y4, December 20, 2026): no hard cut in 44 seconds; about every two seconds
+# the camera whips along the place itself to the next thing in 10 to 20 frames, strongly blurred, LANDS on a composed
+# picture and holds it, drifting slowly, while one thing happens. The old Glide averaged its keys: it drifted all the
+# time and never landed anywhere.
+smoother = lambda t: (lambda u: u * u * u * (u * (6 * u - 15) + 10))(clamp(t))
+
+
+def F(a, b, pos, look_, lens=24, vel=(0, 0, 0), lvel=(0, 0, 0), via=(0, 0, 0), foc=None, roll=0.0):
+    """One framing: it lands on frame a and leaves on frame b. pos and look: a point, or fn(f) to ride something; vel and
+    lvel: the slow drift while it holds (metres a frame); via: how the whip INTO it bows on its way; foc: what is sharp."""
+    return dict(a=a, b=b, pos=pos, look=look_, lens=lens, vel=Vector(vel), lvel=Vector(lvel), via=Vector(via), foc=foc, roll=roll)
+
+
+class Whip:
+    """Film a list of takes, each a list of framings F in order. shakes: [(frame, strength)], each dies away in ten."""
+
+    def __init__(self, cam, takes, fstop=4.0, shakes=()):
+        self.cam, self.takes, self.fstop, self.shakes = cam, takes, fstop, shakes
+        for t in takes:
+            for p, q in zip(t, t[1:]):
+                assert p["a"] <= p["b"] < q["a"] <= q["b"], ("framings out of order", p["a"], p["b"], q["a"], q["b"])
+
+    def one(self, k, f):
+        p = Vector(k["pos"](f)) if callable(k["pos"]) else Vector(k["pos"]) + k["vel"] * (f - k["a"])
+        l = Vector(k["look"](f)) if callable(k["look"]) else Vector(k["look"]) + k["lvel"] * (f - k["a"])
+        foc = Vector(k["foc"](f)) if callable(k["foc"]) else Vector(k["foc"]) if k["foc"] else l
+        q = (l - p).to_track_quat("-Z", "Y") @ Matrix.Rotation(math.radians(k["roll"]), 3, "Z").to_quaternion()
+        return p, q, k["lens"], max(0.4, (foc - p).length)
+
+    def at(self, f):
+        t = next((t for t in self.takes if t[0]["a"] - 12 <= f <= t[-1]["b"] + 12), self.takes[0])
+        k = max([i for i, q in enumerate(t) if q["a"] <= f] or [0])
+        A_ = self.one(t[k], f)
+        if f <= t[k]["b"] or k + 1 == len(t):
+            return A_
+        B_ = self.one(t[k + 1], f)
+        w = smoother((f - t[k]["b"]) / (t[k + 1]["a"] - t[k]["b"]))
+        return A_[0].lerp(B_[0], w) + t[k + 1]["via"] * math.sin(math.pi * w), A_[1].slerp(B_[1], w), lerp(A_[2], B_[2], w), lerp(A_[3], B_[3], w)
+
+    def bake(self, spans):
+        cam, cd = self.cam, self.cam.data
+        for idb in (cam, cd):
+            idb.animation_data_clear()
+        cd.dof.use_dof, cd.dof.aperture_fstop, cd.dof.focus_object = True, self.fstop, None
+        cam.rotation_mode = "QUATERNION"
+        ee = bpy.context.scene.eevee
+        kit.tryset(ee, "motion_blur_max", 160)  # (the default, 32 pixels, cut a whip's blur short)
+        kit.tryset(ee, "motion_blur_steps", 6)
+        bpy.context.scene.render.motion_blur_shutter = 0.6
+        last = None
+        for a, b in spans:
+            for f in range(a - 1, b + 2):
+                p, q, lens, d = self.at(f)
+                for f0, amp in self.shakes:
+                    t = f - f0
+                    if 0 <= t < 12:
+                        k = amp * (1 - t / 12) ** 2
+                        R = random.Random(f"shake{f0}/{f}")
+                        q = q @ Matrix.Rotation(math.radians(k * (R.random() - 0.5) * 2), 3, "X").to_quaternion() @ Matrix.Rotation(math.radians(k * (R.random() - 0.5) * 2), 3, "Y").to_quaternion()
+                if last is not None and last.dot(q) < 0:
+                    q.negate()
+                last = q.copy()
+                cam.location, cam.rotation_quaternion, cd.lens, cd.dof.focus_distance = p, q, lens, d
+                for idb, k in ((cam, "location"), (cam, "rotation_quaternion"), (cd, "lens"), (cd, "dof.focus_distance")):
+                    idb.keyframe_insert(k, frame=f)
+
+
+# ------------------------------------------------------------------ things that move by the story's own clock
+def flight(t, t0, p0, p1, n, r0=(0, 0, 0), r1=(0, 0, 0), hop=0.0):
+    """Where something is at time t: at p0 until t0, then through the air (a parabola) to p1 in n, a small bounce, still."""
+    t -= t0
+    if t <= 0:
+        return Vector(p0), r0
+    p0, p1 = Vector(p0), Vector(p1)
+    if t < n:
+        vz = (p1.z - p0.z + 0.5 * G * n * n) / n
+        p = p0.lerp(p1, t / n)
+        p.z = p0.z + vz * t - 0.5 * G * t * t
+        return p, tuple(lerp(a, b, t / n) for a, b in zip(r0, r1))
+    p = p1.copy()
+    if hop and t < n + 9:
+        p.z += hop * math.sin(math.pi * (t - n) / 9)
+    return p, r1
+
+
+def bake_by(o, frames, fn, scale=True):
+    """Key an object on every frame where it changes. fn(f) -> (location, rotation, scale). A jump between two frames is held
+    to the frame before it (no blur ever spans it)."""
+    last = held = None
+    for f in frames:
+        p, r, s_ = fn(f)
+        v = (tuple(round(x, 5) for x in p), tuple(round(x, 5) for x in r), round(s_, 5) if isinstance(s_, (int, float)) else tuple(s_))
+        if v != last:
+            if held is not None and held != f - 1:
+                key_tr(o, f - 1, loc=last[0], rot=last[1], scale=last[2])
+            if last is not None and (Vector(last[0]) - Vector(v[0])).length > 1.2:
+                key_tr(o, f - 0.4, loc=last[0], rot=last[1], scale=last[2])
+                key_tr(o, f - 0.35, loc=v[0], rot=v[1], scale=v[2])
+            key_tr(o, f, loc=v[0], rot=v[1], scale=v[2])
+            held = f
+        last = v
+
+
+def puff_at(o, t, at, up, hold, down, k=1.0, drift=(0, 0, 0), turn_=1.0):
+    """swell(), as a state: (location, rotation, scale) t frames after it starts."""
+    s = 0.0 if t <= 0 else (1 - (1 - clamp(t / up)) ** 3) * (1 - ease(clamp((t - up - hold) / down)))
+    return Vector(at) + Vector(drift) * max(0, t), (0.2 * turn_, 0, turn_ * t * 0.02), max(1e-4, k * s * (1 + 0.004 * max(0, t)))
+
+
+def acts(f, L):
+    """What somebody does: [(from frame, pose fn, frames to melt in)]. 0 frames: a jump (nobody is looking)."""
+    k = max(i for i, a in enumerate(L) if i == 0 or f >= a[0])
+    j = max([i for i in range(k + 1) if L[i][2] == 0] or [0])
+    return seq(f, [(L[j][0], L[j][1], 0)] + [tuple(a) for a in L[j + 1:k + 1]])
+
+
+def roof_fall(brk):
+    """How every piece of the broken house's roof comes down: [(tilt, after how many frames, where it lies, how, frames in
+    the air)] for the slabs and [(after, where, how)] for the rafters. The same numbers in the afternoon and the morning after."""
+    import street
+    sx, y0, y1, h = street.HOUSES[brk]
+    R = random.Random("roof")
+    slabs, beams = [], []
+    for o, ld, mid, ta, front in street.PIECES:
+        tilt = (0.5 * (R.random() - 0.5), 0.5 * (R.random() - 0.3), 0.4 * (R.random() - 0.5))
+        if front:  # the street side: it slides off and lands in the road
+            p1 = Vector((lerp(1.5, -2.8, ta / 0.75) - 0.5 * R.random(), lerp(mid.y, 12.0, 0.18) + 0.7 * (R.random() - 0.5), 0.14 + 0.5 * ta + 0.16 * R.random()))
+            slabs.append((tilt, 4.5 * ta + 3.5 * R.random(), p1, (0.5 * (R.random() - 0.5), -0.25 + 0.6 * R.random(), 0.9 * (R.random() - 0.5)), 26 + 3 * R.random()))
+        else:  # the back of it drops into the house
+            slabs.append((tilt, 3 + 5 * R.random(), Vector((mid.x + 0.3 * R.random(), mid.y, h + 0.2 + 0.15 * R.random())), (0.25 * (R.random() - 0.5), 0.1, 0), 13))
+    for k, (o, p0, r0) in enumerate(street.RAFTERS):
+        t = 1 + 5 * R.random()
+        if k % 2 == 0:  # one end stays on the wall, the other comes down in the road
+            beams.append((t, Vector((-2.55 + 0.2 * R.random(), p0.y + 0.2 * (R.random() - 0.5), 2.0)), (0.1 * (R.random() - 0.5), 1.02 + 0.06 * R.random(), 0.25 * (R.random() - 0.5))))
+        else:  # across the road, on the heap
+            beams.append((t, Vector((-1.4 + 0.6 * R.random(), p0.y, 0.62)), (0.1, 0.1 * R.random(), 0.9 * (R.random() - 0.5))))
+    return slabs, beams
+
+
+def roof_heap(M):
+    def heap(i, r_):
+        a_, d = r_("a") * 6.28, r_("d") ** 0.6
+        return Vector((-1.35 + 2.2 * d * math.cos(a_), 12.0 + 2.5 * d * math.sin(a_), 0.6 * (1 - d) * r_("z") + 0.05))
+    import street
+    return street.stones("drop-mound", 460, heap, (0.08, 0.36), M["pumice"], seed="heap")
+
+
+def dangle(P, ph, k=1.0, yaw=0.0):
+    """Someone lying in his arms: the shins swing with his steps, one a little behind the other, and the head goes with them."""
+    for s, lag in (("L", 0.0), ("R", 0.25)):
+        x, y, z, *r = P["feet"][s]
+        u, v = math.sin(math.pi * (ph - lag)), math.sin(2 * math.pi * (ph - lag) - 0.6)
+        P["feet"][s] = (x + 0.05 * k * u * math.cos(math.radians(yaw)), y + 0.05 * k * u, z + 0.03 * k * v, r[0], (r[1] if len(r) > 1 else 0) + 8 * k * u)
+    n, h = P.get("neck", (0, 0, 0)), P.get("head", (0, 0, 0))
+    P["neck"] = (n[0] + 2.5 * k * math.sin(2 * math.pi * ph - 0.9), n[1], n[2])
+    P["head"] = (h[0] + 2.5 * k * math.sin(2 * math.pi * ph - 1.2), h[1], h[2])
+    return P
