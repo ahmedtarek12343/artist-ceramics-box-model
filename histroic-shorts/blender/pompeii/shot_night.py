@@ -231,7 +231,7 @@ Animator(fl).bake(REF, REF, flash_pose)
 Animator(elder).bake(REF, REF, elder_pose)
 HOLD.update(solve(fl, REF, cradle_hands(elder), 0.02))
 Animator(fl).bake(REF, REF, flash_pose)
-EHOLD.update(solve(elder, REF, {"R": lambda f: on_bone(fl, "neck", (0.09, 0.01, -0.12), 0.0), "L": cradled_hands(elder, fl)["L"]}, 0.05))  # his hand at the collar, clear of the neck; the other one on his belly
+EHOLD.update(solve(elder, REF, {"R": lambda f: on_bone(fl, "neck", (0.02, -0.07, 0.15), 0.0), "L": cradled_hands(elder, fl)["L"]}, 0.05))  # one hand on the front of the suit (round the neck it went across his face); the other on his own chest
 for ch, p, fc in ((fl, flash_pose, flash_face), (elder, elder_pose, elder_face)):
     Animator(ch).bake(R0, R1, p, fc)
 ride(elder, fl, REF, range(R0, R1 + 1), free=lambda f: 1 - ease(clamp((f - GIVE - 3) / 11)))

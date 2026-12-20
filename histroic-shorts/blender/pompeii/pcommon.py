@@ -154,7 +154,7 @@ def cradle_hands(ch):
 
 def cradled_hands(ch, fl):
     """And theirs: the near one round his neck, the other lying on their belly."""
-    return {"R": lambda f: on_bone(fl, "neck", (0.07, 0.0, -0.085), 0.0), "L": lambda f: on_bone(ch, "hips", (0.05, 0.12, 0.22), 1.0)}
+    return {"R": lambda f: on_bone(fl, "neck", (0.07, 0.0, -0.085), 0.0), "L": lambda f: on_bone(ch, "hips", (0.13, 0.0, 0.25), 1.0)}
 
 
 # ------------------------------------------------------------------ things that fall

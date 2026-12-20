@@ -371,11 +371,11 @@ person(elder, [(-99, go(elder, [(0, (2.3, 20.0)), (R1 + 40, (2.25, 17.4))]), 0),
        moods=((0, "wide"), (J1, "neutral"), (B_ + 2, "wide"), (E0, "angry"), (B0, "angry"), (JOG + 8, "wide")), mouths=((0, None), (JOG + 8, "shout"), (JOG + 34, None)),
        talk=lambda f: talk_amount(f, W_OLD - 4, c["honest"], 0.4))
 person(mother, [(-99, go(mother, [(0, (-0.4, 19.4)), (R1 + 10, (0.25, 13.6))], amp=30, lean=12, stride=0.42), 0), (J1, still(mother, (-2.6, 14.9), 10, side=-18), 0), (B_, duck(mother, (-2.6, 14.9), 10, B_, lag=3), 3),
-                (J2, go(mother, [(J2 - 4, (0.5, 9.6)), (J2 + 70, (0.42, 8.0))], amp=20, lean=9, stride=0.42), 0), (B0, stopper(mother, (1.95, 7.9), 3), 0)], 3.0, moods=((0, "wide"), (J1, "neutral"), (B_ + 2, "wide"), (J2, "sad"), (B0, "neutral"), (JOG + 8, "wide")))
+                (J2, go(mother, [(J2 - 4, (0.48, 8.75)), (J2 + 70, (0.42, 7.7))], amp=20, lean=9, stride=0.42), 0), (B0, stopper(mother, (1.95, 7.9), 3), 0)], 3.0, moods=((0, "wide"), (J1, "neutral"), (B_ + 2, "wide"), (J2, "sad"), (B0, "neutral"), (JOG + 8, "wide")))
 person(baker, [(-99, go(baker, [(0, (0.2, 24.0)), (R1 - 2, (0.35, 16.2))], amp=26, lean=10, stride=0.6), 0), (R1, duck(baker, (0.35, 16.2), 0, R1, cover=("R",), hold=20), 4), (J1, still(baker, (0.75, 9.7), -18, side=24), 0), (B_, duck(baker, (0.75, 9.7), -18, B_, cover=("R",), shove=0.35), 3),
                (J2, still(baker, (1.75, 8.6), -30, side=14, nod=-4), 0), (B0, stopper(baker, (-1.7, 8.1), 1), 0)], 1.0, cushion="L", moods=((0, "wide"), (J1, "happy"), (B_ + 1, "wide"), (J2, "sad"), (B0, "neutral"), (JOG + 8, "wide")), mouths=((0, "open"), (J1, None), (B_, "open"), (B_ + 30, None), (JOG + 9, "open"), (JOG + 30, None)))
 person(weaver, [(-99, go(weaver, [(0, (-0.5, 26.5)), (R1 + 26, (-0.55, 17.4))], amp=24, lean=9, stride=0.6), 0), (J1, still(weaver, (0.55, 17.6), 10, side=-10), 0), (B_, duck(weaver, (0.55, 17.6), 10, B_, cover=("L",), lag=-2, shove=0.3), 3),
-                (J2, still(weaver, (0.95, 10.1), -8, side=16, nod=-2), 0), (B0, stopper(weaver, (0.12, 8.5), 2), 0)], 2.0, cushion="R", moods=((0, "wide"), (J1, "neutral"), (B_ + 1, "wide"), (J2, "sad"), (JOG + 8, "wide")))
+                (J2, still(weaver, (1.25, 15.4), -4, side=16, nod=-2), 0), (B0, stopper(weaver, (0.12, 8.5), 2), 0), (W_UP - 5, still(weaver, (-2.0, 6.6), 170), 0)], 2.0, cushion="R", moods=((0, "wide"), (J1, "neutral"), (B_ + 1, "wide"), (J2, "sad"), (JOG + 8, "wide")))
 BAL = (3.52, 11.4)  # on his balcony over the road
 BZ = 3.048
 
@@ -395,8 +395,8 @@ def p_balcony(f):
 
 person(porter, [(-99, p_balcony, 0)], 5.0, moods=((0, "angry"), (R2 - 10, "wide"), (J1 + 60, "neutral"), (B_, "wide")))
 person(folk["widow"], [(-99, go(folk["widow"], [(0, (-1.6, 22.0)), (R1 + 40, (-1.5, 18.0))], amp=16, lean=10, stride=0.4), 0), (J1, still(folk["widow"], (-1.7, 20.5), 14), 0), (B_, duck(folk["widow"], (-1.7, 20.5), 14, B_, lag=-4), 3), (J2, still(folk["widow"], (1.95, 9.9), -20), 0), (B0, stopper(folk["widow"], (0.95, 8.7), 4), 0)], 6.0, moods=((0, "sad"), (B_, "wide"), (J2, "sad"), (JOG + 8, "wide")))
-person(folk["clerk"], [(-99, go(folk["clerk"], [(0, (1.1, 27.0)), (R1 + 20, (0.9, 18.6))], amp=28, lean=12, stride=0.62), 0), (J1, still(folk["clerk"], (1.55, 21.0), -10), 0), (B_, duck(folk["clerk"], (1.55, 21.0), -10, B_, lag=-4, shove=0.5), 3), (J2, still(folk["clerk"], (0.15, 12.4), 2), 0), (B0, stopper(folk["clerk"], (-0.75, 8.9), 5), 0)], 7.0, moods=((0, "wide"), (J1, "neutral"), (B_, "wide"), (J2, "neutral"), (JOG + 8, "wide")))
-person(folk["maid"], [(-99, go(folk["maid"], [(0, (1.9, 24.6)), (R1 + 40, (1.75, 19.6))], amp=20, lean=10, stride=0.42), 0), (J1, still(folk["maid"], (-0.1, 24.0), 4), 0), (B_, duck(folk["maid"], (-0.1, 24.0), 4, B_, lag=-5, shove=0.4), 3), (J2, still(folk["maid"], (2.1, 16.4), -12), 0), (B0, still(folk["maid"], (2.1, 16.0), -12), 0)], 8.0, moods=((0, "wide"), (J1, "happy"), (B_, "wide"), (J2, "sad")))
+person(folk["clerk"], [(-99, go(folk["clerk"], [(0, (1.1, 27.0)), (R1 + 20, (0.9, 18.6))], amp=28, lean=12, stride=0.62), 0), (J1, still(folk["clerk"], (1.55, 21.0), -10), 0), (B_, duck(folk["clerk"], (1.55, 21.0), -10, B_, lag=-4, shove=0.5), 3), (J2, still(folk["clerk"], (0.2, 15.8), 2), 0), (B0, stopper(folk["clerk"], (-0.75, 8.9), 5), 0), (W_UP - 5, still(folk["clerk"], (-2.7, 5.2), 170), 0)], 7.0, moods=((0, "wide"), (J1, "neutral"), (B_, "wide"), (J2, "neutral"), (JOG + 8, "wide")))
+person(folk["maid"], [(-99, go(folk["maid"], [(0, (1.9, 24.6)), (R1 + 40, (1.75, 19.6))], amp=20, lean=10, stride=0.42), 0), (J1, still(folk["maid"], (-0.1, 24.0), 4), 0), (B_, duck(folk["maid"], (-0.1, 24.0), 4, B_, lag=-5, shove=0.4), 3), (J2, still(folk["maid"], (2.1, 16.4), -12), 0), (B0, still(folk["maid"], (2.1, 16.0), -12), 0), (W_UP - 5, still(folk["maid"], (2.7, 4.6), 170), 0)], 8.0, moods=((0, "wide"), (J1, "happy"), (B_, "wide"), (J2, "sad")))
 
 # ------------------------------------------------------------------ the stones that come down all the time, on the story's clock
 V = 0.24
@@ -629,7 +629,7 @@ take_a = [
     F(W_KIDS, J2 - 14, tuple(CAM_K), (-2.0, 12.0, 2.05), 23, vel=(0, 0.012, 0), via=(0.7, 0, 0.5)),                        # two kids, and the roof over them
     F(J2 - 6, J2 - 1, tuple(CAM_K), (-2.4, 11.4, 3.5), 22),                                                              # it comes down on us
     F(J2, J2, (0.16, PY - 4.1, 1.45), (-0.02, PY, 1.38), 22),
-    F(W_OLD, c["honest"] - 7, (0.16, PY - 4.2, 1.35), (-0.02, PY, 1.3), 22, vel=(-0.001, 0.005, 0)),                         # the old man
+    F(W_OLD, c["honest"] - 7, (0.16, PY - 4.2, 1.35), (-0.02, PY, 1.3), 22, vel=(0.004, 0.011, 0.0005), lvel=(0.0017, 0, 0.0015)),                         # the old man
     F(c["honest"] + 5, c["comics"] - 10, (0.75, PY - 3.9, 1.0), (-0.45, PY + 1.6, 1.8), 21, vel=(-0.002, 0.002, 0), via=(0.1, 0, 0)),  # and what he is pointing at
     F(CITY0 + WHIP + 2, CITY0 + WHIP + 2, (0.25, PY - 2.6, 1.7), (-0.2, PY + 8.0, 22.0), 24),                             # up into the sky
 ]
