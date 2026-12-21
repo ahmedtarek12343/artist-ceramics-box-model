@@ -74,11 +74,14 @@ def rise(f):
     return look(hands(P, FLARE_L), nod=-4, side=20)
 
 
+HELD = (28, 80, -60, 30, 0)  # the flare upright like a torch, at arm's length beside him: well away from his hair
+
+
 def out(f):
     """Out from behind the rope into the light, looking up and round at the place."""
     w = walk(dr, [(WALK0, DOWN_AT), ((WALK0 + WALK1) / 2, (-0.18, 3.1)), (WALK1, SPOT)], f, stride=0.42)
     P = {**w, **walk_body(w, amp=12, lean=4)}
-    P.update(armseq([(WALK0, OUT), (WALK1 - 12, OUT), (WALK1 + 3, (138, 34, 0, 44, 0)), (WALK1 + 13, (132, 52, 0, 34, 0)), (WALK1 + 26, (140, 22, 0, 46, 0)), (TURN0 + 2, (120, 40, 0, 40, 0))], f, "L"))
+    P.update(armseq([(WALK0, OUT), (WALK1 - 12, OUT), (WALK1 + 3, HELD), (WALK1 + 13, (22, 94, -60, 30, 0)), (WALK1 + 26, (36, 74, -60, 30, 0)), (TURN0 + 2, HELD)], f, "L"))
     P.update(armseq([(WALK1 - 6, (8 - 10 * w.get("swing", 0), 12, 0, 22, 0)), (WALK1 + 8, (14, 26, 0, 52, -20))], f, "R"))
     P["spine"] = (kf([(WALK1 - 8, 4), (WALK1 + 6, -6)], f), 0, kf([(WALK1, 0), (WALK1 + 12, -5), (WALK1 + 27, 5)], f))
     side = kf([(WALK0, 20), (WALK0 + 14, -26), (WALK1 - 8, -26), (WALK1 + 8, -52), (WALK1 + 14, -52), (WALK1 + 27, 14), (TURN0 - 2, 14)], f)
@@ -88,7 +91,7 @@ def out(f):
 def round_(f):
     """Round to the corridor; the flare goes out in front of him, at them, and he leans back from what he sees."""
     P = turn(dr, SPOT, 30.0, 184.0, TURN0, TURN1, f)
-    P.update(armseq([(TURN0, (120, 40, 0, 40, 0)), (TURN1 - 2, (92, 26, 0, 24, -10)), (TURN1 + 14, (96, 30, 0, 18, -10)), (A1 - 40, (88, 16, 0, 26, -10))], f, "L"))
+    P.update(armseq([(TURN0, HELD), (TURN1 - 2, (92, 26, 0, 24, -10)), (TURN1 + 14, (96, 30, 0, 18, -10)), (A1 - 40, (88, 16, 0, 26, -10))], f, "L"))
     P.update(armseq([(TURN0, (8, 12, 0, 18, 0)), (TURN1 + 4, (4, 24, 0, 40, 0))], f, "R"))
     P["spine"] = (kf([(TURN1, 2), (TURN1 + 10, -5)], f), 0, 0)
     return look(hands(P, FLARE_R), nod=-2, side=kf([(TURN0, 34), (TURN1 - 4, 0)], f))

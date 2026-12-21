@@ -212,17 +212,18 @@ IN_A = c["nobody"] + 9
 face_cam = lambda f: tuple(FACE + Vector((0.02, -0.95 + 0.0016 * (f - IN_A), 0.0)))
 take_a = [
     F(A0, LAND + 12, IN_POS, lambda f: LOOK_UP(height(f)) if f <= LAND else tuple(Vector(LOOK_UP(0)) - Vector((0, 0, 0.22 * ease((f - LAND) / 8)))), 18, foc=lambda f: (AT[0], AT[1], height(f) + 1.4)),
-    F(WALK1 - 6, TURN0 - 1, (-0.16, 0.3, 1.12), (0.18, 2.7, 1.5), 26, vel=(0.0045, 0.006, 0.001), lvel=(0.0004, 0, 0.0006), foc=(SPOT[0], SPOT[1] - 0.1, 1.6)),
+    F(WALK1 - 6, TURN0 - 1, (-0.16, 0.3, 1.12), (0.36, 2.7, 1.5), 25, vel=(0.0045, 0.006, 0.001), lvel=(0.0004, 0, 0.0006), foc=(SPOT[0], SPOT[1] - 0.1, 1.6)),
     F(c["buried"] + 5, c["nobody"] - 3, (0.66, 0.28, 1.74), (0.14, 7.0, 1.36), 30, vel=(-0.002, 0.012, 0), via=(0.1, -0.15, 0.1), foc=(0.3, 6.4, 1.5)),
     F(IN_A, A1 + 2, face_cam, tuple(FACE), 44, foc=tuple(FACE)),
 ]
+FIRE = {f: bone_world(dr, "hand.L", f) for f in range(DROP, C1 + 10)}
 take_c = [
     F(C0, c["crossbows"] - 12, tuple(cbw + Vector((1.85, -1.0, 0.46))), tuple(cbw + Vector((-0.05, 0.0, 0.0))), 34, vel=(-0.012, 0.005, -0.002), foc=tuple(cbw + Vector((0.12, 0, 0)))),   # the crossbow in its niche, drawn
     F(c["crossbows"] - 2, STEP0 - 5, (-1.98, 0.56, 1.42), (-0.3, 1.78, 1.2), 22, vel=(0.0012, 0.001, 0), via=(0.15, -0.35, 0.2), foc=(-0.6, 1.5, 1.2)),   # over it: he walks into its line
     F(STEP0 + 3, STEP1 + 13, (-0.42, 0.72, 0.24), (0.06, 1.8, 0.1), 34, vel=(0, 0.002, 0), foc=(tomb.PLATE[0], tomb.PLATE[1], 0.1)),  # the stone gives
     F(TRIG - 6, DROP + 17, (-1.98, 0.62, 1.4), (-0.35, 1.62, 1.18), 22, vel=(0.0015, 0.001, 0), via=(0.1, -0.3, 0.2), foc=(-1.0, 1.1, 1.15)),  # over the bow, at him
     F(DROP + 27, GO + 4, (-0.32, 0.18, 1.3), (0.08, 1.95, 1.34), 29, vel=(0.0008, -0.002, 0), via=(0.1, -0.2, 0), foc=(CX, 1.85, 1.55)),
-    F(C1 + 6, C1 + 8, (0.0, -1.2, 1.5), (0.0, -12.0, 1.3), 24),                                                                  # on down the corridor
+    F(C1 - 7, C1 + 2, lambda f: tuple(FIRE[f] + Vector((-0.2, -0.85, 0.06))), lambda f: tuple(FIRE[f]), 26, foc=lambda f: tuple(FIRE[f])),  # onto the flare in his hand; the hall opens behind the same flare
 ]
 went = lambda f: clamp((f - BACK0) / (BACK1 - BACK0))
 his_y = lambda f: lerp(P0[1], P1[1], went(f))
