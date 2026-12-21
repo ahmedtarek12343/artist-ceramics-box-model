@@ -275,6 +275,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   models animations they need to be flawless and also the camera moves". So the look is a yes; a new shot is judged on its acting and its
   camera. Contact is solved on the model (IK to a spot found on the other body), and the measured check prints `CLASH total: 0 frames`
   before anything is sent. See "the hook as a test" in `premium-bible.md`.
+- On Doom hook test v1 (December 22, 2026): "doom eyes are weird also i want them to glow and shouldnt doom be wearing white for this".
+  So: a character wears the costume of the story the line is about (Secret Wars is God Emperor Doom, in white), checked against the comic
+  before the model is built. Doom's eyes are light behind the mask, with black lids. See `premium-bible.md`.
 - The cast is ours (same day): "this a toy models that we made from scratch and we can do whatever we want with them cause we made them and
   they are fan made". Build the character the video is about, never a stand-in with another name.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character

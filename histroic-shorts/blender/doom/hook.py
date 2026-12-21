@@ -36,7 +36,7 @@ sc = kit.S["sc"] = bpy.context.scene
 sc.frame_start, sc.frame_end = 0, END
 t0 = time.time()
 castle.build()
-DM, TH = cast_doom.doom(), cast_doom.thanos()
+DM, TH = cast_doom.doom(white_=True), cast_doom.thanos()  # (Secret Wars: he is God Emperor Doom, in white)
 print("BUILT", round(time.time() - t0, 1), "s,", sum(len(o.data.vertices) for o in bpy.data.objects if o.type == "MESH"), "vertices")
 
 AX = Vector((-0.30, -0.954, 0)).normalized()  # from Doom to Thanos
@@ -134,7 +134,7 @@ def doom(f, dist, lift=None):
 
 
 def doom_face(f):
-    lid = K([(0, 0), (DOOM, 0), (DOOM + 9, 11), (HIT - 6, 11), (HIT, 0), (HIT + 10, 0), (HIT + 24, 9)], f)  # his eyes narrow at the "no"
+    lid = K([(0, 0), (DOOM, 0), (DOOM + 9, 7), (HIT - 6, 7), (HIT, 0), (HIT + 10, 0), (HIT + 24, 5)], f)  # his eyes narrow at the "no"
     look = K([(0, -24), (HIT + 12, -24), (HIT + 28, 14)], f)
     for sd in "LR":
         face(DM, f, f"lid.{sd}", rot=(lid, 0, 0))

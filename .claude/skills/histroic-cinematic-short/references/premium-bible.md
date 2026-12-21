@@ -61,6 +61,16 @@ The hook test (`blender/doom/hook.py`, "Thanos said no to Doctor Doom in Secret 
   body, Thanos through the floor). It must print `CLASH total: 0 frames`. Reading the picture sheet did not show one of these faults.
 - A gesture has to be IN the framing: Thanos's hand cut the air outside the picture until the framing was aimed between his face and his hand.
 
+## The owner on hook test v1 (December 22, 2026)
+
+"doom eyes are weird also i want them to glow and shouldnt doom be wearing white for this or idk also can u send script i wanna revise".
+
+- **His eyes are light.** The whole eyeball glows (`cast_doom.doom(glow=...)`), and his lids are plain black that takes no light, so
+  narrowing his eyes is a slit of light closing in the mask. Painted lids caught the fire and read as an orange lump over half the eye.
+- **Secret Wars is God Emperor Doom: white.** `cast_doom.doom(white_=True)`: the same costume in white cloth with a gold belt. A character
+  wears what he wore in the story the line is about; check the comic's costume before the model is built, do not wait to be asked.
+- They revise the script themselves when they ask for it: send it in one copyable block and build nothing past the hook until it is back.
+
 ---
 
 PREMIUM BLENDER ANIMATION PRODUCTION BIBLE

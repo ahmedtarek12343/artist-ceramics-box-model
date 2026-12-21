@@ -40,9 +40,15 @@ def big(k, z0):
     return (lambda f: (lambda x, y, z: k * f(x / k, y / k, z0 + (z - z0) / k))), (lambda p: (p[0] * k, p[1] * k, z0 + (p[2] - z0) * k))
 
 
-def doom(name="doom"):
+def white():
+    return mats.paint("doom-white", "#E4E0D4", "#C9C4B4", rough=0.8, sheen=0.35, crease="#6E7490", crease_k=0.7, grain=0.02, bump=0.04, scale=90)
+
+
+def doom(name="doom", white_=False, glow="#7DFFA0"):
+    """white_: God Emperor Doom of Secret Wars (2015), the same costume in white with gold. glow: his eyes burn in this colour (None: plain eyes)."""
     ch = Char(name, dict(H=2.0, head_h=0.16, shoulders=0.31, hips=0.13, hip=0.49, upperarm=0.165, forearm=0.15, hand_k=1.45, skirt=True))
-    st, gr, go, lea = steel(), green(), gold(), mats.leather()
+    st, gr, go = steel(), white() if white_ else green(), gold()
+    lea = go if white_ else mats.leather()
     nz, hz, shz = ch.neck_z, ch.hip_z, ch.sh_z
     T = lambda u: hz + u * (nz - hz)  # a height on his trunk: 0 at the hips, 1 at the neck
     c = nz + 0.215  # the middle of his head, before it is made bigger
@@ -65,9 +71,23 @@ def doom(name="doom"):
     ch.head_obj, ch.head_z0, ch.head_h, ch.head_r = hd, nz + 0.07, 0.38, 0.16
     put(ch, "dark", "head", G(s.ell((0, -0.030, c - 0.02), (0.088, 0.066, 0.095))), gp((-0.10, -0.11, c - 0.13)), gp((0.10, 0.05, c + 0.09)), 0.007, mats.paint("doom-inside", "#3A2A28", rough=0.9, bump=0))
     lidm = mats.paint("doom-lid", "#5E4238", rough=0.7, bump=0)
+    if glow:  # plain black that takes no light: the paint's sheen lit up orange by the fire
+        lidm = bpy.data.materials.new("doom-lid-dark")
+        lidm.use_nodes = True
+        pr = next(n for n in lidm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        pr.inputs["Base Color"].default_value, pr.inputs["Roughness"].default_value = (0.004, 0.004, 0.005, 1), 1.0
+        pr.inputs["Specular IOR Level"].default_value = 0.0  # (with eyes of light the lids are the dark of the slot closing)
     for sd, sx in (("L", 1), ("R", -1)):  # real eyes behind the slots: they look, narrow and widen
         at = gp((sx * ex, ey, ez))
         eye(ch, f"eye.{sd}", at, 0.0225 * K, ("#5A3A1C", "#C08A3A"))
+        if glow:  # the owner, December 22, 2026: "doom eyes are weird also i want them to glow": the whole eye is light, brightest in the middle
+            em = bpy.data.materials[f"{name}-eye.{sd}"]
+            N = em.node_tree.nodes
+            ramp, pr = next(n for n in N if n.type == "VALTORGB"), next(n for n in N if n.type == "BSDF_PRINCIPLED")
+            for el in ramp.color_ramp.elements:
+                el.color = mats.hexc(glow)
+            em.node_tree.links.new(ramp.outputs[0], pr.inputs["Emission Color"])
+            pr.inputs["Emission Strength"].default_value = 9.0
         e = ch.feature(f"lid.{sd}", at)
         lid = G(s.both(0.003, s.shell(s.ell((sx * ex, ey, ez), 0.026), 0.0026), s.half((0, 0.30, -1.0), -ez + 0.30 * ey - 0.0075)))
         hang(s.mesh(f"{name}-lid.{sd}", lid, tuple(v - 0.05 for v in at), tuple(v + 0.05 for v in at), 0.0022, lidm), e)
