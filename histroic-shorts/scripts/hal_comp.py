@@ -6,6 +6,7 @@ the spoken word in gold), the mix. The same composer as six arms (scripts/arms_v
 <frames dir> holds oa/ and coast/ (####.png, from blender/arms/v4_stills.py). The takes repeat blender/hal/halcommon.py.
 """
 import json, os, subprocess, sys
+from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
@@ -96,6 +97,10 @@ def caption(img, t):
     return img
 
 
+def one(a):
+    return caption(picture(*a), a[1] / FPS).tobytes()
+
+
 def main():
     d, out = sys.argv[1], sys.argv[2]
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
@@ -105,11 +110,11 @@ def main():
                            "-i", mix, "-c:v", "libx264", "-crf", sys.argv[sys.argv.index("--crf") + 1] if "--crf" in sys.argv else "20", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
                            "-shortest", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     thumbs = []
-    for f in range(n):
-        img = caption(picture(d, f), f / FPS)
-        ff.stdin.write(img.tobytes())
-        if sheet and f % 30 == 0:
-            thumbs.append((f, img.resize((216, 384))))
+    with Pool(5) as pool:  # (each worker loads the film's own script again, so it has that film's takes and cues)
+        for f, raw in enumerate(pool.imap(one, [(d, f) for f in range(n)], chunksize=4)):
+            ff.stdin.write(raw)
+            if sheet and f % 30 == 0:
+                thumbs.append((f, Image.frombytes("RGB", (W, H), raw).resize((216, 384))))
     ff.stdin.close()
     ff.wait()
     if sheet:
