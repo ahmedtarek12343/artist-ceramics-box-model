@@ -34,6 +34,13 @@ fights and comparing". So fights, rankings and comparisons are wanted now (the e
 rankings" is withdrawn): a real fight from the comics we can animate blow by blow, a ranking or a comparison told as
 one story with a winner the viewer can argue with. Every claim is still checked against the comic.
 
+December 21, 2026, the direction they want for the channel: "trying to put hero's and characters into different situations
+and the viewer would comment if that would be possible or no and we say our theory". So: one hero or character, one real
+situation, one open question the picture raises (would it work? does he make it?), acted out step by step with real facts,
+and our own theory said plainly in the last line. What is ours is that the whole thing is played out, never only talked
+about. The arguing comes from the theory itself: still no question on the end. The Flash at Pompeii and Nathan Drake at
+the first emperor's tomb are the first two. See "The next format" in `lessons.md`.
+
 ## Scripts (the ones that keep getting broken)
 
 - Sound like a person telling a friend the story. No trailer voice, no stock suspense phrases ("but here's the

@@ -431,6 +431,13 @@ of recent tragedies"; no question on the end ("cringy"); do not chase the "3 to 
 Canal: "i prefer a better known event". So: pick an event everybody knows, find the real detail of it that turns the
 hero's own power against him, and end on a line that makes the first one worth hearing again.
 
+December 21, 2026: the owner made it the channel's direction, wider than events: "put hero's and characters into different
+situations and the viewer would comment if that would be possible or no and we say our theory". How a script of this kind is
+built: (1) the hero is already in the situation; (2) three or four real facts, each one an obstacle or a help, and the
+narrator bets out loud as they come ("I'd bet on Drake"); (3) the thing nobody thought of, usually his own power or habit,
+turns it; (4) the last line is our theory with its reason, a side a fan can take apart. What is real, what is from the comic
+or game and what is our guess are kept apart in the words ("the oldest account says", "in the comics", "my honest guess").
+
 First one: the Flash at Pompeii (`script/pompeii.json`). Real: stones fell from the early afternoon for about 18 hours and
 brought roofs down; the hot cloud reached the town early the next morning; about 11,000 people lived there (estimates go
 from 10,000 to 20,000). Comic: in JLA #89 the Flash runs people out of Chongjin ahead of a nuclear bomb. Ours, and said as
