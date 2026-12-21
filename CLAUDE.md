@@ -38,7 +38,7 @@ December 21, 2026, the direction they want for the channel: "trying to put hero'
 and the viewer would comment if that would be possible or no and we say our theory". So: one hero or character, one real
 situation, one open question the picture raises (would it work? does he make it?), acted out step by step with real facts,
 and our own theory said plainly in the last line. What is ours is that the whole thing is played out, never only talked
-about. The arguing comes from the theory itself: still no question on the end. The Flash at Pompeii and Nathan Drake at
+about. The arguing comes from the theory itself, and the last line invites it (see "The ending" under Scripts). The Flash at Pompeii and Nathan Drake at
 the first emperor's tomb are the first two. See "The next format" in `lessons.md`.
 The script says it is a what-if (the owner, same day): "make a hook sentence then like say what's happening cause people may
 think this actually happened or was in a game". But a line that explained it was sent back: "Line is too long I want it
@@ -59,7 +59,12 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
   Follow one character who wants something. Beats joined with "but" or "so", never "and" or "also". A second,
   smaller question in the middle. The answer held back until the last three seconds: the hook must not give it away.
   The last line makes the first worth hearing again, so the loop pays off.
-- No bait question on the end (the owner, December 18, 2026, on the Hal script's "So who do you blame, Hal or the
+- The ending (the owner, December 21, 2026): "Let's make at the end bait for people to comment like what do they would happens
+  but make it in a humane way". So a what-if ends on our own theory and then asks for theirs in the same breath, the way a
+  friend says it: "I think he'd get out alive with nothing in his hands, but if you think one of those traps gets him first,
+  tell me which one." Our side first, answerable in one word, about things they just watched, no question mark tone, never
+  "comment below" or "what would YOU do". The next rule still says what a cringy one sounds like.
+- No CRINGY bait question on the end (the owner, December 18, 2026, on the Hal script's "So who do you blame, Hal or the
   monster?": "the baiting question is bad like just tell the story in a humane way and remove all aspects of Ai
   slop"). The Short ends the way a person ends a story: on the last fact, or on the narrator's own honest opinion,
   which people may argue with. This replaces the two-sides comment question of guide section 14.
@@ -69,7 +74,7 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
   what happened, said plainly, that a fan can disagree with.
 - A hero at a real event (the owner, December 19, 2026): an event everybody knows ("i prefer a better known event"),
   older or light, never a recent tragedy. The twist: his own power makes the new problem. The last line loops into the
-  first. No question on the end. See the end of `lessons.md`, which also says how their AI voice is made.
+  first. See the end of `lessons.md`, which also says how their AI voice is made.
 - Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
   labelled. Never the word "god"; ask before other loaded words. No gore.
 - Run the guide's section 12 checks on the draft before showing it.

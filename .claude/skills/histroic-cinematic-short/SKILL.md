@@ -71,7 +71,7 @@ These came from their notes on earlier versions. Each one fixed a real complaint
 - **Anything in a container stays inside it**, including when it grows or lunges.
 - **Aim a push-in at something worth looking at, in focus.** A push into the corner of a window pane was sent back.
 - **No stretch where nothing happens.** Something new every one to two seconds.
-- **Scripts end on a comment question** (writing guide, section 14).
+- **A what-if ends on our theory and asks for theirs in the same breath**, like a friend would (CLAUDE.md, "The ending").
 - **Short answers.** Read a terse note, say in one line how you understood it, act, and keep it reversible.
 
 ## Things that go wrong

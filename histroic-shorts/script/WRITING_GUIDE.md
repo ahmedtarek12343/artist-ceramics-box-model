@@ -403,6 +403,10 @@ Every Short tells one comic story. Lists and explainers are out: a viewer can le
 
 14. THE COMMENT QUESTION
 
+(December 21, 2026: the owner wants comments invited at the end again, "but make it in a humane way": our own theory first,
+then theirs in the same sentence, "but if you think one of those traps gets him first, tell me which one". No tacked-on
+question. The note below still says what they do not want.)
+
 (WITHDRAWN by the owner on December 18, 2026: "the baiting question is bad like just tell the story in a humane way
 and remove all aspects of Ai slop". No question is put on the end to get comments. End the way a person ends a story:
 the last fact, or the narrator's own honest opinion. What follows is kept as the record of what was tried.)

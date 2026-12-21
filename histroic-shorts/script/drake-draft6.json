@@ -1,0 +1,58 @@
+{
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 6, December 21, 2026: the last line is our theory and asks which trap gets him)",
+ "tempo": 1.0,
+ "maxPause": 0.17,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Nathan Drake just stepped on something that clicked, and now there's a crossbow pointing at his head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "whatif",
+   "text": "Let's say he broke into the tomb of China's first emperor, a real place nobody's opened in two thousand years."
+  },
+  {
+   "speaker": "narrator",
+   "id": "rigged",
+   "text": "The old stories say it's rigged to shoot anyone who gets in."
+  },
+  {
+   "speaker": "narrator",
+   "id": "bows",
+   "text": "But the crossbows they've dug up nearby had all rotted, so this one falls apart, and he thinks he's fine."
+  },
+  {
+   "speaker": "narrator",
+   "id": "river",
+   "text": "Right up until he runs for the treasure and nearly falls in a river of mercury."
+  },
+  {
+   "speaker": "narrator",
+   "id": "real",
+   "text": "That might really be down there, because the dirt on top tests high for it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "shirt",
+   "text": "So he pulls his shirt over his face, which does nothing against mercury, and he jumps."
+  },
+  {
+   "speaker": "narrator",
+   "id": "treasure",
+   "text": "He gets to the treasure, but the air hits it and the paint curls right off, like it did on the emperor's clay army."
+  },
+  {
+   "speaker": "narrator",
+   "id": "roof",
+   "text": "Then the roof goes, because this is the guy who brought Shambhala down on his own head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "I think he'd get out alive with nothing in his hands, but if you think one of those traps gets him first, tell me which one."
+  }
+ ]
+}

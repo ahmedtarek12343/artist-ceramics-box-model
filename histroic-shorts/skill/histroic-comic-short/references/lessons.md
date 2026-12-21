@@ -437,7 +437,8 @@ built: (1) the hero is already in the situation, and the line after the hook say
 inside the story ("Let's say he broke into the tomb of China's first emperor, which is a real place nobody's opened"), never a
 sentence that explains the video ("too long", "infused in the script"); check if a game, film or comic did it first; (2) three or four real facts, each one an obstacle or a help, and the
 narrator bets out loud as they come ("I'd bet on Drake"); (3) the thing nobody thought of, usually his own power or habit,
-turns it; (4) the last line is our theory with its reason, a side a fan can take apart. What is real, what is from the comic
+turns it; (4) the last line is our theory and asks for theirs in the same breath ("but if you think one of those traps gets
+him first, tell me which one"), answerable in one word. What is real, what is from the comic
 or game and what is our guess are kept apart in the words ("the oldest account says", "in the comics", "my honest guess").
 
 First one: the Flash at Pompeii (`script/pompeii.json`). Real: stones fell from the early afternoon for about 18 hours and
