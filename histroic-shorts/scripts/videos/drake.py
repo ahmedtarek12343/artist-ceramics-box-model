@@ -19,33 +19,77 @@ def cues(wf, st, L, FPS, x):
     )
 
 
+STEPS = {}  # where his boots land (blender/drake/steps.py on the built sets): (frame, "L" or "R")
+
+
 def audio(C, FPS):
-    """One quiet recorded sound per thing that is seen to happen (earshot, script/drake-sfx.json). The frames are the shot
-    scripts' own marks (blender/drake/act_tomb.py, shot_*.py). No track yet, no hum, no wind, no whoosh."""
-    trig, snap = C["gets"] + 9, C["rotted"] - 2
-    bump = C["shambhala"] - 3
-    tip, roof = bump + 4, C["head"] - 4
-    lid = C["air"] - 22
-    hit = [("clay_a", tip + 20, .2, .1), ("clay_b", tip + 33, .17, .1), ("clay_c", tip + 46, .12, .1), ("clay_c", tip + 58, .08, .1)]
+    """One recorded sound per thing that is seen to happen (earshot, script/drake-sfx.json), and two tracks cut to the story
+    (Kevin MacLeod, CC BY 4.0): "Sneaky Adventure" while he creeps about and shows off, "Movement Proposition" while things
+    fly at him or he runs. The music stops dead on the click, on the ledge, when the air gets in and under the pebble.
+    The frames are the shot scripts' own marks (blender/drake/act_tomb.py, shot_*.py). No hum, no wind, no whoosh."""
+    s = lambda f: f / FPS
+    click, back = C["clicked"] - 2, C["head"] - 4
+    let, land, turn = C["broke"] + 9, C["broke"] + 16, C["broke"] + 29
+    crack = C["nobody"] - 3
+    lamps = crack + 21
+    ports, shot, wall, now = C["rigged"] - 2, (C["shoot"] - 1, C["shoot"] + 10), C["shoot"] + 21, C["bows"] - 1
+    snap, drop, go = C["rotted"] - 1, C["falls"] - 1, C["runs"] - 24
+    kick, plop = C["river"] - 13, C["river"] + 2
+    hook, pull = C["pulls"] - 3, C["pulls"] + 6
+    cough, up, down = C["nothing"] + 8, C["jumps"] - 3, C["jumps"] + 14
+    slide, lid, air, curl = down + 10, down + 20, C["air"] - 2, C["paint"] - 9
+    run, stops, peb, bury = C["roof"] + 2, C["roof"] + 48, C["shambhala"] - 2, C["down"] - 3
+    out = C["think"] - 2
+    hands, gone, light = C["hands"], C["traps"] - 1, C["tell"]
+    end = C["end"]
     effects = [
-        ("rope", 2, .07, -.15), ("land", 27, .2, -.1), ("step_a", 53, .06, -.1), ("step_b", 67, .06, 0),
-        ("flare", 72, .07, .15),                               # he lifts it over his head
-        ("step_a", C["buried"] - 6, .05, 0),
-        ("spade", C["well"] - 1, .2, .25), ("clods", C["well"] + 6, .07, .2),
-        ("step_a", 508, .05, .3), ("step_b", 522, .055, .25), ("step_a", C["fire"] - 4, .06, .2),
-        ("grind", C["fire"] + 10, .15, 0),                     # the stone gives
-        ("trigger", trig, .15, -.15), ("creak", snap - 30, .08, -.15), ("snap", snap, .24, -.15), ("snap2", snap + 5, .15, -.1), ("bolt", snap + 25, .12, 0),
-        ("step_b", C["bet"] + 6, .05, 0), ("step_a", C["mercury"] - 1, .05, .1), ("step_b", C["mercury"] + 13, .05, .1), ("step_a", C["mercury"] + 27, .05, .1),
-        ("silver", C["rivers"] + 1, .1, 0),                    # along the river
-        ("night", C["dirt"] + 2, .04, 0), ("needle", C["high"] + 3, .12, .1),
-        ("cloth", C["shirt"] - 20, .06, -.1), ("pull", C["shirt"] - 9, .12, 0), ("pat", C["better"] + 2, .07, -.1), ("pat", C["better"] + 10, .06, -.1),
-        ("step_a", C["treasure"] - 2, .05, -.2), ("step_b", C["treasure"] + 9, .05, -.1), ("cloth", C["treasure"] + 16, .06, -.15),
-        ("lid", lid, .16, .1), ("curl", C["curls"] - 6, .11, 0), ("peel", C["paint"], .07, 0),
-        ("step_b", C["careful"] - 20, .03, -.1), ("step_a", C["careful"] + 13, .03, 0), ("step_b", C["careful"] + 45, .03, .1),   # on his toes
-        ("bump", bump, .12, .1), ("rock", tip, .1, .1), *hit, ("post", tip + 31, .13, .2), ("trickle", tip + 36, .06, 0),
-        ("roof", roof + 2, .34, 0), ("roof2", roof + 26, .2, .1), ("trickle", roof + 46, .05, -.1),
-        ("step_a", C["alive"] - 6, .04, 0), ("step_b", C["alive"] + 6, .04, 0),
-        ("cough_a", C["coughing"] - 2, .1, 0), ("cough_b", C["coughing"] + 10, .1, 0), ("cough_c", C["coughing"] + 25, .1, 0),
-        ("rope", C["wins"] + 4, .07, -.15), ("rope", C["wins"] + 20, .05, -.15),
+        # the hook: a stone sinks, a slab drops, a crossbow comes out of the wall and locks on his head
+        ("grind", 2, .55, .1), ("slab", 25, .7, -.35), ("arm", 33, .55, -.35), ("ratchet", 48, .5, -.3), ("lock", click, .9, -.25),
+        ("creak_s", click + 24, .4, -.25), ("ratchet", click + 45, .3, -.25), ("creak_s", back - 11, .4, -.25), ("snapback", back, .8, -.25),
+        # how he got in
+        ("trickle", back + 14, .3, 0), ("rope_long", let - 22, .5, -.15), ("land", land, .75, -.1), ("trickle", land + 8, .28, 0), ("flare", turn + 18, .45, .1),
+        # the hill opens
+        ("crack", crack, .7, 0), ("part", crack + 7, .8, 0), ("lamp_a", lamps, .55, -.3), ("lamp_b", lamps + 5, .6, .2), ("lamp_a", lamps + 10, .5, .1), ("lamp_b", lamps + 15, .55, -.3),
+        # the old story: shot at from both sides
+        ("ports", ports, .6, 0), ("shot", shot[0], .75, -.4), ("cloth", shot[0] + 2, .3, 0), ("shot", shot[1], .75, .4), ("land", shot[1] + 12, .4, 0),
+        *[(("thunk_a", "thunk_b")[k % 2], wall + 1 + 3 * k, (.8, .6, .7, .55, .65, .75)[k], -.2 + .08 * k) for k in range(6)],
+        # what really happens
+        ("lock", now + 17, .65, -.25), ("creak", now + 26, .4, -.25), ("ratchet", now + 46, .2, -.25), ("snap", snap, .8, -.25), ("creak_s", snap + 16, .35, -.25), ("snap2", drop - 3, .5, -.2), ("collapse", drop, .85, -.25),
+        ("bolt", drop + 12, .45, -.1), ("pat", drop + 48, .35, 0),
+        # he runs, and there is the edge
+        ("skid", C["nearly"] + 7, .7, 0), ("bolt", kick, .25, .1), ("plop", plop, .8, .1), ("trickle", plop + 6, .2, 0), ("cloth", C["might"] - 2, .25, 0),
+        # the dirt over it
+        ("spade", C["dirt"] - 8, .7, 0), ("spade", C["dirt"], .8, 0), ("ticks", C["high"] - 14, .4, .1), ("slam", C["high"], .75, .1),
+        # the shirt, the breath, the leap
+        ("cloth", hook, .35, 0), ("pull", pull + 4, .7, 0), ("pat", pull + 26, .3, 0),
+        ("cough_a", cough, .6, 0), ("cough_b", cough + 8, .55, 0),
+        ("grind", up - 1, .25, -.2), ("land", down, .85, .1), ("skid", down + 5, .45, .1), ("lid_open", lid - 9, .8, .1), ("coins", lid + 6, .6, .15),
+        ("peel", air + 12, .3, .1), ("curl", curl, 1.0, .1), ("peel", curl + 16, .5, 0), ("curl", curl + 36, .8, 0), ("peel", C["clay"] - 26, .5, 0), ("curl", C["clay"] - 6, .75, 0),
+        # the roof
+        ("trickle", C["roof"] - 12, .35, 0), ("roof", run - 14, .9, 0), ("clay_a", run + 9, .6, -.3), ("clay_b", run + 17, .6, .3), ("clay_c", run + 25, .55, -.2), ("clay_a", run + 33, .6, .3), ("roof2", run + 24, .7, 0),
+        ("skid", stops, .5, 0), ("clay_c", stops + 6, .35, .1), ("tock", peb, .7, 0), ("bury", bury, 1.0, 0), ("trickle", bury + 28, .35, 0),
+        # out, alive, empty-handed
+        ("burst", out, .85, -.15), ("grass_land", out + 19, .6, 0), ("cloth", out + 30, .3, 0), ("cough_d", out + 24, .4, 0), ("pat", hands - 4, .3, 0), ("cloth", hands + 24, .3, 0),
+        ("cave", gone, .9, -.1), ("grass_land", gone + 16, .5, 0), ("strike", light, .85, .1), ("cloth", end - 20, .25, 0),
+        *[(("run_a", "run_b")[k % 2] if fast else ("step_a", "step_b")[k % 2], f, g, 0) for k, (f, g, fast) in enumerate(STEPS)],
     ]
-    return dict(effects=effects, section=lambda t: (0, None, 0), score=[], drone=0, fx_lowpass=6000, fx_peak=.5, wind=lambda t: 0.0, fire=False)
+    sneak, move = "sneaky-adventure.mp3", "movement-proposition.mp3"
+    S, M = 5.0, 0.0   # dB: the first track is about 6 dB quieter than the second
+    flat = lambda a, b, d: [(a, d), (b, d)]
+    seq = lambda film, track, a, b, d, fi=.02, fo=.03: (film, track, s(a), s(b), flat(s(a), s(b), d), fi, fo)
+    score = [(sneak, [
+        seq(0, 0.05, 0, click + 1, S),                                              # stops dead on the click
+        seq(s(land), 8.92, C["broke"] - 18, crack + 1, S, .25),                       # he lets himself in
+        seq(s(crack + 7), 13.40, crack + 7, ports - 14, S - 1, .02, .25),             # and there is the way
+        seq(s(C["fine"]), 26.70, drop + 26, go + 8, S + 1, .02, .05),                 # so pleased with himself
+        seq(s(hook), 35.60, hook - 8, cough + 6, S - 1, .15, .2),                     # the shirt
+        seq(s(end), 71.15 - 0.05, out + 4, end, S, .1, .02),                         # out; and round into the first bar
+    ]), (move, [
+        seq(s(shot[0]), 5.29, ports - 14, now, M, .05),                             # the old story
+        seq(s(go + 11), 43.86, go + 9, C["nearly"] + 7, M, .02),                    # he runs, right up to the edge
+        seq(s(C["dirt"]), 101.0, plop + 14, hook - 8, M + 13, .5, .15),               # the quiet middle of it: what is down there
+        seq(s(up), 64.34, cough + 26, air, M, .1),                                   # the leap, the chest; the air stops it
+        seq(s(C["clay"]), 105.0, curl - 4, C["roof"] - 12, M + 13, .5, .2),           # the paint goes
+        seq(s(run), 68.15, run - 14, stops + 3, M + 1, .05),                         # the roof, and him in front of it
+    ])]
+    return dict(effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-10, drone=0, fx_lowpass=7000, fx_peak=.62, wind=lambda t: 0.0, fire=False)

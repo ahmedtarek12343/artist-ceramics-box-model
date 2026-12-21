@@ -272,31 +272,70 @@ def dial(M, e):
     return nd
 
 
+HOLE_M, HR = Vector((-0.55, 4.5)), 0.55       # where he dug his way in, on the top of the mound; and the ground beside it that will go too
+CAVE, CR = Vector((-0.42, 3.72)), 0.52
+SLABS = [((0.02, 1.66), 0.52, 0.52), ((-0.03, 1.02), 0.6, 0.5), ((0.04, 2.40), 0.58, 0.54), ((-0.62, 1.74), 0.5, 0.56), ((0.70, 2.02), 0.52, 0.6)]  # old paving in the grass; the first gives under his boot, where the tomb's own stone does
+
+
+def turf(x, y):
+    """The colour of the ground there: grass, or turned earth by the probe and round his hole."""
+    d = min(math.hypot(x, y - 0.1), math.hypot(x - HOLE_M.x, y - HOLE_M.y) - 0.15) + 0.18 * noise.noise(Vector((x * 2.5, y * 2.5, 5)))
+    return ST.mixc(ST.mixc("#5C4632", "#7A5E42", 0.5 + noise.noise(Vector((x * 6, y * 6, 0)))), ST.mixc("#4E6A3A", "#6E7E44", 0.5 + noise.noise(Vector((x, y, 0)))), (d - 0.75) / 0.12)
+
+
 def build_mound():
-    """The top, looked at from close by: grass, a patch of turned soil, the probe in it with its lead to the meter."""
+    """The top, looked at from close by: grass, a patch of turned soil, the probe in it with its lead to the meter; the hole
+    he went in by, and the old paving in front of it."""
     M = materials()
     bm, n = bmesh.new(), 120
     col = bm.verts.layers.float_color.new("Col")
     V = []
-    hz = lambda x, y: -0.012 * (x * x + y * y) * (1 if math.hypot(x, y) < 9 else 1.6) + 0.05 * noise.noise(Vector((x * 0.7, y * 0.7, 0))) + 0.025 * noise.noise(Vector((x * 3, y * 3, 0)))
+    level = lambda x, y: min(1.0, max(0.0, (math.hypot(x / 1.5, (y - 2.3) / 2.6) - 0.75) / 0.35))  # flat where he lands and stands
+    hz = lambda x, y: -0.012 * 0 if level(x, y) == 0 else level(x, y) * hz0(x, y)
+    hz0 = lambda x, y: -0.012 * (x * x + y * y) * (1 if math.hypot(x, y) < 9 else 1.6) + 0.05 * noise.noise(Vector((x * 0.7, y * 0.7, 0))) + 0.025 * noise.noise(Vector((x * 3, y * 3, 0)))
     for j in range(n + 1):
         row = []
         for i in range(n + 1):
             x, y = 30 * (i / n - 0.5) * abs(2 * i / n - 1) ** 0.7, 30 * (j / n - 0.5) * abs(2 * j / n - 1) ** 0.7
-            d = math.hypot(x, y - 0.1) + 0.18 * noise.noise(Vector((x * 2.5, y * 2.5, 5)))
-            v = bm.verts.new((x, y, hz(x, y) + (0.05 * noise.noise(Vector((x * 9, y * 9, 2))) if d < 0.8 else 0)))
-            v[col] = ST.mixc(ST.mixc("#5C4632", "#7A5E42", 0.5 + noise.noise(Vector((x * 6, y * 6, 0)))), ST.mixc("#4E6A3A", "#6E7E44", 0.5 + noise.noise(Vector((x, y, 0)))), (d - 0.75) / 0.12)
+            v = bm.verts.new((x, y, hz(x, y) + (0.05 * noise.noise(Vector((x * 9, y * 9, 2))) if math.hypot(x, y - 0.1) < 0.8 else 0)))
+            v[col] = turf(x, y)
             row.append(v)
         V.append(row)
     for a, b in zip(V, V[1:]):
         for i in range(n):
-            bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
+            m = Vector((a[i].co.x + b[i + 1].co.x, a[i].co.y + b[i + 1].co.y)) / 2
+            if (m - HOLE_M).length > HR - 0.08 and (m - CAVE).length > CR - 0.08:
+                bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
     ST.obj("ground-top", bm, M["field"], smooth=True)
+    for k, (c_, r_) in enumerate(((HOLE_M, HR + 0.1), (CAVE, CR + 0.1))):  # the earth down inside
+        kit.lathe(T(c_.x, c_.y, 0), [(r_, -0.02), (r_ * 1.02, -0.5), (r_ * 0.98, -1.2), (r_ * 1.05, -2.2), (r_, -3.6), (0.0, -3.6)], M["earth"], seg=36, name=f"ground-shaft{k}")
+    bm = bmesh.new()  # the turf over the cave-in, until it goes
+    col = bm.verts.layers.float_color.new("Col")
+    hub, rows = bm.verts.new((0, 0, 0.012)), []
+    for j in range(1, 7):
+        rows.append([bm.verts.new(((CR + 0.12) * j / 6 * math.cos(t), (CR + 0.12) * j / 6 * math.sin(t), 0.012 - 0.03 * (j / 6) ** 4)) for t in (2 * math.pi * i / 28 for i in range(28))])
+    rows.append([bm.verts.new((v.co.x * 0.86, v.co.y * 0.86, -0.22)) for v in rows[-1]])
+    for v in bm.verts:
+        v[col] = turf(CAVE.x + v.co.x, CAVE.y + v.co.y) if v.co.z > -0.1 else kit.hexc("#5C4632")
+    for i in range(28):
+        bm.faces.new((hub, rows[0][i], rows[0][(i + 1) % 28]))
+        for a, b in zip(rows, rows[1:]):
+            bm.faces.new((a[i], b[i], b[(i + 1) % 28], a[(i + 1) % 28]))
+    M["turf"] = ST.obj("ground-turf", bm, M["field"], smooth=True)
+    M["turf"].location = (CAVE.x, CAVE.y, 0)
+    ST.stones("ground-rim", 60, lambda i, R: Vector((HOLE_M.x + (HR + 0.08 + 0.3 * R("r")) * math.cos(6.283 * i / 60), HOLE_M.y + (HR + 0.08 + 0.3 * R("r")) * math.sin(6.283 * i / 60), 0.03)) if 6.283 * i / 60 < 3.6 or 6.283 * i / 60 > 5.5 else None, (0.05, 0.2), M["clod"], seed="rim")
+    slab = kit.mat("tb-plate", "#A39A86", rough=0.85, noise=0.25, bump=0.3, scale=2.5)  # (the tomb's own stone)
+    for k, ((x, y), w, d) in enumerate(SLABS):
+        o = ST.bx(x, y, -0.035, w, d, 0.09, slab, yaw=0.0 if k == 0 else 0.12 * (-1) ** k, bevel=0.018, name="plate" if k == 0 else "floor-slab")
+        if k == 0:
+            M["plate"] = o
     ST.stones("ground-turned", 90, lambda i, R: Vector((1.3 * (R("x") - 0.5), 0.1 + 1.2 * (R("y") - 0.5), 0.01)) if math.hypot(R("x") - 0.5, R("y") - 0.5) < 0.5 else None, (0.03, 0.11), kit.mat("ld-soil", "#6E533A", rough=0.97, noise=0.4, bump=0.8, scale=5), seed="turned")
     g, bm = random.Random("grass"), bmesh.new()
     for _ in range(2600):  # blades, wide enough to be blades
         a, d = 6.28 * g.random(), 0.85 + 7.5 * g.random() ** 1.6
         x, y = math.cos(a) * d, 0.1 + math.sin(a) * d
+        if any(abs(x - sx) < w / 2 + 0.1 and abs(y - sy) < dd / 2 + 0.1 for (sx, sy), w, dd in SLABS) or min((Vector((x, y)) - HOLE_M).length - HR, (Vector((x, y)) - CAVE).length - CR) < 0.22 or (abs(x) < 0.5 and 0.8 < y < 3.3):
+            continue
         h, w, t, z = 0.1 + 0.16 * g.random(), 0.011 + 0.004 * d * 0.4, 6.28 * g.random(), hz(x, y)
         q, lean = Vector((math.cos(t), math.sin(t), 0)), Vector((0.08 * (g.random() - 0.3), 0.08 * (g.random() - 0.5), 0))
         A = [bm.verts.new(Vector((x, y, z)) + v) for v in (-q * w, q * w, q * w * 0.7 + lean * 0.5 + Vector((0, 0, h * 0.6)), -q * w * 0.7 + lean * 0.5 + Vector((0, 0, h * 0.6)))]
@@ -304,9 +343,11 @@ def build_mound():
         bm.faces.new(A); bm.faces.new((A[3], A[2], tip))
     ST.obj("grass-top", bm, kit.mat("ld-grass", "#5F8040", rough=0.9))
     # the probe and its lead
-    tube("probe-rod", [(-0.2, 0.12, -0.3, 0.014), (-0.2, 0.12, 0.62, 0.014)], M["steel"])
-    tube("probe-grip", [(-0.31, 0.12, 0.62, 0.02), (-0.09, 0.12, 0.62, 0.02)], kit.mat("ld-grip", "#B8322A", rough=0.6))
-    tube("probe-collar", [(-0.2, 0.12, 0.2, 0.026), (-0.2, 0.12, 0.28, 0.026)], kit.mat("ld-dark", "#23262C", rough=0.5))
+    pr = M["probe"] = bpy.data.objects.new("probe", None)
+    kit._link(pr, None)
+    tube("probe-rod", [(-0.2, 0.12, -0.05, 0.002), (-0.2, 0.12, 0.0, 0.016), (-0.2, 0.12, 1.9, 0.016)], M["steel"], pr)
+    for z in (0.62, 0.74, 0.86):
+        tube("probe-band", [(-0.2, 0.12, z, 0.024), (-0.2, 0.12, z + 0.05, 0.024)], kit.mat("ld-grip", "#B8322A", rough=0.6), pr)
     tube("probe-lead", [(-0.2, 0.1, 0.25, 0.008), (-0.12, 0.02, 0.12, 0.008), (-0.02, 0.02, 0.05, 0.008), (0.1, 0.12, 0.05, 0.008), (0.2, 0.3, 0.1, 0.008)], kit.mat("ld-dark2", "#2B2E36", rough=0.6))
     e = bpy.data.objects.new("meter", None)
     kit._link(e, None)

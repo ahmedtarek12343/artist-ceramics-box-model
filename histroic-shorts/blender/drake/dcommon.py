@@ -105,11 +105,47 @@ def pace(ch, a, b, yaw, f0, f1, n, f, lift=0.07, wide=1.0, toes=0.0):
     return P
 
 
+def runner(f, y0, f0, v, up=9.0):
+    """How far somebody has run who starts on f0 and works up to v metres a frame within `up` frames."""
+    t = max(0.0, f - f0)
+    return y0 + v * (t * t / (2 * up) if t < up else t - up / 2)
+
+
+STEP_ = 0.9  # metres a running step
+
+
+def flare_run(dr, at, yaw, dist, side=0.0, nod=-12.0, k=1.0):
+    """His run: the flare held out beside him (never by his hair), the other arm pumping."""
+    P = run(dr, at, yaw, dist / STEP_, k=k, lean=15)
+    sw = math.cos(math.pi * dist / STEP_)
+    P.update(arm("L", 34 - 14 * sw, 50, 0, 60, 0)); P.update(fingers("L", **HANDS["grip"]))
+    return look(P, nod=nod, side=side)
+
+
 def bone_world(ch, bone, f, t=1.0):
     """Where a bone's tail (t=1) or head (t=0) is on frame f (after the character is baked)."""
     bpy.context.scene.frame_set(f)
     pb = ch.rig.ob.pose.bones[bone]
     return ch.rig.ob.matrix_world @ pb.head.lerp(pb.tail, t)
+
+
+def bake_q(o, frames, fn, jumps=()):
+    """Key an object on every frame, its turning as a quaternion: fn(f) -> (where, quaternion, size). On a frame in `jumps`
+    it is suddenly somewhere else (nobody is looking), and no blur spans that."""
+    o.rotation_mode, last = "QUATERNION", None
+    for f in frames:
+        p, q, k = fn(f)
+        q = q.copy()
+        if last is not None and last[1].dot(q) < 0:
+            q.negate()
+        v = (Vector(p), q, (k, k, k))
+        for g, w in ([(f - 0.4, last), (f - 0.35, v)] if last is not None and f in jumps else []) + [(f, v)]:
+            if last is not None and w is v and g == f and f not in jumps and v == last:
+                continue
+            o.location, o.rotation_quaternion, o.scale = w
+            for ch in ("location", "rotation_quaternion", "scale"):
+                o.keyframe_insert(ch, frame=g)
+        last = v
 
 
 def dust(name, at, f0, r, k=1.0, up=5, hold=8, down=18, drift=(0, 0, 0.003), light="#A08C76", dark="#5E5044", seed=1):

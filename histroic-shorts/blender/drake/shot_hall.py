@@ -1,138 +1,272 @@
 # The great hall, takes d and f (run by build.py). See shots.py.
-#   d  he comes out of the corridor onto the ledge and the land opens under him; he crouches at the edge and looks at the
-#      silver; down along the great river.
-#   f  he pulls his shirt up over his nose; the haze off the mercury drifts past it anyway; he pats it, pleased. Along the
-#      ledge to the chest: he lifts the lid, the air goes in, and the lacquer curls up and comes away.
+#   d  he bursts out of the corridor and stops with his toes over the river of mercury, arms going round; the stone he kicked
+#      in floats on it.
+#   f  the shirt goes up over his nose, the silver breath goes straight past it, he coughs; he takes a run and jumps; he slides
+#      to the chest and throws it open: gold on his face. The air goes in, the lacquer curls up and comes off in his hands.
 import math, os, random, sys
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Quaternion, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 from dcommon import *
 import hall
+import street as ST
 
 c = C
 (D0, D1), (F0, F1) = SHOTS["d"][1:], SHOTS["f"][1:]
 M = hall.build()
 C3.RIM = ("#C4D8F2", (0.1, 0.9, 0.3), 0.55)  # the silver light of the hall, behind them
 OUT = (30, 75, 0, 40, 0)
-FLARE_L = {"L": "grip", "R": "relax"}
-FLARE_O = {"L": "grip", "R": "open"}
+FLARE_L, FLARE_O = {"L": "grip", "R": "relax"}, {"L": "grip", "R": "open"}
 dr = D.Drake()
 FL = flare(dr)
 mask, mk = hall.shirt_mask(dr)
+MERC = hall.MERC + 0.022
 
-# ================================================================== d: the land and its rivers
-EDGE_AT = (0.6, 1.3)
-WALK1 = c["mercury"] + 34
-DOWN = c["mercury"] + 50                          # he goes down on one knee at the edge
-
-
-def d_walk(f):
-    w = walk(dr, [(D0 - 6, (0.5, -0.45)), (WALK1, EDGE_AT)], f, stride=0.46)
-    P = {**w, **walk_body(w, amp=12, lean=4)}
-    k = ease(clamp((f - WALK1 + 14) / 14))
-    P.update(armseq([(D0, OUT), (WALK1 - 14, OUT), (WALK1 + 2, (112, 62, 0, 26, 0))], f, "L"))
-    P.update(armseq([(WALK1 - 10, (6, 12, 0, 18, 0)), (WALK1 + 4, (10, 30, 0, 46, -10))], f, "R"))
-    P["spine"] = (P["spine"][0] * (1 - k) - 5 * k, *P["spine"][1:])
-    return look(hands(P, FLARE_L if f < WALK1 - 6 else FLARE_O), nod=kf([(D0 + 8, 0), (WALK1 - 6, 14), (WALK1 + 8, 14)], f), side=kf([(WALK1 - 8, 0), (WALK1 + 4, 26), (WALK1 + 12, 8)], f))
+# ================================================================== d: nearly in
+V_ = 0.15
+Y_IN, Y_TOE = -1.75, 1.72                         # where he is on the first frame; where he stops (his toes past the edge)
+BRAKE = D0 + 1 + int((Y_TOE - 0.8 - Y_IN) / V_)   # he sees it
+TOES = BRAKE + 9
+KICK = BRAKE + 6                                  # his boot sends a loose stone in
+PLOP = KICK + 15
+SAFE = c["might"] - 8                             # he gets his weight back
+LOW_ = SAFE + 7                                   # and goes down to look at it
 
 
-def crouch_edge(f):
-    """One knee down at the kerb, leaning out over it, the flare held down toward the silver."""
-    k = ease(clamp((f - DOWN) / 13))
-    P = stand(dr, EDGE_AT, 180.0, wide=1.15, step=0.16 * k)
-    P["hip_z"] = -0.42 * k
-    P["spine"], P["chest"] = (30 * k, 0, 0), (12 * k, 0, 0)
-    P.update(armseq([(DOWN, (112, 62, 0, 26, 0)), (DOWN + 14, (72, 46, 0, 10, 0))], f, "L"))
-    P.update(armseq([(DOWN, (10, 30, 0, 46, -10)), (DOWN + 14, (44, 18, 0, 62, 0))], f, "R"))
-    return look(hands(P, FLARE_L), nod=kf([(DOWN, 14), (DOWN + 14, 0), (DOWN + 30, 4), (DOWN + 40, -14)], f), side=kf([(DOWN + 14, 4), (DOWN + 24, -14), (DOWN + 34, -14), (DOWN + 42, 14)], f))
+def d_run(f):
+    y = Y_IN + V_ * (f - D0)
+    return flare_run(dr, (0.0, y), 180.0, y - Y_IN)
+
+
+def d_skid(f):
+    u = clamp((f - BRAKE) / (TOES - BRAKE))
+    P = skid(dr, (0.0, lerp(Y_TOE - 0.8, Y_TOE, 1 - (1 - u) ** 2)), 180.0, 1 - ease(clamp((u - 0.45) / 0.55)))
+    return hands(P, FLARE_O)
+
+
+def d_teeter(f):
+    """Up on his toes over it, both arms going round the wrong way, his seat stuck out behind: forward, back, forward, back."""
+    t = f - TOES
+    end = clamp((f - SAFE + 6) / 6)
+    k = 1 - ease(end)
+    s = math.sin(t * 2 * math.pi / 15)            # + is out over the river
+    P = stand(dr, (0.0, Y_TOE), 180.0, wide=1.15)
+    for q in "LR":
+        P["feet"][q] = (*P["feet"][q][:4], k * (14 + 10 * s))
+    P["hip_z"] = -0.12 - 0.07 * s * k
+    P["spine"], P["chest"] = (k * (20 + 26 * s), 0, k * 12 * math.sin(t * 0.33)), (k * (6 + 8 * s), 0, 0)
+    a = 22 * t
+    for q, o in (("L", 0), ("R", 140)):           # (round and round beside him, never across his face)
+        w = math.radians(a + o)
+        P.update(arm(q, lerp(60, 14 + 40 * math.cos(w), k), lerp(60, 92 + 48 * math.sin(w), k), 0, 20, 0))
+    return look(hands(P, FLARE_O), nod=k * (16 - 14 * s) + 4)
+
+
+def d_down(f):
+    """Weight back; down on his haunches at the edge, the flare over it, his eyes going with the stone."""
+    k = ease(clamp((f - LOW_) / 12))
+    P = stand(dr, (0.0, Y_TOE - 0.14 * k), 180.0, wide=1.3, step=0.12 * k)
+    P["hip_z"] = -0.05 - 0.45 * k
+    P["spine"], P["chest"] = (lerp(-8, 32, k), 0, 0), (12 * k, 0, 0)
+    P.update(armseq([(SAFE, (60, 60, 0, 30, 0)), (LOW_ + 12, (70, 56, 0, 12, 0))], f, "L"))
+    P.update(armseq([(SAFE, (60, 60, 0, 30, 0)), (LOW_ + 12, (42, 16, 0, 66, 0))], f, "R"))
+    return look(hands(P, FLARE_L), nod=kf([(SAFE, 6), (LOW_ + 12, -2), (D1 - 12, -2), (D1 - 5, -34)], f), side=kf([(LOW_ + 6, 0), (LOW_ + 14, -14), (LOW_ + 26, -4)], f), tilt=kf([(LOW_ + 14, 0), (LOW_ + 20, 9), (D1 - 12, 9), (D1 - 5, 0)], f))
 
 
 def pose_d(f):
-    return acts(f, [(-99, d_walk, 0), (DOWN, crouch_edge, 6)])
+    return acts(f, [(-99, d_run, 0), (BRAKE, d_skid, 4), (TOES, d_teeter, 4), (SAFE, d_down, 7)])
 
 
-# ================================================================== f: the shirt
-SHIRT_AT = (0.35, 1.05)
-HOOK = c["shirt"] - 17                            # his fingers in the collar
-PULL0, PULL1 = c["shirt"] - 9, c["shirt"] + 5     # and up over his nose
+# ================================================================== f: the shirt, the jump, the chest
+SHIRT_AT = (0.3, -0.62)
+HOOK = c["pulls"] - 3                             # his fingers in the collar
+PULL0, PULL1 = c["pulls"] + 6, c["face"] - 9      # and up over his nose
 OFF = PULL1 + 7
-WISP = c["nothing"] - 4
-PAT = c["better"] + 2
-LEAVE = c["treasure"] - 16                        # he goes along the ledge (while the camera whips after him)
-KN = (6.02, 1.0)                                  # where he kneels, at the chest's left end
+WISP = c["nothing"] - 32                          # it sets out so that it is at his nose on "nothing"
+COUGH = [c["nothing"] + 8, c["nothing"] + 16]     # and he has it in his throat
+SEE = COUGH[1] + 9                                # he looks round at the gap
+SPIN0, SPIN1 = SEE + 3, SEE + 12
+UP = c["jumps"] - 3                               # off the edge
+RUN_F = SPIN1 + 2
+DOWN_F = UP + 17                                  # and down on the far side
+SLIDE = DOWN_F + 10                               # on his knees to the chest
+KN = (hall.CHEST.x - 0.98, hall.CHEST.y - 0.15)   # at the chest's left end
 KYAW = 62.0
-KNEEL = c["treasure"] + 14
-LID0, LID1 = c["air"] - 22, c["air"] - 3          # the lid
-CURL = c["curls"] - 6                             # and the lacquer goes
+LAND_AT = (-0.72, hall.ISLE[2] + 0.42)
+LID0, LID1 = SLIDE + 2, SLIDE + 12                # he throws it open
+AIR = c["air"] - 2                                # the air goes in
+CURL = c["paint"] - 9                             # and the lacquer goes
 rest_R = (8, 16, 0, 34, 0)
 at_collar = dr.rig.empty("mask-collar", Vector((-0.045, dr.bone_pts("neck")[0].y - 0.215, dr.neck_z - 0.03 * dr.H)), "chest")
 at_nose = dr.rig.empty("mask-nose", Vector((-0.078, -dr.head_r * 1.12 - 0.035, dr.head_z0 + dr.head_h * 0.2)), "head")
-at_cheek = dr.rig.empty("mask-cheek", Vector((-0.13, -dr.head_r * 1.0 - 0.01, dr.head_z0 + dr.head_h * 0.06)), "head")
 up_k = lambda f: ease(clamp((f - PULL0) / (PULL1 - PULL0)))
+cough = lambda f: max(pulse(f, t + 2, 2, 1, 5) for t in COUGH)
 
 
 def f_stand(f):
     P = stand(dr, SHIRT_AT, 0.0, wide=1.05)
     P.update(arm("L", *OUT))
-    P.update(armseq([(HOOK - 14, rest_R), (HOOK, (52, 6, 0, 118, 0)), (PULL0, (52, 6, 0, 118, 0)), (PULL1, (74, 10, 0, 118, 0)), (OFF, (74, 10, 0, 118, 0)), (OFF + 13, rest_R),
-                     (PAT - 12, rest_R), (PAT, (72, 14, 0, 116, 0)), (PAT + 18, (72, 14, 0, 116, 0)), (PAT + 28, (40, 24, 0, 96, 0))], f, "R"))
+    P.update(armseq([(HOOK - 9, rest_R), (HOOK, (52, 6, 0, 118, 0)), (PULL0, (52, 6, 0, 118, 0)), (PULL1, (74, 10, 0, 118, 0)), (OFF, (74, 10, 0, 118, 0)), (OFF + 10, (20, 34, 0, 60, -20)),
+                     (COUGH[0] - 4, (20, 34, 0, 60, -20)), (COUGH[0] + 2, (30, 26, 0, 96, 0)), (COUGH[1] + 6, (30, 26, 0, 96, 0))], f, "R"))
     j = up_k(f) * (1 - ease(clamp((f - PULL1) / 9)))   # his chin goes up as he pulls, and down onto it after
-    P["spine"], P["chest"] = (kf([(PAT, 0), (PAT + 10, -5)], f), 0, 0), (-4 * j, 0, 0)
-    look(P, nod=kf([(HOOK - 12, 0), (HOOK - 2, 13), (PULL0, 11), (PULL1, -11), (PULL1 + 9, 5), (WISP - 4, 0), (PAT - 6, 0), (PAT + 5, 9), (PAT + 11, -3), (PAT + 17, 7), (PAT + 25, -5)], f),
-         side=kf([(F0 + 6, 30), (HOOK - 14, 30), (HOOK - 6, 0), (WISP + 6, 0), (WISP + 16, -30), (WISP + 28, -30), (WISP + 48, 26), (PAT - 12, 14), (PAT, 0)], f), tilt=kf([(PAT + 14, 0), (PAT + 24, 8)], f))
-    return hands(P, {"L": "grip", "R": "grip" if HOOK - 2 <= f < OFF else "relax" if f < PAT - 10 else "open"})
+    h = cough(f)
+    puffed = ease(clamp((f - PULL1 - 4) / 8)) * (1 - ease(clamp((f - COUGH[0] + 3) / 4)))  # very sure of himself, for a second
+    P["hip_z"] = -0.10 * h
+    P["spine"], P["chest"] = (18 * h - 5 * puffed, 0, 0), (-4 * j + 8 * h - 4 * puffed, 0, 0)
+    look(P, nod=kf([(HOOK - 8, 4), (HOOK - 1, 13), (PULL0, 11), (PULL1, -11), (PULL1 + 8, 6), (WISP + 14, -4), (COUGH[0] - 2, -9)], f) + 12 * h,
+         side=kf([(F0, 8), (HOOK - 1, 0), (PULL1 + 10, 0), (WISP + 20, 0), (WISP + 28, 20), (COUGH[0] - 2, 6), (COUGH[1] + 4, 0), (SEE + 4, 46)], f), tilt=kf([(PULL1 + 8, 0), (PULL1 + 14, -7), (WISP + 20, -7), (WISP + 26, 0)], f))
+    return hands(P, {"L": "grip", "R": "grip" if HOOK - 2 <= f < OFF else "fist" if COUGH[0] - 3 < f < SEE else "open"})
 
 
-def f_walk(f):
-    """Along the ledge to the chest, his eyes on it."""
-    w = walk(dr, [(LEAVE, (3.9, 0.2)), (KNEEL - 2, KN)], f, stride=0.48)
-    P = {**w, **walk_body(w, amp=16, lean=8)}
-    P.update(arm("L", *OUT))
-    return look(hands(P, FLARE_L), nod=10, side=-8)
+def f_turn(f):
+    """Round to face it, down low, the weight on the back foot."""
+    P = pace(dr, SHIRT_AT, (SHIRT_AT[0] - 0.18, SHIRT_AT[1]), (0.0, 180.0), SPIN0, SPIN1, 3, f, lift=0.1)
+    k = kf([(SPIN0, 0), (SPIN1, 1)], f)
+    P["hip_z"] = -0.20 * k
+    P["spine"], P["chest"] = (22 * k, 0, 0), (8 * k, 0, 0)
+    P.update(arm("L", 34, 62, 0, 50, 0)); P.update(arm("R", lerp(20, -46, k), 16, 0, 84))
+    return look(hands(P, {"L": "grip", "R": "fist"}), nod=-14 * k, side=lerp(40, 0, k))
+
+
+RX0 = SHIRT_AT[0] - 0.18
+Y_UP = hall.EDGE - 0.22
+dist_f = lambda f: runner(f, 0.0, RUN_F, (Y_UP - SHIRT_AT[1]) / (UP - RUN_F - 2.5), up=5.0)
+
+
+def f_run(f):
+    d = dist_f(f)
+    return flare_run(dr, (RX0, SHIRT_AT[1] + d), 180.0, d, k=1.05)
+
+
+def f_leap(f):
+    """Over it: the arms thrown up, the front leg reaching, the back one trailing; then both feet for the stone."""
+    t = f - UP
+    u = clamp(t / (DOWN_F - UP))
+    n = DOWN_F - UP
+    z = 0.5 * G * t * max(0.0, n - t) if t > 0 else 0.0
+    at = (lerp(RX0, LAND_AT[0], u), lerp(Y_UP, LAND_AT[1], u))
+    P = stand(dr, at, 180.0, wide=1.1)
+    x, y, _, yaw = P["root"][:4]
+    P["root"] = (x, y, z, yaw)
+    s = math.sin(math.pi * clamp(u * 1.05))
+    for q, fw, up_ in (("L", 0.52, 0.30), ("R", -0.46, 0.34)):
+        fx, fy, fz, fyaw = P["feet"][q][:4]
+        P["feet"][q] = (fx, fy + fw * s, fz + z + up_ * s, fyaw, (-10 if q == "L" else 52) * s)
+    P["hip_z"] = -0.06
+    P["spine"], P["chest"] = (kf([(0, 20), (0.5, 4), (1, 26)], u), 0, 0), (kf([(0, 4), (0.5, -6), (1, 8)], u), 0, 0)
+    P.update(armseq([(UP - 1, (20, 50, 0, 60, 0)), (UP + 6, (120, 66, 0, 16, 0)), (DOWN_F, (60, 76, 0, 20, 0))], f, "L"))
+    P.update(armseq([(UP - 1, (-46, 16, 0, 84, 0)), (UP + 6, (128, 60, 0, 16, 0)), (DOWN_F, (60, 76, 0, 20, 0))], f, "R"))
+    return look(hands(P, FLARE_O), nod=kf([(0, -10), (0.5, -6), (1, 10)], u))
 
 
 def f_kneel(f):
-    """Down on his knees at the end of the chest: he lifts the lid, leans in; then rocks back from what it does."""
-    k = ease(clamp((f - KNEEL) / 12))
-    P = kneel(dr, KN, KYAW, sit=0.0)
-    s = stand(dr, KN, KYAW)
-    P["hip_z"] = lerp(0.0, P["hip_z"], k)
+    """Down onto his knees and still going: he slides to the end of the chest. He throws the lid up, sees it all, laughs; both
+    hands go for it; then he rocks back from what it does."""
+    u = clamp((f - DOWN_F) / (SLIDE - DOWN_F))
+    e = 1 - (1 - u) ** 2
+    at, yaw = (lerp(LAND_AT[0], KN[0], e), lerp(LAND_AT[1], KN[1], e)), lerp(180.0, KYAW, ease(u))
+    P = kneel(dr, at, yaw, sit=0.0)
+    k = ease(clamp((f - DOWN_F) / 5))
+    s = stand(dr, at, yaw)
+    P["hip_z"] = lerp(-0.1, P["hip_z"], k)
     P["feet"] = {q: tuple(lerp(a, b, k) for a, b in zip((*s["feet"][q][:4], 0), P["feet"][q])) for q in "LR"}
-    lean = kf([(KNEEL, 6), (LID0 - 3, 20), (LID1, 10), (LID1 + 12, 24), (CURL + 4, 22), (CURL + 13, -10)], f)
+    ha = 1.0 if LID1 + 5 < f < AIR + 6 else 0.0   # he laughs with his shoulders
+    lean = kf([(DOWN_F, 24), (DOWN_F + 5, -14), (SLIDE - 1, 6), (LID0 - 1, 20), (LID1, -4), (LID1 + 7, -10), (AIR - 2, 22), (CURL + 4, 22), (CURL + 11, -12), (c["curls"] - 2, -4), (c["curls"] + 5, 16)], f) + ha * 3.5 * math.sin(f * 1.05)
     P["spine"], P["chest"] = (lean, 0, 0), (0.3 * lean, 0, 0)
-    P.update(armseq([(KNEEL, OUT), (LID0 - 6, (16, 14, 0, 100, 0)), (LID1, (16, 14, 0, 100, 0)), (LID1 + 9, (82, 12, 0, 20, 0)), (CURL + 4, (82, 12, 0, 20, 0)), (CURL + 13, (30, 20, 0, 70, 0))], f, "L"))
-    P.update(armseq([(KNEEL, rest_R), (LID0 - 3, (64, 8, 0, 30, 0)), (LID1, (80, 34, 0, 24, 0)), (LID1 + 12, (30, 24, 0, 70, 0)), (CURL + 4, (30, 24, 0, 70, 0)), (CURL + 12, (66, 40, 0, 90, -30))], f, "R"))
-    return look(hands(P, {"L": "grip", "R": "grip" if LID0 - 2 < f < LID1 - 3 else "open"}), nod=kf([(KNEEL, 14), (LID1, 4), (LID1 + 12, 12), (CURL + 12, 2)], f), side=kf([(KNEEL, 10), (LID1 + 2, 22)], f))
+    P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 1, OUT), (LID1, (30, 84, 0, 30, 0)), (AIR - 2, (30, 80, 0, 34, 0)), (CURL + 11, (30, 60, 0, 60, 0))], f, "L"))
+    P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 1, (20, 40, 0, 50, 0)), (LID0, (64, 8, 0, 30, 0)), (LID1, (112, 40, 0, 20, 0)), (LID1 + 8, (72, 58, 0, 60, -30)), (AIR, (66, 14, 0, 34, 0)), (CURL + 4, (66, 14, 0, 34, 0)), (CURL + 11, (58, 44, 0, 92, -30)),
+                     (c["curls"] - 2, (58, 44, 0, 92, -30)), (c["curls"] + 5, (94, 16, 0, 26, 0))], f, "R"))
+    return look(hands(P, {"L": "grip", "R": "grip" if LID0 - 2 < f < LID1 - 5 else "open"}), nod=kf([(DOWN_F, 6), (SLIDE, 14), (LID1, 2), (LID1 + 8, -8), (AIR - 2, 14), (CURL + 4, 12), (CURL + 11, 0)], f),
+                side=kf([(DOWN_F, 0), (SLIDE - 2, 14), (LID1, 10), (LID1 + 7, -34), (AIR - 5, -30), (AIR + 1, 10), (CURL + 4, 10), (CURL + 11, -16)], f), tilt=6 * ha * math.sin(f * 0.5))
 
 
 def pose_f(f):
-    return acts(f, [(-99, f_stand, 0), (LEAVE, f_walk, 0), (KNEEL, f_kneel, 5)])
+    return acts(f, [(-99, f_stand, 0), (SPIN0, f_turn, 6), (RUN_F, f_run, 5), (UP, f_leap, 4), (DOWN_F, f_kneel, 3)])
 
 
 def face(f):
     if f < F0 - 30:
-        dr.act(f, mood=step([(0, "wide"), (DOWN + 6, "neutral"), (DOWN + 30, "sad")], f), mouth=step([(0, "open"), (WALK1 + 12, "o"), (DOWN + 6, "line"), (DOWN + 30, "grit")], f), blink=blinks(f, 4))
+        dr.act(f, mood=step([(0, "happy"), (BRAKE - 1, "wide"), (SAFE, "neutral"), (LOW_ + 10, "wide"), (LOW_ + 24, "sad")], f),
+               mouth=step([(0, "open"), (BRAKE + 1, "grit"), (TOES + 3, "o"), (TOES + 12, "grit"), (TOES + 20, "o"), (SAFE - 4, "grit"), (LOW_, "line"), (LOW_ + 12, "o"), (LOW_ + 24, "frown")], f),
+               blink=max(pulse(f, SAFE + 3, 2, 2, 3), pulse(f, LOW_ + 18, 2, 0, 2)), gaze=kf([(BRAKE, (0, 0)), (BRAKE + 3, (0, -1.2)), (D1 - 12, (0, -1.0)), (D1 - 7, (0, 1.2))], f))
     else:
-        dr.act(f, mood=step([(0, "neutral"), (PULL1 + 4, "smirk"), (WISP + 14, "wide"), (PAT - 6, "happy"), (LEAVE, "wide"), (LID1 + 4, "happy"), (CURL + 5, "wide")], f), mouth="line" if f < PULL1 else "smile",
-               blink=max(pulse(f, PULL1 + 6, 2, 1, 3), pulse(f, WISP + 40, 2, 1, 3), pulse(f, PAT + 12, 3, 5, 4)), gaze=kf([(HOOK - 12, (0, 0)), (HOOK - 4, (0, -1)), (PULL1, (0, 0)), (WISP + 8, (-1.4, 0.2)), (WISP + 28, (-1.0, 0)), (WISP + 46, (1.4, 0.2)), (PAT - 8, (0, 0))], f))
+        dr.act(f, mood=step([(0, "neutral"), (PULL1 + 3, "smirk"), (WISP + 24, "wide"), (COUGH[0] - 1, "sad"), (SEE, "angry"), (UP + 2, "wide"), (SLIDE - 2, "happy"), (CURL + 6, "wide"), (c["curls"] + 8, "sad")], f),
+               mouth=step([(0, "line"), (PULL1, "smile"), (COUGH[0], "open"), (SEE, "grit"), (UP, "open"), (SLIDE, "smile"), (LID1 - 2, "open"), (CURL + 4, "o"), (c["curls"] + 8, "grit")], f),
+               blink=max(pulse(f, PULL1 + 6, 2, 1, 3), *(pulse(f, t + 1, 2, 2, 3) for t in COUGH), 0.75 * kf([(LID1 + 5, 0), (LID1 + 8, 1), (AIR - 4, 1), (AIR, 0)], f)),
+               gaze=kf([(HOOK - 6, (0, 0)), (HOOK, (0, -1)), (PULL1, (0, 0)), (WISP + 18, (0, 0)), (WISP + 24, (1.3, 0.1)), (COUGH[0] - 2, (0, -0.8)), (SEE - 2, (0, 0)), (SEE + 2, (1.4, 0))], f))
 
 
 for a, b, fn in ((D0, D1, pose_d), (F0, F1, pose_f)):
-    Animator(dr).bake(a, b, lambda f, fn=fn: breathe(fn(f), f), face)
+    Animator(dr).bake(a, b, lambda f, fn=fn: breathe(fn(f), f, 0.0, 1.0 if SAFE < f < D1 or F0 <= f < SPIN0 or f > SLIDE else 0.0), face)
 W = lambda e: e.matrix_world.translation
-contacts([(dr, "", "R", [(HOOK - 7, 0.0), (HOOK, 1.0), (OFF - 2, 1.0), (OFF + 6, 0.0), (PAT - 7, 0.0), (PAT, 1.0), (PAT + 17, 1.0), (PAT + 23, 0.0)],
-           lambda f: W(at_collar).lerp(W(at_nose), up_k(f)) if f < OFF + 8 else W(at_cheek) + Vector((-0.03, -0.045, 0)) * abs(math.cos(math.pi * clamp((f - PAT) / 16) * 2)) ** 3, 0.04)], range(HOOK - 8, PAT + 25), "SHIRT")
+contacts([(dr, "", "R", [(HOOK - 7, 0.0), (HOOK, 1.0), (OFF - 2, 1.0), (OFF + 6, 0.0)], lambda f: W(at_collar).lerp(W(at_nose), up_k(f)), 0.04)], range(HOOK - 8, OFF + 9), "SHIRT")
 
-# the cloth: at the collar, then up over his nose; hidden while it is only a second skin on his collar
-for f in range(PULL0 - 1, PULL1 + 7):
-    mk.value = 1 - (up_k(f) + 0.05 * pulse(f, PULL1 + 1, 2, 0, 3))
+# the cloth: at the collar, then up over his nose; hidden while it is only a second skin on his collar. It slips off when he laughs.
+SLIP = LID1 + 3
+for f in list(range(PULL0 - 1, PULL1 + 7)) + list(range(SLIDE - 9, SLIDE + 3)):
+    mk.value = 1 - (up_k(f) + 0.05 * pulse(f, PULL1 + 1, 2, 0, 3)) if f < PULL1 + 8 else ease(clamp((f - SLIDE + 9) / 9))
     mk.keyframe_insert("value", frame=f)
-for f, v in ((D0, True), (PULL0 - 1, True), (PULL0, False)):
+for f, v in ((D0, True), (PULL0 - 1, True), (PULL0, False), (SLIDE + 1, True)):
     mask.hide_render = v
     mask.keyframe_insert("hide_render", frame=f)
+
+# ------------------------------------------------------------------ the stone that floats, and the river it falls on
+rock = ST.stones("floater", 1, lambda i, R: Vector(), (0.11, 0.12), kit.mat("hl-rock", "#A89272", rough=0.95, noise=0.4, bump=0.7, scale=6.0), seed="floater")
+S0, S1 = Vector((-0.17, Y_TOE + 0.12, 0.075)), Vector((0.26, 2.78, MERC + 0.012))
+
+
+def bob(f):
+    if f < KICK:
+        return S0, (0, 0, 0), 1.0
+    if f <= PLOP:
+        p, r_ = flight(f, KICK, S0, S1, PLOP - KICK, (0, 0, 0), (-3.4, 0.6, 0.4), hop=0.0)
+        return p, r_, 1.0
+    t = f - PLOP
+    w = math.exp(-t / 16) * math.sin(t * 0.62)
+    return S1 + Vector((0.0045 * t, 0.0, -0.075 * w + 0.007 * math.sin(t * 0.21))), (-3.4 + 0.42 * math.exp(-t / 18) * math.sin(t * 0.5) + 0.05 * math.sin(t * 0.17), 0.6 + 0.2 * math.exp(-t / 20) * math.cos(t * 0.45), 0.4 + 0.022 * t), 1.0
+
+
+bake_by(rock, range(D0, D1 + 1), bob)
+silver_ = kit.mat("hl-bead", "#E4ECF6", rough=0.06, metal=1.0, emit="#AFC4DC", emit_k=0.35)
+R = random.Random("beads")
+for k in range(13):  # beads of it jump up and roll back in
+    a, v = k * 0.5 + R.random() * 0.4, 0.5 + 0.8 * R.random()
+    o = kit.ball((0, 0, 0), (0.012 + 0.014 * R.random(),) * 3, silver_, name=f"bead{k}")
+    p0 = S1 + Vector((0.1 * math.cos(a), 0.1 * math.sin(a), 0.0))
+    p1 = p0 + Vector((0.30 * v * math.cos(a), 0.30 * v * math.sin(a), 0.0))
+    n = int(10 + 6 * v)
+    bake_by(o, range(D0, D1 + 1), lambda f, p0=p0, p1=p1, n=n, v=v: (p0.lerp(p1, clamp((f - PLOP) / n)) + Vector((0, 0, 4 * (0.09 + 0.17 * v) * clamp((f - PLOP) / n) * (1 - clamp((f - PLOP) / n)))), (0, 0, 0), 1.0 if PLOP <= f < PLOP + n else 1e-4))
+
+
+def ring(name, f0, k):
+    """One round wave on the mercury, running out from where the stone went in and dying flat."""
+    import bmesh
+    bm = bmesh.new()
+    rows = [[bm.verts.new((r * math.cos(q * math.pi / 40), r * math.sin(q * math.pi / 40), 0.09 * z)) for q in range(80)] for r, z in ((0.80, 0), (0.88, 0.5), (0.95, 1), (1.02, 0.5), (1.1, 0))]
+    for a, b in zip(rows, rows[1:]):
+        for q in range(80):
+            bm.faces.new((a[q], b[q], b[(q + 1) % 80], a[(q + 1) % 80]))
+    o = ST.obj(name, bm, silver_, smooth=True)
+    for f in range(D0, D1 + 1):
+        t = f - f0
+        r = max(1e-3, 0.10 + 0.024 * t) if t >= 0 else 1e-3
+        key_tr(o, f, loc=(S1.x, S1.y, MERC), scale=(r, r, max(1e-3, 0.34 * k * math.exp(-t / 13)) if 0 <= t < 44 else 1e-3))
+
+
+for k in range(3):
+    ring(f"wave{k}", PLOP + 7 * k, 1.0 - 0.25 * k)
+grit = kit.mat("hl-grit", "#A89272", rough=0.95)
+for k in range(9):  # what his heels scrape off the ledge goes over with it
+    o = ST.stones(f"grit{k}", 1, lambda i, R_: Vector(), (0.018, 0.045), grit, seed=f"gr{k}")
+    a = Vector((-0.25 + 0.06 * k, Y_TOE + 0.2, 0.03))
+    b = Vector((a.x + 0.3 * (R.random() - 0.5), 2.3 + 0.6 * R.random(), MERC))
+    f0 = KICK - 2 + k
+    bake_by(o, range(D0, D1 + 1), lambda f, a=a, b=b, f0=f0, k=k: (*flight(f, f0, a, b, 14, (0, 0, 0), (4, 2, k)), 1e-4 if f < f0 else 1.0))
+for k in range(5):
+    dust(f"dust-skid{k}", (-0.3 + 0.15 * k, 1.35, 0.04), BRAKE + 3 + k, 0.10, seed=30 + k, drift=(0.004 * (k - 2), 0.012, 0.003), light="#B0A494")
+    dust(f"dust-knees{k}", (LAND_AT[0] - 0.2 + 0.1 * k, LAND_AT[1] + 0.1, 0.04), DOWN_F + k, 0.11, seed=35 + k, drift=(0.005 * (k - 2), 0.02, 0.003), light="#B0A494")
 
 # ------------------------------------------------------------------ the breath of the mercury: a silver wisp comes over the edge behind him, past his nose, and away
 silver = soft().copy()  # it shines by itself, faintly: his flare must not turn it pink
@@ -140,91 +274,108 @@ silver.name = "dust-silver"
 b_ = next(n for n in silver.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
 for l_ in list(b_.inputs["Base Color"].links):
     silver.node_tree.links.remove(l_)
-b_.inputs["Base Color"].default_value, b_.inputs["Specular IOR Level"].default_value, b_.inputs["Emission Strength"].default_value = (0.02, 0.02, 0.03, 1), 0.0, 0.55
-next(n for n in silver.node_tree.nodes if n.type == "MAP_RANGE" and n.interpolation_type == "SMOOTHSTEP").inputs["To Max"].default_value = 0.42
-for k in range(9):
-    a = k * 2.2
-    o = puff(f"dust-wisp{k}", 0.046 - 0.002 * k, 300 + k, light="#DCE6F4", dark="#93A4BE")
+b_.inputs["Base Color"].default_value, b_.inputs["Specular IOR Level"].default_value, b_.inputs["Emission Strength"].default_value = (0.02, 0.02, 0.03, 1), 0.0, 0.6
+next(n for n in silver.node_tree.nodes if n.type == "MAP_RANGE" and n.interpolation_type == "SMOOTHSTEP").inputs["To Max"].default_value = 0.5
+
+
+def along(way, u):
+    u = clamp(u) * (len(way) - 1)
+    i = min(int(u), len(way) - 2)
+    t = u - i
+    p0, p1, p2, p3 = (way[min(max(i + q, 0), len(way) - 1)] for q in (-1, 0, 1, 2))
+    return 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)
+
+
+Y_ = SHIRT_AT[1] - 1.05  # (the way was laid out round v1's place for him)
+X_ = SHIRT_AT[0] - 0.35
+way = [Vector((1.05 + X_, 1.9 + Y_, 0.85)), Vector((0.95 + X_, 1.4 + Y_, 1.2)), Vector((0.66 + X_, 0.76 + Y_, 1.4)), Vector((0.30 + X_, 0.64 + Y_, 1.5)), Vector((-0.12 + X_, 0.85 + Y_, 1.56)), Vector((-0.7 + X_, 1.2 + Y_, 2.0))]
+for k in range(12):
+    a = k * 2.0
+    o = puff(f"dust-wisp{k}", 0.056 - 0.002 * k, 300 + k, light="#DCE6F4", dark="#93A4BE")
     o.data.materials[0] = silver
-    way = [Vector((1.05, 2.1, 0.85)), Vector((0.95, 1.5, 1.2)), Vector((0.66, 0.78, 1.4)), Vector((0.24, 0.66, 1.5)), Vector((-0.12, 0.85, 1.56)), Vector((-0.7, 1.2, 2.0))]
+    bake_by(o, range(F0, F1 + 1), lambda f, a=a, k=k: (along(way, (f - WISP - a) / 56) + Vector((0, 0, 0.03 * math.sin(f * 0.17 + k))), (0.02 * f, 0, 0.03 * f + k), max(1e-4, clamp((f - WISP - a) / 10) * clamp((WISP + a + 56 - f) / 12))))
+# the air of the hall, going in under the lid: the same dust in the light, drawn down into the chest
+CC = hall.CHEST
+for k in range(14):
+    a = AIR - 6 + 1.6 * k
+    g = k * 2.4
+    o = puff(f"dust-air{k}", 0.034, 330 + k, light="#F2DDB0", dark="#B99A66")
+    o.data.materials[0] = silver
+    into = [CC + Vector((0.75 * math.cos(g), -0.7 + 0.35 * math.sin(g), 1.25 + 0.25 * math.sin(k))), CC + Vector((0.45 * math.cos(g + 0.9), -0.45, 0.95)), CC + Vector((0.2 * math.cos(g + 1.8), -0.12, 0.62)), CC + Vector((0.08 * math.cos(g + 2.6), 0.0, 0.32))]
+    bake_by(o, range(F0, F1 + 1), lambda f, a=a, k=k, into=into: (along(into, (f - a) / 24), (0.02 * f, 0, 0.05 * f + k), max(1e-4, clamp((f - a) / 6) * clamp((a + 24 - f) / 6))))
 
-    def drift(f, a=a, k=k):
-        u = clamp((f - WISP - a) / 62) * (len(way) - 1)
-        i = min(int(u), len(way) - 2)
-        t = u - i
-        p0, p1, p2, p3 = (way[min(max(i + q, 0), len(way) - 1)] for q in (-1, 0, 1, 2))
-        p = 0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)
-        z = clamp((f - WISP - a) / 12) * clamp((WISP + a + 62 - f) / 14)
-        return p + Vector((0, 0, 0.03 * math.sin(f * 0.17 + k))), (0.02 * f, 0, 0.03 * f + k), max(1e-4, z)
-    bake_by(o, range(F0, F1 + 1), drift)
-
-# ------------------------------------------------------------------ the lid, the lacquer
+# ------------------------------------------------------------------ the lid, the gold, the lacquer
 CH = M["chest"]
-lid_a = lambda f: kf([(LID0, 0.0), (LID0 + 13, 74.0), (LID1, 112.0), (LID1 + 4, 107.0), (LID1 + 7, 110.0)], f)
+lid_a = lambda f: kf([(LID0, 0.0), (LID1 - 2, 118.0, strike), (LID1 + 2, 105.0), (LID1 + 6, 112.0), (LID1 + 9, 110.0)], f)
 for f in range(F0, F1 + 1):
-    if f in (F0, F1) or LID0 - 1 <= f <= LID1 + 8:
+    if f in (F0, F1) or LID0 - 1 <= f <= LID1 + 10:
         key_tr(CH["lid"], f, rot=(math.radians(-lid_a(f)), 0, 0))
 edge_pt = bpy.data.objects.new("lid-edge", None)
 kit._link(edge_pt, CH["lid"])
 edge_pt.location = (-hall.CW_ / 2 + 0.05, -hall.CD_ + 0.02, 0.0)
-contacts([(dr, "", "R", [(LID0 - 8, 0.0), (LID0 - 2, 1.0), (LID0 + 7, 1.0), (LID0 + 13, 0.0)], lambda f: W(edge_pt), 0.03)], range(LID0 - 9, LID0 + 20), "LID")
+contacts([(dr, "", "R", [(LID0 - 6, 0.0), (LID0 - 1, 1.0), (LID0 + 4, 1.0), (LID0 + 9, 0.0)], lambda f: W(edge_pt), 0.03)], range(LID0 - 7, LID0 + 11), "LID")
+glow = kit.light("POINT", hall.T(CC.x, CC.y - 0.02, CC.z + 0.55), "#FFC257", 0, size=0.16, name="gold-light", shadow=False)  # his flare, thrown back up by the gold
+for f, e in ((F0, 0), (LID0, 0), (LID1, 46), (AIR, 40), (CURL + 14, 12), (F1, 12)):
+    energy_key(glow, f, e)
 R = random.Random("curl")
 far = max(r for *_, r in M["flakes"])
 hero = min(M["flakes"], key=lambda q: (q[1] - Vector((0.03, -hall.CD_ / 2, 0))).length)[0]
+loose = 0
 for o, mid, r in M["flakes"]:  # from the middle out, each its own moment
     f0 = CURL + 24 * (r / far) + 5 * R.random()
     if o is hero:
-        f0 = CURL + 10
+        f0 = CURL + 14
     kb = o.data.shape_keys.key_blocks["curl"]
     for f in [F0] + list(range(int(f0) - 1, int(f0) + 16)):
         kb.value = back(clamp((f - f0) / 13)) if f > f0 else 0.0
         kb.keyframe_insert("value", frame=f)
-    if o is not hero and R.random() < 0.3:  # some let go and fall into the chest
-        t0 = int(f0) + 12
-        q0, spin = o.location.copy(), (R.random() - 0.5) * 3
+    if o is not hero and R.random() < 0.55:  # it lets go, and the warm air of his flare takes it up past him
+        loose += 1
+        t0, spin, up_ = int(f0) + 9, (R.random() - 0.5) * 3, 0.6 + 0.8 * R.random()
+        a0, q0 = math.radians(lid_a(F1)), o.location.copy()
+        out = Vector(((R.random() - 0.62) * 0.012, -0.007 - 0.006 * R.random(), 0.0))
+        inv = Matrix.Rotation(a0, 3, "X")
         for f in [F0, t0] + list(range(t0 + 1, F1 + 1)):
             t = max(0, f - t0)
-            d_ = Matrix.Rotation(math.radians(lid_a(f)), 3, "X") @ Vector((0.0009 * t * spin, -0.004 * t, -0.00045 * t * t))
-            key_tr(o, f, loc=q0 + d_, rot=(0.05 * t * spin, 0.03 * t, 0.04 * t * spin))
-for f, e in ((D0, 120), (LEAVE, 120), (KNEEL, 60), (LID1 + 4, 34), (F1, 34)):
+            d_ = inv @ (out * t * min(1.0, t / 10) + Vector((0.02 * math.sin(t * 0.3 + spin), 0, 0.0075 * up_ * t * min(1.0, t / 12))))
+            key_tr(o, f, loc=q0 + d_, rot=(0.09 * t * spin, 0.05 * t, 0.07 * t * spin))
+for f, e in ((D0, 130), (F0, 110), (UP, 130), (SLIDE, 60), (LID1 + 4, 34), (F1, 34)):
     energy_key(FL["light"], f, e)
-kit.light("POINT", hall.T(6.5, -0.5, 1.5), "#FFC88A", 48, size=0.4, name="flare-on-chest", shadow=False)  # what his flare and the lamps throw on it from our side
+kit.light("POINT", hall.T(CC.x - 0.5, CC.y - 1.65, 1.5), "#FFC88A", 48, size=0.4, name="flare-on-chest", shadow=False)  # what his flare and the lamps throw on it from our side
+kit.light("AREA", hall.T(3.0, 3.0, 2.6), "#A9C6EC", 60, size=(1.5, 1.5), aim=hall.T(0, 2.6, 1.2), name="leap-key", shadow=False)
 
 # ------------------------------------------------------------------ the camera
-lx = lambda y: hall.river(y)[0]
-fly_y = lambda f: lerp(5.6, 19.0, clamp((f - c["rivers"] - 1) / 32))
-fly = lambda f: (lx(fly_y(f)) * 0.96, fly_y(f), hall.LOW + 0.78 + 0.12 * math.sin((f - c["rivers"]) * 0.12))
-ahead = lambda f: (lx(fly_y(f) + 5.0), fly_y(f) + 5.0, hall.LOW + 0.55)
-take_d = [
-    F(D0 - 2, D0 - 1, (0.0, -3.2, 1.55), (0.1, 6.0, 0.9), 22),
-    F(c["mercury"] - 1, DOWN - 4, (-0.3, -1.95, 1.8), (1.45, 6.5, -0.7), 22, vel=(-0.0008, 0.009, 0.001), foc=lambda f: (0.6, 2.4, 1.0)),        # past his shoulder: the land
-    F(DOWN + 7, c["rivers"] - 7, (-0.75, 3.55, 0.62), (0.52, 1.45, 0.98), 30, vel=(0.0022, -0.002, 0), via=(-1.0, 0.0, 0.3), foc=(0.6, 1.5, 1.1)),  # his face, over the edge
-    F(c["rivers"] + 1, D1 - 9, fly, ahead, 24, foc=ahead),                                                                                  # down along the river
-    F(D1 + 1, D1 + 2, lambda f: fly(D1 - 9), lambda f: (fly(D1 - 9)[0], fly(D1 - 9)[1] + 1.0, 9.0), 24),
-]
-FACE_C = Vector((SHIRT_AT[0], SHIRT_AT[1] - 0.05, 1.6))
-fl_at = lambda f: hero.matrix_world.translation.copy()
-bpy.context.scene.frame_set(CURL + 24)
+bpy.context.scene.frame_set(CURL + 30)
 HERO = hero.matrix_world.translation.copy()
 HN = (hero.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized()  # the way the lid's inside faces
-take_f = [
-    F(F0 - 2, F0 - 1, (0.2, -1.2, 1.44), (0.3, 1.2, 6.0), 28),
-    F(F0 + 7, WISP - 9, (0.12, -1.05, 1.42), (0.36, 1.0, 1.36), 29, vel=(0.0006, 0.002, 0), foc=tuple(FACE_C)),
-    F(WISP + 3, PAT - 17, tuple(FACE_C + Vector((-0.1, -1.3, -0.02))), tuple(FACE_C + Vector((0.0, 0, 0.0))), 37, vel=(0.0008, 0.0008, 0), foc=tuple(FACE_C)),   # in on his face: it goes right past the shirt
-    F(PAT - 9, LEAVE - 4, (0.3, -1.0, 1.36), (0.34, 1.0, 1.38), 29, vel=(-0.0006, 0.0016, 0), foc=tuple(FACE_C)),
-    F(c["treasure"] + 1, LID1 + 1, (6.66, -1.72, 1.24), (6.56, 1.1, 0.72), 19, vel=(0.0004, 0.009, -0.001), via=(0, -0.1, 0.25), foc=(6.4, 1.0, 0.9)),               # the chest
-    F(LID1 + 9, CURL - 3, (6.92, -0.72, 1.12), (6.52, 1.15, 0.86), 22, vel=(0.0006, 0.003, 0), foc=(6.6, 1.2, 0.95)),                                              # him, and the red inside of the lid
-    F(CURL + 5, c["paint"] - 22, tuple(HERO + HN * 0.8 + Vector((0.04, 0, 0.05))), tuple(HERO), 36, vel=tuple(HN * -0.002), foc=tuple(HERO)),                       # it curls
-    F(c["paint"] - 11, F1 + 2, tuple(HERO + HN * 0.36 + Vector((0.05, 0, 0.02))), tuple(HERO), 44, foc=tuple(HERO)),
+FACE_C = Vector((SHIRT_AT[0], SHIRT_AT[1] - 0.05, 1.6))
+lx = lambda f: lerp(SHIRT_AT[1] + dist_f(min(f, UP)), LAND_AT[1], clamp((f - UP) / (DOWN_F - UP))) if f < DOWN_F else lerp(LAND_AT[1], KN[1], 1 - (1 - clamp((f - DOWN_F) / (SLIDE - DOWN_F))) ** 2)
+lz = lambda f: 0.5 * G * max(0, f - UP) * max(0, DOWN_F - f)
+take_d = [
+    F(D0 - 2, D0 - 1, (-2.6, 3.0, 0.4), (-3.4, 1.0, 1.0), 24),
+    F(D0 + 5, LOW_ - 1, (0.62, 4.42, 0.12), (0.03, 1.55, 0.86), 27, vel=(-0.0012, -0.0025, 0.0), foc=lambda f: (0, min(Y_TOE, Y_IN + V_ * (f - D0)), 1.2)),   # from over the mercury: here he comes, and stops
+    F(LOW_ + 5, LOW_ + 15, lambda f: tuple(Vector(bob(f)[0]) + Vector((0.16, 0.62, 0.40))), lambda f: tuple(Vector(bob(f)[0]) + Vector((-0.02, -0.12, 0.03))), 30, foc=lambda f: tuple(bob(f)[0])),              # it floats
+    F(LOW_ + 24, D1 - 9, (0.42, 3.25, 0.42), (0.02, 1.55, 0.82), 29, vel=(-0.001, -0.003, 0), foc=(0, 1.5, 1.05)),              # his face
+    F(D1 + 1, D1 + 2, (0.66, 3.4, -0.1), (0.4, 2.4, 9.0), 25),
 ]
-Whip(S["cam"], [take_d, take_f], fstop=4.0).bake(S["spans"])
+take_f = [
+    F(F0 - 2, F0 - 1, (0.2, -2.6, 1.44), (0.3, -0.6, 6.0), 28),
+    F(F0 + 6, WISP + 10, (0.05, -2.62, 1.44), (0.34, -0.6, 1.36), 30, vel=(0.0006, 0.003, 0), foc=tuple(FACE_C)),
+    F(WISP + 20, SEE + 2, tuple(FACE_C + Vector((-0.12, -1.42, -0.04))), tuple(FACE_C + Vector((0.02, 0, -0.05))), 34, vel=(0.0008, 0.0012, 0), foc=tuple(FACE_C)),   # in on his face: it goes right past the shirt
+    F(RUN_F + 2, DOWN_F - 1, lambda f: (3.15, 2.5 + 0.35 * (lx(f) - 1.5), 0.42), lambda f: (0.0, lx(f) + 0.25, 0.88 + 0.5 * lz(f)), 23, via=(0.9, -0.6, 0.5), foc=lambda f: (0, lx(f), 1.0)),   # beside him: the run, the jump
+    F(SLIDE + 1, AIR + 3, (CC.x - 0.40, CC.y - 2.66, 1.22), (CC.x - 0.58, CC.y + 0.0, 0.86), 21, vel=(0.0004, 0.007, -0.0006), foc=(CC.x - 0.8, CC.y - 0.1, 1.0)),                             # the chest, and him over it
+    F(AIR + 12, CURL + 10, (CC.x - 0.26, CC.y - 1.95, 1.10), (CC.x - 0.52, CC.y + 0.05, 0.82), 21, vel=(0.0006, 0.004, 0), foc=(CC.x - 0.4, CC.y + 0.1, 0.8)),                                # him, and the red inside of the lid
+    F(CURL + 20, c["curls"] + 6, tuple(HERO + HN * 0.8 + Vector((0.04, 0, 0.05))), tuple(HERO), 36, vel=tuple(HN * -0.002), foc=tuple(HERO)),                                               # it curls
+    F(c["curls"] + 17, F1 + 2, tuple(HERO + HN * 0.36 + Vector((0.05, 0, 0.02))), tuple(HERO), 44, foc=tuple(HERO)),
+]
+Whip(S["cam"], [take_d, take_f], fstop=4.0, shakes=[(DOWN_F, 0.8), (LID1 - 2, 0.6)]).bake(S["spans"])
 
 
 def watch(f):
-    if D0 + 14 < f < DOWN - 4 or DOWN + 7 < f < c["rivers"] - 7 or F0 + 7 < f < LEAVE - 4 or KNEEL < f < CURL - 3:
+    if D0 + 6 < f < D1 - 9 or F0 + 6 < f < SEE + 2 or RUN_F + 2 < f < CURL + 10:
         r = (pose_d if f < D1 else pose_f)(f)["root"]
-        return Vector((r[0], r[1], r[2] + (1.0 if f > LEAVE else 1.35)))
+        return Vector((r[0], r[1], r[2] + (1.0 if f > DOWN_F or LOW_ + 5 < f < D1 else 1.35)))
 
 
 S["watch"] = watch
-print("HALL d", WALK1, DOWN, "| f", HOOK, PULL0, PULL1, OFF, WISP, PAT, LEAVE, KNEEL, LID0, LID1, CURL)
+print("HALL d", BRAKE, TOES, KICK, PLOP, SAFE, LOW_, "| f", HOOK, PULL0, PULL1, OFF, WISP, COUGH, SEE, SPIN0, SPIN1, RUN_F, UP, DOWN_F, SLIDE, LID0, LID1, AIR, CURL, "loose flakes", loose)

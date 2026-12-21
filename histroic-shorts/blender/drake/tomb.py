@@ -13,9 +13,10 @@ import street as ST  # bx, obj, stones: the Pompeii set's helpers
 CW, BW, TOP = 3.0, 1.8, 3.2                  # a corridor's width, a bank's, how high the banks stand
 Y0, Y1 = -7.0, 30.0
 HOLE = (2.3, 4.5)                            # where the roof is broken, along the corridor
-NICHE = (0.35, 1.35, 0.95, 1.55, 0.6)        # the crossbow's niche in the left bank: y0, y1, z0, z1, depth
-LOOSE = (4.62, 5.95)                          # the stretch of roof that comes down
-POST = (0.8, 7.3)                           # the prop that goes with the soldiers
+NICHE = (0.24, 1.46, 0.95, 1.57, 1.05)       # the crossbow's niche in the left bank: y0, y1, z0, z1, depth
+LOOSE = (4.62, 14.0)                          # the stretch of roof that comes down
+BOW_IN = Vector((-2.0, 0.85, 1.24))           # the crossbow at rest, all of it inside the wall
+SHUT_Z = (NICHE[2] + NICHE[3]) / 2           # the middle of the slab that closes the niche
 PLATE = (0.02, 1.66)                         # the stone that sinks under his boot
 CHANNEL = (0.75, 1.45)                       # the mercury's channel across the floor: y0, y1
 T = lambda x, y, z: (x, z, -y)               # Blender to the kit's axes
@@ -30,7 +31,7 @@ def materials():
         log=mt("tb-log", "#43342A", rough=0.85, noise=0.4, bump=0.6, scale=4.0), wood=mt("tb-wood", "#7A5A3C", rough=0.8, noise=0.3, bump=0.3, scale=3.0),
         bronze=mt("tb-bronze", "#72A88E", rough=0.55, metal=0.3, noise=0.35, scale=6.0), mercury=mt("tb-mercury", "#D8DCE4", rough=0.03, metal=1.0),
         **{"plate-stone": mt("tb-plate", "#A39A86", rough=0.85, noise=0.25, bump=0.3, scale=2.5)},
-        stone=mt("tb-stone", "#615A52", rough=0.85, noise=0.3, bump=0.4, scale=2.0), hemp=mt("tb-hemp", "#B8A27A", rough=0.9, noise=0.2, scale=20),
+        stone=mt("tb-stone", "#615A52", rough=0.85, noise=0.3, bump=0.4, scale=2.0), hemp=mt("tb-hemp", "#B8A27A", rough=0.9, noise=0.2, scale=20), feather=mt("tb-feather", "#B8443A", rough=0.9),
         cover=mt("tb-cover", "#3A2E24", rough=0.97, noise=0.3, bump=0.4, scale=1.5))
 
 
@@ -156,6 +157,17 @@ def crossbow(M, at, yaw):
     return dict(root=e, limbs=limbs, strings=strings, lever=lever, bolt=bolt)
 
 
+def loose_bolt(M, name):
+    """One bolt, its origin in its middle, pointing along +x."""
+    e = bpy.data.objects.new(name, None)
+    kit._link(e, None)
+    tube(name + "-shaft", [(-0.23, 0, 0, 0.0095), (0.23, 0, 0, 0.0095)], M["wood"], e, seg=8)
+    kit.cyl(T(0.27, 0, 0), 0.022, 0.09, M["bronze"], rot=(0, 0, -math.pi / 2), parent=e, seg=3, r2=0.001, name=name + "-head")
+    for r in (0.6, -0.6):
+        kit.box(T(-0.18, 0, 0.0), (0.1, 0.06, 0.005), M["feather"], rot=(r, 0, 0), parent=e, bevel=0, name=name + "-feather")
+    return e
+
+
 def build(channel=False, floor_flare=False):
     M = materials()
     half = CW / 2
@@ -178,8 +190,6 @@ def build(channel=False, floor_flare=False):
             M["loose"].append((o, Vector((-sx * L / 2, y, TOP + r)), 0.0 if sx > 0 else math.pi, sx, r))
             o.location, o.rotation_euler = M["loose"][-1][1], (0, 0, M["loose"][-1][2])
         y += 2 * r + 0.012
-    # a prop wedged under the roof, on the soldiers' right
-    M["post"] = kit.cyl(T(*POST, TOP / 2), 0.085, TOP, M["wood"], seg=14, r2=0.075, name="roof-prop")
     M["plate"] = ST.bx(PLATE[0], PLATE[1], 0.012, 0.56, 0.42, 0.05, M["plate-stone"], bevel=0.012, name="floor-plate")  # the stone that gives
     # what lies over the logs: mats and earth, the hole Drake broke open going up through them
     for x, y0, y1, w in ((0, Y0, HOLE[0] + 0.1, 30), (0, HOLE[1] - 0.1, Y1, 30), (-8.2, HOLE[0], HOLE[1], 15.4), (8.0, HOLE[0], HOLE[1], 15.0)):
@@ -207,10 +217,19 @@ def build(channel=False, floor_flare=False):
     # the niche: a timber frame round it, the crossbow inside aimed across the corridor
     ny0, ny1, nz0, nz1, dp = NICHE
     for y in (ny0 - 0.05, ny1 + 0.05):
-        ST.bx(-half + 0.04, y, (nz0 + nz1) / 2, 0.12, 0.1, nz1 - nz0 + 0.1, M["wood"], bevel=0.015, name="niche-post")
+        ST.bx(-half + 0.04, y - 0.02 * (1 if y < 0.8 else -1), (nz0 + nz1) / 2, 0.12, 0.1, nz1 - nz0 + 0.1, M["wood"], bevel=0.015, name="niche-post")
     ST.bx(-half + 0.04, (ny0 + ny1) / 2, nz1 + 0.07, 0.14, ny1 - ny0 + 0.3, 0.12, M["wood"], bevel=0.015, name="niche-lintel")
     ST.bx(-half - dp / 2 + 0.02, (ny0 + ny1) / 2, nz0 + 0.02, dp, ny1 - ny0, 0.04, M["wood"], bevel=0.01, name="niche-sill")
-    M["crossbow"] = crossbow(M, Vector((-half - 0.06, (ny0 + ny1) / 2, nz0 + 0.2)), 27)  # at whoever stands on the stone
+    M["crossbow"] = crossbow(M, BOW_IN, 0)
+    # it rides on a bronze arm that slides out of the wall, on a swivel; a slab of the wall's own earth hides it until it drops
+    arm_ = bpy.data.objects.new("bow-arm", None)
+    kit._link(arm_, None)
+    arm_.location = BOW_IN
+    ST.bx(-0.72, 0, -0.17, 1.5, 0.07, 0.07, M["bronze"], bevel=0.012, name="bow-arm-bar", parent=arm_)
+    kit.cyl(T(0, 0, -0.12), 0.045, 0.13, M["bronze"], parent=arm_, seg=18, bevel=0.008, name="bow-arm-swivel")
+    kit.cyl(T(0, 0, -0.195), 0.075, 0.05, M["bronze"], parent=arm_, seg=18, bevel=0.01, name="bow-arm-collar")
+    M["arm"] = arm_
+    M["shutter"] = ST.bx(-half + 0.035, (ny0 + ny1) / 2, SHUT_Z, 0.07, ny1 - ny0 + 0.04, nz1 - nz0 + 0.02, M["stone"], bevel=0.012, name="niche-shutter")
     if floor_flare:  # a second flare he dropped by the niche, still burning on the bricks (the look test's)
         ST.bx(-1.05, 0.75, 0.03, 0.035, 0.2, 0.035, kit.mat("tb-flare", "#B8322A", rough=0.6), yaw=0.5, bevel=0.01, name="floor-flare")
         kit.cyl(T(-1.05 - 0.05, 0.75 - 0.09, 0.03), 0.02, 0.06, kit.emissive("tb-flame", "#FF6A40", 30.0), rot=(math.pi / 2, 0, 0.5), seg=10, name="floor-flare-burn")

@@ -1,32 +1,96 @@
-# What Drake does in the tomb (takes a, c and h): the marks, his poses and his face. shot_tomb.py puts it on him, and moves
-# the things round him by the same marks. No set is built here.
+# What Drake does in the tomb (takes a, c and h of shots.py): the marks, his poses and his face. shot_tomb.py puts it on
+# him, and moves the things round him by the same marks. No set is built here.
 from dcommon import *
 import tomb
 
 c = C
 (A0, A1), (C0, C1), (H0, H1) = (SHOTS[k][1:] for k in "ach")
 OUT = (30, 75, 0, 40, 0)                # the flare held out to the side, off his face
-RX, RY = -0.88, 3.38                    # the rope
-AT = (RX + 0.3, RY + 0.16)              # where he hangs and lands: the rope beside his right shoulder, never across his face
-DOWN_AT = (AT[0] + 0.18, AT[1] + 0.07)  # and where his boots come down: he pushes off it as he lets go
-SPOT = (0.1, 2.6)                       # where he walks out to, under the hole
-Z0, Z1 = 1.35, 0.5                      # how high he is (his feet off the bricks) at the first frame, and when he lets go
 FLARE_L, FLARE_R = {"L": "grip", "R": "relax"}, {"L": "grip", "R": "open"}
 dr = D.Drake()
 
-# ================================================================== a: the way in
-LET, LAND = 20, 27                      # he lets go of the rope; his boots hit the bricks
-UP0 = LAND + 11                         # he stands up out of the crouch
-WALK0, WALK1 = LAND + 19, LAND + 50     # and walks out from behind the rope
-TURN0, TURN1 = c["buried"] - 14, c["buried"] + 6   # round to the corridor
+# ================================================================== a: the click
+STOP = (0.12, 2.12)                     # he walked to here; his right boot is on the stone ahead of him
+SHUT = 25                               # the slab over the niche drops
+BOW0, BOW1 = SHUT + 6, SHUT + 24        # the crossbow comes out of the wall
+CLICK = c["clicked"] - 2                # and locks on him
+SWAY = [(CLICK + 14, 0.0), (CLICK + 23, 1.0), (CLICK + 33, 1.0), (CLICK + 44, -1.0), (CLICK + 53, -1.0), (CLICK + 62, 0.0)]  # he leans one way, the other
+PUSH0, PUSH1, SNAPB = c["pointing"] - 1, c["pointing"] + 9, c["head"] - 4  # a finger on the bolt, out of the way with it, and it comes straight back
+sway = lambda f: kf(SWAY, f)
+
+ROPE0 = c["broke"] - 14                 # (how he got there) he comes down through the roof
+RX, RY = -0.88, 3.38                    # the rope
+AT = (RX + 0.3, RY + 0.16)              # where he hangs and lands: the rope beside his right shoulder, never across his face
+DOWN_AT = (AT[0] + 0.18, AT[1] + 0.07)
+Z0, Z1 = 3.3, 0.5                       # how high his feet are when we first see him, and when he lets go
+LET, LAND = c["broke"] + 9, c["broke"] + 16
+TURN0, TURN1 = LAND + 13, LAND + 33     # round to the corridor
+FRONT = (0.02, 4.0)
+SHOWN = c["emperor"] - 4                # the flare held out at them
 
 
+def on_stone(f, u=1.0):
+    """His right boot on the stone that gave (it stays there), the weight half on it."""
+    P = stand(dr, (STOP[0], STOP[1] - 0.2 * u), 0.0, wide=1.1)
+    base = stand(dr, STOP, 0.0, wide=1.1)["feet"]
+    x, y, z, yaw = base["R"]
+    sunk = kf([(-8, 0.16), (1, 0.037, strike), (2, 0.037), (5, 0.0, strike)], f) if f < 200 else 0.0  # (the last frame of the film is the one before 0)
+    P["feet"] = {"L": base["L"], "R": (lerp(x, tomb.PLATE[0], u), lerp(y, tomb.PLATE[1] + 0.05, u), z + sunk, yaw)}
+    P["hip_z"] = -0.035 * u
+    return P
+
+
+def a_step(f):
+    """The stone goes down under him: he stops dead, both arms out."""
+    P = on_stone(f)
+    k = kf([(2, 0), (8, 1), (15, 0.6)], f)
+    P["hip_z"] = -0.035 - 0.09 * k
+    P["spine"], P["chest"] = (lerp(8, 2, k), 0, 0), (lerp(4, 0, k), 0, 0)
+    P.update(armseq([(0, (24, 52, 0, 40, 0)), (3, (24, 52, 0, 40, 0)), (11, (40, 88, 0, 24, 0))], f, "L"))
+    P.update(armseq([(0, (-14, 14, 0, 30, 0)), (3, (-14, 14, 0, 30, 0)), (11, (34, 66, 0, 34, -30))], f, "R"))
+    return look(hands(P, FLARE_R), nod=kf([(0, 10), (3, 10), (9, 30), (15, 30), (21, 2)], f), side=kf([(15, 0), (22, -38)], f))
+
+
+def a_flinch(f):
+    """The slab drops beside him and that thing comes out of the wall: he shrinks away from it, a hand up at it."""
+    P = on_stone(f)
+    j = pulse(f, SHUT + 4, 3, 2, 8)
+    k = kf([(SHUT + 1, 0), (SHUT + 7, 0.6), (BOW1, 1), (CLICK - 1, 0.85), (CLICK + 3, 1.15), (CLICK + 9, 0.9)], f)
+    P["hip_z"], P["hip_x"] = -0.06 - 0.08 * j - 0.04 * k, 0.05 * k
+    P["spine"], P["chest"] = (-7 * k, -8 * k, 7 * k), (-3 * k, -4 * k, 3 * k)
+    P.update(armseq([(SHUT + 1, (34, 66, 0, 34, -30)), (SHUT + 8, (70, 50, 0, 80, -20)), (BOW1 + 2, (52, 40, 0, 96, -30)), (CLICK, (52, 40, 0, 96, -30)), (CLICK + 7, (34, 34, 0, 118, -30))], f, "R"))
+    P.update(armseq([(SHUT + 1, (40, 88, 0, 24, 0)), (SHUT + 9, OUT)], f, "L"))
+    return look(hands(P, FLARE_R), nod=-6 * j - 5 * pulse(f, CLICK + 2, 2, 6, 6), side=kf([(SHUT, -38), (BOW1, -46), (CLICK + 10, -40)], f), tilt=6 * k)
+
+
+def a_lean(f):
+    """He leans out of its way, and it follows; the other way, and it follows."""
+    s = sway(f)
+    P = on_stone(f)
+    P["hip_z"], P["hip_x"] = -0.06 - 0.06 * abs(s), 0.13 * s
+    P["spine"], P["chest"] = (-4, 0, 24 * s), (-2, 0, 11 * s)
+    P.update(arm("L", 30, 66 + 14 * s, 0, 40, 0)); P.update(arm("R", 24, 40 - 14 * s, 0, 92, -30))
+    return look(hands(P, FLARE_R), nod=2, side=-38, tilt=-20 * s)  # (the head stays level: only it moves aside)
+
+
+def a_push(f):
+    """One finger on the bolt: gently, aside. It is back before the finger is down."""
+    P = on_stone(f)
+    k = kf([(PUSH0 - 8, 0), (PUSH0, 1), (SNAPB, 1), (SNAPB + 5, 0)], f)
+    r = kf([(SNAPB, 0), (SNAPB + 5, 1), (SNAPB + 12, 0.8)], f)
+    P["hip_z"], P["hip_x"] = -0.06 - 0.05 * r, 0.03 * r
+    P["spine"], P["chest"] = (kf([(PUSH0 - 8, -4), (PUSH0, 5), (SNAPB, 5), (SNAPB + 5, -10)], f), -10 * k, 5 * r), (-4 * r, -6 * k, 0)
+    P.update(arm("L", *OUT)); P.update(armseq([(PUSH0 - 9, (24, 40, 0, 92, -30)), (PUSH0, (76, 26, 0, 30, 0)), (SNAPB, (76, 26, 0, 30, 0)), (SNAPB + 6, (30, 40, 0, 116, -40))], f, "R"))
+    return look(hands(P, {"L": "grip", "R": "point" if PUSH0 - 6 < f < SNAPB + 1 else "open"}), nod=kf([(PUSH0, 3), (SNAPB, 3), (SNAPB + 5, -9)], f), side=-38, tilt=kf([(PUSH0, 5), (SNAPB, 5), (SNAPB + 4, 0)], f))
+
+
+# ------------------------------------------------------------------ down the rope
 def height(f):
     """His feet off the bricks: sliding faster and faster, then falling."""
     if f <= LET:
-        return lerp(Z0, Z1, (max(0, f) / LET) ** 1.4)
+        return lerp(Z0, Z1, (clamp((f - ROPE0) / (LET - ROPE0))) ** 1.3)
     t = f - LET
-    return max(0.0, Z1 - (Z0 - Z1) * 1.4 / LET * t - 0.5 * G * t * t)
+    return max(0.0, Z1 - (Z0 - Z1) * 1.3 / (LET - ROPE0) * t - 0.5 * G * t * t)
 
 
 def on_rope(z, k=1.0):
@@ -41,7 +105,7 @@ def on_rope(z, k=1.0):
     P.update(arm("R", 150, 14, 0, 24, 0))
     P.update(arm("L", 40, 62, 0, 50, -10))
     P["spine"], P["chest"] = (-6, 0, 4), (-4, 0, 2)
-    return look(hands(P, "grip"), nod=-6, side=8)
+    return look(hands(P, "grip"), nod=10, side=8)
 
 
 def fall_(f):
@@ -59,248 +123,223 @@ def fall_(f):
 
 def crouch(f):
     """Down on the bricks: knees deep, the right arm back for balance (clear of the rope), the flare out."""
-    sink = kf([(LAND, 0.0), (LAND + 4, 1.0), (LAND + 9, 0.92)], f)
+    sink = kf([(LAND, 0.0), (LAND + 4, 1.0), (LAND + 8, 0.9), (TURN0 + 2, 0.25)], f)
     P = stand(dr, DOWN_AT, 0.0, wide=1.6, step=-0.1)
     P["hip_z"] = -0.46 * sink
     P["spine"], P["chest"] = (24 * sink, 0, 0), (8 * sink, 0, 0)
     P.update(arm("R", -34, 26, 0, 22, 0)); P.update(arm("L", *OUT))
-    return look(hands(P, FLARE_R), nod=-22 * sink, side=kf([(LAND + 3, 0), (LAND + 10, 20)], f))
+    return look(hands(P, FLARE_R), nod=-22 * sink, side=kf([(LAND + 3, 0), (LAND + 10, 30)], f))
 
 
-def rise(f):
-    P = stand(dr, DOWN_AT, 0.0, wide=1.5, step=-0.1)
-    P.update(arm("R", -10, 14, 0, 26, 0)); P.update(arm("L", *OUT))
-    P["spine"] = (4, 0, 0)
-    return look(hands(P, FLARE_L), nod=-4, side=20)
-
-
-HELD = (28, 80, -60, 30, 0)  # the flare upright like a torch, at arm's length beside him: well away from his hair
-
-
-def out(f):
-    """Out from behind the rope into the light, looking up and round at the place."""
-    w = walk(dr, [(WALK0, DOWN_AT), ((WALK0 + WALK1) / 2, (-0.18, 3.1)), (WALK1, SPOT)], f, stride=0.42)
-    P = {**w, **walk_body(w, amp=12, lean=4)}
-    P.update(armseq([(WALK0, OUT), (WALK1 - 12, OUT), (WALK1 + 3, HELD), (WALK1 + 13, (22, 94, -60, 30, 0)), (WALK1 + 26, (36, 74, -60, 30, 0)), (TURN0 + 2, HELD)], f, "L"))
-    P.update(armseq([(WALK1 - 6, (8 - 10 * w.get("swing", 0), 12, 0, 22, 0)), (WALK1 + 8, (14, 26, 0, 52, -20))], f, "R"))
-    P["spine"] = (kf([(WALK1 - 8, 4), (WALK1 + 6, -6)], f), 0, kf([(WALK1, 0), (WALK1 + 12, -5), (WALK1 + 27, 5)], f))
-    side = kf([(WALK0, 20), (WALK0 + 14, -26), (WALK1 - 8, -26), (WALK1 + 8, -52), (WALK1 + 14, -52), (WALK1 + 27, 14), (TURN0 - 2, 14)], f)
-    return look(hands(P, FLARE_L), nod=kf([(WALK0, -4), (WALK1, -10), (WALK1 + 8, -20), (WALK1 + 18, -24), (WALK1 + 30, -12)], f), side=side)
-
-
-def round_(f):
-    """Round to the corridor; the flare goes out in front of him, at them, and he leans back from what he sees."""
-    P = turn(dr, SPOT, 30.0, 184.0, TURN0, TURN1, f)
-    P.update(armseq([(TURN0, HELD), (TURN1 - 2, (92, 26, 0, 24, -10)), (TURN1 + 14, (96, 30, 0, 18, -10)), (A1 - 40, (88, 16, 0, 26, -10))], f, "L"))
-    P.update(armseq([(TURN0, (8, 12, 0, 18, 0)), (TURN1 + 4, (4, 24, 0, 40, 0))], f, "R"))
-    P["spine"] = (kf([(TURN1, 2), (TURN1 + 10, -5)], f), 0, 0)
-    return look(hands(P, FLARE_R), nod=-2, side=kf([(TURN0, 34), (TURN1 - 4, 0)], f))
+def a_round(f):
+    """Round to the corridor in three steps; the flare goes out in front of him, and he leans back from what it shows him."""
+    P = pace(dr, DOWN_AT, FRONT, (0.0, 184.0), TURN0, TURN1, 3, f, lift=0.09)
+    P.update(armseq([(TURN0, OUT), (SHOWN - 8, (54, 60, 0, 40, 0)), (SHOWN, (96, 24, 0, 18, -10)), (A1, (90, 16, 0, 26, -10))], f, "L"))
+    P.update(armseq([(TURN0, (-10, 20, 0, 24, 0)), (SHOWN + 3, (8, 30, 0, 44, -20))], f, "R"))
+    P["spine"] = (kf([(TURN1, 4), (SHOWN, 2), (SHOWN + 9, -8)], f), 0, 0)
+    return look(hands(P, FLARE_R), nod=kf([(SHOWN, 0), (SHOWN + 8, -5)], f), side=kf([(TURN0, 30), (TURN1, 0)], f))
 
 
 def pose_a(f):
-    return acts(f, [(-99, lambda f: on_rope(height(f)), 0), (LET, fall_, 4), (LAND, crouch, 3), (UP0, rise, 12), (WALK0, out, 8), (TURN0, round_, 8)])
+    return acts(f, [(-99, a_step, 0), (SHUT, a_flinch, 4), (CLICK + 11, a_lean, 6), (PUSH0 - 9, a_push, 7),
+                    (ROPE0, lambda f: on_rope(height(f)), 0), (LET, fall_, 4), (LAND, crouch, 3), (TURN0, a_round, 7)])
 
 
-# ================================================================== c: the crossbow
-STEP0, STEP1 = c["fire"] + 1, c["fire"] + 11      # his boot goes to the stone, and it gives
-TRIG = c["gets"] + 9                              # the trigger drops
-SNAP = c["rotted"] - 2                            # the bow comes apart
-DROP = SNAP + 7                                   # the bolt slides out of it
-GO = c["bet"] - 2                                 # he walks on
-CX = 0.12
-STOP = (CX, 2.12)
+# ================================================================== c: the old story, then the crossbow for real
+PORTS = c["rigged"] - 2                 # little doors all along the walls snap open
+SHOTS_ = [c["shoot"] - 1, c["shoot"] + 10]  # the first two bolts cross the corridor: he ducks one, jumps the other
+WALL = c["shoot"] + 21                  # he is flat against the left bank
+THUNK = [WALL + 1 + 3 * k for k in range(6)]  # and the rest go in all round him
+VA, VB, VW = (0.18, 3.35), (0.12, 2.75), (-1.31, 2.55)
+NOW = c["bows"] - 1                     # back to what really happens
+JAM = NOW + 17                         # it tries to fire: a clack, and nothing comes out
+SNAP = c["rotted"] - 1                  # he pokes it, and one half of the bow breaks
+DROP = c["falls"] - 1                   # and all of it comes down
+GRIN = c["fine"] - 9
+GO = c["runs"] - 24                     # and he is off
+RUN0 = GO + 13
 
 
-def c_walk(f):
-    w = walk(dr, [(C0 - 30, (0.3, 5.0)), (STEP0 - 4, STOP)], f, stride=0.46)
-    P = {**w, **walk_body(w, amp=14, lean=5)}
+def v_walk(f):
+    w = walk(dr, [(C0 - 8, VA), (PORTS - 6, VB)], f, stride=0.4)
+    P = {**w, **walk_body(w, amp=12, lean=4)}
     P.update(arm("L", OUT[0] + 5 * w.get("swing", 0), OUT[1], 0, OUT[3], 0))
-    return look(hands(P, FLARE_L), nod=4, side=16 * math.sin((f - C0) * 0.045))
+    return look(hands(P, FLARE_L), nod=2, side=kf([(C0, 10), (C0 + 14, -30), (PORTS - 6, 24), (PORTS + 4, 24), (PORTS + 9, -34), (PORTS + 13, 0)], f))
 
 
-def on_stone(f):
-    """One boot on the stone that gave (it stays there), the weight half on it."""
-    u = ease(clamp((f - STEP0) / (STEP1 - STEP0)))
-    P = stand(dr, (STOP[0], STOP[1] - 0.2 * u), 0.0, wide=1.1)
-    base = stand(dr, STOP, 0.0, wide=1.1)["feet"]
-    sunk = kf([(STEP1, 0.037), (STEP1 + 3, 0.0, strike)], f)
-    x, y, z, yaw = base["R"]
-    P["feet"] = {"L": base["L"], "R": (lerp(x, tomb.PLATE[0], u), lerp(y, tomb.PLATE[1] + 0.05, u), z + 0.09 * math.sin(math.pi * u) + sunk * u, yaw)}
-    P["hip_z"] = -0.035 * u
-    return P
+def v_duck(f):
+    """Right down under the first one."""
+    k = kf([(SHOTS_[0] - 7, 0), (SHOTS_[0] - 1, 1), (SHOTS_[0] + 4, 0.95), (SHOTS_[0] + 8, 0.5)], f)
+    P = stand(dr, VB, 0.0, wide=1.45)
+    P["hip_z"] = -0.52 * k
+    P["spine"], P["chest"] = (30 * k, 0, 0), (16 * k, 0, 0)
+    P.update(arm("L", 40, 84, 0, 30, 0)); P.update(arm("R", 118 * k + 10, 20, -40, 96, 0))
+    return look(hands(P, FLARE_R), nod=14 * k)
 
 
-def c_step(f):
+def v_hop(f):
+    """Up over the second, both knees to his chest."""
+    k = math.sin(math.pi * clamp((f - SHOTS_[1] + 6) / 13))
+    z = 0.44 * k
+    P = stand(dr, VB, 0.0, wide=1.5)
+    x, y, _, yaw = P["root"][:4]
+    P["root"] = (x, y, z, yaw)
+    for s in "LR":
+        fx, fy, fz, fyaw = P["feet"][s][:4]
+        P["feet"][s] = (fx, fy - 0.12 * k, fz + z + 0.26 * k, fyaw, 26 * k)
+    P["hip_z"] = -0.1 * k - 0.14 * (1 - k)
+    P["spine"] = (18 * k, 0, 0)
+    P.update(arm("L", 30, 100, 0, 30, 0)); P.update(arm("R", 24, 100, 0, 30, -20))
+    return look(hands(P, FLARE_R), nod=16)
+
+
+def v_wall(f):
+    """Flat against the bank with his arms up, and he looks at every one that goes in."""
+    u = ease(clamp((f - WALL + 7) / 7))
+    P = stand(dr, (lerp(VB[0], VW[0], u), lerp(VB[1], VW[1], u)), lerp(0.0, 90.0, u), wide=1.0 + 0.75 * u)
+    P["hip_z"] = -0.12 * u
+    j = max(pulse(f, t + 1, 1, 1, 3) for t in THUNK)
+    P["spine"], P["chest"] = (-5 * u, 0, 0), (-3 * u, 0, 0)
+    P.update(arm("L", 4, 96, 0, 34 + 8 * j, 0)); P.update(arm("R", 4, 96, 0, 34 + 8 * j, 0))
+    return look(hands(P, FLARE_R), nod=-5 * j, side=kf([(THUNK[0], 0), (THUNK[0] + 3, 40), (THUNK[2], -40), (THUNK[3] + 1, 36), (THUNK[4] + 2, -34), (THUNK[5] + 3, 0)], f))
+
+
+def c_cower(f):
+    """Still on the stone, folded up small, waiting for it. A clack: nothing. One eye. He leans in and pokes it: it breaks."""
     P = on_stone(f)
-    P.update(arm("L", *OUT)); P.update(armseq([(STEP1, (4, 12, 0, 18, 0)), (STEP1 + 7, (22, 40, 0, 40, -30))], f, "R"))
-    return look(hands(P, FLARE_R if f > STEP1 else FLARE_L), nod=kf([(STEP0, 6), (STEP1 + 4, 6), (STEP1 + 11, 26), (STEP1 + 22, 26), (STEP1 + 29, 0)], f),
-                side=kf([(STEP1 + 20, 0), (STEP1 + 29, -62)], f))
+    k = kf([(NOW, 1), (c["dug"] + 8, 1), (c["dug"] + 18, 0.6), (SNAP - 17, 0.5), (SNAP - 5, 0.1), (SNAP, 0.1), (SNAP + 5, 1.0), (SNAP + 17, 0.9), (SNAP + 27, 0.35), (DROP + 2, 0.35)], f) + 0.3 * pulse(f, JAM + 1, 2, 1, 7) + 0.02 * math.sin(f * 1.7)
+    P["hip_z"], P["hip_x"] = -0.06 - 0.08 * k, 0.07 * k
+    P["spine"], P["chest"] = (-4 * k, -4 * k, 17 * k), (-2 * k, -4 * k, 9 * k)
+    P.update(arm("R", 34 + 26 * k, 52, 0, 104, -30)); P.update(arm("L", OUT[0] + 14 * k, 84, 0, 30, 0))
+    peek = kf([(c["dug"] + 8, 0), (c["dug"] + 18, 1), (SNAP - 1, 1), (SNAP + 4, 0), (SNAP + 17, 0), (SNAP + 27, 1)], f)
+    return look(hands(P, {"L": "grip", "R": "point"} if SNAP - 12 < f < SNAP + 4 else FLARE_R), nod=-9 * k - 2 * peek, side=lerp(-14, -46, peek), tilt=-10 * k)
 
 
-def c_flinch(f):
-    """The trigger drops: he throws his free arm up in front of his face and folds away from it."""
+def c_watch(f):
+    """All of it falls off the wall; his eyes go down with it. He looks at it lying there."""
     P = on_stone(f)
-    k = kf([(TRIG + 2, 0), (TRIG + 9, 1), (TRIG + 24, 1), (TRIG + 34, 0.45), (SNAP - 3, 0.4), (SNAP + 3, 0.9)], f)
-    P["hip_z"] = -0.05 - 0.14 * k
-    P["spine"], P["chest"] = (12 * k, -14 * k, 14 * k), (8 * k, -8 * k, 8 * k)
-    P.update(armseq([(TRIG + 2, (22, 40, 0, 40, -30)), (TRIG + 9, (88, 34, 0, 96, 0)), (TRIG + 24, (88, 34, 0, 96, 0)), (TRIG + 34, (58, 44, 0, 84, 0))], f, "R"))
-    P.update(armseq([(TRIG + 2, OUT), (TRIG + 9, (46, 84, 0, 30, 0))], f, "L"))
-    return look(hands(P, FLARE_R), nod=14 * k, side=kf([(TRIG + 2, -62), (TRIG + 9, 24), (TRIG + 25, 24), (TRIG + 35, -48)], f))
+    k = kf([(DROP, 0.35), (DROP + 7, 0.0)], f)
+    P["hip_z"] = -0.05 - 0.06 * k
+    P["spine"] = (kf([(DROP, 4), (DROP + 12, 9), (GRIN - 8, 9), (GRIN, -4)], f), -8 * k, 6 * k)
+    P.update(arm("L", *OUT)); P.update(armseq([(DROP, (50, 36, 0, 96, 0)), (DROP + 12, (18, 30, 0, 50, -10)), (GRIN - 6, (18, 30, 0, 50, -10))], f, "R"))
+    return look(hands(P, FLARE_R), nod=kf([(DROP, 6), (DROP + 4, 4), (DROP + 15, 34), (GRIN - 9, 34), (GRIN, -8)], f), side=kf([(DROP, -46), (DROP + 15, -30), (GRIN - 9, -26), (GRIN, 0)], f), tilt=kf([(DROP + 16, 0), (DROP + 24, 10), (GRIN - 6, 10), (GRIN + 3, -7)], f))
 
 
-def c_look(f):
-    """He straightens, looks down at the bolt by his boot, and up again, very pleased."""
+def c_fine(f):
+    """Nothing to it: he straightens up, flicks the dust off his shoulder."""
     P = on_stone(f)
-    P.update(arm("L", *OUT))
-    P.update(armseq([(SNAP + 2, (58, 44, 0, 84, 0)), (SNAP + 18, (6, 18, 0, 30, 0)), (c["bet"] - 16, (6, 18, 0, 30, 0)), (c["bet"] - 8, (24, 40, 0, 96, 0))], f, "R"))
-    return look(hands(P, FLARE_L if f < c["bet"] - 16 else FLARE_R), nod=kf([(SNAP + 4, 6), (DROP + 10, 34), (DROP + 26, 34), (DROP + 34, -6)], f),
-                side=kf([(SNAP, -48), (DROP + 10, -30), (DROP + 26, -30), (DROP + 34, 6)], f), tilt=kf([(DROP + 28, 0), (DROP + 36, 8)], f))
+    j = pulse(f, GRIN + 12, 3, 0, 3) + pulse(f, GRIN + 19, 3, 0, 3)
+    P["hip_z"], P["spine"], P["chest"] = -0.03, (-5, 0, -3), (-4, 0, 0)
+    P.update(arm("L", OUT[0], 70, 0, 40, 0)); P.update(armseq([(GRIN - 4, (18, 30, 0, 50, -10)), (GRIN + 8, (62, -14, -30, 104, 0)), (GRIN + 21, (62, -14, -30, 104, 0)), (GRIN + 29, (20, 24, 0, 40, 0))], f, "R"))
+    return look(hands(P, FLARE_R), nod=-7 + 4 * j, side=kf([(GRIN, 0), (GRIN + 9, 26), (GRIN + 20, 26), (GRIN + 25, 8)], f), tilt=-6)
 
 
-def c_go(f):
-    w = walk(dr, [(GO, (CX, STOP[1] - 0.2)), (GO + 60, (0.25, -0.9))], f, stride=0.5)
-    P = {**w, **walk_body(w, amp=20, lean=6)}
-    P.update(arm("L", *OUT))
-    return look(hands(P, FLARE_L), nod=-2, side=4)
+def c_turn(f):
+    """Round, and low, and away."""
+    P = pace(dr, (STOP[0], STOP[1] - 0.2), (0.02, 2.6), (0.0, 180.0), GO, RUN0, 3, f, lift=0.12)
+    k = kf([(GO, 0), (GO + 8, 1)], f)
+    P["hip_z"] = -0.13 * k
+    P["spine"], P["chest"] = (18 * k, 0, 0), (5 * k, 0, 0)
+    P.update(arm("L", 34, 62, 0, 50, 0)); P.update(arm("R", lerp(20, -40, k), 14, 0, 84))
+    return look(hands(P, {"L": "grip", "R": "fist"}), nod=-10 * k)
+
+
+c_y = lambda f: runner(f, 2.6, RUN0, 0.15)
+def c_run(f):
+    y = c_y(f)
+    return flare_run(dr, (0.02, y), 180.0, y - 2.6, side=kf([(RUN0 + 6, 0), (RUN0 + 14, 26), (RUN0 + 24, -20), (RUN0 + 32, 0)], f))
 
 
 def pose_c(f):
-    return acts(f, [(-99, c_walk, 0), (STEP0 - 4, c_step, 5), (TRIG, c_flinch, 3), (SNAP - 1, c_look, 14), (GO, c_go, 8)])
+    return acts(f, [(-99, v_walk, 0), (SHOTS_[0] - 7, v_duck, 5), (SHOTS_[1] - 6, v_hop, 4), (WALL - 7, v_wall, 5),
+                    (NOW, c_cower, 0), (DROP, c_watch, 5), (GRIN - 2, c_fine, 9), (GO, c_turn, 6), (RUN0, c_run, 6)])
 
 
-# ================================================================== h: careful, and the way out
-BACK0, BACK1 = H0 - 6, c["shambhala"] - 6          # he tiptoes backward
-P0, P1 = (-0.55, 4.4), (0.35, 6.12)                # from here into the soldier behind him
-P2 = (0.0, 5.93)                                  # a step aside as he turns round to it, so we see them go
-BUMP = BACK1 + 3
-TIP0 = BUMP + 4                                   # it starts to go
-ROOF = c["head"] - 4                              # the roof comes down
-RUN0, RUN1 = ROOF - 6, ROOF + 18
-DUCK = (0.2, 4.15)
-EMERGE0, EMERGE1 = c["alive"] - 16, c["alive"] + 14
-FREE = (0.12, 2.75)                               # where he stands and coughs
-COUGH = [c["coughing"] - 2, c["coughing"] + 10, c["coughing"] + 25]
-SHOW = c["hands"] - 6                             # his empty hands
-LEAVE, GRAB = c["wins"] - 12, c["wins"] + 2       # to the rope
-FLARE_OUT = ROOF - 5                              # the flare is knocked out of his hand
-cough = lambda f: max(pulse(f, t, 2, 1, 7) for t in COUGH)
-
-
-def h_tiptoe(f):
-    w = pace(dr, P0, P1, (8.0, 0.0), BACK0, BACK1, 8, f, lift=0.13, wide=0.95, toes=16)
-    sw = w["swing"]
-    P = {**w, "spine": (7, -4 * sw, 6 * sw), "chest": (3, -4 * sw, 0)}
-    P.update(arm("L", 24, 60 + 9 * sw, 0, 44, -20)); P.update(arm("R", 24, 58 - 9 * sw, 0, 44, -30))
-    return look(hands(P, FLARE_R), nod=6, side=kf([(c["careful"] - 30, 0), (c["careful"] - 18, 34), (c["careful"] + 2, 34), (c["careful"] + 16, -22), (c["careful"] + 34, -22), (BACK1 - 6, 0)], f))
-
-
-def h_bump(f):
-    """His back meets something. He goes stiff."""
-    k = kf([(BUMP, 0), (BUMP + 3, 1)], f)
-    P = stand(dr, P1, 0.0, wide=0.95)
-    P["spine"], P["chest"] = (7 - 12 * k, 0, 0), (3 - 8 * k, 0, 0)
-    P.update(arm("L", 30, 54, 0, 52, -20)); P.update(arm("R", 30, 52, 0, 52, -40))
-    return look(hands(P, FLARE_R), nod=-6 * k)
-
-
-def h_reach(f):
-    """Round to it, too late: his free hand goes after it."""
-    a, b = TIP0 + 6, TIP0 + 20
-    k = ease(clamp((f - a) / 14))
-    P = turn(dr, (lerp(P1[0], P2[0], k), lerp(P1[1], P2[1], k)), 0.0, -160.0, a, b, f)
-    P.update(armseq([(a, (30, 54, 0, 52, -20)), (a + 5, (100, 40, 0, 60, 0)), (b + 2, (128, 26, 0, 44, 0))], f, "L"))
-    P.update(armseq([(a, (30, 52, 0, 52, -40)), (b - 3, (14, 14, 0, 100, -30)), (b + 7, (86, 10, 0, 12, -30))], f, "R"))
-    P["spine"] = (kf([(b - 6, 0), (b + 2, 12), (b + 14, 12), (b + 20, -8)], f), 0, 0)
-    return look(hands(P, FLARE_R), nod=kf([(b + 14, 4), (b + 22, -34)], f), side=kf([(a - 6, 0), (a + 2, -50), (b, 0)], f))
-
-
-def cover(P):
-    """Both arms over his head."""
-    P.update(arm("L", 130, 30, -50, 60, 0)); P.update(arm("R", 130, 30, -50, 60, 0))
-    P["spine"], P["chest"] = (22, 0, 0), (10, 0, 0)
-    return look(hands(P, "relax"), nod=24)
+# ================================================================== h: with the roof behind him
+HRUN = c["roof"] + 2                    # he comes out of the dark, running
+HV = 0.158
+H_Y0, H_Y1 = 11.4, 3.7
+h_y = lambda f: H_Y0 - runner(f, 0.0, HRUN, HV, up=3.0)
+STOPS = next(f for f in range(HRUN, H1) if h_y(f) <= H_Y1 + 0.75)  # he brakes: out from under it
+HSTAND = STOPS + 9
+PEBBLE = c["shambhala"] - 2             # one small stone on his head
+UPLOOK = PEBBLE + 4
+BURY = c["down"] - 3                    # and then all the rest
+SPOT_H = (0.05, H_Y1)
 
 
 def h_run(f):
-    """Round on his first step, and out from under it."""
-    P = pace(dr, P2, DUCK, lambda t: lerp(-160.0, 0.0, ease(clamp(t / 0.4))), RUN0, RUN1, 5, f, lift=0.12)
-    P["hip_z"] = -0.12
-    return cover(P)
+    y = h_y(f)
+    return flare_run(dr, (SPOT_H[0], y), 0.0, H_Y0 - y, side=kf([(HRUN + 14, 0), (HRUN + 21, 58), (HRUN + 27, 58), (HRUN + 34, 0)], f), nod=-13, k=1.05)
 
 
-def h_duck(f):
-    P = stand(dr, DUCK, 0.0, wide=1.5, step=-0.12)
-    P["hip_z"] = kf([(RUN1, -0.12), (RUN1 + 7, -0.44), (EMERGE0 - 8, -0.44), (EMERGE0, -0.1)], f)
-    return cover(P)
+def h_skid(f):
+    u = clamp((f - STOPS) / (HSTAND - STOPS))
+    P = skid(dr, (SPOT_H[0], lerp(H_Y1 + 0.75, H_Y1, 1 - (1 - u) ** 2)), 0.0, 1 - ease(clamp((u - 0.35) / 0.65)))
+    P.update(arm("L", 30, 78, 0, 40, 0))
+    return hands(P, FLARE_R)
 
 
-def h_emerge(f):
-    """Out of the dust, unsteady, one arm feeling the way."""
-    w = pace(dr, DUCK, FREE, 0.0, EMERGE0, EMERGE1, 5, f, lift=0.06, wide=1.25)
-    sw = w["swing"]
-    P = {**w, "spine": (18, 0, 9 * sw), "chest": (8, 0, 4 * sw)}
-    P.update(arm("L", 20, 34, 0, 40, 0)); P.update(armseq([(EMERGE0, (96, 20, 0, 50, 0)), (EMERGE1 - 6, (70, 20, 0, 40, -20))], f, "R"))
-    return look(hands(P, "open"), nod=12, side=10 * sw)
+def h_phew(f):
+    """Made it: one big breath out, and a grin at us."""
+    k = 0.45 * pulse(f, HSTAND - 1, 3, 1, 4)
+    P = stand(dr, SPOT_H, 0.0, wide=1.35)
+    b = 3 * math.sin((f - HSTAND) * 0.55)
+    P["hip_z"] = -0.1 * k
+    P["spine"], P["chest"] = (26 * k + b * k - 3 * (1 - k), 0, 0), (12 * k, 0, 0)
+    P.update(arm("L", 30, 74, 0, 40, 0)); P.update(arm("R", 32 * k + 6, 14, 0, 18 + 10 * (1 - k), 0))
+    return look(hands(P, FLARE_L), nod=-20 * k + 2, side=0, tilt=-5 * (1 - k))
 
 
-def h_cough(f):
-    """Bent over, a hand on his knee, a fist at his mouth; every cough goes through his whole back."""
-    j = cough(f)
-    P = stand(dr, FREE, 0.0, wide=1.35, step=-0.06)
-    P["hip_z"] = -0.1 - 0.03 * j
-    P["spine"], P["chest"] = (27 + 9 * j, 0, 0), (14 + 7 * j, 0, 0)
-    P.update(arm("L", 34, 12, 0, 16, 0)); P.update(arm("R", 58, -4, 0, 128, 0))
-    return look(hands(P, {"L": "relax", "R": "fist"}), nod=2 + 16 * j)
+def h_look(f):
+    """Tock. Something small on his head; he goes stiff; his eyes, then his whole head, go up to it."""
+    j = pulse(f, PEBBLE + 1, 1, 2, 4)
+    k = ease(clamp((f - UPLOOK) / 7))
+    P = stand(dr, SPOT_H, 0.0, wide=1.35)
+    P["hip_z"] = -0.05 * j - 0.03
+    P["spine"], P["chest"] = (-3 - 4 * k + 5 * j, 0, 0), (-2 - 2 * k, 0, 0)
+    P.update(arm("L", 30, 74, 0, 40, 0)); P.update(arm("R", 6 + 10 * k, 18, 0, 30, -20 * k))
+    return look(hands(P, FLARE_R), nod=8 * j - 25 * k, tilt=-5 * (1 - k))
 
 
-def h_empty(f):
-    """He opens both hands and looks: nothing. A shrug."""
-    P = stand(dr, FREE, 0.0, wide=1.2, step=-0.06)
-    k = pulse(f, SHOW + 32, 5, 8, 8)
-    a = (kf([(SHOW, 10), (SHOW + 10, 22), (SHOW + 32, 22), (SHOW + 38, 16)], f), kf([(SHOW + 10, 14), (SHOW + 32, 14), (SHOW + 38, 34)], f), 0, 74 + 14 * k, 50)
-    P.update(arm("L", *a)); P.update(arm("R", *a))
-    P["chest"] = (-5 * k, 0, 0)
-    return look(hands(P, "open"), nod=kf([(SHOW, 14), (SHOW + 8, 26), (SHOW + 28, 26), (SHOW + 36, -4)], f), side=kf([(SHOW + 6, 0), (SHOW + 12, 24), (SHOW + 18, 24), (SHOW + 25, -24), (SHOW + 30, -24), (SHOW + 36, 0)], f), tilt=8 * k)
-
-
-def h_leave(f):
-    """A look back at them, and to the rope."""
-    P = pace(dr, FREE, AT, 0.0, LEAVE, GRAB, 3, f, lift=0.1)
-    P["spine"] = (4, 0, 0)
-    P.update(armseq([(LEAVE, (34, 34, 0, 80, 20)), (GRAB, (150, 2, 0, 30, 0))], f, "R")); P.update(armseq([(LEAVE, (34, 34, 0, 80, 20)), (GRAB + 2, (66, 0, 0, 60, 0))], f, "L"))
-    return look(hands(P, "grip"), nod=-10, side=kf([(LEAVE, 0), (LEAVE + 6, 40), (GRAB, 0)], f))
-
-
-climb_z = lambda f: kf([(GRAB, 0.0), (GRAB + 11, 0.6), (GRAB + 15, 0.62), (GRAB + 24, 1.1), (H1, Z0)], f)
-
-
-def h_climb(f):
-    P = on_rope(climb_z(f), kf([(GRAB, 0.2), (GRAB + 9, 1.8), (GRAB + 15, 0.4), (GRAB + 22, 1.6), (H1, 1.0)], f))
-    P.update(armseq([(GRAB, (70, 10, 0, 60, 0)), (H1 - 10, (70, 10, 0, 60, 0)), (H1, (40, 62, 0, 50, -10))], f, "L"))  # (the last frame is the first)
-    return P
+def h_buried(f):
+    """Both arms over his head, and down he goes under it."""
+    k = kf([(BURY - 5, 0), (BURY + 2, 0.5), (BURY + 10, 1)], f)
+    P = stand(dr, SPOT_H, 0.0, wide=1.6, step=-0.1)
+    P["hip_z"] = -0.5 * k
+    P["spine"], P["chest"] = (34 * k, 0, 0), (16 * k, 0, 0)
+    P.update(arm("L", 24, 124, 0, 46, 0)); P.update(arm("R", 132, 30, -50, 66, 0))
+    return look(hands(P, FLARE_L), nod=22 * k)
 
 
 def pose_h(f):
-    return acts(f, [(-99, h_tiptoe, 0), (BUMP - 2, h_bump, 4), (TIP0 + 6, h_reach, 5), (RUN0, h_run, 6), (RUN1, h_duck, 5), (EMERGE0, h_emerge, 8), (EMERGE1 + 2, h_cough, 9), (SHOW - 4, h_empty, 11), (LEAVE, h_leave, 7), (GRAB, h_climb, 5)])
+    return acts(f, [(-99, h_run, 0), (STOPS, h_skid, 5), (HSTAND - 2, h_phew, 7), (PEBBLE, h_look, 3), (BURY - 4, h_buried, 5)])
 
 
 # ------------------------------------------------------------------ all of it
 def drake_pose(f):
     if f < C0 - 60:
-        return breathe(pose_a(f), f, 0.0, 0.0 if f < UP0 else 1.0)
+        return breathe(pose_a(f), f, 0.0, 0.0 if f < 30 or ROPE0 <= f < LAND + 8 else 1.0)
     if f < H0 - 60:
-        return breathe(pose_c(f), f)
-    return breathe(pose_h(f), f, 0.0, 0.0 if f > GRAB else 1.0)
+        return breathe(pose_c(f), f, 0.0, 0.0 if f > GO or SHOTS_[0] - 8 < f < NOW else 1.0)
+    return breathe(pose_h(f), f, 0.0, 0.0 if f < HSTAND else 1.0)
 
 
 def drake_face(f):
     if f < C0 - 60:
-        dr.act(f, mood=step([(0, "neutral"), (LET, "wide"), (WALK0 + 4, "smirk"), (TURN0, "neutral")], f), blink=blinks(f, 3), gaze=kf([(WALK0, (0, 0)), (WALK1, (-0.6, 0.6)), (WALK1 + 9, (1, 0.4)), (TURN0, (0, 0))], f))
+        dr.act(f, mood=step([(-9, "neutral"), (4, "wide"), (PUSH0 - 8, "neutral"), (SNAPB, "wide"), (ROPE0, "neutral"), (LAND + 5, "smirk"), (SHOWN, "wide")], f),
+               mouth=step([(-9, "smile"), (4, "o"), (15, "line"), (SHUT + 2, "open"), (BOW1 - 4, "line"), (CLICK, "grit"), (PUSH0 - 8, "line"), (PUSH0 + 4, "smirk"), (SNAPB, "grit"), (ROPE0, "open"), (LAND + 5, "smirk"), (SHOWN, "o")], f),
+               blink=max(pulse(f, 19, 2, 0, 2), pulse(f, CLICK + 40, 2, 0, 2), pulse(f, SNAPB + 1, 1, 0, 2), pulse(f, LAND + 6, 2, 1, 3)),
+               gaze=kf([(3, (0, 0)), (6, (0, -1)), (14, (0, -1)), (18, (-1.5, 0)), (CLICK, (-1.4, 0)), (CLICK + 14, (-1.0, 0)), (CLICK + 23, (-1.6, 0)), (CLICK + 44, (-0.4, 0)), (PUSH0 - 4, (-0.9, -0.3)), (SNAPB, (-0.9, -0.3)), (SNAPB + 3, (-1.1, 0)), (ROPE0, (0, 0))], f),
+               brow=kf([(PUSH0 - 8, 0), (PUSH0, 1.0), (SNAPB, 0)], f))
     elif f < H0 - 60:
-        shut = kf([(TRIG + 3, 0), (TRIG + 6, 1), (TRIG + 24, 1), (TRIG + 29, 0)], f)
-        dr.act(f, mood=step([(0, "neutral"), (STEP1 + 1, "wide"), (c["bet"] - 22, "smirk")], f), mouth=step([(0, None), (STEP1 + 1, "line"), (TRIG + 2, "grit"), (SNAP + 2, "open"), (DROP + 24, None)], f),
-               blink=max(shut, blinks(f, 5) if f < STEP0 or f > DROP + 20 else 0.0), gaze=kf([(STEP1 + 12, (0, 0)), (STEP1 + 16, (-1.6, 0)), (TRIG + 3, (-1.6, 0)), (TRIG + 30, (-1.2, 0)), (SNAP + 6, (-0.6, -0.6)), (DROP + 26, (0, -0.4)), (DROP + 32, (0, 0))], f))
+        shut = kf([(NOW, 1), (c["dug"] + 9, 1), (c["dug"] + 15, 0.45), (SNAP - 1, 0.45), (SNAP + 2, 1), (SNAP + 18, 1), (SNAP + 24, 0.0)], f) if f >= NOW else 0.0
+        dr.act(f, mood=step([(0, "smirk"), (PORTS + 2, "wide"), (NOW, "neutral"), (SNAP + 20, "wide"), (GRIN - 6, "smirk"), (GRIN + 3, "happy"), (RUN0, "happy")], f),
+               mouth=step([(0, "line"), (PORTS + 2, "o"), (SHOTS_[0] - 5, "grit"), (WALL + 3, "open"), (NOW, "grit"), (SNAP + 20, "o"), (DROP + 9, "line"), (GRIN - 6, "smirk"), (GRIN + 3, "smile"), (RUN0 + 4, "open")], f),
+               blink=max(shut, pulse(f, DROP + 26, 2, 0, 2), pulse(f, GRIN + 14, 2, 1, 2)),
+               gaze=kf([(PORTS, (0, 0)), (PORTS + 5, (1.4, 0)), (PORTS + 9, (-1.4, 0)), (SHOTS_[0], (0, 0)), (NOW + 1, (0, 0)), (SNAP + 18, (-1.4, 0)), (DROP, (-1.4, 0)), (DROP + 10, (-0.8, -0.8)), (GRIN - 10, (-0.6, -0.8)), (GRIN, (0, 0))], f))
     else:
-        mouths = [(0, "grit"), (BUMP, "line"), (TIP0 + 8, "open"), (RUN0 + 2, "grit"), (EMERGE0, "open"), (EMERGE1, "line")] + [v for t in COUGH for v in ((t, "open"), (t + 7, "line"))] + [(SHOW, "frown"), (LEAVE, "line")]
-        dr.act(f, mood=step([(0, "neutral"), (BUMP, "wide"), (RUN0 + 2, "angry"), (EMERGE0, "sad"), (LEAVE, "neutral")], f), mouth=step(mouths, f),
-               blink=max(cough(f), blinks(f, 8) if f < BUMP or f > SHOW else 0.0), gaze=kf([(BUMP, (0, 0)), (BUMP + 3, (0, 0)), (BUMP + 7, (-1.4, 0.2)), (TIP0 + 14, (0, 0))], f))
+        dr.act(f, mood=step([(0, "wide"), (HSTAND + 2, "happy"), (PEBBLE + 1, "wide"), (BURY - 2, "angry")], f),
+               mouth=step([(0, "open"), (STOPS, "grit"), (HSTAND - 1, "o"), (HSTAND + 4, "smile"), (PEBBLE + 1, "line"), (UPLOOK + 5, "o"), (BURY - 3, "grit")], f),
+               blink=max(pulse(f, HSTAND, 2, 2, 2), pulse(f, PEBBLE + 1, 1, 1, 2), kf([(BURY - 2, 0), (BURY + 2, 1)], f)),
+               gaze=kf([(PEBBLE, (0, 0)), (PEBBLE + 5, (0, 1.4)), (BURY, (0, 0.6))], f))

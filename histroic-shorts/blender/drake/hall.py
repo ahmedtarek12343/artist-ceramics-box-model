@@ -1,7 +1,7 @@
 # The great hall of the Drake Short, in Blender axes and metres: what the oldest account says is down there, a model of the
 # whole land on its floor, its rivers and sea of mercury moving, pearls for stars in the roof, lamps burning.
-# The corridor opens (at y = 0) onto a stone ledge at z = 0; the land lies LOW below it, going away along +y. At the ledge's
-# right-hand end (x about 7) is the dais with the lacquered chest.
+# The corridor opens (at y = -2) onto a stone ledge at z = 0. At its edge (y = EDGE) the mercury runs past, a stride deep;
+# across it stands an island of stone with the lacquered chest on a dais; behind that the land goes away along +y.
 import math, random
 import bpy, bmesh
 from mathutils import Matrix, Vector, noise
@@ -10,10 +10,12 @@ import kit
 import street as ST
 from tomb import T, prism, tube, bricks
 
-LOW, MERC = -2.6, -2.62                      # the land's own zero; the level the mercury stands at
+LOW, MERC = -0.6, -0.62                      # the land's own zero; the level the mercury stands at
 EDGE = 2.0                                   # where the ledge ends
 HX, HY, HZ = 15.0, 44.0, 9.5                 # half the hall's width, how far back it goes, how high the roof is
-CHEST = Vector((7.0, 1.15, 0.16))            # the middle of the chest's foot, on the dais
+ISLE = (-1.8, 1.8, 4.3, 7.2)                 # the island: x0, x1, y0, y1 (the mercury between it and the ledge: EDGE .. 4.3)
+SHORE = 8.7                                  # where the land begins
+CHEST = Vector((0.0, 5.95, 0.16))            # the middle of the chest's foot, on the dais
 CW_, CD_, CH_ = 0.92, 0.56, 0.42             # the chest: wide, deep, high (without its lid)
 HINGE = Vector((0.0, CD_ / 2, CH_))          # the lid turns here (in the chest's axes)
 
@@ -37,7 +39,7 @@ def ground(x, y):
     for fn in (river, river2):
         cx, w = fn(y)
         near = min(near, abs(x - cx) - w - 0.07 * noise.noise(Vector((y * 1.4, x, 4))))
-    near = min(near, (y - 5.4 - 0.7 * math.sin(x * 0.5) - 0.3 * noise.noise(Vector((x * 0.9, 0, 7)))))  # the sea, under the ledge
+    near = min(near, (y - SHORE - 0.7 * math.sin(x * 0.5) - 0.3 * noise.noise(Vector((x * 0.9, 0, 7)))))  # the sea, under the ledge
     k = max(0.0, min(1.0, near / 0.8))
     return h * (k * k * (3 - 2 * k)) + 0.1 * min(1.0, near / 0.1) if near > 0 else max(-0.4, near * 1.2)
 
@@ -52,10 +54,10 @@ def materials():
     return M
 
 
-def mercury():
+def mercury(name="hl-mercury", along="y"):
     """Liquid metal: a mirror whose skin slides along (its ripples travel), with slow bright and dark bands so that it reads
     as silver in the dark, where a plain mirror has nothing to show."""
-    m = bpy.data.materials.new("hl-mercury")
+    m = bpy.data.materials.new(name)
     m.use_nodes = True
     N, L = m.node_tree.nodes, m.node_tree.links
     b = next(n for n in N if n.type == "BSDF_PRINCIPLED")
@@ -64,10 +66,10 @@ def mercury():
     g = N.new("ShaderNodeNewGeometry")
     mp = N.new("ShaderNodeMapping")
     L.new(g.outputs["Position"], mp.inputs["Vector"])
-    mp.inputs["Scale"].default_value = (1.0, 0.42, 1.0)  # long along the way it runs
+    mp.inputs["Scale"].default_value = (1.0, 0.42, 1.0) if along == "y" else (0.42, 1.0, 1.0)  # long along the way it runs
     for f in (0, 1728):
-        mp.inputs["Location"].default_value = (0.0, f * 0.017, 0.0)
-        mp.inputs["Location"].keyframe_insert("default_value", index=1, frame=f)
+        mp.inputs["Location"].default_value = (0.0, f * 0.017, 0.0) if along == "y" else (f * 0.03, 0.0, 0.0)
+        mp.inputs["Location"].keyframe_insert("default_value", index=1 if along == "y" else 0, frame=f)
     ac = m.node_tree.animation_data.action
     for fc in (ac.fcurves if hasattr(ac, "fcurves") else [c for la in ac.layers for st in la.strips for cb in st.channelbags for c in cb.fcurves]):
         for k in fc.keyframe_points:
@@ -110,9 +112,10 @@ def land(M):
             bm.faces.new((a[i], a[i + 1], b[i + 1], b[i]))
     ST.obj("ground-land", bm, M["land"], smooth=True)
     ST.bx(0, HY / 2, MERC - 0.01, 2 * HX, HY, 0.02, M["merc"], bevel=0, name="ground-mercury")
+    ST.bx(0, (EDGE + SHORE) / 2 - 0.6, MERC + 0.012, 2 * HX, SHORE - EDGE + 0.8, 0.02, mercury("hl-mercury-x", "x"), bevel=0, name="ground-mercury-near")  # the river in front of him runs across
     # its cities: little walled towns with bronze roofs, by the rivers
     g = random.Random("towns")
-    for k, y in enumerate((8.4, 11.5, 14.2, 17.6, 21.0, 25.5, 30.0)):
+    for k, y in enumerate((11.5, 14.2, 17.6, 21.0, 25.5, 30.0)):
         cx, w = river(y)
         side = 1 if k % 2 else -1
         x = cx + side * (w + 1.15)
@@ -165,7 +168,7 @@ def ledge(M):
     ST.bx(3.0, (EDGE - 2.2) / 2, LOW / 2 - 0.02, 18.4, EDGE + 2.2, -LOW + 0.04, M["stone"], bevel=0, name="floor-ledge-body")
     bricks({"brick": M["pave"]}, -5.9, 12.1, -2.0, EDGE - 0.24)
     for x in range(-6, 12, 2):  # the kerb along its edge
-        ST.bx(x + 1.0, EDGE - 0.1, 0.03, 1.97, 0.26, 0.24, M["pave"], bevel=0.025, name="floor-kerb")
+        ST.bx(x + 1.0, EDGE - 0.1, -0.10, 1.97, 0.26, 0.24, M["pave"], bevel=0.025, name="floor-kerb")
     y = -2.3
     for a, b in ((-13, -1.35), (1.35, 16)):
         ST.bx((a + b) / 2, y, 4.2, b - a, 0.7, 9, M["dark"], bevel=0, name="wall-back")
@@ -174,6 +177,18 @@ def ledge(M):
         ST.bx(sx * 1.45, y + 0.3, 1.6, 0.34, 0.34, 3.2, M["lacquer"], bevel=0.03, name="door-post")
     ST.bx(0, y + 0.3, 3.35, 3.7, 0.4, 0.4, M["lacquer"], bevel=0.03, name="door-lintel")
     ST.bx(0, y - 4.0, 1.5, 2.6, 0.4, 3.4, M["earth"], bevel=0, name="wall-corridor-end")
+
+
+def isle(M):
+    """The island: a block of stone in the mercury, paved, a kerb round it."""
+    x0, x1, y0, y1 = ISLE
+    ST.bx((x0 + x1) / 2, (y0 + y1) / 2, LOW / 2 - 0.12, x1 - x0, y1 - y0, -LOW + 0.16, M["stone"], bevel=0.02, name="floor-isle-body")
+    bricks({"brick": M["pave"]}, x0 + 0.24, x1 - 0.24, y0 + 0.24, y1 - 0.24)
+    for y in (y0 + 0.13, y1 - 0.13):
+        for x in (x0 + 0.9, x0 + 2.7):
+            ST.bx(x, y, -0.10, 1.77, 0.26, 0.24, M["pave"], bevel=0.025, name="floor-kerb")
+    for x in (x0 + 0.13, x1 - 0.13):
+        ST.bx(x, (y0 + y1) / 2, -0.10, 0.26, y1 - y0 - 0.56, 0.24, M["pave"], bevel=0.025, name="floor-kerb")
 
 
 def chest(M):
@@ -282,20 +297,21 @@ def light():
     kit.sky("#1A2836", "#101A26", "#080D14", strength=0.7)
     for y, x, e in ((9, 0, 260), (20, 0, 420), (33, 0, 500)):
         kit.light("AREA", T(x, y, HZ - 1.2), "#9FC0E0", e, size=(12, 7), aim=T(x, y, LOW), name="pearl-light", shadow=y == 9)
-    kit.light("AREA", T(1.0, 4.6, LOW + 0.25), "#B8D2EE", 90, size=(7, 2.4), aim=T(1.0, 1.4, 2.0), name="mercury-up", shadow=False)  # off the sea, up onto the ledge
+    kit.light("AREA", T(0.0, 3.2, LOW + 0.25), "#B8D2EE", 90, size=(7, 1.6), aim=T(0.0, 1.4, 2.0), name="mercury-up", shadow=False)  # off the sea, up onto the ledge
     kit.light("AREA", T(0, 15, 3.0), "#5C7CA8", 420, size=(16, 20), aim=T(0, 15.1, HZ), name="roof-glow", shadow=False)      # the beams, faintly: it is a roof, not a sky
     kit.light("AREA", T(0.5, 1.9, 0.5), "#8FB4D8", 170, size=(5, 0.5), aim=T(-0.6, -2.0, 2.0), name="wall-glow", shadow=False)  # the silver light on the wall behind him
-    kit.light("POINT", T(-0.2, -0.75, 1.75), "#FFB48A", 42, size=0.5, name="flare-key", shadow=False)                          # his flare, thrown back at him off the wall
+    kit.light("POINT", T(-0.35, -2.05, 1.8), "#FFB48A", 42, size=0.5, name="flare-key", shadow=False)                          # his flare, thrown back at him off the wall
+    kit.light("POINT", T(0.0, -4.6, 1.7), "#FF9A50", 90, size=0.3, name="corridor-glow", shadow=False)  # the way he came, warm behind him
     kit.haze(T(0, HY / 2 + 2, 3.4), (2 * HX, 13, HY - 4), "#7E98AE", 0.012, anis=0.2)
 
 
 def build():
     M = materials()
-    land(M); shell(M); ledge(M)
+    land(M); shell(M); ledge(M); isle(M)
     M["chest"] = chest(M)
     M["flakes"] = flakes(M, M["chest"]["lid"])
     M["lamps"] = [lamp(M, sx * 9.6, y, LOW, k=2.2, watts=260, name=f"lamp-hall{sx}{y}") for sx in (-1, 1) for y in (9, 21, 33)]
-    M["lamps"] += [lamp(M, x, y, 0.0, watts=26, name=f"lamp-ledge{x}") for x, y in ((5.35, 1.62), (8.05, 1.62))] + [lamp(M, sx * 2.6, HY - 2.2, LOW + 1.6, k=1.9, watts=200, name=f"lamp-far{sx}") for sx in (-1, 1)]
+    M["lamps"] += [lamp(M, x, y, 0.0, watts=26, name=f"lamp-ledge{x}") for x, y in ((-1.32, 6.72), (1.32, 6.72))] + [lamp(M, sx * 2.6, HY - 2.2, LOW + 1.6, k=1.9, watts=200, name=f"lamp-far{sx}") for sx in (-1, 1)]
     light()
     return M
 
