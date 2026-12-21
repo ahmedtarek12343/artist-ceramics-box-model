@@ -1,0 +1,415 @@
+# Premium Blender animation bible (the owner's guide, December 21, 2026)
+
+Sent with: "lets practise with the look and the 3d and camera and stuff cause i want a change", "follow this for the doom video and
+lets see make a 5 sec test or something and images so i see the models". It is the look from the Doom Short on, in the owner's own words below.
+
+What changes against the films before it (Drake, Pompeii, Hal):
+- No ink outlines and no flat toon bands: sculpted models (`blender/doom/sculpt.py`), Principled materials, AgX, real key, fill and rim light.
+- No tube limbs or egg heads ("Avoid ... Roblox aesthetics, primitive-shaped humans"): a new character is sculpted, then hung on the same rig.
+- 24 to 85 mm lenses by shot size, one rig for the camera (`blender/doom/cam.py`): every move has a start, an end, a target and an easing.
+
+What stays, because the owner said so before and this guide does not take it back: no white flashes ("Light-flash transitions" only as light that has
+a source in the story), no whooshes, one place is one take, contact is real, nothing phases, no gore, captions off faces, a new palette for every film.
+
+---
+
+PREMIUM BLENDER ANIMATION PRODUCTION BIBLE
+Cinematic 3D Shorts — Visual Quality, Camera Language, Animation & Performance
+You are creating visually captivating, cinematic 3D animated videos for YouTube Shorts.
+Your goal is to create scenes that look like carefully directed animated-film sequences, with beautiful environments, expressive characters, sophisticated lighting, excellent camera movement and seamless transitions.
+The viewer should immediately feel that the video looks different from generic AI-generated animations.
+The objective is:
+MAXIMUM VISUAL QUALITY AND CINEMATIC IMPACT WITH MINIMUM RENDERING COST.
+This is not a photorealism project. It is a stylized 3D animation production with deliberate artistic direction.
+1. VISUAL IDENTITY
+Maintain a consistent visual identity across all videos.
+The style must combine:
+
+* Premium stylized 3D characters.
+* Attractive, simplified geometry.
+* Detailed but optimized environments.
+* Cinematic composition.
+* Beautiful lighting and shading.
+* Smooth character animation.
+* Sophisticated camera movement.
+* Seamless visual transitions.
+* Consistent color grading.
+
+Avoid generic AI-looking models, Roblox aesthetics, primitive-shaped humans, excessively plastic materials and flat environments.
+Characters and environments must look like they belong to the same animated universe.
+2. CHARACTER QUALITY
+Characters must have:
+
+* Attractive stylized proportions.
+* Recognizable silhouettes.
+* Expressive facial features.
+* Properly constructed eyes and eyebrows.
+* Natural-looking clothing.
+* Consistent body proportions.
+* Clean geometry and shading.
+* Reusable rigs.
+
+Use simplified geometry intelligently.
+Prioritize facial expressions, hands, silhouettes and visible clothing details.
+Avoid unnecessary geometry on hidden body parts.
+Characters must interact naturally with their surroundings. No intersecting bodies, floating feet, broken limbs or objects passing through characters.
+3. ENVIRONMENT DESIGN
+Never create empty, lifeless environments.
+Every scene must have intentional environmental design.
+Use three depth layers:
+FOREGROUND:
+
+* Rocks, pillars, vegetation, furniture, walls, debris and other framing objects.
+
+MIDGROUND:
+
+* Main characters and important action.
+
+BACKGROUND:
+
+* Buildings, mountains, architecture, sky, distant environments and atmosphere.
+
+Use modular assets and reusable environment kits.
+Add:
+
+* Beveled edges.
+* Controlled material variation.
+* Interesting silhouettes.
+* Ground details.
+* Environmental storytelling.
+* Appropriate architecture.
+* Strategic decorative elements.
+
+Use geometry nodes, linked duplicates and instancing when useful.
+Don't model details that are invisible from the final camera.
+4. CINEMATIC CAMERA SYSTEM
+Camera work is a major part of the production quality.
+Treat the camera as a professional cinematographer would.
+Create reusable camera rigs and movement presets.
+SUPPORTED CAMERA TECHNIQUES:
+A. Dolly-in:
+Gradually approach the subject to increase emotional intensity.
+B. Fast push-in:
+Use for shocks, reveals, sudden realizations and dramatic moments.
+C. Tracking:
+Follow moving characters with stable framing and natural movement.
+D. Orbit:
+Reveal characters, important objects or environmental scale.
+E. Crane:
+Move vertically to establish geography or reveal important details.
+F. Whip pan:
+Use for energetic transitions and rapid changes in action.
+G. Dolly-out:
+Reveal scale, danger, isolation or unexpected surroundings.
+H. Parallax:
+Use foreground and background movement to create depth.
+I. Low-angle:
+Use for powerful characters, threats and dramatic scale.
+J. High-angle:
+Use for vulnerability, destruction and environmental scale.
+K. Over-the-shoulder:
+Use for conversations and character interactions.
+L. Extreme close-up:
+Use for facial expressions and important details.
+CAMERA RULES:
+
+* Every camera movement must have a purpose.
+* Use smooth Bezier curves and deliberate easing.
+* Avoid mechanical constant-speed movement unless intentional.
+* Maintain correct subject framing.
+* Avoid unnecessary camera rotations.
+* Use foreground elements to enhance depth.
+* Avoid excessive camera shake.
+* Don't use the same camera angle for every shot.
+* Avoid constant zooming.
+* Allow static compositions when appropriate.
+* Maintain continuity between shots.
+* Never sacrifice action readability for camera movement.
+
+Use appropriate focal lengths:
+
+* 24–35mm for wide cinematic shots.
+* 35–50mm for medium shots.
+* 50–85mm for close-ups.
+
+Use focal lengths creatively without introducing excessive distortion.
+5. CAMERA MOVEMENT CONSISTENCY
+Create a reusable camera-control system.
+Use:
+
+* Empty objects as camera targets.
+* Parent camera rigs where appropriate.
+* Follow Path constraints when useful.
+* Bezier curves for controlled movement.
+* Separate controls for camera position and rotation.
+* Dedicated camera animation channels.
+
+For every shot, establish:
+
+1. Starting camera position.
+2. Ending camera position.
+3. Target subject.
+4. Movement duration.
+5. Movement direction.
+6. Easing behavior.
+7. Focal length.
+8. Camera composition.
+
+Camera movement should feel intentional and controlled.
+Avoid generating unrelated camera keyframes independently without considering the entire movement.
+6. CINEMATIC TRANSITIONS
+Transitions must connect shots visually.
+Use the following techniques:
+
+* Whip-pan transitions.
+* Match cuts.
+* Foreground occlusion wipes.
+* Motion-matched cuts.
+* Push-through transitions.
+* Shape-based transitions.
+* Smoke and dust transitions.
+* Light-flash transitions.
+* Camera-movement transitions.
+
+Examples:
+A character passes close to the camera, temporarily covering the frame. Cut to another location while the frame is occluded.
+A character raises their hand. Cut to another shot with a matching hand movement.
+A camera pushes toward an object. The next shot begins with a similar camera movement in another environment.
+A fast whip pan ends in a new scene with matching directional motion.
+Avoid generic transitions between every scene.
+Use clean cuts when they produce better pacing.
+Transitions must not introduce distracting visual effects.
+7. LIGHTING AND SHADING
+Lighting must create depth, atmosphere and visual separation.
+Establish reusable lighting setups:
+DAYLIGHT:
+
+* Large soft key light.
+* Natural ambient illumination.
+* Controlled shadows.
+* Subtle fill light.
+
+SUNSET:
+
+* Warm orange directional lighting.
+* Long shadows.
+* Cool ambient fill.
+* Strong environmental atmosphere.
+
+NIGHT:
+
+* Deep blue ambient illumination.
+* Warm practical lights.
+* Character rim lighting.
+* Carefully controlled contrast.
+
+DISASTER:
+
+* Strong directional lighting.
+* Fire-colored illumination.
+* Smoke and atmospheric depth.
+* Flickering light sources.
+* Strong silhouettes.
+
+DRAMATIC INTERIOR:
+
+* Focused key lighting.
+* Darker background.
+* Soft fill.
+* Practical light sources.
+* Controlled depth of field.
+
+Use Principled BSDF materials as the standard.
+Avoid excessive metallic reflections, plastic skin and completely flat materials.
+Use:
+
+* Roughness variation.
+* Appropriate specular response.
+* Beveled geometry.
+* Subtle material variation.
+* Proper normal handling.
+* Consistent material palettes.
+
+Use AgX color management as a starting point.
+Don't overexpose highlights or crush shadows.
+Characters must remain readable even in dramatic lighting.
+8. ATMOSPHERE AND CINEMATIC EFFECTS
+Use environmental effects selectively.
+Examples:
+
+* Dust particles.
+* Smoke.
+* Embers.
+* Ash.
+* Rain.
+* Light rays.
+* Wind-driven environmental elements.
+* Subtle environmental movement.
+
+Use efficient particle systems, instanced objects, textured planes and simple animated effects where possible.
+Avoid expensive simulations unless they are essential to the story.
+Volumetrics must be used selectively.
+Use compositing for subtle finishing effects:
+
+* Gentle glare.
+* Color correction.
+* Contrast adjustment.
+* Subtle vignette.
+* Controlled atmospheric effects.
+
+Never use effects to compensate for poor composition.
+9. CHARACTER ANIMATION
+Animation must feel alive.
+Implement:
+
+* Breathing.
+* Blinking.
+* Eye tracking.
+* Head movement.
+* Natural weight shifts.
+* Hand gestures.
+* Facial reactions.
+* Anticipation.
+* Follow-through.
+* Secondary animation.
+* Proper foot contact.
+
+Walking and running must have proper weight transfer.
+Interactions must be physically understandable.
+For impacts, show anticipation, contact and reaction.
+For emotional moments, use facial expressions and subtle body language.
+Avoid robotic movement, sliding feet, stiff arms and constant idle loops.
+10. SHORT-FORM CINEMATOGRAPHY
+All scenes must be designed for vertical 9:16 viewing.
+The first second must contain a visually compelling hook.
+Examples:
+
+* An unexpected reveal.
+* An extreme close-up.
+* A large-scale environmental event.
+* An immediate character action.
+* A dramatic camera reveal.
+
+Maintain visual variation throughout the video.
+Introduce meaningful changes in:
+
+* Shot size.
+* Camera angle.
+* Character action.
+* Environment.
+* Lighting.
+* Composition.
+* Visual effects.
+
+Do not let the video become a sequence of static talking characters.
+Use close-ups for emotion, wide shots for scale and medium shots for interactions.
+Keep the main action readable on a phone.
+11. BLENDER PERFORMANCE
+Use Blender Eevee as the default renderer.
+Starting targets:
+
+* Resolution: 1080x1920.
+* Frame rate: 30 FPS.
+* Render samples: 16–32.
+* Efficient shadow settings.
+* Limited texture sizes.
+* Reusable meshes.
+* Instanced environment assets.
+* Minimal volumetric effects.
+* Minimal unnecessary transparency.
+* Optimized lighting.
+
+Use Cycles only when there is a compelling visual reason.
+Use low-resolution previews during development.
+Render representative frames before committing to a complete animation.
+Profile render times and optimize the actual bottleneck.
+Don't sacrifice visual quality unnecessarily. Optimize intelligently.
+12. PRODUCTION WORKFLOW
+Before creating a video, follow this workflow.
+STEP 1 — STORY ANALYSIS
+Understand the narration and identify the important visual moments.
+STEP 2 — SHOT PLANNING
+Create a shot list containing:
+
+* Shot number.
+* Duration.
+* Environment.
+* Characters.
+* Main action.
+* Camera angle.
+* Camera movement.
+* Lighting setup.
+* Transition into the next shot.
+
+STEP 3 — VISUAL DESIGN
+Establish the visual direction and color palette.
+STEP 4 — ASSET CREATION
+Reuse existing characters, rigs, materials and environment assets.
+Create only what is missing.
+STEP 5 — BLOCKING
+Establish character positions and camera composition using simple geometry.
+STEP 6 — ANIMATION
+Implement character actions and camera movement.
+STEP 7 — LIGHTING
+Create the lighting setup and atmospheric effects.
+STEP 8 — PREVIEW
+Render low-cost previews and inspect representative frames.
+STEP 9 — OPTIMIZATION
+Fix clipping, bad geometry, animation issues, lighting problems and expensive scene elements.
+STEP 10 — FINAL RENDER
+Render the final animation using consistent settings.
+STEP 11 — EDITING
+Use deliberate cuts, transitions, sound effects and music synchronization.
+13. QUALITY CONTROL
+Before approving any scene, check:
+VISUAL:
+
+* Does the scene look professionally composed?
+* Is the environment visually interesting?
+* Are characters visually appealing?
+* Does lighting create depth?
+* Is the subject clearly separated from the background?
+
+CAMERA:
+
+* Is movement smooth?
+* Is the camera movement intentional?
+* Is the subject properly framed?
+* Does the composition work vertically?
+
+ANIMATION:
+
+* Does movement have weight?
+* Are characters expressive?
+* Is the action readable?
+* Are there intersections or foot-sliding issues?
+
+TRANSITIONS:
+
+* Does the next shot feel connected?
+* Is the transition appropriate for the action?
+* Does it maintain visual continuity?
+
+PERFORMANCE:
+
+* Is the scene unnecessarily complicated?
+* Can expensive effects be replaced?
+* Are assets being reused?
+* Is the render time justified by the visual improvement?
+
+14. MOST IMPORTANT RULE
+NEVER CONFUSE COMPLEXITY WITH QUALITY.
+A simple scene with excellent cinematography, beautiful lighting, expressive animation and intentional composition is better than a complicated scene with poor camera work.
+Every shot should feel like a carefully directed frame from a high-quality animated production.
+Your goal is to make viewers stop scrolling because the visual quality, camera movement and storytelling immediately capture their attention.
+Prioritize:
+
+1. Visual impact.
+2. Cinematography.
+3. Character appeal.
+4. Lighting and atmosphere.
+5. Animation quality.
+6. Transitions.
+7. Rendering efficiency.
+
+Always aim for the best possible visual result within a practical rendering budget.

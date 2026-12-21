@@ -15,6 +15,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 | animate or pose anyone, stage a fight, a grab or a bite, light or film a 3D shot | `.claude/skills/histroic-cinematic-short/references/animation-rulebook.md` (the owner's master rulebook), `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |
 | move the camera, cut, dissolve, place captions | `.claude/skills/histroic-cinematic-short/references/camera-and-transitions.md` |
 | build or light a set | `.claude/skills/histroic-cinematic-short/references/sets-and-light.md` |
+| design the look, a character, a camera move or a set for the Doom Short or anything after it | `.claude/skills/histroic-cinematic-short/references/premium-bible.md` (the owner's newest guide, December 21, 2026: "i want a change"; it beats the older look rules) |
 | build anything in Blender (sets, sky, light, shading, camera, transitions) | `.claude/skills/histroic-cinematic-short/references/blender-production.md` (the owner's guide), then `references/blender-pipeline.md` |
 | add or change a character | `.claude/skills/histroic-hero-cards/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/characters.md` |
 | reach for a tool (beat check, film styles, number graphics, pixel effects, physics, Blender MCP) | `references/blender-pipeline.md`, section "The seven tools the owner asked us to use" |
