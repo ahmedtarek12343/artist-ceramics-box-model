@@ -266,6 +266,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   a ring round the iris and two lights, a set in two or three strong local colours with warm light against a cool
   night, and the hero's own colour kept OFF the set (Oa is plum stone and amber lamps; green is only the rings, the
   uniforms and the battery's window). Technique only: never that creator's character.
+- The new look (the owner, December 21, 2026, after Drake preview v2): "i want a new look for our next video i want cinematic scenes with
+  better lighting and 3D and i want the models to change i dont like them now i want them lighter but to also like look better than this
+  and most importantly our storytelling and transitions and stuff we need to make those so much better as well". So from Doom on: sculpted
+  models thinned to be light (`sculpt.mesh keep=`), a lit set, a shot list with every transition named before scenes are built. See the top
+  of `premium-bible.md`.
+- The cast is ours (same day): "this a toy models that we made from scratch and we can do whatever we want with them cause we made them and
+  they are fan made". Build the character the video is about, never a stand-in with another name.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

@@ -4,12 +4,38 @@ Sent with: "lets practise with the look and the 3d and camera and stuff cause i 
 lets see make a 5 sec test or something and images so i see the models". It is the look from the Doom Short on, in the owner's own words below.
 
 What changes against the films before it (Drake, Pompeii, Hal):
-- No ink outlines and no flat toon bands: sculpted models (`blender/doom/sculpt.py`), Principled materials, AgX, real key, fill and rim light.
+- No ink outlines and no flat toon bands: sculpted models (`blender/looktest/sculpt.py`, painted by `mats.py`), Principled materials, AgX, real key, fill and rim light.
 - No tube limbs or egg heads ("Avoid ... Roblox aesthetics, primitive-shaped humans"): a new character is sculpted, then hung on the same rig.
-- 24 to 85 mm lenses by shot size, one rig for the camera (`blender/doom/cam.py`): every move has a start, an end, a target and an easing.
+- 24 to 85 mm lenses by shot size, one rig for the camera (still to be written): every move has a start, an end, a target and an easing.
 
 What stays, because the owner said so before and this guide does not take it back: no white flashes ("Light-flash transitions" only as light that has
 a source in the story), no whooshes, one place is one take, contact is real, nothing phases, no gore, captions off faces, a new palette for every film.
+
+## The owner again, the same evening, after Drake preview v2
+
+"i want a new look for our next video i want cinematic scenes with better lighting and 3D and i want the models to change i dont like them
+now i want them lighter but to also like look better than this and most importantly our storytelling and transitions and stuff we need to
+make those so much better as well". And: "keep in ur freaking head that this a toy models that we made from scratch and we can do whatever
+we want with them cause we made them and they are fan made".
+
+- **Lighter**, read as lighter to build and render: the first test models (`blender/looktest/cast.py`) had 313,000 and 510,000 points each.
+  `sculpt.mesh(keep=0.14)` now thins every piece to about a seventh of its faces and carries the paint over; Doom has 106,000, and a
+  full-size frame of him on his set takes 7 to 9 seconds at 32 samples. If they meant lighter in colour, they have not said so yet: ask.
+- **The cast is ours**: fan-made toy models built from scratch. Build the character the video is about (Doom is Doom), never a stand-in
+  with another name, and change them as asked.
+- **Doom** (`blender/doom/cast_doom.py`): an iron mask with eye slots, a grille and rivets, real eyes behind it on empties (they act: lids,
+  look), a green hood, cowl, cape and a STRAIGHT tunic to the knee (a flared short one read as a dress), gold clasps, plate arms and legs.
+  The head is sculpted at its plain size and made 1.22 times bigger from the neck (`big`). The cape hangs BEHIND the arms.
+  Still rigid: the cape, the tunic's skirt and the hood do not bend yet; they must before he walks or raises an arm high.
+- **His set** (`blender/doom/castle.py`): Castle Doom's open terrace in snow at nightfall. Blue-violet stone, crimson cloth, amber fire;
+  green is his alone. The moon stands in the arch over a low throne, but its LIGHT comes from the side and steeper (`LIGHT`): through the
+  arch the throne's shadow fell on whoever stood on the carpet, and from straight behind the back wall shaded the whole terrace.
+  A warm spot stands in for the near brazier and is gathered on him, so the walls stay cool behind him. A flame's base colour is black, or
+  its own lamp lights it white. Far fires cast no shadows ("Shadow buffer full").
+- Look pictures: `blender -b -P blender/doom/pics.py -- out/doom/look1 100 "" 32`, then `python blender/doom/graded.py out/doom/look1`
+  (Blender's Python has no PIL, so the film's grade goes on afterwards).
+- Storytelling and transitions: every change of place is planned as a shot list first (section 12, step 2) with its transition named, before
+  anything is built.
 
 ---
 
