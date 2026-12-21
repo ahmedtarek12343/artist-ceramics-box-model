@@ -174,7 +174,7 @@ for k in range(40):
 
 # ------------------------------------------------------------------ day into night over the mound
 DUSK0, DUSK1 = c["opened"] + 14, c["thousand"] + 8
-n = M["night"]
+n, stars = M["night"], bpy.data.objects["stars"]
 for f in range(DUSK0, DUSK1 + 1, 2):
     k = ease(clamp((f - DUSK0) / (DUSK1 - DUSK0)))
     n.default_value = k
@@ -183,6 +183,8 @@ for f in range(DUSK0, DUSK1 + 1, 2):
     M["glow"].keyframe_insert("default_value", frame=f)
     M["heaven"].location.z = -240 * (1 - k)
     M["heaven"].keyframe_insert("location", index=2, frame=f)
+    stars.location.z = -760 * (1 - k)  # (up from behind the mound as it gets dark: no stars by day)
+    stars.keyframe_insert("location", index=2, frame=f)
     for lt, e, a in ((M["sun"], 3.4 * (1 - k), 0.2 + 0.75 * k), (M["moonlight"], 3.2 * k, None), (M["hole"], 14.0 * k, None)):
         lt.data.energy = e
         lt.data.keyframe_insert("energy", frame=f)
@@ -198,6 +200,8 @@ M["moonlight"].data.energy = 0.0
 M["moonlight"].data.keyframe_insert("energy", frame=G0)
 M["heaven"].location.z = -240
 M["heaven"].keyframe_insert("location", index=2, frame=G0)
+stars.location.z = -760
+stars.keyframe_insert("location", index=2, frame=G0)
 
 # ------------------------------------------------------------------ the camera
 WX, WY = land.WELL.x, land.WELL.y

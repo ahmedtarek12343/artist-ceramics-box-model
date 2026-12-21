@@ -135,10 +135,18 @@ for f, v in ((D0, True), (PULL0 - 1, True), (PULL0, False)):
     mask.keyframe_insert("hide_render", frame=f)
 
 # ------------------------------------------------------------------ the breath of the mercury: a silver wisp comes over the edge behind him, past his nose, and away
+silver = soft().copy()  # it shines by itself, faintly: his flare must not turn it pink
+silver.name = "dust-silver"
+b_ = next(n for n in silver.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+for l_ in list(b_.inputs["Base Color"].links):
+    silver.node_tree.links.remove(l_)
+b_.inputs["Base Color"].default_value, b_.inputs["Specular IOR Level"].default_value, b_.inputs["Emission Strength"].default_value = (0.02, 0.02, 0.03, 1), 0.0, 0.55
+next(n for n in silver.node_tree.nodes if n.type == "MAP_RANGE" and n.interpolation_type == "SMOOTHSTEP").inputs["To Max"].default_value = 0.42
 for k in range(9):
     a = k * 2.2
-    o = puff(f"dust-wisp{k}", 0.085 - 0.004 * k, 300 + k, light="#DCE6F4", dark="#93A4BE")
-    way = [Vector((1.05, 2.1, 0.85)), Vector((0.95, 1.5, 1.28)), Vector((0.66, 0.78, 1.52)), Vector((0.2, 0.66, 1.58)), Vector((-0.2, 0.85, 1.72)), Vector((-0.7, 1.2, 2.0))]
+    o = puff(f"dust-wisp{k}", 0.046 - 0.002 * k, 300 + k, light="#DCE6F4", dark="#93A4BE")
+    o.data.materials[0] = silver
+    way = [Vector((1.05, 2.1, 0.85)), Vector((0.95, 1.5, 1.2)), Vector((0.66, 0.78, 1.4)), Vector((0.24, 0.66, 1.5)), Vector((-0.12, 0.85, 1.56)), Vector((-0.7, 1.2, 2.0))]
 
     def drift(f, a=a, k=k):
         u = clamp((f - WISP - a) / 62) * (len(way) - 1)
@@ -189,7 +197,7 @@ fly = lambda f: (lx(fly_y(f)) * 0.96, fly_y(f), hall.LOW + 0.78 + 0.12 * math.si
 ahead = lambda f: (lx(fly_y(f) + 5.0), fly_y(f) + 5.0, hall.LOW + 0.55)
 take_d = [
     F(D0 - 2, D0 - 1, (0.0, -3.2, 1.55), (0.1, 6.0, 0.9), 22),
-    F(c["mercury"] - 1, DOWN - 4, (-0.3, -1.85, 1.8), (0.8, 6.5, -0.7), 22, vel=(-0.0008, 0.009, 0.001), foc=lambda f: (0.6, 2.4, 1.0)),        # past his shoulder: the land
+    F(c["mercury"] - 1, DOWN - 4, (-0.3, -1.95, 1.8), (1.45, 6.5, -0.7), 22, vel=(-0.0008, 0.009, 0.001), foc=lambda f: (0.6, 2.4, 1.0)),        # past his shoulder: the land
     F(DOWN + 7, c["rivers"] - 7, (-0.75, 3.55, 0.62), (0.52, 1.45, 0.98), 30, vel=(0.0022, -0.002, 0), via=(-1.0, 0.0, 0.3), foc=(0.6, 1.5, 1.1)),  # his face, over the edge
     F(c["rivers"] + 1, D1 - 9, fly, ahead, 24, foc=ahead),                                                                                  # down along the river
     F(D1 + 1, D1 + 2, lambda f: fly(D1 - 9), lambda f: (fly(D1 - 9)[0], fly(D1 - 9)[1] + 1.0, 9.0), 24),

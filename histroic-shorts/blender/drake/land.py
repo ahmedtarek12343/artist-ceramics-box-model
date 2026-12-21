@@ -205,20 +205,23 @@ def mound(M):
 
 # ------------------------------------------------------------------ skies
 def night_over():
-    """Put a night behind the sky: returns the mix's factor (0 day, 1 night), to be keyed."""
+    """Put a night behind the sky, in every layer of it (kit.sky has a second one that holds the clouds): returns the
+    socket that says how much night (0 day, 1 night), to be keyed."""
     nt = bpy.context.scene.world.node_tree
     N, L = nt.nodes, nt.links
-    bg = next(n for n in N if n.type == "BACKGROUND")
-    src = bg.inputs["Color"].links[0].from_socket
+    much = N.new("ShaderNodeValue")
     tc = next(n for n in N if n.type == "TEX_COORD")
     sep = N.new("ShaderNodeSeparateXYZ"); L.new(tc.outputs["Generated"], sep.inputs[0])
     ramp = N.new("ShaderNodeValToRGB")
     ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = kit.hexc("#2C3A60"), kit.hexc("#0A0F20")
     ramp.color_ramp.elements[1].position = 0.45
     L.new(sep.outputs["Z"], ramp.inputs["Fac"])
-    mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
-    L.new(src, mx.inputs["A"]); L.new(ramp.outputs["Color"], mx.inputs["B"]); L.new(mx.outputs["Result"], bg.inputs["Color"])
-    return mx.inputs["Factor"]
+    for bg in [n for n in N if n.type == "BACKGROUND"]:
+        src = bg.inputs["Color"].links[0].from_socket
+        mx = N.new("ShaderNodeMix"); mx.data_type = "RGBA"
+        L.new(much.outputs[0], mx.inputs["Factor"])
+        L.new(src, mx.inputs["A"]); L.new(ramp.outputs["Color"], mx.inputs["B"]); L.new(mx.outputs["Result"], bg.inputs["Color"])
+    return much.outputs[0]
 
 
 def heaven(name, dist=900.0):
