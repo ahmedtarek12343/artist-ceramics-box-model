@@ -1,0 +1,58 @@
+{
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 4, December 21, 2026: draft 3 plus the owner's second line, which says at once that this is a what-if)",
+ "tempo": 1.0,
+ "maxPause": 0.17,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Nathan Drake just stepped on something that clicked, inside a tomb nobody's opened in over two thousand years."
+  },
+  {
+   "speaker": "narrator",
+   "id": "whatif",
+   "text": "This never happened, in real life or in Uncharted, but the tomb is real, so let's see if he'd get out with the treasure."
+  },
+  {
+   "speaker": "narrator",
+   "id": "owner",
+   "text": "China's first emperor is buried in there, and the old stories say he rigged crossbows to shoot anyone who got in."
+  },
+  {
+   "speaker": "narrator",
+   "id": "bows",
+   "text": "But the ones they've dug up nearby had rotted away, so this one just falls apart, and Drake thinks he's fine."
+  },
+  {
+   "speaker": "narrator",
+   "id": "river",
+   "text": "Right up until he runs for the treasure and nearly goes straight into a river of mercury."
+  },
+  {
+   "speaker": "narrator",
+   "id": "real",
+   "text": "That might really be down there, because the dirt on top tests high for it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "shirt",
+   "text": "So he pulls his shirt over his face, which does nothing against the fumes, and he jumps."
+  },
+  {
+   "speaker": "narrator",
+   "id": "treasure",
+   "text": "He gets to the treasure, but the air hits it and the paint curls right off, like it did on the emperor's clay army."
+  },
+  {
+   "speaker": "narrator",
+   "id": "roof",
+   "text": "Then the roof goes, because this is the same guy who brought Shambhala down on his own head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "I think he gets out alive with nothing in his hands, and that's pretty much why they still won't open it."
+  }
+ ]
+}

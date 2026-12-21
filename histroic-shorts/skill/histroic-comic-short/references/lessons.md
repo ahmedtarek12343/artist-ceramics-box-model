@@ -433,7 +433,9 @@ hero's own power against him, and end on a line that makes the first one worth h
 
 December 21, 2026: the owner made it the channel's direction, wider than events: "put hero's and characters into different
 situations and the viewer would comment if that would be possible or no and we say our theory". How a script of this kind is
-built: (1) the hero is already in the situation; (2) three or four real facts, each one an obstacle or a help, and the
+built: (1) the hero is already in the situation, and the second line says in one plain sentence that it never happened, what is
+real and what we want to find out ("This never happened, in real life or in Uncharted, but the tomb is real, so let's see if
+he'd get out with the treasure"); check no game, film or comic did it first; (2) three or four real facts, each one an obstacle or a help, and the
 narrator bets out loud as they come ("I'd bet on Drake"); (3) the thing nobody thought of, usually his own power or habit,
 turns it; (4) the last line is our theory with its reason, a side a fan can take apart. What is real, what is from the comic
 or game and what is our guess are kept apart in the words ("the oldest account says", "in the comics", "my honest guess").
