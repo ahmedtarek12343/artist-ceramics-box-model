@@ -343,6 +343,12 @@ for f, e in ((D0, 130), (F0, 110), (UP, 130), (SLIDE, 60), (LID1 + 4, 34), (F1, 
     energy_key(FL["light"], f, e)
 kit.light("POINT", hall.T(CC.x - 0.5, CC.y - 1.65, 1.5), "#FFC88A", 48, size=0.4, name="flare-on-chest", shadow=False)  # what his flare and the lamps throw on it from our side
 kit.light("AREA", hall.T(3.0, 3.0, 2.6), "#A9C6EC", 60, size=(1.5, 1.5), aim=hall.T(0, 2.6, 1.2), name="leap-key", shadow=False)
+for x, y in ((-4.7, 0.9), (-5.2, 5.4)):  # behind him as he jumps: lamps on posts in the mercury, the red columns, a little of the wall
+    if y > 2:
+        ST.bx(x, y, -0.35, 0.7, 0.7, 0.75, M["pave"], bevel=0.03, name="lamp-post")
+    hall.lamp(M, x, y, 0.02, 1.3, 46)
+kit.light("POINT", hall.T(-9.3, 3.2, 1.4), "#FFB25E", 260, size=0.5, name="column-glow", shadow=False)
+kit.light("AREA", hall.T(-12.4, 3.0, 1.2), "#4F78B4", 420, size=(3.0, 9.0), aim=hall.T(-15.0, 3.0, 3.2), name="side-glow", shadow=False)
 
 # ------------------------------------------------------------------ the camera
 bpy.context.scene.frame_set(CURL + 30)
@@ -353,7 +359,7 @@ lx = lambda f: lerp(SHIRT_AT[1] + dist_f(min(f, UP)), LAND_AT[1], clamp((f - UP)
 lz = lambda f: 0.5 * G * max(0, f - UP) * max(0, DOWN_F - f)
 take_d = [
     F(D0 - 2, D0 - 1, (-2.6, 3.0, 0.4), (-3.4, 1.0, 1.0), 24),
-    F(D0 + 5, LOW_ - 1, (0.62, 4.42, 0.12), (0.03, 1.55, 0.86), 27, vel=(-0.0012, -0.0025, 0.0), foc=lambda f: (0, min(Y_TOE, Y_IN + V_ * (f - D0)), 1.2)),   # from over the mercury: here he comes, and stops
+    F(D0 + 5, LOW_ - 1, (0.72, 4.55, 1.72), (0.03, 1.90, 0.52), 22.5, vel=(-0.0012, -0.0025, 0.0), foc=lambda f: (0, min(Y_TOE, Y_IN + V_ * (f - D0)), 1.2)),   # from over the mercury: here he comes, and stops
     F(LOW_ + 5, LOW_ + 15, lambda f: tuple(Vector(bob(f)[0]) + Vector((0.16, 0.62, 0.40))), lambda f: tuple(Vector(bob(f)[0]) + Vector((-0.02, -0.12, 0.03))), 30, foc=lambda f: tuple(bob(f)[0])),              # it floats
     F(LOW_ + 24, D1 - 9, (0.42, 3.25, 0.42), (0.02, 1.55, 0.82), 29, vel=(-0.001, -0.003, 0), foc=(0, 1.5, 1.05)),              # his face
     F(D1 + 1, D1 + 2, (0.66, 3.4, -0.1), (0.4, 2.4, 9.0), 25),
@@ -363,8 +369,8 @@ take_f = [
     F(F0 + 6, WISP + 10, (0.05, -2.62, 1.44), (0.34, -0.6, 1.36), 30, vel=(0.0006, 0.003, 0), foc=tuple(FACE_C)),
     F(WISP + 20, SEE + 2, tuple(FACE_C + Vector((-0.12, -1.42, -0.04))), tuple(FACE_C + Vector((0.02, 0, -0.05))), 34, vel=(0.0008, 0.0012, 0), foc=tuple(FACE_C)),   # in on his face: it goes right past the shirt
     F(RUN_F + 2, DOWN_F - 1, lambda f: (3.15, 2.5 + 0.35 * (lx(f) - 1.5), 0.42), lambda f: (0.0, lx(f) + 0.25, 0.88 + 0.5 * lz(f)), 23, via=(0.9, -0.6, 0.5), foc=lambda f: (0, lx(f), 1.0)),   # beside him: the run, the jump
-    F(SLIDE + 1, AIR + 3, (CC.x - 0.40, CC.y - 2.66, 1.22), (CC.x - 0.58, CC.y + 0.0, 0.86), 21, vel=(0.0004, 0.007, -0.0006), foc=(CC.x - 0.8, CC.y - 0.1, 1.0)),                             # the chest, and him over it
-    F(AIR + 12, CURL + 10, (CC.x - 0.26, CC.y - 1.95, 1.10), (CC.x - 0.52, CC.y + 0.05, 0.82), 21, vel=(0.0006, 0.004, 0), foc=(CC.x - 0.4, CC.y + 0.1, 0.8)),                                # him, and the red inside of the lid
+    F(SLIDE + 1, AIR + 3, (CC.x - 0.34, CC.y - 2.55, 1.62), lambda f: (CC.x - 0.52 - 0.75 * (1 - ease(clamp((f - DOWN_F - 4) / 12))), CC.y - 0.6 * (1 - ease(clamp((f - DOWN_F - 4) / 12))), 0.74), 21, vel=(0.0004, 0.007, -0.0006), foc=(CC.x - 0.8, CC.y - 0.1, 1.0)),                             # the chest, and him over it
+    F(AIR + 12, CURL + 10, (CC.x - 0.26, CC.y - 1.90, 1.50), (CC.x - 0.60, CC.y + 0.05, 0.72), 21, vel=(0.0006, 0.004, 0), foc=(CC.x - 0.4, CC.y + 0.1, 0.8)),                                # him, and the red inside of the lid
     F(CURL + 20, c["curls"] + 6, tuple(HERO + HN * 0.8 + Vector((0.04, 0, 0.05))), tuple(HERO), 36, vel=tuple(HN * -0.002), foc=tuple(HERO)),                                               # it curls
     F(c["curls"] + 17, F1 + 2, tuple(HERO + HN * 0.36 + Vector((0.05, 0, 0.02))), tuple(HERO), 44, foc=tuple(HERO)),
 ]

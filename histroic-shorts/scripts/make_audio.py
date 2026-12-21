@@ -320,6 +320,8 @@ amb = level(amb, -27) * (1 - .3 * speech)[:, None]
 beds = beds * vref * (1 - .35 * speech)[:, None]
 fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
 mix = voice + music + fx + amb + beds
+if os.environ.get("STEMS"):  # the parts on their own, to see what covers what
+    for n_, x_ in (("voice", voice), ("music", music), ("fx", fx)): sf.write(f"{os.environ['STEMS']}/{n_}.wav", x_.astype(np.float32), SR, subtype="FLOAT")
 end = int(sec(C["end"]) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
 sf.write(f"{AUDIO}/mix_raw.wav", mix.astype(np.float32), SR)
 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{AUDIO}/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)

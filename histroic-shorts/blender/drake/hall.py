@@ -133,7 +133,7 @@ def shell(M):
     ST.bx(0, HY + 0.5, 2, 2 * HX + 2, 1, 16, M["dark"], bevel=0, name="wall-far")
     for sx in (-1, 1):
         ST.bx(sx * (HX + 0.5), HY / 2, 2, 1, HY + 6, 16, M["dark"], bevel=0, name="wall-side")
-        for y in range(6, 44, 6):
+        for y in range(0, 44, 6):
             x = sx * 11.2
             kit.cyl(T(x, y, LOW + 6), 0.55, 12.2, M["lacquer"], seg=28, name="column")
             for z, r in ((LOW + 0.5, 0.68), (LOW + 3.4, 0.6), (HZ - 0.8, 0.66)):
@@ -191,6 +191,28 @@ def isle(M):
         ST.bx(x, (y0 + y1) / 2, -0.10, 0.26, y1 - y0 - 0.56, 0.24, M["pave"], bevel=0.025, name="floor-kerb")
 
 
+def coins(name, spots, mat, r=0.03, seed="coins", parent=None):
+    """Gold coins lying every way at these spots."""
+    g, bm = random.Random(seed), bmesh.new()
+    for p in spots:
+        R = Matrix.Rotation(6.28 * g.random(), 4, "Z") @ Matrix.Rotation(0.9 * (g.random() - 0.5), 4, "X")
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=14, radius1=r * (0.85 + 0.4 * g.random()), radius2=r, depth=0.010, matrix=Matrix.Translation(p) @ R)
+    o = ST.obj(name, bm, mat)
+    o.parent = parent
+    return o
+
+
+def treasure(M):
+    """What he came for, round the chest: coins spilled over the dais and the paving on the far side of it, gold jars, a bronze pot."""
+    g = random.Random("treasure")
+    x, y = CHEST.x, CHEST.y
+    heap = lambda cx, cy, w, h, n: [Vector((cx + w * a * math.cos(t), cy + 0.8 * w * a * math.sin(t), 0.012 + h * (1 - a) * g.random() ** 0.4)) for a, t in ((g.random() ** 0.6, 6.28 * g.random()) for _ in range(n))]
+    coins("floor-gold", heap(x + 1.12, y - 0.32, 0.42, 0.26, 260) + heap(x + 0.62, y + 0.86, 0.45, 0.22, 200) + [v + Vector((0, 0, 0.16)) for v in heap(x + 0.56, y - 0.40, 0.10, 0.05, 26)], M["gold"], seed="floor")
+    jar = [(0, 0), (0.09, 0.0), (0.10, 0.02), (0.17, 0.16), (0.18, 0.26), (0.13, 0.38), (0.075, 0.43), (0.08, 0.50), (0.10, 0.53), (0.085, 0.53), (0.06, 0.48), (0, 0.44)]
+    for jx, jy, k, m in ((x + 1.18, y + 0.32, 1.25, "gold"), (x + 0.30, y + 0.98, 1.0, "bronze"), (x - 0.42, y + 1.0, 1.3, "gold")):
+        kit.lathe(T(jx, jy, 0), [(a * k, b * k) for a, b in jar], M[m], seg=32, name="jar")
+
+
 def chest(M):
     """The dais and the lacquered chest on it: black outside with red bands and gold, red inside. Its lid's skin is made of
     flakes (shot_hall.py curls them up). Returns the empties: root, lid."""
@@ -220,6 +242,7 @@ def chest(M):
         x, z = -0.27 + 0.13 * k, 0.13 + 0.05 * (k % 2)
         kit.cyl(T(x, 0.02 * (k % 3 - 1), z + 0.09), 0.052, 0.36, M["silk"] if k % 3 else red, rot=(math.pi / 2, 0, 0), parent=e, seg=18, name="chest-silk", bevel=0.01)
     kit.lathe(T(0.3, -0.06, 0.2), [(0, 0), (0.05, 0.0), (0.02, 0.03), (0.02, 0.07), (0.06, 0.12), (0.062, 0.2), (0.055, 0.2), (0.05, 0.13), (0, 0.1)], M["gold"], seg=24, parent=e, name="chest-cup")
+    coins("chest-gold", [Vector((0.80 * (g.random() - 0.5), 0.42 * (g.random() - 0.5), 0.29 + 0.09 * g.random())) for _ in range(190)], M["gold"], r=0.026, parent=e)
     lid = bpy.data.objects.new("chest-lid", None)
     kit._link(lid, e)
     lid.location = HINGE
@@ -308,7 +331,7 @@ def light():
 def build():
     M = materials()
     land(M); shell(M); ledge(M); isle(M)
-    M["chest"] = chest(M)
+    M["chest"] = chest(M); treasure(M)
     M["flakes"] = flakes(M, M["chest"]["lid"])
     M["lamps"] = [lamp(M, sx * 9.6, y, LOW, k=2.2, watts=260, name=f"lamp-hall{sx}{y}") for sx in (-1, 1) for y in (9, 21, 33)]
     M["lamps"] += [lamp(M, x, y, 0.0, watts=26, name=f"lamp-ledge{x}") for x, y in ((-1.32, 6.72), (1.32, 6.72))] + [lamp(M, sx * 2.6, HY - 2.2, LOW + 1.6, k=1.9, watts=200, name=f"lamp-far{sx}") for sx in (-1, 1)]

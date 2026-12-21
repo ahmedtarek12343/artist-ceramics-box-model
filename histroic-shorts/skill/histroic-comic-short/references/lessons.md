@@ -528,7 +528,8 @@ people would swipe early we need things to keep happening". What was wrong, foun
 - **Props instead of events.** The crossbow lay in its niche for two seconds, the needle, the box, the shirt: all shown, none of
   them did anything TO him. A trap has to go off, a river has to nearly get him, the roof has to chase him.
 - **Ten seconds barely moved** (6, 12, 15, 20, 30, 32, 33, 37, 55, 57), and more only had the camera moving. Measure it before a
-  preview goes out: the mean change from frame to frame in every second, captions left out; under about 1.5 on a 108 x 192
-  picture is a still. A close-up holds a second at most, and something acts in it.
+  preview goes out: `python scripts/still_check.py <preview.mp4>` takes the camera's own travel out and prints the stretches
+  where nothing else changes (that version sat at 2.4 to 5 there; keep every stretch over 5). A close-up holds a second at
+  most, and something acts in it.
 - **Sound could not be heard.** Effects 7.7 dB under the voice's peak and no music. Effects go to 4 or 5 dB under, one per event,
   and the first preview already carries its music, cut to the story (two tracks when the story has two moods).

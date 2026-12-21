@@ -19,9 +19,6 @@ def cues(wf, st, L, FPS, x):
     )
 
 
-STEPS = {}  # where his boots land (blender/drake/steps.py on the built sets): (frame, "L" or "R")
-
-
 def audio(C, FPS):
     """One recorded sound per thing that is seen to happen (earshot, script/drake-sfx.json), and two tracks cut to the story
     (Kevin MacLeod, CC BY 4.0): "Sneaky Adventure" while he creeps about and shows off, "Movement Proposition" while things
@@ -42,6 +39,9 @@ def audio(C, FPS):
     out = C["think"] - 2
     hands, gone, light = C["hands"], C["traps"] - 1, C["tell"]
     end = C["end"]
+    # where his boots land (blender/drake/steps.py on the built sets), counted from the marks: (frame, how loud, running)
+    steps = [(land + k, .3, 0) for k in (20, 27, 33)] + [(C["stories"] + k, .3, 0) for k in (-4, 13)] + [(go + k, .35, 0) for k in (5, 9)] + [(go + 13 + k, .5, 1) for k in (0, 11, 17, 23, 29, 35)] \
+        + [(C["nearly"] + k, .5, 1) for k in (-5, 1)] + [(up + k, .5, 1) for k in (-16, -13, -5, -2)] + [(run + k, .5, 1) for k in (8, 13, 19, 25, 30, 36, 42)] + [(hands + 33, .25, 0)]
     effects = [
         # the hook: a stone sinks, a slab drops, a crossbow comes out of the wall and locks on his head
         ("grind", 2, .55, .1), ("slab", 25, .7, -.35), ("arm", 33, .55, -.35), ("ratchet", 48, .5, -.3), ("lock", click, .9, -.25),
@@ -71,25 +71,25 @@ def audio(C, FPS):
         # out, alive, empty-handed
         ("burst", out, .85, -.15), ("grass_land", out + 19, .6, 0), ("cloth", out + 30, .3, 0), ("cough_d", out + 24, .4, 0), ("pat", hands - 4, .3, 0), ("cloth", hands + 24, .3, 0),
         ("cave", gone, .9, -.1), ("grass_land", gone + 16, .5, 0), ("strike", light, .85, .1), ("cloth", end - 20, .25, 0),
-        *[(("run_a", "run_b")[k % 2] if fast else ("step_a", "step_b")[k % 2], f, g, 0) for k, (f, g, fast) in enumerate(STEPS)],
+        *[(("run_a", "run_b")[k % 2] if fast else ("step_a", "step_b")[k % 2], f, g, 0) for k, (f, g, fast) in enumerate(steps)],
     ]
     sneak, move = "sneaky-adventure.mp3", "movement-proposition.mp3"
     S, M = 5.0, 0.0   # dB: the first track is about 6 dB quieter than the second
     flat = lambda a, b, d: [(a, d), (b, d)]
     seq = lambda film, track, a, b, d, fi=.02, fo=.03: (film, track, s(a), s(b), flat(s(a), s(b), d), fi, fo)
     score = [(sneak, [
-        seq(0, 0.05, 0, click + 1, S),                                              # stops dead on the click
-        seq(s(land), 8.92, C["broke"] - 18, crack + 1, S, .25),                       # he lets himself in
-        seq(s(crack + 7), 13.40, crack + 7, ports - 14, S - 1, .02, .25),             # and there is the way
-        seq(s(C["fine"]), 26.70, drop + 26, go + 8, S + 1, .02, .05),                 # so pleased with himself
-        seq(s(hook), 35.60, hook - 8, cough + 6, S - 1, .15, .2),                     # the shirt
-        seq(s(end), 71.15 - 0.05, out + 4, end, S, .1, .02),                         # out; and round into the first bar
+        seq(0, 62.25, 0, click + 1, S),                                             # stops dead on the click
+        seq(s(land), 17.86, C["broke"] - 18, crack + 1, S, .25),                       # he lets himself in
+        seq(s(crack + 7), 20.06, crack + 7, ports - 14, S - 1, .02, .25),             # and there is the way
+        seq(s(C["fine"]), 44.47, drop + 26, go + 8, S + 1, .02, .05),                 # so pleased with himself
+        seq(s(hook), 13.40, hook - 8, cough + 6, S - 1, .15, .2),                     # the shirt
+        seq(s(end), 62.25, out + 4, end, S, .1, .02),                                # out; and round into the first bar
     ]), (move, [
         seq(s(shot[0]), 5.29, ports - 14, now, M, .05),                             # the old story
-        seq(s(go + 11), 43.86, go + 9, C["nearly"] + 7, M, .02),                    # he runs, right up to the edge
-        seq(s(C["dirt"]), 101.0, plop + 14, hook - 8, M + 13, .5, .15),               # the quiet middle of it: what is down there
+        seq(s(go + 11), 66.25, go + 9, C["nearly"] + 7, M, .02),                    # he runs, right up to the edge
+        seq(s(C["dirt"]), 101.0, plop + 14, hook - 8, M + 17, .5, .15),               # the quiet middle of it: what is down there
         seq(s(up), 64.34, cough + 26, air, M, .1),                                   # the leap, the chest; the air stops it
-        seq(s(C["clay"]), 105.0, curl - 4, C["roof"] - 12, M + 13, .5, .2),           # the paint goes
+        seq(s(C["clay"]), 105.0, curl - 4, C["roof"] - 12, M + 17, .5, .2),           # the paint goes
         seq(s(run), 68.15, run - 14, stops + 3, M + 1, .05),                         # the roof, and him in front of it
     ])]
     return dict(effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-10, drone=0, fx_lowpass=7000, fx_peak=.62, wind=lambda t: 0.0, fire=False)

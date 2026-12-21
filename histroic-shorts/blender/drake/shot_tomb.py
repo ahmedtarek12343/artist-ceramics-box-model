@@ -205,6 +205,9 @@ for at, col, e1, nm in ((Vector((0.55, -0.35, 0.5)), "#FFB07A", 11, "bow-warm"),
     nl = kit.light("POINT", tomb.T(*(OUT_AT + at)), col, e1, size=0.12, name=nm, shadow=False)
     for f, e in ((A0, 0), (BOW0, 0), (BOW1, e1), (ROPE0 - 6, e1), (ROPE0 + 2, 0), (NOW - 1, 0), (NOW, e1), (DROP + 24, e1), (GO, 0)):
         energy_key(nl, f, e)
+nl = kit.light("POINT", tomb.T(*(OUT_AT + Vector((0.55, -0.75, 0.40)))), "#FFC890", 0, size=0.2, name="bow-out", shadow=False)  # as it comes out of the wall: the hook must read at once
+for f, e in ((A0, 6), (SHUT, 14), (BOW0 + 4, 46), (CLICK + 8, 46), (CLICK + 16, 0)):
+    energy_key(nl, f, e)
 
 # ------------------------------------------------------------------ dust and earth
 for k in range(5):
@@ -282,7 +285,7 @@ for k in range(26):  # its dust, rolling after him
     f0 = passed(y - 1.0) + 16 + int(6 * rr.random())
     mid = k % 3 == 0
     dust(f"dust-roof{k}", ((rr.random() - 0.5) * 0.8 if mid else (1 if k % 2 else -1) * (0.5 + 0.6 * rr.random()), y, 0.4 + 0.6 * rr.random()), f0, 0.5, k=0.8 + 0.5 * rr.random(), up=9, hold=26, down=40,
-         drift=(0.002 * (rr.random() - 0.5), -0.02, 0.006 + 0.006 * rr.random()), seed=600 + k)
+         drift=(0.002 * (rr.random() - 0.5), -0.009, 0.006 + 0.006 * rr.random()), seed=600 + k)
 # the front one, up close: earth trickles on its head first
 for k in range(9):
     o = ST.stones(f"earth-face{k}", 1, lambda i, R: Vector(), (0.018, 0.045), clodm, seed=f"fc{k}")
@@ -304,10 +307,10 @@ for k in range(22):
     hit = Vector((x, y, 1.45))
     bake_by(o, range(H0, H1 + 1), lambda f, a=a, b=b, hit=hit, f0=f0, near=near: ((flight(f, f0, a, hit, 16)[0] if f < f0 + 16 else flight(f, f0 + 16, hit, b, 14)[0]) if near else flight(f, f0, a, b, 24)[0], (0.03 * (f - f0), 0.02 * (f - f0), 0) if f0 < f < f0 + 28 else (0.0, 0.0, 0.0) if f <= f0 else (0.84, 0.56, 0), 1e-4 if f < f0 else 1.0))
 for k in range(20):  # and the cloud it makes, until there is nothing else
-    f0 = BURY + 4 + int(1.3 * k)
     near = k > 8
+    f0 = BURY + 12 + int(1.0 * k) + 6 * near
     at = (SPOT_H[0] + 0.9 * (rr.random() - 0.5), (2.2 if near else 3.3) + 0.6 * (rr.random() - 0.5), 0.55 + (1.5 if near else 1.0) * rr.random())
-    dust(f"dust-over{k}", at, f0, 0.62, k=1.0 + 0.5 * rr.random(), up=13, hold=40, down=20, drift=(0, -0.012, 0.004), seed=700 + k)
+    dust(f"dust-over{k}", at, f0, 0.62 if near else 0.46, k=(1.0 if near else 0.55) + 0.4 * rr.random(), up=13, hold=40, down=20, drift=(0, -0.012, 0.004), seed=700 + k)
 
 # ------------------------------------------------------------------ the camera
 face_cam = tuple(FACE + Vector((0.02, -0.89, 0.0)))
