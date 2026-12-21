@@ -28,7 +28,7 @@ out, scale, spp = os.path.abspath(a[0]), int(a[1]) if len(a) > 1 else 50, int(a[
 stills = [int(v) for v in a[3].split(",")] if len(a) > 3 and a[3] else []
 C = json.load(open(os.path.join(HERE, "..", "..", "src", "data", "doomfeats.timeline.json")))["cues"]
 NO, DOOM, HIT, END = C["no"], C["doom"], C["finished"], C["then"]
-FALL, LAND = HIT + 10, HIT + 38  # the hand stays on him ten frames; he is down as "one move" ends
+FALL, LAND = HIT + 7, HIT + 42  # the hand stays on him; he goes over slowly enough to watch, and is down as "one move" ends
 F0, F1 = -2, END + 2
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -78,13 +78,14 @@ def thanos(f, dist, lift):
     nod = K([(0, 14), (HIT - 8, 14), (HIT - 2, 5), (HIT + 2, 27), (HIT + 9, -10), (LAND - 2, -14), (LAND + 1, 10), (LAND + 6, -3), (LAND + 12, 0)], f)
     P.update(spine=(6 * lean, 0, 0), chest=(6 * lean + 1.2 * breath(f), 0, 0), neck=(nod * 0.3, shake * 0.3, 0), head=(nod * 0.7, shake * 0.7, 0))
     P.update(armkeys([(NO - 36, (5, 18, 0, 25, 0)), (NO - 20, (32, 22, -20, 108, 0)), (NO - 11, (34, 22, -20, 112, 0)), (NO - 5, (30, 74, 0, 16, 0)), (NO + 3, (27, 62, 0, 26, 0)),
-                      (NO + 12, (26, 60, 0, 28, 0)), (NO + 30, (4, 20, 0, 34, 0)), (HIT, (4, 20, 0, 34, 0)), (HIT + 7, (10, 34, 0, 46, 0)), (HIT + 15, (16, 38, 0, 36, 0)), (LAND - 8, (58, 34, 0, 34, 0)),  # (his arms go slack and trail; forward, they read as a punch)
+                      (NO + 12, (26, 60, 0, 28, 0)), (NO + 30, (4, 20, 0, 34, 0)), (HIT - 8, (4, 20, 0, 34, 0)), (HIT - 1, (-22, 30, 0, 60, 0)), (HIT + 7, (-8, 36, 0, 50, 0)),  # (he starts back from the hand: the arm no longer hides where it lands)
+                      (HIT + 15, (16, 38, 0, 36, 0)), (LAND - 8, (58, 34, 0, 34, 0)),  # (his arms go slack and trail; forward, they read as a punch)
                       (LAND + 2, (40, 40, 0, 22, 0)), (LAND + 9, (-9, 38, 0, 14, 0))], f, "R", fn=ease))
     P.update(armkeys([(0, (-4, 20, 0, 30, 0)), (HIT + 3, (-6, 20, 0, 32, 0)), (HIT + 10, (6, 32, 0, 44, 0)), (HIT + 18, (12, 36, 0, 34, 0)), (LAND - 5, (52, 36, 0, 30, 0)), (LAND + 4, (36, 42, 0, 22, 0)),
                       (LAND + 12, (-9, 40, 0, 14, 0))], f, "L", fn=ease))
     P.update(fingers("R", c=K([(NO - 36, 0.5), (NO - 20, 0.06), (NO + 10, 0.06), (NO + 28, 1.0), (HIT, 1.0), (HIT + 6, 0.2), (LAND + 10, 0.35)], f), s=0.25, t=0.5))
     P.update(fingers("L", c=K([(HIT, 1.0), (HIT + 6, 0.2), (LAND + 10, 0.35)], f), s=0.2, t=0.2))
-    th = 0.0 if f <= FALL else 90 * ((f - FALL) / (LAND - FALL)) ** 2.2 if f < LAND else 90 - 4 * math.sin(math.pi * clamp((f - LAND) / 8))
+    th = 0.0 if f <= FALL else 90 * ((f - FALL) / (LAND - FALL)) ** 1.6 if f < LAND else 90 - 4 * math.sin(math.pi * clamp((f - LAND) / 8))
     if th > 0:  # the whole of him turns over his heels, faster and faster; the floor stops his back
         Rz = Matrix.Rotation(math.radians(YT), 4, "Z")
         M = Matrix.Translation(PT) @ Rz @ Matrix.Translation(HEEL) @ Matrix.Rotation(math.radians(-th), 4, "X") @ Matrix.Translation(-HEEL) @ Rz.inverted() @ Matrix.Translation(-PT)
@@ -121,20 +122,21 @@ def doom(f, dist, lift=None):
     P["root"] = (PD.x + AX.x * (0.15 * go - 0.05 * wind), PD.y + AX.y * (0.15 * go - 0.05 * wind), 0.0, YD)
     P["hip_z"] = -0.02 * wind - 0.04 * go
     tw = 16 * wind - 14 * go
-    up = K([(0, -12), (DOOM + 10, -9), (HIT - 8, -9), (HIT, -4), (HIT + 12, -4), (HIT + 30, 10), (END, 13)], f)  # chin up at the taller man, then down at him on the floor
-    tilt = K([(DOOM - 2, 0), (DOOM + 10, 6), (HIT - 21, 6), (HIT - 8, 0)], f)
-    P.update(spine=(-3 * wind + 7 * go, tw * 0.4, 0), chest=(-2 * wind + 6 * go + breath(f, 1.3), tw * 0.6, 0), neck=(up * 0.35, -tw * 0.5, tilt * 0.4), head=(up * 0.65, -tw * 0.5, tilt * 0.6))
-    P.update(armkeys([(0, (2, 12, 0, 22, 0)), (HIT - 28, (2, 12, 0, 22, 0)), (HIT - 17, (26, 26, -22, 114, -25)), (HIT - 8, (34, 46, -30, 138, WR)),  # (the hand goes UP beside his head, elbow out: drawn back, it went through his cape)
+    up = K([(0, 5), (DOOM + 3, 5), (DOOM + 16, -11), (DOOM + 22, -9), (HIT - 8, -9), (HIT, -4), (HIT + 12, -4), (HIT + 30, 10), (END, 13)], f)  # chin up at the taller man, then down at him on the floor
+    tilt = K([(DOOM + 14, 0), (DOOM + 26, 7), (HIT - 21, 7), (HIT - 8, 0)], f)
+    aside = K([(0, 24), (DOOM + 2, 24), (DOOM + 15, -3), (DOOM + 21, 0)], f)  # he was not even looking at him: at the "no" his head comes round
+    P.update(spine=(-3 * wind + 7 * go, tw * 0.4, 0), chest=(-2 * wind + 6 * go + breath(f, 1.3), tw * 0.6, 0), neck=(up * 0.35, -tw * 0.5 + aside * 0.4, tilt * 0.4), head=(up * 0.65, -tw * 0.5 + aside * 0.6, tilt * 0.6))
+    P.update(armkeys([(0, (2, 12, 0, 22, 0)), (HIT - 40, (2, 12, 0, 22, 0)), (HIT - 27, (26, 26, -22, 114, -25)), (HIT - 9, (34, 46, -30, 138, WR)),  # (the hand goes UP beside his head, elbow out: drawn back, it went through his cape)
                       (HIT - 4, (36, 48, -30, 140, WR)), (HIT, (112, 6, 0, 14, WR)), (HIT + 10, (112, 6, 0, 14, WR)), (LAND, (100, 10, 0, 24, WR * 0.5)), (END + 16, (10, 14, 0, 28, 0))], f, "L", fn=ease))  # (his hand is still out when Thanos lands)
     P.update(armkeys([(0, (0, 12, 0, 24, 0)), (HIT - 8, (4, 16, 0, 36, 0)), (HIT, (2, 20, 0, 52, 0)), (HIT + 14, (2, 18, 0, 46, 0)), (END, (0, 13, 0, 26, 0))], f, "R", fn=ease))
-    P.update(fingers("L", c=K([(0, 0.45), (HIT - 28, 0.45), (HIT - 17, 0.12), (HIT - 8, 0.25), (HIT, 0.04), (HIT + 10, 0.04), (END + 10, 0.4)], f),
-                     s=K([(0, 0.15), (HIT - 28, 0.15), (HIT - 17, 0.8), (HIT - 2, 0.15), (END, 0.2)], f), t=0.6))
+    P.update(fingers("L", c=K([(0, 0.45), (HIT - 40, 0.45), (HIT - 27, 0.12), (HIT - 9, 0.25), (HIT, 0.04), (HIT + 10, 0.04), (END + 10, 0.4)], f),
+                     s=K([(0, 0.15), (HIT - 40, 0.15), (HIT - 27, 0.8), (HIT - 2, 0.15), (END, 0.2)], f), t=0.6))
     P.update(fingers("R", c=0.9, s=0.0, t=0.1))
     return P
 
 
 def doom_face(f):
-    lid = K([(0, 0), (DOOM, 0), (DOOM + 9, 7), (HIT - 6, 7), (HIT, 0), (HIT + 10, 0), (HIT + 24, 5)], f)  # his eyes narrow at the "no"
+    lid = K([(0, 4), (DOOM + 2, 4), (DOOM + 6, 0), (DOOM + 18, 0), (DOOM + 27, 8), (HIT - 6, 8), (HIT, 0), (HIT + 10, 0), (HIT + 24, 5)], f)  # his eyes narrow at the "no"
     look = K([(0, -24), (HIT + 12, -24), (HIT + 28, 14)], f)
     for sd in "LR":
         face(DM, f, f"lid.{sd}", rot=(lid, 0, 0))
@@ -202,6 +204,45 @@ print("WRIST", min(fits))
 WR = float(min(fits)[1])
 Animator(DM).bake(F0, F1, lambda f: doom(f, dist), doom_face)
 
+
+
+def rest(ch, bone, pt):
+    """Where a point of his rest pose is now, carried by a bone."""
+    pb = ch.rig.ob.pose.bones[bone]
+    return ch.rig.ob.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted() @ Vector(pt)
+
+
+# cloth swings after him: a point of the cloth's free edge is followed on a spring, and how far it trails is how far the cloth hangs back
+CLOTH = [("doom-cape", "hips", (0, 0.30, 0.45), 0.30, 1.6), ("doom-hood", "head", (0, 0.24, DM.neck_z + 0.16), 0.05, 1.0)]
+Rl = Matrix.Rotation(-math.radians(YD), 3, "Z")  # the world, as his rest pose sees it
+state = {}
+# his power is a green light in his open hand: it is what makes the hand read from far off, and it lights what it comes near
+hot = bpy.data.lights.new("doom-power", "POINT")
+hot.color, hot.shadow_soft_size, hot.use_shadow = (0.22, 1.0, 0.42), 0.09, False
+glow = bpy.data.objects.new("doom-power", hot)
+sc.collection.objects.link(glow)
+hand_mid = sum(DM.bone_pts("hand.L"), Vector()) / 2
+for f in range(F0, F1 + 1):
+    sc.frame_set(f)
+    for nm, bone, pt, amp, gain in CLOTH:
+        p = rest(DM, bone, pt)
+        q, v = state.get(nm, (p.copy(), Vector()))
+        v = (v + (p - q) * 0.16) * 0.74
+        q = q + v
+        state[nm] = (q, v)
+        l = Rl @ (q - p) * gain + Vector((0.10 * math.sin(f * 0.19) + 0.05 * math.sin(f * 0.41 + 1.0), 0.07 * math.sin(f * 0.23 + 2.0), 0)) * amp  # (and the wind the snow falls on)
+        for k, val in (("sway.x", clamp(l.x / amp, -1, 1)), ("sway.y", clamp(l.y / amp, -0.25, 1))):  # (never far forward: that is into his legs)
+            kb = bpy.data.objects[nm].data.shape_keys.key_blocks[k]
+            kb.value = val
+            kb.keyframe_insert("value", frame=f)
+    h = rest(DM, "hand.L", hand_mid)
+    glow.location = h + (CHEST.matrix_world.translation - h).normalized() * 0.07  # in front of his palm, on the side of the man it is for
+    glow.keyframe_insert("location", frame=f)
+    hot.energy = K([(HIT - 36, 0), (HIT - 24, 7), (HIT - 6, 11), (HIT, 50), (FALL, 50), (FALL + 14, 0)], f)  # (a light, never a flash)
+    hot.keyframe_insert("energy", frame=f)
+    SW = [max(a, abs(b)) for a, b in zip(globals().get("SW", [0] * 4), [bpy.data.objects[n].data.shape_keys.key_blocks[k].value for n in ("doom-cape", "doom-hood") for k in ("sway.x", "sway.y")])]
+print("SWAY cape x,y / hood x,y at most", [round(v, 2) for v in SW])
+
 # ------------------------------------------------------------------ the set for this shot: the fire's light on the two of them, snow that falls
 key = bpy.data.objects["fire-key"]
 mid = (PD + PT) / 2
@@ -222,7 +263,7 @@ def centre(name, f):
     return sum((o.matrix_world @ Vector(v) for v in o.bound_box), Vector()) / 8
 
 
-hT, mD = centre("thanos-head", NO), centre("doom-mask", DOOM + 10)
+hT, mD = centre("thanos-head", NO), centre("doom-mask", DOOM + 24)
 sc.frame_set(HIT + 3)
 palm = CHEST.matrix_world.translation.copy()
 cd = bpy.data.cameras.new("cam")
@@ -230,15 +271,16 @@ cd.clip_start, cd.clip_end, cd.sensor_fit, cd.sensor_height = 0.05, 12000, "VERT
 cam = bpy.data.objects.new("cam", cd)
 sc.collection.objects.link(cam)
 sc.camera = cam
-both = Vector((mid.x, mid.y + 0.34, 1.78))
 LEFT = Vector((-AX.y, AX.x, 0))  # Doom's left: the side the camera keeps to
-high = PD + AX * 1.32 + LEFT * 0.52 + Vector((0, 0, 2.48))
+high = PD + AX * 1.42 + LEFT * 0.56 + Vector((0, 0, 2.56))
+both = mid - AX * 0.08 + Vector((0, 0, 1.62))
+side = mid + LEFT * 3.35 + Vector((0, 0, 1.40))  # square to the two of them, far enough for a man of two and a half metres: both whole, the hand between them
 Whip(cam, [
     F(0, NO + 6, PD + Vector((1.00, 0.90, 1.70)), hT + LEFT * 0.24 + Vector((0, 0, -0.17)), 30, vel=(-0.003, -0.005, 0.002), foc=hT),                    # over Doom's shoulder: Thanos says no
-    F(DOOM - 6, HIT - 22, high, mD, 50, vel=(mD - high).normalized() * 0.002, via=(0.5, 0, 0.1), foc=mD, keep=True),                       # along the two of them, up over Thanos's shoulder: Doom looks up at him
-    F(HIT - 11, HIT - 3, Vector((2.95, mid.y + 0.55, 1.05)), both, 24, foc=both),                                                           # out to the side, to see both: the hand goes back
-    F(HIT + 1, HIT + 10, Vector((2.66, mid.y + 0.45, 1.08)), palm + Vector((0, 0.22, 0.06)), 29, foc=palm),                                 # in on the one move, and it holds while the hand is on him
-    F(HIT + 22, END, PT + AX * 4.8 + Vector((-0.10, 0, 0.48)), PD + Vector((-0.25, -0.9, 1.2)), 30, vel=(0.001, 0.003, 0), via=(0.9, -0.5, 0.2), foc=PD + Vector((0, 0, 1.5)), keep=True),  # to where he will land: he comes down at us
+    F(DOOM - 6, HIT - 22, high, mD, 50, vel=(mD - high).normalized() * 0.007, via=(0.5, 0, 0.1), foc=mD, keep=True),                       # along the two of them, up over Thanos's shoulder: Doom looks up at him
+    F(HIT - 12, HIT - 3, side, both, 20, foc=both),                                                           # out to the side, to see both: the hand goes back
+    F(HIT + 1, HIT + 7, side - LEFT * 0.40, palm + Vector((0, 0, -0.12)), 27, foc=palm),                                 # in on the one move, and it holds while the hand is on him
+    F(HIT + 18, END, PT + AX * 4.8 + Vector((-0.10, 0, 0.48)), PD + Vector((-0.25, -0.9, 1.2)), 30, vel=(0.001, 0.003, 0), via=(0.9, -0.5, 0.2), foc=PD + Vector((0, 0, 1.5)), keep=True),  # to where he will land: he comes down at us
 ], fstop=2.8, shakes=[(HIT, 0.4), (LAND, 0.6)]).bake(0, END)
 world.eevee(spp, scale)
 os.makedirs(out, exist_ok=True)

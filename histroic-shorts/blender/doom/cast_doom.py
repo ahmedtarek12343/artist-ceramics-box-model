@@ -41,7 +41,7 @@ def big(k, z0):
 
 
 def white():
-    return mats.paint("doom-white", "#E4E0D4", "#C9C4B4", rough=0.8, sheen=0.35, crease="#6E7490", crease_k=0.7, grain=0.02, bump=0.04, scale=90)
+    return mats.paint("doom-white", "#BEBAAE", "#A6A294", rough=0.8, sheen=0.35, crease="#6E7490", crease_k=0.7, grain=0.02, bump=0.04, scale=90)
 
 
 def doom(name="doom", white_=False, glow="#7DFFA0"):
@@ -96,7 +96,7 @@ def doom(name="doom", white_=False, glow="#7DFFA0"):
     dome = s.push(s.add(0.07, s.ell((0, 0.030, c + 0.020), (0.158, 0.176, 0.182)), s.ell((0, 0.060, c - 0.110), (0.150, 0.150, 0.10))), folds(0.003, 7))
     opening = s.add(0.05, s.ell((0, -0.175, c - 0.004), (0.110, 0.150, 0.150)), s.ell((0, -0.17, c - 0.17), (0.115, 0.14, 0.10)))
     hood = s.cut(0.010, s.shell(dome, 0.0075), opening, s.half((0, 0, 1), nz + 0.03))
-    put(ch, "hood", "head", G(hood), gp((-0.20, -0.20, nz + 0.0)), gp((0.20, 0.24, c + 0.23)), 0.0042, gr, lambda x, y, z: s.bump(y, -0.02, -0.14), deep=(0.006, 0.016, 0.04), keep=0.2)
+    sway(put(ch, "hood", "head", G(hood), gp((-0.20, -0.20, nz + 0.0)), gp((0.20, 0.24, c + 0.23)), 0.0042, gr, lambda x, y, z: s.bump(y, -0.02, -0.14), deep=(0.006, 0.016, 0.04), keep=0.2), 0.05, back=(0.0, 0.16))  # (its back swings after his head)
     cowl = s.push(s.add(0.06, s.ring((0, 0.020, nz - 0.004), 0.150, 0.046, 0.92, (13, 0, 0), 1.2), s.ring((0, 0.022, nz - 0.052), 0.190, 0.046, 0.86, (14, 0, 0))), folds(0.003, 7))
     put(ch, "cowl", "chest", cowl, (-0.31, -0.28, nz - 0.15), (0.31, 0.30, nz + 0.12), 0.0048, gr)
     # ------------------------------------------------------------ the tunic (straight, to the knee), the belt
@@ -124,6 +124,7 @@ def doom(name="doom", white_=False, glow="#7DFFA0"):
     front = lambda x, y, z: y - np.interp(z, [0.2, shz - 0.14, shz - 0.02, nz + 0.02], [0.105, 0.100, 0.0, -0.14])  # (in front of this line there is no cape)
     cape = s.both(0.008, s.shell(s.push(cp2, wav), 0.0085), lambda x, y, z: -front(x, y, z), s.half((0, 0, -1), -0.27))
     o = s.mesh(f"{name}-cape", cape, (-0.62, -0.26, 0.24), (0.62, 0.48, nz + 0.07), 0.0075, gr, lambda x, y, z: s.bump(-z, -0.75, -0.30) * 0.7, keep=0.2)
+    sway(o, 0.30)
     drape(ch, o, shz - 0.10, 0.27, "chest", "hips", 0.85)  # (when he leans, the cape still hangs)
     clasp = [s.cyl((sx * 0.128, -0.152, shz - 0.035), 0.044, 0.011, 0.006, (90, 0, 0)) for sx in (1, -1)] + [s.ell((sx * 0.128, -0.165, shz - 0.035), (0.020, 0.010, 0.020)) for sx in (1, -1)]
     cord = s.chain([(-0.128, -0.158, shz - 0.050), (-0.06, -0.172, shz - 0.085), (0.06, -0.172, shz - 0.085), (0.128, -0.158, shz - 0.050)], 0.0075, 0.004)
@@ -167,6 +168,23 @@ def drape(ch, o, z_top, z_low, top, low, k=1.0):
     m.object = ch.rig.ob
     o.parent = ch.rig.ob
     ch.rig.parts.append(o)
+
+
+def sway(o, amp, back=None):
+    """Cloth that can swing: two shape keys ("sway.x" to his left, "sway.y" behind him) that carry its lower edge `amp` metres, less
+    and less up to its top, which stays. back=(y0, y1): only what is behind y0 moves (a hood's rim stays on the mask). The shot
+    drives them from how he moves (hook.follow)."""
+    co = np.array([v.co for v in o.data.vertices])
+    z = co[:, 2]
+    w = amp * np.clip((z.max() - z) / (z.max() - z.min()), 0, 1) ** 1.5 * (s.bump(co[:, 1], *back) if back else 1.0)
+    o.shape_key_add(name="Basis")
+    for n, ax in (("sway.x", 0), ("sway.y", 1)):
+        k = o.shape_key_add(name=n)
+        k.slider_min = -1.0
+        d = co.copy()
+        d[:, ax] += w
+        k.data.foreach_set("co", d.ravel())
+    return o
 
 
 def jaw(o, zm, z0, y0, k):

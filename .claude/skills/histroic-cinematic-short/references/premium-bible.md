@@ -71,6 +71,21 @@ The hook test (`blender/doom/hook.py`, "Thanos said no to Doctor Doom in Secret 
   wears what he wore in the story the line is about; check the comic's costume before the model is built, do not wait to be asked.
 - They revise the script themselves when they ask for it: send it in one copyable block and build nothing past the hook until it is back.
 
+## Hook test v3: the five faults of v2, fixed on the owner's "fix them" (December 22, 2026)
+
+- **White cloth by a fire washes out**: the cloth is painted light grey (`doom-white`), which the light makes white. Turn the paint down, not the key light: Thanos needs it.
+- **A close-up is acted, or it is a still**: Doom is not even looking at Thanos; at the "no" his head comes round and his chin goes up,
+  his eyes narrow, and his open hand rises into the picture with its light on the mask. The camera pushes in the whole time.
+- **A side view of two people is square to them and far enough for the bigger one** (a 20 mm lens at 3.35 m for a man of 2.5 m): both
+  whole, the hand in the gap between them. From nearer, or from one man's side, his back fills the frame. The man who is hit pulls his
+  near arm back, so it does not hide where the hand lands.
+- **His power is a green light in his palm** (a point light with no shadow, in front of the palm on the other man's side): it is what
+  makes a small hand read at phone size, and it lights what it comes near. Low before the hit: it is a light, never a flash.
+- **A fall you can watch**: it starts while the hand is still on him and takes over a second (`** 1.6`, not `** 2.2`).
+- **Cloth swings** (`cast_doom.sway` + the `CLOTH` loop in `hook.py`): two shape keys carry the free edge sideways and back; a point of
+  that edge is followed on a spring, and how far it trails is the key's value, with a little of the wind the snow falls on. Forward is
+  capped (that way are his legs).
+
 ---
 
 PREMIUM BLENDER ANIMATION PRODUCTION BIBLE
