@@ -5,7 +5,7 @@
 <frames dir> holds tomb/, cut/, land/, hall/ and mound/ (####.png, from blender/arms/v4_stills.py)."""
 import os, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageChops
 
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "blender", "drake")]
 import hal_comp as K
@@ -21,6 +21,8 @@ plain = K.picture
 def picture(d, f):
     """The film's look; the stretch that is only an old story (shots.STORY) in amber, like an old picture of itself."""
     img = plain(d, f)
+    if shots.J_DE <= f <= shots.J_DE + shots.WHIP:  # up out of the black hall into the night: the brighter of the two, so the whip never goes black
+        img = K.grade(ImageChops.lighter(K.load(d, "hall", f), K.load(d, "mound", f))).resize((K.W, K.H), Image.LANCZOS)
     a, b = shots.STORY
     k = min(1.0, max(0.0, (f - a + 1) / 9)) * (f < b)
     if not k:

@@ -116,7 +116,7 @@ def f_stand(f):
     puffed = ease(clamp((f - PULL1 - 4) / 8)) * (1 - ease(clamp((f - COUGH[0] + 3) / 4)))  # very sure of himself, for a second
     P["hip_z"] = -0.10 * h
     P["spine"], P["chest"] = (18 * h - 5 * puffed, 0, 0), (-4 * j + 8 * h - 4 * puffed, 0, 0)
-    look(P, nod=kf([(HOOK - 8, 4), (HOOK - 1, 13), (PULL0, 11), (PULL1, -11), (PULL1 + 8, 6), (WISP + 14, -4), (COUGH[0] - 2, -9)], f) + 12 * h,
+    look(P, nod=kf([(HOOK - 8, 4), (HOOK - 1, 13), (PULL0, 11), (PULL1, -11), (PULL1 + 8, -3), (WISP + 14, -5), (COUGH[0] - 2, -9)], f) + 12 * h,
          side=kf([(F0, 8), (HOOK - 1, 0), (PULL1 + 10, 0), (WISP + 20, 0), (WISP + 28, 20), (COUGH[0] - 2, 6), (COUGH[1] + 4, 0), (SEE + 4, 46)], f), tilt=kf([(PULL1 + 8, 0), (PULL1 + 14, -7), (WISP + 20, -7), (WISP + 26, 0)], f))
     return hands(P, {"L": "grip", "R": "grip" if HOOK - 2 <= f < OFF else "fist" if COUGH[0] - 3 < f < SEE else "open"})
 
