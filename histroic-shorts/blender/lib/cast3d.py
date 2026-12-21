@@ -98,14 +98,16 @@ RAMP = None  # [(position 0..1, (r, g, b)), ...]: a film's own light-to-shade ra
 RIM = None  # (colour, the world direction its light comes from, strength): a lit edge on every toon body in the scene
 
 
-def toon(name, base, shade=None, side=None, below=None, above=None, front=None, web=None, band=None, coat=None):
+def toon(name, base, shade=None, side=None, below=None, above=None, front=None, web=None, band=None, coat=None, beard=None):
     """A toon colour: the light (with its shadows) read as a few flat bands, tinted a little by the light's colour.
     side=(colour, k): another colour where the surface faces sideways (Spider-Man's blue panels).
     below=(colour, z) / above=(colour, z): another colour under / over a height in the part's rest space (boots, gloves).
     front=(colour, z0, slope, z1): a V on the front from z0 up to z1 (Morbius' bare chest), slope = rise per unit x.
     web=(cx, cz, spokes, step, colour): ink web lines round a centre seen from the front (Spider-Man).
-    band=(colour, z0, z1): a stripe between two heights (a belt)."""
-    key = (name, base, shade, side, below, above, front, web, band, coat, RIM, SHEEN, str(RAMP))
+    band=(colour, z0, z1): a stripe between two heights (a belt).
+    beard=(colour, z0, slope, lip_w, lip0, lip1): stubble on a head below a line rising toward the ears (z0 + |x| slope),
+    on the front and sides only, the lips (|x| < lip_w, lip0 < z < lip1) left bare."""
+    key = (name, base, shade, side, below, above, front, web, band, coat, beard, RIM, SHEEN, str(RAMP))
     if key in _MATS:
         return _MATS[key]
     m = bpy.data.materials.new("c3d-" + name)
@@ -164,6 +166,13 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
         f = g.math("MULTIPLY", g.step(v, 0.0, 0.006), g.math("SUBTRACT", 1.0, g.step(z, z1, 0.006)))
         f = g.math("MULTIPLY", f, g.step(g.math("MULTIPLY", nrm.outputs[1], -1.0), 0.15, 0.05))
         cur = g.mix(f, cur, hexc(fc))
+    if beard:
+        bc, z0, sl, lw, l0, l1 = beard
+        ax = g.math("ABSOLUTE", x)
+        f = g.step(g.math("SUBTRACT", g.math("ADD", z0, g.math("MULTIPLY", ax, sl)), z), 0.0, 0.008)
+        f = g.math("MULTIPLY", f, g.math("SUBTRACT", 1.0, g.step(nrm.outputs[1], 0.25, 0.08)))
+        lip = g.math("MULTIPLY", g.step(g.math("SUBTRACT", lw, ax), 0.0, 0.003), g.math("MULTIPLY", g.step(z, l0, 0.003), g.math("SUBTRACT", 1.0, g.step(z, l1, 0.003))))
+        cur = g.mix(g.math("MULTIPLY", f, g.math("SUBTRACT", 1.0, lip)), cur, hexc(bc))
     # light -> bands
     d = N.new("ShaderNodeBsdfDiffuse")
     d.inputs["Color"].default_value = (1, 1, 1, 1)
