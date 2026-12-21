@@ -271,6 +271,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   and most importantly our storytelling and transitions and stuff we need to make those so much better as well". So from Doom on: sculpted
   models thinned to be light (`sculpt.mesh keep=`), a lit set, a shot list with every transition named before scenes are built. See the top
   of `premium-bible.md`.
+- On the Doom look pictures (same day): "it looks cool ngl we can test with it continue with the script first 5 seconds test focus on the
+  models animations they need to be flawless and also the camera moves". So the look is a yes; a new shot is judged on its acting and its
+  camera. Contact is solved on the model (IK to a spot found on the other body), and the measured check prints `CLASH total: 0 frames`
+  before anything is sent. See "the hook as a test" in `premium-bible.md`.
 - The cast is ours (same day): "this a toy models that we made from scratch and we can do whatever we want with them cause we made them and
   they are fan made". Build the character the video is about, never a stand-in with another name.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character

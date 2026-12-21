@@ -6,7 +6,7 @@ lets see make a 5 sec test or something and images so i see the models". It is t
 What changes against the films before it (Drake, Pompeii, Hal):
 - No ink outlines and no flat toon bands: sculpted models (`blender/looktest/sculpt.py`, painted by `mats.py`), Principled materials, AgX, real key, fill and rim light.
 - No tube limbs or egg heads ("Avoid ... Roblox aesthetics, primitive-shaped humans"): a new character is sculpted, then hung on the same rig.
-- 24 to 85 mm lenses by shot size, one rig for the camera (still to be written): every move has a start, an end, a target and an easing.
+- 24 to 85 mm lenses by shot size, one rig for the camera (`blender/doom/cam.py`): every move has a start, an end, a target and an easing.
 
 What stays, because the owner said so before and this guide does not take it back: no white flashes ("Light-flash transitions" only as light that has
 a source in the story), no whooshes, one place is one take, contact is real, nothing phases, no gore, captions off faces, a new palette for every film.
@@ -36,6 +36,30 @@ we want with them cause we made them and they are fan made".
   (Blender's Python has no PIL, so the film's grade goes on afterwards).
 - Storytelling and transitions: every change of place is planned as a shot list first (section 12, step 2) with its transition named, before
   anything is built.
+
+## The owner on the look pictures (December 21, 2026): yes to the look, then the hook as a test
+
+"it looks cool ngl we can test with it continue with the script first 5 seconds test focus on the models animations they need to be
+flawless and also the camera moves". So the look stays, and what is judged next is the acting and the camera.
+
+The hook test (`blender/doom/hook.py`, "Thanos said no to Doctor Doom in Secret Wars, and Doom finished him in one move."):
+
+- **One place, one take, four framings**, every beat from a cue: over Doom's shoulder at Thanos saying no; along the two of them and up
+  over Thanos's shoulder onto Doom's mask (he looks UP at the taller man: from in front, Thanos stands in the way, and from the side the
+  hood hides the mask); out to the side for both, the hand going up; down to where Thanos will land, so he comes down at the lens and
+  Doom is revealed behind him. The camera is `blender/doom/cam.py` (`F` framings, `Whip`): it lands, holds, travels.
+- **Thanos** (`cast_doom.thanos`): 2.5 m against Doom's 2.0, twice as wide, purple with a chin in ridges, a gold helmet with a crest, a gold
+  breastplate with shoulders, gauntlets and boots over dark blue. His brows are their own pieces, his lids close, his jaw opens (`jaw`).
+- **Contact is solved, not posed**: the spot on Thanos's breastplate is found on the model (a ray), an empty there rides his trunk, Doom's
+  forearm has an IK constraint to it, and the wrist's bend is the one that keeps every knuckle and fingertip just off the metal on every
+  frame the hand is there (`WRIST`). The arm's own pose must already point at the spot, or the hand drops through him when the IK lets go.
+- **A man who goes down like a tree** turns over his heels faster and faster; the floor is found under him frame by frame (`lowest`) and
+  lifts him exactly as much as his back would sink. His arms go slack and trail: thrown forward, they read as a punch at Doom.
+- **Doom never draws his arm back**: his forearm goes through his own cape. The hand goes up beside his head, elbow out, and comes down.
+  His tunic's skirt bends with his thighs (`rig.skin`), his cape hangs between chest and hips (`drape`).
+- **The check that found all of that**: `hook.py ... "" 0-156/2` measures every second frame (bodies through bodies, hands through their own
+  body, Thanos through the floor). It must print `CLASH total: 0 frames`. Reading the picture sheet did not show one of these faults.
+- A gesture has to be IN the framing: Thanos's hand cut the air outside the picture until the framing was aimed between his face and his hand.
 
 ---
 
