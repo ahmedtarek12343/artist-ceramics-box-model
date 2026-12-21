@@ -90,3 +90,15 @@ Helpers: `torsoShade`, `physique`, `limbLight`, `belt`, `boots`, `cuffs`, `capeF
   stripes), a different head shape, height and build (`TOWN` and `HEADS` in `blender/pompeii/cast_pompeii.py`).
 - A face is big enough to read at waist-up size on a phone: head about 1/6.5 of the body for our 3D people, eyes first.
 - A long robe hides the legs, and a lifted body in one is a white tube: whoever gets carried wears something short.
+
+## A known character looks like his reference (the owner, December 21, 2026, on Nathan Drake: "make nathan hair and look more accurate also the ring around him and make the chain like around his whole neck its disconnected now make him more like nathan", with a picture of him)
+
+- Dress him from the picture the owner sends, piece by piece: Nathan is a teal henley open at the neck with the sleeves
+  pushed up, tan trousers, a dark belt, a leather shoulder holster (a strap round each shoulder, crossed on the back,
+  the pistol under the left arm), a watch on the left wrist (`blender/drake/cast_drake.py`).
+- Hair is shaped, never a smooth cap: a close cap with a ragged nape and flat clumps laid on it that end in points
+  (`nate_hair`). Round tubes read as rolls or thorns; the front stands UP off the brow, lifted more upward than along
+  the scalp, so its points break the outline. Look at it from the front, the side and the back before sending.
+- Anything worn round the neck or the body (a chain, a strap) is a 3D band laid on the body by casting onto it
+  (`surface_loop`, `ribbon`), all the way round, never a flat decal that stops at the shoulders. A ring on it is a
+  real ring.

@@ -106,7 +106,7 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
     web=(cx, cz, spokes, step, colour): ink web lines round a centre seen from the front (Spider-Man).
     band=(colour, z0, z1): a stripe between two heights (a belt).
     beard=(colour, z0, slope, lip_w, lip0, lip1): stubble on a head below a line rising toward the ears (z0 + |x| slope),
-    on the front and sides only, the lips (|x| < lip_w, lip0 < z < lip1) left bare."""
+    on the front and sides only, and on a patch over the upper lip (|x| < lip_w, lip0 < z < lip1)."""
     key = (name, base, shade, side, below, above, front, web, band, coat, beard, RIM, SHEEN, str(RAMP))
     if key in _MATS:
         return _MATS[key]
@@ -172,7 +172,7 @@ def toon(name, base, shade=None, side=None, below=None, above=None, front=None, 
         f = g.step(g.math("SUBTRACT", g.math("ADD", z0, g.math("MULTIPLY", ax, sl)), z), 0.0, 0.008)
         f = g.math("MULTIPLY", f, g.math("SUBTRACT", 1.0, g.step(nrm.outputs[1], 0.25, 0.08)))
         lip = g.math("MULTIPLY", g.step(g.math("SUBTRACT", lw, ax), 0.0, 0.003), g.math("MULTIPLY", g.step(z, l0, 0.003), g.math("SUBTRACT", 1.0, g.step(z, l1, 0.003))))
-        cur = g.mix(g.math("MULTIPLY", f, g.math("SUBTRACT", 1.0, lip)), cur, hexc(bc))
+        cur = g.mix(g.math("MAXIMUM", f, lip), cur, hexc(bc))  # the jaw, and a patch over the upper lip
     # light -> bands
     d = N.new("ShaderNodeBsdfDiffuse")
     d.inputs["Color"].default_value = (1, 1, 1, 1)
