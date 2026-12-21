@@ -86,6 +86,31 @@ The hook test (`blender/doom/hook.py`, "Thanos said no to Doctor Doom in Secret 
   that edge is followed on a spring, and how far it trails is the key's value, with a little of the wind the snow falls on. Forward is
   capped (that way are his legs).
 
+
+## The owner on the people's first look (December 22, 2026): a body is built like a person
+
+On the look sheet of Sue, Johnny, Cyclops and Strange, with a picture of a plain artist's figure (kept in
+`histroic-shorts/out/ref/body-structure-ref.png`): "i wan the strucutre like that bro cause what u made looks weird", then, on the
+chests: "males have boobs dawg". What was weird: a head a sixth of the height, no neck, a trunk like a slab with square shoulders,
+arms and legs that were plain tubes, a doll's joint at the waist, the hips and the knees. So, for every person who is not in armour
+(`blender/doom/people.py`, `Person.body`):
+
+- **Proportions off the figure, not off a cartoon**: about seven heads tall (`heads=7.2`; the figure is nearly eight, ours keep a
+  slightly bigger head for the face), legs half the height (`hip=0.53`), a neck you can see between the chin and the shoulders
+  (`lift`), elbows at the waist, wrists at the crotch, fingertips at mid thigh.
+- **A trunk from cross-sections** (`loft`, the rows `MAN` and `WOMAN`): hips as wide as the chest, the waist a sixth narrower,
+  the shoulders with the arms on half as wide again as the waist, and the shoulder line sloping down from the neck.
+- **One piece from the neck to the boots**, skinned to the bones (`bind`: chest, spine, hips, thighs, shins, bends that keep their
+  thickness): no seams at the waist, the hips or the knees. An arm is one piece from the shoulder to the glove. At the shoulder the
+  trunk ends in a ball on the joint and the arm starts with a slightly bigger one on the same joint, so the outline holds in any pose.
+- **Limbs taper**: a biceps, a forearm that thins to the wrist, a thigh with its inside filled so the legs meet at the top, a calf,
+  an ankle. The same thickness on both sides of every joint.
+- **A man's chest is flat.** No rounds on it at all: two soft mounds on a man read as breasts however small they are. Only a woman's
+  body gets them.
+- What is worn over the suit and must bend (trunks) is a thin shell of the same body, bound the same way; a colour edge painted on
+  a thinned mesh comes out ragged, so paint only where a belt hides the edge.
+- Doom and Thanos are armour and stay as they were.
+
 ---
 
 PREMIUM BLENDER ANIMATION PRODUCTION BIBLE

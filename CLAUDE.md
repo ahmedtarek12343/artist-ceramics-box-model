@@ -280,6 +280,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   before the model is built. Doom's eyes are light behind the mask, with black lids. See `premium-bible.md`.
 - The cast is ours (same day): "this a toy models that we made from scratch and we can do whatever we want with them cause we made them and
   they are fan made". Build the character the video is about, never a stand-in with another name.
+- On the first look of Sue, Johnny, Cyclops and Strange (December 22, 2026), with a plain artist's figure as the reference: "i wan the
+  strucutre like that bro cause what u made looks weird", and "males have boobs dawg". So a body is built like a person: about seven heads
+  tall, a neck, sloping shoulders, a waist, limbs that taper, ONE piece with no doll joints, and a man's chest is flat (no rounds on it at
+  all). See "a body is built like a person" in `premium-bible.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
