@@ -40,9 +40,10 @@ situation, one open question the picture raises (would it work? does he make it?
 and our own theory said plainly in the last line. What is ours is that the whole thing is played out, never only talked
 about. The arguing comes from the theory itself: still no question on the end. The Flash at Pompeii and Nathan Drake at
 the first emperor's tomb are the first two. See "The next format" in `lessons.md`.
-The second line says it is a what-if (the owner, same day): "make a hook sentence then like say what's happening cause people
-may think this actually happened or was in a game". So: the hook first, then at once, in one plain sentence, that it never
-happened, what IS real, and what we are trying to find out.
+The script says it is a what-if (the owner, same day): "make a hook sentence then like say what's happening cause people may
+think this actually happened or was in a game". But a line that explained it was sent back: "Line is too long I want it
+infused in the script and to sound humane". So: the hook, then two or three words inside the story ("Let's say he broke into
+the tomb of ..., which is a real place"), and "he'd" in the last line. Never a sentence that only explains the video.
 
 ## Scripts (the ones that keep getting broken)
 
