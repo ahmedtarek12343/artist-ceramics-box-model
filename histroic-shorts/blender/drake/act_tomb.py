@@ -8,6 +8,7 @@ c = C
 OUT = (30, 75, 0, 40, 0)                # the flare held out to the side, off his face
 RX, RY = -0.88, 3.38                    # the rope
 AT = (RX + 0.3, RY + 0.16)              # where he hangs and lands: the rope beside his right shoulder, never across his face
+DOWN_AT = (AT[0] + 0.18, AT[1] + 0.07)  # and where his boots come down: he pushes off it as he lets go
 SPOT = (0.1, 2.6)                       # where he walks out to, under the hole
 Z0, Z1 = 1.35, 0.5                      # how high he is (his feet off the bricks) at the first frame, and when he lets go
 FLARE_L, FLARE_R = {"L": "grip", "R": "relax"}, {"L": "grip", "R": "open"}
@@ -45,8 +46,8 @@ def on_rope(z, k=1.0):
 
 def fall_(f):
     """Let go: the arm comes off the rope, the legs reach for the floor."""
-    z = height(f)
-    P = stand(dr, AT, 0.0, wide=1.25)
+    z, u = height(f), clamp((f - LET) / (LAND - LET))
+    P = stand(dr, (lerp(AT[0], DOWN_AT[0], u), lerp(AT[1], DOWN_AT[1], u)), 0.0, wide=1.25)
     x, y, _, yaw = P["root"][:4]
     P["root"] = (x, y, z, yaw)
     for s in "LR":
@@ -57,25 +58,25 @@ def fall_(f):
 
 
 def crouch(f):
-    """Down on the bricks: knees deep, the right hand down to the floor, the flare out."""
+    """Down on the bricks: knees deep, the right arm back for balance (clear of the rope), the flare out."""
     sink = kf([(LAND, 0.0), (LAND + 4, 1.0), (LAND + 9, 0.92)], f)
-    P = stand(dr, AT, 0.0, wide=1.6, step=-0.1)
+    P = stand(dr, DOWN_AT, 0.0, wide=1.6, step=-0.1)
     P["hip_z"] = -0.46 * sink
     P["spine"], P["chest"] = (24 * sink, 0, 0), (8 * sink, 0, 0)
-    P.update(arm("R", 40, 18, 0, 14, 0)); P.update(arm("L", *OUT))
+    P.update(arm("R", -34, 26, 0, 22, 0)); P.update(arm("L", *OUT))
     return look(hands(P, FLARE_R), nod=-22 * sink, side=kf([(LAND + 3, 0), (LAND + 10, 20)], f))
 
 
 def rise(f):
-    P = stand(dr, AT, 0.0, wide=1.5, step=-0.1)
-    P.update(arm("R", 14, 14, 0, 26, 0)); P.update(arm("L", *OUT))
+    P = stand(dr, DOWN_AT, 0.0, wide=1.5, step=-0.1)
+    P.update(arm("R", -10, 14, 0, 26, 0)); P.update(arm("L", *OUT))
     P["spine"] = (4, 0, 0)
     return look(hands(P, FLARE_L), nod=-4, side=20)
 
 
 def out(f):
     """Out from behind the rope into the light, looking up and round at the place."""
-    w = walk(dr, [(WALK0, AT), ((WALK0 + WALK1) / 2, (-0.24, 3.05)), (WALK1, SPOT)], f, stride=0.42)
+    w = walk(dr, [(WALK0, DOWN_AT), ((WALK0 + WALK1) / 2, (-0.18, 3.1)), (WALK1, SPOT)], f, stride=0.42)
     P = {**w, **walk_body(w, amp=12, lean=4)}
     P.update(armseq([(WALK0, OUT), (WALK1 - 12, OUT), (WALK1 + 3, (138, 34, 0, 44, 0)), (WALK1 + 13, (132, 52, 0, 34, 0)), (WALK1 + 26, (140, 22, 0, 46, 0)), (TURN0 + 2, (120, 40, 0, 40, 0))], f, "L"))
     P.update(armseq([(WALK1 - 6, (8 - 10 * w.get("swing", 0), 12, 0, 22, 0)), (WALK1 + 8, (14, 26, 0, 52, -20))], f, "R"))
@@ -178,7 +179,7 @@ FREE = (0.12, 2.75)                               # where he stands and coughs
 COUGH = [c["coughing"] - 2, c["coughing"] + 10, c["coughing"] + 25]
 SHOW = c["hands"] - 6                             # his empty hands
 LEAVE, GRAB = c["wins"] - 12, c["wins"] + 2       # to the rope
-FLARE_OUT = ROOF + 1                              # the flare is knocked out of his hand
+FLARE_OUT = ROOF - 5                              # the flare is knocked out of his hand
 cough = lambda f: max(pulse(f, t, 2, 1, 7) for t in COUGH)
 
 
@@ -205,7 +206,7 @@ def h_reach(f):
     k = ease(clamp((f - a) / 14))
     P = turn(dr, (lerp(P1[0], P2[0], k), lerp(P1[1], P2[1], k)), 0.0, -160.0, a, b, f)
     P.update(armseq([(a, (30, 54, 0, 52, -20)), (a + 5, (100, 40, 0, 60, 0)), (b + 2, (128, 26, 0, 44, 0))], f, "L"))
-    P.update(armseq([(a, (30, 52, 0, 52, -40)), (b, (86, 16, 0, 12, -30))], f, "R"))
+    P.update(armseq([(a, (30, 52, 0, 52, -40)), (b - 3, (14, 14, 0, 100, -30)), (b + 7, (86, 10, 0, 12, -30))], f, "R"))
     P["spine"] = (kf([(b - 6, 0), (b + 2, 12), (b + 14, 12), (b + 20, -8)], f), 0, 0)
     return look(hands(P, FLARE_R), nod=kf([(b + 14, 4), (b + 22, -34)], f), side=kf([(a - 6, 0), (a + 2, -50), (b, 0)], f))
 
@@ -272,7 +273,7 @@ climb_z = lambda f: kf([(GRAB, 0.0), (GRAB + 11, 0.6), (GRAB + 15, 0.62), (GRAB 
 
 def h_climb(f):
     P = on_rope(climb_z(f), kf([(GRAB, 0.2), (GRAB + 9, 1.8), (GRAB + 15, 0.4), (GRAB + 22, 1.6), (H1, 1.0)], f))
-    P.update(armseq([(GRAB, (66, 0, 0, 60, 0)), (H1 - 10, (66, 0, 0, 60, 0)), (H1, (40, 62, 0, 50, -10))], f, "L"))  # (the last frame is the first)
+    P.update(armseq([(GRAB, (70, 10, 0, 60, 0)), (H1 - 10, (70, 10, 0, 60, 0)), (H1, (40, 62, 0, 50, -10))], f, "L"))  # (the last frame is the first)
     return P
 
 

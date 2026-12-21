@@ -39,7 +39,7 @@ lz = lambda f: kf([(GRAB + 16, 1.68), (GRAB + 22, 2.28)], f)  # (the lower hand:
 contacts([(dr, "", "R", [(GRAB - 4, 0.0), (GRAB, 1.0)], lambda f: (RX, RY, rz(f)), 0.02), (dr, "", "L", [(GRAB + 1, 0.0), (GRAB + 8, 1.0), (H1 - 8, 1.0), (H1 - 1, 0.0)], lambda f: (RX, RY, lz(f)), 0.02)], range(GRAB - 5, H1 + 1), "ROPE up")
 
 mouth = dr.rig.empty("at-mouth", Vector((0.0, -dr.head_r * 1.0, dr.head_z0 + dr.head_h * 0.2)), "head")
-contacts([(dr, "", "R", [(EMERGE1 - 2, 0.0), (EMERGE1 + 6, 1.0), (SHOW - 8, 1.0), (SHOW, 0.0)], lambda f: mouth.matrix_world.translation + Vector((-0.02, -0.06, -0.05)), 0.06)], range(EMERGE1 - 3, SHOW + 2), "COUGH fist")
+contacts([(dr, "", "R", [(EMERGE1 - 2, 0.0), (EMERGE1 + 6, 1.0), (SHOW - 8, 1.0), (SHOW, 0.0)], lambda f: mouth.matrix_world.translation + Vector((-0.02, -0.085, -0.055)), 0.07)], range(EMERGE1 - 3, SHOW + 2), "COUGH fist")
 
 # ------------------------------------------------------------------ the flare: brighter when he holds it at them; in the end it is knocked out of his hand and burns on the floor
 FLOOR_FL = Vector((0.66, 2.3, 0.03))
@@ -217,7 +217,7 @@ take_a = [
     F(IN_A, A1 + 2, face_cam, tuple(FACE), 44, foc=tuple(FACE)),
 ]
 take_c = [
-    F(C0, c["crossbows"] - 12, tuple(cbw + Vector((0.98, -0.72, 0.34))), tuple(cbw + Vector((0.0, 0.0, 0.03))), 33, vel=(-0.0008, 0.0062, -0.0008), foc=tuple(cbw + Vector((0.12, 0, 0)))),   # the crossbow in its niche, drawn
+    F(C0, c["crossbows"] - 12, tuple(cbw + Vector((1.85, -1.0, 0.46))), tuple(cbw + Vector((-0.05, 0.0, 0.0))), 34, vel=(-0.012, 0.005, -0.002), foc=tuple(cbw + Vector((0.12, 0, 0)))),   # the crossbow in its niche, drawn
     F(c["crossbows"] - 2, STEP0 - 5, (-1.98, 0.56, 1.42), (-0.3, 1.78, 1.2), 22, vel=(0.0012, 0.001, 0), via=(0.15, -0.35, 0.2), foc=(-0.6, 1.5, 1.2)),   # over it: he walks into its line
     F(STEP0 + 3, STEP1 + 13, (-0.42, 0.72, 0.24), (0.06, 1.8, 0.1), 34, vel=(0, 0.002, 0), foc=(tomb.PLATE[0], tomb.PLATE[1], 0.1)),  # the stone gives
     F(TRIG - 6, DROP + 17, (-1.98, 0.62, 1.4), (-0.35, 1.62, 1.18), 22, vel=(0.0015, 0.001, 0), via=(0.1, -0.3, 0.2), foc=(-1.0, 1.1, 1.15)),  # over the bow, at him
