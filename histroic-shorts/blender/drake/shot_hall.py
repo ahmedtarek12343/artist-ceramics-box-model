@@ -97,6 +97,7 @@ KYAW = 62.0
 LAND_AT = (-0.72, hall.ISLE[2] + 0.42)
 LID0, LID1 = SLIDE + 2, SLIDE + 12                # he throws it open
 AIR = c["air"] - 2                                # the air goes in
+HEARS = AIR + 9                                   # the paint crackles over his head: he stops digging and looks up at it
 CURL = c["paint"] - 9                             # and the lacquer goes
 rest_R = (8, 16, 0, 34, 0)
 at_collar = dr.rig.empty("mask-collar", Vector((-0.045, dr.bone_pts("neck")[0].y - 0.215, dr.neck_z - 0.03 * dr.H)), "chest")
@@ -179,7 +180,7 @@ def f_kneel(f):
                      (c["curls"] - 2, (-20, 66, 0, 32, 0)), (c["curls"] + 6, (-30, 50, 0, 40, 0))], f, "L"))
     P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 1, (20, 40, 0, 50, 0)), (LID0, (64, 8, 0, 30, 0)), (LID1, (112, 40, 0, 20, 0)), (LID1 + 8, (72, 58, 0, 60, -30)), (AIR, (66, 14, 0, 34, 0)), (CURL + 4, (66, 14, 0, 34, 0)), (CURL + 11, (58, 44, 0, 92, -30)),
                      (c["curls"] - 2, (58, 44, 0, 92, -30)), (c["curls"] + 5, (94, 16, 0, 26, 0))], f, "R"))
-    return look(hands(P, {"L": "grip", "R": "open"}), nod=kf([(DOWN_F, 6), (SLIDE, 14), (LID1, 2), (LID1 + 8, -8), (AIR - 2, 14), (CURL + 4, 12), (CURL + 11, 0)], f),
+    return look(hands(P, {"L": "grip", "R": "open"}), nod=kf([(DOWN_F, 6), (SLIDE, 14), (LID1, 2), (LID1 + 8, -8), (AIR - 2, 14), (HEARS, 12), (HEARS + 7, -24), (CURL + 4, -20), (CURL + 11, 0)], f),
                 side=kf([(DOWN_F, 0), (SLIDE - 2, 14), (LID1, 10), (LID1 + 7, -34), (AIR - 5, -30), (AIR + 1, 10), (CURL + 4, 10), (CURL + 11, -16)], f), tilt=6 * ha * math.sin(f * 0.5))
 
 
@@ -193,8 +194,8 @@ def face(f):
                mouth=step([(0, "open"), (BRAKE + 1, "grit"), (TOES + 3, "o"), (TOES + 12, "grit"), (TOES + 20, "o"), (SAFE - 4, "grit"), (LOW_, "line"), (LOW_ + 12, "o"), (LOW_ + 24, "frown")], f),
                blink=max(pulse(f, SAFE + 3, 2, 2, 3), pulse(f, LOW_ + 18, 2, 0, 2)), gaze=kf([(BRAKE, (0, 0)), (BRAKE + 3, (0, -1.2)), (D1 - 12, (0, -1.0)), (D1 - 7, (0, 1.2))], f))
     else:
-        dr.act(f, mood=step([(0, "neutral"), (PULL1 + 3, "smirk"), (WISP + 24, "wide"), (COUGH[0] - 1, "sad"), (SEE, "angry"), (UP + 2, "wide"), (SLIDE - 2, "happy"), (CURL + 6, "wide"), (c["curls"] + 8, "sad")], f),
-               mouth=step([(0, "line"), (PULL1, "smile"), (COUGH[0], "open"), (SEE, "grit"), (UP, "open"), (SLIDE, "smile"), (LID1 - 2, "open"), (CURL + 4, "o"), (c["curls"] + 8, "grit")], f),
+        dr.act(f, mood=step([(0, "neutral"), (PULL1 + 3, "smirk"), (WISP + 24, "wide"), (COUGH[0] - 1, "sad"), (SEE, "angry"), (UP + 2, "wide"), (SLIDE - 2, "happy"), (HEARS + 1, "neutral"), (HEARS + 9, "wide"), (c["curls"] + 8, "sad")], f),
+               mouth=step([(0, "line"), (PULL1, "smile"), (COUGH[0], "open"), (SEE, "grit"), (UP, "open"), (SLIDE, "smile"), (LID1 - 2, "open"), (HEARS + 1, "line"), (HEARS + 9, "o"), (c["curls"] + 8, "grit")], f),
                blink=max(pulse(f, PULL1 + 6, 2, 1, 3), *(pulse(f, t + 1, 2, 2, 3) for t in COUGH), 0.75 * kf([(LID1 + 5, 0), (LID1 + 8, 1), (AIR - 4, 1), (AIR, 0)], f)),
                gaze=kf([(HOOK - 6, (0, 0)), (HOOK, (0, -1)), (PULL1, (0, 0)), (WISP + 18, (0, 0)), (WISP + 24, (1.3, 0.1)), (COUGH[0] - 2, (0, -0.8)), (SEE - 2, (0, 0)), (SEE + 2, (1.4, 0))], f))
 
@@ -315,6 +316,12 @@ for k in range(14):
     into = [CC + Vector((0.75 * math.cos(g), -0.7 + 0.35 * math.sin(g), 1.25 + 0.25 * math.sin(k))), CC + Vector((0.45 * math.cos(g + 0.9), -0.45, 0.95)), CC + Vector((0.2 * math.cos(g + 1.8), -0.12, 0.62)), CC + Vector((0.08 * math.cos(g + 2.6), 0.0, 0.32))]
     bake_by(o, range(F0, F1 + 1), lambda f, a=a, k=k, into=into: (along(into, (f - a) / 24), (0.02 * f, 0, 0.05 * f + k), max(1e-4, clamp((f - a) / 6) * clamp((a + 24 - f) / 6))))
 
+flame = M["lamps"][6]  # and it takes the flame behind him along: the lamp bends over to the chest and stands up again
+for f in [F0] + list(range(AIR - 3, AIR + 40)):
+    t = f - AIR + 2
+    b = kf([(0, 0), (6, 1), (20, 0.8), (30, 0)], t)
+    key_tr(flame, f, rot=(0.1 * b * math.sin(1.3 * f), math.radians(62) * b + 0.12 * b * math.sin(0.9 * f), 0), scale=(1, 1, 1 + 0.5 * b))
+
 # ------------------------------------------------------------------ the lid, the gold, the lacquer
 CH = M["chest"]
 lid_a = lambda f: kf([(LID0, 0.0), (LID1 - 2, 118.0, strike), (LID1 + 2, 105.0), (LID1 + 6, 112.0), (LID1 + 9, 110.0)], f)
@@ -340,8 +347,10 @@ for o, mid, r in M["flakes"]:  # from the middle out, each its own moment
     if o is hero:
         f0 = CURL + 14
     kb = o.data.shape_keys.key_blocks["curl"]
-    for f in [F0] + list(range(int(f0) - 1, int(f0) + 16)):
-        kb.value = back(clamp((f - f0) / 13)) if f > f0 else 0.0
+    lift = AIR + 5 + 15 * (mid.x / hall.CW_ + 0.5)  # first the air gets under it: they all lift and tremble, one after another across the lid
+    for f in [F0] + list(range(int(lift), int(f0) + 16)):
+        up = 0.26 * ease(clamp((f - lift) / 4)) * (0.8 + 0.2 * math.sin(1.9 * f + 40 * mid.x + 25 * mid.y))
+        kb.value = max(up, back(clamp((f - f0) / 13)) if f > f0 else 0.0)
         if o is hero:  # half of it now, the rest while we are right on it
             kb.value *= 0.45
         kb.keyframe_insert("value", frame=f)
