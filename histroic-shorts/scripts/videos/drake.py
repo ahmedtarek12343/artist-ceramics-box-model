@@ -31,7 +31,7 @@ def audio(C, FPS):
     lamps = crack + 21
     ports, shot, wall, now = C["rigged"] - 2, (C["shoot"] - 1, C["shoot"] + 10), C["shoot"] + 21, C["bows"] - 1
     snap, drop, go = C["rotted"] - 1, C["falls"] - 1, C["runs"] - 24
-    kick, plop = C["river"] - 13, C["river"] + 2
+    kick, plop = C["river"] - 15, C["river"] + 2
     hook, pull = C["pulls"] - 3, C["pulls"] + 6
     cough, up, down = C["nothing"] + 8, C["jumps"] - 3, C["jumps"] + 14
     slide, lid, air, curl = down + 10, down + 20, C["air"] - 2, C["paint"] - 9

@@ -533,3 +533,26 @@ people would swipe early we need things to keep happening". What was wrong, foun
   most, and something acts in it.
 - **Sound could not be heard.** Effects 7.7 dB under the voice's peak and no music. Effects go to 4 or 5 dB under, one per event,
   and the first preview already carries its music, cut to the story (two tracks when the story has two moods).
+
+## What wins this month (public pages, read December 21, 2026)
+
+The owner: "people love rankings fights and stuff … analyze the channel tell me what should we do". Public view counts
+include every start and the other channels came out of YouTube search, so this is a direction, not proof.
+
+- Ours: paper bag 107K, Latverian witches 98K, Sentry vs Superman 43K, Doomsday survivors 34K, Flash vs Superman 30K, six
+  arms 26K, Hal 13K, Pompeii 1.8K in its first day (65.4% stayed, 60.4% watched). Long videos 61 and 878 views.
+- Fights make people talk: Sentry vs Superman 68 comments on 43K views; the paper bag 3 comments on 107K.
+- Avengers: Doomsday is in cinemas (December 18, 2026) and superhero Shorts are everywhere. Of the recent Shorts search
+  gave, "X vs Y" had the best middle result (12K views), then what-ifs (2.6K), rankings (2K), comic stories told (1.2K).
+  Rankings and fights also get the most comments (3 to 4 in a thousand views, against 0.1 to 0.3 for the rest).
+- @TopTiered-04 (12.5K subscribers) is the closest to our direction: simple cartoon characters in painted sets, one "What If"
+  about people everybody knows, 85 to 105 seconds, almost one a day. For three weeks most got under 150K; then "What If Only
+  Iron Man Survived the Snap" 4.2M, and its brothers "Only Spider-Man" 3.0M and "Only The Dumbest Avengers" 2.7M in the same
+  week. So: when one hits, make its brother at once. We never made one for the witches or for Sentry vs Superman.
+- Length is not what decides it: this month's winners run from 24 to 104 seconds.
+- YouTube Studio counts 258,822 Shorts views for earnings in 90 days while the channel shows 543,938 in 28: swiped views do
+  not count, so "stayed to watch" is worth as much as reach.
+- Real fights checked for the next ones: Batman beat Captain America in DC vs. Marvel #3 (1996) by readers' mailed-in votes: a
+  sewer in Manhattan, an even fight, a rush of water takes Cap off his feet as his shield misses, the batarang lands,
+  Batman pulls him out. Superman beat Thor in Avengers/JLA #2 (2003). Squirrel Girl beat Doctor Doom in her first story
+  (Marvel Super-Heroes #8, cover date Winter 1991; a later writer called it a Doombot, another said it was really him).
