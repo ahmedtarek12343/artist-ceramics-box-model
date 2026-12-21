@@ -1,0 +1,53 @@
+{
+  "title": "Doctor Doom kidnapped the wrong Spider-Man",
+  "tempo": 1.0,
+  "maxPause": 0.13,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Doctor Doom once kidnapped Spider-Man, except the guy he grabbed was the school bully in a Spider-Man costume."
+    },
+    {
+      "speaker": "narrator",
+      "id": "prank",
+      "text": "That's Flash Thompson, and he only put it on so he could jump out and scare Peter Parker."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tracker",
+      "text": "Doom had a machine tracking the real one, and Peter was right there, but he saw the red suit and took Flash."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tv",
+      "text": "Then he takes over every TV station and says the Fantastic Four have to quit, or Spider-Man dies."
+    },
+    {
+      "speaker": "narrator",
+      "id": "home",
+      "text": "So Peter's at home with Aunt May, watching Doom threaten to kill him, and it's the guy who picks on him at school up there in his suit."
+    },
+    {
+      "speaker": "narrator",
+      "id": "leave",
+      "text": "For a second he really does think about leaving him there."
+    },
+    {
+      "speaker": "narrator",
+      "id": "fight",
+      "text": "But he pulls the fuse so Aunt May can't see him sneak out, and he fights Doom until the Fantastic Four show up and Doom runs away."
+    },
+    {
+      "speaker": "narrator",
+      "id": "school",
+      "text": "The next day Flash is telling the whole school how brave he was."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I'd have left him there till Monday, but if you'd have gone to get him, tell me why."
+    }
+  ]
+}

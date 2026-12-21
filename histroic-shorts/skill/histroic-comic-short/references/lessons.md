@@ -559,3 +559,8 @@ include every start and the other channels came out of YouTube search, so this i
 - Same day, the owner's own pick for the next one: "doomsday wild now tho for fights and stuff we can like who could beat dr doom in
   the next movie". So: ride the film everybody is talking about, with fights from the comics and our theory on the end, and no
   scene of a film that has just come out (`script/secretwars.json`).
+- That draft came back at once: "i dont like the script tbh". It walked through a big comic event with five names in it and nobody to
+  follow. The channel's best (the paper bag) is one hero in one stupid situation with a normal feeling in it. So the next
+  pitch is `script/wrongspider.json`: Doom kidnaps the school bully because he is dressed as Spider-Man (Amazing Spider-Man
+  #5, 1963; checked in three recaps: Doom's tracker, the TV threat, Peter tempted to leave him, the fuse, the Fantastic Four
+  arriving, Flash bragging at school. No recap says how Peter knows it is Flash.)
