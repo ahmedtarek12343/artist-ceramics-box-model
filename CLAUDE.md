@@ -237,6 +237,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - On Pompeii preview v2 (December 20, 2026): "i like it", but "in 0:22 there are black boxes or stripes" and "hook could be
   faster a bit so people stay". So: no thin black wires, rails or bars across a picture, no side of a street left black, no black
   car windows. The first big event of a hook lands by a second and a half. Time comes out of pauses, never out of a word.
+- On Drake preview v1 (December 21, 2026): "We need sfx music and more engagement and better understanding like I didn't
+  understand the video also there r many stills people would swipe early we need things to keep happening". So: a camera
+  move over people who stand still counts as a STILL. Every second something happens to somebody, and it causes the next
+  thing. What the words say is ACTED, never shown as a prop (a trap fires at him, he nearly falls in). One mission a
+  stranger can follow: what he wants, what is in his way, what he does about it; no fact that needs explaining first. The
+  first preview already has its music and effects that can be heard. See "Drake preview v1" in `lessons.md`.
 - The look they want (same day, the reference Short jj32su5sFaQ): models "to look like it" with our own shading,
   light and 3D. So: shading that falls off through a soft gradient into blue-violet shadows (`cast3d.RAMP`), eyes with
   a ring round the iris and two lights, a set in two or three strong local colours with warm light against a cool

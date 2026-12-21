@@ -1,0 +1,53 @@
+{
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 3, December 21, 2026, after preview v1: one mission, every trap happens to him; the gap is why nobody has opened it, the last line answers it)",
+ "tempo": 1.0,
+ "maxPause": 0.17,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Nathan Drake just stepped on something that clicked, inside a tomb nobody's opened in over two thousand years."
+  },
+  {
+   "speaker": "narrator",
+   "id": "owner",
+   "text": "China's first emperor is buried in there, and the old stories say he rigged crossbows to shoot anyone who got in."
+  },
+  {
+   "speaker": "narrator",
+   "id": "bows",
+   "text": "But the crossbows they've dug up nearby had rotted away, so this one just falls apart, and Drake thinks he's fine."
+  },
+  {
+   "speaker": "narrator",
+   "id": "river",
+   "text": "Right up until he runs for the treasure and nearly goes straight into a river of mercury."
+  },
+  {
+   "speaker": "narrator",
+   "id": "real",
+   "text": "That part might be real, because the dirt on top of the tomb tests really high for it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "shirt",
+   "text": "So he pulls his shirt over his face, which does nothing against the fumes, and he jumps."
+  },
+  {
+   "speaker": "narrator",
+   "id": "treasure",
+   "text": "He makes it to the treasure, but the second the air hits it, the paint curls up and falls off, like it did on the emperor's clay army."
+  },
+  {
+   "speaker": "narrator",
+   "id": "roof",
+   "text": "Then the roof goes, because this is the same guy who brought Shambhala down on his own head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "I think he gets out alive with nothing in his hands, and that's pretty much why they still won't open it."
+  }
+ ]
+}

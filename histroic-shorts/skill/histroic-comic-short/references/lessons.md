@@ -513,3 +513,19 @@ Two notes: "in 0:22 there are black boxes or stripes idk whats that" and "hook c
 - A faster hook takes time out of the pauses only (`scripts/tighten.py`): whole frames, so every picture after it can be used
   again under its new number. No word is sped up.
 - Blame is shown by the people in the shot: on "he's the one" both kids point at him and glare.
+
+### Drake preview v1 (December 21, 2026): "I didn't understand the video", "many stills"
+
+"We need sfx music and more engagement and better understanding like I didn't understand the video also there r many stills
+people would swipe early we need things to keep happening". What was wrong, found by going over it second by second:
+
+- **The script explained, it did not tell.** It leaned on things a stranger does not know ("the pits next door", "that
+  account", "the dirt on top") and never said what Drake wants. Now: one mission, and each line is the next thing that happens
+  to him because of the last one. Test: tell the story in one sentence without a "by the way".
+- **Props instead of events.** The crossbow lay in its niche for two seconds, the needle, the box, the shirt: all shown, none of
+  them did anything TO him. A trap has to go off, a river has to nearly get him, the roof has to chase him.
+- **Ten seconds barely moved** (6, 12, 15, 20, 30, 32, 33, 37, 55, 57), and more only had the camera moving. Measure it before a
+  preview goes out: the mean change from frame to frame in every second, captions left out; under about 1.5 on a 108 x 192
+  picture is a still. A close-up holds a second at most, and something acts in it.
+- **Sound could not be heard.** Effects 7.7 dB under the voice's peak and no music. Effects go to 4 or 5 dB under, one per event,
+  and the first preview already carries its music, cut to the story (two tracks when the story has two moods).
