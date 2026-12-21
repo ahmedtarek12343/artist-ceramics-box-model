@@ -1,0 +1,53 @@
+{
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 2, December 21, 2026: does he make it? the narrator bets at every step and the answer comes at the end; draft 1 is drake.v1.json)",
+ "tempo": 1.0,
+ "maxPause": 0.2,
+ "characterVoiceFx": false,
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Nathan Drake's breaking into the tomb of China's first emperor tonight, and the man buried in there made sure nobody walks back out."
+  },
+  {
+   "speaker": "narrator",
+   "id": "army",
+   "text": "Farmers digging a well found his clay army back in nineteen seventy-four, but nobody's opened the tomb itself in over two thousand years."
+  },
+  {
+   "speaker": "narrator",
+   "id": "trap",
+   "text": "The oldest account says it's rigged with crossbows that fire at anyone who gets in."
+  },
+  {
+   "speaker": "narrator",
+   "id": "bows",
+   "text": "But in the pits next door the bows rotted away long ago, so I'd bet on Drake."
+  },
+  {
+   "speaker": "narrator",
+   "id": "mercury",
+   "text": "The mercury worries me more, because that account also mentions rivers of it, and the dirt on top really does test high for it."
+  },
+  {
+   "speaker": "narrator",
+   "id": "shirt",
+   "text": "So Drake ties his shirt over his face, which does nothing against mercury, but it makes him feel better."
+  },
+  {
+   "speaker": "narrator",
+   "id": "treasure",
+   "text": "He actually makes it to the treasure, but once the air hits it, it curls up like the clay soldiers' paint did when they were dug up."
+  },
+  {
+   "speaker": "narrator",
+   "id": "record",
+   "text": "Whatever's in there needs somebody really careful, but this is the guy who found Shambhala and brought it down on his own head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "My honest guess is he gets out alive, coughing, with nothing in his hands, so the emperor wins this one."
+  }
+ ]
+}

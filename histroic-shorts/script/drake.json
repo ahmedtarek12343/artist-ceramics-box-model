@@ -1,53 +1,58 @@
 {
- "title": "Nathan Drake at the First Emperor's Tomb (draft 2, December 21, 2026: does he make it? the narrator bets at every step and the answer comes at the end; draft 1 is drake.v1.json)",
+ "title": "Nathan Drake at the First Emperor's Tomb (draft 6, December 21, 2026: the last line is our theory and asks which trap gets him)",
  "tempo": 1.0,
- "maxPause": 0.2,
+ "maxPause": 0.17,
  "characterVoiceFx": false,
  "lines": [
   {
    "speaker": "narrator",
    "id": "hook",
-   "text": "Nathan Drake's breaking into the tomb of China's first emperor tonight, and the man buried in there made sure nobody walks back out."
+   "text": "Nathan Drake just stepped on something that clicked, and now there's a crossbow pointing at his head."
   },
   {
    "speaker": "narrator",
-   "id": "army",
-   "text": "Farmers digging a well found his clay army back in nineteen seventy-four, but nobody's opened the tomb itself in over two thousand years."
+   "id": "whatif",
+   "text": "Let's say he broke into the tomb of China's first emperor, a real place nobody's opened in two thousand years."
   },
   {
    "speaker": "narrator",
-   "id": "trap",
-   "text": "The oldest account says it's rigged with crossbows that fire at anyone who gets in."
+   "id": "rigged",
+   "text": "The old stories say it's rigged to shoot anyone who gets in."
   },
   {
    "speaker": "narrator",
    "id": "bows",
-   "text": "But in the pits next door the bows rotted away long ago, so I'd bet on Drake."
+   "text": "But the crossbows they've dug up nearby had all rotted, so this one falls apart, and he thinks he's fine."
   },
   {
    "speaker": "narrator",
-   "id": "mercury",
-   "text": "The mercury worries me more, because that account also mentions rivers of it, and the dirt on top really does test high for it."
+   "id": "river",
+   "text": "Right up until he runs for the treasure and nearly falls in a river of mercury."
+  },
+  {
+   "speaker": "narrator",
+   "id": "real",
+   "text": "That might really be down there, because the dirt on top tests high for it."
   },
   {
    "speaker": "narrator",
    "id": "shirt",
-   "text": "So Drake ties his shirt over his face, which does nothing against mercury, but it makes him feel better."
+   "text": "So he pulls his shirt over his face, which does nothing against mercury, and he jumps."
   },
   {
    "speaker": "narrator",
    "id": "treasure",
-   "text": "He actually makes it to the treasure, but once the air hits it, it curls up like the clay soldiers' paint did when they were dug up."
+   "text": "He gets to the treasure, but the air hits it and the paint curls right off, like it did on the emperor's clay army."
   },
   {
    "speaker": "narrator",
-   "id": "record",
-   "text": "Whatever's in there needs somebody really careful, but this is the guy who found Shambhala and brought it down on his own head."
+   "id": "roof",
+   "text": "Then the roof goes, because this is the guy who brought Shambhala down on his own head."
   },
   {
    "speaker": "narrator",
    "id": "end",
-   "text": "My honest guess is he gets out alive, coughing, with nothing in his hands, so the emperor wins this one."
+   "text": "I think he'd get out alive with nothing in his hands, but if you think one of those traps gets him first, tell me which one."
   }
  ]
 }

@@ -3,16 +3,18 @@
 
 def cues(wf, st, L, FPS, x):
     """One named frame per story beat. wf(line, word) = the frame a word is spoken, st(line) = the frame a line starts."""
+    w = wf
     return dict(
-        breaking=wf("hook", "breaking"), tomb=wf("hook", "tomb"), buried=wf("hook", "buried"), nobody=wf("hook", "nobody"), out=wf("hook", "out"),
-        farmers=st("army"), well=wf("army", "well"), army=wf("army", "army"), opened=wf("army", "opened"), thousand=wf("army", "thousand"),
-        account=st("trap"), crossbows=wf("trap", "crossbows"), fire=wf("trap", "fire"), gets=wf("trap", "gets"),
-        pits=wf("bows", "pits"), rotted=wf("bows", "rotted"), bet=wf("bows", "bet"),
-        mercury=st("mercury"), rivers=wf("mercury", "rivers"), dirt=wf("mercury", "dirt"), high=wf("mercury", "high"),
-        shirt=wf("shirt", "shirt"), nothing=wf("shirt", "nothing"), better=wf("shirt", "better"),
-        treasure=wf("treasure", "treasure"), air=wf("treasure", "air"), curls=wf("treasure", "curls"), paint=wf("treasure", "paint"),
-        careful=wf("record", "careful"), shambhala=wf("record", "shambhala"), head=wf("record", "head"),
-        guess=st("end"), alive=wf("end", "alive"), coughing=wf("end", "coughing"), hands=wf("end", "hands"), wins=wf("end", "wins"),
+        stepped=w("hook", "stepped"), clicked=w("hook", "clicked"), crossbow=w("hook", "crossbow"), pointing=w("hook", "pointing"), head=w("hook", "head"),
+        broke=w("whatif", "broke"), tomb=w("whatif", "tomb"), emperor=w("whatif", "emperor"), real=w("whatif", "real"), nobody=w("whatif", "nobody's"), years=w("whatif", "years"),
+        stories=w("rigged", "stories"), rigged=w("rigged", "rigged"), shoot=w("rigged", "shoot"), gets=w("rigged", "gets"),
+        bows=st("bows"), dug=w("bows", "dug"), rotted=w("bows", "rotted"), falls=w("bows", "falls"), fine=w("bows", "fine"),
+        right=st("river"), runs=w("river", "runs"), treasure=w("river", "treasure"), nearly=w("river", "nearly"), river=w("river", "river"), mercury=w("river", "mercury"),
+        might=st("real"), dirt=w("real", "dirt"), tests=w("real", "tests"), high=w("real", "high"),
+        pulls=w("shirt", "pulls"), face=w("shirt", "face"), nothing=w("shirt", "nothing"), jumps=w("shirt", "jumps"),
+        reaches=st("treasure"), chest=w("treasure", "treasure"), air=w("treasure", "air"), paint=w("treasure", "paint"), curls=w("treasure", "curls"), clay=w("treasure", "clay"),
+        roof=w("roof", "roof"), goes=w("roof", "goes"), guy=w("roof", "guy"), shambhala=w("roof", "shambhala"), down=w("roof", "down"),
+        think=st("end"), alive=w("end", "alive"), hands=w("end", "hands"), traps=w("end", "traps"), tell=w("end", "tell"), one=w("end", "one", 1),
         end=round(L["end"]["end"] * FPS) + 14,
     )
 
