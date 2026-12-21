@@ -192,7 +192,7 @@ def build(channel=False, floor_flare=False):
         y += 2 * r + 0.012
     M["plate"] = ST.bx(PLATE[0], PLATE[1], 0.012, 0.56, 0.42, 0.05, M["plate-stone"], bevel=0.012, name="floor-plate")  # the stone that gives
     # what lies over the logs: mats and earth, the hole Drake broke open going up through them
-    for x, y0, y1, w in ((0, Y0, HOLE[0] + 0.1, 30), (0, HOLE[1] - 0.1, Y1, 30), (-8.2, HOLE[0], HOLE[1], 15.4), (8.0, HOLE[0], HOLE[1], 15.0)):
+    for x, y0, y1, w in ((0, Y0, HOLE[0] + 0.1, 30), (0, HOLE[1] - 0.1, Y1, 30), (-8.575, HOLE[0], HOLE[1], 14.65), (8.0, HOLE[0], HOLE[1], 15.0)):
         ST.bx(x, (y0 + y1) / 2, TOP + 1.6, w, y1 - y0, 2.4, M["cover"], bevel=0, name="roof-cover")
     g = random.Random("broken")
     for sx, y, drop in ((-1, HOLE[0] + 0.12, 0.5), (1, HOLE[1] - 0.12, 0.35)):  # two logs snapped in the middle, hanging in

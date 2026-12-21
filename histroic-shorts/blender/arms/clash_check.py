@@ -1,7 +1,7 @@
 # Run the checks on a built set, every frame: bodies passing through bodies, bodies passing through the SET (benches,
 # walls, posts: the owner saw the Lizard inside the lab's props in v6, which the old check never looked at), and
 # teleports: a body that jumps between two frames faster than its neighbours' speed explains.
-#   blender -b out/arms/v5/shore/shore.blend -P blender/arms/clash_check.py -- 0-112,414-714 [step] [shot=<a..g>]
+#   blender -b out/arms/v5/shore/shore.blend -P blender/arms/clash_check.py -- 0-112,414-714 [step] [shot=<a..g>] [hero=<name>]
 # shot=: the frames are the new recording's; each is checked at the v7 moment shown there (scripts/arms_warp.py)
 import os, re, sys, types
 import bpy
@@ -26,16 +26,14 @@ for ob in bpy.data.objects:
     if ob.type == "ARMATURE":
         parts = [o for o in bpy.data.objects if o.parent == ob and o.type == "MESH"]
         chars.append(types.SimpleNamespace(name=ob.name, rig=types.SimpleNamespace(ob=ob, parts=parts)))
+for o in argv:
+    if o.startswith("hero="):  # hero=<name>: only this body is checked, every other one (statues) counts as part of the set
+        chars = [ch for ch in chars if ch.name.startswith(o[5:])]
 for nm in ("formula-v4", "cure"):  # the flask in a hand: a body of its own for the check
     body = bpy.data.objects.get(nm)
     if body:
         parts = [o for o in bpy.data.objects if o.type == "MESH" and (o == body or o.parent == body)]
         chars.append(types.SimpleNamespace(name="flask", rig=types.SimpleNamespace(ob=body, parts=parts)))
-selfs = [(ch, HANDS_RE, BODY_RE) for ch in chars]
-selfs += [(ch, r"^(hair\d+[ab]|lock-?\d+[ab]|top\d+)$", r"^(collar|lining)$") for ch in chars if ch.name == "morbius"]
-clash(chars, frames, selfs)
-
-
 # ------------------------------------------------------------------ against the set
 SOFT = re.compile(r"^(sand|wetsand|floor|sea|foam|dune|moon|moonpath|sky|haze|grass|rug|deck|boards?|ground|porch-floor|web|splash|drop|splat|liq|glow|curtain|plaza|inlay|spoke|rock|stars|bowl|road|scorch|dash|kerb|line|air-|dust|drop-|cloud|held-|far-|zap|wire)")  # the last ones: the Hal Jordan sets' ground
 own = {o.name for ch in chars for o in ch.rig.parts} | {ch.rig.ob.name for ch in chars}
@@ -43,17 +41,42 @@ loose = re.compile(r"^(formula|cure|dropper|vial|beaker-held)")
 rig_names = tuple(ch.name + "-" for ch in chars)
 hard = [o for o in bpy.data.objects if o.type == "MESH" and o.name not in own and not o.name.startswith(rig_names) and not SOFT.match(o.name) and not loose.match(o.name)
         and (o.parent is None or o.parent.name not in own)]
+keep = {o.name for o in hard} | own
+for o in bpy.data.objects:  # what neither check looks at (dust, stones, ground, lights) is not worked out frame after frame
+    if o.type != "EMPTY" and o.type != "ARMATURE" and o.name not in keep and not o.children:
+        o.hide_viewport = True
+selfs = [(ch, HANDS_RE, BODY_RE) for ch in chars]
+selfs += [(ch, r"^(hair\d+[ab]|lock-?\d+[ab]|top\d+)$", r"^(collar|lining)$") for ch in chars if ch.name == "morbius"]
+show = lambda obs, on: [setattr(o, "hide_viewport", not on) for o in obs]  # hidden things are not worked out on every frame: most of the time goes there
+show(hard, False)
+clash(chars, frames, selfs)
+show(hard, True)
+
+
+# ------------------------------------------------------------------ against the set
 sc = bpy.context.scene
 bodies = [ch for ch in chars if ch.name != "flask"]
 _ink(bodies, False)
 sc.frame_set(int(frames[0]))
 dg = bpy.context.evaluated_depsgraph_get()
+def varies(act):  # a statue has keys too, all the same: it stands still
+    curves = [c for l in act.layers for st in l.strips for b in st.channelbags for c in b.fcurves]
+    lo, hi = min(frames) - 1, max(frames) + 1
+    return any(max(v) - min(v) > 1e-4 for c in curves for v in [[c.evaluate(f) for f in {lo, hi, *(k.co.x for k in c.keyframe_points if lo < k.co.x < hi)}]])
+
+
 def moves(o):  # it, or what it hangs on, is animated: measured on every frame (a lid that opens, a prop that falls)
-    return bool(o and (o.animation_data and o.animation_data.action or o.constraints or moves(o.parent)))
+    if not o:
+        return False
+    if o.name not in seen:
+        seen[o.name] = bool(o.animation_data and o.animation_data.action and varies(o.animation_data.action) or o.constraints or moves(o.parent))
+    return seen[o.name]
 
 
+seen = {}
 still, moving = [o for o in hard if not moves(o)], [o for o in hard if moves(o)]
 ST, so = _bvh(still, dg)
+show(still, False)
 print(f"SETCLASH set: {len(still)} still, {len(moving)} moving")
 bad, prev, vel = 0, {}, {}
 for n, f in zip(nums, frames):  # n: the frame's own number

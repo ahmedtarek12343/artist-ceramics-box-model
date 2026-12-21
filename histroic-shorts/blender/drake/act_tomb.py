@@ -150,7 +150,7 @@ PORTS = c["rigged"] - 2                 # little doors all along the walls snap 
 SHOTS_ = [c["shoot"] - 1, c["shoot"] + 10]  # the first two bolts cross the corridor: he ducks one, jumps the other
 WALL = c["shoot"] + 21                  # he is flat against the left bank
 THUNK = [WALL + 1 + 3 * k for k in range(6)]  # and the rest go in all round him
-VA, VB, VW = (0.18, 3.35), (0.12, 2.75), (-1.31, 2.55)
+VA, VB, VW = (0.18, 3.35), (0.12, 2.75), (-1.19, 2.55)
 NOW = c["bows"] - 1                     # back to what really happens
 JAM = NOW + 17                         # it tries to fire: a clack, and nothing comes out
 SNAP = c["rotted"] - 1                  # he pokes it, and one half of the bow breaks
@@ -173,7 +173,7 @@ def v_duck(f):
     P = stand(dr, VB, 0.0, wide=1.45)
     P["hip_z"] = -0.52 * k
     P["spine"], P["chest"] = (30 * k, 0, 0), (16 * k, 0, 0)
-    P.update(arm("L", 40, 84, 0, 30, 0)); P.update(arm("R", 118 * k + 10, 20, -40, 96, 0))
+    P.update(arm("L", 40, 84, 0, 30, 0)); P.update(arm("R", lerp(10, 132, k), lerp(20, 30, k), -50 * k, lerp(40, 66, k), 0))
     return look(hands(P, FLARE_R), nod=14 * k)
 
 
@@ -230,7 +230,7 @@ def c_fine(f):
     P = on_stone(f)
     j = pulse(f, GRIN + 12, 3, 0, 3) + pulse(f, GRIN + 19, 3, 0, 3)
     P["hip_z"], P["spine"], P["chest"] = -0.03, (-5, 0, -3), (-4, 0, 0)
-    P.update(arm("L", OUT[0], 70, 0, 40, 0)); P.update(armseq([(GRIN - 4, (18, 30, 0, 50, -10)), (GRIN + 8, (62, -14, -30, 104, 0)), (GRIN + 21, (62, -14, -30, 104, 0)), (GRIN + 29, (20, 24, 0, 40, 0))], f, "R"))
+    P.update(arm("L", OUT[0], 70, 0, 40, 0)); P.update(armseq([(GRIN - 4, (18, 30, 0, 50, -10)), (GRIN + 8, (86, -4, -30, 96, 0)), (GRIN + 21, (86, -4, -30, 96, 0)), (GRIN + 29, (20, 24, 0, 40, 0))], f, "R"))
     return look(hands(P, FLARE_R), nod=-7 + 4 * j, side=kf([(GRIN, 0), (GRIN + 9, 26), (GRIN + 20, 26), (GRIN + 25, 8)], f), tilt=-6)
 
 
@@ -244,10 +244,18 @@ def c_turn(f):
     return look(hands(P, {"L": "grip", "R": "fist"}), nod=-10 * k)
 
 
+def file_run(at, y, yaw, dist, **kw):
+    """Between the soldiers there is no room for an arm held out: the flare goes ahead of him."""
+    P = flare_run(dr, at, yaw, dist, **kw)
+    k, sw = ease(clamp((y - 5.2) / 0.8)), math.cos(math.pi * dist / STEP_)
+    P.update(arm("L", lerp(34 - 14 * sw, 60 - 7 * sw, k), lerp(50, 14, k), 0, lerp(60, 42, k), 0))
+    return P
+
+
 c_y = lambda f: runner(f, 2.6, RUN0, 0.15)
 def c_run(f):
     y = c_y(f)
-    return flare_run(dr, (0.02, y), 180.0, y - 2.6, side=kf([(RUN0 + 6, 0), (RUN0 + 14, 26), (RUN0 + 24, -20), (RUN0 + 32, 0)], f))
+    return file_run((0.02, y), y, 180.0, y - 2.6, side=kf([(RUN0 + 6, 0), (RUN0 + 14, 26), (RUN0 + 24, -20), (RUN0 + 32, 0)], f))
 
 
 def pose_c(f):
@@ -270,7 +278,7 @@ SPOT_H = (0.05, H_Y1)
 
 def h_run(f):
     y = h_y(f)
-    return flare_run(dr, (SPOT_H[0], y), 0.0, H_Y0 - y, side=kf([(HRUN + 14, 0), (HRUN + 21, 58), (HRUN + 27, 58), (HRUN + 34, 0)], f), nod=-13, k=1.05)
+    return file_run((SPOT_H[0], y), y, 0.0, H_Y0 - y, side=kf([(HRUN + 14, 0), (HRUN + 21, 58), (HRUN + 27, 58), (HRUN + 34, 0)], f), nod=-13, k=1.05)
 
 
 def h_skid(f):

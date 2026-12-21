@@ -29,8 +29,8 @@ V_ = 0.15
 Y_IN, Y_TOE = -1.75, 1.72                         # where he is on the first frame; where he stops (his toes past the edge)
 BRAKE = D0 + 1 + int((Y_TOE - 0.8 - Y_IN) / V_)   # he sees it
 TOES = BRAKE + 9
-KICK = BRAKE + 6                                  # his boot sends a loose stone in
-PLOP = KICK + 15
+KICK = BRAKE + 5                                  # his boot sends a loose stone in
+PLOP = BRAKE + 21
 SAFE = c["might"] - 8                             # he gets his weight back
 LOW_ = SAFE + 7                                   # and goes down to look at it
 
@@ -108,7 +108,7 @@ cough = lambda f: max(pulse(f, t + 2, 2, 1, 5) for t in COUGH)
 def f_stand(f):
     P = stand(dr, SHIRT_AT, 0.0, wide=1.05)
     P.update(arm("L", *OUT))
-    P.update(armseq([(HOOK - 9, rest_R), (HOOK, (52, 6, 0, 118, 0)), (PULL0, (52, 6, 0, 118, 0)), (PULL1, (74, 10, 0, 118, 0)), (OFF, (74, 10, 0, 118, 0)), (OFF + 10, (20, 34, 0, 60, -20)),
+    P.update(armseq([(HOOK - 9, rest_R), (HOOK - 4, (44, 34, 0, 96, 0)), (HOOK, (52, 6, 0, 118, 0)), (PULL0, (52, 6, 0, 118, 0)), (PULL1, (74, 10, 0, 118, 0)), (OFF - 3, (74, 10, 0, 118, 0)), (OFF + 3, (58, 40, 0, 84, 0)), (OFF + 10, (20, 34, 0, 60, -20)),
                      (COUGH[0] - 4, (20, 34, 0, 60, -20)), (COUGH[0] + 2, (30, 26, 0, 96, 0)), (COUGH[1] + 6, (30, 26, 0, 96, 0))], f, "R"))
     j = up_k(f) * (1 - ease(clamp((f - PULL1) / 9)))   # his chin goes up as he pulls, and down onto it after
     h = cough(f)
@@ -173,12 +173,13 @@ def f_kneel(f):
     P["hip_z"] = lerp(-0.1, P["hip_z"], k)
     P["feet"] = {q: tuple(lerp(a, b, k) for a, b in zip((*s["feet"][q][:4], 0), P["feet"][q])) for q in "LR"}
     ha = 1.0 if LID1 + 5 < f < AIR + 6 else 0.0   # he laughs with his shoulders
-    lean = kf([(DOWN_F, 24), (DOWN_F + 5, -14), (SLIDE - 1, 6), (LID0 - 1, 20), (LID1, -4), (LID1 + 7, -10), (AIR - 2, 22), (CURL + 4, 22), (CURL + 11, -12), (c["curls"] - 2, -4), (c["curls"] + 5, 16)], f) + ha * 3.5 * math.sin(f * 1.05)
+    lean = kf([(DOWN_F, 24), (DOWN_F + 5, -14), (SLIDE - 1, 6), (LID0 - 1, 20), (LID1, -4), (LID1 + 7, -10), (AIR - 1, 32), (CURL + 4, 32), (CURL + 11, -12), (c["curls"] - 2, -4), (c["curls"] + 5, 16)], f) + ha * 3.5 * math.sin(f * 1.05)
     P["spine"], P["chest"] = (lean, 0, 0), (0.3 * lean, 0, 0)
-    P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 1, OUT), (LID1, (30, 84, 0, 30, 0)), (AIR - 2, (30, 80, 0, 34, 0)), (CURL + 11, (30, 60, 0, 60, 0))], f, "L"))
+    P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 2, (-20, 74, 0, 32, 0)), (LID1 + 8, (-20, 74, 0, 32, 0)), (AIR - 2, (-46, 66, 0, 24, 0)), (CURL + 4, (-46, 66, 0, 24, 0)), (CURL + 11, (-20, 66, 0, 32, 0)),
+                     (c["curls"] - 2, (-20, 66, 0, 32, 0)), (c["curls"] + 6, (-30, 50, 0, 40, 0))], f, "L"))
     P.update(armseq([(DOWN_F, (60, 76, 0, 20, 0)), (SLIDE - 1, (20, 40, 0, 50, 0)), (LID0, (64, 8, 0, 30, 0)), (LID1, (112, 40, 0, 20, 0)), (LID1 + 8, (72, 58, 0, 60, -30)), (AIR, (66, 14, 0, 34, 0)), (CURL + 4, (66, 14, 0, 34, 0)), (CURL + 11, (58, 44, 0, 92, -30)),
                      (c["curls"] - 2, (58, 44, 0, 92, -30)), (c["curls"] + 5, (94, 16, 0, 26, 0))], f, "R"))
-    return look(hands(P, {"L": "grip", "R": "grip" if LID0 - 2 < f < LID1 - 5 else "open"}), nod=kf([(DOWN_F, 6), (SLIDE, 14), (LID1, 2), (LID1 + 8, -8), (AIR - 2, 14), (CURL + 4, 12), (CURL + 11, 0)], f),
+    return look(hands(P, {"L": "grip", "R": "open"}), nod=kf([(DOWN_F, 6), (SLIDE, 14), (LID1, 2), (LID1 + 8, -8), (AIR - 2, 14), (CURL + 4, 12), (CURL + 11, 0)], f),
                 side=kf([(DOWN_F, 0), (SLIDE - 2, 14), (LID1, 10), (LID1 + 7, -34), (AIR - 5, -30), (AIR + 1, 10), (CURL + 4, 10), (CURL + 11, -16)], f), tilt=6 * ha * math.sin(f * 0.5))
 
 
@@ -201,7 +202,7 @@ def face(f):
 for a, b, fn in ((D0, D1, pose_d), (F0, F1, pose_f)):
     Animator(dr).bake(a, b, lambda f, fn=fn: breathe(fn(f), f, 0.0, 1.0 if SAFE < f < D1 or F0 <= f < SPIN0 or f > SLIDE else 0.0), face)
 W = lambda e: e.matrix_world.translation
-contacts([(dr, "", "R", [(HOOK - 7, 0.0), (HOOK, 1.0), (OFF - 2, 1.0), (OFF + 6, 0.0)], lambda f: W(at_collar).lerp(W(at_nose), up_k(f)), 0.04)], range(HOOK - 8, OFF + 9), "SHIRT")
+contacts([(dr, "", "R", [(HOOK - 7, 0.0), (HOOK, 1.0), (OFF - 2, 1.0), (OFF + 6, 0.0)], lambda f: W(at_collar).lerp(W(at_nose), up_k(f)) + Vector((-0.02, -0.035 - 0.03 * math.sin(math.pi * up_k(f)), 0)) + Vector((-0.06, -0.11, 0)) * ease(clamp((f - OFF + 3) / 6)), 0.04)], range(HOOK - 8, OFF + 9), "SHIRT")
 
 # the cloth: at the collar, then up over his nose; hidden while it is only a second skin on his collar. It slips off when he laughs.
 SLIP = LID1 + 3
@@ -214,14 +215,24 @@ for f, v in ((D0, True), (PULL0 - 1, True), (PULL0, False), (SLIDE + 1, True)):
 
 # ------------------------------------------------------------------ the stone that floats, and the river it falls on
 rock = ST.stones("floater", 1, lambda i, R: Vector(), (0.11, 0.12), kit.mat("hl-rock", "#A89272", rough=0.95, noise=0.4, bump=0.7, scale=6.0), seed="floater")
-S0, S1 = Vector((-0.17, Y_TOE + 0.12, 0.075)), Vector((0.26, 2.78, MERC + 0.012))
+S0, S1 = Vector((-0.21, hall.EDGE, 0.075)), Vector((0.26, 2.78, MERC + 0.012))
+
+
+def toe(f):
+    """How far out over the river his left boot is."""
+    bpy.context.scene.frame_set(f)
+    o = bpy.data.objects["drake-foot.L"].evaluated_get(bpy.context.evaluated_depsgraph_get())
+    return max((o.matrix_world @ v.co).y for v in o.to_mesh().vertices)
+
+
+PUSH = {f: Vector((S0.x, max(S0.y, toe(f) + 0.062), S0.z)) for f in range(KICK - 4, KICK + 1)}  # the toe of his boot has it, and pushes it off
 
 
 def bob(f):
-    if f < KICK:
-        return S0, (0, 0, 0), 1.0
+    if f <= KICK:
+        return PUSH.get(f, S0), (0, 0, 0), 1.0
     if f <= PLOP:
-        p, r_ = flight(f, KICK, S0, S1, PLOP - KICK, (0, 0, 0), (-3.4, 0.6, 0.4), hop=0.0)
+        p, r_ = flight(f, KICK, PUSH[KICK], S1, PLOP - KICK, (0, 0, 0), (-3.4, 0.6, 0.4), hop=0.0)
         return p, r_, 1.0
     t = f - PLOP
     w = math.exp(-t / 16) * math.sin(t * 0.62)
@@ -260,9 +271,9 @@ for k in range(3):
 grit = kit.mat("hl-grit", "#A89272", rough=0.95)
 for k in range(9):  # what his heels scrape off the ledge goes over with it
     o = ST.stones(f"grit{k}", 1, lambda i, R_: Vector(), (0.018, 0.045), grit, seed=f"gr{k}")
-    a = Vector((-0.25 + 0.06 * k, Y_TOE + 0.2, 0.03))
+    a = Vector((-0.25 + 0.06 * k, hall.EDGE + 0.07, 0.03))
     b = Vector((a.x + 0.3 * (R.random() - 0.5), 2.3 + 0.6 * R.random(), MERC))
-    f0 = KICK - 2 + k
+    f0 = KICK + 3 + k
     bake_by(o, range(D0, D1 + 1), lambda f, a=a, b=b, f0=f0, k=k: (*flight(f, f0, a, b, 14, (0, 0, 0), (4, 2, k)), 1e-4 if f < f0 else 1.0))
 for k in range(5):
     dust(f"dust-skid{k}", (-0.3 + 0.15 * k, 1.35, 0.04), BRAKE + 3 + k, 0.10, seed=30 + k, drift=(0.004 * (k - 2), 0.012, 0.003), light="#B0A494")
@@ -312,8 +323,10 @@ for f in range(F0, F1 + 1):
         key_tr(CH["lid"], f, rot=(math.radians(-lid_a(f)), 0, 0))
 edge_pt = bpy.data.objects.new("lid-edge", None)
 kit._link(edge_pt, CH["lid"])
-edge_pt.location = (-hall.CW_ / 2 + 0.05, -hall.CD_ + 0.02, 0.0)
+edge_pt.location = (-hall.CW_ / 2 + 0.05, -hall.CD_ - 0.065, 0.02)  # the flat of his hand on the lip of it, his fingers along its front
 contacts([(dr, "", "R", [(LID0 - 6, 0.0), (LID0 - 1, 1.0), (LID0 + 4, 1.0), (LID0 + 9, 0.0)], lambda f: W(edge_pt), 0.03)], range(LID0 - 7, LID0 + 11), "LID")
+gold_at = lambda f: CC + Vector((-0.31 + 0.05 * math.sin((f - AIR) * 0.45), -0.06, hall.CH_ + 0.09))  # over the rim and into the gold: he turns it over
+contacts([(dr, "", "R", [(AIR - 10, 0.0), (AIR - 1, 1.0), (CURL + 3, 1.0), (CURL + 10, 0.0)], gold_at, 0.0)], range(AIR - 11, CURL + 12), "GOLD")
 glow = kit.light("POINT", hall.T(CC.x, CC.y - 0.02, CC.z + 0.55), "#FFC257", 0, size=0.16, name="gold-light", shadow=False)  # his flare, thrown back up by the gold
 for f, e in ((F0, 0), (LID0, 0), (LID1, 46), (AIR, 40), (CURL + 14, 12), (F1, 12)):
     energy_key(glow, f, e)

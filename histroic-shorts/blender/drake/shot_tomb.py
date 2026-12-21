@@ -24,7 +24,7 @@ ROWS = [6.6 + 1.5 * k for k in range(7)]
 army = []                                         # (statue or copy, x, y)
 for r, y in enumerate(ROWS):
     for sx in (-1, 1):
-        for q, (x, yy) in enumerate(((0.72 * sx, y), (1.17 * sx, y + 0.75))):
+        for q, (x, yy) in enumerate(((0.84 * sx, y), (1.25 * sx, y + 0.75))):
             k = FACE_K if (r, sx, q) == (0, 1, 0) else (r * 3 + (sx > 0) * 5 + q * 2 + 1) % 8
             o = statue(k, (x, yy), 0.0, name=f"clay{q}{'L' if sx > 0 else 'R'}") if r == 0 else statue_copy(k, (x, yy), 2 * math.sin(r + sx), name=f"copy{r}{sx}{q}")
             if (r, sx, q) == (0, 1, 0):
@@ -134,7 +134,7 @@ fingertip = lambda: dr.rig.ob.matrix_world @ dr.rig.ob.pose.bones["f0b.R"].tail
 contacts([(dr, "", "R", [(PUSH0 - 5, 0.0), (PUSH0, 1.0), (SNAPB, 1.0), (SNAPB + 2, 0.0)], tipside, 0.0, fingertip)], range(PUSH0 - 6, SNAPB + 4), "FINGER on the bolt")
 contacts([(dr, "", "R", [(SNAP - 11, 0.0), (SNAP - 3, 1.0), (SNAP, 1.0), (SNAP + 4, 0.0)], tipside, 0.0, fingertip)], range(SNAP - 12, SNAP + 5), "POKE")
 
-shoulder = lambda f: dr.rig.ob.matrix_world @ dr.rig.ob.pose.bones["upperarm.L"].head + Vector((-0.02 + 0.13 * (pulse(f, GRIN + 12, 3, 0, 3) + pulse(f, GRIN + 19, 3, 0, 3)), -0.05, 0.10))  # (he flicks the dust off it, twice)
+shoulder = lambda f: dr.rig.ob.matrix_world @ dr.rig.ob.pose.bones["upperarm.L"].head + Vector((0.04 + 0.11 * (pulse(f, GRIN + 12, 3, 0, 3) + pulse(f, GRIN + 19, 3, 0, 3)), -0.14, 0.11))  # (he flicks the dust off it, twice)
 contacts([(dr, "", "R", [(GRIN + 1, 0.0), (GRIN + 9, 1.0), (GRIN + 21, 1.0), (GRIN + 28, 0.0)], shoulder, 0.03)], range(GRIN, GRIN + 30), "SHOULDER")
 wood_chip = kit.mat("tb-chip", "#8A7256", rough=0.95)
 R0 = random.Random("chips")
@@ -152,7 +152,7 @@ for f, z in ((A0, 0.012), (2, 0.012), (5, -0.022)):  # the stone gives
 dark = kit.mat("tb-port", "#1C1610", rough=0.95)
 VIS = (PORTS, NOW)
 him = VW[1]
-AROUND = [(0.25, 1.60), (-0.52, 1.70), (0.47, 1.06), (-0.47, 1.06), (0.0, 0.42), (0.02, 1.93)]
+AROUND = [(0.25, 1.60), (-0.52, 1.70), (0.47, 1.06), (-0.47, 1.06), (0.05, 0.40), (0.02, 1.93)]
 FLY = [(Vector((-1.5, 2.2, 1.44)), Vector((1.5, 3.2, 1.38)), SHOTS_[0] - 1), (Vector((1.5, 2.2, 0.56)), Vector((-1.5, 3.25, 0.50)), SHOTS_[1] - 1)]
 FLY += [(Vector((1.5, him + 0.5 * y + (0.6 if k % 2 else -0.3), z + 0.06)), Vector((-1.5, him + y, z)), THUNK[k] - 4) for k, (y, z) in enumerate(AROUND)]
 doors = [p for p, *_ in FLY] + [Vector((sx * 1.5, y, z)) for sx, y, z in ((-1, 1.5, 1.7), (-1, 3.9, 1.55), (-1, 5.0, 1.2), (1, 4.3, 1.5), (1, 5.3, 1.1), (-1, 4.4, 0.75))]
@@ -228,6 +228,7 @@ for k in range(16):  # what comes down with him: he breaks in, he does not climb
     a_, d_ = rr.random() * 6.28, 0.35 + 0.5 * rr.random()
     a = Vector((AT[0] + 0.45 + 0.8 * d_ * math.cos(a_), 3.45 + 0.8 * d_ * math.sin(a_), 3.9 + 0.8 * rr.random()))
     b = Vector((a.x + 0.3 * (rr.random() - 0.3), a.y - 0.4 * rr.random(), 0.05))
+    b.x = 0.5 + 0.5 * abs(b.x - 0.1)  # (out of his way: he walks here later)
     if (Vector((a.x, a.y)) - Vector(AT)).length < 0.5:
         continue
     o = ST.stones(f"earth-in{k}", 1, lambda i, R: Vector(), (0.07, 0.24), clodm, seed=f"in{k}")
@@ -294,17 +295,17 @@ for k in range(9):
     b = hit + Vector((0.2 * (rr.random() - 0.5), -0.2, -1.5))
     bake_by(o, range(H0, H1 + 1), lambda f, a=a, b=b, hit=hit, f0=f0: (flight(f, f0, a, hit, 9)[0] if f < f0 + 9 else flight(f, f0 + 9, hit, b, 16)[0], (0.3 * (f - f0), 0.2 * (f - f0), 0), 1e-4 if f < f0 or f > f0 + 24 else 1.0))
 # and then on him: one small one, a breath, all the rest
-TOPH = Vector((SPOT_H[0], H_Y1 - 0.05, 1.80))
+TOPH = Vector((SPOT_H[0], H_Y1 - 0.05, 1.91))
 o = ST.stones("earth-tock", 1, lambda i, R: Vector(), (0.075, 0.08), clodm, seed="tock")
-bake_by(o, range(H0, H1 + 1), lambda f: (flight(f, PEBBLE - 14, TOPH + Vector((0, 0.05, 2.3)), TOPH, 14)[0] if f < PEBBLE else flight(f, PEBBLE, TOPH, Vector((0.62, 3.1, 0.04)), 20, hop=0.05)[0], (0.4 * (f - PEBBLE), 0.2 * f, 0), 1e-4 if f < PEBBLE - 14 else 1.0))
+bake_by(o, range(H0, H1 + 1), lambda f: (flight(f, PEBBLE - 14, TOPH + Vector((0, 0.05, 2.3)), TOPH, 14)[0] if f < PEBBLE else flight(f, PEBBLE, TOPH, Vector((0.62, 3.1, 0.04)), 20, hop=0.12)[0], (0.4 * (f - PEBBLE), 0.2 * f, 0), 1e-4 if f < PEBBLE - 14 else 1.0))
 for k in range(22):
     a_, d_ = rr.random() * 6.28, rr.random() ** 0.6
-    x, y = SPOT_H[0] + 0.95 * d_ * math.cos(a_), H_Y1 + 0.1 + 0.8 * d_ * math.sin(a_)
-    near = d_ < 0.45
-    o = ST.stones(f"earth-on{k}", 5, lump(0.55, 0.5, 0.5), (0.08, 0.36), clodm if k % 3 else M["cover"], seed=f"on{k}")
+    near = d_ < 0.45  # these hit him on the head and go off it to the side; the big ones come down all round him
+    x, y = SPOT_H[0] + (0.62 + 0.42 * d_) * math.cos(a_), H_Y1 + 0.05 + (0.60 + 0.36 * d_) * math.sin(a_) - (0.4 if math.sin(a_) < 0 else 0.0)  # (in front: past his head, he is bent over)
+    o = ST.stones(f"earth-on{k}", 3 if near else 5, lump(0.18, 0.18, 0.12) if near else lump(0.5, 0.45, 0.5), (0.05, 0.13) if near else (0.08, 0.36), clodm if k % 3 else M["cover"], seed=f"on{k}")
     f0 = BURY - 17 + int(22 * (k / 22) ** 1.2)
-    a, b = Vector((x, y, tomb.TOP + 1.5)), Vector((x + (0.45 * math.cos(a_) if near else 0), y + (0.45 * math.sin(a_) if near else 0) - 0.1, 0.15 + 0.03 * k))
-    hit = Vector((x, y, 1.45))
+    hit = bone_world(dr, "head", f0 + 16) + Vector((0.09 * math.cos(a_), 0.09 * math.sin(a_), 0.30))
+    a, b = Vector((hit.x if near else x, hit.y if near else y, tomb.TOP + 1.5)), Vector((x, y, 0.08 if near else 0.15 + 0.03 * k))
     bake_by(o, range(H0, H1 + 1), lambda f, a=a, b=b, hit=hit, f0=f0, near=near: ((flight(f, f0, a, hit, 16)[0] if f < f0 + 16 else flight(f, f0 + 16, hit, b, 14)[0]) if near else flight(f, f0, a, b, 24)[0], (0.03 * (f - f0), 0.02 * (f - f0), 0) if f0 < f < f0 + 28 else (0.0, 0.0, 0.0) if f <= f0 else (0.84, 0.56, 0), 1e-4 if f < f0 else 1.0))
 for k in range(20):  # and the cloud it makes, until there is nothing else
     near = k > 8
