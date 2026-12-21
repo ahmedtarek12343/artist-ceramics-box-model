@@ -107,7 +107,7 @@ cough = lambda f: max(pulse(f, t + 2, 2, 1, 5) for t in COUGH)
 
 def f_stand(f):
     P = stand(dr, SHIRT_AT, 0.0, wide=1.05)
-    P.update(arm("L", *OUT))
+    P.update(arm("L", 32 + 2 * math.sin(f * 0.16), 22, 0, 80 + 5 * math.sin(f * 0.21) + 14 * cough(f), 0))  # the flare up in front of him, in the picture
     P.update(armseq([(HOOK - 9, rest_R), (HOOK - 4, (44, 34, 0, 96, 0)), (HOOK, (52, 6, 0, 118, 0)), (PULL0, (52, 6, 0, 118, 0)), (PULL1, (74, 10, 0, 118, 0)), (OFF - 3, (74, 10, 0, 118, 0)), (OFF + 3, (58, 40, 0, 84, 0)), (OFF + 10, (20, 34, 0, 60, -20)),
                      (COUGH[0] - 4, (20, 34, 0, 60, -20)), (COUGH[0] + 2, (30, 26, 0, 96, 0)), (COUGH[1] + 6, (30, 26, 0, 96, 0))], f, "R"))
     j = up_k(f) * (1 - ease(clamp((f - PULL1) / 9)))   # his chin goes up as he pulls, and down onto it after
@@ -330,7 +330,8 @@ contacts([(dr, "", "R", [(AIR - 10, 0.0), (AIR - 1, 1.0), (CURL + 3, 1.0), (CURL
 glow = kit.light("POINT", hall.T(CC.x, CC.y - 0.02, CC.z + 0.55), "#FFC257", 0, size=0.16, name="gold-light", shadow=False)  # his flare, thrown back up by the gold
 for f, e in ((F0, 0), (LID0, 0), (LID1, 46), (AIR, 40), (CURL + 14, 12), (F1, 12)):
     energy_key(glow, f, e)
-R = random.Random("curl")
+R, late = random.Random("curl"), random.Random("late")
+GOES = F1 - 17                                     # the one we are looking at lets go, and falls the way the paint falls off the soldier in the next shot
 far = max(r for *_, r in M["flakes"])
 hero = min(M["flakes"], key=lambda q: (q[1] - Vector((0.03, -hall.CD_ / 2, 0))).length)[0]
 loose = 0
@@ -341,17 +342,28 @@ for o, mid, r in M["flakes"]:  # from the middle out, each its own moment
     kb = o.data.shape_keys.key_blocks["curl"]
     for f in [F0] + list(range(int(f0) - 1, int(f0) + 16)):
         kb.value = back(clamp((f - f0) / 13)) if f > f0 else 0.0
+        if o is hero:  # half of it now, the rest while we are right on it
+            kb.value *= 0.45
         kb.keyframe_insert("value", frame=f)
-    if o is not hero and R.random() < 0.55:  # it lets go, and the warm air of his flare takes it up past him
-        loose += 1
-        t0, spin, up_ = int(f0) + 9, (R.random() - 0.5) * 3, 0.6 + 0.8 * R.random()
-        a0, q0 = math.radians(lid_a(F1)), o.location.copy()
-        out = Vector(((R.random() - 0.62) * 0.012, -0.007 - 0.006 * R.random(), 0.0))
-        inv = Matrix.Rotation(a0, 3, "X")
-        for f in [F0, t0] + list(range(t0 + 1, F1 + 1)):
-            t = max(0, f - t0)
-            d_ = inv @ (out * t * min(1.0, t / 10) + Vector((0.02 * math.sin(t * 0.3 + spin), 0, 0.0075 * up_ * t * min(1.0, t / 12))))
-            key_tr(o, f, loc=q0 + d_, rot=(0.09 * t * spin, 0.05 * t, 0.07 * t * spin))
+    if o is hero:
+        for f in range(GOES - 16, GOES + 1):
+            kb.value = 0.45 + 0.55 * ease((f - GOES + 16) / 16)
+            kb.keyframe_insert("value", frame=f)
+        continue  # (it drops below, once the camera is known)
+    # it lets go, and the warm air of his flare takes it up past him: half of them at once, the others when we are close
+    early = R.random() < 0.55
+    if not early and mid.y > -hall.CD_ / 2 - 0.02:
+        continue  # (the ones below it stay on: they would come up through it)
+    Q = R if early else late
+    loose += early
+    t0, spin, up_ = int(f0) + 9 if early else GOES - 12 + int(12 * Q.random()), (Q.random() - 0.5) * 3, 0.6 + 0.8 * Q.random()
+    a0, q0 = math.radians(lid_a(F1)), o.location.copy()
+    out = Vector(((Q.random() - 0.62) * 0.012, -0.007 - 0.006 * Q.random() if early else -0.0015, 0.0))
+    inv = Matrix.Rotation(a0, 3, "X")
+    for f in [F0, t0] + list(range(t0 + 1, F1 + 1)):
+        t = max(0, f - t0)
+        d_ = inv @ (out * t * min(1.0, t / 10) + Vector((0.02 * math.sin(t * 0.3 + spin), 0, 0.0075 * up_ * t * min(1.0, t / 12))))
+        key_tr(o, f, loc=q0 + d_, rot=(0.09 * t * spin, 0.05 * t, 0.07 * t * spin))
 for f, e in ((D0, 130), (F0, 110), (UP, 130), (SLIDE, 60), (LID1 + 4, 34), (F1, 34)):
     energy_key(FL["light"], f, e)
 kit.light("POINT", hall.T(CC.x - 0.5, CC.y - 1.65, 1.5), "#FFC88A", 48, size=0.4, name="flare-on-chest", shadow=False)  # what his flare and the lamps throw on it from our side
@@ -367,6 +379,11 @@ kit.light("AREA", hall.T(-12.4, 3.0, 1.2), "#4F78B4", 420, size=(3.0, 9.0), aim=
 bpy.context.scene.frame_set(CURL + 30)
 HERO = hero.matrix_world.translation.copy()
 HN = (hero.matrix_world.to_3x3() @ Vector((0, 0, -1))).normalized()  # the way the lid's inside faces
+across, inv_ = (-HN).cross(Vector((0, 0, 1))).normalized(), (hero.parent.matrix_world @ hero.matrix_parent_inverse).to_3x3().inverted()
+q0 = hero.location.copy()
+for f in [F0] + list(range(GOES, F1 + 1)):
+    t = max(0, f - GOES)
+    key_tr(hero, f, loc=q0 + inv_ @ (across * 0.0075 * t * min(1.0, t / 8) + HN * 0.004 * t + Vector((0, 0, -0.0007 * t * t))), rot=(0.05 * t, 0.09 * t, -0.03 * t))
 FACE_C = Vector((SHIRT_AT[0], SHIRT_AT[1] - 0.05, 1.6))
 lx = lambda f: lerp(SHIRT_AT[1] + dist_f(min(f, UP)), LAND_AT[1], clamp((f - UP) / (DOWN_F - UP))) if f < DOWN_F else lerp(LAND_AT[1], KN[1], 1 - (1 - clamp((f - DOWN_F) / (SLIDE - DOWN_F))) ** 2)
 lz = lambda f: 0.5 * G * max(0, f - UP) * max(0, DOWN_F - f)
@@ -385,7 +402,7 @@ take_f = [
     F(SLIDE + 1, AIR + 3, (CC.x - 0.34, CC.y - 2.55, 1.62), lambda f: (CC.x - 0.52 - 0.75 * (1 - ease(clamp((f - DOWN_F - 4) / 12))), CC.y - 0.6 * (1 - ease(clamp((f - DOWN_F - 4) / 12))), 0.74), 21, vel=(0.0004, 0.007, -0.0006), foc=(CC.x - 0.8, CC.y - 0.1, 1.0)),                             # the chest, and him over it
     F(AIR + 12, CURL + 10, (CC.x - 0.26, CC.y - 1.90, 1.50), (CC.x - 0.60, CC.y + 0.05, 0.72), 21, vel=(0.0006, 0.004, 0), foc=(CC.x - 0.4, CC.y + 0.1, 0.8)),                                # him, and the red inside of the lid
     F(CURL + 20, c["curls"] + 6, tuple(HERO + HN * 0.8 + Vector((0.04, 0, 0.05))), tuple(HERO), 36, vel=tuple(HN * -0.002), foc=tuple(HERO)),                                               # it curls
-    F(c["curls"] + 17, F1 + 2, tuple(HERO + HN * 0.36 + Vector((0.05, 0, 0.02))), tuple(HERO), 44, foc=tuple(HERO)),
+    F(c["curls"] + 17, F1 + 2, tuple(HERO + HN * 0.455 + Vector((0.05, 0, 0.02))), tuple(HERO), 44, vel=tuple(HN * -0.0045), foc=tuple(HERO)),   # closer all the time, until it lets go
 ]
 Whip(S["cam"], [take_d, take_f], fstop=4.0, shakes=[(DOWN_F, 0.8), (LID1 - 2, 0.6)]).bake(S["spans"])
 
