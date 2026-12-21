@@ -568,3 +568,7 @@ include every start and the other channels came out of YouTube search, so this i
   we follow, one mad thing he did per line, told dryly, and the end says nobody can beat him and dares the viewer to name one
   (`script/doomfeats.json`). Checked: Thanos' skeleton, Battleworld made of what was left, Reed's family, the Human Torch as the
   sun and the Thing as the wall (marvel.com, through search), Cyclops with the Phoenix and Doctor Strange in issue 4 (Wikipedia).
+- Draft 1 came back on two things: "the bait at the end is corny and obbious bait to comment also revise the script for any words or
+  anyuthing that may limit the vidoe reach". Draft 2: the end is a thought, not a request; the skeleton, the snapped neck,
+  "killed" and "kids" are gone, and the jokes got drier for it ("he was actually winning, for about a second"). On screen the
+  same: Thanos drops like an empty suit, no bones, no blood, no children. Draft 1 is kept as `script/doomfeats.v1.json`.

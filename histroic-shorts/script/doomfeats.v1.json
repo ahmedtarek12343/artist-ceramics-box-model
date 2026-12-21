@@ -1,0 +1,43 @@
+{
+  "title": "Can anyone stop Doctor Doom",
+  "tempo": 1.0,
+  "maxPause": 0.13,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Thanos said no to Doctor Doom in Secret Wars, and Doom pulled his skeleton out like it was nothing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "planet",
+      "text": "By then every universe had already crashed, so Doom took whatever was left and built his own planet out of it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "reed",
+      "text": "He married Reed Richards' wife and raised his kids like Reed never existed."
+    },
+    {
+      "speaker": "narrator",
+      "id": "sun",
+      "text": "Her brother, the Human Torch, stood up to him once, so Doom turned him into the sun, and the Thing's a wall now."
+    },
+    {
+      "speaker": "narrator",
+      "id": "cyclops",
+      "text": "Cyclops came at him with the whole Phoenix inside him, and for a second he was actually winning, so Doom snapped his neck."
+    },
+    {
+      "speaker": "narrator",
+      "id": "strange",
+      "text": "Then he killed Doctor Strange, who was on his side."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I don't think anybody in the next Avengers movie can stop him in a fight, so if you've got a name, let's hear it."
+    }
+  ]
+}

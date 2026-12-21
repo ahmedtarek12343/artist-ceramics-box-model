@@ -64,6 +64,14 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
   friend says it: "I think he'd get out alive with nothing in his hands, but if you think one of those traps gets him first,
   tell me which one." Our side first, answerable in one word, about things they just watched, no question mark tone, never
   "comment below" or "what would YOU do". The next rule still says what a cringy one sounds like.
+- That bait is withdrawn (the owner, later the same day, on the Doom script's "so if you've got a name, let's hear it"): "the
+  bait at the end is corny and obbious bait to comment". So the last line never asks the viewer for anything, in any
+  wording: no "tell me", "give me the name", "let's hear it". It is the narrator's own honest thought, left there for a fan
+  to disagree with ("I keep trying to think of who's supposed to beat him, and honestly, I've got nobody").
+- Clean wording (the owner, same day): "revise the script for any words or anyuthing that may limit the vidoe reach". So no
+  graphic description of a death or an injury, spoken or shown (bones, necks, blood), "finished him" or "didn't make it"
+  instead of "killed", and no children in danger or in the title. YouTube's pages limit graphic violence, spoken too; none
+  of them says single words cut reach, so never tell the owner that one does.
 - No CRINGY bait question on the end (the owner, December 18, 2026, on the Hal script's "So who do you blame, Hal or the
   monster?": "the baiting question is bad like just tell the story in a humane way and remove all aspects of Ai
   slop"). The Short ends the way a person ends a story: on the last fact, or on the narrator's own honest opinion,
