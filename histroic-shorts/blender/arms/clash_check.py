@@ -7,7 +7,7 @@ import os, re, sys, types
 import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, "..", "lib"), HERE, os.path.join(HERE, "shots")]
-from v4common import clash, HANDS_RE, BODY_RE, _bvh, _parts, _ink
+from v4common import clash, HANDS_RE, BODY_RE, _bvh, _parts, _ink, _tree
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 step = int(argv[1]) if len(argv) > 1 else 1
@@ -48,18 +48,26 @@ bodies = [ch for ch in chars if ch.name != "flask"]
 _ink(bodies, False)
 sc.frame_set(int(frames[0]))
 dg = bpy.context.evaluated_depsgraph_get()
-ST, so = _bvh(hard, dg)
+def moves(o):  # it, or what it hangs on, is animated: measured on every frame (a lid that opens, a prop that falls)
+    return bool(o and (o.animation_data and o.animation_data.action or o.constraints or moves(o.parent)))
+
+
+still, moving = [o for o in hard if not moves(o)], [o for o in hard if moves(o)]
+ST, so = _bvh(still, dg)
+print(f"SETCLASH set: {len(still)} still, {len(moving)} moving")
 bad, prev, vel = 0, {}, {}
 for n, f in zip(nums, frames):  # n: the frame's own number
     sc.frame_set(int(f // 1), subframe=f % 1)
     dg = bpy.context.evaluated_depsgraph_get()
     live = [ch for ch in bodies if ch.rig.ob.matrix_world.to_scale().x > 0.01]
+    MT, mo = _bvh([o for o in moving if not o.hide_render], dg) if moving else (None, [])
     for ch in live:
-        T, oa = _bvh(_parts(ch), dg)
+        T, oa = _tree(ch, dg)
         what = {}
-        for a, b in T.overlap(ST):
-            k = (oa[a], so[b])
-            what[k] = what.get(k, 0) + 1
+        for tree, names in ((ST, so), (MT, mo)):
+            for a, b in T.overlap(tree) if tree else ():
+                k = (oa[a], names[b])
+                what[k] = what.get(k, 0) + 1
         if what:
             bad += 1
             print(f"SETCLASH {n}: " + "  ".join(f"{a}/{b}:{n}" for (a, b), n in sorted(what.items(), key=lambda t: -t[1])[:4]))

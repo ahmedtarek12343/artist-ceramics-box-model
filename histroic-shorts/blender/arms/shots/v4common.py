@@ -592,6 +592,18 @@ def _bvh(objs, dg):
     return (BVHTree.FromPolygons(V, P) if P else None), own
 
 
+_TREES = {}
+
+
+def _tree(ch, dg, pat=None):
+    """_bvh of a character's parts, kept while its bones do not move (a tomb full of standing soldiers is measured once)."""
+    ob, parts = ch.rig.ob.evaluated_get(dg), _parts(ch, pat)
+    key = (tuple(round(x, 5) for M in [ob.matrix_world, *(b.matrix for b in ob.pose.bones)] for r in M for x in r), len(parts)) if ob.pose else None
+    if key is None or _TREES.get((ch.name, pat), (0,))[0] != key:
+        _TREES[ch.name, pat] = (key, _bvh(parts, dg))
+    return _TREES[ch.name, pat][1]
+
+
 _SURF = {}
 
 
@@ -623,7 +635,7 @@ def clash(chars, frames, selfs=(), log="CLASH", ignore=()):
             sc.frame_set(int(f // 1), subframe=f % 1)
             dg = bpy.context.evaluated_depsgraph_get()
             live = [ch for ch in chars if ch.rig.ob.matrix_world.to_scale().x > 0.01]
-            trees = {ch.name: _bvh(_parts(ch), dg) for ch in live}
+            trees = {ch.name: _tree(ch, dg) for ch in live}
             hits, what = 0, {}
             names = [ch.name for ch in live]
             for i in range(len(names)):
@@ -640,8 +652,8 @@ def clash(chars, frames, selfs=(), log="CLASH", ignore=()):
             for ch, pa, pb in selfs:
                 if ch not in live:
                     continue
-                ta, oa = _bvh(_parts(ch, pa), dg)
-                tb, ob = _bvh(_parts(ch, pb), dg)
+                ta, oa = _tree(ch, dg, pa)
+                tb, ob = _tree(ch, dg, pb)
                 if ta and tb:
                     for a, b in ta.overlap(tb):
                         pr = (oa[a], ob[b])

@@ -307,7 +307,7 @@ class Soldier(G.Roman):
         hr, hz, hh = self.head_r, self.head_z0, self.head_h
         bm = toon(name + "-hair", CLAY_D)
         for sx in (1, -1):
-            self.rig.attach(limb(self.P(f"tash{sx}"), (sx * hr * 0.04, -hr * 1.07, hz + hh * 0.29), (sx * hr * 0.42, -hr * 0.97, hz + hh * 0.33), hr * 0.08, hr * 0.05, bm, n=8, squash=0.7, ink=0.004), "head")
+            self.rig.attach(limb(self.P(f"tash{sx}"), (sx * hr * 0.04, -hr * 1.07, hz + hh * 0.29), (sx * hr * 0.42, -hr * 0.97, hz + hh * 0.255), hr * 0.08, hr * 0.05, bm, n=8, squash=0.7, ink=0.004), "head")
 
     def act(self, f, **k):
         human_act(self, f, **k)

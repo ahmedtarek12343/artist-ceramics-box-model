@@ -1,0 +1,432 @@
+{
+ "theme": null,
+ "format": "wav",
+ "formats": [
+  "wav"
+ ],
+ "sounds": [
+  {
+   "name": "rope",
+   "file": "rope.wav",
+   "files": [
+    "rope.wav"
+   ],
+   "sound": "cloth/rustle",
+   "dur_s": 0.796,
+   "lufs_max": -14.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 3,
+    "of": 3,
+    "recording": "recording 3 of 3"
+   }
+  },
+  {
+   "name": "land",
+   "file": "land.wav",
+   "files": [
+    "land.wav"
+   ],
+   "sound": "recipe/land",
+   "dur_s": 1.255,
+   "lufs_max": -20.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "step_a",
+   "file": "step_a.wav",
+   "files": [
+    "step_a.wav"
+   ],
+   "sound": "recipe/step_a",
+   "dur_s": 1.329,
+   "lufs_max": -19.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "step_b",
+   "file": "step_b.wav",
+   "files": [
+    "step_b.wav"
+   ],
+   "sound": "recipe/step_b",
+   "dur_s": 1.282,
+   "lufs_max": -18.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "flare",
+   "file": "flare.wav",
+   "files": [
+    "flare.wav"
+   ],
+   "sound": "recipe/flare",
+   "dur_s": 0.98,
+   "lufs_max": -18.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "spade",
+   "file": "spade.wav",
+   "files": [
+    "spade.wav"
+   ],
+   "sound": "recipe/spade",
+   "dur_s": 0.75,
+   "lufs_max": -17.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "clods",
+   "file": "clods.wav",
+   "files": [
+    "clods.wav"
+   ],
+   "sound": "recipe/clods",
+   "dur_s": 0.696,
+   "lufs_max": -15.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "grind",
+   "file": "grind.wav",
+   "files": [
+    "grind.wav"
+   ],
+   "sound": "recipe/grind",
+   "dur_s": 1.518,
+   "lufs_max": -18.7,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "trigger",
+   "file": "trigger.wav",
+   "files": [
+    "trigger.wav"
+   ],
+   "sound": "recipe/trigger",
+   "dur_s": 1.161,
+   "lufs_max": -19.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "creak",
+   "file": "creak.wav",
+   "files": [
+    "creak.wav"
+   ],
+   "sound": "door/creak",
+   "dur_s": 1.488,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 2,
+    "of": 3,
+    "recording": "recording 2 of 3"
+   }
+  },
+  {
+   "name": "snap",
+   "file": "snap.wav",
+   "files": [
+    "snap.wav"
+   ],
+   "sound": "recipe/snap",
+   "dur_s": 1.304,
+   "lufs_max": -19.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "snap2",
+   "file": "snap2.wav",
+   "files": [
+    "snap2.wav"
+   ],
+   "sound": "recipe/snap2",
+   "dur_s": 1.248,
+   "lufs_max": -20.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "bolt",
+   "file": "bolt.wav",
+   "files": [
+    "bolt.wav"
+   ],
+   "sound": "recipe/bolt",
+   "dur_s": 1.353,
+   "lufs_max": -21.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "silver",
+   "file": "silver.wav",
+   "files": [
+    "silver.wav"
+   ],
+   "sound": "recipe/silver",
+   "dur_s": 1.985,
+   "lufs_max": -17.8,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "night",
+   "file": "night.wav",
+   "files": [
+    "night.wav"
+   ],
+   "sound": "recipe/night",
+   "dur_s": 2.276,
+   "lufs_max": -14.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "needle",
+   "file": "needle.wav",
+   "files": [
+    "needle.wav"
+   ],
+   "sound": "recipe/needle",
+   "dur_s": 0.229,
+   "lufs_max": -16.5,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "cloth",
+   "file": "cloth.wav",
+   "files": [
+    "cloth.wav"
+   ],
+   "sound": "cloth/rustle",
+   "dur_s": 0.698,
+   "lufs_max": -19.4,
+   "loop": false,
+   "ok": true,
+   "member": {
+    "n": 1,
+    "of": 3,
+    "recording": "recording 1 of 3"
+   }
+  },
+  {
+   "name": "pull",
+   "file": "pull.wav",
+   "files": [
+    "pull.wav"
+   ],
+   "sound": "recipe/pull",
+   "dur_s": 0.771,
+   "lufs_max": -18.0,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "pat",
+   "file": "pat.wav",
+   "files": [
+    "pat.wav"
+   ],
+   "sound": "recipe/pat",
+   "dur_s": 0.22,
+   "lufs_max": -18.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "lid",
+   "file": "lid.wav",
+   "files": [
+    "lid.wav"
+   ],
+   "sound": "recipe/lid",
+   "dur_s": 1.991,
+   "lufs_max": -15.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "curl",
+   "file": "curl.wav",
+   "files": [
+    "curl.wav"
+   ],
+   "sound": "recipe/curl",
+   "dur_s": 1.095,
+   "lufs_max": -16.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "peel",
+   "file": "peel.wav",
+   "files": [
+    "peel.wav"
+   ],
+   "sound": "recipe/peel",
+   "dur_s": 0.609,
+   "lufs_max": -16.1,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "bump",
+   "file": "bump.wav",
+   "files": [
+    "bump.wav"
+   ],
+   "sound": "recipe/bump",
+   "dur_s": 1.224,
+   "lufs_max": -21.2,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "rock",
+   "file": "rock.wav",
+   "files": [
+    "rock.wav"
+   ],
+   "sound": "recipe/rock",
+   "dur_s": 1.502,
+   "lufs_max": -18.9,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "clay_a",
+   "file": "clay_a.wav",
+   "files": [
+    "clay_a.wav"
+   ],
+   "sound": "recipe/clay_a",
+   "dur_s": 1.3,
+   "lufs_max": -21.5,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "clay_b",
+   "file": "clay_b.wav",
+   "files": [
+    "clay_b.wav"
+   ],
+   "sound": "recipe/clay_b",
+   "dur_s": 1.479,
+   "lufs_max": -22.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "clay_c",
+   "file": "clay_c.wav",
+   "files": [
+    "clay_c.wav"
+   ],
+   "sound": "recipe/clay_c",
+   "dur_s": 1.556,
+   "lufs_max": -21.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "post",
+   "file": "post.wav",
+   "files": [
+    "post.wav"
+   ],
+   "sound": "recipe/post",
+   "dur_s": 1.437,
+   "lufs_max": -21.6,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "trickle",
+   "file": "trickle.wav",
+   "files": [
+    "trickle.wav"
+   ],
+   "sound": "recipe/trickle",
+   "dur_s": 1.208,
+   "lufs_max": -20.4,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "roof",
+   "file": "roof.wav",
+   "files": [
+    "roof.wav"
+   ],
+   "sound": "recipe/roof",
+   "dur_s": 2.079,
+   "lufs_max": -20.5,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "roof2",
+   "file": "roof2.wav",
+   "files": [
+    "roof2.wav"
+   ],
+   "sound": "recipe/roof2",
+   "dur_s": 1.644,
+   "lufs_max": -20.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "cough_a",
+   "file": "cough_a.wav",
+   "files": [
+    "cough_a.wav"
+   ],
+   "sound": "recipe/cough_a",
+   "dur_s": 1.619,
+   "lufs_max": -15.5,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "cough_b",
+   "file": "cough_b.wav",
+   "files": [
+    "cough_b.wav"
+   ],
+   "sound": "recipe/cough_b",
+   "dur_s": 1.433,
+   "lufs_max": -20.3,
+   "loop": false,
+   "ok": true
+  },
+  {
+   "name": "cough_c",
+   "file": "cough_c.wav",
+   "files": [
+    "cough_c.wav"
+   ],
+   "sound": "recipe/cough_c",
+   "dur_s": 1.664,
+   "lufs_max": -20.5,
+   "loop": false,
+   "ok": true
+  }
+ ]
+}

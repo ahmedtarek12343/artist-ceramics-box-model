@@ -1,0 +1,55 @@
+{"sounds": [
+  {"name": "rope", "sound": "cloth/rustle", "want": "clothing rustling as someone moves"},
+  {"name": "land", "recipe": {"name": "land", "says": "boots landing on old bricks", "space": "hall", "layers": [
+    {"sound": "land/dirt", "pitch": -3, "lowpass": 2600}, {"sound": "step/gravel", "at": 0.08, "gain": -9, "lowpass": 4200}]}},
+  {"name": "step_a", "recipe": {"name": "step_a", "says": "a boot on stone in a stone corridor", "space": "hall", "layers": [{"sound": "step/stone", "pitch": -2, "lowpass": 3600}]}},
+  {"name": "step_b", "recipe": {"name": "step_b", "says": "a boot on stone in a stone corridor", "space": "hall", "layers": [{"sound": "step/stone", "seed": 1, "pitch": -2, "lowpass": 3600}]}},
+  {"name": "flare", "recipe": {"name": "flare", "says": "a road flare burning up as it is lifted", "layers": [{"sound": "match/light", "pitch": -4, "cut": [0.05, 1.1], "lowpass": 3800, "fade_in": 0.05, "fade_out": 0.6}]}},
+  {"name": "spade", "recipe": {"name": "spade", "says": "a spade going into dry earth", "layers": [
+    {"sound": "step/gravel", "pitch": -4, "lowpass": 4200}, {"sound": "land/dirt", "seed": 1, "pitch": -2, "at": 0.02, "gain": -3, "lowpass": 1800}]}},
+  {"name": "clods", "recipe": {"name": "clods", "says": "lumps of earth falling down a shaft", "layers": [
+    {"sound": "step/gravel", "seed": 2, "pitch": -3, "events": {"count": 3, "gap": 0.16}, "lowpass": 2600}]}},
+  {"name": "grind", "recipe": {"name": "grind", "says": "a paving stone sinking under a boot", "space": "hall", "layers": [
+    {"sound": "step/pebbles", "pitch": -9, "cut": [0, 0.5], "lowpass": 1600, "fade_out": 0.15}, {"sound": "land/heavy", "at": 0.12, "gain": -5, "pitch": -2, "lowpass": 700}]}},
+  {"name": "trigger", "recipe": {"name": "trigger", "says": "an old bronze trigger dropping", "space": "hall", "layers": [
+    {"sound": "hit/wood", "pitch": 3, "gain": -4, "lowpass": 3800}, {"sound": "pen/click", "pitch": -7, "gain": -2, "lowpass": 4200}]}},
+  {"name": "creak", "sound": "door/creak", "want": "old wood creaking", "dur": 0.9, "seed": 2},
+  {"name": "snap", "recipe": {"name": "snap", "says": "a rotten bow breaking", "space": "hall", "layers": [
+    {"sound": "break/crate", "seed": 2, "pitch": 2, "cut": [0, 0.45], "lowpass": 4600, "fade_out": 0.2}]}},
+  {"name": "snap2", "recipe": {"name": "snap2", "says": "the other half of a rotten bow breaking", "space": "hall", "layers": [
+    {"sound": "break/crate", "seed": 1, "pitch": 4, "cut": [0, 0.35], "lowpass": 4200, "fade_out": 0.18}]}},
+  {"name": "bolt", "recipe": {"name": "bolt", "says": "a wooden bolt dropping on bricks and bouncing", "space": "hall", "layers": [
+    {"sound": "hit/wood", "pitch": 5, "lowpass": 4600}, {"sound": "hit/wood", "seed": 1, "pitch": 7, "at": 0.28, "gain": -8, "lowpass": 4600}]}},
+  {"name": "silver", "recipe": {"name": "silver", "says": "thick heavy liquid moving slowly", "space": "hall", "layers": [
+    {"sound": "water/pour", "pitch": -10, "cut": [0.2, 1.6], "lowpass": 900, "fade_in": 0.35, "fade_out": 0.7}]}},
+  {"name": "night", "recipe": {"name": "night", "says": "crickets on a hill at night", "layers": [
+    {"sound": "night/crickets", "cut": [0, 2.4], "lowpass": 5200, "fade_in": 0.3, "fade_out": 0.9}]}},
+  {"name": "needle", "recipe": {"name": "needle", "says": "a meter's needle hitting its stop", "layers": [{"sound": "pen/click", "pitch": -3, "lowpass": 4600}]}},
+  {"name": "cloth", "sound": "cloth/rustle", "want": "clothing rustling as someone moves", "seed": 1},
+  {"name": "pull", "recipe": {"name": "pull", "says": "a shirt pulled up over a face", "layers": [{"sound": "cloth/rustle", "seed": 2, "pitch": -2, "lowpass": 4200}, {"sound": "swipe/cloth", "at": 0.12, "gain": -6}]}},
+  {"name": "pat", "recipe": {"name": "pat", "says": "a hand patting cloth", "layers": [{"sound": "cloth/rustle", "seed": 3, "pitch": -4, "cut": [0, 0.22], "lowpass": 2600, "fade_out": 0.1}]}},
+  {"name": "lid", "recipe": {"name": "lid", "says": "the lid of an old chest opening", "space": "hall", "layers": [
+    {"sound": "door/creak", "pitch": -3, "cut": [0, 0.75], "lowpass": 3200, "fade_out": 0.15}, {"sound": "hit/wood", "pitch": -5, "at": 0.62, "gain": -5, "lowpass": 1800}]}},
+  {"name": "curl", "recipe": {"name": "curl", "says": "dry lacquer cracking and curling", "layers": [
+    {"sound": "paper/crumple", "pitch": 2, "lowpass": 5200, "fade_in": 0.05, "fade_out": 0.4}, {"sound": "paper/ball", "pitch": 4, "at": 0.25, "gain": -6, "cut": [0, 1.0], "lowpass": 5200, "fade_out": 0.5}]}},
+  {"name": "peel", "recipe": {"name": "peel", "says": "old paint flaking off", "layers": [{"sound": "paper/crumple", "seed": 1, "pitch": 5, "lowpass": 4800, "fade_in": 0.08, "fade_out": 0.5}]}},
+  {"name": "bump", "recipe": {"name": "bump", "says": "a back bumping into a clay statue", "space": "hall", "layers": [{"sound": "land/heavy", "seed": 1, "pitch": 1, "lowpass": 900}, {"sound": "cloth/rustle", "gain": -10}]}},
+  {"name": "rock", "recipe": {"name": "rock", "says": "a heavy statue rocking on its base", "space": "hall", "layers": [{"sound": "step/pebbles", "pitch": -7, "cut": [0, 0.7], "lowpass": 1900, "fade_out": 0.3}]}},
+  {"name": "clay_a", "recipe": {"name": "clay_a", "says": "one clay statue falling against another", "space": "hall", "layers": [
+    {"sound": "break/rock", "pitch": -2, "lowpass": 3000}, {"sound": "land/heavy", "gain": -4, "pitch": -2, "lowpass": 700}]}},
+  {"name": "clay_b", "recipe": {"name": "clay_b", "says": "one clay statue falling against another", "space": "hall", "layers": [
+    {"sound": "break/rock", "seed": 1, "pitch": -4, "lowpass": 2800}, {"sound": "land/heavy", "seed": 1, "gain": -4, "pitch": -3, "lowpass": 700}]}},
+  {"name": "clay_c", "recipe": {"name": "clay_c", "says": "one clay statue falling against another, further off", "space": "hall", "layers": [
+    {"sound": "break/rock", "seed": 2, "pitch": -5, "lowpass": 2000}]}},
+  {"name": "post", "recipe": {"name": "post", "says": "a timber prop knocked over", "space": "hall", "layers": [{"sound": "hit/wood", "pitch": -7, "lowpass": 2200}, {"sound": "door/creak", "at": 0.1, "gain": -8, "cut": [0, 0.5], "fade_out": 0.2}]}},
+  {"name": "trickle", "recipe": {"name": "trickle", "says": "a little earth coming down from a roof", "space": "hall", "layers": [{"sound": "step/pebbles", "seed": 1, "pitch": -2, "cut": [0, 0.8], "lowpass": 3200, "fade_in": 0.1, "fade_out": 0.4}]}},
+  {"name": "roof", "recipe": {"name": "roof", "says": "a roof of logs and earth coming down in a tunnel", "space": "hall", "layers": [
+    {"sound": "break/crate", "pitch": -6, "lowpass": 2600}, {"sound": "hit/wood", "pitch": -9, "at": 0.35, "gain": -2, "lowpass": 1600},
+    {"sound": "land/heavy", "pitch": -5, "at": 0.55, "lowpass": 600}, {"sound": "break/rock", "pitch": -7, "at": 0.6, "gain": -2, "lowpass": 2000},
+    {"sound": "step/pebbles", "pitch": -5, "at": 0.8, "gain": -7, "lowpass": 2600, "fade_out": 0.8}]}},
+  {"name": "roof2", "recipe": {"name": "roof2", "says": "the rest of a roof coming down in a tunnel", "space": "hall", "layers": [
+    {"sound": "land/heavy", "seed": 1, "pitch": -6, "lowpass": 600}, {"sound": "break/rock", "seed": 1, "pitch": -7, "at": 0.08, "gain": -3, "lowpass": 1800}, {"sound": "hit/wood", "seed": 1, "pitch": -8, "at": 0.3, "gain": -4, "lowpass": 1600}]}},
+  {"name": "cough_a", "recipe": {"name": "cough_a", "says": "a man coughing in a stone corridor", "space": "hall", "layers": [{"sound": "cough/person", "pitch": -2, "cut": [0, 0.5], "lowpass": 4200, "fade_out": 0.15}]}},
+  {"name": "cough_b", "recipe": {"name": "cough_b", "says": "a man coughing in a stone corridor", "space": "hall", "layers": [{"sound": "cough/person", "seed": 1, "pitch": -2, "cut": [0, 0.5], "lowpass": 4200, "fade_out": 0.15}]}},
+  {"name": "cough_c", "recipe": {"name": "cough_c", "says": "a man coughing in a stone corridor", "space": "hall", "layers": [{"sound": "cough/person", "seed": 2, "pitch": -2, "cut": [0, 0.6], "lowpass": 4200, "fade_out": 0.2}]}}
+]}

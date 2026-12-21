@@ -12,7 +12,9 @@ import halcommon as H
 from halcommon import seq, kf, armseq, settle, strike, carried, both, breathe, key_tr, energy_key
 from cast3d import arm, fingers, HANDS, stand, foot_rest, walk, walk_body, keyed, ease, back, Animator, turn, blinks, lerp, clamp, flat, limb
 from v4common import step, pulse, yaw_to, on_bone, contacts, surf, Glide, talk_amount, mix
-from shots import C, SHOTS, FADE, WHIP, CITY0, CITY1, DAWN0, NIGHT0
+import shots as _shots  # (the film's own shots.py: another film imports its shots before pcommon)
+from shots import C, SHOTS, FADE, WHIP
+CITY0, CITY1, DAWN0, NIGHT0 = (getattr(_shots, k, None) for k in ("CITY0", "CITY1", "DAWN0", "NIGHT0"))
 
 G = 9.8 / 900            # gravity, metres a frame a frame
 REST = (4, 10, 0, 14, 0)  # an arm hanging
@@ -321,7 +323,7 @@ class Whip:
         return p, q, k["lens"], max(0.4, (foc - p).length)
 
     def at(self, f):
-        t = next((t for t in self.takes if t[0]["a"] - 12 <= f <= t[-1]["b"] + 12), self.takes[0])
+        t = min(self.takes, key=lambda t: max(t[0]["a"] - f, f - t[-1]["b"], 0))  # the take this frame is in, or the nearest
         k = max([i for i, q in enumerate(t) if q["a"] <= f] or [0])
         A_ = self.one(t[k], f)
         if f <= t[k]["b"] or k + 1 == len(t):
