@@ -564,3 +564,7 @@ include every start and the other channels came out of YouTube search, so this i
   pitch is `script/wrongspider.json`: Doom kidnaps the school bully because he is dressed as Spider-Man (Amazing Spider-Man
   #5, 1963; checked in three recaps: Doom's tracker, the TV threat, Peter tempted to leave him, the fuse, the Fantastic Four
   arriving, Flash bragging at school. No recap says how Peter knows it is Flash.)
+- They chose instead: "say what doom did is secret wars his feats and we ask if anyone can even stop him". So: the villain is the one
+  we follow, one mad thing he did per line, told dryly, and the end says nobody can beat him and dares the viewer to name one
+  (`script/doomfeats.json`). Checked: Thanos' skeleton, Battleworld made of what was left, Reed's family, the Human Torch as the
+  sun and the Thing as the wall (marvel.com, through search), Cyclops with the Phoenix and Doctor Strange in issue 4 (Wikipedia).
