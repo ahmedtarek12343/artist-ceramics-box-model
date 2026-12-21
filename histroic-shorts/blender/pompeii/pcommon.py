@@ -300,10 +300,11 @@ def air_stones(M, n_frames, spots=(), speed=0.24, per_m=46, x=5.2, y=(2.0, 32.0)
 smoother = lambda t: (lambda u: u * u * u * (u * (6 * u - 15) + 10))(clamp(t))
 
 
-def F(a, b, pos, look_, lens=24, vel=(0, 0, 0), lvel=(0, 0, 0), via=(0, 0, 0), foc=None, roll=0.0):
+def F(a, b, pos, look_, lens=24, vel=(0, 0, 0), lvel=(0, 0, 0), via=(0, 0, 0), foc=None, roll=0.0, keep=False):
     """One framing: it lands on frame a and leaves on frame b. pos and look: a point, or fn(f) to ride something; vel and
-    lvel: the slow drift while it holds (metres a frame); via: how the whip INTO it bows on its way; foc: what is sharp."""
-    return dict(a=a, b=b, pos=pos, look=look_, lens=lens, vel=Vector(vel), lvel=Vector(lvel), via=Vector(via), foc=foc, roll=roll)
+    lvel: the slow drift while it holds (metres a frame); via: how the whip INTO it bows on its way; foc: what is sharp; keep: the whip
+    INTO it goes on looking from the old thing to the new one (going round somebody), instead of turning by the short way."""
+    return dict(a=a, b=b, pos=pos, look=look_, lens=lens, vel=Vector(vel), lvel=Vector(lvel), via=Vector(via), foc=foc, roll=roll, keep=keep)
 
 
 class Whip:
@@ -330,7 +331,12 @@ class Whip:
             return A_
         B_ = self.one(t[k + 1], f)
         w = smoother((f - t[k]["b"]) / (t[k + 1]["a"] - t[k]["b"]))
-        return A_[0].lerp(B_[0], w) + t[k + 1]["via"] * math.sin(math.pi * w), A_[1].slerp(B_[1], w), lerp(A_[2], B_[2], w), lerp(A_[3], B_[3], w)
+        p = A_[0].lerp(B_[0], w) + t[k + 1]["via"] * math.sin(math.pi * w)
+        q = A_[1].slerp(B_[1], w)
+        if t[k + 1]["keep"]:
+            la, lb = (Vector(s["look"](f)) if callable(s["look"]) else Vector(s["look"]) + s["lvel"] * (f - s["a"]) for s in t[k:k + 2])
+            q = (la.lerp(lb, min(1.0, 2 * w)) - p).to_track_quat("-Z", "Y")
+        return p, q, lerp(A_[2], B_[2], w), lerp(A_[3], B_[3], w)
 
     def bake(self, spans):
         cam, cd = self.cam, self.cam.data

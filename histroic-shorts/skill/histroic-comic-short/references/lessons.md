@@ -556,3 +556,6 @@ include every start and the other channels came out of YouTube search, so this i
   sewer in Manhattan, an even fight, a rush of water takes Cap off his feet as his shield misses, the batarang lands,
   Batman pulls him out. Superman beat Thor in Avengers/JLA #2 (2003). Squirrel Girl beat Doctor Doom in her first story
   (Marvel Super-Heroes #8, cover date Winter 1991; a later writer called it a Doombot, another said it was really him).
+- Same day, the owner's own pick for the next one: "doomsday wild now tho for fights and stuff we can like who could beat dr doom in
+  the next movie". So: ride the film everybody is talking about, with fights from the comics and our theory on the end, and no
+  scene of a film that has just come out (`script/secretwars.json`).
