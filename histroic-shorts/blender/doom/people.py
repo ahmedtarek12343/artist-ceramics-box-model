@@ -79,13 +79,13 @@ def loft(rows):
 # the trunk from the crotch (u = -0.16) to the foot of the neck (u = 0.96), u = 0 at the hip bone and 1 at the neck bone; metres on a
 # figure of 1.80 m. Measured off the owner's reference figure (out/ref/body-structure-ref.png): the hips as wide as the chest, the
 # waist a sixth narrower, the shoulders (with the arms on) half as wide again as the waist.
-MAN = ((-0.16, 0.130, 0.090, 0.012), (-0.07, 0.163, 0.112, 0.014), (0.02, 0.163, 0.112, 0.010), (0.18, 0.148, 0.101, 0.003), (0.33, 0.141, 0.097, 0.0),
-       (0.48, 0.150, 0.106, -0.004), (0.62, 0.163, 0.117, -0.008), (0.76, 0.168, 0.116, -0.004), (0.88, 0.150, 0.098, 0.004), (0.96, 0.110, 0.078, 0.010))
-WOMAN = ((-0.16, 0.125, 0.088, 0.012), (-0.07, 0.164, 0.110, 0.016), (0.02, 0.164, 0.108, 0.012), (0.20, 0.138, 0.094, 0.003), (0.38, 0.112, 0.082, 0.0),
+MAN = ((-0.16, 0.120, 0.090, 0.012), (-0.07, 0.140, 0.106, 0.012), (0.02, 0.141, 0.106, 0.008), (0.18, 0.142, 0.101, 0.003), (0.33, 0.141, 0.097, 0.0),
+       (0.48, 0.152, 0.106, -0.004), (0.62, 0.168, 0.117, -0.008), (0.76, 0.172, 0.116, -0.004), (0.88, 0.150, 0.098, 0.004), (0.96, 0.110, 0.078, 0.010))
+WOMAN = ((-0.16, 0.118, 0.088, 0.012), (-0.07, 0.138, 0.104, 0.014), (0.02, 0.139, 0.102, 0.010), (0.20, 0.128, 0.092, 0.003), (0.38, 0.112, 0.082, 0.0),
          (0.52, 0.122, 0.090, -0.004), (0.66, 0.136, 0.100, -0.006), (0.78, 0.138, 0.097, -0.002), (0.88, 0.122, 0.084, 0.004), (0.96, 0.090, 0.066, 0.010))
 #        the round of the shoulder, under the joint   upper arm: top, biceps, elbow   forearm: elbow, its belly, above the wrist, wrist   thigh: hip, middle, above the knee, knee   shin: knee, calf, below it, ankle
-LIMBS = {False: ((0.046, 0.056, 0.070), (0.050, 0.049, 0.039), (0.039, 0.044, 0.035, 0.029), (0.077, 0.080, 0.060, 0.055), (0.055, 0.057, 0.043, 0.036)),
-         True: ((0.035, 0.042, 0.054), (0.038, 0.037, 0.031), (0.031, 0.033, 0.027, 0.022), (0.077, 0.075, 0.052, 0.047), (0.047, 0.047, 0.035, 0.029))}
+LIMBS = {False: ((0.046, 0.056, 0.070), (0.050, 0.049, 0.039), (0.039, 0.044, 0.035, 0.029), (0.054, 0.070, 0.058, 0.053), (0.055, 0.057, 0.043, 0.036)),
+         True: ((0.035, 0.042, 0.054), (0.038, 0.037, 0.031), (0.031, 0.033, 0.027, 0.022), (0.054, 0.068, 0.052, 0.047), (0.047, 0.047, 0.035, 0.029))}
 
 
 def bind(ch, o, W):
@@ -182,13 +182,14 @@ class Person(Char):
         _, an = ch.bone_pts("shin.L")
         jz, top = th.z, kn.z - 0.07 * q  # the hip joints; the boot comes to just under the knee
         # The hips (the owner, December 22, 2026, with a picture of them: "make this part smooth as well it looks weird"): nothing stands
-        # out in front, the trunk runs into the thighs through one wide round, and the legs part under a smooth arch.
+        # out in front, the trunk runs into the thighs through one wide round, and the legs part under a smooth arch. And they are no
+        # wider than the chest (the same day: "the are big bro the hips"): measure the finished body, a round blend adds a centimetre and a half.
         thigh = s.add(0.03 * q, s.chain([tuple(th), L(th, kn, 0.38, dy=-0.008 * q), L(th, kn, 0.82), tuple(kn)], th_r), s.ell((th.x - 0.030 * q, 0.0, th.z - 0.11 * q), (0.048 * w, 0.068 * w, 0.13 * q)))  # (with the inside of the thigh)
         cap_ = s.ell((kn.x, kn.y - sh_r[0] * 0.78, kn.z + 0.004), (sh_r[0] * 0.55, sh_r[0] * 0.36, sh_r[0] * 0.66))  # the kneecap
         shin = s.chain([tuple(kn), L(kn, an, 0.26, dy=0.012 * q), L(kn, an, 0.66, dy=0.006 * q), tuple(an)], sh_r)
-        seat = s.ell((0.078 * q, 0.070 * q, jz - 0.005), (0.088 * w, 0.075 * w, 0.085 * w))
+        seat = s.ell((0.070 * q, (0.058 if F else 0.050) * q, jz - 0.005), (0.066 * w, (0.070 if F else 0.066) * w, 0.080 * w))
         arch = s.ell((0, 0.012 * q, jz - 0.020 * q), (0.060 * w, 0.070 * w, 0.045 * w))  # between the legs, behind the front of the hips
-        whole = s.add(0.07 * q, body, arch, s.mir(s.add(0.02 * q, s.add(0.04 * q, thigh, seat), shin, cap_)))
+        whole = s.add(0.055 * q, body, arch, s.mir(s.add(0.02 * q, s.add(0.04 * q, thigh, seat), shin, cap_)))
         sp, cz, knz = hz + 0.1 * ch.H, ch.chest_z, kn.z  # where the spine, the chest and the knees turn
 
         def hung(o):

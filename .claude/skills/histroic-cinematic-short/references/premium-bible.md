@@ -112,6 +112,10 @@ arms and legs that were plain tubes, a doll's joint at the waist, the hips and t
 - **The hips are smooth** (the owner, the same day, with a picture of them in `histroic-shorts/out/ref/hips-ref.png`: "make this part
   smooth as well it looks weird"): nothing stands out in front, the trunk runs into the thighs through one wide round (a blend of
   7 cm, with the hips and the tops of the thighs made that much narrower first), and the legs part under a smooth arch.
+- **The hips are narrower than the chest** (the owner, on the smooth hips: "the are big bro the hips"). Measured on the finished
+  body, as half widths on a figure of 1.80 m: chest 0.17, waist 0.145, hips 0.16 on a man; 0.135, 0.115, 0.16 on a woman. They had
+  come out at 0.19 because a round blend adds a centimetre and a half to every side it joins: measure the mesh, never trust the
+  numbers the clay was given. The seat stays close to the back too.
 - A kneecap and the point of the elbow are there, small. Hair is one swept shape with fine comb lines, never a row of fat locks.
 - **A new body is bent before it is shown** (`look_people.py ... bend`: a stride, one knee down, an arm out with the waist turned, a
   bow): a skin that looks right standing can pinch at the hip or the knee.
