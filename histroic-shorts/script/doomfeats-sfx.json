@@ -1,0 +1,727 @@
+{
+ "sounds": [
+  {
+   "name": "tread",
+   "recipe": {
+    "name": "tread",
+    "says": "a giant's boot coming down on a stone floor",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "pitch": -4,
+      "lowpass": 1800
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "palm",
+   "recipe": {
+    "name": "palm",
+    "says": "an armoured hand landing flat on a breastplate",
+    "layers": [
+     {
+      "sound": "punch/body",
+      "pitch": -3,
+      "lowpass": 2600
+     },
+     {
+      "sound": "hit/metal",
+      "gain": -11,
+      "pitch": -7,
+      "lowpass": 2400,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "down",
+   "recipe": {
+    "name": "down",
+    "says": "a giant falling on his back on a stone floor",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "pitch": -6,
+      "lowpass": 1400
+     },
+     {
+      "sound": "land/concrete",
+      "at": 0.05,
+      "gain": -4,
+      "pitch": -5,
+      "lowpass": 1800
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.1,
+      "gain": -12,
+      "lowpass": 3000
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "crash",
+   "recipe": {
+    "name": "crash",
+    "says": "two worlds running into each other, far off",
+    "layers": [
+     {
+      "sound": "explosion/far",
+      "lowpass": 1800,
+      "fade_out": 0.8
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.05,
+      "gain": -4,
+      "pitch": -12,
+      "lowpass": 1500
+     },
+     {
+      "sound": "rumble/quake",
+      "at": 0.1,
+      "gain": -8,
+      "cut": [
+       0,
+       2.0
+      ],
+      "fade_out": 0.8
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "hold",
+   "recipe": {
+    "name": "hold",
+    "says": "a power catching in an open hand, soft",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "gain": -4,
+      "pitch": -5,
+      "cut": [
+       0.05,
+       0.9
+      ],
+      "lowpass": 2200,
+      "fade_in": 0.04,
+      "fade_out": 0.5
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "slab_a",
+   "recipe": {
+    "name": "slab_a",
+    "says": "a slab of rock set in its place",
+    "layers": [
+     {
+      "sound": "hit/drop",
+      "pitch": -8,
+      "lowpass": 1500
+     },
+     {
+      "sound": "break/rock",
+      "gain": -12,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "lowpass": 1800,
+      "fade_out": 0.1
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "slab_b",
+   "recipe": {
+    "name": "slab_b",
+    "says": "a slab of rock set in its place",
+    "layers": [
+     {
+      "sound": "hit/drop",
+      "seed": 1,
+      "pitch": -10,
+      "lowpass": 1400
+     },
+     {
+      "sound": "break/rock",
+      "seed": 1,
+      "gain": -12,
+      "pitch": -8,
+      "cut": [
+       0,
+       0.25
+      ],
+      "lowpass": 1800,
+      "fade_out": 0.1
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "step_s",
+   "recipe": {
+    "name": "step_s",
+    "says": "a light boot on a stone terrace",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "gain": -4,
+      "pitch": 1,
+      "lowpass": 3600
+     }
+    ]
+   }
+  },
+  {
+   "name": "step_t",
+   "recipe": {
+    "name": "step_t",
+    "says": "a light boot on a stone terrace",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "seed": 1,
+      "gain": -4,
+      "pitch": 1,
+      "lowpass": 3600
+     }
+    ]
+   }
+  },
+  {
+   "name": "touch",
+   "recipe": {
+    "name": "touch",
+    "says": "a gloved hand laid on an iron glove",
+    "layers": [
+     {
+      "sound": "cloth/rustle",
+      "gain": -6,
+      "cut": [
+       0,
+       0.3
+      ],
+      "lowpass": 3200,
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "kneel",
+   "recipe": {
+    "name": "kneel",
+    "says": "a knee coming down on a carpet",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "gain": -6,
+      "pitch": -2,
+      "lowpass": 1500
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.02,
+      "gain": -8,
+      "lowpass": 3000,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "ignite",
+   "recipe": {
+    "name": "ignite",
+    "says": "a man catching fire all at once",
+    "layers": [
+     {
+      "sound": "match/light",
+      "pitch": -6,
+      "cut": [
+       0.05,
+       1.0
+      ],
+      "lowpass": 3200,
+      "fade_out": 0.4
+     },
+     {
+      "sound": "fire/whoosh",
+      "at": 0.08,
+      "gain": -5,
+      "pitch": -3,
+      "cut": [
+       0,
+       1.2
+      ],
+      "lowpass": 2600,
+      "fade_out": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "name": "burn",
+   "recipe": {
+    "name": "burn",
+    "says": "a man on fire, two seconds",
+    "layers": [
+     {
+      "sound": "fire/large",
+      "gain": -8,
+      "cut": [
+       1.0,
+       3.2
+      ],
+      "lowpass": 3000,
+      "fade_in": 0.3,
+      "fade_out": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "name": "launch",
+   "recipe": {
+    "name": "launch",
+    "says": "a burning man thrown up into the sky",
+    "layers": [
+     {
+      "sound": "rocket/launch",
+      "pitch": -3,
+      "cut": [
+       0.3,
+       1.6
+      ],
+      "lowpass": 2400,
+      "fade_in": 0.03,
+      "fade_out": 0.9
+     },
+     {
+      "sound": "fire/whoosh",
+      "gain": -6,
+      "pitch": -6,
+      "lowpass": 2200,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_out": 0.5
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "grind",
+   "recipe": {
+    "name": "grind",
+    "says": "a stone eyelid as big as a house moving",
+    "layers": [
+     {
+      "sound": "step/pebbles",
+      "pitch": -10,
+      "cut": [
+       0,
+       0.6
+      ],
+      "lowpass": 1300,
+      "fade_out": 0.2
+     },
+     {
+      "sound": "land/heavy",
+      "at": 0.5,
+      "gain": -7,
+      "pitch": -5,
+      "lowpass": 600
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "wings",
+   "recipe": {
+    "name": "wings",
+    "says": "fire standing up into two wings",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "gain": -2,
+      "pitch": -7,
+      "lowpass": 2200,
+      "fade_in": 0.1
+     },
+     {
+      "sound": "fire/large",
+      "at": 0.2,
+      "gain": -9,
+      "cut": [
+       0.5,
+       1.8
+      ],
+      "lowpass": 2800,
+      "fade_in": 0.2,
+      "fade_out": 0.6
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "beam_on",
+   "recipe": {
+    "name": "beam_on",
+    "says": "a beam of force let go",
+    "layers": [
+     {
+      "sound": "explosion/near",
+      "pitch": -5,
+      "lowpass": 2200,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     },
+     {
+      "sound": "water/sizzle",
+      "at": 0.05,
+      "gain": -7,
+      "pitch": -3,
+      "lowpass": 3500,
+      "fade_out": 0.3
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "ward",
+   "recipe": {
+    "name": "ward",
+    "says": "a great weight stopped by an iron hand",
+    "layers": [
+     {
+      "sound": "hit/metal",
+      "gain": -4,
+      "pitch": -9,
+      "lowpass": 1800,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.25
+     },
+     {
+      "sound": "punch/body",
+      "gain": -6,
+      "pitch": -5,
+      "lowpass": 2000
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "beam_off",
+   "recipe": {
+    "name": "beam_off",
+    "says": "a beam of force put out",
+    "layers": [
+     {
+      "sound": "water/sizzle",
+      "pitch": -6,
+      "lowpass": 2600,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.4
+     },
+     {
+      "sound": "hit/drop",
+      "gain": -9,
+      "pitch": -10,
+      "lowpass": 1200
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "scrape_a",
+   "recipe": {
+    "name": "scrape_a",
+    "says": "an iron boot driven back over grit",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "pitch": -4,
+      "lowpass": 2600
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.03,
+      "gain": -8,
+      "pitch": -6,
+      "lowpass": 2000,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "scrape_b",
+   "recipe": {
+    "name": "scrape_b",
+    "says": "an iron boot driven back over grit",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "seed": 1,
+      "pitch": -5,
+      "lowpass": 2600
+     },
+     {
+      "sound": "step/pebbles",
+      "seed": 1,
+      "at": 0.03,
+      "gain": -8,
+      "pitch": -6,
+      "lowpass": 2000,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "clench",
+   "recipe": {
+    "name": "clench",
+    "says": "an iron glove shut into a fist",
+    "layers": [
+     {
+      "sound": "lock/latch",
+      "pitch": -5,
+      "lowpass": 2600
+     },
+     {
+      "sound": "hit/metal",
+      "gain": -12,
+      "pitch": -8,
+      "cut": [
+       0,
+       0.2
+      ],
+      "lowpass": 2200,
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "drop",
+   "recipe": {
+    "name": "drop",
+    "says": "a man landing on dry ground from his own height",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "pitch": -2,
+      "lowpass": 2200
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.05,
+      "gain": -10,
+      "lowpass": 3000,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "sprawl",
+   "recipe": {
+    "name": "sprawl",
+    "says": "a man falling on his face on dry ground",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "gain": -3,
+      "pitch": -3,
+      "lowpass": 1600
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.08,
+      "gain": -10,
+      "lowpass": 2400
+     }
+    ]
+   }
+  },
+  {
+   "name": "gone",
+   "recipe": {
+    "name": "gone",
+    "says": "a man turning to dust",
+    "layers": [
+     {
+      "sound": "paper/crumple",
+      "pitch": -7,
+      "lowpass": 2400,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_in": 0.1,
+      "fade_out": 0.5
+     },
+     {
+      "sound": "slide/sweep",
+      "at": 0.2,
+      "gain": -8,
+      "pitch": -5,
+      "lowpass": 2000,
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "cloak",
+   "recipe": {
+    "name": "cloak",
+    "says": "a heavy cloak dropping on a stone floor",
+    "layers": [
+     {
+      "sound": "cloth/rustle",
+      "pitch": -4,
+      "lowpass": 2800
+     },
+     {
+      "sound": "land/dirt",
+      "at": 0.12,
+      "gain": -12,
+      "pitch": -4,
+      "lowpass": 900
+     }
+    ]
+   }
+  },
+  {
+   "name": "boot_a",
+   "recipe": {
+    "name": "boot_a",
+    "says": "an iron boot on a carpet over stone",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "gain": -2,
+      "pitch": -5,
+      "lowpass": 1800
+     },
+     {
+      "sound": "hit/metal",
+      "at": 0.01,
+      "gain": -18,
+      "pitch": -10,
+      "cut": [
+       0,
+       0.15
+      ],
+      "lowpass": 2000,
+      "fade_out": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "name": "boot_b",
+   "recipe": {
+    "name": "boot_b",
+    "says": "an iron boot on a carpet over stone",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "seed": 1,
+      "gain": -2,
+      "pitch": -6,
+      "lowpass": 1800
+     },
+     {
+      "sound": "hit/metal",
+      "seed": 1,
+      "at": 0.01,
+      "gain": -18,
+      "pitch": -10,
+      "cut": [
+       0,
+       0.15
+      ],
+      "lowpass": 2000,
+      "fade_out": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "name": "relight",
+   "recipe": {
+    "name": "relight",
+    "says": "a brazier catching again",
+    "layers": [
+     {
+      "sound": "match/light",
+      "pitch": -8,
+      "cut": [
+       0.05,
+       0.9
+      ],
+      "lowpass": 2600,
+      "fade_out": 0.5
+     }
+    ]
+   }
+  }
+ ]
+}

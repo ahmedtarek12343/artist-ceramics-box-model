@@ -121,6 +121,40 @@ arms and legs that were plain tubes, a doll's joint at the waist, the hips and t
   bow): a skin that looks right standing can pinch at the hip or the knee.
 - Doom and Thanos are armour and stay as they were.
 
+## The rest of the Doom Short: five takes, and what building them taught (December 22, 2026)
+
+The owner said yes to the four people ("Yes, build scenes"), so the film after the hook was built as a whole low-quality preview.
+How it is put together, so the next Short starts from it:
+
+- **One script per take, one place per take**, each with its shot list as its first comment: `blender/doom/hook.py` (kept as the
+  owner saw it) with `take_hook_out.py` for its last frames, then `take_planet.py`, `take_family.py`, `take_wall.py`, `take_end.py`.
+  What they share is in `dcommon.py`: the cues, faces (`looks`), cloth that swings (`cloth`), a pose between two poses (`mix`), a body
+  lifted or tipped (`shift`, `tilt`), fire (`fire_on`, `burn`), a body that comes apart (`dissolve`), the terrace turning from night to
+  day and back (`daylight`), the close-up of the mask (`mask_cam`), and the end of every take (`finish`: the measured check, check
+  stills, the saved take). `scripts/doom_comp.py` joins them; the sound is `scripts/videos/doomfeats.py` and `script/doomfeats-sfx.json`.
+- **Every change of place is named, and is a move of the camera in both takes.** Each take runs four frames past its ends
+  (`dcommon.JOIN`) and the composer mixes the two over those frames. The joins: up into the night sky and down out of the dark onto
+  the two Earths; in to Doom's mask in space and back from the same mask on his terrace (`dcommon.MASK`: the same size, the same
+  pose, only the world changes), twice; off along the day sky and out of the same sky onto the wall.
+- **The loop is read from the first take, never rebuilt by eye.** The last take's last frame takes its camera, lens, focus and the
+  fire light's aim from the saved hook (`out/doom/test3/hook.blend`, frame 0) and Doom's pose from `hook.py`'s own frame-0 numbers.
+  The end is the hook's first picture with nobody standing there.
+- **Light that is too strong goes white.** Under AgX a fire, a beam or a glow with an emission much over 1 loses its colour: flames
+  are 1.15 with deep colours, a beam under 1, a body's own glow about 0.5. A lamp in an open hand of 13 to 25 watts is enough: 30 and
+  over turns a white costume green. The sun on the terrace is 4.2: at 5.5 the white hood went blank in the close-up.
+- **`kit.sky` has two skies**: one for the light and one, with the clouds, for the camera. Whatever changes the sky (day and night)
+  has to change both, or the light turns to day under a night sky.
+- **A hand comes down onto a hand.** The spot a wrist is brought to is found by measuring (the clash check, moved out until nothing
+  passes through), and the spot itself is keyed to come in from above and leave upward. Brought in straight, the glove went through
+  the palm on the way.
+- **A wall is a backdrop.** Thirty metres behind a fight and bright orange, the Shield read as a brick house with a face. It stands
+  75 metres off, 54 high, a duller colour than anybody in front of it, on a solid back (no sky between the slabs), and its face is a
+  heavy brow over two blue eyes.
+- **A last picture with nobody in it is a still.** The first ending held the hook's framing for two seconds of empty sky. The camera
+  stays close on him while the day goes (the sun's light off, the moon up, the fires catching, his head right and left) and goes round
+  to the hook's framing only for the last half second.
+- **The music is a stand-in**: "The Builder", which the Pompeii Short already has. A new track is a download and needs the owner's yes.
+
 ---
 
 PREMIUM BLENDER ANIMATION PRODUCTION BIBLE
