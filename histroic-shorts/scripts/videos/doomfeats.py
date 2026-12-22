@@ -19,8 +19,9 @@ def audio(C, FPS):
     """One recorded sound per thing that is seen to happen (earshot, script/doomfeats-sfx.json; the frames are the takes' own marks in
     blender/doom/hook.py and take_*.py), and the music cut so that its own big moments are the story's. A thing made of light sounds when
     it is made and when it goes out, and nothing in between. No hum, no wind, no whoosh.
-    The music is "The Builder" by Kevin MacLeod (CC BY 4.0), which the Pompeii Short already has: it stands in until the owner picks this
-    Short's own track. The track's moments: 7.59 the theme comes in, 35.17 a last stab and then nothing, 70.28 the theme again."""
+    The music is "Black Vortex" by Kevin MacLeod (incompetech.com, CC BY 4.0), this Short's own track ("The Builder", which Pompeii has,
+    stood in for preview v1). The track's moments, measured: 22 to 25 a low bed, a breath of nothing, 25.43 a hit; 86 to 96 drums that
+    thin out; 96 to 99.3 almost nothing; 99.30 everything comes in at once, the loudest thing in it."""
     s = lambda f: f / FPS
     hit, land = C["finished"], C["finished"] + 42
     crash, took, built = C["crashed"], C["took"], C["built"]
@@ -54,11 +55,12 @@ def audio(C, FPS):
         *[(("boot_a", "boot_b")[k % 2], round(w0 + wstep * (k + 1)), .45, 0) for k in range(6)], ("boot_a", w1 + 8, .3, 0), ("relight", C["honestly"] - 6, .4, -.3),
     ]
     end = s(C["end"])
-    first = 35.17 - s(hit)   # the film starts on this moment of the track, so that the track's last stab is the hand on Thanos's chest
-    score = ("the-builder.mp3", [
-        (0, first, 0, s(C["then"]) - .2, [(0, 0)], .005, .3),                                                      # the hook; the stab; nothing while he falls
-        (s(took), 7.59, s(C["then"]), s(go) + .03, [(s(C["then"]), 6), (s(took) - .3, 6), (s(took), 0)], .4, .03),     # the quiet beginning under the crash; "took": the theme; the flick cuts it dead
-        (s(sun), 70.28, s(sun) - .05, s(shut), [(s(sun), 0)], .1, .03),                                            # the sun is there: the theme again, through the wall and the fight; his fist cuts it dead
-        (end, first, s(C["even"]), end, [(s(C["even"]), -4), (s(C["think"]) - .4, -4), (s(C["think"]), 0)], .3, .005),  # Strange, low; the walk; and round into the first bar
+    big = 99.30
+    first = big - s(hit)   # the film starts this far before the track's big entry, so that the entry is the hand on Thanos's chest
+    score = ("black-vortex.mp3", [
+        (0, first, 0, s(C["then"]) - .2, [(0, 0)], .005, .3),                                                      # the hook: almost nothing, the entry on the hit, nothing while he falls
+        (s(took), 25.43, s(C["then"]), s(go) + .03, [(s(C["then"]), 0)], .4, .03),                                 # a low bed under the crash, a breath, the hit as his hands stop the pieces; under the family; the flick cuts it dead
+        (s(sun), big, s(sun) - .05, s(shut), [(s(sun), -2)], .05, .03),                                            # the sun is there: the entry again, through the wall and the fight; his fist cuts it dead
+        (end, first, s(C["even"]), end, [(s(C["even"]), -4), (s(C["think"]) - .4, -4), (s(C["think"]), 0)], .3, .005),  # Strange, low; the walk; the drums thin out into the film's first bar
     ])
     return dict(effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-10, drone=0, fx_lowpass=7000, fx_peak=.62, wind=lambda t: 0.0, fire=False)

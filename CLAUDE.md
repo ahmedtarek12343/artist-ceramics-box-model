@@ -286,6 +286,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   all). On the hips, with a picture of them: "make this part smooth as well it looks weird": nothing stands out in front, the trunk runs
   into the thighs in one round; and "the are big bro the hips": hips narrower than the chest, measured on the finished mesh. A new body is bent (a kneel, a stride) before it is shown. See "a body is built like a person" in
   `premium-bible.md`.
+- On Doom preview v1 (December 22, 2026): "Make the camera movements smoother", "the fire on the human torch is bad we need like make
+  fire surround him and remove these 🔥 looking things", "the laster from cyclops could be way better it's a flat cylinder no glow no
+  nothing", "thr way doom block shield could be better glow and his hand movement is weird when blocking he put his hand down",
+  "starnge eyes and face stayed when he got vaporized", and on my own list of what was still wrong: "Fix those as well". So: what I
+  know is wrong gets fixed before a preview goes out, never listed under it. Camera moves are long and have no corners (`cam.STRETCH`,
+  `cam.SMOOTH`). Fire wraps the whole body (`dcommon.ablaze`), never tongue shapes stuck on it. A beam, a shield or any thing made of
+  light has a hot heart, a body and a glow with no edge, never one plain shape. A hand that blocks goes UP to what it blocks and stays
+  up. Whoever vanishes takes his eyes and brows with him (`dcommon.bits`). See `premium-bible.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

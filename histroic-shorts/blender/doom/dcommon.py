@@ -6,6 +6,7 @@
 import json
 import math
 import os
+import re
 import sys
 import time
 
@@ -19,6 +20,9 @@ import kit
 import mats
 import world
 from cast3d import clamp, ease, keyed
+import cam as _cam
+
+_cam.SMOOTH, _cam.STRETCH = 3, 4  # the owner on preview v1: "make the camera movements smoother": every move starts sooner, lands later, has no corner
 
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["out/doom/tmp"]
 OUT, SCALE, SPP = os.path.abspath(A[0]), int(A[1]) if len(A) > 1 else 50, int(A[2]) if len(A) > 2 else 16
@@ -34,7 +38,7 @@ AX = Vector((-0.30, -0.954, 0)).normalized()
 PD = Vector((0.15, -2.75, 0))
 YD = math.degrees(math.atan2(AX.x, -AX.y))
 # the close-up of his mask that two takes share when the place changes: the same man, the same size, the same pose; only the world changes
-MASK = dict(off=Vector((-0.30, -1.15, 0.02)), lens=60)
+MASK = dict(off=Vector((-0.30, -1.15, 0.02)), lens=48, drop=0.07)  # (aimed under the mask: the mask sits high, the words fall on the cloth under his chin)
 
 
 def start(a, b):
@@ -94,7 +98,7 @@ def mask_cam(DM, f):
     m = centre("doom-mask")
     pb = DM.rig.ob.pose.bones["head"]
     R = (DM.rig.ob.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted()).to_3x3()
-    return m + R @ MASK["off"], m
+    return m + R @ MASK["off"], m + R @ Vector((0, 0, -MASK["drop"]))
 
 
 def cloth(DM, a, b, extra=(), wind=(0.10, 0.07), blow=None):
@@ -183,9 +187,15 @@ def daylight():
     bpy.ops.mesh.primitive_uv_sphere_add(segments=48, ring_count=24, radius=1, location=SUN_DIR * 900)
     sun = bpy.context.object
     sun.name = "sun"
-    sun.data.materials.append(mats.glow("sun", "#FFC45A", 7.0))
+    sun.data.materials.append(mats.glow("sun", "#FFB21A", 2.2))  # (yellow: at 7 it was a white disc, which is a moon)
     world.plain(sun.data)
     sun.visible_shadow, sun.scale = False, (0, 0, 0)
+    for r, a in ((1.9, 0.75), (3.6, 0.45)):  # ... and its glow, which a moon has not
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=32, ring_count=16, radius=r)
+        g = bpy.context.object
+        g.name, g.parent, g.visible_shadow = "sun-glow", sun, False
+        g.data.materials.append(halo(f"sun-glow{r}", "#FF8A12", 1.3, 2.2, a))
+        world.plain(g.data)
     sl = world.light("SUN", (0, 0, 0), -SUN_DIR, "#FFE2B4", 0.0, math.radians(1.6), "sun-light")
     moon, ml, fk = bpy.data.objects.get("Sphere") or next(o for o in bpy.data.objects if o.type == "MESH" and o.data.materials and o.data.materials[0].name == "moon"), bpy.data.objects["moon-light"], bpy.data.objects["fire-key"]
     fires = [o for o in bpy.data.objects if o.type == "LIGHT" and o.name.startswith("fire") and o.name != "fire-key"]
@@ -242,12 +252,16 @@ def shift(P, d):
     return P
 
 
+def bits(ch, only=None):
+    """Every mesh that is a piece of him: his eyes, lids and brows hang on empties of their own, so rig.parts does not have them (Strange's
+    eyes stayed in the air when he was gone). Not the fire laid over him."""
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.name.startswith(ch.name + "-") and "blaze" not in o.name and (not only or only(o.name))]
+
+
 def burn(ch, col, only=None):
     """His own copies of his materials, with a light of their own added: returns set(f, strength) that keys it."""
     ems, done = [], {}
-    for o in ch.rig.parts:
-        if o.type != "MESH" or (only and not only(o.name)):
-            continue
+    for o in bits(ch, only):
         for i, m in enumerate(o.data.materials):
             if m is None or not m.use_nodes:
                 continue
@@ -272,9 +286,7 @@ def dissolve(ch, col, only=None, grain=7.0):
     """He can come apart from the floor up: his own copies of his materials, each cut away below a level that has a ragged, lit edge.
     Returns level(f, z): on frame f everything of him under z (metres, in the world) is gone. Nothing is half there: no flicker."""
     vals, done = [], {}
-    for o in ch.rig.parts:
-        if o.type != "MESH" or (only and not only(o.name)):
-            continue
+    for o in bits(ch, only):
         for i, m in enumerate(o.data.materials):
             if m is None or not m.use_nodes:
                 continue
@@ -316,9 +328,128 @@ def dissolve(ch, col, only=None, grain=7.0):
     return lambda f, z: [key(v.outputs[0], "default_value", z, f) for v in vals]
 
 
-def flame(name, r, h, hot="#FFB020", mid="#FF5A08", tip="#B81808", k=1.15, seed=0):  # (no brighter: a brighter fire goes white)
-    """A tongue of fire, its foot at its origin: wide low down, a point on top, yellow at the foot and red at the tip. A model, not a picture:
-    it is keyed bigger and smaller and turned by whoever burns."""
+def node(nt, kind, ins=None, **props):
+    """A shader node, its properties set, its inputs given a value or joined to a socket."""
+    n = nt.nodes.new(kind)
+    for k, v in props.items():
+        setattr(n, k, v)
+    for k, v in (ins or {}).items():
+        if isinstance(v, bpy.types.NodeSocket):
+            nt.links.new(v, n.inputs[k])
+        else:
+            n.inputs[k].default_value = v
+    return n
+
+
+def calc(nt, op, a, b=None, c=None, clamp_=False):
+    n = node(nt, "ShaderNodeMath", {i: v for i, v in enumerate((a, b, c)) if v is not None}, operation=op, use_clamp=clamp_)
+    return n.outputs[0]
+
+
+def blended(m, cull=True):
+    """See-through by degrees (not by dots, which crawl at a preview's samples)."""
+    kit.tryset(m, "surface_render_method", "BLENDED")
+    kit.tryset(m, "blend_method", "BLEND")
+    m.use_backface_culling = cull
+    return m
+
+
+def drift():
+    """One point that climbs for the whole film. Fire reads its pattern from it, so every fire flows upward."""
+    o = bpy.data.objects.get("fire-drift")
+    if o is None:
+        o = bpy.data.objects.new("fire-drift", None)
+        bpy.context.scene.collection.objects.link(o)
+        ed = bpy.context.preferences.edit
+        was, ed.keyframe_new_interpolation_type = ed.keyframe_new_interpolation_type, "LINEAR"
+        for f in (0, 2000):
+            o.location = (0.004 * f, 0, 0.05 * f)
+            o.keyframe_insert("location", frame=f)
+        ed.keyframe_new_interpolation_type = was
+    return o
+
+
+def fire_mat(name, lo="#B81606", mid="#FF5A08", hi="#FFC22E", k=1.15, cut=0.45, soft=0.2, edge=0.8, scale=3.2):
+    """Fire: light that is there in ragged patches which climb, yellow where it is thick and red where it thins, fading out at its edge.
+    No brighter than this: a brighter fire goes white. Returns the material and the node whose value (0..1) is how much of it there is."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    tc = node(nt, "ShaderNodeTexCoord", object=drift())
+    mp = node(nt, "ShaderNodeMapping", {"Vector": tc.outputs["Object"], "Scale": (1, 1, 0.45)})
+    no = node(nt, "ShaderNodeTexNoise", {"Vector": mp.outputs[0], "Scale": scale, "Detail": 3.0, "Roughness": 0.55})
+    ramp = node(nt, "ShaderNodeValToRGB", {"Fac": no.outputs["Fac"]})
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color = cut - 0.05, mats.hexc(lo)
+    e[1].position, e[1].color = cut + soft + 0.18, mats.hexc(hi)
+    ramp.color_ramp.elements.new(cut + soft * 0.6).color = mats.hexc(mid)
+    a = calc(nt, "DIVIDE", calc(nt, "SUBTRACT", no.outputs["Fac"], cut), soft, clamp_=True)
+    lw = node(nt, "ShaderNodeLayerWeight", {"Blend": 0.5})
+    a = calc(nt, "MULTIPLY", a, calc(nt, "POWER", calc(nt, "SUBTRACT", 1.0, lw.outputs["Facing"], clamp_=True), edge))
+    amt = node(nt, "ShaderNodeValue")
+    amt.outputs[0].default_value = 1.0
+    a = calc(nt, "MULTIPLY", a, amt.outputs[0], clamp_=True)
+    em = node(nt, "ShaderNodeEmission", {"Color": ramp.outputs["Color"], "Strength": k})
+    mx = node(nt, "ShaderNodeMixShader", {0: a, 1: node(nt, "ShaderNodeBsdfTransparent").outputs[0], 2: em.outputs[0]})
+    node(nt, "ShaderNodeOutputMaterial", {"Surface": mx.outputs[0]})
+    return blended(m), amt
+
+
+def halo(name, col, k=1.0, power=2.0, alpha=1.0):
+    """A glow with no edge, for a ball or a rod: brightest where you look through the middle of it, nothing at its rim."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    lw = node(nt, "ShaderNodeLayerWeight", {"Blend": 0.5})
+    a = calc(nt, "MULTIPLY", calc(nt, "POWER", calc(nt, "SUBTRACT", 1.0, lw.outputs["Facing"], clamp_=True), power), alpha, clamp_=True)
+    em = node(nt, "ShaderNodeEmission", {"Color": mats.hexc(col), "Strength": k})
+    mx = node(nt, "ShaderNodeMixShader", {0: a, 1: node(nt, "ShaderNodeBsdfTransparent").outputs[0], 2: em.outputs[0]})
+    node(nt, "ShaderNodeOutputMaterial", {"Surface": mx.outputs[0]})
+    return blended(m)
+
+
+def ablaze(ch, parts=r"-(body|arm|head|hair|glove|palm|boot|shoe)", layers=None):
+    """Fire that is all round a body (the owner on preview v1: "make fire surround him and remove these flame looking things"): skins of
+    flame over his own skin, which stand off him, are pushed out and up in ragged tongues by a pattern that climbs, and are there only in
+    patches. layers: (how far out, how far up, fire_mat's settings). Returns set(f, k): how much he burns on frame f."""
+    layers = layers or ((0.03, 0.0, dict(cut=0.40, edge=0.45)), (0.06, 0.16, dict(cut=0.46, edge=0.8, hi="#FFA51E", scale=2.6)), (0.09, 0.42, dict(cut=0.52, edge=1.1, hi="#FF7A10", mid="#E83A06", scale=2.0)))
+    tex = bpy.data.textures.new("blaze", "CLOUDS")
+    tex.noise_scale = 0.2
+    dr, amts, mods = drift(), [], []
+    for li, (out, up, kw) in enumerate(layers):
+        m, amt = fire_mat(f"{ch.name}-blaze{li}", **kw)
+        amts.append(amt)
+        for o in bits(ch, lambda n: re.search(parts, n)):
+            if li == 0 and re.search(r"-(head|hair)", o.name):
+                continue  # (his face stays a face: the tight skin of flame is not laid over it)
+            c = o.copy()  # (the same mesh, on the same bones)
+            c.name = f"{ch.name}-blaze{li}-{o.name}"
+            bpy.context.scene.collection.objects.link(c)
+            c.visible_shadow = False
+            for sl in c.material_slots:
+                sl.link = "OBJECT"
+                sl.material = m
+            for d, s, mid in (("NORMAL", out, -0.6), ("Z", up, 0.3)):
+                if s:
+                    md = c.modifiers.new("blaze", "DISPLACE")
+                    md.texture, md.texture_coords, md.texture_coords_object, md.direction, md.mid_level, md.strength = tex, "OBJECT", dr, d, mid, s
+                    if d == "Z":
+                        md.space = "GLOBAL"
+                    mods.append((md, s))
+
+    def set_(f, k):
+        for a in amts:
+            key(a.outputs[0], "default_value", clamp(k), f)
+        for md, s in mods:
+            key(md, "strength", s * max(k, 0.0), f)
+    return set_
+
+
+def flame(name, r, h, hot="#FFC22E", mid="#FF5A08", tip="#B81606", k=1.15, seed=0):
+    """A tongue of fire, its foot at its origin: wide low down, a point on top, made of fire_mat's ragged light (as a plain shape it was
+    a leaf). A model, not a picture: it is keyed bigger and smaller and turned by whoever burns."""
     import bmesh
     bm = bmesh.new()
     bmesh.ops.create_icosphere(bm, subdivisions=3, radius=1.0)
@@ -333,19 +464,7 @@ def flame(name, r, h, hot="#FFB020", mid="#FF5A08", tip="#B81808", k=1.15, seed=
         p.use_smooth = True
     key_ = (hot, mid, tip, k)
     if key_ not in _FLAME:
-        m = _FLAME[key_] = bpy.data.materials.new("flame")
-        m.use_nodes = True
-        N, L = m.node_tree.nodes, m.node_tree.links
-        p = next(n for n in N if n.type == "BSDF_PRINCIPLED")
-        tc, sep, rp = N.new("ShaderNodeTexCoord"), N.new("ShaderNodeSeparateXYZ"), N.new("ShaderNodeValToRGB")
-        e = rp.color_ramp.elements
-        e[0].position, e[0].color = 0.05, mats.hexc(hot)
-        e[1].position, e[1].color = 0.95, mats.hexc(tip)
-        rp.color_ramp.elements.new(0.45).color = mats.hexc(mid)
-        L.new(tc.outputs["Generated"], sep.inputs[0])
-        L.new(sep.outputs["Z"], rp.inputs["Fac"])
-        L.new(rp.outputs["Color"], p.inputs["Emission Color"])
-        p.inputs["Base Color"].default_value, p.inputs["Emission Strength"].default_value = (0, 0, 0, 1), k
+        _FLAME[key_] = fire_mat("flame", tip, mid, hot, k, cut=0.36, soft=0.22, edge=0.7, scale=1.5)[0]
     me.materials.append(_FLAME[key_])
     o = bpy.data.objects.new(name, me)
     bpy.context.scene.collection.objects.link(o)

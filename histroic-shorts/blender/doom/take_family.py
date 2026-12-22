@@ -155,11 +155,8 @@ print("HAND her wrist", round(0.03 + 0.012 * best[1], 3), "m over his hand, hits
 
 # ------------------------------------------------------------------ fire, his power, the sun, the day
 bp = lambda b, t=0.5: (lambda a, z: a.lerp(z, t))(*JN.bone_pts(b))
-flick = D.fire_on(JN, [("head", bp("head", 0.9), 0.11, 0.42), ("chest", bp("chest", 0.8) + Vector((0.17, 0.02, 0.06)), 0.10, 0.40), ("chest", bp("chest", 0.8) + Vector((-0.17, 0.02, 0.06)), 0.10, 0.44),
-                       ("chest", bp("chest", 0.4) + Vector((0, 0.11, 0)), 0.13, 0.55), ("forearm.L", bp("forearm.L"), 0.07, 0.30), ("forearm.R", bp("forearm.R"), 0.07, 0.30),
-                       ("hand.L", bp("hand.L"), 0.06, 0.26), ("hand.R", bp("hand.R"), 0.06, 0.26), ("thigh.L", bp("thigh.L", 0.3) + Vector((0.08, 0.03, 0)), 0.08, 0.34), ("thigh.R", bp("thigh.R", 0.3) + Vector((-0.08, 0.03, 0)), 0.08, 0.34),
-                       ("shin.L", bp("shin.L") + Vector((0.03, 0.05, 0)), 0.06, 0.26), ("shin.R", bp("shin.R") + Vector((-0.03, 0.05, 0)), 0.06, 0.26)])
 glow = D.burn(JN, "#FF5208", lambda n: not any(k in n for k in ("eye", "lid", "brow", "flame")))
+blaze = D.ablaze(JN)  # fire all round him, not tongues stuck on him
 heat, power = D.lamp("torch-light", "#FF8A32", 0.25), D.lamp("doom-power", "#38FF6A")
 hand_mid = sum(DM.bone_pts("hand.R"), Vector()) / 2
 day = D.daylight()
@@ -170,7 +167,7 @@ D.cloth(DM, F0, F1)
 for f in range(F0, F1 + 1):
     sc.frame_set(f)
     on = K([(TORCH - 5, 0), (TORCH + 4, 1.15), (TORCH + 10, 1.0), (GO - 2, 1.0), (GO + 4, 1.7)], f)
-    flick(f, on)
+    blaze(f, on)
     glow(f, 0.38 * min(on, 1.0))
     ch = D.rest(JN, "chest", bp("chest"))
     heat.location = ch + Vector((0, 1.0, 0.25))  # (on Doom's side of him: it is Doom the fire lights)

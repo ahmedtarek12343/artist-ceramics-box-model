@@ -153,7 +153,44 @@ How it is put together, so the next Short starts from it:
 - **A last picture with nobody in it is a still.** The first ending held the hook's framing for two seconds of empty sky. The camera
   stays close on him while the day goes (the sun's light off, the moon up, the fires catching, his head right and left) and goes round
   to the hook's framing only for the last half second.
-- **The music is a stand-in**: "The Builder", which the Pompeii Short already has. A new track is a download and needs the owner's yes.
+- **The music** was a stand-in in preview v1 ("The Builder", which Pompeii has). From v2 it is "Black Vortex" (Kevin MacLeod,
+  incompetech.com, CC BY 4.0), cut so that the track's one big entry, which comes after a stretch of almost nothing, is the hand on
+  Thanos's chest and, again, the sun.
+
+## The owner on Doom preview v1 (December 22, 2026)
+
+"Make the camera movements smoother and the fire on the human torch is bad we need like make fire surround him and remove these 🔥
+looking things", "the laster from cyclops could be way better it's a flat cylinder no glow no nothing", "thr way doom block shield
+could be better glow and his hand movement is weird when blocking he put his hand down", "starnge eyes and face stayed when he got
+vaporized". And, on the list of things I had sent along as still wrong (the stand-in music, a caption over the mask, a wall like
+brickwork, flames like leaves, a sun like a moon, Cyclops at the edge of the frame): "Fix those as well".
+
+- **What I know is wrong gets fixed before the preview goes out** (my reading of "Fix those as well"): a list of known faults under a
+  preview is work not done. Only what cannot be fixed without the owner (a new recording, a choice that is theirs) is left on the list.
+- **Camera moves are longer and have no corners.** `cam.STRETCH` starts every move four frames sooner and lands it four later (out
+  of the holds, never out of a take's first and last framing, which belong to the joins), and `cam.SMOOTH` averages the baked path
+  over three frames each side, so a move does not start or stop on one frame. `dcommon.py` sets both. Preview v1's moves were ten to
+  fourteen frames; none is under eighteen now. The story beats keep their fast push; it is the travel that slows.
+- **Fire is all round the body that burns** (`dcommon.ablaze`): three skins of flame over his own skin, each pushed further out and
+  further up in ragged tongues by a pattern that climbs (one `fire-drift` point for the whole film), each there only in patches, yellow
+  where it is thick and red where it thins, fading at its edge (`fire_mat`). Tongue-shaped models stuck on a body read as the 🔥 sign.
+  The Phoenix's wings keep their shapes but are made of the same ragged light.
+- **A thing made of light is never one plain shape.** The beam is a hot heart, a red body whose pattern runs along it toward the man it
+  hits, and a glow with no edge round both (`dcommon.halo`: bright through the middle, nothing at the rim), with a flare on the visor
+  and a burst and a splash where it lands. The shield is a bowl (a flat disc seen from the side is a line), with a hot middle where the
+  beam lands, rings that run outward to a bright rim, spokes, and a soft green light round the hand that holds it.
+- **A hand that blocks goes UP to what it blocks, and stays up.** In v1 Doom bowed and his arm sank to his belt while the beam was on
+  it. Now the hand meets the beam at the height of his face, the beam folds his elbow, he holds it there through every step back,
+  pushes it out straight, shuts his hand on it where it is, and keeps the fist up. He looks at the man he is fighting over his hand.
+- **Whoever vanishes takes every piece with him.** A character's eyes, lids and brows hang on empties of their own and are not in
+  `rig.parts`; `dcommon.bits(ch)` is every mesh of him by name. Anything that changes a whole body (`dissolve`, `burn`) goes through it.
+- **A giant made of rock is sculpted, not laid in courses.** The Thing as the wall is one skin of plates of every shape (each point of
+  it knows its plate and how far it is from the next: a flat top, a slope, a dark crack), each plate its own orange, with his face
+  pushed out of it: a brow, two sockets, a nose, cheeks, a wide shut mouth (`take_wall.py`). Rows of blocks are brickwork.
+- **A sun is yellow and has a glow.** A white disc in a dark sky is a moon. An emission of 7 goes white; 2.2 and two soft orange
+  shells round it stay a sun.
+- **A close-up that carries words is aimed under the face** (`dcommon.MASK`: a 48 mm lens, aimed 7 cm under the mask): the mask sits
+  high and the caption falls on the cloth under his chin.
 
 ---
 

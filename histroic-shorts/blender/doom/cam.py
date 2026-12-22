@@ -25,17 +25,27 @@ def F(a, b, pos, look_, lens=24, vel=(0, 0, 0), lvel=(0, 0, 0), via=(0, 0, 0), f
     return dict(a=a, b=b, pos=pos, look=look_, lens=lens, vel=Vector(vel), lvel=Vector(lvel), via=Vector(via), foc=foc, roll=roll, keep=keep)
 
 
+SMOOTH = 0   # frames each side a baked move is averaged over: rounds the corner where a move starts and where it lands
+STRETCH = 0  # frames a move starts sooner and lands later (taken out of the holds; never out of a take's first and last framing)
+
+
 class Whip:
     """Film one take: a list of framings F in order. shakes: [(frame, strength)], each dies away in twelve frames."""
 
     def __init__(self, cam, take, fstop=4.0, shakes=()):
-        self.cam, self.t, self.fstop, self.shakes = cam, take, fstop, shakes
+        self.cam, self.fstop, self.shakes = cam, fstop, shakes
+        take = [dict(k, a0=k["a"]) for k in take]
+        for i, k in enumerate(take):
+            s = min(STRETCH, (k["b"] - k["a"]) // 6)  # (a hold stays at least two thirds of what it was)
+            if 0 < i < len(take) - 1:  # (the take's first and last framing belong to the joins with its neighbours)
+                k["a"], k["b"] = k["a"] + s, k["b"] - s
+        self.t = take
         for p, q in zip(take, take[1:]):
             assert p["a"] <= p["b"] < q["a"] <= q["b"], ("framings out of order", p["a"], p["b"], q["a"], q["b"])
 
     @staticmethod
     def pt(k, key, vel, f):
-        return Vector(k[key](f)) if callable(k[key]) else Vector(k[key]) + k[vel] * (f - k["a"])
+        return Vector(k[key](f)) if callable(k[key]) else Vector(k[key]) + k[vel] * (f - k.get("a0", k["a"]))
 
     def one(self, k, f):
         p, l = self.pt(k, "pos", "vel", f), self.pt(k, "look", "lvel", f)
@@ -67,8 +77,24 @@ class Whip:
         kit.tryset(sc.eevee, "motion_blur_steps", 6)
         sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, 0.6
         last, far = None, 0.0
-        for f in range(a - 1, b + 2):
-            p, q, lens, d = self.at(f)
+        fr = list(range(a - 1, b + 2))
+        raw = [self.at(f) for f in fr]
+        for i in range(1, len(raw)):
+            if raw[i - 1][1].dot(raw[i][1]) < 0:
+                raw[i][1].negate()
+        if SMOOTH:  # a weighted mean over the frames around: a hold stays where it is, a start and a landing lose their corner
+            from mathutils import Quaternion
+            out = []
+            for i in range(len(raw)):
+                P, Q, ln, dd, W_ = Vector(), [0.0] * 4, 0.0, 0.0, 0.0
+                for j in range(-SMOOTH, SMOOTH + 1):
+                    w, r = SMOOTH + 1 - abs(j), raw[min(len(raw) - 1, max(0, i + j))]
+                    P, ln, dd, W_ = P + r[0] * w, ln + r[2] * w, dd + r[3] * w, W_ + w
+                    Q = [x + y * w for x, y in zip(Q, r[1])]
+                out.append((P / W_, Quaternion(Q).normalized(), ln / W_, dd / W_))
+            raw = out
+        for f, (p, q, lens, d) in zip(fr, raw):
+            p, q = p.copy(), q.copy()
             for f0, amp in self.shakes:
                 if 0 <= f - f0 < 12:
                     k = amp * (1 - (f - f0) / 12) ** 2
@@ -89,4 +115,7 @@ if __name__ == "__main__":  # the one check: it holds where it landed, and a mov
     w = Whip(None, [F(0, 10, (0, 0, 0), (0, 5, 0), 30, vel=(0.01, 0, 0)), F(20, 30, (4, 0, 0), (4, 5, 0), 50)])
     assert (w.at(5)[0] - Vector((0.05, 0, 0))).length < 1e-6 and w.at(25)[2] == 50
     assert (w.at(11)[0] - w.at(10)[0]).length < 0.06 and (w.at(20)[0] - w.at(19)[0]).length < 0.06, "a jump at the end of a move"
+    STRETCH = 4
+    w = Whip(None, [F(0, 10, (0, 0, 0), (0, 5, 0)), F(20, 60, (4, 0, 0), (4, 5, 0)), F(70, 80, (8, 0, 0), (8, 5, 0))])
+    assert (w.t[0]["b"], w.t[1]["a"], w.t[1]["b"], w.t[2]["a"]) == (10, 24, 56, 70), "the ends of a take must stay where they are"
     print("CAM OK")

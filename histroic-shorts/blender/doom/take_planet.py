@@ -169,7 +169,7 @@ for f in range(A0 - 1, A1 + 2):
         out_ = 1 - (1 - clamp((f - CRASH) / (26 + 8 * p["t"]))) ** 3            # thrown out of the crash, slowing
         fl = clamp(f - CRASH, 0, STOP - CRASH)                                   # they drift until his hands stop them
         at = X0.lerp(p["far"], out_) + p["drift"] * fl
-        tu = p["turns"] * (out_ * 2.2 + 0.012 * fl)
+        tu = p["turns"] * (out_ * 2.2 + 0.012 * fl + 0.004 * max(0, f - STOP))  # (held, they go on turning a little: nothing in the picture is frozen)
         h = ease((f - p["go"]) / 12)                                             # ... and then go where he sends them
         at = at.lerp(p["home"], h) + Vector((0, 0, 0.25 * math.sin(math.pi * h)))
         o = p["o"]
