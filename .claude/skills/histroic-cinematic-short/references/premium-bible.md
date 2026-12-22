@@ -109,6 +109,12 @@ arms and legs that were plain tubes, a doll's joint at the waist, the hips and t
   body gets them.
 - What is worn over the suit and must bend (trunks) is a thin shell of the same body, bound the same way; a colour edge painted on
   a thinned mesh comes out ragged, so paint only where a belt hides the edge.
+- **The hips are smooth** (the owner, the same day, with a picture of them in `histroic-shorts/out/ref/hips-ref.png`: "make this part
+  smooth as well it looks weird"): nothing stands out in front, the trunk runs into the thighs through one wide round (a blend of
+  7 cm, with the hips and the tops of the thighs made that much narrower first), and the legs part under a smooth arch.
+- A kneecap and the point of the elbow are there, small. Hair is one swept shape with fine comb lines, never a row of fat locks.
+- **A new body is bent before it is shown** (`look_people.py ... bend`: a stride, one knee down, an arm out with the waist turned, a
+  bow): a skin that looks right standing can pinch at the hip or the knee.
 - Doom and Thanos are armour and stay as they were.
 
 ---

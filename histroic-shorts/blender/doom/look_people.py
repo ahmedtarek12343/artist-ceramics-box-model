@@ -1,5 +1,6 @@
 # Look pictures of the Doom Short's people on Doom's terrace, next to him for size:
-#   blender -b -P blender/doom/look_people.py -- <out folder> <scale %> [sue,johnny,cyclops,strange] [samples] [nodoom]
+#   blender -b -P blender/doom/look_people.py -- <out folder> <scale %> [sue,johnny,cyclops,strange] [samples] [nodoom] [bend]
+# bend: each of them in a pose that bends the body (a stride, down on one knee, an arm out and a turned waist, a bow), to see the skin hold
 # One picture of each from head to foot, one of each face, and all of them in a row; then python blender/doom/graded.py <out folder>
 import math
 import os
@@ -16,7 +17,7 @@ import castle
 import kit
 import people
 import world
-from cast3d import HANDS, Animator, arm, fingers, stand
+from cast3d import HANDS, Animator, arm, fingers, foot_rest, stand
 
 a = sys.argv[sys.argv.index("--") + 1:]
 out, scale = os.path.abspath(a[0]), int(a[1])
@@ -37,6 +38,29 @@ for i, n in enumerate(names):
     P.update(fingers("L", **HANDS["relax"]))
     P.update(fingers("R", **HANDS["relax"]))
     P.update(head=(2, 6 * (-1 if x > 0 else 1), 0))
+    if "bend" in a:
+        yaw = 30 * (-1 if x > 0 else 1)
+        if i % 4 == 0:  # a long stride
+            P = stand(ch, (x, -2.6), yaw, step=-0.42)
+            P.update(hip_z=-0.06, spine=(6, -10, 0), chest=(2, -8, 0))
+            P.update(arm("L", -35, 10, 0, 25))
+            P.update(arm("R", 40, 10, 0, 60))
+        elif i % 4 == 1:  # down on one knee, his head bowed
+            P = stand(ch, (x, -2.6), yaw, step=-0.34)
+            P["feet"]["R"] = foot_rest(ch, "R", (x, -2.6), yaw, fwd=0.30)[:2] + (0.11, yaw, 75)
+            P.update(hip_z=-(ch.knee_z - 0.10), spine=(14, 0, 0), chest=(8, 0, 0), head=(24, 0, 0))
+            P.update(arm("L", 55, 12, 0, 75))
+            P.update(arm("R", 5, 16, 0, 20))
+        elif i % 4 == 2:  # one arm straight out, the other bent double, the waist turned
+            P = stand(ch, (x, -2.6), yaw, wide=1.5)
+            P.update(spine=(0, 22, 0), chest=(0, 16, 0))
+            P.update(arm("R", 85, 8, 0, 8))
+            P.update(arm("L", 30, 25, 0, 125))
+        else:  # a bow, the hands raised
+            P = stand(ch, (x, -2.6), yaw, wide=1.2)
+            P.update(spine=(28, 0, 0), chest=(16, 0, 0), head=(-20, 0, 0))
+            P.update(arm("L", 70, 30, 0, 100))
+            P.update(arm("R", 70, 30, 0, 100))
     Animator(ch).bake(1, 1, lambda f: P)
     cast.append((n, ch, x))
 if "nodoom" not in a:

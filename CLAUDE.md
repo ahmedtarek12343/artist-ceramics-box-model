@@ -283,7 +283,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - On the first look of Sue, Johnny, Cyclops and Strange (December 22, 2026), with a plain artist's figure as the reference: "i wan the
   strucutre like that bro cause what u made looks weird", and "males have boobs dawg". So a body is built like a person: about seven heads
   tall, a neck, sloping shoulders, a waist, limbs that taper, ONE piece with no doll joints, and a man's chest is flat (no rounds on it at
-  all). See "a body is built like a person" in `premium-bible.md`.
+  all). On the hips, with a picture of them: "make this part smooth as well it looks weird": nothing stands out in front, the trunk runs
+  into the thighs in one round. A new body is bent (a kneel, a stride) before it is shown. See "a body is built like a person" in
+  `premium-bible.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
