@@ -17,6 +17,7 @@ from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dcommon as D
+import marks
 from dcommon import C, K, breath, key
 import cast_doom
 import castle
@@ -49,10 +50,8 @@ def doom(f):
     nod = K([(MAR, 0), (MAR + 20, 6), (FAM - 12, 4), (FAM + 6, 17), (BRO, 17), (BRO + 16, 7), (TURNED - 2, 5), (TURNED + 10, -16), (SUN + 8, -27)], f)  # down at the man on his knee, up at the sun he made
     tw = K([(ONCE + 4, 0), (TURNED - 5, -8), (TURNED + 3, 10), (SUN + 10, 0)], f)
     P.update(spine=(0, tw * 0.4, 0), chest=(breath(f, 1.3), tw * 0.6, 0), neck=(nod * 0.35, aside * 0.4, 0), head=(nod * 0.65, aside * 0.6, 0))
-    P.update(armkeys([(MAR + 4, (6, 14, 0, 26, 0)), (MAR + 22, (30, 30, 0, 72, 0)), (BRO + 10, (30, 30, 0, 72, 0)), (BRO + 28, (4, 14, 0, 24, 0))], f, "L", fn=ease))  # the hand he holds out for hers
     P.update(armkeys([(FAM - 12, (6, 14, 0, 26, 0)), (FAM, (46, 6, 0, 16, 26)), (NEVER + 8, (44, 6, 0, 18, 26)), (BRO - 2, (6, 14, 0, 26, 0)), (ONCE + 4, (6, 14, 0, 26, 0)),  # down, at the floor: kneel
                       (ONCE + 20, (74, 20, 0, 46, -46)), (TURNED - 6, (62, 24, 0, 74, -40)), (TURNED + 3, (152, 12, 0, 10, -14)), (TURNED + 18, (146, 14, 0, 14, -10)), (SUN + 18, (16, 14, 0, 30, 0))], f, "R", fn=ease))  # ... and later open, at Johnny; back; and up
-    P.update(fingers("L", c=K([(MAR + 4, 0.45), (MAR + 22, 0.12), (BRO + 6, 0.12), (BRO + 24, 0.45)], f), s=0.2, t=0.5))
     pt = K([(FAM - 12, 0), (FAM, 1), (NEVER + 8, 1), (BRO - 2, 0)], f)
     P.update(fingers("R", c=K([(FAM - 12, 0.5), (FAM, 1.0), (BRO - 2, 0.5), (ONCE + 4, 0.5), (ONCE + 20, 0.04), (SUN + 18, 0.4)], f), s=K([(ONCE + 4, 0.1), (ONCE + 20, 0.9), (SUN + 18, 0.2)], f), p=pt, t=0.5))
     return P
@@ -62,20 +61,16 @@ def doom_face(f):
     D.looks(DM, f, lid=K([(MAR, 6), (FAM, 8), (ONCE, 8), (ONCE + 12, 0), (SUN, 2)], f), down=K([(MAR, 0), (FAM + 6, 12), (BRO + 14, 4), (TURNED + 10, -14)], f))
 
 
-# ------------------------------------------------------------------ Sue: comes to his side, gives him her hand, and does not look at him
+# ------------------------------------------------------------------ Sue: comes to his side, and does not look at him
 def sue(f):
     w = walk(SU, [(S0, (2.3, 2.2)), (S0 + 1, (1.45, 1.5)), (S1, SP)], f, stride=0.52)
     P = {**w, **walk_body(w, amp=12, lean=2)}
-    there = K([(S1 - 10, 0), (S1 + 2, 1)], f)
-    P = D.mix(P, {**P, **arm("R", 34, 20, 0, 58, 55)}, there)
-    off = K([(BRO - 2, 0), (BRO + 12, 1)], f)                                                           # her hand comes away when her brother gets up
-    P = D.mix(P, {**P, **arm("R", 60, 14, 0, 120), **arm("L", 8, 10, 0, 34)}, off)  # (up off his hand first, then to her chest)
-    P = D.mix(P, {**P, **arm("R", 34, 4, 0, 128)}, K([(BRO + 10, 0), (BRO + 22, 1)], f))
+    # (the owner on preview v3: her hand went up to his and "they're not even connected": she walks up, stands by him, and her hands stay down)
     away = K([(S1 - 4, 0), (S1 + 8, 22), (FAM - 20, 22), (FAM - 6, -4), (TURNED, -4), (TURNED + 12, 6)], f)  # away from him, then at her brother
     nod = K([(S1 - 4, 2), (S1 + 8, 15), (FAM - 20, 15), (FAM + 8, 20), (BRO, 20), (BRO + 12, 6), (TURNED, 4), (TURNED + 12, -24)], f)
     back = K([(TORCH - 3, 0), (TORCH + 8, 1)], f)                                                       # the heat: she leans away from it
     P.update(spine=(-5 * back, 0, 0), chest=(-4 * back + breath(f, 0.4), 0, 0), neck=(nod * 0.4, away * 0.4, 0), head=(nod * 0.6, away * 0.6, 0))
-    P.update(fingers("R", c=0.22, s=0.1, t=0.3))
+    P.update(fingers("R", c=0.5, s=0.1, t=0.3))
     P.update(fingers("L", c=0.5, s=0.1, t=0.3))
     return P
 
@@ -131,28 +126,6 @@ Animator(DM).bake(F0, F1, doom, doom_face)
 Animator(SU).bake(F0, F1, sue, sue_face)
 Animator(JN).bake(F0, F1, johnny, johnny_face)
 
-# her hand lies ON the hand he holds out: her wrist is brought (IK) to a spot over his, found by measuring until nothing passes through
-from v4common import clash
-spot = DM.rig.empty("doom-offer", sum(DM.bone_pts("hand.L"), Vector()) / 2, "hand.L")
-c = SU.rig.ob.pose.bones["forearm.R"].constraints.new("IK")
-c.name, c.target, c.chain_count = "reach", spot, 2
-for f, v in ((S1 - 8, 0.0), (WIFE, 1.0), (BRO - 2, 1.0), (BRO + 8, 0.0)):
-    key(c, "influence", v, f)
-sc.frame_set(WIFE + 20)
-h0 = Vector(spot.location)
-upv = (DM.rig.ob.matrix_world @ DM.rig.ob.pose.bones["hand.L"].matrix).to_3x3().inverted() @ Vector((0, 0, 1))  # (the world's up, as his hand sees it)
-best = None
-for i in range(11):
-    spot.location = h0 + upv * (0.03 + 0.012 * i)
-    n = sum(clash([DM, SU], [WIFE, WIFE + 40, BRO - 6], log="FIT").values())
-    best = min(best or (n, i), (n, i))
-    if n == 0:
-        break
-for f, up_ in ((S1 - 8, 0.14), (WIFE, 0.0), (BRO - 2, 0.0), (BRO + 8, 0.14)):  # (her hand comes down onto his, and goes up off it: never through it)
-    spot.location = h0 + upv * (0.03 + 0.012 * best[1] + up_)
-    spot.keyframe_insert("location", frame=f)
-print("HAND her wrist", round(0.03 + 0.012 * best[1], 3), "m over his hand, hits left:", best[0])
-
 # ------------------------------------------------------------------ fire, his power, the sun, the day
 bp = lambda b, t=0.5: (lambda a, z: a.lerp(z, t))(*JN.bone_pts(b))
 glow = D.burn(JN, "#FF5208", lambda n: not any(k in n for k in ("eye", "lid", "brow", "flame")))
@@ -192,14 +165,14 @@ jh = D.centre("johnny-head")
 dh = Vector((DC[0], DC[1], 1.86))
 low = Vector((-0.62, 2.45, 1.0))
 sky = low + (dh - low).normalized() * 0.35 + D.SUN_DIR * 6.0
-off = low + Vector((-5.0, -3.2, 4.0))
+SUNPT = Vector((JP[0], JP[1], 1.4)) + D.SUN_DIR * 900  # where the sun stops
 Whip(cam, [
     F(A0 - 1, MAR + 4, mp, ml, D.MASK["lens"], foc=ml),                                                                                              # in: his mask
     F(MAR + 16, FAM - 16, Vector((-0.9, -2.9, 1.40)), Vector((0.46, 0.5, 1.28)), 35, vel=(0.004, 0.012, 0), via=(-0.3, 0, 0.1), foc=Vector((0.4, 0.5, 1.4))),  # 1. her hand on his
     F(FAM - 4, BRO - 8, Vector((-1.9, -3.7, 2.5)), Vector((0.12, -0.35, 1.0)), 28, vel=(0.006, 0.010, -0.004), via=(-0.5, 0, 0.5), foc=Vector((0, -0.6, 1.0))),  # 2. he kneels
     F(BRO + 6, TURNED + 1, Vector((-1.0, 1.55, 1.74)), jh + Vector((0.1, 0, -0.2)), 30, vel=(0.002, -0.004, 0), via=(-1.2, 0, 0.3), foc=jh),                 # 3. over Doom's shoulder: he burns
-    F(TURNED + 13, THING - 4, low, sky, 24, vel=(0, 0.002, 0), via=(0, 0.3, 0.2), foc=dh),                                                             # 4. the sun
-    F(THING + 4, A1 + 2, low, off, 24),                                                                                                                # out: along the sky
+    F(TURNED + 13, SUN + 8, low, sky, 24, vel=(0, 0.002, 0), via=(0, 0.3, 0.2), foc=dh),                                                             # 4. the sun
+    F(THING - 8, A1 + 2, low, SUNPT, marks.lens(marks.FRAC_CD, 0.041 * 900, (SUNPT - low).length), foc=SUNPT),  # out: in on the sun, which take D's first picture (the Thing's eye) is                                                                                                                # out: along the sky
 ], fstop=2.8, shakes=[(TURNED + 1, 0.5)]).bake(A0, A1)
 H = r"^(palm|glove|f\d+[ab]|t[ab])\.[LR]$"
 D.finish([DM, SU, JN], [(DM, H, D.DOOM_SELF), (SU, H, D.PEOPLE_SELF), (JN, H, D.PEOPLE_SELF)])

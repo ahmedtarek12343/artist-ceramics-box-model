@@ -10,6 +10,7 @@
 #      looks right, then left ("honestly")
 #   5. round behind his shoulder, where the film began, and nobody is standing there ("nobody")
 #   out: the last frame is the first frame of the hook without Thanos in it, so the Short loops on a cut
+import json
 import math
 import os
 import sys
@@ -28,7 +29,8 @@ from cam import F, Whip
 from cast3d import Animator, arm, armkeys, blinks, clamp, ease, fingers, lerp, stand, walk, walk_body
 
 EVEN, STR, MAKE, SIDE, THINK, SUPP, AVEN, HON, NOB, END = (C[k] for k in ("even", "strange", "make", "side", "think", "supposed", "avengers", "honestly", "nobody", "end"))
-A0, A1 = EVEN - D.JOIN, END
+JD = D.MK["J_DE"]
+A0, A1 = JD - D.JOIN, END
 F0, F1 = A0 - 2, A1 + 2
 sc = D.start(A0, A1)
 castle.build()
@@ -36,13 +38,12 @@ DM, ST = cast_doom.doom(white_=True), people.strange()
 print("BUILT", round(D.time.time() - D.T0, 1), "s")
 DC = (0.0, 0.6)       # Doom, where take C left him
 SP = (-0.98, 0.80)    # Strange, at his right hand, half a step behind
-GONE0, GONE1 = MAKE + 4, MAKE + 26   # he comes apart
+GONE0, GONE1 = MAKE + 8, MAKE + 30   # he comes apart
 W0, W1 = THINK + 6, HON - 16         # Doom's walk down the carpet
 HOME = HON - 2                       # he stands as the hook found him
 # the hook's first frame (read from out/doom/test3/hook.blend): its camera, and where the fire's light points
-CAM0 = Vector((1.15, -1.85, 1.70))
-DIR0 = Vector((-0.4869290888, -0.8519566655, 0.1925358027))
-FOC0, FIRE0 = 2.2191655636, (1.3778680563, 0.0, -1.1618436575)
+H0 = json.load(open(os.path.join(D.OUT, "..", "a", "hook0.json")))  # (hook.py writes it: build the hook into <out>/../a first)
+CAM0, DIR0, FOC0, FIRE0, LENS0 = Vector(H0["pos"]), Vector(H0["dir"]).normalized(), H0["foc"], tuple(H0["fire"]), H0["lens"]
 
 
 # ------------------------------------------------------------------ Doom
@@ -139,16 +140,16 @@ for f in range(F0, F1 + 1):
 
 # ------------------------------------------------------------------ the camera
 cam = D.camera()
-mp, ml = D.mask_cam(DM, EVEN)
+mp, ml = D.mask_cam(DM, JD)
 heap = Vector((SP[0], SP[1], 0.1))
 near = PD + AX * 2.3 + Vector((AX.y, -AX.x, 0)) * 0.75 + Vector((0, 0, 1.12))
 Whip(cam, [
-    F(A0 - 1, EVEN + 3, mp, ml, D.MASK["lens"], foc=ml),                                                                                       # in: his mask
-    F(EVEN + 13, MAKE + 30, Vector((0.95, -2.75, 1.42)), Vector((-0.47, 0.66, 1.34)), 35, vel=(-0.002, 0.005, 0), via=(0.3, 0, 0.1), foc=Vector((-0.5, 0.7, 1.5))),  # 1. Strange at his side, and gone
+    F(A0 - 1, JD + D.JOIN, mp, ml, D.MASK["lens"], foc=ml),                                                                                       # in: his mask
+    F(JD + 5, MAKE + 34, Vector((0.95, -2.75, 1.42)), Vector((-0.47, 0.66, 1.34)), 35, vel=(-0.002, 0.005, 0), via=(0.3, 0, 0.1), foc=Vector((-0.5, 0.7, 1.5))),  # 1. Strange at his side, and gone
     F(SIDE - 11, THINK - 1, Vector((-2.45, 0.0, 0.55)), Vector((-0.35, 0.72, 0.92)), 20, vel=(0.002, -0.003, 0.001), via=(-0.4, -0.6, 0), foc=heap),          # 2. the cloak, and Doom over it
     F(W0 + 6, SUPP + 20, Vector((-0.45, -4.3, 0.85)), Vector((0.25, -0.7, 1.5)), 30, vel=(0, -0.012, 0), via=(0, -0.8, 0.3), foc=Vector((0.3, -0.6, 1.6))),    # 3. he comes down his carpet
     F(AVEN + 10, NOB - 8, near, Vector((PD.x, PD.y, 1.74)), 35, vel=AX * -0.008, via=(-0.6, 0, 0), foc=Vector((PD.x, PD.y, 1.8))),                          # 4. he stops; the day goes off him
-    F(END - 8, A1 + 2, CAM0, CAM0 + DIR0 * 4, 30, foc=CAM0 + DIR0 * FOC0, via=(1.7, -0.6, 0.2)),                                                                     # the hook's first frame
+    F(END - 8, A1 + 2, CAM0, CAM0 + DIR0 * 4, LENS0, foc=CAM0 + DIR0 * FOC0, via=(1.7, -0.6, 0.2)),                                                                     # the hook's first frame
 ], fstop=2.8).bake(A0, A1)
 H = r"^(palm|glove|f\d+[ab]|t[ab])\.[LR]$"
 D.finish([DM, ST], [(DM, H, D.DOOM_SELF), (ST, H, D.PEOPLE_SELF)])

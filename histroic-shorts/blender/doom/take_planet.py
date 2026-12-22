@@ -17,6 +17,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dcommon as D
+import marks
 from dcommon import C, K, breath, key
 import cast_doom
 import kit
@@ -26,7 +27,8 @@ from cam import F, Whip
 from cast3d import Animator, armkeys, clamp, ease, fingers, lerp, stand
 
 THEN, CRASH, TOOK, LEFT, BUILT, PLANET, NEXT = C["then"], C["crashed"], C["took"], C["left"], C["built"], C["planet"], C["married"]
-A0, A1 = THEN - D.JOIN, NEXT + D.JOIN
+JA = D.MK["J_AB"]
+A0, A1 = JA - D.JOIN, NEXT + D.JOIN
 sc = D.start(A0, A1)
 rng = np.random.default_rng(7)
 X0 = Vector((0, 14, 0.5))    # where the two Earths meet
@@ -147,12 +149,15 @@ PL.sort(key=lambda p: (p["far"] - X1).length)
 for k, p in enumerate(PL):
     p["go"] = BUILT - 9 + (PLANET - 21 - (BUILT - 9)) * k / (len(PL) - 1)  # the near ones first; every one is home as he says "planet"
 STOP = TOOK + 7
+EARTH = {}  # where the upper Earth is, frame by frame: the camera opens on it
 for f in range(A0 - 1, A1 + 2):
     u = clamp((f - (THEN - 8)) / (CRASH - 5 - (THEN - 8))) ** 1.4  # the two Earths: faster and faster
     press = 0.5 * ease((f - (CRASH - 5)) / 5)
     gone = 1 - ease((f - CRASH) / 9)
     for o, sgn in ((EA, 1), (EB, -1)):
         o.location = X0 + Vector((0.5 * sgn * (1 - u), 0, sgn * (lerp(10.5, RE * 0.96, u) - press)))
+        if sgn == 1:
+            EARTH[f] = o.location.copy()
         o.rotation_euler = (0.3 * sgn, 0, 0.004 * f * sgn + sgn)
         o.scale = (max(gone, 1e-4),) * 3
         for path in ("location", "rotation_euler", "scale"):
@@ -231,8 +236,8 @@ mk = D.centre("doom-mask")
 c1 = Vector((0, -9.5, 0.5))
 low = Vector((-1.8, 13.1, 2.7))
 Whip(cam, [
-    F(A0 - 1, THEN - 1, c1, c1 + Vector((0.4, 2.0, 9.0)), 28),                                                                   # (out of the dark overhead, where the hook's camera went)
-    F(THEN + 11, CRASH + 6, c1, X0, 28, vel=(0, 0.035, 0), foc=X0),                                                              # 1. the two Earths, and the crash
+    F(A0 - 1, JA + D.JOIN, c1, lambda f: EARTH[min(max(f, A0 - 1), A1 + 1)], marks.lens(marks.FRAC_AB, RE, (EARTH[JA] - c1).length)),  # in: the hook's moon is this Earth: the same disc, the same place
+    F(JA + 22, CRASH + 6, c1, X0, 28, vel=(0, 0.035, 0), foc=X0),                                                                # 1. down it to where the two Earths meet, and the crash
     F(TOOK - 9, PLANET - 8, Vector((1.9, 0.9, 1.7)), Vector((-0.25, 9.2, 0.75)), 24, vel=(-0.008, 0.012, 0), via=(1.2, -2.0, 0.4), foc=Vector((0, 6.0, 1.0))),  # 2. over his shoulder: stop, and build
     F(PLANET + 8, NEXT - 14, low, mk + Vector((0.15, 0, -1.55)), 34, vel=(0.003, -0.006, 0.004), via=(-4.6, 0.0, 2.0), foc=mk),               # 3. the planet, and him over it
     F(NEXT - 3, A1 + 1, mp, ml, D.MASK["lens"], foc=ml, via=(-0.5, 0, 0.3)),                                                      # out: his mask

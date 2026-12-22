@@ -20,9 +20,7 @@ import kit
 import mats
 import world
 from cast3d import clamp, ease, keyed
-import cam as _cam
-
-_cam.SMOOTH, _cam.STRETCH = 3, 4  # the owner on preview v1: "make the camera movements smoother": every move starts sooner, lands later, has no corner
+import marks
 
 A = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["out/doom/tmp"]
 OUT, SCALE, SPP = os.path.abspath(A[0]), int(A[1]) if len(A) > 1 else 50, int(A[2]) if len(A) > 2 else 16
@@ -31,7 +29,8 @@ C = json.load(open(os.path.join(HERE, "..", "..", "src", "data", "doomfeats.time
 K = lambda keys, f: keyed(keys, f, ease)
 breath = lambda f, ph=0.0: math.sin(f / 30 * 2 * math.pi / 3.2 + ph)
 T0 = time.time()
-JOIN = 4  # frames a take runs past each of its ends, for the mix into the next take
+JOIN = marks.JOIN  # frames a take runs past each of its ends, for the mix into the next take
+MK = marks.marks(C)  # where the takes hand over, and the fight's beats
 
 # the terrace, where the hook left Doom: he is back on this mark, like this, on the last frame (the Short loops)
 AX = Vector((-0.30, -0.954, 0)).normalized()
@@ -101,25 +100,38 @@ def mask_cam(DM, f):
     return m + R @ MASK["off"], m + R @ Vector((0, 0, -MASK["drop"]))
 
 
-def cloth(DM, a, b, extra=(), wind=(0.10, 0.07), blow=None):
-    """Cloth swings after him: a point of its free edge is followed on a spring, and how far it trails is how far the cloth hangs back.
-    extra: more cloth [(object, character, bone, point, amp, gain)]. blow(f) -> metres the wind carries it (in the world)."""
+def cloth(DM, a, b, extra=(), wind=(0.10, 0.07), blow=None, smooth=4):
+    """Cloth swings after him: a point of its free edge is followed on a soft spring, and how far it trails is how far the cloth hangs
+    back; a ripple runs down it, bigger while he moves or the wind blows; and every value is averaged over the frames around it, so
+    nothing in it ever starts or stops on one frame. extra: more cloth [(object, character, bone, point, amp, gain)]. blow(f) -> metres
+    the wind carries it (in the world)."""
     sc = bpy.context.scene
     items = [("doom-cape", DM, "hips", (0, 0.30, 0.45), 0.30, 1.6), ("doom-hood", DM, "head", (0, 0.24, DM.neck_z + 0.16), 0.05, 1.0)] + list(extra)
-    state = {}
-    for f in range(a, b + 1):
+    state, raw = {}, {nm: [] for nm, *_ in items}
+    fr = list(range(a, b + 1))
+    for f in fr:
         sc.frame_set(f)
-        for nm, ch, bone, pt, amp, gain in items:
+        for i, (nm, ch, bone, pt, amp, gain) in enumerate(items):
             p = rest(ch, bone, pt)
             q, v = state.get(nm, (p.copy(), Vector()))
-            v = (v + (p - q) * 0.16) * 0.74
+            v = (v + (p - q) * 0.10) * 0.80
             q = q + v
             state[nm] = (q, v)
             yaw = (ch.rig.ob.matrix_world @ ch.rig.ob.pose.bones["hips"].matrix).to_euler().z
-            l = Matrix.Rotation(-yaw, 3, "Z") @ ((q - p) * gain + (Vector(blow(f)) if blow else Vector()))
-            l += Vector((wind[0] * math.sin(f * 0.19) + 0.5 * wind[0] * math.sin(f * 0.41 + 1.0), wind[1] * math.sin(f * 0.23 + 2.0), 0)) * amp
-            for k, val in (("sway.x", clamp(l.x / amp, -1, 1)), ("sway.y", clamp(l.y / amp, -0.25, 1))):  # (never far forward: that is into his legs)
-                key(bpy.data.objects[nm].data.shape_keys.key_blocks[k], "value", val, f)
+            bl = Vector(blow(f)) if blow else Vector()
+            l = Matrix.Rotation(-yaw, 3, "Z") @ ((q - p) * gain + bl)
+            l += Vector((wind[0] * math.sin(f * 0.11) + 0.5 * wind[0] * math.sin(f * 0.23 + 1.0), wind[1] * math.sin(f * 0.13 + 2.0), 0)) * amp
+            A = min(1.0, 0.32 + 9.0 * v.length + 2.5 * bl.length)       # the ripple: always a little (the wind), more when he moves
+            ang = 0.30 * f + 1.7 * i
+            raw[nm].append((clamp(l.x / amp, -1, 1), clamp(l.y / amp + 0.12 * A, -0.25, 1), A * math.cos(ang), A * math.sin(ang)))  # (never far forward: that is into his legs)
+    for nm in raw:
+        kb = bpy.data.objects[nm].data.shape_keys.key_blocks
+        for i, f in enumerate(fr):
+            for c, k in enumerate(("sway.x", "sway.y", "wave.a", "wave.b")):
+                n = smooth if c < 2 else 1
+                w = [(n + 1 - abs(d), raw[nm][min(len(fr) - 1, max(0, i + d))][c]) for d in range(-n, n + 1)]
+                if k in kb:
+                    key(kb[k], "value", sum(x * y for x, y in w) / sum(x for x, _ in w), f)
 
 
 def lamp(name, col, soft=0.09):
@@ -526,6 +538,46 @@ def tilt(P, pivot, yaw, deg):
         q = M @ Vector(v[:3])
         P["feet"][s] = (q.x, q.y, q.z, v[3], deg)
     return P
+
+
+def ward_mat():
+    """Doom's shield: a bowl of green light with a hot middle where the beam lands, rings that run out from there to a bright rim, and spokes."""
+    m = bpy.data.materials.new("ward")
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    c = calc
+    sep = node(nt, "ShaderNodeSeparateXYZ", {0: node(nt, "ShaderNodeTexCoord").outputs["Object"]})
+    x, y = sep.outputs["X"], sep.outputs["Y"]
+    r = c(nt, "SQRT", c(nt, "ADD", c(nt, "MULTIPLY", x, x), c(nt, "MULTIPLY", y, y)))
+    ph, amt = node(nt, "ShaderNodeValue"), node(nt, "ShaderNodeValue")
+    ring = c(nt, "DIVIDE", c(nt, "SUBTRACT", c(nt, "SINE", c(nt, "SUBTRACT", c(nt, "MULTIPLY", r, 21.0), ph.outputs[0])), 0.45), 0.4, clamp_=True)
+    spoke = c(nt, "DIVIDE", c(nt, "SUBTRACT", c(nt, "SINE", c(nt, "MULTIPLY", c(nt, "ARCTAN2", y, x), 8.0)), 0.92), 0.06, clamp_=True)
+    spoke = c(nt, "MULTIPLY", spoke, c(nt, "DIVIDE", c(nt, "SUBTRACT", r, 0.42), 0.06, clamp_=True))
+    rim = c(nt, "DIVIDE", c(nt, "SUBTRACT", r, 0.88), 0.07, clamp_=True)
+    hot = c(nt, "POWER", c(nt, "SUBTRACT", 1.0, r, clamp_=True), 3.0)
+    a = c(nt, "ADD", c(nt, "ADD", c(nt, "MULTIPLY", ring, 0.5), c(nt, "MULTIPLY", spoke, 0.45)), c(nt, "ADD", rim, c(nt, "MULTIPLY_ADD", hot, 1.4, 0.16)), clamp_=True)
+    a = c(nt, "MULTIPLY", a, amt.outputs[0], clamp_=True)
+    col = node(nt, "ShaderNodeMix", {"Factor": c(nt, "MULTIPLY_ADD", rim, 0.35, c(nt, "MULTIPLY", hot, 1.6), clamp_=True), "A": mats.hexc("#14E052"), "B": mats.hexc("#C8FFD6")}, data_type="RGBA")
+    em = node(nt, "ShaderNodeEmission", {"Color": col.outputs["Result"], "Strength": 1.25})
+    mx = node(nt, "ShaderNodeMixShader", {0: a, 1: node(nt, "ShaderNodeBsdfTransparent").outputs[0], 2: em.outputs[0]})
+    node(nt, "ShaderNodeOutputMaterial", {"Surface": mx.outputs[0]})
+    return blended(m, cull=False), ph, amt
+
+
+def ward(name="ward"):
+    """The shield itself: a bowl (its rim a circle of radius one in its own floor, its top half a metre up), with ward_mat on it.
+    Returns the object, and the two values to key: the rings' phase and how much of it is there."""
+    import bmesh
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.0)
+    bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.6], context="VERTS")
+    for v in bm.verts:
+        v.co = Vector((v.co.x / 0.8, v.co.y / 0.8, (v.co.z - 0.6) / 0.8))
+    m, ph, amt = ward_mat()
+    o = world.obj(name, bm, m, smooth=True)
+    o.visible_shadow, o.rotation_mode = False, "QUATERNION"
+    return o, ph, amt
 
 
 PEOPLE_SELF = r"^(body|head|hair|trunks|cloak|beard)$"

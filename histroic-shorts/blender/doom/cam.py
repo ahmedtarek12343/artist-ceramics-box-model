@@ -25,8 +25,12 @@ def F(a, b, pos, look_, lens=24, vel=(0, 0, 0), lvel=(0, 0, 0), via=(0, 0, 0), f
     return dict(a=a, b=b, pos=pos, look=look_, lens=lens, vel=Vector(vel), lvel=Vector(lvel), via=Vector(via), foc=foc, roll=roll, keep=keep)
 
 
-SMOOTH = 0   # frames each side a baked move is averaged over: rounds the corner where a move starts and where it lands
-STRETCH = 0  # frames a move starts sooner and lands later (taken out of the holds; never out of a take's first and last framing)
+# The owner on Doom preview v2, with a reference Short: "our camera movements and transitions are so harsh". In the reference every move
+# is a push in or a pull out with its subject in the middle of the picture the whole way, and every picture on the way can be read.
+SMOOTH = 3     # frames each side a baked move is averaged over: rounds the corner where a move starts and where it lands
+STRETCH = 7    # frames a move starts sooner and lands later (taken out of the holds; never out of a take's first and last framing)
+AIM = 1.6      # the camera turns to its next subject this much sooner than it gets there: the subject is in the middle before it lands
+SHUTTER = 0.3  # how long the shutter is open: at 0.6 a travelling camera smeared the whole picture
 
 
 class Whip:
@@ -60,13 +64,14 @@ class Whip:
         if f <= t[k]["b"] or k + 1 == len(t):
             return A_
         B_ = self.one(t[k + 1], f)
-        w = smoother((f - t[k]["b"]) / (t[k + 1]["a"] - t[k]["b"]))
+        u = (f - t[k]["b"]) / (t[k + 1]["a"] - t[k]["b"])
+        w = smoother(u)
         p = A_[0].lerp(B_[0], w) + t[k + 1]["via"] * math.sin(math.pi * w)
         q = A_[1].slerp(B_[1], w)
-        if t[k + 1]["keep"]:
-            la, lb = (self.pt(s, "look", "lvel", f) for s in t[k:k + 2])
-            q = (la.lerp(lb, min(1.0, 2 * w)) - p).to_track_quat("-Z", "Y")
-        return p, q, A_[2] + (B_[2] - A_[2]) * w, A_[3] + (B_[3] - A_[3]) * w
+        if AIM or t[k + 1]["keep"]:  # it looks AT something all the way: from the old subject across to the new one, which it reaches first
+            da, db = ((self.pt(s, "look", "lvel", f) - p).normalized() for s in t[k:k + 2])  # (by direction: one of the two may be the moon)
+            q = da.slerp(db, smoother(u * AIM) if AIM else min(1.0, 2 * w)).to_track_quat("-Z", "Y")
+        return p, q, A_[2] * (B_[2] / A_[2]) ** w, A_[3] + (B_[3] - A_[3]) * w  # (the lens by its ratio: a zoom that looks even)
 
     def bake(self, a, b):
         cam, cd = self.cam, self.cam.data
@@ -75,7 +80,7 @@ class Whip:
         sc = bpy.context.scene
         kit.tryset(sc.eevee, "motion_blur_max", 160)  # (the default, 32 pixels, cuts a fast move's blur short)
         kit.tryset(sc.eevee, "motion_blur_steps", 6)
-        sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, 0.6
+        sc.render.use_motion_blur, sc.render.motion_blur_shutter = True, SHUTTER
         last, far = None, 0.0
         fr = list(range(a - 1, b + 2))
         raw = [self.at(f) for f in fr]

@@ -572,3 +572,16 @@ include every start and the other channels came out of YouTube search, so this i
   anyuthing that may limit the vidoe reach". Draft 2: the end is a thought, not a request; the skeleton, the snapped neck,
   "killed" and "kids" are gone, and the jokes got drier for it ("he was actually winning, for about a second"). On screen the
   same: Thanos drops like an empty suit, no bones, no blood, no children. Draft 1 is kept as `script/doomfeats.v1.json`.
+
+## Doom preview v3: the music (the owner, December 22, 2026)
+
+"the sounds are really weird. Like sometimes the music gets over my voice, and the music is not even suitable for this
+clip. Like it's some playful music. Like we should make it something more serious."
+
+- Black Vortex was chosen by measured loudness and onsets, because I cannot hear. A track that measures "dark and
+  driving" can still sound playful. Say every time that a track was not chosen by ear, and offer the owner two or
+  three named candidates to pick from when it matters.
+- The music was 13 dB under the voice while the voice spoke. That is too close. Twenty dB under (`music_db=-17` with
+  the mixer's own ducking) is the level now; `make_audio.py` prints it ("during speech vs voice: music").
+- For this film: Unholy Knight (Kevin MacLeod, incompetech.com, CC BY 4.0): a quiet low bed for 27 seconds, then one
+  big entry, which is laid on the hand on Thanos's chest and again on the sun.

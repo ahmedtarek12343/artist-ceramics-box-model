@@ -248,3 +248,45 @@ every 2.2 seconds). What we took, with our own stories and look:
 - A camera nailed to a walking man makes a still picture of him. It rides with him a little slower or faster than he goes.
 - Things that fall run on the story's own clock (`sec(f)` in `shot_day.py`): the same roof comes down in slow time, in the
   hook and from another side later, and is always in the right state.
+
+## Glide, and change the picture on a shape (the owner's reference 9pCM3pCuo48, on Doom preview v2, December 22, 2026)
+
+The owner: "Look at transitions and camera it's good", "our camera movements and transitions are so harsh also our
+hook could be better and when he beat cyclops it was too fast I couldn't comprehend what happened also camera moves
+could be better". Studied frame by frame (ten frames a second, the first twenty seconds). Technique only: never that
+creator's characters, pictures or story.
+
+What its camera does:
+
+- Frame 0 is a wide picture that is ALREADY going in. Half a second later the face fills the frame. The hook is one
+  push, never a held stand.
+- Every move is a push in, a pull out or a slow turn round somebody, and its subject stays in the middle of the
+  picture all the way. It never goes sideways across empty set to find the next thing.
+- Every frame of a move can be read: almost no smear. A move takes ten to fifteen frames and eases at both ends.
+- A hold is never a stand: it drifts, and somebody acts in it (a hand comes up, a head turns).
+
+What its transitions do:
+
+- A change of subject is made on a SHAPE the two pictures share, at the same place and the same size: the room seen
+  from above becomes a ring of small portraits, a portrait in a circle grows until it IS the next close-up, a chess
+  piece tips over and its round head is the next man's head. Eight to ten frames, one picture melting into the other
+  while the camera keeps moving the same way.
+- One picture idea (the board and its pieces) is come back to between the story's scenes, so a join always has
+  somewhere to go.
+- No whips, no turns into an empty sky, no cuts to black.
+
+What we took for Doom preview v3 (`blender/doom/cam.py`, `marks.py`):
+
+- `cam.AIM`: on every move the camera turns to the next subject sooner than it gets there, so the subject is in the
+  middle before the move lands. `cam.STRETCH = 7`, `cam.SHUTTER = 0.3` (0.6 smeared every travelling frame), the lens
+  moves by its ratio so a zoom looks even.
+- The hook opens wide and already pushing in (a framing set BEFORE frame 0), on Thanos's face inside a second.
+- The joins are discs. The hook ends on the moon; take B opens on an Earth, the same size in the same place
+  (`marks.FRAC_AB`, `marks.lens`). The sun Johnny was turned into fills the same disc as the Thing's eye
+  (`marks.FRAC_CD`). The two mask joins stay.
+- A turn up into an empty sky and down out of another is not a join. It was the "harsh" one.
+
+A beat that ends a fight is a chain the viewer can follow, each link seen causing the next, in ONE held framing:
+the push, the hit landing on the other man, his head going back, his light going out, the fall, him lying there, and
+the winner looking down at him. The camera stays until he is down. Time for it comes out of the next join (it moves
+later), never out of a word.

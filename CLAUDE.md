@@ -294,6 +294,25 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   `cam.SMOOTH`). Fire wraps the whole body (`dcommon.ablaze`), never tongue shapes stuck on it. A beam, a shield or any thing made of
   light has a hot heart, a body and a glow with no edge, never one plain shape. A hand that blocks goes UP to what it blocks and stays
   up. Whoever vanishes takes his eyes and brows with him (`dcommon.bits`). See `premium-bible.md`.
+- On Doom preview v2 (December 22, 2026), with the Short 9pCM3pCuo48 as the reference for camera and transitions: "our camera movements
+  and transitions are so harsh also our hook could be better and when he beat cyclops it was too fast I couldn't comprehend what
+  happened". So: frame 0 is wide and ALREADY pushing in, on a face inside a second. Every move is a push in, a pull out or a turn round
+  somebody with the subject in the middle all the way (`cam.AIM`), and every frame of it can be read (`cam.SHUTTER = 0.3`). A change of
+  place is made on a shape both pictures share, same place and size (the moon is the Earth, the sun is the Thing's eye: `marks.py`),
+  never a turn into an empty sky. The end of a fight is a chain seen link by link in one held framing, until the loser is down. See
+  "Glide, and change the picture on a shape" in `camera-and-transitions.md`.
+- The reference for 3D, sets, light and acting (the owner, December 22, 2026): the Segment Zero Shorts, "its so flawless and good",
+  "we need only the 3d and scenes and shading lighting and stuff also models animations and facials and expressions". So: no surface in
+  one flat colour (joints, wear on edges, dirt low, snow on tops), a set dressed until no part of the frame is empty, one low warm key
+  with long blue shadows, every lamp in the picture lit, the fact shown on one big prop, a face that changes on every line. Methods
+  only, never their characters or designs. See "the Segment Zero Shorts" in `premium-bible.md`.
+- On Doom preview v3 (December 22, 2026): "I feel the hook is weak", "she puts her hands up, they're not even connected … just walk
+  and do nothing", "the suit made a part of his skin appear on his neck", "the music gets over my voice … it's some playful music …
+  something more serious", "it looks like he's doing a push-up … so stiff", "make the movements of the cape and the cowl better and
+  more smooth, and for all characters". So: something is DONE to somebody inside the hook's first second, never two people standing.
+  A touch that does not read as a touch is cut. Whoever is beaten goes down on his BACK, loose, never face down on his hands. A
+  head is bowed fully before a body is shown. Cloth has a soft spring, a ripple to the hem and smoothed values (`dcommon.cloth`).
+  Music fits what the film is about and sits about 20 dB under the voice. See `premium-bible.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

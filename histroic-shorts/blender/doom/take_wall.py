@@ -18,6 +18,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import dcommon as D
+import marks
 from dcommon import C, K, breath, key
 import cast_doom
 import kit
@@ -28,15 +29,20 @@ from cam import F, Whip
 from cast3d import Animator, arm, armkeys, clamp, ease, fingers, lerp, stand
 
 THING, WALL, CYC, CAME, PHX, WIN, ABOUT, SEC, EVEN = (C[k] for k in ("thing", "wall", "cyclops", "came", "phoenix", "winning", "about", "second", "even"))
+EVEN = D.MK["J_DE"]  # (in this take "even" is where take E takes over: later than the word, so that Cyclops is seen to fall and lie)
 A0, A1 = THING - D.JOIN, EVEN + D.JOIN
 F0, F1 = A0 - 2, A1 + 2
 sc = D.start(A0, A1)
 rng = np.random.default_rng(11)
 WY, WH = 75.0, 54.0              # the wall: how far off, how high
 FACE = Vector((0, WY, 30.0))     # the Thing's eyes are at this height in it
-BEAM0, BEAM1 = PHX + 8, SEC + 3  # his beam is on
-SHUT = SEC                       # Doom's hand shuts
-DROP = SEC + 4                   # Cyclops falls
+# The end of the fight (the owner on preview v2: "when he beat cyclops it was too fast I couldn't comprehend what happened"). It was a
+# shut hand and a man dropping, in a quarter of a second. Now each thing is seen to cause the next: Doom shoves his shield up the beam
+# (PUSH), it rides the beam back to the man who fires it and bursts on him (HITC), his head goes back and the fire on him goes out,
+# Doom shuts his hand (SHUT), Cyclops falls (DROP) and lies there, in a picture that holds on both of them until he is down.
+BEAM0 = PHX + 8                  # his beam is on
+PUSH, HITC, SHUT, DROP = (D.MK[k] for k in ("PUSH", "HITC", "SHUT", "DROP"))
+BEAM1, ABOUT, SEC = HITC, PUSH - 7, SHUT  # (the keys below were written from these three)
 DX0, DX1, CX, HOVER = 0.55, 1.05, -1.05, 0.55
 
 # ------------------------------------------------------------------ the place: a dry plain, boulders, the wall across the whole of it, day
@@ -155,14 +161,14 @@ def doom(f, lift=None):
         fx, fy, fz, yw = P["feet"][sd]
         P["feet"][sd] = (fx - (x - DX0) + (DX1 - DX0) * (n + ease(go)) / 2, fy, fz + 0.07 * math.sin(math.pi * go), yw)
     load = K([(BEAM0, 0), (BEAM0 + 6, 1), (ABOUT - 4, 1), (ABOUT + 10, 0)], f)   # he leans into it ... and then he does not have to
-    up = K([(CYC, -12), (CAME + 6, -16), (BEAM0 - 2, -10), (BEAM0 + 6, -4), (ABOUT - 4, -6), (ABOUT + 10, -12), (DROP + 2, -2), (DROP + 9, 8), (EVEN - 2, 0)], f)  # up at him as he comes; his head down behind his hand; down at him on the ground
+    up = K([(CYC, -12), (CAME + 6, -16), (BEAM0 - 2, -10), (BEAM0 + 6, -4), (ABOUT - 4, -6), (ABOUT + 10, -12), (DROP + 4, -6), (DROP + 18, 10), (EVEN - 2, 8)], f)  # up at him as he comes; his head down behind his hand; down at him on the ground
     P["hip_z"] = -0.07 * load
     P.update(spine=(6 * load, 0, 0), chest=(4 * load + breath(f, 1.3), 0, 0), neck=(up * 0.4, 0, 0), head=(up * 0.6, 0, 0))
     # his hand goes UP to meet the beam, at the height of his face, and stays up (the owner on preview v1: "he put his hand down"): the
     # beam folds his arm, he holds it there step after step, pushes it out straight, shuts his hand on it where it is, and keeps the fist up
     shake = 2.5 * math.sin(f * 2.3) * K([(BEAM0 + 4, 0), (BEAM0 + 8, 1), (ABOUT, 1), (ABOUT + 8, 0)], f)
     P.update(armkeys([(BEAM0 - 14, (4, 14, 0, 24, 0)), (BEAM0 - 1, (112, 10, 0, 26, -68)), (BEAM0 + 6, (104, 12, 0, 56 + shake, -62)), (ABOUT, (106, 10, 0, 48 + shake, -64)), (ABOUT + 10, (112, 6, 0, 10, -58)),
-                      (SHUT + 5, (112, 6, 0, 14, -12)), (DROP + 6, (110, 6, 0, 16, -10)), (EVEN - 1, (84, 8, 0, 30, -6))], f, "L", fn=ease))
+                      (SHUT + 5, (112, 6, 0, 14, -12)), (DROP + 8, (110, 6, 0, 16, -10)), (DROP + 24, (22, 8, 0, 26, -4))], f, "L", fn=ease))  # (and down, when the man is down)
     P.update(armkeys([(BEAM0 - 6, (2, 13, 0, 26, 0)), (BEAM0 + 6, (-22, 26, 0, 48, 0)), (ABOUT, (-22, 26, 0, 48, 0)), (ABOUT + 12, (0, 14, 0, 28, 0))], f, "R", fn=ease))
     P.update(fingers("L", c=K([(BEAM0 - 14, 0.45), (BEAM0 - 1, 0.03), (SHUT - 4, 0.03), (SHUT + 3, 1.0)], f), s=K([(BEAM0 - 14, 0.15), (BEAM0 - 1, 0.9), (SHUT - 4, 0.9), (SHUT + 3, 0.0)], f), t=0.5))
     P.update(fingers("R", c=K([(BEAM0, 0.5), (BEAM0 + 8, 1.0), (ABOUT + 12, 0.5)], f), s=0.0, t=0.2))
@@ -176,28 +182,33 @@ def doom_face(f):
 def cyclops(f, lift):
     u = 1 - (1 - clamp((f - (CYC - 6)) / (CAME + 4 - (CYC - 6)))) ** 2.2      # down out of the sky, slowing
     at = Vector((-40.0, 3.0, 22.0)).lerp(Vector((CX, 0, HOVER)), u)
-    at.x -= 0.55 * K([(SHUT, 0), (DROP + 3, 1)], f)                           # his own beam, coming back up itself, shoves him away: he falls clear of Doom
-    fall = clamp((f - DROP) / 7) ** 2                                         # the fire is gone: he drops
+    at.x -= 0.10 * K([(HITC, 0), (HITC + 6, 1)], f)                           # his own beam, coming back up itself, shoves him away: he falls clear of Doom
+    fall = clamp((f - DROP) / 9) ** 2                                         # the fire is gone: he drops
     at.z = lerp(at.z, 0.0, fall) + 0.04 * math.sin(f * 0.21) * (1 - fall)
     P = stand(CY, (at.x, at.y), YC, wide=1.1)
-    hang = 1 - clamp((f - (DROP + 5)) / 4)
+    hang = 1 - 0.45 * clamp((f - (DROP + 6)) / 5)  # (one knee stays a little up where he lies)
     for sd, (dy, dz, pt) in (("L", (0.10, 0.0, 30)), ("R", (-0.16, 0.16, 46))):  # in the air his feet hang, one knee up
         x, y, z, yw = P["feet"][sd]
         P["feet"][sd] = (x - 0.10 * hang * (1 if sd == "R" else 0), y, z + at.z + dz * hang, yw, pt * hang)
-    P["root"] = (at.x, at.y, at.z, YC)
+    sag = 0.14 * K([(DROP + 2, 0), (DROP + 7, 1), (DROP + 14, 0)], f)           # his knees give as he comes down
+    P["root"] = (at.x, at.y, at.z - sag, YC)
     flare = K([(PHX - 30, 0), (PHX - 4, 1), (BEAM1 - 2, 1), (BEAM1 + 5, 0)], f)
     shoot = K([(BEAM0 - 8, 0), (BEAM0, 1), (BEAM1 - 2, 1), (BEAM1 + 5, 0)], f)
-    nod = K([(CYC, 14), (CAME + 4, 8), (BEAM0 - 6, -6), (BEAM0, 10), (BEAM1, 10), (BEAM1 + 6, -22), (DROP + 6, 20)], f)
-    P.update(spine=(-10 * flare + 14 * shoot, 0, 0), chest=(-8 * flare + 10 * shoot + breath(f, 0.9), 0, 0), neck=(nod * 0.4, 0, 0), head=(nod * 0.6, 0, 0))
+    nod = K([(CYC, 14), (CAME + 4, 8), (BEAM0 - 6, -6), (BEAM0, 10), (BEAM1, 10), (BEAM1 + 5, -26), (DROP + 6, -12), (DROP + 16, 14)], f)
+    arch = K([(HITC, 0), (HITC + 4, 1), (DROP + 12, 0.25)], f)                    # the burst bends him back
+    P.update(spine=(-10 * flare + 14 * shoot - 14 * arch, 0, 0), chest=(-8 * flare + 10 * shoot - 10 * arch + breath(f, 0.9), 0, 0), neck=(nod * 0.4, 0, 0), head=(nod * 0.6, 0, 0))
     for sd, k in (("L", 1.0), ("R", 0.9)):
         P.update(armkeys([(CYC - 6, (-30, 24, 0, 20, 0)), (CAME + 4, (-8, 20, 0, 40, 0)), (PHX - 28, (-8, 20, 0, 40, 0)), (PHX - 6, (-20 * k, 62, 0, 24, 0)), (BEAM0 - 8, (-20 * k, 62, 0, 24, 0)),
-                          (BEAM0, (-38, 40 * k, 0, 62, 0)), (BEAM1, (-38, 40 * k, 0, 62, 0)), (BEAM1 + 8, (20, 30, 0, 30, 0)), (DROP + 9, (50, 34, 0, 60, 0)), (DROP + 16, (95, 72, 0, 50, 0))], f, sd, fn=ease))
+                          (BEAM0, (-38, 40 * k, 0, 62, 0)), (BEAM1, (-38, 40 * k, 0, 62, 0)), (BEAM1 + 6, (34, 64, 0, 30, 0)), (DROP + 8, (40, 70, 0, 40, 0)), (DROP + 19, (8, 72, 0, 30, 0) if sd == "L" else (14, 50, 0, 66, 0))], f, sd, fn=ease))  # (thrown wide; where he lies they lie out beside him, a beat after his back is down)  # (down: his arms lie out past his head, they never hold him up)
         P.update(fingers(sd, c=K([(CYC, 0.9), (PHX - 28, 0.9), (PHX - 6, 0.1), (BEAM0 - 8, 0.1), (BEAM0, 1.0), (BEAM1, 1.0), (BEAM1 + 8, 0.3)], f), s=0.3, t=0.3))
     dive = 42 * (1 - u) ** 1.5                                               # head first on the way down; and at the end, down on his face
-    th = dive + 86 * clamp((f - (DROP + 6)) / 11) ** 1.5
-    if th > 0.01:
-        toes = Vector((at.x + 0.16, at.y, 0.0)) if f > DROP else Vector((at.x, at.y, at.z + CY.hip_z))
-        D.tilt(P, toes, YC, th)
+    # He goes down on his BACK, away from the man who hit him (the owner on preview v3: face down with his arms
+    # under him "looks like he's doing a push-up", "so stiff"): over his heels, faster and faster, and the floor stops him.
+    back = 90 * clamp((f - (DROP + 1)) / 13) ** 1.7 - 5 * math.sin(math.pi * clamp((f - (DROP + 14)) / 7))
+    if dive > 0.01:
+        D.tilt(P, Vector((at.x, at.y, at.z + CY.hip_z)), YC, dive)
+    elif back > 0.01:
+        D.tilt(P, Vector((at.x - 0.10, at.y, 0.0)), YC, -back)
         if lift and f in lift:
             D.shift(P, (0, 0, lift[f]))
     return P
@@ -268,31 +279,6 @@ def beam_mat():
     return D.blended(m), mp
 
 
-def ward_mat():
-    """Doom's shield: a bowl of green light with a hot middle where the beam lands, rings that run out from there to a bright rim, and spokes."""
-    m = bpy.data.materials.new("ward")
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    c = D.calc
-    sep = D.node(nt, "ShaderNodeSeparateXYZ", {0: D.node(nt, "ShaderNodeTexCoord").outputs["Object"]})
-    x, y = sep.outputs["X"], sep.outputs["Y"]
-    r = c(nt, "SQRT", c(nt, "ADD", c(nt, "MULTIPLY", x, x), c(nt, "MULTIPLY", y, y)))
-    ph, amt = D.node(nt, "ShaderNodeValue"), D.node(nt, "ShaderNodeValue")
-    ring = c(nt, "DIVIDE", c(nt, "SUBTRACT", c(nt, "SINE", c(nt, "SUBTRACT", c(nt, "MULTIPLY", r, 21.0), ph.outputs[0])), 0.45), 0.4, clamp_=True)
-    spoke = c(nt, "DIVIDE", c(nt, "SUBTRACT", c(nt, "SINE", c(nt, "MULTIPLY", c(nt, "ARCTAN2", y, x), 8.0)), 0.92), 0.06, clamp_=True)
-    spoke = c(nt, "MULTIPLY", spoke, c(nt, "DIVIDE", c(nt, "SUBTRACT", r, 0.42), 0.06, clamp_=True))
-    rim = c(nt, "DIVIDE", c(nt, "SUBTRACT", r, 0.88), 0.07, clamp_=True)
-    hot = c(nt, "POWER", c(nt, "SUBTRACT", 1.0, r, clamp_=True), 3.0)
-    a = c(nt, "ADD", c(nt, "ADD", c(nt, "MULTIPLY", ring, 0.5), c(nt, "MULTIPLY", spoke, 0.45)), c(nt, "ADD", rim, c(nt, "MULTIPLY_ADD", hot, 1.4, 0.16)), clamp_=True)
-    a = c(nt, "MULTIPLY", a, amt.outputs[0], clamp_=True)
-    col = D.node(nt, "ShaderNodeMix", {"Factor": c(nt, "MULTIPLY_ADD", rim, 0.35, c(nt, "MULTIPLY", hot, 1.6), clamp_=True), "A": mats.hexc("#14E052"), "B": mats.hexc("#C8FFD6")}, data_type="RGBA")
-    em = D.node(nt, "ShaderNodeEmission", {"Color": col.outputs["Result"], "Strength": 1.25})
-    mx = D.node(nt, "ShaderNodeMixShader", {0: a, 1: D.node(nt, "ShaderNodeBsdfTransparent").outputs[0], 2: em.outputs[0]})
-    D.node(nt, "ShaderNodeOutputMaterial", {"Surface": mx.outputs[0]})
-    return D.blended(m, cull=False), ph, amt
-
-
 bmat, bmap = beam_mat()
 beam = rod("beam", bmat)
 for nm, m, s in (("beam-heart", D.halo("beam-heart", "#FFA890", 1.35, 1.0, 1.0), 0.42), ("beam-glow", D.halo("beam-glow", "#FF1A0A", 1.1, 2.0, 0.8), 2.6)):
@@ -300,13 +286,7 @@ for nm, m, s in (("beam-heart", D.halo("beam-heart", "#FFA890", 1.35, 1.0, 1.0),
     o.parent, o.scale, o.visible_shadow = beam, (s, s, 1), False
 flare, burst = ball("beam-flare", D.halo("beam-flare", "#FF3A1E", 1.3, 1.6, 0.9)), ball("beam-burst", D.halo("beam-burst", "#FFD9A0", 1.3, 1.5, 0.95))
 splash = ball("beam-splash", D.halo("beam-splash", "#FF3A14", 1.1, 2.2, 0.6))
-bm = bmesh.new()  # the shield is a bowl, its back to the beam: seen from the side (as the fight is) a flat disc is a line
-bmesh.ops.create_uvsphere(bm, u_segments=64, v_segments=40, radius=1.0)
-bmesh.ops.delete(bm, geom=[v for v in bm.verts if v.co.z < 0.6], context="VERTS")
-for v in bm.verts:
-    v.co = Vector((v.co.x / 0.8, v.co.y / 0.8, (v.co.z - 0.6) / 0.8))  # (its rim a circle of radius one in its own floor, its top half a metre up)
-wmat, wphase, wamt = ward_mat()
-ward = W.obj("ward", bm, wmat, smooth=True)
+ward, wphase, wamt = D.ward()  # (a bowl, its back to the beam: seen from the side, as the fight is, a flat disc is a line)
 aura = ball("ward-aura", D.halo("ward-aura", "#18E85A", 1.0, 2.0, 0.34))
 WR = 0.46  # the shield's size
 for o in (beam, ward, flare, burst, splash, aura):
@@ -327,7 +307,7 @@ for f in range(F0, F1 + 1):
     palm = D.rest(DM, "hand.L", hand_mid) + Vector((-0.10, 0, 0))
     full = (palm - eye).length - 0.05 - 0.5 * WR  # (to the top of the bowl)
     grow = K([(BEAM0, 0), (BEAM0 + 4, 1)], f)                         # out of the visor's face, the way he looks
-    gone = K([(SHUT + 1, 0), (BEAM1 + 1, 1)], f)                      # ... and back up itself when Doom's hand shuts
+    gone = K([(PUSH + 1, 0), (HITC, 1)], f)                      # ... and back up itself when Doom's hand shuts
     a = eye + look * 0.03
     d = (palm - a).normalized()
     length = full * grow * (1 - gone)
@@ -335,15 +315,15 @@ for f in range(F0, F1 + 1):
     live = min(1, grow * 4) * (1 - gone ** 3)
     beam.scale = (0.105 * live * (1 + 0.08 * math.sin(f * 2.9)) + 1e-4,) * 2 + (max(length, 1e-4),)
     key(bmap.inputs["Location"], "default_value", (0, 0, -0.32 * f), f)           # it runs along itself, toward him
-    there = K([(BEAM0 + 3, 0), (BEAM0 + 6, 1.15), (BEAM0 + 10, 1), (SHUT + 1, 1), (SHUT + 4, 0)], f)   # the shield opens as the beam lands, and shuts with his hand
-    ward.location, ward.rotation_quaternion = palm - d * 0.05, (-d).to_track_quat("Z", "Y")
+    there = K([(BEAM0 + 3, 0), (BEAM0 + 6, 1.15), (BEAM0 + 10, 1), (HITC - 1, 1), (HITC + 2, 1.9), (HITC + 6, 0)], f)   # the shield opens as the beam lands, and shuts with his hand
+    tip = a + d * length
+    ward.location, ward.rotation_quaternion = tip + d * 0.5 * WR, (-d).to_track_quat("Z", "Y")  # (on the end of the beam: in his hand, then up the beam to the other man)
     ward.scale = (max(WR * there * (1 + 0.04 * math.sin(f * 1.9)), 1e-4),) * 3
     key(wphase.outputs[0], "default_value", 0.55 * f, f)                          # its rings run out from where the beam lands
     key(wamt.outputs[0], "default_value", min(there, 1.0) * (0.9 + 0.1 * math.sin(f * 2.3)), f)
-    tip = a + d * length
-    landed = there * live * (1 if length > full * 0.97 else 0)
+    landed = min(there, 1.0) * live
     for o, at_, s in ((flare, a, 0.20 * live * (1 + 0.15 * math.sin(f * 3.1))), (burst, tip, 0.13 * landed * (1 + 0.25 * math.sin(f * 2.6))), (splash, tip, 0.34 * landed * (1 + 0.12 * math.sin(f * 1.7))),
-                      (aura, palm - d * 0.12, 0.62 * min(there, 1.0))):
+                      (aura, ward.location - d * 0.07, 0.62 * there)):
         o.location, o.scale = at_, (max(s, 1e-4),) * 3
     for o in (beam, ward, flare, burst, splash, aura):
         for path in ("location", "rotation_quaternion", "scale"):
@@ -351,24 +331,25 @@ for f in range(F0, F1 + 1):
     power.location = palm + Vector((-0.06, -0.12, 0))
     power.keyframe_insert("location", frame=f)
     key(power.data, "energy", K([(BEAM0 - 10, 0), (BEAM0 - 1, 18), (BEAM0 + 5, 24), (SHUT, 24), (SHUT + 3, 34), (DROP + 10, 0)], f), f)
-    hit.location = palm + Vector((-0.25, -0.2, 0.05))
+    hit.location = ward.location + Vector((-0.15, -0.2, 0.05))
     hit.keyframe_insert("location", frame=f)
     key(hit.data, "energy", 90 * min(there, 1.0), f)
 
 # ------------------------------------------------------------------ the camera
 cam = D.camera()
 mp, ml = D.mask_cam(DM, EVEN)
+EYE = Vector((-5.8, WY - 0.2, FACE.z - 0.5))
 under = Vector((-4.0, -18.0, 1.6))
 face = FACE + Vector((0, 0, -3.0))
 wide = Vector((-0.42, -6.7, 1.35))
 mid = Vector((0.0, 0, 1.85))
 Whip(cam, [
-    F(A0 - 1, THING - 2, under, face + Vector((-60, 0, 48)), 30),                                                               # (out of the sky take C's camera went off along)
-    F(THING + 8, CYC - 9, under, face, 30, vel=(0.004, 0.012, 0), foc=face),                                                     # 1. the wall, and what looks out of it
-    F(CYC + 3, ABOUT + 2, wide, mid, 24, vel=(0.006, 0, 0.0006), via=(0, -1.5, 1.0), foc=Vector((0, 0, 1.6))),                   # 2. the fight: one framing, one slow drift
-    F(SHUT - 3, DROP + 3, Vector((-0.1, -5.7, 1.45)), Vector((-0.08, 0, 1.72)), 27, foc=Vector((DX1, 0, 1.6))),                      # 3. one push, on the hand that shuts
-    F(EVEN - 3, A1 + 1, mp, ml, D.MASK["lens"], foc=ml, via=(0, -0.6, 0.2)),                                                     # out: his mask
-], fstop=4.0, shakes=[(BEAM0 + 4, 0.35)]).bake(A0, A1)
+    F(A0 - 1, THING + D.JOIN, under, EYE, marks.lens(marks.FRAC_CD, 1.8, (EYE - under).length), foc=EYE),  # in: take C's sun is his eye: the same disc, the same place                                                               # (out of the sky take C's camera went off along)
+    F(WALL, CYC - 8, under, face, 30, vel=(0.004, 0.012, 0), foc=face),                                                     # 1. the wall, and what looks out of it
+    F(CYC + 8, PUSH - 9, wide, mid, 24, vel=(0.006, 0, 0.0006), via=(0, -1.5, 1.0), foc=Vector((0, 0, 1.6))),                   # 2. the fight: one framing, one slow drift
+    F(PUSH + 1, DROP + 30, Vector((-0.95, -8.4, 0.5)), Vector((-0.95, 0, 1.75)), 24, vel=(0, 0.004, 0), foc=Vector((0, 0, 1.4))),                      # 3. back a little, to hold both of them and the ground he lands on: the shield goes up the beam, he falls on his back, he lies there
+    F(EVEN - 3, A1 + 1, mp, ml, D.MASK["lens"], foc=ml, via=(-1.4, 0, 0.1)),  # (round to his front on the way in: never past the side of his hood)                                                     # out: his mask
+], fstop=4.0, shakes=[(BEAM0 + 4, 0.35), (HITC, 0.3)]).bake(A0, A1)
 H = r"^(palm|glove|f\d+[ab]|t[ab])\.[LR]$"
 D.finish([DM, CY], [(DM, H, D.DOOM_SELF), (CY, H, D.PEOPLE_SELF)])
 if len(D.A) > 4 and D.A[4]:

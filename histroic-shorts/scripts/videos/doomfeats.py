@@ -29,7 +29,11 @@ def audio(C, FPS):
     j0, j1 = C["family"] - 40, C["family"] + 2
     torch, go, sun = C["torch"], C["turned"], C["sun"]
     wall, came, phx = C["wall"], C["came"], C["phoenix"]
-    beam, shut, drop = phx + 8, C["second"], C["second"] + 4
+    import os, sys
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "blender", "doom"))
+    import marks
+    M = marks.marks(C)
+    beam, push, hitc, shut, drop = phx + 8, M["PUSH"], M["HITC"], M["SHUT"], M["DROP"]  # (take_wall.py's own marks)
     win = C["winning"]
     make = C["make"]
     gone = make + 4
@@ -37,7 +41,7 @@ def audio(C, FPS):
     wstep = (w1 - w0) / 6
     effects = [
         # the hook: Thanos steps in, the hand on his chest, he goes down
-        ("tread", C["no"] - 15, .5, -.25), ("palm", hit, .9, -.1), ("down", land, .85, -.2),
+        ("tread", C["no"] - 15, .5, -.25), ("ward", C["no"] - 1, .8, 0), ("palm", hit, .9, -.1), ("down", land, .85, -.2),
         # two worlds, and what he does with what is left
         ("crash", crash - 3, .9, 0), ("hold", took, .55, .1), ("slab_a", built, .5, -.1), ("slab_b", built + 6, .55, .1), ("slab_a", built + 12, .6, 0),
         # the family
@@ -48,19 +52,22 @@ def audio(C, FPS):
         # the wall, and Cyclops
         ("grind", wall - 6, .65, 0), ("wings", C["cyclops"] + 2, .4, -.3), ("wings", phx - 14, .75, -.3), ("beam_on", beam, .8, -.2), ("ward", beam + 4, .7, .25),
         ("scrape_a", win - 21, .4, .25), ("scrape_b", win - 12, .4, .3), ("scrape_a", win - 2, .4, .3), ("scrape_b", win + 7, .4, .35),
-        ("clench", shut + 1, .7, .25), ("beam_off", shut + 2, .6, 0), ("drop", drop + 7, .5, -.3), ("sprawl", drop + 16, .6, -.3),
+        ("beam_off", push + 2, .6, 0), ("ward", hitc, .6, -.3), ("clench", shut + 1, .7, .25), ("drop", drop + 9, .5, -.3), ("sprawl", drop + 19, .6, -.3),
         # Strange
         ("hold", make - 6, .5, .1), ("gone", gone, .7, -.2), ("cloak", gone + 20, .6, -.2),
         # his walk back to where it began; the night
         *[(("boot_a", "boot_b")[k % 2], round(w0 + wstep * (k + 1)), .45, 0) for k in range(6)], ("boot_a", w1 + 8, .3, 0), ("relight", C["honestly"] - 6, .4, -.3),
     ]
     end = s(C["end"])
-    big = 99.30
+    # The owner on preview v3: "the music is not even suitable for this clip, it's some playful music, we should make it something more
+    # serious", and "sometimes the music gets over my voice". So: Unholy Knight (Kevin MacLeod, incompetech.com, CC BY 4.0), which by
+    # measurement is a low quiet bed for its first 27 seconds and then one big entry; and the music sits 17 dB under the voice.
+    big = 27.45
     first = big - s(hit)   # the film starts this far before the track's big entry, so that the entry is the hand on Thanos's chest
-    score = ("black-vortex.mp3", [
-        (0, first, 0, s(C["then"]) - .2, [(0, 0)], .005, .3),                                                      # the hook: almost nothing, the entry on the hit, nothing while he falls
-        (s(took), 25.43, s(C["then"]), s(go) + .03, [(s(C["then"]), 0)], .4, .03),                                 # a low bed under the crash, a breath, the hit as his hands stop the pieces; under the family; the flick cuts it dead
-        (s(sun), big, s(sun) - .05, s(shut), [(s(sun), -2)], .05, .03),                                            # the sun is there: the entry again, through the wall and the fight; his fist cuts it dead
-        (end, first, s(C["even"]), end, [(s(C["even"]), -4), (s(C["think"]) - .4, -4), (s(C["think"]), 0)], .3, .005),  # Strange, low; the walk; the drums thin out into the film's first bar
+    score = ("unholy-knight.mp3", [
+        (0, first, 0, s(C["then"]) - .2, [(0, 0)], .005, .3),                                                      # the hook: the quiet bed, the entry on the hit, out while he falls
+        (s(C["then"]), 2.0, s(C["then"]), s(go) + .03, [(s(C["then"]), 0)], .4, .03),                              # the quiet bed again, from its start: the two Earths, his planet, the family; the flick cuts it dead
+        (s(sun), big, s(sun) - .05, s(hitc), [(s(sun), -2)], .05, .03),                                            # the sun is there: the entry again, through the wall and the fight; the burst on Cyclops cuts it dead
+        (end, first, s(C["even"]), end, [(s(C["even"]), -4), (s(C["think"]) - .4, -4), (s(C["think"]), 0)], .3, .005),  # Strange, low; the walk; and into the film's first bar
     ])
-    return dict(effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-10, drone=0, fx_lowpass=7000, fx_peak=.62, wind=lambda t: 0.0, fire=False)
+    return dict(effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-17, drone=0, fx_lowpass=7000, fx_peak=.5, wind=lambda t: 0.0, fire=False)

@@ -594,3 +594,111 @@ Prioritize:
 7. Rendering efficiency.
 
 Always aim for the best possible visual result within a practical rendering budget.
+
+## The owner on Doom preview v2 (December 22, 2026)
+
+"Look at transitions and camera it's good" (the Short 9pCM3pCuo48), "our camera movements and transitions are so harsh
+also our hook could be better and when he beat cyclops it was too fast I couldn't comprehend what happened also
+camera moves could be better". What that reference does, and what we took from it, is in
+`camera-and-transitions.md`, "Glide, and change the picture on a shape". In this film:
+
+- The hook (`hook.py`): opens wide and already pushing in on Thanos; round to Doom's mask from the front, over
+  Thanos's shoulder (a profile showed a hood, not a face); out to the two of them; in on the hand; he falls at us;
+  up over the fire bowl to the moon.
+- The joins (`marks.py`, one place for every take, the composer and the sound): moon to Earth, mask to mask, sun to
+  the Thing's eye, mask to mask. Whatever stands in front of a disc a join is made on (an arch, a fire bowl, a
+  finial) is cleared by moving the camera, and checked on a still.
+- The end of the fight (`take_wall.py`): Doom shoves the shield up the beam, it bursts on Cyclops, his fire goes out,
+  Doom's hand shuts, Cyclops's knees go, he goes over and lies with his arms out past his head (arms pointing at the
+  ground made a push-up), Doom's fist comes down and he looks at him. One framing from the shove until he is down.
+  The next join waits for it (`J_DE` is fourteen frames after the word "even").
+- `take_end.py` reads the hook's first picture from `<out>/a/hook0.json`, which `hook.py` writes: change the hook's
+  opening and the loop still closes. Build take A first.
+
+## The owner's reference for 3D, sets, light and acting: the Segment Zero Shorts (December 22, 2026)
+
+The owner: "look at 3d here and stuff its so flawless and good study these vid frame by frame we need only the 3d and
+scenes and shading lighting and stuff also models animations and facials and expressions". The channel is
+youtube.com/@segmentzero/shorts. Studied: RJ-2NNzBU-8 (a street, a truck, steel posts; day) and W12PoSk7B4U (a rail
+yard in winter; sunset, night, dawn), whole films at one frame every one and a half to three seconds, big frames of
+nine shots each, and three stretches at fifteen frames a second. We take the METHODS below. Never its characters
+(theirs are flat drawn cards; ours stay our own 3D people), its stories, its props' designs or its lettering.
+
+The world:
+
+- Nothing is one flat colour. Painted metal has rivets, panel lines, scuffs on its edges and dirt low down. Stone and
+  paving have joints. Brick has mortar. Wood has grain. Glass reflects the street. Brass and steel have a hard bright
+  highlight. Snow lies on the TOP of everything it could lie on.
+- A set is dressed until no part of the frame is empty: shelves of jars, signs, awnings, a chalk board, lamps, a
+  drain, a bench, footprints. Small hardware everywhere (bolts, brackets, pipes, cables, handles).
+- Two or three strong local colours per place (green shop fronts, red brick, yellow posts; a red engine, a green
+  engine, white snow), and they stay the same in every shot of that place.
+- What the words say is on a PROP the camera goes right up to: a gauge whose needle moves, a sign that can be read, a
+  tank with its litres on a plate, a thermometer going down. One prop, big, sharp, the place soft behind it.
+- What happened leaves marks: a broken pavement with its rubble, a cracked window, a crushed bumper, a dented post.
+
+The light:
+
+- ONE warm key from low down (a low sun, a sunset), so everything throws a long shadow with a hard edge across the
+  ground and across the walls. The shadows are blue, never grey or black.
+- Lamps that are in the picture are lit, warm, with a glow round the bulb, in every shot: street lamps, shop lamps,
+  windows. They are what makes a dark corner readable.
+- The time of day moves with the story (sunset, night, dawn) and the colour of the whole frame moves with it.
+- Close shots are sharp on the subject and soft behind. A little darkening toward the corners.
+
+The camera (only what bears on the 3D): low and close with a wide lens, often tilted a few degrees; the subject big;
+the ground and its shadows always in the picture.
+
+Acting and faces:
+
+- The face changes at every beat, and inside a line: in one second and a quarter of the first film the man is angry,
+  straining, startled, pleased. Brows do most of it (their angle and height), then the lids (half shut is smug or
+  tired), then the mouth's shape. A cheek flush, a sweat drop, a frown line are added for one beat and taken off.
+- A body has an attitude you can name from one frame: arms crossed and chin up, bent over a counter with one hand
+  up, both fists on the hips, leaning back from a thing that scares him.
+- An action is quick and has a result: the swing lands in under half a second, the rubble flies for a second after,
+  and the face reacts while it is still flying.
+- Hands hold real things (a pickaxe, a lollipop, a letter, a watch) and use them.
+
+What this changes for us, from the next thing built: every set gets a surface pass (joints, wear on edges, dirt low,
+snow or dust on tops), a dressing pass (hardware, small props, lit lamps and windows), one low warm key with long blue
+shadows, and one hero prop per fact. Every face that is not a mask gets a brow, lid and mouth change on every line.
+A look still of a set done this way is sent before a film is rebuilt on it.
+
+## The owner on Doom preview v3 (December 22, 2026)
+
+"I feel the hook is weak", "when he married Reed Richards' wife and she puts her hands up, they're not even connected
+… make her just approach and not move her hands, just walk and do nothing", "when Johnny put his head down to bow, the
+suit made a part of his skin appear on his neck or back", "the sounds are really weird … sometimes the music gets over
+my voice, and the music is not even suitable for this clip, it's some playful music … something more serious",
+"Cyclops … when he got on the ground, it was really so stiff and bad … it looks like he's doing a push-up", "make the
+movements of his suit, the cape and the cowl, better and more smooth, and for all characters as well", and "fix the
+ones that you said are still wrong". What each became:
+
+- A hook in which two people stand and talk until the fourth second is weak, however the camera moves. Something is
+  DONE to somebody inside the first second: Thanos's fist is already back on frame 0, it comes down at Doom's face on
+  the word "no", and it stops dead on a shield a hand from the mask while Doom is not even looking (`hook.py`:
+  the fist is the arm's IK to a spot found in front of the mask, the shield is `dcommon.ward`).
+- A touch that cannot be made to read as a touch is cut. Two hands that hover near each other are worse than no
+  gesture: she walks up, stands by him, and her hands stay down.
+- A head's own neck ends ON the head's joint (`people.face_clay`, z 1.12), so its round end turns in place. Any lower
+  and it swings out through the back of the collar when the head bows: a round patch of skin on his back. Bend every
+  new body's head fully forward and back, and look at it from BEHIND, before it is shown.
+- Nobody who is beaten ends face down with his arms under him: that is a push-up. He goes down on his BACK, away from
+  what hit him: bent back by the hit, knees giving, over his heels faster and faster, the floor stops him, one knee
+  stays a little up, and his arms land a beat after his back, out beside him (`take_wall.cyclops`).
+- Cloth (`dcommon.cloth`, `cast_doom.sway`): a soft spring (it follows late and never snaps), a ripple that runs down
+  it to the hem (two shapes a quarter of a wave apart, driven as cos and sin of one angle), more ripple while he moves
+  or the wind blows, and every value averaged over the frames around it. Every cape, cowl and cloak uses the same.
+- Music is judged by what the film is about, not by its energy: a tyrant gets something slow and dark. And it sits
+  about twenty decibels under the voice while the voice speaks (`music_db=-17`; it was thirteen, and that "gets over
+  my voice"). I cannot hear it, so a track is chosen by measurement and said so.
+- What I list as "still wrong" under a preview is the first thing fixed in the next one.
+- A punch is thrown with the trunk: the shoulder comes round and forward (`hook.py`, `tw`). Square to the other man,
+  the line from the shoulder to his face runs through the puncher's own chest plate, and no elbow position saves it.
+  And the fist comes BACK to its owner before the arm's IK lets go, or the freed hand swings on into the other man.
+- A glow ball is for something small (a lantern). Round a fire it is a metre wide, the floor and people cut it, and it
+  reads as an orange disc behind somebody's head (`castle.dress`).
+- The graphics card has 4 GB and other sessions render on it. When a take dies with `VK_ERROR_DEVICE_LOST`, the card
+  is full: the three frames saved before each death are BLACK. Resume from the last frame and scan every frame for
+  black before composing (`blender/doom/render_safe.sh` does both, with `black.py`).

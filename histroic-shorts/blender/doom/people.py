@@ -35,7 +35,7 @@ def face_clay(jaw=1.0, chin=1.0, nose=1.0, brow=0.0, er=0.034, lips=1.0, neck=1.
     f = s.add(0.012, f, s.cap((-0.022, -0.124, 1.214), (0.022, -0.124, 1.214), 0.0095 * lips), s.cap((-0.016, -0.121, 1.200), (0.016, -0.121, 1.200), 0.0100 * lips))
     f = s.cut(0.004, f, s.ell((0, -0.125, 1.2075), (0.036, 0.034, 0.0032)))
     ear = s.cut(0.008, s.ell((0.138, 0.012, 1.278), (0.013, 0.028, 0.038), (0, 12, -18)), s.ell((0.149, 0.004, 1.280), (0.010, 0.017, 0.026)))
-    return s.add(0.012, f, s.mir(ear), s.cap((0, 0.022, 1.00), (0, 0.012, 1.20), 0.045 * neck, 0.044 * neck))
+    return s.add(0.012, f, s.mir(ear), s.cap((0, 0.006, 1.12), (0, 0.012, 1.20), 0.045 * neck, 0.044 * neck))  # (it ends ON the head's joint, 1.12 here, so its round end turns in place: lower, it swung out through the back of the collar when he bowed)
 
 
 def locks(rng, flow, length, w=0.0125, n=150, lift=0.006, keep=None):

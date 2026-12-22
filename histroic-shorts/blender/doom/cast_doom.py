@@ -184,6 +184,17 @@ def sway(o, amp, back=None):
         d = co.copy()
         d[:, ax] += w
         k.data.foreach_set("co", d.ravel())
+    # a ripple that runs down it (the owner on preview v3: "make the movements of the cape and the cowl better and more smooth"): two
+    # shapes a quarter of a wave apart; driven as cos and sin of one angle they make ONE wave that travels to the hem (dcommon.cloth)
+    t = np.clip((z.max() - z) / (z.max() - z.min()), 0, 1)
+    kz = 2 * np.pi / (0.45 * (z.max() - z.min()))
+    for n, ph in (("wave.a", 0.0), ("wave.b", np.pi / 2)):
+        k = o.shape_key_add(name=n)
+        k.slider_min = -1.0
+        d = co.copy()
+        d[:, 1] += 0.2 * w * t ** 0.5 * np.sin(kz * z + 5.0 * co[:, 0] + ph)   # (folds lean a little across it, never straight bars)
+        d[:, 0] += 0.08 * w * t ** 0.5 * np.cos(kz * z * 0.7 + ph)
+        k.data.foreach_set("co", d.ravel())
     return o
 
 
