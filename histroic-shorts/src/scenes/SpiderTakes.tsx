@@ -319,9 +319,9 @@ const vultureTake = (F: number): Part[] => {
     [hit + 2, { lean: -15, armR: [64, 158], armL: [-36, -150], head: 10 }, "snap"],
     [hit + 22, { lean: -3, armR: [30, 150], armL: [-12, -30], head: 0, legR: [8, 1], legL: [-8, -1], fingR: { c: 0.5 }, fingL: { c: 0.4 } }],
   ]);
-  const vx = key(F, [[C.vulture - 10, 1.25], [land - 2, 0.35], [land + 5, 0.62, "out"], [hit, 0.62], [hit + 13, 6.2, "out"]]);
-  const vy = key(F, [[hit, 0], [hit + 5, 0.9, "out"], [hit + 13, 1.5]]);
-  const vrot = key(F, [[hit, 0], [hit + 13, -78, "out"]]);
+  const vx = key(F, [[C.vulture - 10, 1.25], [land - 2, 0.35], [land + 5, 0.62, "out"], [hit, 0.62], [hit + 3, 0.92], [hit + 17, 6.2]]); // (the fist stays on his jaw three frames, then he is SEEN going: out in one frame read as a cut)
+  const vy = key(F, [[hit + 3, 0], [hit + 9, 0.9, "out"], [hit + 17, 1.5]]);
+  const vrot = key(F, [[hit, 0], [hit + 3, -10], [hit + 17, -78, "out"]]);
   const stalk = Math.sin((F - C.vulture) * 0.42);
   const vp = key<PP>(F, [
     [C.vulture - 10, { turn: 22, headTurn: 6, lean: 13, head: -2, armR: [74, 98], armL: [42, 112], legR: [14, 2], legL: [-12, -4], fingR: { c: 0.3, s: 1, t: 1 }, fingL: { c: 0.3, s: 1, t: 1 } }],
@@ -343,7 +343,8 @@ const vultureTake = (F: number): Part[] => {
     [land + 1, { ...LANDED, turn: 28, armR: [10, 20], armL: [-40, -90] }, "snap"],
     [hit - 6, { ...swing, lean: -8, armR: [-34, 96], legR: [14, 4], legL: [-16, -8] }, "io"],
     [hit, { ...swing, armR: reach(nw, swing, "armR", jaw, -1, 0.1) }, "in"],
-    [hit + 5, { ...swing, lean: 22, armR: [112, 118] }, "out"],
+    [hit + 3, { ...swing, lean: 19, armR: reach(nw, { ...swing, lean: 19 }, "armR", jaw, -1, 0.1) }],
+    [hit + 8, { ...swing, lean: 22, armR: [112, 118] }, "out"],
     [hit + 20, { ...TALL, turn: 16, armR: [20, 60] }],
     [hit + 26, { ...TALL, turn: 8, headTurn: -26 }],
     [C.miguel - 8, { ...TALL, turn: 0, headTurn: 0, head: 0 }],
