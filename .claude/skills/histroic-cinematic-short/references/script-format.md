@@ -67,13 +67,15 @@ humane we split the script into 2 or 3 seconds scene each for engagement and pri
 - **Line one says the craziest thing in the video**, plainly ("One Spider-Man is thousands of spiders wearing his suit"),
   not a tease of it ("there's a Spider-Man with no man inside the suit"). The rest follows from it. What the end still
   holds: how it happened, and our own view of it.
-- **It is a story, opened at its peak** (the owner, later the same day: "i dont like the one third second and stuff lets
-  just make it a story and drop the viewer at the peak first so he stays then start the tale"). No countdown words, no list
-  of characters. Scene one is the peak moment already happening; then the tale from its start ("This goes back to ..."),
-  back through that moment, and on to the end. The last line is our view and leads back into scene one.
+- **It is told as a story, opened at its peak** (the owner, later the same day: "i dont like the one third second and stuff
+  lets just make it a story and drop the viewer at the peak first so he stays then start the tale", and when the script came
+  back with one character instead of three: "bro u forgot the idea we wanted 3 craziest spiderman variants and their tale
+  in a quick way"). The subject stays what they asked for; only the telling changes. No countdown words. Scene one is the
+  peak moment of the craziest one, already happening; one line says what joins the three; then each tale, quick; the last
+  tale is the one from scene one, and the last line is our view of it and leads back into scene one.
 - **One line of the file is one scene of 2 to 3 seconds**: six to nine words at their pace, twelve at most. A long sentence
   is cut at its commas into scenes; it must still read as one sentence a person says, never as chopped drama.
-  `script/spidersman.json` is the pattern.
+  `script/spidervariants.json` is the pattern.
 - **Every scene is planned as a camera move and an action first**: who does what, and how the camera travels while he does
   it. If a scene has only new words to offer, merge it into its neighbour or give it something to do.
 - The check before the script is shown: no line over twelve words, none under five unless the next one is long.

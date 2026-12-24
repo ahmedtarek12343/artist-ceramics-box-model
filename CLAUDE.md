@@ -65,13 +65,15 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
   to 3 seconds of voice (six to nine words) is its own scene, one line in the script file, still sentences a person would
   say (a scene may be one clause of a longer sentence). Each scene gets its own camera move and its own action, planned
   before anything else about the scene: a scene where only the words change is cut.
-- A story, opened at its peak (the owner, same day, on the ranked version of that script): "i dont like the one third second
-  and stuff lets just make it a story and drop the viewer at the peak first so he stays then start the tale". So: no
-  countdown words ("third", "second", "number one") and no list of characters; one character, one story. The first scene
-  IS the story's peak moment, already happening (the suit is cut open and the spiders pour out), then the script goes back
-  and tells the tale from its start, arrives at that moment again and goes on to the end. A ranking or a comparison is
-  still wanted as a subject (December 18), but it is told this way, never counted down. `script/spidersman.json` is the
-  pattern; the ranked draft is kept in `script/spidervariants.json`.
+- Told as a story, opened at its peak (the owner, same day, on the ranked version of that script): "i dont like the one
+  third second and stuff lets just make it a story and drop the viewer at the peak first so he stays then start the tale".
+  I read that as ONE character and cut the other two, and was corrected: "bro u forgot the idea we wanted 3 craziest
+  spiderman variants and their tale in a quick way". So: the subject they asked for stays whole (three variants means
+  three), and a note about HOW it is told never shrinks WHAT it is about. No countdown words ("third", "second", "number
+  one"). The first scene IS the peak moment of the craziest one, already happening (the suit is cut open and the spiders
+  pour out); one line says what joins them ("one of three Spider-Men who aren't even human"); then each one's tale, quick,
+  two to five scenes; the last tale is the one the hook opened on, and the last line is our view of it, leading back into
+  scene one. `script/spidervariants.json` is the pattern.
 - The STAY formula (guide section 13): one comic story, never a list. One gap opened in the first two seconds.
   Follow one character who wants something. Beats joined with "but" or "so", never "and" or "also". A second,
   smaller question in the middle. The answer held back until the last three seconds: the hook must not give it away.
@@ -346,8 +348,8 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - The next Short and the saved method (the owner, December 24, 2026): "in that style let our next video be ... our channel got
   views on rankings and fights so ig we can make craziest spiderman variants like 3 of them or something and build sets for
   them", and on the card-in-set gaps I had listed: "also fix those and follow the sheet and things we did with sentry and
-  save all that in a guide or skill to use on next shorts". So: the next Short is a Spider-Man variant's story (first a
-  ranking of three, then, by the note under Scripts, one story: `script/spidersman.json`), its sets built for it, every
+  save all that in a guide or skill to use on next shorts". So: the next Short is the three craziest Spider-Man variants and
+  their tales, told quickly with no countdown (`script/spidervariants.json`), a set built for each, every
   character gets a sheet and a look still first, and every card scene follows `.claude/skills/histroic-cards-in-3d/SKILL.md` (a card moves, is rounded by the set's light, its rim
   comes from the real back light, cards that touch are one take).
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
