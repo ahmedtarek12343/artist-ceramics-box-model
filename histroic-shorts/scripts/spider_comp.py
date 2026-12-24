@@ -11,7 +11,7 @@ import hal_comp as K
 K.T = json.load(open(os.path.join(K.ROOT, "src", "data", "spidervariants.timeline.json"), encoding="utf-8"))
 K.C = C = K.T["cues"]
 K.SHOTS = [("roofA", "roofA/fr", 0, C["noir"] + 3), ("street", "street/fr", C["noir"] - 5, C["miguel"] + 8),
-           ("lab", "lab/fr", C["miguel"], C["ben"] + 2), ("roofB", "roofB/fr", C["ben"] - 6, K.T["duration"] - 1)]
+           ("lab", "lab/fr", C["miguel"], C["ben"] + 2), ("roofB", "roofB/fr", C["ben"] - 6, C["out"] - 1)]
 K.C = dict(C, end=C["out"])  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
 K.CH = K.chunks()
 K.MIX = os.path.join(K.ROOT, "public", "audio", "spidervariants", "mix.wav")

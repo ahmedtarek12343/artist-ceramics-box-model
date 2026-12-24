@@ -177,8 +177,8 @@ def street():
         (C["noir"] + 34, C["idol"] - 26, (-4.05, 4.2, 1.0), 4.2, 4, -3, 26, 0.004),  # he comes down off it
         (C["idol"] - 8, C["statue"], (-7.2, 2.05, 1.3), 2.8, -4, 2, 26, 0.002),  # years before, at the shop door: the statue
         (C["suit"] - 8, C["suit"] + 32, (-7.2, 2.3, 1.15), 3.6, -12, 1, 26, 0.003),  # the same spot: the suit
-        (C["suit"] + 44, v - 6, (-7.2, 2.3, 1.58), 1.9, 6, -2, 26, 0.002),  # the goggles come down
-        (v + 12, hit - 10, (-7.0, 5.95, 1.0), 4.0, 3, 1, 26, 0.002),  # the Vulture and Aunt May
+        (C["suit"] + 44, v - 12, (-7.2, 2.3, 1.58), 1.9, 6, -2, 26, 0.002),  # the goggles come down
+        (v + 12, hit - 10, (-7.0, 5.7, 1.0), 5.0, 3, 1, 26, 0.003),  # the Vulture and Aunt May
         (hit - 2, hit + 6, (-7.0, 6.0, 1.25), 3.9, 3, 1, 32, 0),  # one push on the hit
         (C["miguel"] - 4, C["miguel"] + 10, (-6.98, 6.2 - 0.4 * U, 0.15 + HEAD), 1.5, 0, 0, 26, 0.004),  # his face: the next one's mask
     ])
@@ -239,15 +239,15 @@ def roofB():
     t, q, hit = C["test"], C["quit"], C["caught"]
     dz = q + 44
     ex = C["exile"]
-    return dict(set="roof", range=(C["ben"] - 6, T["duration"] - 1), base=-90, face=(0, -10, 0), z=0.0, cards=[
+    return dict(set="roof", range=(C["ben"] - 6, C["out"] - 1), base=-90, face=(0, -10, 0), z=0.0, cards=[
         dict(take="clones-spidey", at=CO, show=(C["ben"] - 6, t - 1)),
         dict(take="clones-scarlet", at=(CO[0], CO[1] - 0.02), show=(C["ben"] - 6, t + 5), fade=[(t - 3, 1), (t + 5, 0)], move=[(ex + 16, (0, 0)), (t - 8, (0, -1.6))]),
-        dict(take="finale-peter", at=(H[0], H[1] + 0.03), show=(t - 7, T["duration"] - 1)),
+        dict(take="finale-peter", at=(H[0], H[1] + 0.03), show=(t - 7, C["out"] - 1)),
         dict(take="finale-scarlet", at=(H[0], H[1] - 0.02), show=(t - 3, dz + 4), fade=[(t - 3, 0), (t + 5, 1), (dz - 4, 1), (dz + 4, 0)]),
-        dict(take="finale-ben", at=(H[0], H[1] - 0.02), show=(dz - 4, T["duration"] - 1), fade=[(dz - 4, 0), (dz + 4, 1)], erode=(C["copy"], T["duration"] - 1, 0, T["duration"] - 1 - C["copy"])),
+        dict(take="finale-ben", at=(H[0], H[1] - 0.02), show=(dz - 4, C["out"] - 1), fade=[(dz - 4, 0), (dz + 4, 1)], erode=(C["copy"], C["out"] - 1, 0, C["out"] - 1 - C["copy"])),
         dict(take="finale-paper", at=(H[0], H[1] - 0.03), show=(t - 7, q + 55), plain=True),
         dict(take="finale-goblin", at=(H[0], H[1] - 0.05), show=(C["glider"] - 6, hit + 26)),
-        dict(take="finale-ash", at=(H[0], H[1] - 0.04), show=(C["copy"], T["duration"] - 1), plain=True),
+        dict(take="finale-ash", at=(H[0], H[1] - 0.04), show=(C["copy"], C["out"] - 1), plain=True),
     ], cam=[
         (C["ben"] - 14, C["ben"] + 2, (SX_, 1.6, HEAD), 1.5, 0, 0, 26, -0.004),
         (C["ben"] + 20, ex - 5, (-0.25, 1.6, 1.2), 3.6, -5, 1, 26, 0.002),  # two of them, moving as one
@@ -256,11 +256,11 @@ def roofB():
         (t + 21, q - 5, (-0.33, 0, 1.25), 3.4, -4, 1, 26, 0.002),  # the test
         (q + 11, q + 25, (-0.4, 0, 1.2), 4.6, 4, 1, 26, 0),  # Peter steps back
         (dz - 3, C["glider"] - 9, (SX_, 0, 1.32), 2.4, 8, 0, 26, 0.002),  # the suit is his
-        (C["glider"] + 9, hit - 6, (-0.1, 0, 1.5), 6.0, -3, 1, 26, 0.003),  # the glider
+        (C["glider"] + 9, hit - 6, (-0.4, 0, 1.5), 6.4, -3, 1, 26, 0.003),  # the glider
         (hit, hit + 8, (0.2, 0, 1.2), 5.9, -3, 1, 34, 0),
         (C["opinion"] + 13, C["end"] - 11, RP(H, 0.1, 0.8), 3.3, 6, 3, 26, 0.003),  # Peter gets to him
         (C["end"] + 7, C["end"] + 33, RP(H, -0.5, 1.05), 2.1, -2, 2, 26, 0.002),
-        (T["duration"] + 8, T["duration"] + 16, RP(H, 0.3, 0.55), 4.3, -8, 3, 26, 0),  # out to where the Short began
+        (C["out"] + 8, C["out"] + 16, RP(H, 0.3, 0.55), 4.3, -8, 3, 26, 0),  # out to where the Short began
     ])
 
 
