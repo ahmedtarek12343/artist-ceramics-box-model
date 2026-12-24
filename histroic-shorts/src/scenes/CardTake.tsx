@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, useCurrentFrame } from "remotion";
 import { Pose } from "../characters/Figure";
-import { Hero, heroJoints } from "../characters/Hero";
+import { Hero, HeroWho, heroJoints } from "../characters/Hero";
 import { CineStage } from "../comic3d/CineStage";
 import L from "../data/cardtake.layout.json";
 
@@ -66,7 +66,13 @@ const Pair: React.FC<{ f: number }> = ({ f }) => {
   );
 };
 
-export const CardTake: React.FC<{ pass?: "color" | "matte"; take?: "move" | "pair" }> = ({ pass, take = "move" }) => {
+/** One character standing ready, three-quarter, for a look still on a new set (the take is named after him). */
+const Stand: React.FC<{ f: number; who: HeroWho }> = ({ f, who }) => (
+  <Hero who={who} shadow={false} glow={0} frame={f} fps={30} blink={0} item wind={who === "scarlet" ? 0.3 : 0.6} mood="angry" gaze={[1, 0]}
+    pose={{ turn: 26, headTurn: 8, lean: 4, legR: [17, 4], legL: [-13, -4], armR: [24, 118], fingR: { c: 1, t: 0 }, armL: [-24, -46], fingL: who === "s2099" ? { c: 0.25, s: 0.5, t: 0.5 } : { c: 0.8, t: 0.2 }, toeR: 30, toeL: -10 }} />
+);
+
+export const CardTake: React.FC<{ pass?: "color" | "matte"; take?: "move" | "pair" | "stand"; who?: HeroWho }> = ({ pass, take = "move", who = "sentry2" }) => {
   const f = useCurrentFrame();
   const fov = 12;
   const dist0 = L.span / 2 / Math.tan((fov * Math.PI) / 360);
@@ -74,7 +80,7 @@ export const CardTake: React.FC<{ pass?: "color" | "matte"; take?: "move" | "pai
     <CineStage camera={{ position: [0, L.centerY, dist0], lookAt: [0, L.centerY, 0], fov }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#59627A" })}>
       <hemisphereLight args={["#FFFFFF", "#B8B0C0", 1.3]} />
       <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF4E0" />
-      {take === "pair" ? <Pair f={f} /> : <Move f={f} />}
+      {take === "pair" ? <Pair f={f} /> : take === "stand" ? <Stand f={f} who={who} /> : <Move f={f} />}
     </CineStage>
   );
 };

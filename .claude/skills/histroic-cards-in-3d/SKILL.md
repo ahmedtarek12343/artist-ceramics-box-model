@@ -94,6 +94,37 @@ The test scene is `blender/cards/card_test.py` on the dressed Doom terrace:
 "pair" is two cards that touch (one take) with a third card further back; "move" is a card that plays for 48 frames.
 `CARD_ROUND=0` in front of it renders the same picture with the roundness off, to compare.
 
+## A set built for cards (the Spider-Man variants Short, December 24, 2026)
+
+`blender/spider/sets.py` holds three sets (a wet thirties street at night, a gene lab, a rooftop at golden hour) built
+from a few helpers: `Groups` gathers geometry by material, `at(x, y, deg)` places a wall, `facade`, `escape`,
+`street_lamp`, `car`, `skyline`, `brick` (bricks with mortar) and `windows` (a far building's lit windows with no
+geometry). `blender/spider/look.py -- <set> <out.png> <take folder>` renders a look still with a card on it; add `wide`
+as the last argument to check the build from further back. A set function returns its look camera, where the card
+stands, and the card's `own` floor and `rim` settings. A one-frame take of any character standing ready is
+`CardTake` with `take: "stand", who: <id>` (rendered to `out/cardset/stand-<id>`).
+
+What building them taught:
+
+- **The hero fills the frame.** With a 26 mm lens on the upright frame, 3.6 m from the card puts him at a little over
+  half the picture's height. At 5 m he is a small figure in a set.
+- **A dark card on a night set** (Noir, Miguel) is cut out by what is behind him and by his rim, never by more light on
+  him: stand him in front of lit windows or a lit tank, give the rim to the lamp that is seen behind him
+  (`rim=dict(light="lamp-key", k=0.75, width=0.007)`) and lift `own` a little. A bright card keeps the thin rim.
+- **Each hero's own colours stay off his set**, and one coloured lamp must not wash the room: a 1400 W lime lamp turned
+  cream walls olive; 300 W with neutral ceiling lights left lime as an accent. Glows above about 3 burn white and lose
+  their colour.
+- **Far towers cast no shadows** (`visible_shadow = False` in `skyline`): one of them a street away shaded the whole
+  roof from the low sun and the set went flat.
+- **Haze is a low box.** A haze box that reaches up into the sky veils the sky in one flat colour; keep it over the
+  town and the street.
+- **The sun and a card.** A sun that grazes the card's plane throws a sliver of a shadow. Put it behind and to one side
+  (about 45 degrees to the card), out of the picture, with a soft key from the camera's side: a warm edge on him and a
+  long shadow toward the camera.
+- **A low camera hides a wall sign behind an awning.** A word that must be read hangs on a board out over the pavement.
+- Nothing stands between the camera and the hero in a look still; a foreground piece is placed per shot, at the edge of
+  that shot's frame.
+
 ## Checks before anything is shown
 
 - Look at the cut-out on a mid grey and at its normal map: no hole in the mask, no part cut by the box.

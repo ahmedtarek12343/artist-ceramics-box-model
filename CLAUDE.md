@@ -355,6 +355,8 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   countdown (`script/spidervariants.json`), a set built for each, every
   character gets a sheet and a look still first, and every card scene follows `.claude/skills/histroic-cards-in-3d/SKILL.md` (a card moves, is rounded by the set's light, its rim
   comes from the real back light, cards that touch are one take).
+  The three sets are in `histroic-shorts/blender/spider/sets.py` (a thirties street at night, the 2099 gene lab, a rooftop at
+  golden hour; the owner on the three sheets: "Build the sets"); what building them taught is in the same skill.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
