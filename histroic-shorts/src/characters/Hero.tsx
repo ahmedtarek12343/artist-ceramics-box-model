@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -1224,6 +1224,25 @@ const spLens = (x: X, s: 1 | -1, big: number): Pt[] => {
     rot = -24;
   } else if (mood === "smirk" && s > 0) open = 0.64;
   if (x.expr === "pain") open *= 0.6;
+  // a mask has no mouth: the lenses carry what a face would (the richer sheet's expressions)
+  if (x.expr === "happy" || x.expr === "laugh" || x.expr === "grin") {
+    open = 0.74;
+    rot = 11;
+    size *= 1.03;
+  } else if (x.expr === "scared") {
+    open = 1.28;
+    rot = -15;
+    size *= 1.12;
+  } else if (x.expr === "suspicious") {
+    open = s > 0 ? 0.4 : 0.8;
+    rot = s > 0 ? -2 : -7;
+  } else if (x.expr === "disgust") {
+    open = s > 0 ? 0.5 : 0.66;
+    rot = 7;
+  } else if (x.expr === "ooh") {
+    open = 1.16;
+    size *= 1.06;
+  } else if (x.expr === "shout") size *= 1.1;
   open *= 1 - 0.92 * x.L.blink;
   const cx = 0.103;
   const cy = 0.28;
@@ -1239,7 +1258,7 @@ const spLens = (x: X, s: 1 | -1, big: number): Pt[] => {
     const ac = (-dx * ay + dy * ax) * open;
     const ex = (al * ax - ac * ay) * size;
     const ey = (al * ay + ac * ax) * size;
-    return [s * (cx + gx + ex * Math.cos(r) - ey * Math.sin(r)), cy + gy + ex * Math.sin(r) + ey * Math.cos(r)] as Pt;
+    return [s * Math.max(0.014, cx + gx + ex * Math.cos(r) - ey * Math.sin(r)), cy + gy + ex * Math.sin(r) + ey * Math.cos(r)] as Pt; // (never across the nose)
   });
   return s > 0 ? pts : pts.reverse();
 };
@@ -1441,6 +1460,185 @@ const spider = (c: FigureCtx, at: Pt, s: number, color: string, key: string): Re
   return out;
 };
 /** How far across the torso the classic suit's red runs at each height (a fraction of the half-width). */
+// ---- the three Spider-Men of the variants Short (December 24, 2026): the Scarlet Spider, Spider-Man Noir, Spider-Man 2099
+const SC_RED = "#CC1F2B";
+const SC_BLUE = "#2B52C0";
+const SC_BLUE_D = "#152C78";
+const SC_MASK: SpMask = { base: SC_RED, dk: "#7E0F24", lite: "#F0656A", web: null, rim: 0.026, lens: "#F8FAFF", big: 1.18 };
+const NR = "#2E303D";
+const NR_D = "#14151C";
+const NR_COAT = "#3C4054";
+const N9 = "#1A2566";
+const N9_D = "#0A1038";
+const N9_RED = "#E3242F";
+const N9_MASK: SpMask = { base: N9, dk: N9_D, lite: "#4860C8", web: null, rim: 0, lens: N9_RED, big: 1.12 };
+/** The leg on screen side sd (+1 right, -1 left). */
+const legOn = (c: FigureCtx, sd: number) => ((c.S.legR.knee[0] > c.S.legL.knee[0]) === sd > 0 ? c.S.legR : c.S.legL);
+const along = (a: Pt, b: Pt, t: number): Pt => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+/** What is left of a polygon on the side of point p that n points to. */
+const clipHalf = (pts: Pt[], p: Pt, n: Pt): Pt[] => {
+  const d = (q: Pt) => (q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1];
+  const out: Pt[] = [];
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length];
+    const da = d(a);
+    const db = d(b);
+    if (da >= 0) out.push(a);
+    if (da >= 0 !== db >= 0) out.push(along(a, b, da / (da - db)));
+  });
+  return out;
+};
+/** The Scarlet Spider (Ben Reilly): a plain red suit, a sleeveless blue hoodie with a black spider, web-shooters worn outside, a belt and ankle pouches. */
+const scarletSuit = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const GREY = "#434A60";
+  const out: React.ReactNode[] = [...physique(c, SC_RED, "#4A0A20"), ...limbLight(c, SC_RED, SC_RED, SC_RED, SC_RED), ...depthPass(c, SC_RED, SC_RED, SC_RED, SC_RED, SC_RED, "#4A0A20"), ...boots(c, SC_RED)];
+  out.push(c.detail(band(c, 0.05, 0.17), GREY, "sc-belt", 0.011));
+  for (const [i, u] of [-0.14, -0.05, 0.05, 0.14].entries()) out.push(c.detail([sp(u - 0.034, 0.185), sp(u + 0.034, 0.185), sp(u + 0.034, 0.04), sp(u - 0.034, 0.04)], i > 1 ? "#333A4E" : "#59617A", `sc-pouch${i}`, 0.008, 0));
+  // the hoodie: cut off at the shoulders, a ragged hem above the belt
+  const hem: Pt[] = [fp(c, -1.07, 0.21), fp(c, -0.65, 0.195), fp(c, -0.25, 0.215), fp(c, 0.2, 0.19), fp(c, 0.6, 0.215), fp(c, 1.07, 0.2)];
+  out.push(
+    c.detail([sp(-0.085, 1.045), fp(c, -1.02, 0.985), fp(c, -1.1, 0.9), fp(c, -1.06, 0.6), ...hem, fp(c, 1.06, 0.6), fp(c, 1.1, 0.9), fp(c, 1.02, 0.985), sp(0.085, 1.045)], SC_BLUE, "sc-hoodie", 0.011, 1),
+    c.detail([fp(c, 0.55, 0.97), fp(c, 1.0, 0.975), fp(c, 1.08, 0.9), fp(c, 1.04, 0.6), fp(c, 1.05, 0.215), fp(c, 0.6, 0.225), fp(c, 0.68, 0.6)], SC_BLUE_D, "sc-hoodsh", 0, 1),
+    c.detail([fp(c, -1.0, 0.95), fp(c, -0.84, 0.95), fp(c, -0.87, 0.6), fp(c, -0.9, 0.25), fp(c, -1.03, 0.25), fp(c, -1.04, 0.6)], "#4E78E6", "sc-hoodhi", 0, 1),
+    c.stroke([sp(-0.13, 0.27), sp(-0.1, 0.42), sp(0.1, 0.42), sp(0.13, 0.27)], 0.006, "sc-pocket", SC_BLUE_D),
+    ...spider(c, sp(0, 0.63), 0.2, "#0E1018", "sc-sp"),
+    // the hood lying round the neck, and its two strings
+    c.detail([sp(-0.1, 1.05), sp(-0.215, 0.99), sp(-0.15, 0.87), sp(0, 0.82), sp(0.15, 0.87), sp(0.215, 0.99), sp(0.1, 1.05), sp(0.085, 0.95), sp(0, 0.9), sp(-0.085, 0.95)], "#3A64D6", "sc-collar", 0.011, 1),
+    c.detail([sp(0.02, 0.83), sp(0.15, 0.87), sp(0.215, 0.99), sp(0.1, 1.05), sp(0.085, 0.95), sp(0.02, 0.905)], SC_BLUE, "sc-collarsh", 0, 1),
+    c.stroke([sp(-0.04, 0.9), sp(-0.052, 0.74)], 0.008, "sc-str0", "#E6EAF5"),
+    c.stroke([sp(0.04, 0.9), sp(0.05, 0.76)], 0.008, "sc-str1", "#E6EAF5"),
+  );
+  for (const sd of [-1, 1]) {
+    // the torn armholes
+    const a = fp(c, sd * 1.02, 0.985);
+    const b = fp(c, sd * 1.1, 0.9);
+    out.push(c.detail([a, [a[0] + sd * 0.05, a[1] - 0.012], along(a, b, 0.45), [b[0] + sd * 0.045, b[1] + 0.02], b], sd > 0 ? SC_BLUE_D : SC_BLUE, `sc-torn${sd}`, 0.009, 0));
+  }
+  for (const k of ["armL", "armR"] as const) {
+    // the web-shooter: a steel band with three cartridges
+    out.push(flare(c, S[k].el, S[k].ha, 0.66, 0.93, 0.072, 0.064, "#C2CAD8", `sc-ws${k}`));
+    for (const [i, t] of [0.73, 0.8, 0.87].entries()) out.push(c.stroke([[along(S[k].el, S[k].ha, t)[0] - 0.05, along(S[k].el, S[k].ha, t)[1]], [along(S[k].el, S[k].ha, t)[0] + 0.05, along(S[k].el, S[k].ha, t)[1]]], 0.007, `sc-wc${k}${i}`, "#6A7388"));
+  }
+  for (const k of ["legL", "legR"] as const) out.push(flare(c, S[k].knee, S[k].ankle, 0.66, 0.86, 0.088, 0.08, GREY, `sc-ank${k}`), c.detail(seg(along(S[k].knee, S[k].ankle, 0.7), along(S[k].knee, S[k].ankle, 0.83), 0.04, 0.038), "#59617A", `sc-ankp${k}`, 0.007));
+  return out;
+};
+/** Spider-Man Noir's head: a black leather flying helmet and round goggles; the goggles' lids do the acting. */
+const noirHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const out = spHead(c, x, { base: NR, dk: NR_D, lite: "#7A8098", web: null, rim: 0, lens: NR, big: 0.01 }, "#565B70").slice(0, -2);
+  out.push(
+    c.stroke(H([[0, 0.52], [0, 0.37]]), 0.007, "nr-seam", "#4A4E60"),
+    c.detail(H([[-0.196, 0.312], [0.196, 0.312], [0.194, 0.246], [-0.194, 0.246]]), "#4A3A2E", "nr-strap", 0.008, 0),
+    c.stroke(H([[-0.16, 0.2], [-0.125, 0.05]]), 0.006, "nr-flapL", "#4A4E60"),
+    c.stroke(H([[0.16, 0.2], [0.125, 0.05]]), 0.006, "nr-flapR", "#08090D"),
+    c.detail(H([[-0.03, 0.292], [0.03, 0.292], [0.03, 0.264], [-0.03, 0.264]]), "#9AA0B2", "nr-bridge", 0.006, 0),
+  );
+  const mood = spMood(x);
+  for (const s of [-1, 1] as const) {
+    let top = 0.82;
+    let bot = 1.2;
+    let ang = 0;
+    let size = 1;
+    if (mood === "angry") {
+      top = 0.22;
+      ang = 22;
+    } else if (mood === "sad") {
+      top = 0.42;
+      ang = -22;
+    } else if (mood === "wide") {
+      top = 1.2;
+      size = 1.07;
+    } else if (mood === "smirk" && s > 0) top = 0.28;
+    if (x.expr === "happy" || x.expr === "laugh" || x.expr === "grin") {
+      top = 1.2;
+      bot = 0.2;
+    } else if (x.expr === "scared") {
+      top = 1.2;
+      size = 1.1;
+    } else if (x.expr === "suspicious") {
+      top = s > 0 ? 0.25 : 0.5;
+      bot = s > 0 ? 0.3 : 1.2;
+      ang = 0;
+    } else if (x.expr === "disgust") {
+      top = 0.36;
+      bot = 0.5;
+      ang = 10;
+    } else if (x.expr === "ooh") {
+      top = 1.2;
+      size = 1.05;
+    } else if (x.expr === "pain") {
+      top = 0.14;
+      bot = 0.4;
+      ang = -10;
+    }
+    const cx = s * 0.1;
+    const cy = 0.278;
+    const rx = 0.064 * size;
+    const ry = 0.06 * size;
+    const b = Math.min(bot, 1);
+    top = -b + (Math.min(top, 1.2) + b) * (1 - 0.94 * x.L.blink);
+    const th = (ang * Math.PI) / 180;
+    let lit = ellipse(cx + 0.006 * x.L.gaze[0], cy + 0.005 * x.L.gaze[1], rx, ry, 22);
+    lit = clipHalf(lit, [cx, cy + ry * top], [s * Math.sin(th), -Math.cos(th)]);
+    lit = clipHalf(lit, [cx, cy - ry * bot], [0, 1]);
+    out.push(c.shape(H(ellipse(cx, cy, 0.084, 0.08, 24)), "#9AA0B2", `nr-rim${s}`, { smoothing: 1, inkK: 0.6, boilAmp: 0.001 }), c.detail(H(ellipse(cx, cy, 0.066 * size, 0.062 * size, 22)), "#14161F", `nr-glass${s}`, 0, 1));
+    if (lit.length > 2) out.push(c.detail(H(lit), "#E9EEF5", `nr-lit${s}`, 0, 0));
+  }
+  return out;
+};
+/** Spider-Man 2099's web cape: a short sheet of light web from the shoulders to mid-thigh, torn along the hem. */
+const n9Cape = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const bk = -0.2 * Math.sin((c.S.turn * Math.PI) / 180);
+  const w = 0.16 * x.wind + 0.02 * x.L.sway + bk;
+  const at = (u: number, t: number): Pt => {
+    const p = sp(u, t);
+    return [p[0] + w * (1 - t) * 0.9, p[1]];
+  };
+  const hem: Pt[] = [];
+  for (let i = 0; i <= 8; i++) hem.push(at(0.44 - 0.11 * i, i % 2 ? -0.2 : -0.46 + 0.05 * Math.sin(i * 2.1)));
+  const out: React.ReactNode[] = [c.shape([sp(-0.2, 0.99), sp(0.2, 0.99), at(0.4, 0.62), at(0.46, 0.2), ...hem, at(-0.46, 0.2), at(-0.4, 0.62)], "#8DB6F2", "n9-cape", { smoothing: 0 })];
+  out.push(c.detail([at(0.2, 0.9), at(0.4, 0.62), at(0.46, 0.2), hem[0], hem[1], at(0.26, 0.2), at(0.24, 0.6)], "#4F78C8", "n9-capesh", 0, 0));
+  for (const [i, u] of [-0.3, -0.1, 0.1, 0.3].entries()) out.push(c.stroke([sp(u * 0.5, 0.95), at(u, 0.4), at(u * 1.15, -0.15)], 0.006, `n9-capew${i}`, "#DCE9FF"));
+  for (const [i, t] of [0.55, 0.15].entries()) out.push(c.stroke([at(-0.42, t), at(-0.2, t - 0.05), at(0, t - 0.07), at(0.2, t - 0.05), at(0.42, t)], 0.006, `n9-capec${i}`, "#DCE9FF"));
+  return out;
+};
+/** Spider-Man 2099 (Miguel O'Hara): dark blue, the red skull-spider with long legs, fins on the forearms, talons. */
+const n9Suit = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const out: React.ReactNode[] = [...physique(c, N9, "#05030C"), ...limbLight(c, N9, N9, N9, N9), ...depthPass(c, N9, N9, N9, N9, N9, "#05030C"), ...boots(c, N9)];
+  const k = sp(0, 0.74);
+  const LEGS: Pt[][] = [[[0.05, 0.8], [0.15, 0.9], [0.2, 1.0]], [[0.06, 0.76], [0.17, 0.8], [0.225, 0.7]], [[0.05, 0.7], [0.15, 0.6], [0.17, 0.44]], [[0.03, 0.66], [0.085, 0.5], [0.075, 0.3]]];
+  for (const sd of [-1, 1]) LEGS.forEach((lg, i) => out.push(c.detail(brush(lg.map(([u, t]) => sp(sd * u, t)), 0.03), N9_RED, `n9-leg${i}${sd}`)));
+  out.push(
+    c.detail(ellipse(k[0], k[1] + 0.02, 0.062, 0.07, 14), N9_RED, "n9-skull", 0.008),
+    c.detail([[k[0] - 0.04, k[1] - 0.03], [k[0] + 0.04, k[1] - 0.03], [k[0] + 0.026, k[1] - 0.09], [k[0], k[1] - 0.105], [k[0] - 0.026, k[1] - 0.09]], N9_RED, "n9-jaw", 0.008, 0),
+    c.detail(ellipse(k[0] - 0.026, k[1] + 0.02, 0.016, 0.02, 8), N9_D, "n9-eyeL"),
+    c.detail(ellipse(k[0] + 0.026, k[1] + 0.02, 0.016, 0.02, 8), N9_D, "n9-eyeR"),
+  );
+  for (const key of ["armL", "armR"] as const) {
+    const A = S[key];
+    const dx = A.ha[0] - A.el[0];
+    const dy = A.ha[1] - A.el[1];
+    const L = Math.hypot(dx, dy) || 1;
+    let nx = -dy / L;
+    let ny = dx / L;
+    if ((along(A.el, A.ha, 0.5)[0] - S.hip[0]) * nx < 0) {
+      nx = -nx;
+      ny = -ny;
+    }
+    for (const [i, t] of [0.2, 0.42, 0.64].entries()) {
+      const b0 = along(A.el, A.ha, t);
+      const b1 = along(A.el, A.ha, t + 0.17);
+      const tip = along(A.el, A.ha, t - 0.03);
+      out.push(c.detail([[b0[0] + nx * 0.045, b0[1] + ny * 0.045], [tip[0] + nx * 0.135, tip[1] + ny * 0.135], [b1[0] + nx * 0.045, b1[1] + ny * 0.045]], "#2C3C9A", `n9-fin${key}${i}`, 0.009, 0));
+    }
+  }
+  return out;
+};
 const spPanelW = (t: number) => (t >= 0.8 ? 1 : t >= 0.66 ? lerp(0.66, 1, (t - 0.66) / 0.14) : t >= 0.42 ? lerp(0.5, 0.66, (t - 0.42) / 0.24) : t >= 0.26 ? 0.5 : lerp(0.6, 0.5, (t - 0.17) / 0.09));
 /** The classic red and blue suit, front view. */
 const spClassic = (c: FigureCtx): React.ReactNode[] => {
@@ -3620,6 +3818,72 @@ const DEFS: Record<HeroWho, Def> = {
     gc: "#F8FAFF",
     over: (c) => spClassic(c),
     top: (c, x) => spHead(c, x, SP_MASKS.classic, SP_RED),
+  },
+  // The Scarlet Spider (Ben Reilly, Peter's clone): the red suit under a sleeveless blue hoodie.
+  scarlet: {
+    h: 0.98,
+    arms: [10, 10],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.4, toeL: -0.4 },
+    look: { kind: "civ", torso: SC_RED, arm: SC_RED, fore: SC_RED, hand: SC_RED, leg: SC_RED, shin: SC_RED, foot: SC_RED, skin: SC_RED, hair: SC_RED, hairStyle: "bald", build: 1.0, shade: "#4A0A20", rich: true, ...HEAD_FIT },
+    gc: "#F8FAFF",
+    under: (c) => (isSide(c) ? [] : [c.shape([c.S.sp(-0.21, 0.96), c.S.sp(-0.2, 1.1), c.S.sp(-0.1, 1.2), c.S.sp(0, 1.22), c.S.sp(0.1, 1.2), c.S.sp(0.2, 1.1), c.S.sp(0.21, 0.96)], SC_BLUE_D, "sc-hood", { smoothing: 1 })]),
+    over: (c) => (isSide(c) ? [] : scarletSuit(c)),
+    top: (c, x) => spHead(c, x, SC_MASK, SC_RED),
+    side: { top: (c, x) => spHeadSide(c, x, SC_MASK, SC_RED) },
+  },
+  // Spider-Man Noir (Peter Parker in the Great Depression): his uncle's airman gear, all black, a long coat that hangs with the legs.
+  noir: {
+    h: 1.0,
+    arms: [9, 9],
+    stance: { legR: [7, 1], legL: [-7, -1], toeR: 0.4, toeL: -0.4 },
+    look: { kind: "civ", torso: "#262833", arm: NR_COAT, fore: NR_COAT, hand: "#34374A", leg: "#555A70", shin: "#1A1B22", foot: "#1A1B22", skin: NR, hair: NR, hairStyle: "bald", build: 1.0, shade: "#05030C", rich: true, ...HEAD_FIT },
+    gc: "#E9EEF5",
+    under: (c, x) => {
+      if (isSide(c)) return [];
+      const sp = c.S.sp;
+      const w = 0.1 * x.wind + 0.012 * x.L.sway;
+      const R = legOn(c, 1);
+      const G = legOn(c, -1);
+      const hr = along(R.knee, R.ankle, 0.5);
+      const hl = along(G.knee, G.ankle, 0.5);
+      return [c.shape([sp(-0.22, 0.92), sp(0.22, 0.92), sp(0.26, 0.08), [R.knee[0] + 0.18 + w * 0.5, R.knee[1]], [hr[0] + 0.2 + w, hr[1]], [(hr[0] + hl[0]) / 2 + w, (hr[1] + hl[1]) / 2 + 0.02], [hl[0] - 0.2 + w, hl[1]], [G.knee[0] - 0.18 + w * 0.5, G.knee[1]], sp(-0.26, 0.08)], NR_D, "nr-back", { smoothing: 1 })];
+    },
+    over: (c, x) => {
+      if (isSide(c)) return [];
+      const sp = c.S.sp;
+      const w = 0.1 * x.wind + 0.012 * x.L.sway;
+      const out: React.ReactNode[] = [torsoShade(c, "#262833", "#05030C"), ...depthPass(c, "#262833", "#555A70", "#1A1B22", NR_COAT, NR_COAT, "#05030C"), ...boots(c, "#1A1B22")];
+      out.push(c.detail([sp(-0.085, 1.05), sp(0.085, 1.05), sp(0.06, 0.93), sp(-0.06, 0.93)], "#565B70", "nr-neck", 0.01, 1));
+      for (const [i, t] of [0.78, 0.62, 0.46, 0.3].entries()) for (const sd of [-1, 1]) out.push(c.detail(ellipse(sp(sd * 0.045, t)[0], sp(sd * 0.045, t)[1], 0.012, 0.012, 6), "#8E94A6", `nr-b${i}${sd}`, 0.005));
+      out.push(c.detail(band(c, 0.06, 0.16), "#4A3A2E", "nr-belt", 0.01), c.detail([sp(-0.035, 0.175), sp(0.035, 0.175), sp(0.035, 0.045), sp(-0.035, 0.045)], "#9AA0B2", "nr-buckle", 0.008, 0));
+      for (const sd of [-1, 1]) {
+        // one front of the open coat: from the lapel to mid-shin, its hem swinging with that leg
+        const leg = legOn(c, sd);
+        const kn = leg.knee;
+        const hm = along(kn, leg.ankle, 0.5);
+        out.push(
+          c.detail([sp(sd * 0.1, 1.03), sp(sd * 0.23, 0.96), sp(sd * 0.238, 0.5), sp(sd * 0.255, 0.08), [kn[0] + sd * 0.18 + w * 0.5, kn[1]], [hm[0] + sd * 0.19 + w, hm[1]], [hm[0] - sd * 0.02 + w, hm[1] - 0.02], [kn[0] - sd * 0.01 + w * 0.4, kn[1]], sp(sd * 0.105, 0.08), sp(sd * 0.085, 0.5)], sd > 0 ? mixHex(NR_COAT, "#05030C", 0.35) : NR_COAT, `nr-front${sd}`, 0.011, 1),
+          c.stroke([sp(sd * 0.18, 0.1), [kn[0] + sd * 0.1 + w * 0.5, kn[1]], [hm[0] + sd * 0.1 + w, hm[1] + 0.01]], 0.006, `nr-fold${sd}`, sd > 0 ? "#08090D" : "#4A4E60"),
+          // a light along the coat's open edge, so the black coat has a shape
+          c.stroke([sp(sd * 0.088, 0.5), sp(sd * 0.106, 0.08), [kn[0] - sd * 0.006 + w * 0.4, kn[1]], [hm[0] - sd * 0.014 + w, hm[1] - 0.012]], 0.007, `nr-edge${sd}`, sd > 0 ? "#565B70" : "#8A90A8"),
+          c.detail([sp(sd * 0.085, 1.05), sp(sd * 0.235, 0.98), sp(sd * 0.2, 0.84), sp(sd * 0.07, 0.6)], sd > 0 ? "#2C2F3E" : "#555A72", `nr-lapel${sd}`, 0.01, 0),
+        );
+      }
+      return out;
+    },
+    top: (c, x) => noirHead(c, x),
+  },
+  // Spider-Man 2099 (Miguel O'Hara): dark blue and red, forearm fins, talons, a light web cape (`item` false takes it off).
+  s2099: {
+    h: 1.0,
+    arms: [11, 11],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.4, toeL: -0.4 },
+    look: { kind: "civ", torso: N9, arm: N9, fore: N9, hand: N9, leg: N9, shin: N9, foot: N9, skin: N9, hair: N9, hairStyle: "bald", build: 1.03, shade: "#05030C", rich: true, claws: "#EEF1F8", ...HEAD_FIT },
+    gc: N9_RED,
+    under: (c, x) => (x.item && !isSide(c) ? n9Cape(c, x) : []),
+    over: (c) => (isSide(c) ? [] : n9Suit(c)),
+    top: (c, x) => spHead(c, x, N9_MASK, N9),
+    side: { top: (c, x) => spHeadSide(c, x, N9_MASK, N9) },
   },
   // The black suit (the alien one): all black, a big white spider, white eyes. `wind` 0..1 grows its living tendrils.
   symbiote: {

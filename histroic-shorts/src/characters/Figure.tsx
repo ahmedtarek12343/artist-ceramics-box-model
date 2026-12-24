@@ -160,6 +160,8 @@ export type Look = {
   shade?: string;
   /** The richer look (December 24, 2026): a second shadow tone, a cool rim light and highlights on every limb, drawn hands. */
   rich?: boolean;
+  /** A colour: every finger ends in a talon of it (Spider-Man 2099). Needs `rich`. */
+  claws?: string;
 };
 
 /** Head-space scale and lift for a look: `H` in the figure, `head()` in heroJoints. */
@@ -216,7 +218,7 @@ export type FigureCtx = {
   S: ReturnType<typeof solve>;
   /** Head-space points (x across, y up from the neck) to figure space. */
   H: (pts: Pt[]) => Pt[];
-  shape: (pts: Pt[], fill: string, key: string, opts?: { line?: boolean; smoothing?: number }) => React.ReactNode;
+  shape: (pts: Pt[], fill: string, key: string, opts?: { line?: boolean; smoothing?: number; inkK?: number; boilAmp?: number }) => React.ReactNode;
   detail: (pts: Pt[], fill: string, key: string, line?: number, smoothing?: number) => React.ReactNode;
   stroke: (pts: Pt[], width: number, key: string, color?: string) => React.ReactNode;
   dark: (c: string, k?: number) => string;
@@ -408,6 +410,13 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         const n: Pt = [(dy / l) * th, (-dx / l) * th];
         const off = (q: Pt, k: number): Pt => [q[0] + n[0] * k * HS, q[1] + n[1] * k * HS];
         if (i < 3) handParts.push(<Ribbon key={`${key}fl${i}`} pts={[off(b0, 0.012), off(m, 0.0115), off(e, 0.009)]} width={0.0045} color={INK} z={(layer += 1) * 0.0016} />);
+        if (look.claws) {
+          // a talon: a small spike off the fingertip, along the finger's last bone
+          const ex = e[0] - m[0];
+          const ey = e[1] - m[1];
+          const el = Math.hypot(ex, ey) || 1;
+          handParts.push(detail([[e[0] - (ey / el) * 0.008 * HS, e[1] + (ex / el) * 0.008 * HS], [e[0] + (ex / el) * 0.034 * HS, e[1] + (ey / el) * 0.034 * HS], [e[0] + (ey / el) * 0.008 * HS, e[1] - (ex / el) * 0.008 * HS]], look.claws, `${key}cl${i}`));
+        }
         if (cu < 0.7) handParts.push(<Ribbon key={`${key}fh${i}`} pts={[off(b0, -0.004), off(m, -0.004)]} width={0.004} color={lite(hc, 0.32)} z={(layer += 1) * 0.0016} />);
       });
     }

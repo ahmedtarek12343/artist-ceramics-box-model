@@ -20,7 +20,12 @@ Run everything from `histroic-shorts/`. Blender is `/c/Program Files/Blender Fou
    `src/scenes/SentrySheet.tsx` is the pattern (a `SHOTS` list, one drawing a frame), `scripts/sheet.py` lays it out:
    `npx remotion render src/index.ts SentrySheet out/sheet/fr --sequence --image-format=png --concurrency=4`, then
    `python scripts/sheet.py out/sheet/fr out/sheet/<name>.png`.
-   A masked hero has no mouth: his sheet shows the same feelings with the lenses, the head and the body. A character who
+   Another character on the same sheet: add `--props="{\"who\":\"<id>\"}"` to the render and his name as the third
+   argument of `sheet.py` (the Scarlet Spider, Spider-Man Noir and Spider-Man 2099 were made this way; the first body
+   drawing is then our classic Spider-Man, so he is told apart at a glance).
+   A masked hero has no mouth: his sheet shows the same feelings with the lenses, the head and the body (`spLens` in
+   `Hero.tsx` shapes a lens for every expression and never lets it cross the nose; Noir's round goggles act with lids,
+   `noirHead`). A character who
    is not a person (a car, a dinosaur) gets his own drawing code and the same sheet: turned views, what stands in for
    expressions (lenses, lamps, jaw, posture), what stands in for hands and feet.
 2. **The richer card.** `look.rich: true` in the character's `DEFS` entry, a `pose.turn` for three-quarter (only toward

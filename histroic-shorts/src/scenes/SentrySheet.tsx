@@ -1,7 +1,7 @@
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Fing, Pose } from "../characters/Figure";
-import { Hero, heroJoints } from "../characters/Hero";
+import { Hero, heroJoints, HeroWho } from "../characters/Hero";
 import { CineStage } from "../comic3d/CineStage";
 
 // The Sentry's character sheet in the richer look (December 24, 2026). Not part of any video: every frame of this
@@ -59,9 +59,9 @@ export const SHOTS: Shot[] = [
 ];
 
 /** `pass`: "color" = the card alone on black with no lens effects, "matte" = its mask in white; the two make a cut-out for a Blender set. */
-export const SentrySheet: React.FC<{ pass?: "color" | "matte" }> = ({ pass }) => {
+export const SentrySheet: React.FC<{ pass?: "color" | "matte"; /** another character on the same sheet; his "before" drawing is then our classic Spider-Man, to tell him apart from */ who?: HeroWho }> = ({ pass, who: w }) => {
   const s = SHOTS[Math.min(SHOTS.length - 1, useCurrentFrame())];
-  const who = s.who ?? "sentry2";
+  const who: HeroWho = w ? (s.who ? "spidey" : w) : ((s.who ?? "sentry2") as HeroWho);
   const J = heroJoints(who, s.pose ?? {});
   // what the camera looks at and how much of him it takes in (world units up the frame)
   const eye = J.head(0, 0.26);
