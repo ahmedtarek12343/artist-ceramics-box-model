@@ -362,6 +362,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   two fronts of ONE cloth with a rounded hem that hangs past the belt, a coat hangs to the knees and swings with the legs, and
   no black line is drawn on cloth (a fold is a darker tone of the cloth). How: the last section of
   `.claude/skills/histroic-hero-cards/SKILL.md`.
+- Arms and kneels on cards (the owner, December 24, 2026, on the Spider-Man scenes): "this 90 deg arm twist is bad", "as if his
+  legs are broken ... it seems like he doing splits". So a hand is never sent to a spot at its own chest, chin or head (the arm
+  folds shut and reads as broken), elbows hang down and out, two arms never cross in front of the body, and a kneel is
+  three-quarter with the shins folded under. Every held pose is looked at alone and big before it is filmed. How: the last
+  section of `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

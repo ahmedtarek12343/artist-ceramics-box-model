@@ -210,3 +210,19 @@ and coat that way:
 - Look at a new jacket at arm's length next to a card that shipped before sending it: if it reads as a box, a bib or a
   crop top, it is wrong.
 
+## Owner's notes (December 24, 2026): an arm never folds shut
+
+Two notes on the Spider-Man variants Short. On Peter kneeling: "he looks weird here as if his legs are broken ... it seems like
+he doing splits". On Peter's arm round Ben and the supervisor's arm at his chin: "this 90 deg arm twist is bad bro same here on
+his right arm like they look so weird".
+
+- A hand is never sent to a spot right at its own chest, chin or head: the arm folds shut, the elbow sticks up beside the head or
+  the forearm crosses the body, and it reads as a broken arm. A hand reaches something at least a forearm away from its own
+  shoulder (a tablet held at the belt, the other person's chest).
+- Elbows hang down and out. In `reach(..., bend)` the arm on the +x side takes `1` and the arm on the -x side takes `-1` for a
+  target in front of the body; the other sign crosses the forearm over the chest.
+- Two arms never cross each other in front of the body.
+- A kneel is drawn three-quarter (`turn` about 34) with both thighs forward and the shins folded back under them
+  (`PETER_K` in `src/scenes/SpiderTakes.tsx`); a front-on kneel with the shins out to both sides reads as the splits.
+- Look at every held pose alone, big, on a plain sheet (`scripts/take_sheet.py <take> <frame> <frame> 6 <crop> 1.0`) before it is
+  filmed: in the set it is too small to see what an elbow is doing.

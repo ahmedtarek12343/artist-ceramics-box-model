@@ -148,7 +148,9 @@ const PIETA = (() => {
   const ben: PP = { lean: -70, legR: [80, 86], legL: [72, 84], head: -10, turn: 0, headTurn: 0, armL: [-84, -70], fingR: { c: 0.5, s: 0.1, t: 0.5 }, fingL: { c: 0.4 } };
   ben.armR = reach(benW, ben, "armR", MEET, 1);
   const pet: PP = { ...PETER_K };
-  pet.armR = reach(petW, pet, "armR", [MEET[0] + 0.02, MEET[1] + 0.04], 1);
+  // (the owner: "this 90 deg arm twist is bad". A hand on a spot right at his own chest folds the arm shut with the elbow up by
+  // his head. So his hand lies further out, on Ben's chest, and the elbow hangs DOWN.)
+  pet.armR = reach(petW, pet, "armR", [MEET[0] + 0.42, MEET[1] - 0.16], -1);
   pet.armL = reach(petW, pet, "armL", [PX + 0.25, PKJ.chest[1] - 0.5], 1);
   return { ben, pet };
 })();
@@ -471,14 +473,14 @@ const rigTake = (F: number): Part[] => {
   const tap = (i: number) => C.rigged + 8 + i * 13;
   const dw: Who = { who: "delgato", x: 0 };
   const base: PP = { turn: 18, headTurn: 0, lean: 3, head: 14, legR: [8, 1], legL: [-8, -1], fingL: { c: 0.6, t: 0.6 }, fingR: { c: 0.9, p: 1, t: 0.2 } };
-  const dev: Pt = [-0.28, 1.72];
+  const dev: Pt = [-0.12, 1.42]; // (at his belt, in front of him: at chest height both arms folded shut and crossed, and the owner sent it back)
   const press = Math.max(...[0, 1, 2].map((i) => bump(F, tap(i), 3, 5)));
   const done = tap(2) + 10;
   const p = key<PP>(F, [[C.rigged, base], [done, base], [done + 12, { ...base, headTurn: 34, head: 0, lean: 0 }], [done + 40, { ...base, headTurn: 30, head: -2 }]]);
-  p.armL = reach(dw, p, "armL", dev, 1);
+  p.armL = reach(dw, p, "armL", dev, -1);
   const J = heroJoints("delgato", p);
   const N0 = J.head(0.0, 0.27);
-  p.armR = reach(dw, p, "armR", F < done + 16 ? [dev[0] + 0.3 - 0.14 * press, dev[1] + 0.34 - 0.2 * press] : key<Pt>(F, [[done + 16, [dev[0] + 0.3, dev[1] + 0.34]], [done + 28, N0], [done + 36, N0], [done + 48, [0.5, 1.4]]]), 1); // (the elbow down and out: the other way the forearm crossed his face)
+  p.armR = reach(dw, p, "armR", F < done + 16 ? [dev[0] + 0.2 - 0.06 * press, dev[1] + 0.2 - 0.12 * press] : key<Pt>(F, [[done + 16, [dev[0] + 0.2, dev[1] + 0.2]], [done + 34, [0.42, 1.2], "io"]]), 1); // (elbow out and down; then the hand just drops to his side)
   const J2 = heroJoints("delgato", p);
   const h = at(dw, J2.armL.ha);
   return [
