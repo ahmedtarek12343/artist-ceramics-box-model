@@ -313,6 +313,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   A touch that does not read as a touch is cut. Whoever is beaten goes down on his BACK, loose, never face down on his hands. A
   head is bowed fully before a body is shown. Cloth has a soft spring, a ripple to the hem and smoothed values (`dcommon.cloth`).
   Music fits what the film is about and sits about 20 dB under the voice. See `premium-bible.md`.
+- References for the next look (the owner, December 24, 2026): "use these for env and 3D and lighting and stuff and use this
+  one for the models and characters". Places and light: four Shorts (two Segment Zero, a gold-rush town, a neon cinema).
+  Characters: our own paper bag and Sentry Shorts, so flat 2D comic cards with ink outlines in a 3D world. That last part
+  is my reading: confirm it with the owner before a film is built on it. Numbers in `histroic-shorts/style.md`, methods
+  in `premium-bible.md`. Methods only, never their characters.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

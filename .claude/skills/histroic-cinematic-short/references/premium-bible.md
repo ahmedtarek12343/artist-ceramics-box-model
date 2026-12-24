@@ -702,3 +702,27 @@ ones that you said are still wrong". What each became:
 - The graphics card has 4 GB and other sessions render on it. When a take dies with `VK_ERROR_DEVICE_LOST`, the card
   is full: the three frames saved before each death are BLACK. Resume from the last frame and scan every frame for
   black before composing (`blender/doom/render_safe.sh` does both, with `black.py`).
+
+## The owner's references for places and for characters (December 24, 2026)
+
+After the Doom Short's full render the owner sent six Shorts: "use these for env and 3D and lighting and stuff and use
+this one for the models and characters". All six were taken apart frame by frame; the numbers are in
+`histroic-shorts/style.md` ("Round two") and each film's own numbers in `out/ref/<id>/style.json`.
+
+* **Places, 3D and light:** vg13G_cCLeI and RJ-2NNzBU-8 (two Segment Zero Shorts: a bus on a bridge at dusk, a snowy
+  shop street), gCGnqixxNIA (a gold-rush town) and aP8I7gClBkw (a cinema in flat neon shapes). What they share, in
+  numbers: a dark base with bright accents (mean lightness 31 to 47 of 100, 18% to 46% of the frame in deep shadow, 5% to
+  10% in highlight), a warm light against a cool world (57% to 74% of the coloured pixels warm outdoors, 12% to 23% blue),
+  red as the accent (about 15%), a vignette (corners 0.57 to 0.96 of the centre), and detail on every surface (edge
+  density 7% to 19%). By eye: wet or snowy ground that mirrors the lamps, lamps that bloom, far things soft and hazed,
+  no empty part of the frame. This agrees with "the Segment Zero Shorts" above and adds the numbers to aim at.
+* **Models and characters:** fdsiVtIq0nE and OOpvjxjAWfc, which are OUR OWN earlier Shorts (the paper bag one, the
+  channel's best, and Superman against the Sentry). Their people are flat 2D comic cards: a black outline round the whole
+  figure (8 to 10 px at 1080 when the figure fills the frame), thinner lines inside (4 to 5 px), two or three flat tones
+  a colour, a drawn face, and a shadow thrown on the 3D ground.
+* **My reading, not yet confirmed by the owner:** the next look is the 2D hero cards (`histroic-hero-cards`) standing in
+  a 3D world built and lit like the four place references. That would set aside the sculpted 3D people of the Doom Short
+  for what comes next. Ask before a film is built on it; a look still on a real set comes first, as always.
+* Methods only: never those creators' characters, designs, lettering or stories.
+* The same day the owner asked for a single frame "in C++" drawn to the style file and put beside a reference frame:
+  `histroic-shorts/stylecpp/` holds those test frames. They are look tests, not part of the film pipeline.
