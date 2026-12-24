@@ -18,6 +18,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 | design the look, a character, a camera move or a set for the Doom Short or anything after it | `.claude/skills/histroic-cinematic-short/references/premium-bible.md` (the owner's newest guide, December 21, 2026: "i want a change"; it beats the older look rules) |
 | build anything in Blender (sets, sky, light, shading, camera, transitions) | `.claude/skills/histroic-cinematic-short/references/blender-production.md` (the owner's guide), then `references/blender-pipeline.md` |
 | add or change a character | `.claude/skills/histroic-hero-cards/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/characters.md` |
+| put a card in a Blender set, or build a scene with cards (from the Spider-Man variants Short on) | `.claude/skills/histroic-cards-in-3d/SKILL.md` (the sheet first, the take, the cut-out, light, rim, moving cards, cards that touch) |
 | reach for a tool (beat check, film styles, number graphics, pixel effects, physics, Blender MCP) | `references/blender-pipeline.md`, section "The seven tools the owner asked us to use" |
 | choose sounds, thumbnails, pacing, or wonder what they liked before | `histroic-shorts/skill/histroic-comic-short/references/lessons.md` (their feedback, video by video) |
 
@@ -327,6 +328,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   flat 2D and is drawn to seem solid (`look.rich`), it turns three-quarter (`pose.turn`), its feet point somewhere, its hair
   blows, and every character gets a sheet (front, three-quarter, the six expressions and more, hands, feet) that the owner
   sees before scenes are built. How: the last section of `.claude/skills/histroic-hero-cards/SKILL.md`.
+- The next Short and the saved method (the owner, December 24, 2026): "in that style let our next video be ... our channel got
+  views on rankings and fights so ig we can make craziest spiderman variants like 3 of them or something and build sets for
+  them", and on the card-in-set gaps I had listed: "also fix those and follow the sheet and things we did with sentry and
+  save all that in a guide or skill to use on next shorts". So: the next Short ranks three Spider-Man variants
+  (`script/spidervariants.json`), a set of its own for each, every variant gets a sheet and a look still first, and every
+  card scene follows `.claude/skills/histroic-cards-in-3d/SKILL.md` (a card moves, is rounded by the set's light, its rim
+  comes from the real back light, cards that touch are one take).
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

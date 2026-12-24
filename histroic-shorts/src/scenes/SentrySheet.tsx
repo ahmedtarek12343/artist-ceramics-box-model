@@ -54,7 +54,7 @@ export const SHOTS: Shot[] = [
   { id: "feet-out", kind: "feet", cape: false },
   { id: "feet-quarter", kind: "feet", cape: false, pose: { turn: Q } },
   { id: "feet-step", kind: "feet", cape: false, pose: { legR: [14, 4], legL: [-8, -12], toeR: 1, toeL: -0.25 } },
-  // the pose for the look still on a Blender set (blender/cards/card_still.py): standing his ground, the wind in his cape
+  // the pose for the look still on a Blender set (the first one; takes for a set are now drawn in CardTake.tsx): standing his ground, the wind in his cape
   { id: "set-pose", kind: "body", pose: { turn: 30, lean: 2, armR: [30, 62], fingR: { c: 1, t: 0 }, armL: [-20, -30], fingL: { c: 0.5, s: 0.2, t: 0.5 }, legR: [14, 2], legL: [-12, -2] }, mood: "angry", wind: 0.45 },
 ];
 

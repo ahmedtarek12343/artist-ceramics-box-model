@@ -1,0 +1,53 @@
+{
+  "title": "The three craziest Spider-Men",
+  "tempo": 1.0,
+  "maxPause": 0.2,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "There's a Spider-Man with no man inside the suit, and he's the craziest one Marvel ever made, but two others come close."
+    },
+    {
+      "speaker": "narrator",
+      "id": "car",
+      "text": "Third is Peter Parkedcar, a living car whose boss is J. Jonah Jalopy."
+    },
+    {
+      "speaker": "narrator",
+      "id": "drive",
+      "text": "When the Spider-Verse went to war, Miles Morales just climbed in and drove him there."
+    },
+    {
+      "speaker": "narrator",
+      "id": "rex",
+      "text": "Second is a T. rex, but he started out as the little flying dinosaur that T. rex was chasing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "meteor",
+      "text": "It had just caught him when a rock full of alien spiders hit them both, so they woke up in each other's bodies."
+    },
+    {
+      "speaker": "narrator",
+      "id": "swing",
+      "text": "Now the bully is the small one, and Spider-Rex swings around on those tiny arms."
+    },
+    {
+      "speaker": "narrator",
+      "id": "fall",
+      "text": "First is the empty suit, where Peter fell into a colony of radioactive spiders on a lab tour and never came out."
+    },
+    {
+      "speaker": "narrator",
+      "id": "swarm",
+      "text": "The spiders did, thousands of them sharing one mind that's sure it's Peter, so they put on a suit and went to fight crime."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "Gwen still believes he's in there, but a car and a T. rex feel more like Peter to me than a suit with no man inside."
+    }
+  ]
+}

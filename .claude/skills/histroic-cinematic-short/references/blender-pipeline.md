@@ -27,25 +27,16 @@ building any Blender scene.
 
 `histroic-shorts/blender/race_test/` holds the working first version (build.py, composite.py, passes.sh).
 
-## A card inside Blender (the look still of December 24, 2026)
+## A card inside Blender (December 24, 2026)
 
 The owner's "2D cards in 3D", then "Yes, set still" on the richer Sentry. The other way round from the method above: the
 card is not laid over Blender's frame, it stands IN the set as a cut-out on an upright plane, so one render holds
-everything and the set's own light, shadows, haze and depth of field fall on the card.
-
-- **The cut-out**: the card's composition takes `pass` ("color": the card on black, no vignette, grain or bloom;
-  "matte": its mask in white, `CineStage matte`). Two stills at `--scale=2`, joined into one RGBA picture cropped to the
-  figure with a 20 pixel margin (`SentrySheet`, frame "set-pose"; the commands are at the top of
-  `histroic-shorts/blender/cards/card_still.py`).
-- **The plane** (`card()` in that file): the figure's height in metres sets the size, its feet stand on a point, it is
-  turned about the vertical to face the camera. A camera that moves round it must have the card turn with it.
-- **Its material**: the drawn colours times the light the set throws on that plane (a white Diffuse through Shader to
-  RGB, so lamp colours and shadows are in it), pressed into a range a drawing can take (`light / (light + KNEE) * GAIN`:
-  a 3200 W spot no longer bleaches the gold suit to cream), plus a cool floor so a night set cannot swallow the card,
-  plus a thin rim on the edges facing the back light. The rim is thinner than the ink outline and well under white: at
-  full width and strength it read as a sticker's white border. Alpha is dithered, shadows on: the card casts its own.
-- **Not built yet**: a moving card (an image sequence on the plane, frame for frame with Blender's camera), more than one
-  card, contact between cards, a rim whose side follows the light instead of a fixed one.
+everything and the set's own light, shadows, haze and depth of field fall on the card. The whole method, with the
+commands, is the skill `.claude/skills/histroic-cards-in-3d/SKILL.md`: read it before a scene with cards is built.
+In short: a take is drawn flat in two passes (`CardTake`, `pass` "color" and "matte"), `scripts/card_cut.py` cuts it out
+and makes its normal map, `blender/cards/cards.py` stands it in the set (`card()`, `rim_from()`). The card takes the
+set's light pressed into a drawing's range, is rounded by its normal map, gets a thin rim from the light that is really
+behind it, plays frame for frame when the take has many frames, and cards that touch are one take.
 
 ## Settings that work (Blender 5.3, RTX 3050 4 GB)
 

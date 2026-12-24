@@ -1,0 +1,8 @@
+{
+  "note": "Numbers the card passes (src/scenes/CardTake.tsx), the cutter (scripts/card_cut.py) and Blender (blender/cards) share.",
+  "size": 1200,
+  "span": 4.4,
+  "centerY": 1.95,
+  "mPerUnit": 0.61,
+  "takes": { "move": 48, "pair": 1 }
+}

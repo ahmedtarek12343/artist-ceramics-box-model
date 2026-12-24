@@ -182,7 +182,7 @@ So a card stays a flat 2D card, drawn so it seems to have volume, and every char
 - A thing the size of a finger gets `inkK` and `boilAmp` on its `shape` (the card's ink and its wobble are as wide as a
   finger, and turn a hand into a jagged lump). A cuff starts above the joint it sits on, so the round end of the limb
   under it does not poke out.
-- **On a Blender set**: `blender/cards/card_still.py` stands a card's cut-out in a set and lights it with the set's
-  lamps; see "A card inside Blender" in `histroic-cinematic-short/references/blender-pipeline.md`.
+- **On a Blender set**: the skill `histroic-cards-in-3d` (the sheet first, then the card as a cut-out that the set
+  lights, rounds and rims, that plays frame for frame, and that touches other cards).
 - Not done yet: the other characters, a palm-side hand, a turn past about 45 degrees (profile is still the separate
   `side` cut), the richer look in profile.

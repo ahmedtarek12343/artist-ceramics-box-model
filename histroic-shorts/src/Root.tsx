@@ -35,6 +35,7 @@ import { ArmsCast, ARMS_FRAMES, SpideyArms } from "./scenes/SpideyArms";
 import { ArmsLook } from "./scenes/ArmsLook";
 import { NewCast } from "./scenes/NewCast";
 import { SentrySheet, SHOTS as SENTRY_SHOTS } from "./scenes/SentrySheet";
+import { CardTake } from "./scenes/CardTake";
 import { SpideySuits, SUITS_TOTAL_FRAMES } from "./scenes/SpideySuits";
 import { BagMan, BAGMAN_TOTAL_FRAMES } from "./scenes/BagMan";
 import { SurviveDoomsday, SURVIVE_TOTAL_FRAMES } from "./scenes/SurviveDoomsday";
@@ -78,6 +79,7 @@ export const Root: React.FC = () => (
     <Composition id="RaceCast2" component={RaceCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="RaceCast3" component={RaceCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="NewCast" component={NewCast} durationInFrames={1} fps={30} width={1080} height={1920} />
+    <Composition id="CardTake" component={CardTake} durationInFrames={48} fps={30} width={1200} height={1200} defaultProps={{}} />
     <Composition id="SentrySheet" component={SentrySheet} durationInFrames={SENTRY_SHOTS.length} fps={30} width={1200} height={1200} />
     <Composition id="SuitsCast2" component={SuitsCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="SuitsCast3" component={SuitsCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />
