@@ -54,9 +54,12 @@ export const SHOTS: Shot[] = [
   { id: "feet-out", kind: "feet", cape: false },
   { id: "feet-quarter", kind: "feet", cape: false, pose: { turn: Q } },
   { id: "feet-step", kind: "feet", cape: false, pose: { legR: [14, 4], legL: [-8, -12], toeR: 1, toeL: -0.25 } },
+  // the pose for the look still on a Blender set (blender/cards/card_still.py): standing his ground, the wind in his cape
+  { id: "set-pose", kind: "body", pose: { turn: 30, lean: 2, armR: [30, 62], fingR: { c: 1, t: 0 }, armL: [-20, -30], fingL: { c: 0.5, s: 0.2, t: 0.5 }, legR: [14, 2], legL: [-12, -2] }, mood: "angry", wind: 0.45 },
 ];
 
-export const SentrySheet: React.FC = () => {
+/** `pass`: "color" = the card alone on black with no lens effects, "matte" = its mask in white; the two make a cut-out for a Blender set. */
+export const SentrySheet: React.FC<{ pass?: "color" | "matte" }> = ({ pass }) => {
   const s = SHOTS[Math.min(SHOTS.length - 1, useCurrentFrame())];
   const who = s.who ?? "sentry2";
   const J = heroJoints(who, s.pose ?? {});
@@ -67,7 +70,7 @@ export const SentrySheet: React.FC = () => {
   const fov = 12;
   const dist = span / 2 / Math.tan((fov * Math.PI) / 360);
   return (
-    <CineStage camera={{ position: [at[0], at[1], dist], lookAt: [at[0], at[1], 0], fov }} sky="#E9EEF6" exposure={1.05} bloom={0.15}>
+    <CineStage camera={{ position: [at[0], at[1], dist], lookAt: [at[0], at[1], 0], fov }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#E9EEF6", exposure: 1.05, bloom: 0.15 })}>
       <hemisphereLight args={["#FFFFFF", "#B8B0C0", 1.3]} />
       <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF4E0" />
       <Hero who={who} shadow={false} glow={0} frame={s.wind ? 7 : undefined} fps={30} blink={0} pose={s.pose} mood={s.mood as never} expr={s.expr as never} wind={s.wind ?? 0} facing={s.facing ?? 1} item={s.cape !== false} />
