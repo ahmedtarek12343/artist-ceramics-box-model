@@ -720,9 +720,10 @@ this one for the models and characters". All six were taken apart frame by frame
   channel's best, and Superman against the Sentry). Their people are flat 2D comic cards: a black outline round the whole
   figure (8 to 10 px at 1080 when the figure fills the frame), thinner lines inside (4 to 5 px), two or three flat tones
   a colour, a drawn face, and a shadow thrown on the 3D ground.
-* **My reading, not yet confirmed by the owner:** the next look is the 2D hero cards (`histroic-hero-cards`) standing in
-  a 3D world built and lit like the four place references. That would set aside the sculpted 3D people of the Doom Short
-  for what comes next. Ask before a film is built on it; a look still on a real set comes first, as always.
+* **Confirmed by the owner the same day** (asked "flat 2D cards in a 3D world, or 3D people?", the answer was "2D cards
+  in 3D"): the next look is the 2D hero cards (`histroic-hero-cards`) standing in a 3D world built and lit like the four
+  place references. The sculpted 3D people of the Doom Short are set aside for what comes next; the body, cloth and
+  contact rules above stay for any 3D figure that is still needed. A look still on a real set comes first, as always.
 * Methods only: never those creators' characters, designs, lettering or stories.
 * The same day the owner asked for a single frame "in C++" drawn to the style file and put beside a reference frame:
   `histroic-shorts/stylecpp/` holds those test frames. They are look tests, not part of the film pipeline.

@@ -315,8 +315,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   Music fits what the film is about and sits about 20 dB under the voice. See `premium-bible.md`.
 - References for the next look (the owner, December 24, 2026): "use these for env and 3D and lighting and stuff and use this
   one for the models and characters". Places and light: four Shorts (two Segment Zero, a gold-rush town, a neon cinema).
-  Characters: our own paper bag and Sentry Shorts, so flat 2D comic cards with ink outlines in a 3D world. That last part
-  is my reading: confirm it with the owner before a film is built on it. Numbers in `histroic-shorts/style.md`, methods
+  Characters: our own paper bag and Sentry Shorts, so flat 2D comic cards with ink outlines in a 3D world. Asked "flat 2D
+  cards in a 3D world, or 3D people?", the owner answered "2D cards in 3D" (same day). So from the next video on the people
+  are the 2D hero cards again (`histroic-hero-cards`), standing in a 3D world built and lit like the four place
+  references; this beats the 3D-people rules above for new videos. A look still on the real set still comes first. Numbers in `histroic-shorts/style.md`, methods
   in `premium-bible.md`. Methods only, never their characters.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
