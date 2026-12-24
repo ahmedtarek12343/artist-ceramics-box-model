@@ -6,13 +6,13 @@ import { drawFace, FaceMood, FaceOpts, life } from "./face";
 import { drawFaceM, jawFit, ManOpts } from "./faceM";
 import { cowlSide, drawFaceSide } from "./faceSide";
 import { brush, drawHeroFront, drawHeroSide, eyeBurn, HeroExpr, HeroFace, maneBack } from "./faceHero";
-import { Figure, FigureCtx, headFit, Look, Pose, solve } from "./Figure";
+import { Figure, FigureCtx, headFit, headYaw, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -107,7 +107,7 @@ const face = (c: FigureCtx, x: X, skin: string, iris: string, lips: string, brow
 const man = (c: FigureCtx, x: X, o: Omit<ManOpts, "blink" | "gaze" | "browLift">, neck?: string): React.ReactNode[] => [
   c.shape(c.H([[-0.105, -0.1], [0.105, -0.1], [0.1, 0.06], [-0.1, 0.06]]), neck ?? o.skin, "m-neck", { smoothing: 1 }),
   c.detail(c.H([[-0.098, 0.0], [0.098, 0.0], [0.1, -0.09], [0.03, -0.06], [-0.06, -0.085]]), mixHex(neck ?? o.skin, "#3A0A28", 0.35), "m-necksh", 0, 1),
-  ...drawFaceM(c, { blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, mood: x.mood, expr: x.expr, talk: x.talk, ...o }),
+  ...drawFaceM(c, { blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, mood: x.mood, expr: x.expr as ManOpts["expr"], talk: x.talk, ...o }),
 ];
 /** A cowl over the whole upper face, down the cheeks to the neck. With holes, the eyes show through. */
 const mask = (c: FigureCtx, color: string, skin: string, holes: boolean): React.ReactNode[] => {
@@ -166,6 +166,29 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
   }
   const q = (a: number, b: number): Pt => [ax + fx[0] * a + fn[0] * b, ay + fx[1] * a + fn[1] * b];
   const up = (t: number): Pt => [ax + d[0] * t, ay + d[1] * t];
+  const ty = isSide(c) ? 0 : k === "legR" ? c.S.toeR : c.S.toeL;
+  if (!isSide(c) && Math.abs(ty) > 0.05) {
+    // the foot turned out (or the whole body turned): the boot shows its length on the side the toe points to
+    const sg = Math.sign(ty);
+    const m = Math.min(1, Math.abs(ty));
+    const r = (a: number, b: number): Pt => [ax + (d[1] * a * sg) + d[0] * b, ay - d[0] * a * sg + d[1] * b];
+    const heel = 0.076 - 0.014 * m;
+    const toe = 0.086 + 0.21 * m;
+    const dip = 0.012 * (1 - m); // a foot that points at the viewer shows its toe lower than its heel
+    const turned: React.ReactNode[] = [
+      c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
+      c.shape([r(-heel, 0.03), r(0.07, 0.034), r(toe * 0.72, 0.004), r(toe, -0.036 - dip), r(toe - 0.004, -0.078 - dip), r(-heel + 0.006, -0.078), r(-heel - 0.01, -0.03)], color, `boot${k}`, { smoothing: 1 }),
+      c.detail([r(-heel, 0.03), r(0.07, 0.034), r(toe * 0.72, 0.004), r(toe, -0.036 - dip), r(toe - 0.004, -0.078 - dip), r(-heel + 0.006, -0.078), r(-heel - 0.01, -0.03)], color, `booto${k}`, 0.012, 1),
+      c.detail([r(0.02, 0.028), r(0.07, 0.032), r(toe * 0.72, 0.002), r(toe - 0.006, -0.038 - dip), r(toe * 0.5, -0.05), r(0.03, -0.01)], shadeOf(color, 0.35), `bootsh${k}`, 0, 1),
+      c.detail([r(-heel - 0.004, -0.054), r(toe, -0.052 - dip), r(toe - 0.004, -0.082 - dip), r(-heel + 0.006, -0.082)], "#1A1420", `sole${k}`, 0, 1),
+      c.detail(ellipse(r(toe * 0.62, -0.022 - dip * 0.5)[0], r(toe * 0.62, -0.022 - dip * 0.5)[1], 0.03 * (0.5 + 0.5 * m), 0.011, 8), mixHex(color, "#FFFFFF", 0.45), `toe${k}`),
+      // the crease where the foot bends, and the seam round the ankle
+      c.stroke([r(toe * 0.36, 0.012), r(toe * 0.44, -0.03)], 0.007, `bcr${k}`, shadeOf(color, 0.5)),
+      c.stroke([r(-0.06, 0.03), r(0, 0.022), r(0.062, 0.032)], 0.007, `bank${k}`, shadeOf(color, 0.5)),
+    ];
+    if (cuff) turned.push(c.detail(seg(up(0.1), up(0.175), 0.088, 0.092), cuff, `cuff${k}`, 0.012, 1));
+    return turned;
+  }
   if (!isSide(c)) {
     // from the front the foot points at the viewer: a rounded toe cap under the shaft, the sole showing at the bottom
     const r = (a: number, b: number): Pt => [ax + d[1] * a + d[0] * b, ay - d[0] * a + d[1] * b];
@@ -503,6 +526,86 @@ const flare = (c: FigureCtx, a: Pt, b: Pt, t0: number, t1: number, r0: number, r
   const at = (t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   return c.detail(seg(at(t0), at(t1), r0, r1), color, key, 0.012, 1);
 };
+/** A streak down the far (right) edge of a limb segment: the cool rim light, or a deep tone just inside it. */
+const edgeStreak = (c: FigureCtx, a: Pt, b: Pt, t0: number, t1: number, off: number, w: number, color: string, key: string): React.ReactNode => {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const L = Math.hypot(dx, dy) || 1;
+  let n: Pt = [-dy / L, dx / L];
+  if (n[0] < 0) n = [-n[0], -n[1]];
+  const at = (t: number): Pt => [a[0] + dx * t + n[0] * off, a[1] + dy * t + n[1] * off];
+  return ln(c, [at(t0), at((t0 + t1) / 2), at(t1)], w, key, color);
+};
+/**
+ * The richer look for a tight suit, front and three-quarter (the owner, December 24, 2026: "more details more depth more
+ * color ... that they seem 3D shading and toon shading and lighting"). On top of `physique` and `limbLight`: a deep tone
+ * inside every shadow, a cool rim light down the far edge of the trunk and each limb, hard lights on the lit shoulder,
+ * chest, knees and boots, the shadows one form throws on the next (the head on the chest, the belt on the hips), and
+ * the seams of the suit. `leg`, `shin`, `arm`, `fore` are the colours of those parts.
+ */
+const depthPass = (c: FigureCtx, torso: string, leg: string, shin: string, arm: string, fore: string, tint = "#5A1438"): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const S = c.S;
+  const deep = (col: string) => mixHex(col, tint, 0.62);
+  const rim = (col: string) => mixHex(col, "#CFE8FF", 0.6);
+  const hot = (col: string) => mixHex(col, "#FFFFFF", 0.62);
+  const out: React.ReactNode[] = [
+    // trunk: the deep tone hugging the far side, the rim light on its very edge, the lit shoulder and chest
+    c.detail([fp(c, 0.97, 0.86), fp(c, 0.985, 0.74), fp(c, 0.97, 0.54), fp(c, 0.96, 0.3), fp(c, 0.97, 0.22), fp(c, 0.78, 0.22), fp(c, 0.74, 0.32), fp(c, 0.8, 0.54), fp(c, 0.84, 0.74)], deep(torso), "dp-core", 0, 2),
+    ln(c, [fp(c, 0.94, 0.84), fp(c, 0.955, 0.72), fp(c, 0.93, 0.54), fp(c, 0.9, 0.34)], 0.012, "dp-rim", rim(torso)),
+    // (no round lights on the chest: on a man they read as breasts) one lit strip down the near side, one along the shoulder
+    c.detail(brush([fp(c, -0.9, 0.8), fp(c, -0.84, 0.62), fp(c, -0.76, 0.44), fp(c, -0.78, 0.28)], (t) => 0.004 + 0.016 * Math.sin(Math.PI * t)), hot(torso), "dp-hot1"),
+    c.detail(brush([fp(c, -0.8, 0.93), fp(c, -0.56, 0.955), fp(c, -0.36, 0.95)], (t) => 0.003 + 0.011 * Math.sin(Math.PI * t)), hot(torso), "dp-hot2"),
+    // the head's shadow on the top of the chest, the pit of each arm, the shadow under the ribs
+    c.detail([fp(c, -0.3, 1.0), fp(c, 0.5, 1.0), fp(c, 0.62, 0.93), fp(c, 0.2, 0.9), fp(c, -0.16, 0.93)], mixHex(torso, tint, 0.4), "dp-neck", 0, 2),
+    c.detail([fp(c, -0.99, 0.8), fp(c, -0.86, 0.79), fp(c, -0.86, 0.62), fp(c, -0.97, 0.6)], mixHex(torso, tint, 0.36), "dp-pitL", 0, 2),
+    ln(c, [fp(c, -0.66, 0.26), fp(c, -0.4, 0.235), fp(c, 0, 0.225), fp(c, 0.4, 0.235), fp(c, 0.66, 0.26)], 0.012, "dp-hipsh", mixHex(torso, tint, 0.5)),
+    // seams: down the sides of the trunk and round the collar
+    ln(c, [fp(c, -0.8, 0.62), fp(c, -0.72, 0.42), fp(c, -0.76, 0.24)], 0.005, "dp-seamL", mixHex(torso, tint, 0.4)),
+    ln(c, [fp(c, -0.34, 1.02), fp(c, 0, 0.975), fp(c, 0.34, 1.02)], 0.008, "dp-collar", mixHex(torso, tint, 0.55)),
+  ];
+  for (const k of ["legL", "legR"] as const) {
+    const G = S[k];
+    out.push(edgeStreak(c, G.hip, G.knee, 0.16, 0.9, 0.062, 0.03, deep(leg), `dp-thd${k}`));
+    out.push(edgeStreak(c, G.hip, G.knee, 0.2, 0.86, 0.084, 0.011, rim(leg), `dp-thr${k}`));
+    out.push(edgeStreak(c, G.knee, G.ankle, 0.22, 0.9, 0.046, 0.011, rim(shin), `dp-shr${k}`));
+    // the knee: a light on the cap and the fold under it
+    out.push(ln(c, [[G.knee[0] - 0.05, G.knee[1] - 0.04], [G.knee[0], G.knee[1] - 0.058], [G.knee[0] + 0.05, G.knee[1] - 0.04]], 0.006, `dp-kneef${k}`, mixHex(leg, tint, 0.5)));
+    // the long muscle of the thigh
+    out.push(ln(c, [[lerp(G.hip[0], G.knee[0], 0.2) + 0.01, lerp(G.hip[1], G.knee[1], 0.2)], [lerp(G.hip[0], G.knee[0], 0.55) + 0.024, lerp(G.hip[1], G.knee[1], 0.55)], [lerp(G.hip[0], G.knee[0], 0.84) + 0.008, lerp(G.hip[1], G.knee[1], 0.84)]], 0.006, `dp-thm${k}`, mixHex(leg, tint, 0.4)));
+  }
+  for (const k of ["armL", "armR"] as const) {
+    const A = S[k];
+    out.push(edgeStreak(c, A.sh, A.el, 0.12, 0.88, 0.05, 0.022, deep(arm), `dp-upd${k}`));
+    out.push(edgeStreak(c, A.sh, A.el, 0.16, 0.84, 0.066, 0.009, rim(arm), `dp-upr${k}`));
+    out.push(edgeStreak(c, A.el, A.ha, 0.1, 0.8, 0.04, 0.008, rim(fore), `dp-for${k}`));
+    // the shoulder cap's light, the line between shoulder and upper arm, the fold of the elbow
+    out.push(ln(c, [[lerp(A.sh[0], A.el[0], 0.3) - 0.06, lerp(A.sh[1], A.el[1], 0.3)], [lerp(A.sh[0], A.el[0], 0.36), lerp(A.sh[1], A.el[1], 0.36) - 0.012], [lerp(A.sh[0], A.el[0], 0.3) + 0.06, lerp(A.sh[1], A.el[1], 0.3)]], 0.006, `dp-delt${k}`, mixHex(arm, tint, 0.45)));
+    out.push(ln(c, [[A.el[0] - 0.04, A.el[1] + 0.006], [A.el[0], A.el[1] - 0.006], [A.el[0] + 0.04, A.el[1] + 0.006]], 0.005, `dp-elb${k}`, mixHex(arm, tint, 0.45)));
+  }
+  return out;
+};
+/** A cape with weight (the richer look): the lining shows inside, folds run from the shoulders to the hem, the hem rolls, the near edge takes the light. */
+const capeRich = (c: FigureCtx, x: X, color: string, wide: number, inner: string): React.ReactNode[] => {
+  const sp = c.S.sp;
+  const bk = -0.26 * Math.sin((c.S.turn * Math.PI) / 180); // as in capeFlow
+  const sw = x.L.sway * 0.035 + bk;
+  const t = x.f * 0.17;
+  const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.03 * a * (1 + 2 * x.wind);
+  const w = wide * (1 + 0.1 * x.wind);
+  const P = (px: number, py: number): Pt => [px, py];
+  const deep = mixHex(inner, "#0A0820", 0.45);
+  const out = capeFlow(c, x, color, wide, inner);
+  for (const s of [-1, 1]) {
+    // two folds a side, from the shoulder down to the hem, and the deep channel between them
+    out.push(ln(c, [sp(s * 0.31, 0.86), P(s * 0.5 * w + sw + wv(3 + s), 0.62), P(s * 0.55 * w + sw + wv(4 + s, 1.3), 0.14)], 0.012, `cr-f1${s}`, s > 0 ? deep : shadeOf(color, 0.45)));
+    out.push(ln(c, [sp(s * 0.33, 0.7), P(s * 0.44 + sw + wv(5 + s), 0.46), P(s * 0.4 + sw + wv(6 + s, 1.2), 0.1)], 0.01, `cr-f2${s}`, s > 0 ? deep : shadeOf(color, 0.45)));
+    out.push(c.detail([P(s * 0.34 + sw, 0.42), P(s * 0.4 + sw + wv(5 + s), 0.3), P(s * 0.37 + sw + wv(6 + s, 1.2), 0.07), P(s * 0.3 + sw, 0.09)], deep, `cr-ch${s}`, 0, 2));
+  }
+  // the rolled hem and the light on the near edge
+  out.push(ln(c, [P(-0.56 * w + sw * 1.5 + wv(6.6, 1.6), 0.13), P(-0.4 + sw + wv(5.6), 0.075), P(-0.2 + sw, 0.11), P(bk, 0.07), P(0.2 + sw, 0.11), P(0.4 + sw + wv(1.6), 0.075), P(0.56 * w + sw * 1.5 + wv(0.9, 1.6), 0.13)], 0.012, "cr-hem", mixHex(color, "#FFFFFF", 0.22)));
+  return out;
+};
 /** The cape coming over both shoulders into the collar (front view). */
 const capeYoke = (c: FigureCtx, color: string, dark: string): React.ReactNode[] => {
   const sp = c.S.sp;
@@ -556,15 +659,16 @@ const burnK = (glow: number) => Math.max(0, Math.min(1, (glow - 0.7) / 0.3));
 /** A cape seen from the front that lives: the hem rolls, the edges breathe, the wind opens it. */
 const capeFlow = (c: FigureCtx, x: X, color: string, wide: number, inner: string): React.ReactNode[] => {
   const sp = c.S.sp;
-  const sw = x.L.sway * 0.035;
+  const bk = -0.26 * Math.sin((c.S.turn * Math.PI) / 180); // turned, the cape hangs behind him: toward -x
+  const sw = x.L.sway * 0.035 + bk;
   const t = x.f * 0.17;
   const wv = (ph: number, a = 1) => Math.sin(t + ph) * 0.03 * a * (1 + 2 * x.wind);
   const w = wide * (1 + 0.1 * x.wind);
   const dark = shadeOf(color);
   return [
-    c.shape([sp(-0.34, 0.98), sp(0.34, 0.98), [0.6 * w + sw + wv(0), 0.5], [0.68 * w + sw * 1.5 + wv(0.9, 1.6), 0.07 + wv(2, 0.6)], [0.48 + sw + wv(1.6), 0.0 + wv(2.6, 0.8)], [0.26 + sw, 0.05 + wv(3.3, 0.8)], [0, 0.0 + wv(4.1, 0.8)], [-0.26 + sw, 0.05 + wv(4.9, 0.8)], [-0.48 + sw + wv(5.6), 0.0 + wv(5.9, 0.8)], [-0.68 * w + sw * 1.5 + wv(6.6, 1.6), 0.07 + wv(7, 0.6)], [-0.6 * w + sw + wv(7.4), 0.5]], color, "cape", { smoothing: 2 }),
-    c.detail([sp(0.2, 0.9), [0.58 * w + sw + wv(0), 0.5], [0.66 * w + sw * 1.5 + wv(0.9, 1.6), 0.09 + wv(2, 0.6)], [0.4 + sw + wv(1.6), 0.04], [0.42, 0.5]], dark, "capesh", 0, 2),
-    c.detail([sp(-0.26, 0.3), sp(0.26, 0.3), [0.4 + sw, 0.3], [0.34 + sw, 0.045], [0, 0.1], [-0.34 + sw, 0.045], [-0.4 + sw, 0.3]], inner, "capein", 0, 2),
+    c.shape([sp(-0.34, 0.98), sp(0.34, 0.98), [0.6 * w + sw + wv(0), 0.5], [0.68 * w + sw * 1.5 + wv(0.9, 1.6), 0.07 + wv(2, 0.6)], [0.48 + sw + wv(1.6), 0.0 + wv(2.6, 0.8)], [0.26 + sw, 0.05 + wv(3.3, 0.8)], [bk, 0.0 + wv(4.1, 0.8)], [-0.26 + sw, 0.05 + wv(4.9, 0.8)], [-0.48 + sw + wv(5.6), 0.0 + wv(5.9, 0.8)], [-0.68 * w + sw * 1.5 + wv(6.6, 1.6), 0.07 + wv(7, 0.6)], [-0.6 * w + sw + wv(7.4), 0.5]], color, "cape", { smoothing: 2 }),
+    c.detail([sp(0.2, 0.9), [0.58 * w + sw + wv(0), 0.5], [0.66 * w + sw * 1.5 + wv(0.9, 1.6), 0.09 + wv(2, 0.6)], [0.4 + sw + wv(1.6), 0.04], [0.42 + bk, 0.5]], dark, "capesh", 0, 2),
+    c.detail([sp(-0.26, 0.3), sp(0.26, 0.3), [0.4 + sw, 0.3], [0.34 + sw, 0.045], [bk, 0.1], [-0.34 + sw, 0.045], [-0.4 + sw, 0.3]], inner, "capein", 0, 2),
     ln(c, [sp(-0.3, 0.9), [-0.5 * w + sw + wv(7), 0.5], [-0.56 * w + sw + wv(6.2, 1.4), 0.12]], 0.012, "capef1", dark),
     ln(c, [sp(-0.33, 0.8), [-0.42 + sw + wv(5.2), 0.42], [-0.4 + sw + wv(5.6, 1.2), 0.1]], 0.009, "capef2", dark),
     c.detail(brush([sp(-0.335, 0.95), [-0.585 * w + sw + wv(7.4), 0.5], [-0.655 * w + sw * 1.5 + wv(6.6, 1.6), 0.1]], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
@@ -2230,6 +2334,61 @@ const DEFS: Record<HeroWho, Def> = {
       last: (c) => [flare(c, c.S.armR.el, c.S.armR.ha, 0.02, 0.26, 0.1, 0.08, "#3A64D8", "gcR")],
     },
   },
+  // The Sentry in the richer look (the owner, December 24, 2026): the same man and suit as `sentry`, with a deep tone and
+  // a cool rim light on every form, hard lights, drawn hands, seams and trims, a cape with weight, hair that blows.
+  // He can be turned (`pose.turn` 30 = three-quarter); mirror with `facing`.
+  sentry2: {
+    h: 1.07,
+    arms: [14, 14],
+    stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: "#F4C22E", arm: "#F4C22E", fore: "#2448B0", hand: "#2448B0", leg: "#F4C22E", shin: "#2448B0", foot: "#2448B0", skin: "#F0C09A", hair: "#F0C09A", hairStyle: "bald", build: 1.15, shade: "#8A2A20", rich: true, ...HEAD_FIT },
+    gc: "#FFE27A",
+    under: (c, x) => [...(x.item ? capeRich(c, x, "#2448B0", 1.08, "#121E58") : []), ...maneBack(c, SENTRY_FACE.hairColor, SENTRY_FACE.hairDark!, x.L.sway, x.wind, x.f)],
+    over: (c) => {
+      const sp = c.S.sp;
+      const b = sp(0, 0.14);
+      const S = c.S;
+      const GOLD = "#F4C22E";
+      const BLUE = "#2448B0";
+      const trim = "#6E94F2";
+      const out: React.ReactNode[] = [
+        ...physique(c, GOLD, "#7A2A14"),
+        ...limbLight(c, GOLD, BLUE, GOLD, BLUE),
+        ...depthPass(c, GOLD, GOLD, BLUE, GOLD, BLUE, "#6A1E2A"),
+        ...boots(c, BLUE),
+      ];
+      for (const k of ["legL", "legR"] as const) {
+        // the boot's flared top: a lighter band, a notch at the front, a seam down the shin
+        out.push(flare(c, S[k].knee, S[k].ankle, -0.07, 0.16, 0.132, 0.105, "#3A64D8", `bc${k}`));
+        out.push(c.detail(seg([lerp(S[k].knee[0], S[k].ankle[0], -0.065), lerp(S[k].knee[1], S[k].ankle[1], -0.065)], [lerp(S[k].knee[0], S[k].ankle[0], -0.02), lerp(S[k].knee[1], S[k].ankle[1], -0.02)], 0.126, 0.122), trim, `bt${k}`));
+        out.push(ln(c, [[lerp(S[k].knee[0], S[k].ankle[0], 0.2), lerp(S[k].knee[1], S[k].ankle[1], 0.2)], [lerp(S[k].knee[0], S[k].ankle[0], 0.78), lerp(S[k].knee[1], S[k].ankle[1], 0.78)]], 0.005, `bseam${k}`, "#16286A"));
+      }
+      for (const k of ["armL", "armR"] as const) {
+        // the gauntlet: a flared cuff with a lighter rim and a seam
+        out.push(flare(c, S[k].el, S[k].ha, -0.09, 0.26, 0.108, 0.082, "#3A64D8", `gc${k}`));
+        out.push(c.detail(seg([lerp(S[k].el[0], S[k].ha[0], -0.08), lerp(S[k].el[1], S[k].ha[1], -0.08)], [lerp(S[k].el[0], S[k].ha[0], -0.03), lerp(S[k].el[1], S[k].ha[1], -0.03)], 0.102, 0.099), trim, `gt${k}`));
+        out.push(ln(c, [[lerp(S[k].el[0], S[k].ha[0], 0.3), lerp(S[k].el[1], S[k].ha[1], 0.3)], [lerp(S[k].el[0], S[k].ha[0], 0.92), lerp(S[k].el[1], S[k].ha[1], 0.92)]], 0.005, `gseam${k}`, "#16286A"));
+      }
+      out.push(
+        // the belt: two tones, a lit top edge, the buckle with its own light
+        c.detail([sp(-0.195, 0.21), sp(0.195, 0.21), sp(0.19, 0.08), sp(-0.19, 0.08)], BLUE, "belt", 0.012, 1),
+        c.detail([sp(0.1, 0.205), sp(0.193, 0.205), sp(0.188, 0.085), sp(0.1, 0.085)], "#1A3484", "beltsh", 0, 1),
+        c.detail([sp(0.15, 0.2), sp(0.192, 0.2), sp(0.187, 0.09), sp(0.15, 0.09)], "#101E5A", "beltdeep", 0, 1),
+        ln(c, [sp(-0.185, 0.195), sp(-0.09, 0.2), sp(0.0, 0.2)], 0.008, "belthi", trim),
+        c.detail(ellipse(b[0], b[1], 0.092, 0.092, 18), "#F5E08A", "buckle", 0.014),
+        c.detail(ellipse(b[0], b[1], 0.07, 0.07, 16), GOLD, "buckle2", 0.006),
+        c.detail(ellipse(b[0] + 0.02, b[1] - 0.02, 0.05, 0.05, 12), "#D89A1E", "buckle3"),
+        c.detail(brush(S_PATH, sWide, 2).map(([x, y]) => [b[0] + x * 0.062, b[1] + (y - 0.1) * 0.062] as Pt), BLUE, "buckleS"),
+        c.detail(ellipse(b[0] - 0.045, b[1] + 0.045, 0.016, 0.011, 8), "#FFFFFF", "bucklehi"),
+        ...capeYoke(c, BLUE, "#1A3484"),
+        // the cape's clasps on the collar bones
+        c.detail(ellipse(sp(-0.19, 0.985)[0], sp(-0.19, 0.985)[1], 0.03, 0.03, 10), "#F5E08A", "claspL", 0.01),
+        c.detail(ellipse(sp(0.19, 0.985)[0], sp(0.19, 0.985)[1], 0.03, 0.03, 10), "#D89A1E", "claspR", 0.01),
+      );
+      return out;
+    },
+    top: (c, x) => [...drawHeroFront(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), rich: true }), ...eyeBurn(c, burnK(x.glow), "#FFC81E", "#FFFFFF", x.f, false)],
+  },
   // Ares, god of war: black armour with a skull on the chest, bare arms, bracers, a crested helmet.
   ares: {
     h: 1.1,
@@ -3551,6 +3710,9 @@ const DEFS: Record<HeroWho, Def> = {
   },
 };
 
+// in profile the richer Sentry wears the first one's side cut until his own is drawn
+DEFS.sentry2.side = DEFS.sentry.side;
+
 /** Front-view foot length under the ankle: just under the boot sole, so the rig's own foot never shows below it. */
 const TOE_FRONT = 0.02;
 /** Thighs that line up with the waist (front view), not wider than the hips. */
@@ -3625,12 +3787,15 @@ export const heroJoints = (who: HeroWho, pose: Partial<Pose>) => {
   const D = DEFS[who];
   const h = D.h ?? 1;
   const b = D.look.build ?? 1;
-  const S = solve({ view: 0, legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...pose, shoulders: 0.78 + 0.22 * ((b - 0.7) / 0.3) });
+  const S = solve({ view: 0, legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...pose, build: b, shoulders: 0.78 + 0.22 * ((b - 0.7) / 0.3) });
   const m = (q: Pt): Pt => [q[0] * h, q[1] * h];
   const arm = (A: typeof S.armR) => ({ sh: m(A.sh), el: m(A.el), ha: m(A.ha), tip: m(A.tip) });
   const leg = (G: typeof S.legR) => ({ hip: m(G.hip), knee: m(G.knee), ankle: m(G.ankle), toe: m(G.toe) });
   const hd = ((-S.lean - (pose.head ?? 0)) * Math.PI) / 180;
   const { hs, lift } = headFit(D.look);
-  const head = (hx: number, hy: number): Pt => m([S.neck[0] + hs * (hx * Math.cos(hd) - (hy + lift) * Math.sin(hd)), S.neck[1] + hs * (hx * Math.sin(hd) + (hy + lift) * Math.cos(hd))]);
+  const head = (hx0: number, hy: number): Pt => {
+    const hx = headYaw([hx0, hy], S.headTurn)[0];
+    return m([S.neck[0] + hs * (hx * Math.cos(hd) - (hy + lift) * Math.sin(hd)), S.neck[1] + hs * (hx * Math.sin(hd) + (hy + lift) * Math.cos(hd))]);
+  };
   return { h, armR: arm(S.armR), armL: arm(S.armL), legR: leg(S.legR), legL: leg(S.legL), neck: m(S.neck), hip: m(S.hip), chest: m(S.sp(S.view > 0.5 ? 0.06 : 0, 0.7)), head };
 };

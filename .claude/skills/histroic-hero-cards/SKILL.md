@@ -142,3 +142,45 @@ expressions frequently as the video requires with appropriate ones".
   expr?], ...])` from the cue frames (shock = wide, effort = angry + grit, relief = smirk + grin, fear = sad + pain).
   A custom head (the Lizard) must read every mood and expr the scene uses.
 - `look.noArmR` drops the right arm (Curt Connors); the costume draws the pinned sleeve.
+
+## Owner's note (December 24, 2026): the richer card, and a character sheet for every character
+
+With our own Sentry card as the picture: "our models i want them to look like this like that 2D but more details more
+depth more color ... that they seem 3D shading and toon shading and lighting and everything more deatils on the hands
+the feet directions and stuff the movement of their hair", "Create the character sheet, front and three-quarter. Makes 6
+expressions: neutral, happy, angry, scared, sad, suspicious. and more expressions and for their mouth and nose and
+everything i want them rich in reactions and movements".
+
+So a card stays a flat 2D card, drawn so it seems to have volume, and every character gets a sheet before scenes are built.
+`sentry2` is the first one (the old `sentry` is untouched, so the Sentry Short still renders the same).
+
+- **`look.rich: true`** turns the richer look on for a card. What it gives:
+  - Body (`depthPass` in `Hero.tsx`, after `physique` and `limbLight`): a deep tone inside every shadow, a cool rim light
+    down the far edge of the trunk and every limb, a lit strip down the near side, the shadow one form throws on the next
+    (head on chest, belt on hips), seams. No round lights on a man's chest: they read as breasts.
+  - Face (`rich` in the `HeroFace` options): a core shadow and a cool rim on the far side, lights on brow, cheek, nose and
+    lip, the lid's shadow on the eye, an iris with a dark ring and two lights, nostrils that flare.
+  - Hands: fingers with a fine steady outline, a line between each two, a light on each knuckle, seams on the back.
+  - Cape (`capeRich`): folds from the shoulders to the hem, the dark channel between them, a rolled hem.
+  - Hair: a lock each side of the parting and more strands, light on the lit side, deep in the shadow.
+- **Three-quarter**: `pose={{ turn: 38 }}` turns the body and head toward +x (`yawX` / `headYaw` in `Figure.tsx` slide every
+  point round a rounded form; the far side is squeezed, the nose and mouth stand out). Mirror with `facing={-1}`.
+  `headTurn` turns the head on its own. A cape hangs behind a turned body.
+- **Feet point somewhere**: `pose.toeR` / `toeL`, 0 = at the viewer, 1 = to +x, -1 = to -x (`bootOf` draws the boot's
+  length on that side). A turned body turns its feet with it. A stance gives a default (`toeR: 0.45, toeL: -0.45`).
+- **Expressions** (`expr`): `happy`, `scared`, `suspicious`, `disgust`, `ooh`, on top of `shout`, `grit`, `grin`, `pain`,
+  `laugh` and the five moods. The six the owner named: neutral (no mood), `expr="happy"`, `mood="angry"`,
+  `expr="scared"`, `mood="sad"`, `expr="suspicious"`. Each one moves the brows (one each side when the face is
+  lopsided), the lids, the iris, the nose and the mouth together; none is a mouth swapped under the same eyes.
+- **Hair moves**: `wind` (0 to 1) on `Hero` streams the lower half of a mane off toward -x and lifts it, with a ripple
+  from the frame; `sway` still moves the ends. The lock on the far side is held by the head and only lifts.
+- **The sheet**: `SentrySheet` (`src/scenes/SentrySheet.tsx`) is one drawing per frame from the list `SHOTS`;
+  `scripts/sheet.py` lays them out with labels as two pictures, body and faces:
+  `npx remotion render src/index.ts SentrySheet out/sheet/fr --sequence --image-format=png` then
+  `python scripts/sheet.py out/sheet/fr out/sheet/<name>.png`. A new character's sheet has: the body front and
+  three-quarter (and one acting pose), the six expressions, six more, the same six turned, hands, feet, hair in wind.
+- A thing the size of a finger gets `inkK` and `boilAmp` on its `shape` (the card's ink and its wobble are as wide as a
+  finger, and turn a hand into a jagged lump). A cuff starts above the joint it sits on, so the round end of the limb
+  under it does not poke out.
+- Not done yet: the other characters, a palm-side hand, a turn past about 45 degrees (profile is still the separate
+  `side` cut), the richer look in profile.

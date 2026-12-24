@@ -320,6 +320,13 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   are the 2D hero cards again (`histroic-hero-cards`), standing in a 3D world built and lit like the four place
   references; this beats the 3D-people rules above for new videos. A look still on the real set still comes first. Numbers in `histroic-shorts/style.md`, methods
   in `premium-bible.md`. Methods only, never their characters.
+- The richer card (the owner, December 24, 2026, with our Sentry card as the picture): "like that 2D but more details more
+  depth more color ... that they seem 3D shading and toon shading and lighting", "more deatils on the hands the feet
+  directions", "the movement of their hair", "Create the character sheet, front and three-quarter. Makes 6 expressions:
+  neutral, happy, angry, scared, sad, suspicious. and more expressions", "rich in reactions and movements". So a card stays
+  flat 2D and is drawn to seem solid (`look.rich`), it turns three-quarter (`pose.turn`), its feet point somewhere, its hair
+  blows, and every character gets a sheet (front, three-quarter, the six expressions and more, hands, feet) that the owner
+  sees before scenes are built. How: the last section of `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

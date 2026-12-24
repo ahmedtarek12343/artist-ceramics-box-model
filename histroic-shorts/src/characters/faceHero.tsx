@@ -12,8 +12,9 @@ import { FigureCtx } from "./Figure";
 
 export type HeroHair = "super" | "mane" | "spike" | "slick" | "none";
 /** Acting on top of the mood: a mouth (and the brows that go with it). */
-export type HeroExpr = "shout" | "grit" | "grin" | "pain" | "laugh";
-const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood => (e === "shout" || e === "grit" ? "angry" : e === "grin" || e === "laugh" ? "smirk" : e === "pain" ? "sad" : m);
+export type HeroExpr = "shout" | "grit" | "grin" | "pain" | "laugh" | "happy" | "scared" | "suspicious" | "disgust" | "ooh";
+const exprMood = (e: HeroExpr | undefined, m: FaceMood): FaceMood =>
+  e === "shout" || e === "grit" || e === "disgust" ? "angry" : e === "grin" || e === "laugh" ? "smirk" : e === "pain" ? "sad" : e === "scared" || e === "ooh" ? "wide" : e === "happy" || e === "suspicious" ? "neutral" : m;
 export type HeroFace = {
   skin: string;
   iris: string;
@@ -53,6 +54,9 @@ export type HeroFace = {
   beard?: string;
   /** "slick" hair: how far the side locks fall, 1 = to the shoulders, 0.45 = to the jaw. */
   locks?: number;
+  /** The richer look (December 24, 2026): a second shadow tone, a cool rim light, lights on the skin, eyes with a lid
+   *  shadow and two lights, nostrils, locks of hair that move and blow in the wind (`swing`). */
+  rich?: boolean;
 };
 
 const INK = "#14101A";
@@ -124,17 +128,38 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   out.push(c.detail(H([[0.094, 0.17], [0.1, 0.11], [0.074, 0.062], [0.058, 0.1], [0.07, 0.14]]), sh(0.3), "h-hollow", 0, 1));
   out.push(c.detail(H([[-0.15, 0.185], [-0.112, 0.135], [-0.132, 0.085]]), sh(0.1), "h-hollowL", 0, 1));
 
+  // --- the richer look: a deeper tone inside the shadow side, a cool rim light on its edge, lights on the lit side
+  const rich = !!o.rich;
+  const lt = (k: number) => mixHex(skin, "#FFF6EA", k);
+  if (rich) {
+    out.push(c.detail(H([[0.13, 0.44], [0.162, 0.39], [0.169, 0.32], [0.166, 0.24], [0.153 + jw * 0.6, 0.16], [0.133 + jw, 0.086], [0.108 + jw, 0.048], [0.122, 0.1], [0.142, 0.17], [0.151, 0.25], [0.152, 0.33], [0.14, 0.4]]), sh(0.36), "h-core", 0, 1));
+    out.push(line([[0.157, 0.385], [0.1645, 0.3], [0.161, 0.22], [0.149 + jw * 0.6, 0.152], [0.129 + jw, 0.088]], 0.008, "h-rim", mixHex(skin, "#BFE0FF", 0.62)));
+    out.push(c.detail(H(ellipse(-0.1, 0.168, 0.044, 0.026, 14)), mixHex(skin, "#F0705E", 0.1), "h-blush", 0, 0));
+    out.push(c.detail(H([[-0.152, 0.225], [-0.132, 0.252], [-0.104, 0.226], [-0.13, 0.204]]), lt(0.45), "h-cheekhi", 0, 2));
+    out.push(c.detail(H([[-0.128, 0.385], [-0.09, 0.43], [-0.03, 0.444], [-0.062, 0.408], [-0.108, 0.362]]), lt(0.4), "h-browhi", 0, 2));
+    out.push(c.detail(H(ellipse(-0.012, 0.032, 0.024, 0.012, 10)), lt(0.42), "h-chinhi", 0, 0));
+  }
+
   // --- brows and eyes
   const BROW: Record<FaceMood, [number, number]> = { neutral: [-0.006, 0], angry: [-0.024, 0.006], smirk: [-0.008, 0.002], wide: [0.018, 0.016], sad: [0.016, -0.012] };
   const open = (expr === "pain" ? 0.42 : mood === "wide" ? 1.2 : mood === "angry" ? 0.68 : mood === "smirk" ? 0.8 : 0.86) * (1 - 0.93 * blink);
   const ey0 = 0.258;
+  // a suspicious face looks out of the corner of its eyes
+  const gz: [number, number] = expr === "suspicious" ? [1.7, -0.3] : gaze;
   for (const s of [-1, 1]) {
     let [bi, bo] = BROW[mood];
     if (mood === "smirk" && s > 0) [bi, bo] = [0.008, 0.014];
     if (expr === "laugh") [bi, bo] = [0.014, 0.008];
+    if (expr === "happy") [bi, bo] = [0.012, 0.014];
+    if (expr === "scared") [bi, bo] = [0.036, -0.008];
+    if (expr === "suspicious") [bi, bo] = s < 0 ? [-0.024, -0.006] : [0.012, 0.028];
+    if (expr === "disgust") [bi, bo] = s < 0 ? [-0.028, 0.002] : [-0.014, 0.014];
+    if (expr === "ooh") [bi, bo] = [0.022, 0.018];
     bi += browLift * 0.01;
     bo += browLift * 0.008;
-    const E = (pts: Pt[]) => H(mx(s, pts.map(([x, y]) => [x, ey0 + (y - ey0) * open] as Pt)));
+    // how far this eye is open: a lopsided face narrows one eye more than the other
+    const op = open * (expr === "suspicious" ? (s < 0 ? 0.5 : 0.8) : expr === "happy" ? 0.9 : expr === "scared" ? 1.1 : expr === "disgust" ? (s < 0 ? 0.6 : 0.78) : 1);
+    const E = (pts: Pt[]) => H(mx(s, pts.map(([x, y]) => [x, ey0 + (y - ey0) * op] as Pt)));
     out.push(c.detail(H(mx(s, [[0.024, 0.296 + bi], [0.14, 0.304 + bo], [0.15, 0.268], [0.126, 0.24], [0.06, 0.234], [0.028, 0.25]])), sh(s > 0 ? 0.3 : 0.2), `h-sock${s}`, 0, 1));
     if (expr === "laugh") {
       // laughing: the eyes squeeze shut into arches, the cheeks push up under them
@@ -145,23 +170,41 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
       continue;
     }
     out.push(c.detail(E([[0.038, 0.253], [0.056, 0.272], [0.09, 0.281], [0.119, 0.275], [0.136, 0.26], [0.114, 0.243], [0.08, 0.2375], [0.053, 0.242]]), o.sclera ?? "#F6F1EA", `h-white${s}`, 0, 1));
+    // the upper lid's shadow across the top of the eyeball
+    if (rich && !o.sclera) out.push(c.detail(E([[0.04, 0.254], [0.056, 0.272], [0.09, 0.281], [0.119, 0.275], [0.135, 0.26], [0.118, 0.265], [0.09, 0.27], [0.058, 0.262]]), "#C4C8DE", `h-lidsh${s}`, 0, 1));
     if (blink < 0.75) {
-      const ix = s * 0.086 + gaze[0] * 0.013;
-      const iy = ey0 + 0.002 * open + gaze[1] * 0.004;
-      const r = Math.min(0.0195, 0.0215 * open);
-      out.push(c.detail(H(ellipse(ix, iy, 0.0195, r, 14)), mixHex(o.iris, "#101020", 0.45), `h-irisA${s}`));
-      out.push(c.detail(H(ellipse(ix, iy - r * 0.08, 0.0158, r * 0.8, 12)), o.iris, `h-iris${s}`));
-      out.push(c.detail(H(ellipse(ix, iy, 0.0082, Math.min(r * 0.85, 0.0082), 8)), INK, `h-pupil${s}`));
+      const ik = expr === "scared" ? 0.78 : 1; // fear: small irises, white all round them
+      const ix = s * 0.086 + gz[0] * 0.013;
+      const iy = ey0 + 0.002 * op + gz[1] * 0.004;
+      const r = Math.min(0.0195, 0.0215 * op) * ik;
+      out.push(c.detail(H(ellipse(ix, iy, 0.0195 * ik, r, 14)), mixHex(o.iris, "#101020", 0.45), `h-irisA${s}`));
+      out.push(c.detail(H(ellipse(ix, iy - r * 0.08, 0.0158 * ik, r * 0.8, 12)), o.iris, `h-iris${s}`));
+      if (rich) out.push(c.detail(H(ellipse(ix, iy - r * 0.4, 0.0118 * ik, r * 0.36, 10)), mixHex(o.iris, "#FFFFFF", 0.45), `h-irisL${s}`));
+      out.push(c.detail(H(ellipse(ix, iy, 0.0082 * ik, Math.min(r * 0.85, 0.0082 * ik), 8)), INK, `h-pupil${s}`));
       out.push(c.detail(H(ellipse(ix - 0.007, iy + r * 0.42, 0.0048, 0.0048, 6)), "#FFFFFF", `h-glint${s}`));
+      if (rich) out.push(c.detail(H(ellipse(ix + 0.0075, iy - r * 0.5, 0.0026, 0.0026, 6)), "#FFFFFF", `h-glintB${s}`));
     }
     // the upper lid: one heavy line, flicking out past the corner; a thin lower lid on the outer half
     out.push(c.detail(E(brush([[0.03, 0.247], [0.052, 0.271], [0.09, 0.283], [0.122, 0.277], [0.146, 0.262]], (t) => 0.006 + 0.012 * Math.sin(Math.PI * Math.min(1, t * 1.25)) ** 0.8)), INK, `h-lid${s}`));
-    out.push(c.detail(E(brush([[0.066, 0.2385], [0.096, 0.238], [0.126, 0.249]], 0.006)), sh(0.62), `h-low${s}`));
+    if (expr === "happy") {
+      // a real smile reaches the eyes: the cheek pushes the lower lid up into an arch
+      out.push(line(mx(s, [[0.05, 0.238], [0.09, 0.249], [0.134, 0.24]]), 0.008, `h-low${s}`, sh(0.66)));
+      out.push(line(mx(s, [[0.058, 0.222], [0.096, 0.216], [0.136, 0.226]]), 0.005, `h-cheekup${s}`, sh(0.42)));
+    } else out.push(c.detail(E(brush([[0.066, 0.2385], [0.096, 0.238], [0.126, 0.249]], 0.006)), sh(0.62), `h-low${s}`));
     if (mood !== "angry") out.push(line(mx(s, [[0.05, 0.288 + bi * 0.5], [0.09, 0.297 + (bi + bo) * 0.25], [0.132, 0.288 + bo * 0.5]]), 0.005, `h-crease${s}`, sh(0.5)));
     const mid = (bi + bo) / 2;
     out.push(c.detail(H(mx(s, [[0.018, 0.29 + bi], [0.032, 0.317 + bi], [0.086, 0.329 + mid], [0.132, 0.321 + bo], [0.162, 0.298 + bo], [0.128, 0.307 + bo], [0.086, 0.31 + mid], [0.044, 0.296 + bi]])), o.brow, `h-brow${s}`, 0.005, 1));
+    if (rich) out.push(line(mx(s, [[0.04, 0.312 + bi], [0.086, 0.322 + mid], [0.128, 0.315 + bo]]), 0.004, `h-browhi${s}`, mixHex(o.brow, "#FFFFFF", 0.35)));
   }
-  if (mood === "angry" || mood === "neutral") for (const s of [-1, 1]) out.push(line([[s * 0.012, 0.31], [s * 0.009, 0.284]], 0.006, `h-frown${s}`, sh(0.6)));
+  if ((mood === "angry" || mood === "neutral") && expr !== "happy") for (const s of [-1, 1]) out.push(line([[s * 0.012, 0.31], [s * 0.009, 0.284]], 0.006, `h-frown${s}`, sh(0.6)));
+  // fear knits the brows up in the middle; disgust wrinkles the top of the nose
+  if (expr === "scared") {
+    for (const s of [-1, 1]) out.push(line([[s * 0.01, 0.334], [s * 0.014, 0.312]], 0.006, `h-knit${s}`, sh(0.6)));
+    for (const [i, y] of [0.372, 0.398].entries()) out.push(line([[-0.07, y - 0.008], [-0.03, y + 0.004], [0, y], [0.03, y + 0.004], [0.07, y - 0.008]], 0.005, `h-worry${i}`, sh(0.45)));
+    out.push(c.detail(H([[-0.132, 0.4], [-0.119, 0.366], [-0.128, 0.348], [-0.141, 0.352], [-0.146, 0.368]]), "#BFE6FF", "h-sweat", 0.005, 1));
+    out.push(c.detail(H(ellipse(-0.136, 0.362, 0.004, 0.006, 6)), "#FFFFFF", "h-sweathi"));
+  }
+  if (expr === "disgust") for (const [i, y] of [0.282, 0.266].entries()) out.push(line([[-0.02, y + 0.006], [0, y], [0.02, y + 0.006]], 0.005, `h-wrinkle${i}`, sh(0.6)));
 
   if (o.shades) {
     out.push(c.detail(H([[-0.158, 0.3], [-0.02, 0.296], [0, 0.284], [0.02, 0.296], [0.158, 0.3], [0.15, 0.25], [0.122, 0.226], [0.05, 0.226], [0.022, 0.252], [0, 0.262], [-0.022, 0.252], [-0.05, 0.226], [-0.122, 0.226], [-0.15, 0.25]]), o.shades, "h-shades", 0.01, 1));
@@ -171,7 +214,16 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   // --- nose: a shadow down its far side, the tip and one wing in line
   out.push(c.detail(H([[0.012, 0.29], [0.02, 0.22], [0.034, 0.178], [0.046, 0.16], [0.03, 0.146], [0.006, 0.15], [0.012, 0.19], [0.004, 0.24]]), sh(0.26), "h-nosesh", 0, 1));
   out.push(c.detail(H([[-0.026, 0.143], [0.03, 0.143], [0.018, 0.126], [-0.014, 0.126]]), sh(0.26), "h-undernose", 0, 1));
-  out.push(line([[-0.034, 0.163], [-0.03, 0.148], [-0.012, 0.146], [0, 0.139], [0.014, 0.146], [0.032, 0.148], [0.038, 0.164]], 0.009, "h-nose"));
+  // the nostrils flare when he shouts, is afraid or angry; disgust pulls one wing up
+  const nf = expr === "shout" || expr === "scared" || expr === "grit" ? 1 : mood === "angry" ? 0.6 : 0;
+  const nu = expr === "disgust" ? 0.008 : 0;
+  out.push(line([[-0.034 - nf * 0.006, 0.163], [-0.03 - nf * 0.006, 0.148], [-0.012, 0.146], [0, 0.139], [0.014, 0.146 + nu * 0.5], [0.032 + nf * 0.006, 0.148 + nu], [0.038 + nf * 0.006, 0.164 + nu]], 0.009, "h-nose"));
+  if (rich) {
+    for (const s of [-1, 1]) out.push(c.detail(H(ellipse(s * (0.017 + nf * 0.003), 0.1475 + (s > 0 ? nu * 0.6 : 0), 0.008 + nf * 0.002, 0.0042 + nf * 0.0015, 8)), sh(0.72), `h-nostril${s}`));
+    out.push(c.detail(H(ellipse(-0.007, 0.162, 0.009, 0.0065, 8)), lt(0.6), "h-nosehi"));
+    out.push(line([[-0.006, 0.272], [-0.008, 0.2]], 0.005, "h-bridgehi", lt(0.5)));
+    if (expr === "disgust") out.push(line([[0.03, 0.2], [0.044, 0.182], [0.046, 0.166]], 0.006, "h-nosefold", sh(0.6)));
+  }
   out.push(line([[-0.012, 0.275], [-0.016, 0.21]], 0.005, "h-bridge", sh(0.42)));
 
   // --- a short beard along the jaw and round the chin, a moustache; the lips stay clear
@@ -208,6 +260,37 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   } else if (expr === "grin") {
     out.push(c.detail(H([[-0.05, 0.098], [0, 0.094], [0.056, 0.108], [0.044, 0.078], [0.004, 0.068], [-0.036, 0.078]]), "#FFFFFF", "h-mouth", 0.009, 1));
     out.push(line([[-0.04, 0.088], [0.0, 0.082], [0.048, 0.094]], 0.004, "h-teethl", "#8A8090"));
+  } else if (expr === "happy") {
+    // an open smile: the top teeth, the tongue low, a dimple each side
+    out.push(c.detail(H([[-0.06, 0.11], [-0.03, 0.101], [0, 0.099], [0.03, 0.101], [0.06, 0.11], [0.048, 0.08], [0.026, 0.063], [0, 0.058], [-0.026, 0.063], [-0.048, 0.08]]), "#3E0F1A", "h-mouth", 0.01, 1));
+    out.push(c.detail(H([[-0.05, 0.107], [-0.026, 0.1], [0, 0.098], [0.026, 0.1], [0.05, 0.107], [0.043, 0.091], [0, 0.085], [-0.043, 0.091]]), "#FFFFFF", "h-teeth"));
+    out.push(c.detail(H(ellipse(0, 0.068, 0.022, 0.008, 10)), "#C8505A", "h-tongue"));
+    for (const s of [-1, 1]) out.push(line(mx(s, [[0.064, 0.122], [0.075, 0.107], [0.07, 0.09]]), 0.006, `h-fold${s}`, sh(0.55)));
+    if (rich) out.push(c.detail(H(ellipse(-0.006, 0.05, 0.014, 0.005, 8)), lt(0.5), "h-liphi"));
+  } else if (expr === "scared") {
+    // the mouth pulled open and down at the corners, both rows of teeth showing
+    out.push(c.detail(H([[-0.046, 0.098], [-0.02, 0.106], [0.02, 0.105], [0.046, 0.097], [0.052, 0.07], [0.032, 0.05], [0, 0.047], [-0.032, 0.05], [-0.052, 0.07]]), "#3E0F1A", "h-mouth", 0.01, 1));
+    out.push(c.detail(H([[-0.036, 0.099], [-0.018, 0.103], [0.018, 0.102], [0.036, 0.098], [0.032, 0.091], [-0.032, 0.091]]), "#FFFFFF", "h-teeth"));
+    out.push(c.detail(H([[-0.036, 0.064], [0.036, 0.064], [0.028, 0.054], [0, 0.051], [-0.028, 0.054]]), "#FFFFFF", "h-teethl"));
+    for (const s of [-1, 1]) out.push(line(mx(s, [[0.05, 0.118], [0.066, 0.094], [0.062, 0.066]]), 0.007, `h-fold${s}`, sh(0.55)));
+  } else if (expr === "suspicious") {
+    // lips pressed and pushed to one side
+    out.push(c.detail(H([[-0.03, y0 - 0.004], [-0.006, y0 + 0.008], [0.012, y0 + 0.008], [0.044, y0 + 0.012], [0.022, y0 - 0.004], [-0.014, y0 - 0.01]]), mixHex(skin, "#A0484A", 0.28), "h-lipU", 0, 1));
+    out.push(line([[-0.034, y0 - 0.008], [-0.006, y0 - 0.003], [0.024, y0 + 0.001], [0.05, y0 + 0.013]], 0.012, "h-mouth"));
+    out.push(line([[0.054, y0 + 0.026], [0.062, y0 + 0.013], [0.058, y0 + 0.002]], 0.006, "h-tuck", sh(0.55)));
+    out.push(c.detail(H([[-0.02, y0 - 0.03], [0.006, y0 - 0.033], [0.03, y0 - 0.026], [0.02, y0 - 0.038], [-0.012, y0 - 0.04]]), sh(0.24), "h-underlip", 0, 1));
+  } else if (expr === "disgust") {
+    // the top lip pulled up on one side off the teeth, the other corner turned down
+    out.push(c.detail(H([[-0.052, y0 - 0.014], [-0.024, y0 + 0.001], [0.008, y0 + 0.01], [0.044, y0 + 0.02], [0.054, y0 + 0.003], [0.032, y0 - 0.014], [0, y0 - 0.017], [-0.03, y0 - 0.021]]), "#FFFFFF", "h-mouth", 0.009, 1));
+    out.push(line([[-0.04, y0 - 0.012], [0, y0 - 0.004], [0.048, y0 + 0.006]], 0.004, "h-teethl", "#8A8090"));
+    out.push(line([[0.04, 0.158], [0.068, 0.13], [0.072, 0.1]], 0.007, "h-fold1", sh(0.58)));
+    out.push(line([[-0.056, y0 - 0.014], [-0.064, y0 - 0.03]], 0.006, "h-fold-1", sh(0.5)));
+  } else if (expr === "ooh") {
+    // a small round mouth
+    out.push(c.detail(H(ellipse(0, 0.086, 0.029, 0.032, 18)), mixHex(skin, "#A0484A", 0.34), "h-lipU"));
+    out.push(c.detail(H(ellipse(0, 0.086, 0.0215, 0.0255, 16)), INK, "h-lipI"));
+    out.push(c.detail(H(ellipse(0, 0.086, 0.018, 0.022, 16)), "#3E0F1A", "h-mouth"));
+    if (rich) out.push(c.detail(H(ellipse(-0.008, 0.068, 0.008, 0.0035, 6)), lt(0.6), "h-liphi"));
   } else if (mood === "wide") {
     out.push(c.detail(H([[-0.036, 0.103], [0, 0.108], [0.036, 0.103], [0.03, 0.068], [0, 0.058], [-0.03, 0.068]]), "#4A1420", "h-mouth", 0.009, 1));
     out.push(c.detail(H([[-0.028, 0.101], [0, 0.104], [0.028, 0.101], [0.026, 0.091], [-0.026, 0.091]]), "#FFFFFF", "h-teeth"));
@@ -221,10 +304,11 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[-0.04, y0], [-0.012, y0 + 0.011], [0, y0 + 0.008], [0.012, y0 + 0.011], [0.04, y0], [0.02, y0 - 0.004], [-0.02, y0 - 0.004]]), mixHex(skin, "#A0484A", 0.28), "h-lipU", 0, 1));
     out.push(c.detail(H([[-0.034, y0 - 0.004], [0.034, y0 - 0.004], [0.024, y0 - 0.024], [0, y0 - 0.028], [-0.024, y0 - 0.024]]), mixHex(skin, "#B05A56", 0.2), "h-lipL", 0, 1));
     out.push(line(M[mood], 0.012, "h-mouth"));
+    if (rich) out.push(c.detail(H(ellipse(-0.008, y0 - 0.016, 0.012, 0.0045, 8)), mixHex(skin, "#FFFFFF", 0.55), "h-liphi"));
     out.push(c.detail(H([[-0.026, y0 - 0.03], [0, y0 - 0.034], [0.026, y0 - 0.03], [0.016, y0 - 0.04], [-0.016, y0 - 0.04]]), sh(0.24), "h-underlip", 0, 1));
     if (mood === "angry") for (const s of [-1, 1]) out.push(line(mx(s, [[0.04, 0.152], [0.062, 0.118], [0.066, 0.094]]), 0.006, `h-fold${s}`, sh(0.5)));
   }
-  if (expr !== "shout" && expr !== "laugh") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
+  if (expr !== "shout" && expr !== "laugh" && expr !== "scared") out.push(line([[-0.03, 0.036], [0, 0.029], [0.03, 0.036]], 0.006, "h-chin", sh(0.48)));
   if (o.cleft) out.push(line([[0.001, 0.028], [0.001, 0.006]], 0.007, "h-cleft", sh(0.55)));
   out.push(line([[0.148, 0.198], [0.126, 0.14]], 0.006, "h-cheek", sh(0.5)));
   if (o.age) {
@@ -286,7 +370,14 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(line(LINE.slice(1, -1), 0.008, "h-hairline", INK, 1));
   } else {
     // a mane, parted in the middle, falling past the jaw on both sides
-    const sv = (pts: Pt[]): Pt[] => pts.map(([x, y]) => [x + (o.sway ?? 0) * 0.07 * Math.max(0, 0.14 - y) + 0.012 * Math.sin((o.f ?? 0) * 0.22 + y * 9) * Math.max(0, 0.2 - y), y] as Pt);
+    // the ends sway and ripple; in the wind (`swing`, rich look) the lower half streams off toward -x and lifts
+    const sg = rich ? Math.max(0, Math.min(1, o.swing ?? 0)) : 0;
+    const sv = (pts: Pt[], blow = 1): Pt[] =>
+      pts.map(([x, y]) => {
+        // the hair on the far side (+x) is sheltered by the head: it lifts a little, it does not blow across the face
+        const k = Math.max(0, 0.34 - y) * blow * (1 - 0.72 * Math.min(1, Math.max(0, (x + 0.04) / 0.1)));
+        return [x + (o.sway ?? 0) * 0.07 * Math.max(0, 0.14 - y) + 0.012 * Math.sin((o.f ?? 0) * 0.22 + y * 9) * Math.max(0, 0.2 - y) - sg * (1.5 * k * k + 0.07 * Math.sin((o.f ?? 0) * 0.5 + y * 13) * k), y + sg * 0.55 * k * k] as Pt;
+      });
     const R: Pt[] = [[0.03, 0.562], [0.13, 0.536], [0.2, 0.45], [0.232, 0.33], [0.246, 0.15], [0.242, -0.02], [0.214, -0.14], [0.168, -0.05], [0.142, 0.08], [0.152, 0.19], [0.143, 0.275], [0.11, 0.35], [0.05, 0.402], [0.0, 0.432]];
     out.push(c.shape(H(sv([...mir(R), ...R.slice(0, -1)])), hc, "h-hair", { smoothing: 2 }));
     out.push(c.detail(H(sv([[0.08, 0.545], [0.13, 0.53], [0.198, 0.447], [0.229, 0.33], [0.243, 0.15], [0.239, -0.02], [0.214, -0.13], [0.2, -0.04], [0.196, 0.12], [0.186, 0.3], [0.15, 0.43]])), hd, "h-hairsh", 0, 2));
@@ -298,13 +389,28 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[-0.2, 0.42], [-0.15, 0.5], [-0.07, 0.545], [-0.02, 0.548], [-0.09, 0.5], [-0.15, 0.42], [-0.19, 0.3], [-0.215, 0.3]]), o.hairLite, "h-hairhi", 0, 2));
     out.push(c.detail(H([[-0.232, 0.2], [-0.21, 0.2], [-0.2, 0.04], [-0.215, -0.06], [-0.234, 0.02]]), o.hairLite, "h-hairhi2", 0, 2));
     out.push(line([[0.0, 0.432], [0.0, 0.5], [0.004, 0.558]], 0.007, "h-part", hd));
+    if (rich) {
+      const deep = mixHex(hd, "#5A2A14", 0.4);
+      // a lock each side of the parting that falls over the edge of the face, its tip free to move
+      for (const s of [-1, 1]) {
+        out.push(c.detail(H(sv(mx(s, brush([[0.012, 0.445], [0.07, 0.405], [0.126, 0.33], [0.15, 0.235], [0.146, 0.14], [0.158, 0.06]], (t) => 0.03 * (1 - t) ** 0.6 + 0.004, 3)), s > 0 ? 0.15 : 1)), s > 0 ? hd : hc, `h-lockF${s}`));
+        out.push(line(sv(mx(s, [[0.04, 0.425], [0.105, 0.35], [0.138, 0.25], [0.14, 0.16]]), s > 0 ? 0.15 : 1), 0.005, `h-lockFl${s}`, s > 0 ? deep : o.hairLite));
+        // strands: light ones on the lit side, deep ones in the shadow
+        out.push(line(sv(mx(s, [[0.09, 0.52], [0.185, 0.4], [0.218, 0.22], [0.222, 0.04], [0.2, -0.08]]), s > 0 ? 0.35 : 1), 0.006, `h-strandC${s}`, s > 0 ? deep : o.hairLite));
+        out.push(line(sv(mx(s, [[0.2, 0.2], [0.208, 0.06], [0.19, -0.06]]), s > 0 ? 0.35 : 1), 0.005, `h-strandD${s}`, s > 0 ? deep : hd));
+        out.push(line(sv(mx(s, [[0.17, 0.1], [0.176, 0.0], [0.166, -0.07]]), s > 0 ? 0.35 : 1), 0.005, `h-strandE${s}`, s > 0 ? deep : hd));
+      }
+      // the deep shadow where the hair falls behind the jaw, a cool rim on its far edge, the bright ring on the crown
+      out.push(line(sv([[0.218, 0.42], [0.238, 0.3], [0.244, 0.15], [0.24, 0.0]], 0.35), 0.007, "h-hairrim", mixHex(hc, "#CFE6FF", 0.6)));
+      out.push(line([[-0.176, 0.41], [-0.12, 0.474], [-0.04, 0.5], [0.04, 0.494]], 0.012, "h-ring", "#FFFFFF"));
+    }
   }
   return out;
 };
 
 /** Long hair down the back, behind the body (front view): goes in the costume's `under` layer. */
-export const maneBack = (c: FigureCtx, color: string, dark: string, sway = 0): React.ReactNode[] => {
-  const k = sway * 0.012;
+export const maneBack = (c: FigureCtx, color: string, dark: string, sway = 0, swing = 0, f = 0): React.ReactNode[] => {
+  const k = sway * 0.012 - Math.max(0, swing) * (0.16 + 0.02 * Math.sin(f * 0.5));
   const P: Pt[] = [[-0.2, 0.42], [-0.245, 0.15], [-0.25, -0.06], [-0.225 + k, -0.2], [-0.16 + k, -0.27], [-0.08 + k, -0.235], [0 + k, -0.275], [0.08 + k, -0.235], [0.16 + k, -0.27], [0.225 + k, -0.2], [0.25, -0.06], [0.245, 0.15], [0.2, 0.42], [0, 0.5]];
   return [c.shape(c.H(P), dark, "h-maneback", { smoothing: 2 }), c.detail(c.H([[-0.22, 0.1], [-0.2, -0.16], [-0.15 + k, -0.24], [-0.17, -0.05], [-0.19, 0.1]]), color, "h-manehi", 0, 2)];
 };

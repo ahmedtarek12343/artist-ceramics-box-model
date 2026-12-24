@@ -14,6 +14,35 @@ const reach = (p: Pt, deg: number, len: number): Pt => [p[0] + Math.sin(deg * D)
 const rot = (p: Pt, deg: number): Pt => [p[0] * Math.cos(deg * D) - p[1] * Math.sin(deg * D), p[0] * Math.sin(deg * D) + p[1] * Math.cos(deg * D)];
 const add = (a: Pt, b: Pt): Pt => [a[0] + b[0], a[1] + b[1]];
 
+const sst = (a: number, b: number, x: number) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+/**
+ * Three-quarter view. A point drawn at `x` on the FRONT of a rounded form (half-width W, half-depth Dp) after the form
+ * turns `deg` toward +x: the middle of the form swings toward +x, the far side closes up against the far outline and
+ * the near side opens. Points outside the form (hair, a cape) keep their distance from its edge.
+ */
+export const yawX = (x: number, W: number, Dp: number, deg: number): number => {
+  if (!deg) return x;
+  const ct = Math.cos(deg * D);
+  const st = Math.sin(deg * D);
+  const u = x / W;
+  if (u < 0) return x * (0.5 + 0.5 * ct) + Dp * Math.sqrt(Math.max(0, 1 - u * u)) * st;
+  const us = Math.sin(Math.atan2(W * ct, Dp * st)); // where the far outline is
+  if (u <= us) return x * ct + Dp * Math.sqrt(1 - u * u) * st;
+  return Math.hypot(W * ct, Dp * st) + (x - us * W) * 0.8;
+};
+/** The head's half-width and half-depth at a height in head space (chin 0, crown 0.5). */
+const headForm = (y: number): [number, number] => [0.172 * Math.sqrt(Math.max(0.08, 1 - ((y - 0.26) / 0.27) ** 2)), 0.15 * sst(-0.1, 0.0, y) * (1 - 0.5 * sst(0.4, 0.58, y))];
+/** A head-space point after the head turns `deg` toward +x. The nose and the mouth stand out from the face, so they swing further. */
+export const headYaw = (p: Pt, deg: number): Pt => {
+  if (!deg) return p;
+  const [W, Dp] = headForm(p[1]);
+  const out = 0.05 * Math.exp(-((p[0] / 0.04) ** 2) - ((p[1] - 0.165) / 0.06) ** 2) + 0.014 * Math.exp(-((p[0] / 0.07) ** 2) - ((p[1] - 0.085) / 0.04) ** 2);
+  return [yawX(p[0], W, Dp, deg) + out * Math.sin(deg * D), p[1]];
+};
+
 /** A limb segment: tapered from r0 to r1 with a muscle belly, round at both ends. `side` shifts it (for shading). */
 const limb = (a: Pt, b: Pt, r0: number, r1: number, belly = 0, side = 0, k = 1): Pt[] => {
   const dx = b[0] - a[0];
@@ -56,6 +85,15 @@ export const RELAXED: Fing = { c: 0.35, s: 0.12, p: 0, t: 0.35 };
 export type Pose = {
   /** 0 = seen from the front, 1 = seen from the side (facing +x). */
   view?: number;
+  /** Front view only: the whole body turned this many degrees toward +x (30 = three-quarter). Mirror with `facing`. */
+  turn?: number;
+  /** Extra turn of the head alone, in degrees, on top of `turn`. */
+  headTurn?: number;
+  /** Front view: where each foot points, -1 = toward -x, 0 = at the viewer, 1 = toward +x. Omit to follow `turn`. */
+  toeR?: number;
+  toeL?: number;
+  /** The look's build, set by the rig (the turn needs the torso's real width). */
+  build?: number;
   /** Spine tilt in degrees, positive = leaning toward +x. */
   lean?: number;
   /** Head tilt relative to the spine. */
@@ -120,6 +158,8 @@ export type Look = {
   noArmR?: boolean;
   /** The colour the rig mixes into its drawn shadows (default a warm plum). Very dark costumes need a dark one, or their shadows turn maroon. */
   shade?: string;
+  /** The richer look (December 24, 2026): a second shadow tone, a cool rim light and highlights on every limb, drawn hands. */
+  rich?: boolean;
 };
 
 /** Head-space scale and lift for a look: `H` in the figure, `head()` in heroJoints. */
@@ -199,8 +239,22 @@ export const solve = (pose: Pose) => {
   const lean = pose.lean ?? 0;
   const legR = pose.legR ?? [4, 2];
   const legL = pose.legL ?? [-4, -2];
-  const hw = lerp(0.105, 0.02, view);
-  const sw = lerp(0.27, 0.035, view) * (pose.shoulders ?? 1);
+  const turn = view > 0.5 ? 0 : (pose.turn ?? 0);
+  const ct = Math.cos(turn * D);
+  const bld = pose.build ?? 1;
+  const hw = lerp(0.105, 0.02, view) * ct;
+  const sw = lerp(0.27, 0.035, view) * (pose.shoulders ?? 1) * ct;
+  // the torso's half-width and half-depth at a height along the spine
+  const form = (t: number): [number, number] => {
+    const at = (arr: [number, number][]) => {
+      let i = 0;
+      while (i < arr.length - 2 && arr[i + 1][0] < t) i++;
+      const k = Math.min(1, Math.max(0, (t - arr[i][0]) / (arr[i + 1][0] - arr[i][0])));
+      const bb = (j: number) => (j < 3 ? lerp(1, bld, 0.5) : bld);
+      return lerp(arr[i][1] * bb(i), arr[i + 1][1] * bb(i + 1), k);
+    };
+    return [at(FRONT), (at(SIDE_F) + at(SIDE_B)) / 2];
+  };
   const legPts = (hipOff: number, [t, s]: [number, number], pitch: number) => {
     const hip: Pt = [hipOff, 0];
     const knee = reach(hip, t, B.thigh * (pose.thighK ?? 1));
@@ -216,19 +270,26 @@ export const solve = (pose: Pose) => {
   const hipY = (pose.hipY ?? -low) + (pose.lift ?? 0);
   const up = (p: Pt): Pt => [p[0], p[1] + hipY];
   const hip: Pt = [0, hipY];
-  const sp = (x: number, t: number): Pt => add(hip, rot([x, t * B.spine], -lean));
+  // a point on the FRONT of the torso (costume, outline): under a turn it swings round the spine
+  const sp = (x: number, t: number): Pt => add(hip, rot([turn ? yawX(x, ...form(t), turn) : x, t * B.spine], -lean));
+  // a point on the spine's own plane (joints): it does not swing
+  const axis = (x: number, t: number): Pt => add(hip, rot([x, t * B.spine], -lean));
   const armPts = (off: number, [u, f]: [number, number], hand?: number, t = 0.9) => {
-    const sh = sp(off, t);
+    const sh = axis(off, t);
     const el = reach(sh, u, B.upper);
     const ha = reach(el, f, B.fore);
     return { sh, el, ha, tip: reach(ha, hand ?? f, 0.13) };
   };
   return {
     view,
+    turn,
+    headTurn: view > 0.5 ? 0 : turn + (pose.headTurn ?? 0),
+    toeR: pose.toeR ?? Math.sin(turn * D) * 1.5,
+    toeL: pose.toeL ?? Math.sin(turn * D) * 1.5,
     lean,
     hip,
     sp,
-    neck: sp(lerp(0, 0.02, view), 1.04),
+    neck: axis(lerp(0, 0.02, view), 1.04),
     legR: { hip: up(R.hip), knee: up(R.knee), ankle: up(R.ankle), toe: up(R.toe) },
     legL: { hip: up(Lg.hip), knee: up(Lg.knee), ankle: up(Lg.ankle), toe: up(Lg.toe) },
     armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)], pose.handR),
@@ -241,7 +302,7 @@ const BOLT: Pt[] = [[0.03, 0.1], [-0.065, -0.012], [-0.012, -0.012], [-0.04, -0.
 const WING: Pt[] = [[0, -0.035], [0.035, 0.03], [0.02, 0.05], [0.1, 0.1], [0.06, 0.11], [0.2, 0.2], [0.05, 0.16], [0.07, 0.14], [-0.02, 0.09], [0, 0.07], [-0.045, 0.01]];
 
 export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, position = [0, 0, 0], scale = 1, facing = 1, eyes = "neutral", mouth = "flat", face = true, stone = 0, mono, ink = 0.026, boil = 0, shadow = true, shadowColor, name = "fig", under, over, top, far, last }) => {
-  const S = solve({ ...pose, shoulders: lerp(0.78, 1, ((look.build ?? 1) - 0.7) / 0.3) });
+  const S = solve({ ...pose, shoulders: lerp(0.78, 1, ((look.build ?? 1) - 0.7) / 0.3), build: look.build ?? 1 });
   const view = S.view;
   const side = view > 0.5;
   const b = look.build ?? 1;
@@ -250,11 +311,11 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const lite = (c: string, k = 0.22) => (mono ? mono : mixHex(tone(c), "#FFFFFF", k));
   let layer = 0;
   // every fill gets its own thin layer; every outline sits behind ALL fills, so the body has one contour
-  const shape = (pts: Pt[], fill: string, key: string, opts: { line?: boolean; smoothing?: number } = {}) => {
+  const shape = (pts: Pt[], fill: string, key: string, opts: { line?: boolean; smoothing?: number; inkK?: number; boilAmp?: number } = {}) => {
     layer += 1;
     const z = layer * 0.0016;
     const p = opts.smoothing ? smooth(pts, opts.smoothing) : pts;
-    return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} seed={`${name}-${key}`} />;
+    return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink * (opts.inkK ?? 1)} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} boilAmp={opts.boilAmp} seed={`${name}-${key}`} />;
   };
   const detail = (pts: Pt[], fill: string, key: string, line = 0, smoothing = 0) => {
     layer += 1;
@@ -300,6 +361,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const tu = Math.max(0, Math.min(1, fg.t ?? RELAXED.t!));
     const palm: Pt[] = [hp(-0.02, -th * 0.042), hp(0.05, -th * 0.054), hp(0.112, -th * 0.05), hp(0.122, -th * 0.024), hp(0.124, th * 0.004), hp(0.118, th * 0.04), hp(0.1, th * 0.056), hp(0.04, th * 0.058), hp(-0.02, th * 0.042)];
     const fingers: Pt[][] = [];
+    const bones: [Pt, Pt, Pt][] = [];
     const knuckles: Pt[] = [];
     [0.036, 0.012, -0.012, -0.036].forEach((k, i) => {
       const len = [0.078, 0.086, 0.08, 0.064][i];
@@ -312,6 +374,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       const e: Pt = [m[0] + d2[0] * len * HS * 0.48 * (1 - 0.9 * ci), m[1] + d2[1] * len * HS * 0.48 * (1 - 0.9 * ci)];
       fingers.push(limb(base, m, 0.0125 * HS, 0.0115 * HS), limb(m, e, 0.0115 * HS, 0.0098 * HS));
       knuckles.push(m);
+      bones.push([base, m, e]);
     });
     // the thumb: from the heel of the palm, out to the side, or folded across the fingers in a fist
     const tb = hp(0.035, th * 0.05);
@@ -322,12 +385,32 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const fist = cu > 0.55;
     const handParts = [
       shape(palm, c(look.hand), `${key}ha`, { smoothing: 1 }),
-      ...fingers.map((f, i) => shape(f, c(look.hand), `${key}f${i}`)),
-      shape(limb(tb, tm, 0.016 * HS, 0.013 * HS), c(look.hand), `${key}t0`),
-      shape(limb(tm, te, 0.013 * HS, 0.011 * HS), c(look.hand), `${key}t1`),
+      // rich look: a finer, steadier outline round the fingers (the card's own ink and its wobble are as wide as a finger)
+      ...fingers.map((f, i) => shape(f, c(look.hand), `${key}f${i}`, look.rich ? { inkK: 0.6, boilAmp: 0.0012 } : {})),
+      shape(limb(tb, tm, 0.016 * HS, 0.013 * HS), c(look.hand), `${key}t0`, look.rich ? { inkK: 0.6, boilAmp: 0.0012 } : {}),
+      shape(limb(tm, te, 0.013 * HS, 0.011 * HS), c(look.hand), `${key}t1`, look.rich ? { inkK: 0.6, boilAmp: 0.0012 } : {}),
       // knuckle creases on a closed hand
       ...(fist && !mono ? knuckles.slice(0, 3).map((q, i) => stroke([q, [(q[0] + knuckles[i + 1][0]) / 2, (q[1] + knuckles[i + 1][1]) / 2]], 0.006, `${key}kn${i}`, dark(look.hand, 0.5))) : []),
     ];
+    if (look.rich && !mono) {
+      const hc = c(look.hand);
+      const bare = look.hand === look.skin;
+      // the shade side of the palm (away from the light), a light on each knuckle
+      handParts.push(detail([hp(-0.01, 0.03), hp(0.05, 0.042), hp(0.098, 0.04), hp(0.1, 0.054), hp(0.04, 0.057), hp(-0.015, 0.041)], dark(hc, 0.3), `${key}hsh`, 0, 1));
+      [0.036, 0.012, -0.012, -0.036].forEach((k, i) => handParts.push(detail(ellipse(hp(0.098, th * k)[0], hp(0.098, th * k)[1], 0.0075 * HS, 0.0055 * HS, 10), lite(hc, 0.3), `${key}kd${i}`)));
+      // three seams fanning from the wrist to the knuckles (the tendons on a bare hand)
+      [-0.022, 0.002, 0.024].forEach((k, i) => handParts.push(stroke([hp(0.03, k * 0.5), hp(0.086, k * 1.2)], 0.004, `${key}sm${i}`, dark(hc, bare ? 0.25 : 0.4))));
+      // one thin line down each finger on the side of the next one, so four fingers read as four; a light along the top of each
+      bones.forEach(([b0, m, e], i) => {
+        const dx = e[0] - b0[0];
+        const dy = e[1] - b0[1];
+        const l = Math.hypot(dx, dy) || 1;
+        const n: Pt = [(dy / l) * th, (-dx / l) * th];
+        const off = (q: Pt, k: number): Pt => [q[0] + n[0] * k * HS, q[1] + n[1] * k * HS];
+        if (i < 3) handParts.push(<Ribbon key={`${key}fl${i}`} pts={[off(b0, 0.012), off(m, 0.0115), off(e, 0.009)]} width={0.0045} color={INK} z={(layer += 1) * 0.0016} />);
+        if (cu < 0.7) handParts.push(<Ribbon key={`${key}fh${i}`} pts={[off(b0, -0.004), off(m, -0.004)]} width={0.004} color={lite(hc, 0.32)} z={(layer += 1) * 0.0016} />);
+      });
+    }
     return [
       shape(limb(A.sh, A.el, 0.098 * b, 0.066 * b, 0.022 * b), c(look.arm), `${key}up`),
       shape(limb(A.el, A.ha, 0.07 * b, 0.048, 0.018 * b), c(look.fore), `${key}fo`),
@@ -355,7 +438,11 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   // ---- head
   const hd = -S.lean + (pose.head ?? 0) * -1;
   const { hs, lift: hl } = headFit(look);
-  const H = (pts: Pt[]) => pts.map((p) => add(S.neck, rot([p[0] * hs, (p[1] + hl) * hs], hd)));
+  const H = (pts: Pt[]) =>
+    pts.map((p0) => {
+      const p = headYaw(p0, S.headTurn);
+      return add(S.neck, rot([p[0] * hs, (p[1] + hl) * hs], hd));
+    });
   // costume behind the body is drawn first, so it takes the lowest layers (the head is built next)
   const edge = (t: number): [number, number] => {
     const at = (arr: [number, number][]) => {

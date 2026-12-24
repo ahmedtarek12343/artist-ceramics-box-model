@@ -727,3 +727,8 @@ this one for the models and characters". All six were taken apart frame by frame
 * Methods only: never those creators' characters, designs, lettering or stories.
 * The same day the owner asked for a single frame "in C++" drawn to the style file and put beside a reference frame:
   `histroic-shorts/stylecpp/` holds those test frames. They are look tests, not part of the film pipeline.
+
+The cards themselves (the owner, same day, with our Sentry card): "like that 2D but more details more depth more color",
+toon shading that seems 3D, detailed hands, feet that point, hair that moves, and a character sheet (front, three-quarter,
+six expressions and more) for every character. Built as `look.rich` and `sentry2`; see the last section of
+`.claude/skills/histroic-hero-cards/SKILL.md`.
