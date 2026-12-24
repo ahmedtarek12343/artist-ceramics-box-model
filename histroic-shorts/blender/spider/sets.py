@@ -531,14 +531,13 @@ def lab():
     cy(g["metal"], (tx, ty, 0.56), 1.05, 0.08, 32)
     for a in np.linspace(0, 2 * math.pi, 16, endpoint=False):
         ball(g["amber"], (tx + 1.21 * math.cos(a), ty + 1.21 * math.sin(a), 0.44), 0.04)
-    cy(g["glass"], (tx, ty, 1.9), 0.98, 2.6, 32)
-    cy(g["lime"], (tx, ty, 1.9), 0.06, 2.6, 12)
-    for z in (0.95, 1.55, 2.15, 2.75):
-        ring = [Vector((tx + 0.6 * math.cos(a), ty + 0.6 * math.sin(a), z)) for a in np.linspace(0, 2 * math.pi, 21)]
-        for a, b in zip(ring, ring[1:]):
-            tube(g["limesoft"], a, b, 0.035, 6)
-        for a in (0.5, 2.6, 4.7):
-            tube(g["metal"], (tx + 0.6 * math.cos(a), ty + 0.6 * math.sin(a), z), (tx + 0.96 * math.cos(a), ty + 0.96 * math.sin(a), z), 0.025, 6)
+    # (the glass is its own object, "lab-tankglass": film.py shuts it on him and opens it again. Nothing stands inside the tube:
+    # a card stands in its middle, so the lime light is a disc under his feet, one over his head and a strip up every post)
+    cy(g["tankglass"], (tx, ty, 1.9), 0.98, 2.6, 32)
+    cy(g["lime"], (tx, ty, 0.605), 0.78, 0.02, 32)
+    cy(g["limesoft"], (tx, ty, 3.19), 0.9, 0.03, 32)
+    for a in (0.8, 2.35, 3.9, 5.5):
+        tube(g["limesoft"], (tx + 0.975 * math.cos(a), ty + 0.975 * math.sin(a), 0.64), (tx + 0.975 * math.cos(a), ty + 0.975 * math.sin(a), 3.16), 0.03, 6)
     cy(g["metal"], (tx, ty, 3.45), 1.25, 0.5, 32, 1.05)
     cy(g["panel"], (tx, ty, 3.78), 1.0, 0.16, 32)
     for a in (0.8, 2.35, 3.9, 5.5):
@@ -598,7 +597,8 @@ def lab():
             flask(g, (5.3, -3.1 + 0.5 * k + rng.uniform(-0.05, 0.05), z + 0.03), rng.uniform(0.09, 0.13), ("limesoft", "glassb", "ambersoft", "glassb")[(k + int(z * 3)) % 4])
     for y in (-3.4, 0.2):
         bx(g["metal"], (5.3, y, 1.4), (0.5, 0.06, 2.2))
-    g.flush("lab", M, bevel=dict(floor=0.012, panel=0.02, metal=0.012, back=0.0, glass=0.0, glassb=0.0, lime=0.0, amber=0.0, white=0.0, screen=0.0, limesoft=0.0, ambersoft=0.0, rubber=0.0), no_shadow=("glass", "glassb", "lime", "limesoft", "amber", "ambersoft", "white", "screen"))
+    M["tankglass"] = M["glass"]
+    g.flush("lab", M, bevel=dict(tankglass=0.0, floor=0.012, panel=0.02, metal=0.012, back=0.0, glass=0.0, glassb=0.0, lime=0.0, amber=0.0, white=0.0, screen=0.0, limesoft=0.0, ambersoft=0.0, rubber=0.0), no_shadow=("glass", "tankglass", "glassb", "lime", "limesoft", "amber", "ambersoft", "white", "screen"))
 
     # outside: towers of a city that never goes dark, far below and far above
     skyline("city", windows("l-city", "#2C2440", "#FFB45A", 0.34, 4.0, 4.0, cool="#C6FF4A"), rng, 46, -160, 160, 40, 260, 110, 300, z0=-130)

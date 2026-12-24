@@ -186,3 +186,27 @@ So a card stays a flat 2D card, drawn so it seems to have volume, and every char
   lights, rounds and rims, that plays frame for frame, and that touches other cards).
 - Not done yet: the other characters, a palm-side hand, a turn past about 45 degrees (profile is still the separate
   `side` cut), the richer look in profile.
+
+## Owner's notes (December 24, 2026): a jacket or a coat is one soft piece of cloth
+
+On the supporting cast of the Spider-Man variants Short, three notes in a row on the same thing: "make the coat one part it
+looks weird and the peter sweater or jacket is glitching", then "the coats and jackets look so weird still its like a block or
+a sqaure with blakc line is on them and it aint smooth", then "it now look croped and unnatural". What each try got wrong:
+
+1. Two flaps drawn over the trunk in a second tone, each with its own outline: two parts, and the edges flickered ("glitching").
+2. One closed slab with an outline and a black line down the middle: a box with a black line on it.
+3. The cloth colour painted over the trunk with only a hem inked at the waist: the jacket stopped at the belt, cut off.
+
+What works is the way the lab coat of Connors was already drawn (`connors` in `Hero.tsx`), and `civ()` now draws every jacket
+and coat that way:
+
+- **Two fronts of ONE cloth**, the same colour as the sleeves, closed at one button and open below it, each front ending in
+  a ROUNDED hem that hangs PAST the belt. Between the fronts the shirt, the belt and the trousers show.
+- **A coat** (`long`) hangs to the knees, each front swings with its own knee (`coatKnee`), and its back is drawn behind the
+  legs (`under`), so between the legs you see coat, not the room.
+- **A waistcoat** (`vest`) ends at the belt in two points.
+- **No black line on the cloth.** A fold is one thin stroke in a darker tone of the cloth's own colour; the shaded side is a
+  soft-edged patch with no outline; buttons are small and dark, never black.
+- Look at a new jacket at arm's length next to a card that shipped before sending it: if it reads as a box, a bib or a
+  crop top, it is wrong.
+

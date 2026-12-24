@@ -1,5 +1,5 @@
 """Cut-outs of a card take for a Blender set (blender/cards/cards.py).
-   python scripts/card_cut.py <take folder>
+   python scripts/card_cut.py <take folder> [layout name, default cardtake]
 The folder holds color/ and matte/ (the two passes of the CardTake composition, as image sequences). Written next to them:
   card-0001.png ...  the drawing with the mask as its alpha, every frame cropped to the same box
   norm-0001.png ...  a normal map blown up from the mask, so the set's light rounds the flat card
@@ -11,7 +11,8 @@ from PIL import Image
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 
 d = sys.argv[1]
-L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", "cardtake.layout.json")))
+# (a second argument names another layout file in src/data: the Spider-Man takes are drawn on a taller, wider sheet)
+L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src", "data", (sys.argv[2] if len(sys.argv) > 2 else "cardtake") + ".layout.json")))
 PAD = 24
 ROUND = 0.7  # how far the balloon stands out: 1 is a half circle in section, 0 is flat
 cols, mats = sorted(glob.glob(os.path.join(d, "color", "*.png"))), sorted(glob.glob(os.path.join(d, "matte", "*.png")))

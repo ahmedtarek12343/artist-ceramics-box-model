@@ -1,0 +1,437 @@
+{
+ "sounds": [
+  {
+   "name": "dust",
+   "recipe": {
+    "name": "dust",
+    "says": "a body crumbling into dry dust",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "pitch": -4,
+      "lowpass": 2200,
+      "gain": -3,
+      "fade_out": 0.5
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.3,
+      "gain": -6,
+      "lowpass": 3000
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.75,
+      "gain": -9,
+      "pitch": -3,
+      "lowpass": 2600
+     }
+    ]
+   }
+  },
+  {
+   "name": "land_roof",
+   "recipe": {
+    "name": "land_roof",
+    "says": "a man landing a jump on a gravel roof",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "lowpass": 3000
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.04,
+      "gain": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "land_road",
+   "recipe": {
+    "name": "land_road",
+    "says": "a man landing a jump on a wet stone road",
+    "layers": [
+     {
+      "sound": "land/concrete",
+      "lowpass": 2800
+     },
+     {
+      "sound": "step/puddle",
+      "at": 0.03,
+      "gain": -13,
+      "lowpass": 3000
+     }
+    ]
+   }
+  },
+  {
+   "name": "crack",
+   "recipe": {
+    "name": "crack",
+    "says": "a small statue cracking open",
+    "layers": [
+     {
+      "sound": "ice/crack",
+      "cut": [
+       0,
+       0.6
+      ],
+      "pitch": -3,
+      "lowpass": 3200,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "statue_drop",
+   "recipe": {
+    "name": "statue_drop",
+    "says": "a small metal statue dropped on a pavement",
+    "layers": [
+     {
+      "sound": "metal/drop",
+      "cut": [
+       0,
+       0.6
+      ],
+      "pitch": -4,
+      "lowpass": 2600,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "goggles",
+   "recipe": {
+    "name": "goggles",
+    "says": "leather goggles pulled down over a mask",
+    "layers": [
+     {
+      "sound": "leather/grab"
+     },
+     {
+      "sound": "lock/latch",
+      "at": 0.12,
+      "gain": -12,
+      "lowpass": 2500
+     }
+    ]
+   }
+  },
+  {
+   "name": "web",
+   "recipe": {
+    "name": "web",
+    "says": "a line shot out and pulled tight",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -2,
+      "lowpass": 3500
+     }
+    ]
+   }
+  },
+  {
+   "name": "punch",
+   "recipe": {
+    "name": "punch",
+    "says": "one punch on a jaw",
+    "layers": [
+     {
+      "sound": "hit/punch"
+     },
+     {
+      "sound": "punch/body",
+      "gain": -5,
+      "lowpass": 2400
+     }
+    ]
+   }
+  },
+  {
+   "name": "glass",
+   "recipe": {
+    "name": "glass",
+    "says": "a glass handed over, a fingernail on it",
+    "layers": [
+     {
+      "sound": "glass/tap",
+      "gain": -3,
+      "lowpass": 4000
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "glass_drop",
+   "recipe": {
+    "name": "glass_drop",
+    "says": "a drinking glass falling on a hard floor without breaking",
+    "layers": [
+     {
+      "sound": "tick/glass",
+      "lowpass": 4000
+     },
+     {
+      "sound": "bottle/clink",
+      "at": 0.12,
+      "gain": -6,
+      "pitch": -3,
+      "lowpass": 3500
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "run_a",
+   "recipe": {
+    "name": "run_a",
+    "says": "a shoe running on a lab floor",
+    "layers": [
+     {
+      "sound": "step/tile",
+      "lowpass": 3000
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "run_b",
+   "recipe": {
+    "name": "run_b",
+    "says": "the other shoe",
+    "layers": [
+     {
+      "sound": "step/tile",
+      "pitch": -2,
+      "lowpass": 2800
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "shut",
+   "recipe": {
+    "name": "shut",
+    "says": "the glass of a tank sliding shut",
+    "layers": [
+     {
+      "sound": "door/slide",
+      "pitch": -4,
+      "lowpass": 3000
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "tap",
+   "recipe": {
+    "name": "tap",
+    "says": "a finger tapping a small device",
+    "layers": [
+     {
+      "sound": "click/trackpad"
+     },
+     {
+      "sound": "countdown/beep",
+      "at": 0.02,
+      "gain": -12,
+      "pitch": -5,
+      "lowpass": 2400
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "surge",
+   "recipe": {
+    "name": "surge",
+    "says": "a big machine switched on",
+    "layers": [
+     {
+      "sound": "switch/industrial",
+      "cut": [
+       0,
+       1.6
+      ],
+      "lowpass": 2400,
+      "fade_out": 0.5
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "jump_lab",
+   "recipe": {
+    "name": "jump_lab",
+    "says": "a man jumping down onto a lab floor",
+    "layers": [
+     {
+      "sound": "land/concrete",
+      "pitch": -2,
+      "lowpass": 2600
+     },
+     {
+      "sound": "step/tile",
+      "at": 0.05,
+      "gain": -8
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "palm",
+   "recipe": {
+    "name": "palm",
+    "says": "two gloved palms meeting",
+    "layers": [
+     {
+      "sound": "hit/slap",
+      "gain": -8,
+      "lowpass": 2500
+     }
+    ]
+   }
+  },
+  {
+   "name": "gravel_a",
+   "recipe": {
+    "name": "gravel_a",
+    "says": "a step on a gravel roof",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "lowpass": 3500
+     }
+    ]
+   }
+  },
+  {
+   "name": "gravel_b",
+   "recipe": {
+    "name": "gravel_b",
+    "says": "the other foot",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "pitch": -2,
+      "lowpass": 3200
+     }
+    ]
+   }
+  },
+  {
+   "name": "paper",
+   "recipe": {
+    "name": "paper",
+    "says": "a sheet of paper taken from a hand",
+    "layers": [
+     {
+      "sound": "page/turn",
+      "cut": [
+       0,
+       0.6
+      ],
+      "gain": -4,
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "glider",
+   "recipe": {
+    "name": "glider",
+    "says": "a jet glider coming in low",
+    "layers": [
+     {
+      "sound": "pass/jet",
+      "cut": [
+       1.6,
+       3.4
+      ],
+      "pitch": 5,
+      "lowpass": 3000,
+      "fade_in": 0.3,
+      "fade_out": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "impact",
+   "recipe": {
+    "name": "impact",
+    "says": "the glider hitting a man",
+    "layers": [
+     {
+      "sound": "hit/crit",
+      "lowpass": 2400
+     },
+     {
+      "sound": "hit/metal",
+      "gain": -11,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.3
+      ],
+      "lowpass": 2400,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "body",
+   "recipe": {
+    "name": "body",
+    "says": "a man falling on his back on a gravel roof",
+    "layers": [
+     {
+      "sound": "person/fall",
+      "pitch": -3,
+      "lowpass": 2200
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.08,
+      "gain": -8
+     }
+    ]
+   }
+  },
+  {
+   "name": "kneel",
+   "recipe": {
+    "name": "kneel",
+    "says": "a man dropping to his knees on gravel",
+    "layers": [
+     {
+      "sound": "cloth/rustle",
+      "lowpass": 3000
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.1,
+      "gain": -6,
+      "pitch": -3
+     }
+    ]
+   }
+  }
+ ]
+}

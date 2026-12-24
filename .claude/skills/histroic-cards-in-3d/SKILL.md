@@ -125,6 +125,38 @@ What building them taught:
 - Nothing stands between the camera and the hero in a look still; a foreground piece is placed per shot, at the edge of
   that shot's frame.
 
+## A whole film of cards (the Spider-Man variants Short, December 24, 2026)
+
+The pattern is `blender/spider/film.py`, `scripts/spider_takes.py` and `src/scenes/SpiderTakes.tsx`.
+
+- **One take sheet for the film, the take's frame is the FILM frame.** `SpiderTake` draws every scene on one tall, wide sheet
+  (`src/data/spidertake.layout.json`: 8.8 by 10 card units, the floor at y = 0), so a cue is a cue in the take and in Blender,
+  and nothing is re-timed by hand. Each scene is a function of the film frame that returns its PARTS (`{ id, el }`); a part
+  is drawn alone (`part`) and becomes its own card. Cards that touch are parts of the same take, posed against each other's
+  joints (`heroJoints`, `reach`).
+- **A table of takes** (`scripts/spider_takes.py`): take, part, first and last film frame. A card's range covers every frame
+  it can be IN VIEW, not only the frames it acts: before its first frame an image sequence draws magenta.
+- **One set and ONE camera per sequence** (`doom/cam.py`: it lands, holds with a slow push, travels eased). A row of the
+  camera list is: lands, leaves, what it looks at, from how far, round to the side, up, lens, push. Frame by the caption
+  band: a face in the upper third, the floor under y 0.70 to 0.78 of the picture.
+- **The camera never leaves the picture empty.** Between two subjects it rides the one that moves (a man dropping off a
+  lamp is slow at first: the camera starts late) and the next one is already on his way in before the last one is out.
+- **A change of costume on the same spot** is two cards a centimetre apart, faded over each other on a value node between
+  the card's alpha and its shader (`gate`). **A change of place** is a dissolve in the comp, eight frames, on a shape both
+  pictures share at the same size (a lamp's globe on the roof and in the street: `d = r * k`; a head and a head).
+- **A card that crumbles** (`erode`): the alpha is cut by the card's own x against a clock, with noise, and the take draws
+  the dust on the same clock (`Ash` in `SpiderTakes.tsx`). The film's last frame and its first are the same reading of that
+  clock, so the Short loops in the middle of it.
+- **A card that walks in depth** is its plane moved (`move`), keyed on every frame; the take only walks on the spot.
+- **Motion blur opens ON the frame** (`motion_blur_position = "START"`). Centred, half the samples of a frame read the
+  drawing before it: a fast card doubles and a take's first frame is half see-through.
+- **Nothing of the set stands where a card stands.** A card in a tank needs the tank empty in its middle (no rod, no hoops),
+  and a card is put behind or in front of a lamp's globe, never through it.
+- **A card that comes in from beyond the sheet's edge** appears at the plane's edge: keep that edge out of the camera's
+  picture (4.4 units each side of the take's own x = 0).
+- Speed, measured: a card frame at half size is about 0.4 s a pass in Remotion; a film frame at half size and 16 samples is
+  2.5 s on the street and more in the lab.
+
 ## Checks before anything is shown
 
 - Look at the cut-out on a mid grey and at its normal map: no hole in the mask, no part cut by the box.

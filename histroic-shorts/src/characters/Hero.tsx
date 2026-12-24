@@ -12,7 +12,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -1984,6 +1984,67 @@ const NEW_CAST: Pick<Record<HeroWho, Def>, "kite" | "vell" | "gus"> = {
   },
 };
 
+// ---- The supporting cast of the Spider-Man variants Short (December 24, 2026): people in ordinary clothes. Each is told apart at a
+// glance by height, build, hair and one thing only he has. `civ` = a shirt under an open jacket, a waistcoat, or a long coat.
+const PETER_FACE: HeroFace = { skin: "#F0C09A", iris: "#6A4A2A", brow: "#4A2E18", hair: "super", hairColor: "#6A4424", hairLite: "#A87A48", hairDark: "#3A2412", jaw: 0.45, curl: false };
+const MAY_FACE: HeroFace = { skin: "#EFC8AE", iris: "#5A6A8A", brow: "#A8A8B4", hair: "super", hairColor: "#C8C8D2", hairLite: "#F4F4FA", hairDark: "#8A8A98", jaw: 0.12, curl: false, age: 0.85 };
+const VULT_FACE: HeroFace = { skin: "#C6CCBE", iris: "#D8C84A", brow: "#5A6058", hair: "none", hairColor: "#C6CCBE", hairLite: "#E8ECE0", jaw: 0.1, curl: false, pointEars: true, age: 0.7 };
+const GOB_FACE: HeroFace = { skin: "#7CBF4E", iris: "#F4D21E", brow: "#2A4A1A", hair: "none", hairColor: "#7CBF4E", hairLite: "#B4E48A", jaw: 0.15, curl: false, pointEars: true, age: 0.5, sclera: "#F8F0A0" };
+const MIG_FACE: HeroFace = { skin: "#C98A5E", iris: "#5A3A22", brow: "#1A1210", hair: "spike", hairColor: "#1E1614", hairLite: "#5A4A48", hairDark: "#0A0606", jaw: 0.7, curl: false };
+const STONE_FACE: HeroFace = { skin: "#E8BC9C", iris: "#5A6A7A", brow: "#8A8A94", hair: "slick", hairColor: "#9A9AA6", hairLite: "#DADAE4", hairDark: "#5A5A66", locks: 0.05, jaw: 0.95, curl: false, age: 0.6 };
+const DELG_FACE: HeroFace = { skin: "#E2B090", iris: "#3A2A1E", brow: "#2A1E18", hair: "none", hairColor: "#E2B090", hairLite: "#F4D0B4", jaw: 0.3, curl: false, age: 0.3, beard: "#2A1E18", shades: "#1C2028" };
+type CivOpt = { jk: string; shirt: string; legs: string; shoes: string; tie?: string; h?: number; build?: number; /** shirt sleeves: a waistcoat */ vest?: boolean; /** the jacket hangs to mid-thigh: a lab coat or an overcoat */ long?: boolean; skirt?: string; extra?: Layer; head?: Layer };
+const civ = (f: HeroFace, o: CivOpt): Def => ({
+  h: o.h ?? 1,
+  arms: [9, 9],
+  stance: { legR: [7, 1], legL: [-7, -1] },
+  look: { kind: "civ", torso: o.jk, arm: o.vest ? o.shirt : o.jk, fore: o.vest ? o.shirt : o.jk, hand: f.skin, leg: o.legs, shin: o.legs, foot: o.shoes, skin: f.skin, hair: f.skin, hairStyle: "bald", build: o.build ?? 0.92, shade: "#2A2040", rich: true, ...(o.skirt ? { skirt: o.skirt } : {}), ...HEAD_FIT },
+  under: (c) => {
+    if (isSide(c) || !o.long) return [];
+    const sp = c.S.sp;
+    const r = coatKnee(c, 1);
+    const l = coatKnee(c, -1);
+    return [c.shape([sp(-0.2, 0.9), sp(0.2, 0.9), sp(0.236, 0.08), [r[0] + 0.16, r[1] + 0.04], [(r[0] + l[0]) / 2, (r[1] + l[1]) / 2], [l[0] - 0.16, l[1] + 0.04], sp(-0.236, 0.08)], mixHex(o.jk, "#2A2040", 0.3), "cv-back", { smoothing: 1 })];
+  },
+  over: (c, x) => {
+    if (isSide(c)) return [];
+    const sp = c.S.sp;
+    return [
+      torsoShade(c, o.jk, "#2A2040"),
+      // what shows in the open front: the shirt down to the belt, the belt, and the trousers under it
+      c.detail([sp(-0.1, 1.02), sp(0.1, 1.02), sp(0.075, 0.1), sp(-0.075, 0.1)], o.shirt, "cv-shirt", 0.01, 0),
+      ...(o.tie ? [c.detail([sp(-0.022, 1.0), sp(0.022, 1.0), sp(0.028, 0.62), sp(0, 0.56), sp(-0.028, 0.62)], o.tie, "cv-tie", 0.008, 1)] : []),
+      c.detail([sp(-0.2, 0.12), sp(0.2, 0.12), sp(0.2, 0.04), sp(-0.2, 0.04)], mixHex(o.legs, "#0A0818", 0.5), "cv-belt", 0.008, 1),
+      // the two fronts of the ONE jacket (Connors' coat, which shipped): closed at the button, open below it, a rounded hem that
+      // hangs past the belt; a coat's hem hangs to the knees and each side swings with its own knee. The owner on the first tries:
+      // "like a block or a square with black line", then "cropped and unnatural".
+      ...[-1, 1].flatMap((sd) => {
+        const { hip } = c.S;
+        const kn = coatKnee(c, sd);
+        const hy = kn[1] + 0.03;
+        const lo = o.vest ? -0.02 : -0.2;
+        const hem: Pt[] = o.long
+          ? [[kn[0] + sd * 0.16, hy + 0.01], [kn[0] + sd * 0.05, hy - 0.022], [hip[0] + (kn[0] - hip[0]) * 0.4 + sd * 0.012, hy - 0.01], sp(sd * 0.014, -0.02)]
+          : [sp(sd * 0.25, lo + 0.07), sp(sd * 0.225, lo), sp(sd * 0.1, lo - 0.012), sp(sd * (o.vest ? 0.012 : 0.05), lo + (o.vest ? -0.07 : 0.03)), sp(sd * 0.022, 0.06)];
+        const pts: Pt[] = [sp(sd * 0.03, 0.5), sp(sd * 0.2, 0.86), sp(sd * 0.222, 0.86), sp(sd * 0.214, 0.54), sp(sd * 0.222, 0.3), sp(sd * 0.238, 0.08), ...hem, sp(sd * 0.008, 0.3)];
+        const end = hem[0];
+        return [
+          c.detail(pts, o.jk, `cv-front${sd}`, 0.01, 1),
+          ...(sd > 0 ? [c.detail([sp(0.16, 0.5), sp(0.214, 0.5), sp(0.232, 0.08), [end[0] - 0.008, end[1] + 0.004], [end[0] - 0.09, end[1] - 0.012], sp(0.15, 0.08)] as Pt[], mixHex(o.jk, "#2A2040", 0.2), "cv-frontsh", 0, 1)] : []),
+          c.stroke([sp(sd * 0.11, 0.08), [lerp(sp(sd * 0.11, 0.08)[0], end[0] - sd * 0.06, 0.5) + sd * 0.012, (sp(0, 0.08)[1] + end[1]) / 2], [end[0] - sd * 0.07, end[1] + 0.01]], 0.006, `cv-fold${sd}`, mixHex(o.jk, "#0A0818", 0.22)),
+        ];
+      }),
+      ...[-1, 1].map((sd) => c.detail([sp(sd * 0.1, 1.03), sp(sd * 0.23, 0.96), sp(sd * 0.2, 0.86), sp(sd * 0.03, 0.5)], sd > 0 ? mixHex(o.jk, "#2A2040", 0.2) : mixHex(o.jk, "#FFFFFF", 0.1), `cv-lapel${sd}`, 0.008, 0)),
+      ...[0.4, 0.26].map((t, i) => c.detail(ellipse(sp(-0.03, t)[0], sp(-0.03, t)[1], 0.01, 0.01, 6), mixHex(o.jk, "#0A0818", 0.35), `cv-btn${i}`, 0.004)),
+      ...(o.extra ? o.extra(c, x) : []),
+      ...boots(c, o.shoes, undefined, o.legs),
+    ];
+  },
+  top: (c, x) => [...drawHeroFront(c, { ...heroFace(f, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"), rich: true }), ...(o.head && !isSide(c) ? o.head(c, x) : [])],
+});
+/** Two fangs under the upper lip, shown whenever the mouth is open or the teeth are bared. */
+const fangs: Layer = (c, x) => (x.expr === "grit" || x.expr === "shout" || x.expr === "grin" || x.expr === "pain" || x.expr === "laugh" ? [-1, 1].map((sd) => c.detail(c.H([[sd * 0.026, 0.088], [sd * 0.05, 0.088], [sd * 0.039, 0.046]]), "#F6F4F0", `fang${sd}`, 0.005)) : []);
+
 const DEFS: Record<HeroWho, Def> = {
   ...NEW_CAST,
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
@@ -3886,6 +3947,73 @@ const DEFS: Record<HeroWho, Def> = {
     side: { top: (c, x) => spHeadSide(c, x, N9_MASK, N9) },
   },
   // The black suit (the alien one): all black, a big white spider, white eyes. `wind` 0..1 grows its living tendrils.
+  // Ben Reilly once Peter let him be Spider-Man: the suit with the big spider across the chest (the costume of the day he died).
+  benspidey: {
+    h: 0.98,
+    arms: [10, 10],
+    stance: { legR: [8, 1], legL: [-8, -1] },
+    look: { kind: "civ", torso: SP_BLUE, arm: SP_RED, fore: SP_BLUE, hand: SP_RED, leg: SP_BLUE, shin: SP_RED, foot: SP_RED, skin: SP_RED, hair: SP_RED, hairStyle: "bald", build: 1.0, rich: true, ...HEAD_FIT },
+    gc: "#F8FAFF",
+    over: (c) => (isSide(c) ? [] : [...spClassic(c), ...spider(c, c.S.sp(0, 0.66), 0.31, "#0E0C14", "bs-spider")]),
+    top: (c, x) => spHead(c, x, SP_MASKS.classic, SP_RED),
+  },
+  // Peter Parker in the red and blue suit with his mask off (the day Ben died he was back in it): his own face, a red collar.
+  peterspidey: {
+    h: 0.97,
+    arms: [10, 10],
+    stance: { legR: [7, 1], legL: [-7, -1] },
+    look: { kind: "civ", torso: SP_BLUE, arm: SP_RED, fore: SP_RED, hand: SP_RED, leg: SP_BLUE, shin: SP_RED, foot: SP_RED, skin: PETER_FACE.skin, hair: PETER_FACE.skin, hairStyle: "bald", build: 0.98, rich: true, ...HEAD_FIT },
+    over: (c) => (isSide(c) ? [] : [...spClassic(c), c.detail([c.S.sp(-0.1, 1.0), c.S.sp(0.1, 1.0), c.S.sp(0.085, 1.075), c.S.sp(-0.085, 1.075)], SP_RED, "ps-collar", 0.008, 1)]),
+    top: (c, x) => drawHeroFront(c, { ...heroFace(PETER_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"), rich: true }),
+  },
+  // Peter Parker out of the suit: brown hair, a tan jacket over a white shirt, jeans.
+  peter: civ(PETER_FACE, { jk: "#B08A56", shirt: "#F2EEE6", legs: "#3A4A78", shoes: "#5A3A22", build: 0.9 }),
+  // Peter in the thirties, before the bite: shirt sleeves, a brown waistcoat, a flat cap.
+  peternoir: civ(PETER_FACE, {
+    jk: "#6A4A34", shirt: "#E6DCC8", legs: "#4A4640", shoes: "#2A1E18", vest: true, build: 0.84, h: 0.94,
+    head: (c) => [c.shape(c.H([[-0.2, 0.4], [-0.17, 0.5], [-0.06, 0.56], [0.08, 0.56], [0.18, 0.5], [0.21, 0.4]]), "#5A5048", "pn-cap", { smoothing: 1 }), c.detail(c.H([[-0.24, 0.4], [0.2, 0.4], [0.16, 0.36], [-0.3, 0.35]]), "#3E3630", "pn-peak", 0.008, 1)],
+  }),
+  // Aunt May of the thirties: grey hair, a plum dress to the shins, a cream shawl collar. Short.
+  may: civ(MAY_FACE, {
+    jk: "#6A3A5A", shirt: "#E8DCC8", legs: "#CDAE98", shoes: "#2A1E22", skirt: "#6A3A5A", h: 0.86, build: 0.74,
+    head: (c) => [c.shape(ellipse(c.H([[0, 0.56]])[0][0], c.H([[0, 0.56]])[0][1], 0.07, 0.055, 12), "#C8C8D2", "may-bun", { smoothing: 1 })],
+  }),
+  // The Vulture of the thirties: bald, grey skin, pointed ears, teeth, a long black coat. Tall and thin.
+  vulture: civ(VULT_FACE, { jk: "#1E2026", shirt: "#3A3E48", legs: "#17181C", shoes: "#0E0E12", long: true, h: 1.07, build: 0.78, head: fangs }),
+  // The Green Goblin: green skin, pointed ears, a purple cap with a tail, purple tunic, gloves and boots, a satchel strap.
+  goblin: {
+    h: 1.0,
+    arms: [12, 12],
+    stance: { legR: [10, 2], legL: [-10, -2] },
+    look: { kind: "civ", torso: "#6A2E9A", arm: "#6FAE46", fore: "#6A2E9A", hand: "#6A2E9A", leg: "#6FAE46", shin: "#6A2E9A", foot: "#6A2E9A", skin: GOB_FACE.skin, hair: GOB_FACE.skin, hairStyle: "bald", build: 0.96, shade: "#1E0A30", rich: true, ...HEAD_FIT },
+    over: (c) => {
+      if (isSide(c)) return [];
+      const sp = c.S.sp;
+      return [
+        torsoShade(c, "#6A2E9A", "#1E0A30"),
+        c.detail([sp(-0.2, 0.2), sp(0.2, 0.2), sp(0.24, -0.02), sp(0.12, -0.1), sp(0, -0.02), sp(-0.12, -0.1), sp(-0.24, -0.02)], "#58248A", "gb-hem", 0.01, 0),
+        c.stroke([sp(-0.19, 1.0), sp(0.16, 0.2)], 0.03, "gb-strap", "#8A5A2A"),
+        c.detail([sp(0.1, 0.26), sp(0.27, 0.26), sp(0.28, 0.02), sp(0.11, 0.02)], "#A8702E", "gb-bag", 0.01, 1),
+        ...boots(c, "#6A2E9A", "#58248A", "#6FAE46"),
+      ];
+    },
+    top: (c, x) => [
+      ...drawHeroFront(c, { ...heroFace(GOB_FACE, { ...x, glow: 0 }, "#F4D21E", "#FFFFFF"), rich: true }),
+      ...(isSide(c) ? [] : [
+        c.shape(c.H([[-0.2, 0.36], [-0.18, 0.47], [-0.09, 0.54], [0.02, 0.56], [0.12, 0.53], [0.19, 0.46], [0.2, 0.36], [0.1, 0.4], [0, 0.415], [-0.1, 0.4]]), "#6A2E9A", "gb-cap", { smoothing: 1 }),
+        c.shape(c.H([[0.08, 0.53], [0.2, 0.6], [0.31, 0.56], [0.36, 0.46], [0.3, 0.5], [0.2, 0.5], [0.14, 0.47]]), "#58248A", "gb-tail", { smoothing: 1 }),
+        ...fangs(c, x),
+      ]),
+    ],
+  },
+  // Miguel O'Hara, the geneticist: dark spiked hair, a white lab coat over a teal shirt. `miguel2` is the man who walks out of the
+  // tank: the same, with fangs and a talon on every finger.
+  miguel: civ(MIG_FACE, { jk: COAT, shirt: "#2A7A7A", legs: "#2E3440", shoes: "#16161A", long: true, build: 0.98 }),
+  miguel2: { ...civ(MIG_FACE, { jk: COAT, shirt: "#2A7A7A", legs: "#2E3440", shoes: "#16161A", long: true, build: 0.98, head: fangs }), look: { ...civ(MIG_FACE, { jk: COAT, shirt: "#2A7A7A", legs: "#2E3440", shoes: "#16161A", long: true, build: 0.98 }).look, claws: "#F2F0E8" } },
+  // Tyler Stone, who runs the company: grey hair swept back, a charcoal suit, an amber tie. Broad.
+  stone: civ(STONE_FACE, { jk: "#34363E", shirt: "#E8E6E0", legs: "#34363E", shoes: "#141418", tie: "#D8902A", h: 1.03, build: 1.06 }),
+  // Aaron Delgato, Miguel's supervisor: bald, a beard, dark glasses, a lab coat over a rust shirt. Short and heavy.
+  delgato: civ(DELG_FACE, { jk: COAT, shirt: "#A8502E", legs: "#3A3A44", shoes: "#16161A", long: true, h: 0.92, build: 1.1 }),
   symbiote: {
     h: 0.97,
     arms: [10, 10],

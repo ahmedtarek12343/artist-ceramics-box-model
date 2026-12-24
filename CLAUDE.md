@@ -357,6 +357,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   comes from the real back light, cards that touch are one take).
   The three sets are in `histroic-shorts/blender/spider/sets.py` (a thirties street at night, the 2099 gene lab, a rooftop at
   golden hour; the owner on the three sheets: "Build the sets"); what building them taught is in the same skill.
+- Jackets and coats (the owner, December 24, 2026, three notes on the Spider-Man supporting cast): "make the coat one part",
+  "like a block or a sqaure with blakc line is on them and it aint smooth", "it now look croped and unnatural". So a jacket is
+  two fronts of ONE cloth with a rounded hem that hangs past the belt, a coat hangs to the knees and swings with the legs, and
+  no black line is drawn on cloth (a fold is a darker tone of the cloth). How: the last section of
+  `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

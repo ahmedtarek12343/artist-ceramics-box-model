@@ -17,6 +17,7 @@ AUDIO = "public/audio" if VIDEO == "sentry" else f"public/audio/{VIDEO}"
 T = json.load(open("src/data/timeline.json" if VIDEO == "sentry" else f"src/data/{VIDEO}.timeline.json")); FPS = T["fps"]; C = T["cues"]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PLAN = importlib.import_module(f"videos.{VIDEO}").audio(C, FPS)
+END = PLAN.get("length", C["end"])  # the film's last frame (a film whose cue "end" is a line of its script names it itself)
 sec = lambda fr: fr / FPS
 
 def lp(x, fc, o=2): b, a = butter(o, min(fc, SR * .45) / (SR / 2), "low"); return lfilter(b, a, x, axis=0)
@@ -127,7 +128,7 @@ def stamp():
 
 # ------------------------------------------------------------------ canvas
 vo, sr = sf.read(f"{AUDIO}/vo.wav", dtype="float64"); assert sr == SR
-N = max(len(vo) + int(.25 * SR), int(C["end"] / FPS * SR) + 1)   # a video may run on after the last word (a loop shot)
+N = max(len(vo) + int(.25 * SR), int(END / FPS * SR) + 1)   # a video may run on after the last word (a loop shot)
 voice = np.zeros((N, 2)); voice[:len(vo), 0] = vo; voice[:len(vo), 1] = vo
 def laser(dur=1.0):
     """Heat vision: a short charge chirp, then a harsh buzzing beam with a hot sizzle that burns out"""
@@ -322,7 +323,7 @@ fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 *
 mix = voice + music + fx + amb + beds
 if os.environ.get("STEMS"):  # the parts on their own, to see what covers what
     for n_, x_ in (("voice", voice), ("music", music), ("fx", fx)): sf.write(f"{os.environ['STEMS']}/{n_}.wav", x_.astype(np.float32), SR, subtype="FLOAT")
-end = int(sec(C["end"]) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
+end = int(sec(END) * SR); mix = mix[:end]; mix[-int(.04 * SR):] *= np.linspace(1, 0, int(.04 * SR))[:, None]
 sf.write(f"{AUDIO}/mix_raw.wav", mix.astype(np.float32), SR)
 r = subprocess.run(["ffmpeg", "-hide_banner", "-i", f"{AUDIO}/mix_raw.wav", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True)
 I = float(json.loads(re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", r.stderr)[-1])["input_i"])
