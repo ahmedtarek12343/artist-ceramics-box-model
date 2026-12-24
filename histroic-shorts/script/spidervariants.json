@@ -1,5 +1,5 @@
 {
-  "title": "The three craziest Spider-Men",
+  "title": "Three Spider-Men who aren't the one you know",
   "tempo": 1.0,
   "maxPause": 0.2,
   "characterVoiceFx": false,
@@ -7,102 +7,97 @@
     {
       "speaker": "narrator",
       "id": "hook",
-      "text": "A villain cut Spider-Man's suit open from behind,"
+      "text": "A Spider-Man once turned to dust in front of Peter Parker,"
     },
     {
       "speaker": "narrator",
-      "id": "pour",
-      "text": "and thousands of spiders poured out of it."
+      "id": "clone",
+      "text": "and that's how Peter found out which of them was the clone."
     },
     {
       "speaker": "narrator",
       "id": "three",
-      "text": "He's one of three Spider-Men who aren't even human."
+      "text": "That's the Scarlet Spider, and two more are just as wild."
     },
     {
       "speaker": "narrator",
-      "id": "car",
-      "text": "One is a living car called Peter Parkedcar."
+      "id": "noir",
+      "text": "Spider-Man Noir is Peter in the Great Depression,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "idol",
+      "text": "bitten by a spider that crawled out of a stolen statue."
+    },
+    {
+      "speaker": "narrator",
+      "id": "suit",
+      "text": "His suit is his uncle's old pilot uniform,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "vulture",
+      "text": "and when the Vulture went after Aunt May, he finished him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "miguel",
+      "text": "Spider-Man twenty ninety-nine is a scientist called Miguel O'Hara."
     },
     {
       "speaker": "narrator",
       "id": "boss",
-      "text": "His boss is J. Jonah Jalopy,"
+      "text": "His boss got him hooked on something only the company sold,"
     },
     {
       "speaker": "narrator",
-      "id": "drive",
-      "text": "and in the Spider-Verse war Miles Morales drove him."
+      "id": "reset",
+      "text": "so Miguel tried to reset his own DNA,"
     },
     {
       "speaker": "narrator",
-      "id": "rex",
-      "text": "Another one is a T. rex,"
+      "id": "rigged",
+      "text": "but his supervisor rigged the machine with spider genes,"
     },
     {
       "speaker": "narrator",
-      "id": "flyer",
-      "text": "but he started as the little flyer it was chasing."
+      "id": "fangs",
+      "text": "and he walked out with fangs and claws."
     },
     {
       "speaker": "narrator",
-      "id": "caught",
-      "text": "It had just caught him when a meteor hit them both,"
+      "id": "ben",
+      "text": "The Scarlet Spider was Peter's clone, Ben Reilly,"
     },
     {
       "speaker": "narrator",
-      "id": "meteor",
-      "text": "and that meteor was full of alien spiders,"
+      "id": "exile",
+      "text": "who stayed away five years thinking he was worthless."
     },
     {
       "speaker": "narrator",
-      "id": "swap",
-      "text": "so they woke up in each other's bodies."
+      "id": "test",
+      "text": "Then a rigged lab test said he was the real one,"
     },
     {
       "speaker": "narrator",
-      "id": "once",
-      "text": "And the one in that suit was Peter Parker once."
+      "id": "quit",
+      "text": "so Peter stepped back and let him be Spider-Man,"
     },
     {
       "speaker": "narrator",
-      "id": "fall",
-      "text": "He fell into a colony of radioactive spiders on a lab tour,"
-    },
-    {
-      "speaker": "narrator",
-      "id": "never",
-      "text": "and he never came back out, but the spiders did,"
-    },
-    {
-      "speaker": "narrator",
-      "id": "mind",
-      "text": "sharing one mind that's sure it's him."
-    },
-    {
-      "speaker": "narrator",
-      "id": "crime",
-      "text": "So they wear the suit and fight crime."
-    },
-    {
-      "speaker": "narrator",
-      "id": "gwen",
-      "text": "Gwen told him the lab could still bring Peter back,"
-    },
-    {
-      "speaker": "narrator",
-      "id": "late",
-      "text": "and the swarm said it was too late."
+      "id": "glider",
+      "text": "until the Green Goblin's glider caught him."
     },
     {
       "speaker": "narrator",
       "id": "opinion",
-      "text": "I think the car and the T. rex are still Peter,"
+      "text": "I still think he earned the name more than anybody,"
     },
     {
       "speaker": "narrator",
       "id": "end",
-      "text": "but when that suit got cut open, he wasn't in it."
+      "text": "even if the dust proved he was the copy."
     }
   ]
 }

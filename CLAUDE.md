@@ -348,8 +348,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - The next Short and the saved method (the owner, December 24, 2026): "in that style let our next video be ... our channel got
   views on rankings and fights so ig we can make craziest spiderman variants like 3 of them or something and build sets for
   them", and on the card-in-set gaps I had listed: "also fix those and follow the sheet and things we did with sentry and
-  save all that in a guide or skill to use on next shorts". So: the next Short is the three craziest Spider-Man variants and
-  their tales, told quickly with no countdown (`script/spidervariants.json`), a set built for each, every
+  save all that in a guide or skill to use on next shorts". The script with a living car, a T. rex and a swarm of spiders came
+  back: "i dont like it iwant about scarlet spider and spider noir and any other good variant". So (my reading) "craziest"
+  meant the variants fans already know and like, never the joke ones: ask "would a fan search for him?" before pitching a
+  character. The next Short is Scarlet Spider, Spider-Man Noir and Spider-Man 2099, their tales told quickly with no
+  countdown (`script/spidervariants.json`), a set built for each, every
   character gets a sheet and a look still first, and every card scene follows `.claude/skills/histroic-cards-in-3d/SKILL.md` (a card moves, is rounded by the set's light, its rim
   comes from the real back light, cards that touch are one take).
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
