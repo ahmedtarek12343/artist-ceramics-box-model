@@ -1,5 +1,5 @@
 # The Spider-Man variants Short, filmed (run from histroic-shorts/):
-#   blender -b --factory-startup -P blender/spider/film.py -- <roofA | street | lab | roofB> <out root> [scale % 50] [samples 16] [frames]
+#   blender -b --factory-startup -P blender/spider/film.py -- <roofA | street | lab | roofB> <out root> [scale % 50] [samples 16] [frames, or -] [blur steps 3]
 # frames: nothing = the whole sequence into <root>/<seq>/fr/####.png (the film frame); "a-b" = that part of it; "f,f,f" = stills into
 # <root>/<seq>/st/. One set and ONE travelling camera per sequence (doom/cam.py: it lands, holds with a slow push, travels eased);
 # the card takes (scripts/spider_takes.py) stand in the set where the story puts them. A change of costume on the same spot is two
@@ -35,6 +35,7 @@ A = sys.argv[sys.argv.index("--") + 1:]
 SEQ, OUT = A[0], os.path.abspath(A[1])
 SCALE, SPP = int(A[2]) if len(A) > 2 else 50, int(A[3]) if len(A) > 3 else 16
 WHAT = A[4] if len(A) > 4 else ""
+STEPS = int(A[5]) if len(A) > 5 else 3
 
 
 def keys(idb, path, pts, index=-1, ease=False):
@@ -294,13 +295,14 @@ if __name__ == "__main__":
     # the shutter opens ON the frame: every sample of a frame's blur then reads the same drawing of a card (centred on the frame, half
     # the samples read the drawing before it, which doubles a fast card and makes a take's first frame half see-through)
     sc.render.motion_blur_position = "START"
+    kit.tryset(sc.eevee, "motion_blur_steps", STEPS)  # (every step draws the whole set and its shadows again: 3 for a preview, 6 for the film)
     if "," in WHAT or WHAT.isdigit():
         for f in (int(x) for x in WHAT.split(",")):
             sc.frame_set(f)
             sc.render.filepath = os.path.join(OUT, SEQ, "st", f"{f:04d}.png")
             bpy.ops.render.render(write_still=True)
     else:
-        if "-" in WHAT:
+        if "-" in WHAT[1:]:
             a, b = (int(x) for x in WHAT.split("-"))
         sc.frame_start, sc.frame_end = a, b
         sc.render.filepath = os.path.join(OUT, SEQ, "fr") + os.sep
