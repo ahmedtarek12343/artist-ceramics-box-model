@@ -59,6 +59,21 @@ Write the way a person tells a friend something interesting.
 - `padAfter` (seconds) buys silence after a line for a visual beat.
 - The recording must follow the text word for word, in one file, voice only.
 
+## Twist first, a scene every 2 to 3 seconds (the owner, December 24, 2026)
+
+"always remeber yea we need the twist at the start the craziest thing then the script follows nad to make it enagging and
+humane we split the script into 2 or 3 seconds scene each for engagement and priortize camera moves and animations".
+
+- **Line one says the craziest thing in the video**, plainly ("One Spider-Man is thousands of spiders wearing his suit"),
+  not a tease of it ("there's a Spider-Man with no man inside the suit"). The rest follows from it. What the end still
+  holds: how it happened, and our own view of it. In a ranking, number one is the thing the hook already said.
+- **One line of the file is one scene of 2 to 3 seconds**: six to nine words at their pace, twelve at most. A long sentence
+  is cut at its commas into scenes; it must still read as one sentence a person says, never as chopped drama.
+  `script/spidervariants.json` is the pattern.
+- **Every scene is planned as a camera move and an action first**: who does what, and how the camera travels while he does
+  it. If a scene has only new words to offer, merge it into its neighbour or give it something to do.
+- The check before the script is shown: no line over twelve words, none under five unless the next one is long.
+
 ## What to send the owner
 
 1. The script in one copyable block.

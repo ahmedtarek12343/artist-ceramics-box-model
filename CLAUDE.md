@@ -57,6 +57,14 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
 - 25 to 35 seconds was the rule; on December 18, 2026 the owner said "the video can be longer no problem can tolerate
   till 1 min" so that "each scene be understood". So: as long as the story needs for every scene to be understood, up
   to a minute (about 3 words a second in their voice), one line per scene. Longer is allowed, never padding.
+- Twist first, a scene every 2 to 3 seconds (the owner, December 24, 2026, on the Spider-Man variants script): "always remeber
+  yea we need the twist at the start the craziest thing then the script follows nad to make it enagging and humane we split
+  the script into 2 or 3 seconds scene each for engagement and priortize camera moves and animations". So: the first line
+  SAYS the craziest thing of the whole video outright (never a tease of it), and the script follows from it; what is held
+  back for the end is how it happened and what we think of it. This beats "the hook must not give it away" below. Every 2
+  to 3 seconds of voice (six to nine words) is its own scene, one line in the script file, still sentences a person would
+  say (a scene may be one clause of a longer sentence). Each scene gets its own camera move and its own action, planned
+  before anything else about the scene: a scene where only the words change is cut.
 - The STAY formula (guide section 13): one comic story, never a list. One gap opened in the first two seconds.
   Follow one character who wants something. Beats joined with "but" or "so", never "and" or "also". A second,
   smaller question in the middle. The answer held back until the last three seconds: the hook must not give it away.

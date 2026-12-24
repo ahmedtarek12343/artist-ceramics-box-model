@@ -7,47 +7,107 @@
     {
       "speaker": "narrator",
       "id": "hook",
-      "text": "There's a Spider-Man with no man inside the suit, and he's the craziest one Marvel ever made, but two others come close."
+      "text": "One Spider-Man is thousands of spiders wearing his suit."
+    },
+    {
+      "speaker": "narrator",
+      "id": "think",
+      "text": "Every one of them thinks it's Peter Parker,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "close",
+      "text": "and two other Spider-Men come close to that."
     },
     {
       "speaker": "narrator",
       "id": "car",
-      "text": "Third is Peter Parkedcar, a living car whose boss is J. Jonah Jalopy."
+      "text": "Third is a living car called Peter Parkedcar."
+    },
+    {
+      "speaker": "narrator",
+      "id": "boss",
+      "text": "His boss is J. Jonah Jalopy,"
     },
     {
       "speaker": "narrator",
       "id": "drive",
-      "text": "When the Spider-Verse went to war, Miles Morales just climbed in and drove him there."
+      "text": "and in the Spider-Verse war Miles Morales drove him."
     },
     {
       "speaker": "narrator",
       "id": "rex",
-      "text": "Second is a T. rex, but he started out as the little flying dinosaur that T. rex was chasing."
+      "text": "Second is a T. rex with spider powers,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "flyer",
+      "text": "but he started as the little flyer it was chasing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "caught",
+      "text": "It had just caught him when a meteor hit them both,"
     },
     {
       "speaker": "narrator",
       "id": "meteor",
-      "text": "It had just caught him when a rock full of alien spiders hit them both, so they woke up in each other's bodies."
+      "text": "and that meteor was full of alien spiders,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "swap",
+      "text": "so they woke up in each other's bodies."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bully",
+      "text": "Now the bully is the small one,"
     },
     {
       "speaker": "narrator",
       "id": "swing",
-      "text": "Now the bully is the small one, and Spider-Rex swings around on those tiny arms."
+      "text": "and Spider-Rex swings around on those tiny arms."
+    },
+    {
+      "speaker": "narrator",
+      "id": "suit",
+      "text": "First is that suit full of spiders."
     },
     {
       "speaker": "narrator",
       "id": "fall",
-      "text": "First is the empty suit, where Peter fell into a colony of radioactive spiders on a lab tour and never came out."
+      "text": "Peter fell into their colony on a lab tour,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "never",
+      "text": "and he never came back out."
     },
     {
       "speaker": "narrator",
       "id": "swarm",
-      "text": "The spiders did, thousands of them sharing one mind that's sure it's Peter, so they put on a suit and went to fight crime."
+      "text": "The spiders did, sharing one mind that's sure it's him,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "crime",
+      "text": "so they put on a suit and went to fight crime."
+    },
+    {
+      "speaker": "narrator",
+      "id": "gwen",
+      "text": "Gwen still believes he's in there,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "opinion",
+      "text": "but a car and a T. rex feel more like Peter to me"
     },
     {
       "speaker": "narrator",
       "id": "end",
-      "text": "Gwen still believes he's in there, but a car and a T. rex feel more like Peter to me than a suit with no man inside."
+      "text": "than a suit with no man inside."
     }
   ]
 }
