@@ -102,12 +102,12 @@
     {
       "speaker": "narrator",
       "id": "opinion",
-      "text": "but a car and a T. rex feel more like Peter to me"
+      "text": "but to me, a car and a T. rex"
     },
     {
       "speaker": "narrator",
       "id": "end",
-      "text": "than a suit with no man inside."
+      "text": "feel more like Peter than a suit with no man inside."
     }
   ]
 }
