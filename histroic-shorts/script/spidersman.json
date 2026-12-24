@@ -1,0 +1,103 @@
+{
+  "title": "The Spider-Man with no man inside",
+  "tempo": 1.0,
+  "maxPause": 0.2,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "A villain cut Spider-Man's suit open from behind,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "pour",
+      "text": "and thousands of spiders poured out of it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tour",
+      "text": "This goes back to a lab tour Peter Parker took with Gwen."
+    },
+    {
+      "speaker": "narrator",
+      "id": "colony",
+      "text": "The lab kept a huge colony of radioactive spiders,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "fall",
+      "text": "and Peter fell right into it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "never",
+      "text": "He never came back out, but the spiders did,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "mind",
+      "text": "sharing one mind that was sure it was him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "crime",
+      "text": "So they put on a suit and went to fight crime."
+    },
+    {
+      "speaker": "narrator",
+      "id": "night",
+      "text": "Then one night a gang of goblins went after Gwen,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "save",
+      "text": "so the spiders showed up in the suit to save her."
+    },
+    {
+      "speaker": "narrator",
+      "id": "slash",
+      "text": "That's when one of them slashed it open,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "swarm",
+      "text": "and the whole swarm came out and finished him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "ran",
+      "text": "The rest of the gang took one look and ran,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "gwen",
+      "text": "but Gwen walked right up to them."
+    },
+    {
+      "speaker": "narrator",
+      "id": "back",
+      "text": "She said the lab could still bring Peter back,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "late",
+      "text": "and the swarm told her it was too late for that."
+    },
+    {
+      "speaker": "narrator",
+      "id": "left",
+      "text": "Then it crawled away and left the empty suit behind."
+    },
+    {
+      "speaker": "narrator",
+      "id": "opinion",
+      "text": "I think the swarm was right and Gwen was wrong,"
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "because when that suit got cut open, Peter wasn't in it."
+    }
+  ]
+}
