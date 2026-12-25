@@ -386,6 +386,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   joint angles; an arm shortens instead of throwing its elbow out; a walk's feet stay where they land and the body is turned
   the way it walks; eyes, then head, then body), faces change on every beat and talk, and every character has acting
   sheets (`scripts/act_sheet.py`: faces and moves). How: "How a card moves" in `.claude/skills/histroic-hero-cards/SKILL.md`.
+- Something new every 2 to 3 seconds (the owner, December 25, 2026, on going from the acting test to the film): "remember engagement.
+  We need to have something new every 2 to 3 seconds in the animations story ... so people can continue the video". So better
+  motion alone is not the job: every 2 to 3 seconds of the picture holds a new thing that HAPPENS in the story (somebody comes
+  in, takes, drinks, falls, turns, answers), and whoever is not acting still does something (talks back, nods, lowers a hand).
+  The check is a sheet of each take: three cells in a row with the same drawing get something added. How: "A whole Short redone
+  with it" in `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

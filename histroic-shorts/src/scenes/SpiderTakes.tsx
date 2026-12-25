@@ -63,22 +63,86 @@ const rnd = (i: number, k: number) => {
   const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
   return x - Math.floor(x);
 };
-/** The arm angles [upper, fore] that put the hand of an arm (shoulder `sh`, bone lengths `l1`, `l2`) on `to`; `bend` 1 or -1 picks the elbow's side. */
-const armTo = (sh: Pt, l1: number, l2: number, to: Pt, bend = 1): [number, number] => {
-  const dx = to[0] - sh[0];
-  const dy = to[1] - sh[1];
-  const d = Math.min(l1 + l2 - 1e-3, Math.max(Math.abs(l1 - l2) + 1e-3, Math.hypot(dx, dy)));
-  const base = Math.atan2(dx, -dy);
-  const a = Math.acos((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)) * bend;
-  const el: Pt = [sh[0] + Math.sin(base + a) * l1, sh[1] - Math.cos(base + a) * l1];
-  return [((base + a) * 180) / Math.PI, (Math.atan2(to[0] - el[0], -(to[1] - el[1])) * 180) / Math.PI];
-};
 type Who = { who: HeroWho; x: number; y?: number; face?: 1 | -1 };
-/** The arm angles that put `a`'s hand on a point of the take (the card's own place and mirror are undone here). */
-const reach = (a: Who, pose: PP, k: "armR" | "armL", to: Pt, bend = 1, extra = 0.05): [number, number] => {
-  const J = heroJoints(a.who, pose)[k];
-  return armTo(J.sh, dist(J.sh, J.el), dist(J.el, J.ha) + extra, [(to[0] - a.x) * (a.face ?? 1), to[1] - (a.y ?? 0)], bend);
+/** The arm that puts `a`'s hand on a point of the take (the card's own place and mirror are undone here): solved by the motion layer,
+ *  so the elbow hangs down and out and the arm is drawn shorter instead of folding shut. `extra`: how far past the wrist the point is. */
+const reach = (a: Who, pose: PP, k: "armR" | "armL", to: Pt, extra = 0.05): PP => {
+  const sh = shoulder(a.who, pose, k);
+  const p: Pt = [(to[0] - a.x) * (a.face ?? 1), to[1] - (a.y ?? 0)];
+  const d = dist(sh, p) || 1;
+  return armAt(a.who, pose, k, [p[0] - ((p[0] - sh[0]) / d) * extra, p[1] - ((p[1] - sh[1]) / d) * extra]);
 };
+/** A pose with both arms solved again to where its own wrists are (so a pose written in angles and one that was keyed look the same). */
+const fit = (who: HeroWho, pose: PP): PP => {
+  const m = { ...pose };
+  for (const k of ["armR", "armL"] as const) {
+    const J = heroJoints(who, pose)[k];
+    delete m[k];
+    delete m[`${k}K`];
+    Object.assign(m, armAt(who, m, k, J.ha));
+  }
+  return m;
+};
+/** key() for the poses of a card (the owner, December 25, 2026: "natural and smooth so no twisting no overlapping no snapping").
+ *  Everything but the arms blends as before. Each HAND goes from where it is in one key to where it is in the next ROUND ITS OWN
+ *  SHOULDER, and the arm is solved to it (characters/motion.ts): no hand cuts through a body between two keys, no elbow flips. */
+const poseKey = (who: HeroWho, F: number, keys: Key<PP>[]): PP =>
+  F <= keys[0][0]
+    ? fit(who, keys[0][1])
+    : key<PP>(F, keys, (a, b, t) => {
+        const end = mixAny(a, b, 1) as PP;
+        for (const k of ["armR", "armL"] as const) if (b[k] && !b[`${k}K`]) end[`${k}K`] = [1, 1];
+        const m = mixAny(a, end, t) as PP;
+        for (const k of ["armR", "armL"] as const) {
+          const ja = heroJoints(who, a)[k];
+          const jb = heroJoints(who, end)[k];
+          const p = swing(k === "armR" ? 1 : -1, [ja.ha[0] - ja.sh[0], ja.ha[1] - ja.sh[1]], [jb.ha[0] - jb.sh[0], jb.ha[1] - jb.sh[1]], t);
+          delete m[k];
+          delete m[`${k}K`];
+          const sh = shoulder(who, m, k);
+          Object.assign(m, armAt(who, m, k, [sh[0] + p[0], sh[1] + p[1]]));
+        }
+        return m;
+      });
+/** A pose with one wrist put at a place measured from its own shoulder, in the card's own heights. A pose is written this way when the
+ *  elbow must be SEEN bent: two angles close to each other are a straight arm, and a straight arm out to the side is half a T-pose. */
+const handAt = (who: HeroWho, pose: PP, k: "armR" | "armL", p: Pt): PP => {
+  const h = heroJoints(who, {}).h;
+  const s = shoulder(who, pose, k);
+  return { ...pose, ...armAt(who, pose, k, [s[0] + p[0] * h, s[1] + p[1] * h]) };
+};
+const hands2 = (who: HeroWho, pose: PP, R: Pt, L: Pt): PP => handAt(who, handAt(who, pose, "armR", R), "armL", L);
+/** A card that walks along the take from x0 to x1 (characters/motion.ts, `walk`): its pose where it is now. The phase comes from
+ *  the distance left, so the feet stay where they land and it ends standing; `face` is given for a walk backwards. */
+/** `front`: it starts and ends facing us (turn 0), for a card that turns round to go. */
+const stroll = (who: HeroWho, x: number, x0: number, x1: number, face: 1 | -1 = x1 >= x0 ? 1 : -1, turn = 30, front = false): PP => {
+  const w = Math.min(1, Math.abs(x1 - x) / 0.3, Math.abs(x - x0) / 0.25);
+  const tw = front ? Math.min(1, Math.abs(x1 - x) / 0.5, Math.abs(x - x0) / 0.4) : 1;
+  return walk(who, WALK_END + (face * (x - x1)) / (STRIDE * heroJoints(who, {}).h), w, turn * tw + 12 * w);
+};
+const neg = (v?: [number, number]) => v && ([-v[0], -v[1]] as [number, number]);
+/** A pose seen in a mirror: on the frame a card that faces us is mirrored to go the other way, its pose is mirrored back and nothing jumps. */
+const flip = (p: PP): PP => ({ ...p, armR: neg(p.armL), armL: neg(p.armR), armRK: p.armLK, armLK: p.armRK, legR: neg(p.legL), legL: neg(p.legR), fingR: p.fingL, fingL: p.fingR, armRFront: p.armLFront, armLFront: p.armRFront });
+/** How a card stands when a walk has stopped (a key a walk can run into and out of with no jump). */
+const rest = (who: HeroWho, turn = 30): PP => walk(who, WALK_END, 0, turn);
+type Face = { mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; brow?: number; talk?: number };
+/** A face that changes on the beats: [from this frame, the face]. A blink covers every change. */
+const faces = (F: number, tr: [number, Face][]) => {
+  let cur = tr[0][1];
+  for (const [f, v] of tr) if (F >= f) cur = v;
+  return { ...cur, blink: Math.max(0, ...tr.slice(1).map(([f]) => bump(F, f, 2, 3))) };
+};
+const SYL = [0.9, 0.5, 0.75, 0.35, 0.85, 0.6, 0.4, 0.9];
+/** A mouth for a line nobody recorded: a syllable every sixth of a second, a breath every fifth one, a stress every third. */
+const say = (F: number, a: number, b: number) => {
+  if (F < a || F > b) return { open: 0, beat: 0 };
+  const i = Math.floor((F - a) / 6);
+  const u = ((F - a) % 6) / 6;
+  const rest = i % 5 === 4;
+  return { open: rest ? 0 : SYL[i % SYL.length] * Math.sin(Math.PI * Math.min(1, u * 1.25)) ** 0.7, beat: i % 3 === 0 && !rest ? Math.sin(Math.PI * u) : 0 };
+};
+const OPEN = { c: 0.08, s: 0.65, t: 0.75 };
+const FIST = { c: 1, s: 0, t: 0 };
 /** A joint of a card, in the take. */
 const at = (a: Who, p: Pt): Pt => [a.x + p[0] * (a.face ?? 1), (a.y ?? 0) + p[1]];
 
@@ -147,61 +211,93 @@ const PKJ = heroJoints("peterspidey", PETER_K);
 const MEET: Pt = [PX + PKJ.chest[0] + 0.4, PKJ.chest[1] - 0.02]; // where their hands meet: on Peter's chest, on Ben's side
 const PIETA = (() => {
   const ben: PP = { lean: -70, legR: [80, 86], legL: [72, 84], head: -10, turn: 0, headTurn: 0, armL: [-84, -70], fingR: { c: 0.5, s: 0.1, t: 0.5 }, fingL: { c: 0.4 } };
-  ben.armR = reach(benW, ben, "armR", MEET, 1);
+  Object.assign(ben, reach(benW, ben, "armR", MEET));
   const pet: PP = { ...PETER_K };
   // (the owner: "this 90 deg arm twist is bad". A hand on a spot right at his own chest folds the arm shut with the elbow up by
   // his head. So his hand lies further out, on Ben's chest, and the elbow hangs DOWN.)
-  pet.armR = reach(petW, pet, "armR", [MEET[0] + 0.42, MEET[1] - 0.16], -1);
-  pet.armL = reach(petW, pet, "armL", [PX + 0.25, PKJ.chest[1] - 0.5], 1);
+  Object.assign(pet, reach(petW, pet, "armR", [MEET[0] + 0.42, MEET[1] - 0.16]), reach(petW, pet, "armL", [PX + 0.25, PKJ.chest[1] - 0.5]));
   return { ben, pet };
 })();
 const ASH = { feet: [BX + 1.5, 0.1] as Pt, head: [BX - 1.3, 0.55] as Pt };
 
 const hook = (F: number): Part[] => {
   const d = C.dust;
-  const open = { c: 0.12, s: 0.6, t: 0.7 };
-  // (his hands in his lap, palms up: upper arms a little out, forearms in toward the middle)
-  const empty = (out: number, inw: number): PP => ({ armR: [out, -inw], armL: [-out, inw] });
-  const pet = key<PP>(F, [
+  const P = "peterspidey";
+  // (his hands in his lap, side by side on his thighs: forearms slanted in toward the middle crossed in an X)
+  const lap = (lean: number, head: number, fing: PP["fingR"], y = -0.6): PP => hands2(P, { ...PETER_K, lean, head, fingR: fing, fingL: fing }, [0.14, y], [-0.03, y - 0.02]);
+  const pet = poseKey(P, F, [
     [0, PIETA.pet],
     [d - 10, { lean: 12, head: 22 }],
     [d + 4, { lean: 13, head: 23 }],
-    [d + 22, { lean: 9, head: 21, ...empty(30, 34), fingR: open, fingL: open }, "io"], // his arms are empty: both hands open in front of him
-    [C.clone + 26, { lean: 6, head: 25, ...empty(26, 44) }],
-    [C.clone + 44, { lean: 7, head: 26 }],
-    [C.clone + 60, { lean: 10, head: 32, ...empty(22, 58), fingR: { c: 1, s: 0, t: 0 }, fingL: { c: 1, s: 0, t: 0 } }], // the fists close on the ash
-    [C.three + 20, { lean: 11, head: 34 }],
+    [d + 22, lap(9, 16, OPEN, -0.52), "io"], // his arms are empty: both hands open in front of him
+    [C.clone - 6, { lean: 8, head: 14 }],
+    [C.clone + 6, { lean: 1, head: -8, armR: [118, 150], fingR: OPEN }, "out"], // a hand goes up after the last of the ash
+    [C.clone + 13, { fingR: FIST }], // and shuts on nothing
+    [C.clone + 22, { lean: 2, head: -6 }],
+    [C.clone + 36, lap(6, 14, OPEN, -0.52)], // he opens it in front of him: nothing in it
+    [C.clone + 48, { lean: 7, head: 15 }],
+    [C.clone + 60, lap(10, 16, FIST)], // the fists close, on his knees
+    [C.three + 20, { lean: 11, head: 17 }],
   ]);
-  const ben = key<PP>(F, [[0, PIETA.ben], [22, { head: -18 }], [d, { head: -20 }]]);
+  const ben = poseKey("benspidey", F, [[0, PIETA.ben], [22, { head: -18 }], [d, { head: -20 }]]);
   const shake = F > d + 22 ? 0.6 * Math.sin(F * 0.9) * Math.max(0, 1 - (F - d - 22) / 60) : 0;
+  const plead = say(F, 2, d - 8);
+  const face = faces(F, [
+    [0, { mood: "sad", gaze: [0.6, -1.6], brow: 0.6, talk: plead.open * 0.7 }], // he is talking to him
+    [d - 6, { mood: "wide", expr: "shout", gaze: [0.6, -1.6], brow: 0.8, talk: 1 }],
+    [d + 26, { mood: "sad", gaze: [0.25, -1.9], brow: -0.3 }],
+    [C.clone - 2, { mood: "wide", gaze: [1.2, 1.3], brow: 0.7 }], // after the ash
+    [C.clone + 26, { mood: "sad", gaze: [0.5, -1.5], brow: -0.2 }],
+    [C.clone + 56, { mood: "sad", expr: "pain", gaze: [0.25, -1.9], brow: -0.4 }],
+  ]);
   return [
-    { id: "peter", el: <Actor {...petW} F={F} z={-0.06} pose={{ ...pet, lean: (pet.lean ?? 0) + shake }} mood={F < d + 26 ? "wide" : "sad"} expr={F > d - 4 && F < d + 26 ? "shout" : F > C.clone + 58 ? "pain" : undefined} gaze={F < d + 14 ? [0.6, -1.6] : [0.25, -1.9]} blink={key(F, [[C.clone + 56, 0], [C.clone + 64, 1]])} brow={F < d ? 0.5 : -0.3} /> },
+    { id: "peter", el: <Actor {...petW} F={F} z={-0.06} pose={{ ...pet, lean: (pet.lean ?? 0) + shake + 1.5 * plead.beat }} {...face} blink={Math.max(face.blink, key(F, [[C.clone + 56, 0], [C.clone + 64, 1]]))} /> },
     { id: "ben", el: <Actor {...benW} F={F} pose={ben} mood="sad" expr="pain" /> },
     { id: "ash", el: <><Ash t={F + 19} {...ASH} />{/* the last of it runs out of his hands */}<Ash t={F - C.clone + 30} feet={[PX + 0.5, 0.75]} head={[PX - 0.1, 0.75]} n={70} /></> },
   ];
 };
 
 // ------------------------------------------------------------------ the roof: the Scarlet Spider drops in where Peter knelt
-const READY: PP = { turn: 26, headTurn: 8, lean: 4, legR: [17, 4], legL: [-13, -4], armR: [24, 118], fingR: { c: 1, t: 0 }, armL: [-24, -46], fingL: { c: 0.8, t: 0.2 }, toeR: 30, toeL: -10, head: 0 };
+const READY: PP = { turn: 26, headTurn: 8, lean: 4, legR: [17, 4], legL: [-13, -4], armR: [22, 50], fingR: { c: 1, t: 0 }, armL: [-24, -46], fingL: { c: 0.8, t: 0.2 }, toeR: 30, toeL: -10, head: 0 };
 const AIR: PP = { lean: 12, legR: [56, -44], legL: [-50, 46], armR: [70, 150], armL: [-74, -150], head: 12, turn: 0, headTurn: 0 };
 const LANDED: PP = { lean: 16, legR: [66, -60], legL: [-62, 58], armR: [18, 6], armL: [-64, -110], head: 16, turn: 8, headTurn: 0, fingR: { c: 0.1, s: 0.7, t: 0.8 } };
+const THWIP = { c: 0.55, s: 0.7, t: 0.9 };
 /** A drop from `h` card units up: starts at frame f0, on the ground `n` frames later (it speeds up all the way down). */
 const drop = (F: number, f0: number, n: number, h: number) => (F <= f0 ? h : F >= f0 + n ? 0 : h * (1 - ((F - f0) / n) ** 2));
 const intro = (F: number): Part[] => {
   const t0 = C.three - 16; // (in the air before the line starts: the camera finds him already coming down)
   const land = t0 + 22;
   const look = W("three", "two") - 6;
-  const pose = key<PP>(F, [
+  const zip = look + 30; // "two more": he looks up, a web goes up, and it takes him off the roof (the camera goes up after him)
+  const UP: PP = { ...READY, turn: 30, headTurn: 26, head: -12, armR: [150, 172], fingR: THWIP };
+  const pose = poseKey("scarlet", F, [
     [t0, AIR],
     [land - 3, AIR],
     [land + 1, LANDED, "snap"],
     [land + 10, { ...LANDED, lean: 18 }],
     [land + 26, READY, "back"],
     [look, READY],
-    [look + 10, { ...READY, turn: 30, headTurn: 26, head: -10, armR: [18, 96] }],
-    [look + 34, { ...READY, turn: 32, headTurn: 30, head: -14, armR: [14, 70], fingR: { c: 0.4, t: 0.4 } }],
+    [look + 8, { ...READY, turn: 30, headTurn: 26, head: -10, armR: [18, 96] }],
+    [look + 15, UP, "out"],
+    [zip - 12, UP],
+    [zip - 4, { ...UP, lean: 9, legR: [34, -22], legL: [-28, 20], head: -16 }], // he sinks before the web pulls
+    [zip + 4, { ...AIR, turn: 20, armR: [166, 176], armL: [-30, -50], legR: [20, 30], legL: [-30, -60], head: -8, fingR: FIST }, "out"],
   ]);
-  return [{ id: "scarlet", el: <Actor who="scarlet" F={F} x={PX} y={drop(F, t0, 22, 7.4)} sq={0.13 * bump(F, land + 1, 2, 7)} pose={pose} mood={F < look ? "angry" : "neutral"} gaze={F > look - 4 ? [1.6, 1.2] : [0, -0.5]} wind={key(F, [[t0, 1], [land + 8, 0.9], [land + 30, 0.35]])} /> }];
+  const y = drop(F, t0, 22, 7.4) + key(F, [[zip, 0], [zip + 12, 9.5, "in"]]);
+  const me: Who = { who: "scarlet", x: PX, y };
+  const tip = at(me, heroJoints("scarlet", pose).armR.tip);
+  const shot = Math.min(1, (F - look - 13) / 3);
+  return [
+    {
+      id: "scarlet",
+      el: (
+        <>
+          <Actor {...me} F={F} sq={0.13 * bump(F, land + 1, 2, 7)} pose={pose} mood={F < look ? "angry" : F < look + 13 ? "wide" : "angry"} gaze={F > look - 4 ? [1.6, 1.2] : [0, -0.5]} wind={key(F, [[t0, 1], [land + 8, 0.9], [land + 30, 0.35], [zip, 0.4], [zip + 4, 1]])} />
+          {shot > 0 ? <Ribbon pts={[tip, [tip[0] + (PX + 0.5 - tip[0]) * shot, tip[1] + (y + 12 - tip[1]) * shot]]} width={0.03} color="#D8DCE8" z={0.07} seed="web" /> : null}
+        </>
+      ),
+    },
+  ];
 };
 
 // ------------------------------------------------------------------ the street: Noir comes down off the lamp
@@ -213,7 +309,7 @@ const noir = (F: number): Part[] => {
   const n = 26;
   const land = go + n;
   const look = C.idol - 22;
-  const pose = key<PP>(F, [
+  const pose = poseKey("noir", F, [
     [go - 8, PERCH],
     [go, { ...PERCH, lean: 22, head: 26 }],
     [go + 8, { ...AIR, lean: 6 }, "out"],
@@ -230,30 +326,39 @@ const noir = (F: number): Part[] => {
 // ------------------------------------------------------------------ the street: the statue, the bite, and the suit
 const idolTake = (F: number): Part[] => {
   const st = C.statue;
-  const kid: Who = { who: "peternoir", x: key(F, [[st + 4, 0], [st + 20, 0.5, "out"]]) };
+  const K = "peternoir";
+  const kid: Who = { who: K, x: key(F, [[st + 4, 0], [st + 20, 0.5, "out"]]) };
   const base: PP = { turn: 10, headTurn: 0, legR: [8, 1], legL: [-8, -1], lean: 0, head: 6 };
-  // the bitten hand: up where he can see it, shaken, then held by the wrist
-  const hurt: Pt = key<Pt>(F, [[C.idol, [0.62, 2.1]], [C.idol + 5, [0.7, 2.3], "snap"], [C.idol + 26, [0.66, 2.05]], [st - 6, [0.5, 1.7]], [st + 16, [0.3 + 0.5, 1.45]]]);
+  // the hand the spider is on: he lifts it to look, it bites, he shakes it, then holds it out away from him
+  const hurt: Pt = key<Pt>(F, [[C.idol - 16, [0.5, 1.5]], [C.idol - 3, [0.62, 2.1], "io"], [C.idol, [0.62, 2.1]], [C.idol + 5, [0.74, 2.3], "snap"], [C.idol + 26, [0.66, 2.05]], [st - 6, [0.56, 1.75]], [st + 16, [0.36 + 0.5, 1.5]]]);
   const shk = F > C.idol + 4 && F < C.idol + 26 ? 0.13 * Math.sin((F - C.idol) * 1.7) * (1 - (F - C.idol - 4) / 22) : 0;
   const hold: Pt = [-0.42, 1.62];
-  const body = key<PP>(F, [[C.idol, base], [C.idol + 4, { ...base, lean: -7, head: -4 }, "snap"], [C.idol + 22, { ...base, lean: -2, head: 4 }], [st - 4, { ...base, lean: 3, head: 14 }], [st + 3, { ...base, lean: -9, head: 2 }, "snap"], [st + 20, { ...base, lean: 12, head: 20, legR: [14, 3], legL: [-10, -3] }]]);
+  const body = key<PP>(F, [[C.idol - 16, { ...base, head: 10, headTurn: -14 }], [C.idol - 4, { ...base, head: 2, headTurn: 12 }], [C.idol, { ...base, head: 2, headTurn: 12 }], [C.idol + 4, { ...base, lean: -7, head: -4 }, "snap"], [C.idol + 22, { ...base, lean: -2, head: 4 }], [C.idol + 30, { ...base, lean: 2, head: 12, headTurn: -16 }], [st - 4, { ...base, lean: 3, head: 14, headTurn: -16 }], [st + 3, { ...base, lean: -9, head: 2 }, "snap"], [st + 20, { ...base, lean: -12, head: 8, legR: [14, 3], legL: [-16, -6] }]]);
   const p: PP = { ...body, fingR: { c: 0.3, s: 0.6, t: 0.6 }, fingL: { c: 0.6, s: 0.2, t: 0.6 } };
-  p.armR = reach(kid, p, "armR", [kid.x + hurt[0] - (F > st ? kid.x : 0) + shk, hurt[1]], -1);
-  // the other hand holds the statue until he lets it fall, then goes to the bitten wrist
-  const J = heroJoints("peternoir", p);
-  const wrist: Pt = at(kid, [J.armR.ha[0] - 0.02, J.armR.ha[1] - 0.06]);
-  const grab = key(F, [[st + 4, 0], [st + 16, 1]]);
-  p.armL = reach(kid, p, "armL", [hold[0] + (wrist[0] - hold[0]) * grab, hold[1] + (wrist[1] - hold[1]) * grab], 1);
-  const J2 = heroJoints("peternoir", p);
+  Object.assign(p, reach(kid, p, "armR", [kid.x + hurt[0] - (F > st ? kid.x : 0) + shk, hurt[1]]));
+  // the other hand holds the statue until he lets it fall, then goes out to his side (he is on his heels)
+  const J = heroJoints(K, p);
+  const off = key(F, [[st + 2, 0], [st + 14, 1, "out"]]);
+  Object.assign(p, reach(kid, p, "armL", [hold[0] + (kid.x - 0.66 - hold[0]) * off, hold[1] + (1.3 - hold[1]) * off]));
+  if (off > 0.3) p.fingL = OPEN;
+  const J2 = heroJoints(K, p);
   const hand = at(kid, J2.armL.ha);
   const fell = Math.max(0, F - st);
   const idol: Pt = F <= st ? [hand[0] - 0.02, hand[1] + 0.2] : [hold[0] - 0.02 - 0.012 * Math.min(fell, 12), Math.max(0.2, hold[1] + 0.2 - 0.012 * fell * fell)];
   const tip = F <= st ? 0 : Math.min(80, fell * 7);
   const crack = key(F, [[C.idol + 24, 0], [C.idol + 44, 1]]);
   const out = (i: number) => C.idol + 30 + i * 7; // when each spider comes out of it
+  const kface = faces(F, [
+    [C.idol - 30, { mood: "neutral", expr: "ooh", gaze: [-1.2, -0.8], brow: 0.3 }], // the statue in his hand
+    [C.idol - 8, { mood: "wide", expr: "suspicious", gaze: [1.4, 0.6], brow: 0.2 }], // what is that on his hand
+    [C.idol, { mood: "wide", expr: "pain", gaze: [1.4, 0.6], brow: 0.8, talk: bump(F, C.idol + 3, 3, 14) }],
+    [C.idol + 28, { mood: "wide", expr: "scared", gaze: [-1.4, -1], brow: 0.7 }], // the statue: there are more
+    [st, { mood: "wide", expr: "shout", gaze: [-0.8, -1.6], brow: 0.9, talk: 0.9 * bump(F, st + 3, 3, 16) }],
+    [st + 18, { mood: "wide", expr: "pain", gaze: [1.2, -0.4], brow: 0.7 }],
+  ]);
   const kidEl = (
     <>
-      <Actor {...kid} F={F} sq={0.07 * bump(F, C.idol + 4, 2, 6) + 0.05 * bump(F, st + 3, 2, 6)} pose={p} mood="wide" expr={F < C.idol + 22 || F > st ? "pain" : "scared"} gaze={F < C.idol + 26 ? [1.4, 0.6] : F < st ? [-1.4, -1] : [0.6, -1.4]} brow={0.6} />
+      <Actor {...kid} F={F} sq={0.07 * bump(F, C.idol + 4, 2, 6) + 0.05 * bump(F, st + 3, 2, 6)} pose={p} {...kface} />
       {/* the spider that bit him: on the back of his hand, then shaken off */}
       {F < C.idol + 12 ? <Bug k="biter" p={at(kid, [J.armR.ha[0] + 0.02, J.armR.ha[1] + 0.08])} s={0.2} a={20} walk={F} /> : F < C.idol + 30 ? <Bug k="biter" p={[kid.x + 0.7 + 0.09 * (F - C.idol - 12), 2.3 + 0.04 * (F - C.idol - 12) - 0.012 * (F - C.idol - 12) ** 2]} s={0.2} a={(F - C.idol) * 31} walk={F} /> : null}
       {/* the statue: a gold spider on a foot, cracked open */}
@@ -272,23 +377,21 @@ const idolTake = (F: number): Part[] => {
       })}
     </>
   );
-  // Noir, later, on the same spot: he straightens, makes a fist of the bitten hand, pulls the goggles down, and goes
+  // Noir, later, on the same spot: he straightens, looks at the hand that was bitten, makes a fist of it, hears her, and goes
   const nw: Who = { who: "noir", x: key(F, [[C.vulture + 4, 0.5], [C.vulture + 14, 3.4, "in"]]), y: key(F, [[C.vulture + 4, 0], [C.vulture + 14, 7.5, "in"]]) };
-  const hunched: PP = { turn: 10, headTurn: 0, lean: 12, head: 20, legR: [14, 3], legL: [-10, -3], armR: [20, 80], armL: [-4, 70], fingR: { c: 0.3, s: 0.5, t: 0.5 }, fingL: { c: 0.8, t: 0.3 } };
+  const hunched: PP = { turn: 10, headTurn: 0, lean: 12, head: 9, legR: [14, 3], legL: [-10, -3], armR: [20, 80], armL: [-12, -26], fingR: { c: 0.3, s: 0.5, t: 0.5 }, fingL: { c: 0.8, t: 0.3 } };
   const g = C.suit + 44;
-  const snap = C.vulture - 9;
-  const N0 = heroJoints("noir", TALL);
-  const np = key<PP>(F, [
+  const snap = C.vulture - 14;
+  const np = poseKey("noir", F, [
     [C.suit + 6, hunched],
-    [C.suit + 24, { ...TALL, armR: [30, 128], fingR: { c: 0.2, s: 0.6, t: 0.6 }, head: 10 }, "back"],
-    [C.suit + 34, { fingR: { c: 1, s: 0, t: 0 }, armR: [34, 134] }],
-    [g - 4, { armR: [30, 120], head: 4 }],
-    [g + 8, { armR: armTo(N0.armR.sh, dist(N0.armR.sh, N0.armR.el), dist(N0.armR.el, N0.armR.ha), N0.head(0.2, 0.32), -1), armL: armTo(N0.armL.sh, dist(N0.armL.sh, N0.armL.el), dist(N0.armL.el, N0.armL.ha), N0.head(-0.2, 0.32), 1), head: 8, fingR: { c: 0.6, t: 0.5 }, fingL: { c: 0.6, t: 0.5 } }],
-    [g + 15, { head: -4 }],
-    [g + 21, { armR: [28, 142], armL: [-28, -142], head: -2 }], // the hands come down in front of him, elbows first (out through the sides read as a T)
-    [g + 28, { ...TALL, armR: [16, 30], armL: [-16, -34] }],
-    [snap, { ...TALL, armR: [16, 30], armL: [-16, -34] }],
-    [snap + 5, { ...TALL, turn: 26, headTurn: 30, armR: [16, 30], armL: [-16, -34] }, "snap"],
+    [C.suit + 24, handAt("noir", { ...TALL, fingR: { c: 0.2, s: 0.6, t: 0.6 }, head: 8, headTurn: 16 }, "armR", [0.4, -0.2]), "back"], // up, and the hand comes up where he can see it
+    [C.suit + 34, handAt("noir", { ...TALL, fingR: FIST, head: 8, headTurn: 16 }, "armR", [0.43, -0.12])], // a fist
+    [g, { head: 6, headTurn: 18 }],
+    [g + 10, handAt("noir", { ...TALL, fingR: { c: 0.1, s: 0.8, t: 0.8 }, head: 2, headTurn: 18 }, "armR", [0.46, -0.2]), "back"], // it opens: every finger
+    [g + 18, { fingR: FIST, head: 4 }],
+    [snap, { ...TALL, headTurn: 14, armR: [16, 30], armL: [-16, -34] }],
+    [snap + 5, { ...TALL, turn: 26, headTurn: 30, head: -6, armR: [16, 30], armL: [-16, -34] }, "snap"], // he hears her
+    [C.vulture - 2, { ...TALL, turn: 26, headTurn: 30, head: -6, armR: [16, 30], armL: [-16, -34] }],
     [C.vulture + 4, { ...LANDED, turn: 26, headTurn: 30, head: -8, armR: [40, 70], armL: [-30, -60] }],
     [C.vulture + 10, { ...AIR, turn: 26, headTurn: 20, armR: [150, 160], armL: [-40, -70], legR: [20, 30], legL: [-30, -60] }, "out"],
   ]);
@@ -300,7 +403,7 @@ const idolTake = (F: number): Part[] => {
       id: "noir",
       el: (
         <>
-          <Actor {...nw} F={F} pose={np} mood={F < g + 12 ? "wide" : "angry"} gaze={F > snap - 3 ? [2, 0.4] : F < C.suit + 40 ? [0.8, -1] : [0, 0]} wind={key(F, [[g, 0.25], [g + 20, 0.9], [snap, 0.7], [C.vulture + 8, 1]])} />
+          <Actor {...nw} F={F} pose={np} mood={F < C.suit + 30 ? "wide" : F < snap ? "neutral" : "angry"} gaze={F > snap - 3 ? [2, 0.4] : [1.1, 0.5]} wind={key(F, [[g, 0.25], [g + 20, 0.9], [snap, 0.7], [C.vulture + 8, 1]])} />
           {F >= C.vulture + 2 ? <Ribbon pts={[fist, [fist[0] + (4.4 - fist[0]) * Math.min(1, (F - C.vulture - 2) / 3), fist[1] + (10 - fist[1]) * Math.min(1, (F - C.vulture - 2) / 3)]]} width={0.03} color="#D8DCE8" z={0.07} seed="web" /> : null}
         </>
       ),
@@ -312,55 +415,81 @@ const idolTake = (F: number): Part[] => {
 const vultureTake = (F: number): Part[] => {
   const hit = C.finished;
   const land = hit - 15;
-  const may: Who = { who: "may", x: key(F, [[C.vulture - 10, -1.75], [land, -2.0]]) };
-  const mp = key<PP>(F, [
-    [C.vulture, { turn: 20, headTurn: 6, lean: -10, legR: [10, 6], legL: [-8, -8], armR: [64, 158], armL: [-36, -150], head: 8, fingR: { c: 0.2, s: 0.7 }, fingL: { c: 0.2, s: 0.7 } }],
-    [land, { lean: -13, head: 10 }],
-    [land + 5, { armR: [58, 140], armL: [-36, -130], head: 2 }],
-    [hit + 2, { lean: -15, armR: [64, 158], armL: [-36, -150], head: 10 }, "snap"],
-    [hit + 22, { lean: -3, armR: [30, 150], armL: [-12, -30], head: 0, legR: [8, 1], legL: [-8, -1], fingR: { c: 0.5 }, fingL: { c: 0.4 } }],
-  ]);
+  // Aunt May backs away from him, a step at a time
+  const mx = key(F, [[C.vulture - 10, -1.6], [land - 2, -2.0, "io"]]);
+  const may: Who = { who: "may", x: mx };
+  const up: PP = { armR: [64, 158], armRK: [1, 1], armL: [-36, -150], armLK: [1, 1], fingR: { c: 0.2, s: 0.7 }, fingL: { c: 0.2, s: 0.7 } };
+  const mRest = fit("may", { ...rest("may", 20), ...up, lean: -10, head: 8, headTurn: 6 });
+  const mp =
+    F < land - 2
+      ? fit("may", { ...stroll("may", mx, -1.6, -2.0, 1, 20), ...up, lean: -10, head: 8, headTurn: 6 })
+      : poseKey("may", F, [
+          [land - 2, mRest],
+          [land + 5, { armR: [58, 140], armL: [-36, -130], head: 2 }],
+          [hit + 2, { lean: -15, armR: [64, 158], armL: [-36, -150], head: 10 }, "snap"],
+          [hit + 22, { lean: -3, armR: [30, 150], armL: [-12, -30], head: 0, fingR: { c: 0.5 }, fingL: { c: 0.4 } }],
+          [hit + 34, { lean: 2, armR: [14, 24], head: -4, headTurn: 14 }], // her hand comes down: she looks at who it was
+        ]);
   const vx = key(F, [[C.vulture - 10, 1.25], [land - 2, 0.35], [land + 5, 0.62, "out"], [hit, 0.62], [hit + 3, 0.92], [hit + 17, 6.2]]); // (the fist stays on his jaw three frames, then he is SEEN going: out in one frame read as a cut)
-  const vy = key(F, [[hit + 3, 0], [hit + 9, 0.9, "out"], [hit + 17, 1.5]]);
+  const vy = key(F, [[land - 2, 0], [land + 2, 0.1], [land + 5, 0], [hit + 3, 0], [hit + 9, 0.9, "out"], [hit + 17, 1.5]]);
   const vrot = key(F, [[hit, 0], [hit + 3, -10], [hit + 17, -78, "out"]]);
-  const stalk = Math.sin((F - C.vulture) * 0.42);
-  const vp = key<PP>(F, [
-    [C.vulture - 10, { turn: 22, headTurn: 6, lean: 13, head: -2, armR: [74, 98], armL: [42, 112], legR: [14, 2], legL: [-12, -4], fingR: { c: 0.3, s: 1, t: 1 }, fingL: { c: 0.3, s: 1, t: 1 } }],
-    [land - 2, { lean: 18, armR: [86, 92], armL: [58, 104] }],
-    [land + 6, { lean: -6, head: -12, armR: [50, 130], armL: [-60, -140] }, "snap"],
-    [hit - 1, { lean: -4, head: -10 }],
-    [hit + 3, { lean: -30, head: -34, armR: [88, 70], armL: [60, 80], legR: [50, 30], legL: [34, 60] }, "snap"],
-  ]);
-  if (F < land - 2) vp.legR = [14 + 5 * stalk, 2 + 8 * Math.max(0, stalk)];
+  // the Vulture comes on at a walk: one claw out in front of him, the other up behind
+  const claw = (p: PP): PP => hands2("vulture", { ...p, lean: 13, head: -2, fingR: { c: 0.3, s: 1, t: 1 }, fingL: { c: 0.3, s: 1, t: 1 } }, [0.5, -0.36], [-0.4, -0.5]);
+  const vp =
+    F < land - 2
+      ? claw(stroll("vulture", vx, 1.25, 0.35))
+      : poseKey("vulture", F, [
+          [land - 2, claw(rest("vulture"))],
+          [land + 6, hands2("vulture", { ...rest("vulture"), lean: -6, head: -12, fingR: { c: 0.3, s: 1, t: 1 }, fingL: { c: 0.3, s: 1, t: 1 } }, [0.36, 0.06], [-0.4, 0.0]), "snap"], // somebody has landed in front of him: his hands come up
+          [hit, { lean: -4, head: -10 }], // (upright on the frame the fist lands: the blow is what sends him)
+          [hit + 3, { lean: -30, head: -34, armR: [88, 70], armRK: [1, 1], armL: [60, 80], armLK: [1, 1], legR: [50, 30], legL: [34, 60] }, "snap"],
+        ]);
   const vult: Who = { who: "vulture", x: vx, y: vy, face: -1 };
   // Noir: down between them, up out of the crouch with the fist already going
   const VJ = heroJoints("vulture", vp);
   const jaw = at(vult, VJ.head(0.1, 0.12));
   const nw: Who = { who: "noir", x: key(F, [[land, -0.78], [hit - 4, -0.74], [hit, -0.5, "in"], [hit + 8, -0.4, "out"]]), y: drop(F, land - 14, 14, 7.6) };
-  const swing: PP = { turn: 30, headTurn: 10, lean: 16, legR: [26, 6], legL: [-20, -10], armL: [-30, -80], head: 0, fingR: { c: 1, t: 0 }, fingL: { c: 1, t: 0 } };
-  const np = key<PP>(F, [
+  const blow: PP = { turn: 30, headTurn: 10, lean: 16, legR: [26, 6], legL: [-20, -10], armL: [-30, -80], head: 0, fingR: { c: 1, t: 0 }, fingL: { c: 1, t: 0 } };
+  const nod = W("vulture", "him") + 16;
+  const np = poseKey("noir", F, [
     [land - 14, { ...AIR, turn: 20 }],
     [land - 2, { ...AIR, turn: 24 }],
     [land + 1, { ...LANDED, turn: 28, armR: [10, 20], armL: [-40, -90] }, "snap"],
-    [hit - 6, { ...swing, lean: -8, armR: [-34, 96], legR: [14, 4], legL: [-16, -8] }, "io"],
-    [hit, { ...swing, armR: reach(nw, swing, "armR", jaw, -1, 0.1) }, "in"],
-    [hit + 3, { ...swing, lean: 19, armR: reach(nw, { ...swing, lean: 19 }, "armR", jaw, -1, 0.1) }],
-    [hit + 8, { ...swing, lean: 22, armR: [112, 118] }, "out"],
+    [hit - 6, { ...blow, lean: -8, armR: [-34, 96], legR: [14, 4], legL: [-16, -8] }, "io"],
+    [hit, { ...blow, ...reach(nw, blow, "armR", jaw, 0.1) }, "in"],
+    [hit + 3, { ...blow, lean: 19, ...reach(nw, { ...blow, lean: 19 }, "armR", jaw, 0.1) }],
+    [hit + 8, { ...blow, lean: 22, armR: [112, 118], armRK: [1, 1] }, "out"],
     [hit + 20, { ...TALL, turn: 16, armR: [20, 60] }],
-    [hit + 26, { ...TALL, turn: 8, headTurn: -26 }],
+    [hit + 26, { ...TALL, turn: 8, headTurn: -26 }], // he looks round at her
+    [nod, { ...TALL, turn: 8, headTurn: -26, head: -2 }],
+    [nod + 5, { head: 12 }], // a nod
+    [nod + 11, { head: -2 }],
     [C.miguel - 8, { ...TALL, turn: 0, headTurn: 0, head: 0 }],
+  ]);
+  const snarl = say(F, C.vulture - 10, land - 6);
+  const thanks = say(F, hit + 30, nod + 4);
+  const mface = faces(F, [
+    [C.vulture - 12, { mood: "wide", expr: "scared", gaze: [1.6, 0.6], brow: 0.7, talk: 0.5 + 0.4 * Math.abs(Math.sin(F * 0.5)) }], // she is screaming
+    [land, { mood: "wide", expr: "ooh", gaze: [1.2, 0.4], brow: 0.8 }],
+    [hit + 1, { mood: "wide", expr: "scared", gaze: [1.6, 0.8], brow: 0.9 }],
+    [hit + 24, { mood: "neutral", expr: "happy", gaze: [1.2, 0.3], brow: 0.3, talk: thanks.open }],
+  ]);
+  const vface = faces(F, [
+    [C.vulture - 12, { mood: "angry", expr: "grin", gaze: [1.6, -0.3], talk: snarl.open * 0.8 }],
+    [land, { mood: "wide", expr: "ooh", gaze: [1.2, 0.2] }],
+    [hit, { mood: "wide", expr: "pain", gaze: [1.2, 0.2] }],
   ]);
   return [
     {
       id: "mayvult",
       el: (
         <>
-          <Actor {...may} F={F} pose={mp} sq={0.06 * bump(F, hit + 1, 2, 6)} mood="wide" expr={F < hit + 12 ? "scared" : undefined} gaze={F < land ? [1.6, 0.6] : [1.2, 0.4]} brow={0.6} />
-          <Actor {...vult} F={F} rot={vrot} pose={vp} mood="angry" expr={F < land + 2 ? "grin" : F < hit ? "ooh" : "pain"} gaze={F < land ? [1.6, -0.3] : [1.2, 0.2]} wind={F > hit ? 1 : 0.3} />
+          <Actor {...may} F={F} pose={mp} sq={0.06 * bump(F, hit + 1, 2, 6)} {...mface} />
+          <Actor {...vult} F={F} rot={vrot} pose={vp} {...vface} wind={F > hit ? 1 : 0.3} />
         </>
       ),
     },
-    { id: "noir", el: <Actor {...nw} F={F} z={0.05} sq={0.12 * bump(F, land + 1, 2, 6)} pose={np} mood={F > hit + 18 ? "neutral" : "angry"} gaze={F > hit + 30 ? [0, 0] : F > hit + 20 ? [-1.5, 0] : [1.4, 0.2]} wind={key(F, [[land - 14, 1], [land + 8, 0.8], [hit + 4, 1], [hit + 26, 0.45]])} /> },
+    { id: "noir", el: <Actor {...nw} F={F} z={0.05} sq={0.12 * bump(F, land + 1, 2, 6)} pose={np} mood={F > hit + 18 ? "neutral" : "angry"} gaze={F > C.miguel - 10 ? [0, 0] : F > hit + 20 ? [-1.5, 0] : [1.4, 0.2]} wind={key(F, [[land - 14, 1], [land + 8, 0.8], [hit + 4, 1], [hit + 26, 0.45]])} /> },
   ];
 };
 
@@ -371,49 +500,61 @@ const TY = 0.6 / L.mPerUnit; // its floor
 const Q: PP = { turn: 10, headTurn: 0, lean: 0, head: 0, legR: [8, 1], legL: [-8, -1], armR: [17, 32], armL: [-17, -32], fingR: { c: 0.2, s: 0.7, t: 0.7 }, fingL: { c: 0.2, s: 0.7, t: 0.7 } };
 const SCI = W("miguel", "scientist");
 const HOOKED = C.boss + 62; // it bites AFTER he has drunk it (the word itself comes before the glass is at his lips)
+const RUN0 = C.reset + 2; // he runs for the tank
+const RUN1 = C.reset + 44; // and is in it (film.py shuts the glass on him two frames later)
 /** The lab coat Miguel: one acting track from the dissolve to the tank (parts "boss" and, with fangs and claws, "m2"). */
 const miguelAct = (F: number) => {
-  const run0 = C.reset + 4;
-  const run1 = C.reset + 36;
-  const ph = (F - run0) / 11;
-  const x = key(F, [[run0, MX], [run1, TX, "io"]]);
+  const M = "miguel";
+  const x = key(F, [[RUN0, MX], [RUN1, TX, "io"]]);
   const along = (MX - x) / (MX - TX);
   // up the two steps of the tank's foot, then (for "fangs") the jump down off it
   const jump = C.fangs + 14;
-  const y = F < jump ? key(F, [[run0, 0], [run0 + 1, 0]]) + (along > 0.4 ? TY * Math.min(1, (along - 0.4) / 0.28) : 0) + (F > run0 && F < run1 ? 0.06 * Math.abs(Math.sin(ph * Math.PI)) : 0) : TY * (1 - Math.min(1, (F - jump) / 7) ** 2);
-  const brace: PP = { turn: 0, lean: 0, head: 10, legR: [10, 1], legL: [-10, -1], armR: [40, 150], armL: [-40, -150], fingR: { c: 0, s: 0.8, t: 0.9 }, fingL: { c: 0, s: 0.8, t: 0.9 } };
-  const curl: PP = { turn: 0, lean: 6, head: 30, legR: [34, -30], legL: [-34, 30], armR: [-14, -118], armL: [14, 118], fingR: { c: 0.9 }, fingL: { c: 0.9 } };
+  const y = F < jump ? (along > 0.4 ? TY * Math.min(1, (along - 0.4) / 0.28) : 0) : TY * (1 - Math.min(1, (F - jump) / 7) ** 2);
+  const face: 1 | -1 = F >= RUN0 ? -1 : 1; // (he turns round to run: the card is mirrored on the frame he faces us)
+  const R0 = rest(M, 0);
+  // (his palms on the glass beside his face, elbows down: arms up and out wide was a Y)
+  const brace: PP = hands2(M, { turn: 0, lean: 0, head: 10, legR: [10, 1], legL: [-10, -1], fingR: { c: 0, s: 0.8, t: 0.9 }, fingL: { c: 0, s: 0.8, t: 0.9 } }, [0.27, 0.05], [-0.27, 0.05]);
+  const UPM: PP = { turn: 0, lean: 3, head: 4, legR: [13, 2], legL: [-13, -2] }; // (on his feet in the tank; the claws are held bent in front of him, never out wide)
+  const curl: PP = { turn: 0, lean: 8, head: 6, legR: [16, -14], legL: [-16, 14], // (knees a little bent: thighs out and shins in was a frog)
+     armR: [16, 2], armL: [-16, -2], fingR: { c: 0.9 }, fingL: { c: 0.9 } }; // (bent over, arms hanging: arms folded over his chest crossed)
   const claws = { c: 0.25, s: 1, t: 1 };
-  const pose = key<PP>(F, [
-    [SCI - 6, Q],
-    [SCI + 14, { ...Q, armR: [10, 16], armL: [-10, -16], fingR: { c: 0.4, s: 0.1, t: 0.3 }, fingL: { c: 0.4, s: 0.1, t: 0.3 } }],
-    [C.boss - 8, { ...Q, armR: [10, 16], armL: [-12, -112], fingL: { c: 0.6, t: 0.4 }, headTurn: 14 }], // a hand to his lapel as the boss comes over
-    [C.boss + 24, { headTurn: 18 }],
-    [HOOKED + 10, { lean: -5, head: 12, headTurn: 0, armL: [-30, -150], fingL: { c: 0.3, s: 0.6 } }, "snap"], // a hand to his head
-    [C.reset - 2, { lean: -8, head: 16 }],
-    [run0, { turn: 0, lean: -12, head: 12, armL: [-40, -70], armR: [30, 50], fingR: { c: 0.4 } }],
-    [run1, { turn: 0, lean: -10, head: 10 }],
-    [run1 + 9, brace, "back"],
-    [C.rigged + 40, { ...brace, head: 4 }],
-    [C.rigged + 48, { ...brace, lean: -6, head: -16, armR: [70, 96], armL: [-70, -96] }, "snap"], // it starts: thrown back against the glass
-    [C.rigged + 62, { ...brace, lean: 4, head: 12 }],
-    [C.fangs - 12, curl],
-    [C.fangs + 6, curl],
-    [jump, { ...curl, lean: 12, legR: [40, -36], legL: [-40, 36] }],
-    [jump + 3, { ...AIR, armR: [40, 100], armL: [-40, -100] }, "out"],
-    [jump + 8, { ...LANDED, armR: [20, 10], armL: [-20, -10], head: 26 }, "snap"],
-    [C.fangs_w - 3, { turn: 0, lean: 3, head: 4, legR: [13, 2], legL: [-13, -2], armR: [48, 148], armL: [-48, -148], fingR: claws, fingL: claws }, "back"], // up, both hands in front of him: claws
-    [C.fangs_w + 3, { head: -6 }],
-    [C.ben, { head: -4, armR: [44, 142], armL: [-44, -142] }],
-  ]);
-  if (F > run0 && F < run1) {
-    const s = Math.sin(ph * Math.PI * 2);
-    pose.legR = [8 - 16 * Math.max(0, -s), 2];
-    pose.legL = [-8 - 18 * Math.max(0, s), -2];
-  }
+  const show = W("fangs", "claws") - 5;
+  let pose: PP;
+  if (F < RUN0)
+    pose = poseKey(M, F, [
+      [SCI - 6, Q],
+      [SCI + 12, { ...Q, armL: [-75, -160], headTurn: -22, head: -4, fingL: { c: 0.85, t: 0.5 } }, "back"], // a tube, up to the light
+      [SCI + 28, { armL: [-70, -154], head: -8, headTurn: -26 }], // he tips it
+      [C.boss - 12, { armL: [-72, -158], head: -6 }],
+      [C.boss + 2, { ...Q, headTurn: 18, armL: [-26, -58], fingL: { c: 0.85, t: 0.5 } }], // the boss: he turns, the tube comes down
+      [HOOKED + 2, { headTurn: 16 }],
+      [HOOKED + 10, hands2(M, { ...Q, lean: -7, head: 22, headTurn: 0, legR: [16, -14], legL: [-16, 14], fingL: OPEN, fingR: OPEN }, [0.4, -0.46], [-0.4, -0.46]), "snap"], // it bites: his knees go, his hands go out
+      [C.reset - 8, { lean: -4, head: 16 }],
+      [RUN0, { ...flip(R0), turn: 0, lean: 0, head: 0, headTurn: 0 }],
+    ]);
+  else if (F < RUN1) pose = { ...stroll(M, x, MX, TX, -1, 30, true), lean: 9 };
+  else
+    pose = poseKey(M, F, [
+      [RUN1, R0],
+      [RUN1 + 9, brace, "back"],
+      [C.rigged + 40, { ...brace, head: 4 }],
+      [C.rigged + 48, hands2(M, { ...brace, lean: -6, head: -10 }, [0.34, 0.1], [-0.3, -0.04]), "snap"], // it starts: thrown back against the glass
+      [C.rigged + 62, { ...brace, lean: 4, head: 12 }],
+      [C.fangs - 12, curl],
+      [C.fangs + 6, curl],
+      [jump, { ...curl, lean: 12, legR: [20, -18], legL: [-20, 18] }],
+      [jump + 3, hands2(M, { ...Q, turn: 0, head: 0, fingR: { c: 0.9 }, fingL: { c: 0.9 } }, [0.3, -0.3], [-0.3, -0.3]), "out"], // (straight up, fists low: arms and knees thrown wide was a star)
+      [jump + 8, { ...curl, lean: 14, legR: [22, -20], legL: [-22, 20], armR: [20, 10], armRK: [1, 1], armL: [-20, -10], armLK: [1, 1], head: 8 }, "snap"], // (he lands on bent knees: the Scarlet Spider's wide landing was a frog on him)
+      [C.fangs_w - 2, { turn: 0, lean: 6, head: -4, legR: [13, 2], legL: [-13, -2], armR: [22, 30], armL: [-22, -30], fingR: { c: 0.8 }, fingL: { c: 0.8 } }, "back"], // up, the mouth open: fangs
+      [show - 6, { lean: 5, head: 2 }],
+      [show, hands2(M, { ...UPM, fingR: claws, fingL: claws }, [0.25, 0.03], [-0.25, 0.03]), "back"], // both hands come up in front of him: claws
+      [show + 8, hands2(M, { ...UPM, head: 8, headTurn: 16, fingR: claws, fingL: claws }, [0.2, 0.1], [-0.27, -0.06])], // he looks at one,
+      [show + 16, hands2(M, { ...UPM, head: 8, headTurn: -16, fingR: claws, fingL: claws }, [0.27, -0.06], [-0.2, 0.1])], // at the other,
+      [C.ben - 4, hands2(M, { ...UPM, head: -4, headTurn: 0, fingR: claws, fingL: claws }, [0.24, 0.0], [-0.24, 0.0])], // and at us
+    ]);
   const sq = 0.12 * bump(F, jump + 8, 2, 7) + 0.05 * bump(F, HOOKED + 2, 2, 6);
   const sip = C.boss + 46; // the glass is at his lips
-  return { x, y, pose, sq, sip, jump };
+  return { x, y, pose, sq, sip, jump, face, show };
 };
 const Glass: React.FC<{ p: Pt; tilt?: number; full?: number }> = ({ p, tilt = 0, full = 1 }) => (
   <group position={[p[0], p[1], 0.08]} rotation={[0, 0, (tilt * Math.PI) / 180]}>
@@ -421,53 +562,96 @@ const Glass: React.FC<{ p: Pt; tilt?: number; full?: number }> = ({ p, tilt = 0,
     {full > 0 ? <Poly k="gq" pts={[[-0.066, 0.02 + 0.13 * full], [0.066, 0.02 + 0.13 * full], [0.055, 0.015], [-0.055, 0.015]]} fill="#E48A1E" ink={0} z={0.004} /> : null}
   </group>
 );
+/** The test tube he is looking at when the boss comes over. */
+const Tube: React.FC<{ p: Pt; tilt?: number }> = ({ p, tilt = 0 }) => (
+  <group position={[p[0], p[1], 0.08]} rotation={[0, 0, (tilt * Math.PI) / 180]}>
+    <Poly k="tb" pts={[[-0.035, 0.26], [0.035, 0.26], [0.035, 0.02], [0, -0.02], [-0.035, 0.02]]} fill="#DCEFF8" ink={0.01} />
+    <Poly k="tq" pts={[[-0.027, 0.14], [0.027, 0.14], [0.027, 0.03], [0, 0], [-0.027, 0.03]]} fill="#7CE04A" ink={0} z={0.004} />
+  </group>
+);
 const labTake = (F: number): Part[] => {
   const M = miguelAct(F);
-  const mw: Who = { who: "miguel", x: M.x, y: M.y };
+  const mw: Who = { who: "miguel", x: M.x, y: M.y, face: M.face };
   // Spider-Man 2099, before: he shows the claws, cuts the air, and stands the way Miguel will
-  const sp = key<PP>(F, [
+  const sp = poseKey("s2099", F, [
     [C.miguel, { ...Q, armR: [30, 60], armL: [-30, -60] }],
     [C.miguel + 20, { ...Q, turn: 16, armR: [72, 152], armL: [-34, -70], head: -4 }, "back"],
     [C.miguel + 30, { ...Q, turn: 16, armR: [78, 156], armL: [-34, -70], head: -4 }],
     [C.miguel + 37, { ...Q, turn: 4, lean: 8, armR: [-10, 30], armL: [-40, -90], head: 6 }, "snap"],
     [SCI - 8, Q, "back"],
   ]);
-  // the boss: in from the right with a glass, hands it over, a hand on Miguel's shoulder when it bites
+  // the boss: in from the right with a glass, hands it over, a hand on Miguel's shoulder when it bites, and off the way he came
+  const S = "stone";
   const give = C.boss + 22;
   const leave = C.reset + 12;
-  const sw: Who = { who: "stone", x: key(F, [[C.boss - 22, 5.0], [C.boss + 8, 3.02, "out"], [leave, 3.02], [leave + 34, 5.6, "in"]]), y: 0, face: F > leave + 3 ? 1 : -1 };
-  const walk = F < C.boss + 8 || F > leave ? Math.sin((F - C.boss) * 0.5) : 0;
+  const sx = key(F, [[C.boss - 22, 5.0], [C.boss + 8, 3.02, "out"], [leave, 3.02], [leave + 34, 5.6, "in"]]);
+  const sw: Who = { who: S, x: sx, y: 0, face: F >= leave ? 1 : -1 };
+  const turnS = key(F, [[leave - 8, 0], [leave, 1]]); // he turns to go: through the front, where the card is mirrored
+  const sTalk = say(F, C.boss + 4, give + 8);
+  const gloat = say(F, HOOKED + 16, C.reset - 2);
+  const sBase: PP = { ...(F < C.boss + 8 ? stroll(S, sx, 5.0, 3.02) : F >= leave ? stroll(S, sx, 3.02, 5.6, 1, 30, true) : (mixAny(rest(S), flip(rest(S, 0)), turnS) as PP)), headTurn: 4, fingR: { c: 0.7, s: 0.1, t: 0.7 }, fingL: { c: 0.5 } };
+  if (F >= C.boss + 8 && F < leave) sBase.head = 3 * (sTalk.beat + gloat.beat);
   const MJ0 = heroJoints("miguel", M.pose);
   const offer: Pt = [MX + 0.72, 2.0];
-  const sBase: PP = { turn: 22, headTurn: 4, lean: 2, head: 0, legR: [8 + 5 * walk, 1 + 8 * Math.max(0, walk)], legL: [-8 + 5 * walk, -1 - 8 * Math.max(0, -walk)], armL: [-10, -18], fingR: { c: 0.7, s: 0.1, t: 0.7 }, fingL: { c: 0.5 } };
-  const shoulder = at(mw, [MJ0.armR.sh[0] + 0.02, MJ0.armR.sh[1] + 0.06]);
-  const sHand = key<Pt>(F, [[C.boss - 22, [sw.x - 0.5, 1.75]], [C.boss + 6, [sw.x - 0.6, 1.8]], [give - 4, offer], [give + 6, offer], [give + 18, [sw.x - 0.42, 1.5]], [HOOKED + 4, [sw.x - 0.42, 1.5]], [HOOKED + 16, shoulder], [C.reset, shoulder], [C.reset + 8, [sw.x - 0.5, 1.9], "out"], [C.reset + 30, [sw.x - 0.36, 1.45]]]);
-  const stone: PP = { ...sBase, armR: reach(sw, sBase, "armR", sHand, -1) };
+  const mShoulder = at(mw, [MJ0.armR.sh[0] + 0.02, MJ0.armR.sh[1] + 0.06]);
+  const SJ = heroJoints(S, sBase);
+  const side = at(sw, SJ.armR.ha); // where his hand hangs when it has nothing to do
+  const sHand = key<Pt>(F, [[C.boss - 22, [sx - 0.5, 1.75]], [C.boss + 6, [sx - 0.6, 1.8]], [give - 4, offer], [give + 6, offer], [give + 18, side], [HOOKED + 4, side], [HOOKED + 16, mShoulder], [C.reset - 2, mShoulder], [C.reset + 8, side, "out"]]);
+  const stone: PP = F < C.reset + 8 ? { ...sBase, ...reach(sw, sBase, "armR", sHand) } : sBase;
   // Miguel's right hand: takes the glass, drinks, lets it fall
+  // (the hand stays a hand's width off his face and below it and the glass tips the rest of the way: a hand AT his lips folded the arm shut over his face)
   const mp: PP = { ...M.pose };
   const lips = at(mw, MJ0.head(0.03, 0.1));
-  const mHand = key<Pt>(F, [[give - 8, at(mw, MJ0.armR.ha)], [give, [offer[0] - 0.02, offer[1]]], [give + 8, [offer[0] - 0.05, offer[1] - 0.05]], [M.sip - 4, [lips[0] + 0.1, lips[1] - 0.12]], [M.sip + 10, [lips[0] + 0.1, lips[1] - 0.1]], [HOOKED - 2, [MX + 0.55, 1.8]], [HOOKED + 12, [MX + 0.5, 1.4]]]);
-  const holding = F >= give - 8 && F < C.reset;
-  if (holding) mp.armR = reach(mw, mp, "armR", mHand, -1);
+  const mSide = at(mw, MJ0.armR.ha);
+  const mHand = key<Pt>(F, [[give - 8, mSide], [give, [offer[0] - 0.02, offer[1]]], [give + 8, [offer[0] - 0.05, offer[1] - 0.05]], [M.sip - 4, [lips[0] + 0.2, lips[1] - 0.15]], [M.sip + 10, [lips[0] + 0.2, lips[1] - 0.13]], [HOOKED - 2, [MX + 0.55, 1.8]], [HOOKED + 10, mSide, "out"]]);
+  const holding = F >= give - 8 && F < HOOKED + 10;
+  if (holding) Object.assign(mp, reach(mw, mp, "armR", mHand));
   const drink = F > M.sip - 4 && F < M.sip + 12;
   if (drink) mp.head = (mp.head ?? 0) - 12;
   const fall = Math.max(0, F - HOOKED - 6);
   const glass: Pt = F < give ? [sHand[0] - 0.03, sHand[1] + 0.02] : F < HOOKED + 6 ? [mHand[0] + 0.03, mHand[1] + 0.02] : [MX + 0.56 + 0.012 * Math.min(fall, 14), Math.max(0.04, 1.42 - 0.011 * fall * fall)];
-  const inTank = F > C.reset + 36;
-  const face = { mood: (F < HOOKED ? "neutral" : "wide") as FaceMood, expr: (F > HOOKED && F < HOOKED + 8 ? "ooh" : F >= HOOKED + 8 && F < C.reset + 40 ? "pain" : F > C.rigged + 46 ? "pain" : inTank ? "grit" : undefined) as HeroExpr | undefined, gaze: (F < C.boss - 10 ? [0, 0] : F < HOOKED ? [1.5, 0] : [0, -1]) as [number, number], blink: F > C.rigged + 60 && F < C.fangs + 8 ? 1 : 0 };
+  // the tube in his other hand: it goes when the glass goes
+  const tubeAt = at(mw, heroJoints("miguel", mp).armL.tip);
+  const tfall = Math.max(0, F - HOOKED - 8);
+  const tube: Pt = F < HOOKED + 8 ? [tubeAt[0], tubeAt[1] - 0.06] : [MX - 0.62 - 0.01 * Math.min(tfall, 14), Math.max(0.03, 1.3 - 0.011 * tfall * tfall)];
+  const mTalk = say(F, C.boss + 6, give - 6);
+  const mface = faces(F, [
+    [SCI - 8, { mood: "neutral", gaze: [0, 0] }],
+    [SCI + 8, { mood: "neutral", expr: "suspicious", gaze: [-1.5, 0.9], brow: -0.2 }], // the tube
+    [SCI + 30, { mood: "smirk", expr: "happy", gaze: [-1.5, 0.9], brow: 0.3 }], // it worked
+    [C.boss - 4, { mood: "neutral", gaze: [1.5, 0], brow: 0.2, talk: mTalk.open * 0.7 }], // the boss
+    [give - 2, { mood: "neutral", expr: "suspicious", gaze: [1.3, -0.5], brow: -0.3 }], // what is this
+    [M.sip - 6, { mood: "neutral", gaze: [0.4, -0.6] }],
+    [HOOKED, { mood: "wide", expr: "ooh", gaze: [0, -1], brow: 0.9 }],
+    [HOOKED + 8, { mood: "wide", expr: "pain", gaze: [0, -1], brow: 0.8, talk: 0.8 * bump(F, HOOKED + 12, 3, 16) }],
+    [RUN0, { mood: "wide", expr: "scared", gaze: [1.4, 0], brow: 0.6 }],
+    [RUN1 + 2, { mood: "angry", expr: "grit", gaze: [0, 0], brow: -0.5 }],
+    [C.rigged + 46, { mood: "wide", expr: "pain", gaze: [0, 0.5], brow: 0.9, talk: 1 }],
+    [C.rigged + 62, { mood: "sad", expr: "pain", gaze: [0, -1] }],
+  ]);
+  const m2face = faces(F, [
+    [C.fangs - 10, { mood: "sad", expr: "pain", gaze: [0, -1] }],
+    [M.jump, { mood: "wide", expr: "pain", gaze: [0.6, -1] }],
+    [C.fangs_w - 6, { mood: "angry", expr: "shout", gaze: [0, 0], brow: -0.6, talk: 1 }], // fangs
+    [M.show - 8, { mood: "wide", expr: "grit", gaze: [0, -0.8], brow: 0.5 }],
+    [M.show + 4, { mood: "wide", expr: "ooh", gaze: [1.5, 0.3], brow: 0.8 }], // claws: one hand,
+    [M.show + 13, { mood: "wide", expr: "scared", gaze: [-1.5, 0.3], brow: 0.9 }], // the other
+    [C.ben - 6, { mood: "angry", expr: "grit", gaze: [0, 0], brow: -0.7 }],
+  ]);
   return [
     { id: "spider", el: <Actor who="s2099" F={F} x={MX} pose={sp} mood="angry" wind={key(F, [[C.miguel, 0.9], [SCI, 0.4]])} /> },
     {
       id: "boss",
       el: (
         <>
-          <Actor {...sw} F={F} y={0.04 * Math.abs(walk)} pose={stone} mood={F > give ? "smirk" : "neutral"} expr={F > HOOKED + 10 && F < C.reset ? "grin" : undefined} gaze={[1.4, 0]} brow={F > give ? -0.3 : 0} />
-          <Actor {...mw} F={F} sq={M.sq} pose={mp} {...face} />
+          <Actor {...sw} F={F} pose={stone} {...faces(F, [[C.boss - 24, { mood: "smirk", gaze: [1.4, 0], talk: sTalk.open * 0.8 }], [give + 10, { mood: "smirk", gaze: [1.4, 0.2], brow: -0.3 }], [HOOKED + 10, { mood: "smirk", expr: "grin", gaze: [1.4, -0.3], brow: -0.4, talk: gloat.open * 0.6 }], [leave - 6, { mood: "smirk", gaze: [1.4, 0], brow: -0.2 }]])} />
+          <Actor {...mw} F={F} sq={M.sq} pose={mp} {...mface} blink={Math.max(mface.blink, F > C.rigged + 60 && F < C.fangs + 8 ? 1 : 0)} />
           {F > C.boss - 22 ? <Glass p={glass} tilt={drink ? -55 : F > HOOKED + 6 ? Math.min(90, fall * 9) : 0} full={F > M.sip + 6 ? 0.2 : 1} /> : null}
+          {F > SCI - 6 ? <Tube p={tube} tilt={F > HOOKED + 8 ? Math.min(90, tfall * 9) : 8} /> : null}
         </>
       ),
     },
-    { id: "m2", el: <Actor who="miguel2" F={F} x={M.x} y={M.y} sq={M.sq} pose={M.pose} mood={F > C.fangs_w - 4 ? "angry" : "wide"} expr={F > C.fangs_w - 4 ? (F > C.fangs_w + 20 ? "shout" : "grit") : F > M.jump ? "pain" : undefined} gaze={F > C.fangs_w - 2 ? [0, 0] : [0.6, -1]} blink={F < C.fangs + 8 ? 1 : 0} /> },
+    { id: "m2", el: <Actor who="miguel2" F={F} x={M.x} y={M.y} face={M.face} sq={M.sq} pose={M.pose} {...m2face} blink={Math.max(m2face.blink, F < C.fangs + 8 ? 1 : 0)} /> },
   ];
 };
 // the supervisor at the screens: three taps on the thing in his hand, a look over his shoulder at the tank
@@ -475,14 +659,15 @@ const rigTake = (F: number): Part[] => {
   const tap = (i: number) => C.rigged + 8 + i * 13;
   const dw: Who = { who: "delgato", x: 0 };
   const base: PP = { turn: 18, headTurn: 0, lean: 3, head: 14, legR: [8, 1], legL: [-8, -1], fingL: { c: 0.6, t: 0.6 }, fingR: { c: 0.9, p: 1, t: 0.2 } };
-  const dev: Pt = [-0.12, 1.42]; // (at his belt, in front of him: at chest height both arms folded shut and crossed, and the owner sent it back)
+  const dev: Pt = [-0.05, 1.12]; // (at his belt, in front of him: at chest height both arms folded shut and crossed, and the owner sent it back)
   const press = Math.max(...[0, 1, 2].map((i) => bump(F, tap(i), 3, 5)));
   const done = tap(2) + 10;
-  const p = key<PP>(F, [[C.rigged, base], [done, base], [done + 12, { ...base, headTurn: 34, head: 0, lean: 0 }], [done + 40, { ...base, headTurn: 30, head: -2 }]]);
-  p.armL = reach(dw, p, "armL", dev, -1);
-  const J = heroJoints("delgato", p);
-  const N0 = J.head(0.0, 0.27);
-  p.armR = reach(dw, p, "armR", F < done + 16 ? [dev[0] + 0.2 - 0.06 * press, dev[1] + 0.2 - 0.12 * press] : key<Pt>(F, [[done + 16, [dev[0] + 0.2, dev[1] + 0.2]], [done + 34, [0.42, 1.2], "io"]]), 1); // (elbow out and down; then the hand just drops to his side)
+  const mutter = say(F, C.rigged - 6, done - 4);
+  const p = key<PP>(F, [[C.rigged, base], [done, base], [done + 12, { ...base, headTurn: 34, head: 0, lean: 0 }], [done + 26, { ...base, headTurn: 32, head: -6, lean: -2 }], [done + 40, { ...base, headTurn: 30, head: -2 }]]);
+  p.head = (p.head ?? 0) + 3 * press;
+  Object.assign(p, reach(dw, p, "armL", dev));
+  const side = at(dw, heroJoints("delgato", p).armR.ha);
+  Object.assign(p, reach(dw, p, "armR", F < done + 16 ? [dev[0] + 0.17 - 0.04 * press, dev[1] + 0.16 - 0.1 * press] : key<Pt>(F, [[done + 16, [dev[0] + 0.17, dev[1] + 0.16]], [done + 34, side, "io"]]))); // (then the hand just drops to his side)
   const J2 = heroJoints("delgato", p);
   const h = at(dw, J2.armL.ha);
   return [
@@ -490,7 +675,7 @@ const rigTake = (F: number): Part[] => {
       id: "delgato",
       el: (
         <>
-          <Actor {...dw} F={F} pose={p} mood="smirk" expr={F > done + 8 ? "grin" : undefined} gaze={F > done + 6 ? [1.8, 0.2] : [-0.6, -1.4]} brow={-0.4} />
+          <Actor {...dw} F={F} pose={p} {...faces(F, [[C.rigged - 10, { mood: "neutral", expr: "suspicious", gaze: [-0.6, -1.4], brow: -0.4, talk: mutter.open * 0.45 }], [done + 6, { mood: "smirk", gaze: [1.8, 0.2], brow: -0.4 }], [done + 18, { mood: "smirk", expr: "grin", gaze: [1.8, 0.2], brow: -0.5 }]])} />
           <group position={[h[0] + 0.02, h[1] + 0.12, 0.07]} rotation={[0, 0, 0.3]}>
             <Poly k="dv" pts={[[-0.17, -0.11], [0.17, -0.11], [0.17, 0.11], [-0.17, 0.11]]} fill="#20242E" />
             <Poly k="dvs" pts={[[-0.14, -0.08], [0.14, -0.08], [0.14, 0.08], [-0.14, 0.08]]} fill={press > 0.5 ? "#FF5A3A" : "#C6FF4A"} ink={0} z={0.004} />
@@ -508,43 +693,45 @@ const clones = (F: number): Part[] => {
   const up = C.ben + 30;
   const a: Who = { who: "spidey", x: -SX };
   const b: Who = { who: "scarlet", x: SX, face: -1 };
-  const same: PP = { turn: 24, headTurn: 6, lean: 0, head: 0, legR: [9, 1], legL: [-9, -1], armL: [-10, -16], fingR: { c: 0.05, s: 0.8, t: 0.9 }, fingL: { c: 0.5 } };
-  const palm = reach(a, same, "armR", [-0.07, 2.12], -1);
+  const same: PP = { turn: 24, headTurn: 6, lean: 0, head: 0, legR: [9, 1], legL: [-9, -1], armR: [10, 16], armL: [-10, -16], fingR: { c: 0.05, s: 0.8, t: 0.9 }, fingL: { c: 0.5 } };
+  const aim = { c: 0.9, p: 1, t: 0.3 };
   // one track for both: the clone does what Peter does, at the same moment, the other way round
-  const both = key<PP>(F, [
-    [C.ben, { ...same, armR: [10, 16] }],
-    [C.ben + 14, { ...same, armR: [10, 16], head: 9 }],
-    [up, { ...same, armR: palm, head: 9 }, "back"],
-    [up + 16, { ...same, armR: palm, head: -8 }],
-    [point - 8, { ...same, armR: [40, 150], head: -6, lean: -4, fingR: { c: 0.9, p: 1, t: 0.3 } }],
-    [point, { ...same, armR: [82, 88], head: 0, lean: 6, fingR: { c: 0.9, p: 1, t: 0.3 } }, "back"],
-    [C.exile - 2, { ...same, armR: [80, 86], lean: 5, fingR: { c: 0.9, p: 1, t: 0.3 } }],
-  ]);
-  // then he is on his own: the arm comes down elbow first, the head goes down, he walks off toward us and looks back once
+  const both = (w: Who) =>
+    poseKey(w.who, F, [
+      [C.ben, same],
+      [C.ben + 14, { ...same, head: 9 }],
+      [up, { ...same, ...reach(a, same, "armR", [-0.07, 2.12]), head: 9 }, "back"], // a palm up, and the other one's palm meets it
+      [up + 16, { head: -8 }],
+      [point - 8, handAt(w.who, { ...same, head: -6, lean: -4, fingR: aim }, "armR", [0.3, -0.02])],
+      [point, handAt(w.who, { ...same, head: 0, lean: 6, fingR: aim }, "armR", [0.5, -0.08]), "back"], // each points at the other: you are the clone
+      [C.exile - 2, handAt(w.who, { ...same, lean: 5, fingR: aim }, "armR", [0.49, -0.1])],
+      // then he is on his own: the arm comes down, the head goes down, he walks off toward us and looks back once
+      ...(w === b
+        ? ([
+            [C.exile + 8, handAt(w.who, { ...same, head: 8, lean: 2, fingR: { c: 0.5, p: 0, t: 0.4 } }, "armR", [0.3, -0.4])],
+            [C.exile + 18, { turn: 4, headTurn: 0, armR: [10, 18], armRK: [1, 1], head: 11, lean: 5 }],
+            [back, { turn: 4, headTurn: 0, head: 12 }],
+            [back + 8, { turn: 4, headTurn: 34, head: 6 }],
+            [back + 22, { headTurn: 34, head: 6 }],
+            [back + 32, { headTurn: 0, head: 11 }],
+            [C.test, { turn: 2, headTurn: 0, head: 12, lean: 2, armR: [10, 16], armRK: [1, 1], armL: [-10, -16], armLK: [1, 1] }],
+          ] as Key<PP>[])
+        : ([
+            [C.exile + 14, handAt(w.who, { ...same, fingR: { c: 0.2, p: 0, s: 0.5, t: 0.7 }, lean: 8 }, "armR", [0.42, -0.3])], // a hand out after him
+            [back - 6, handAt(w.who, { ...same, fingR: { c: 0.2, p: 0, s: 0.5, t: 0.7 }, lean: 9, head: 2 }, "armR", [0.4, -0.34])],
+            [back + 14, handAt(w.who, { ...same, lean: 3, head: 8 }, "armR", [0.24, -0.6])],
+            [back + 30, { armR: [10, 16], armRK: [1, 1], lean: 0, head: 9 }],
+          ] as Key<PP>[])),
+    ]);
   const back = W("exile", "worthless") - 12;
   const ph = (F - C.exile - 16) / 26;
-  const s = F > C.exile + 16 && F < C.test - 8 ? Math.sin(ph * 2 * Math.PI) : 0;
-  const away = key<PP>(F, [
-    [C.exile, both],
-    [C.exile + 8, { armR: [44, 120], head: 8, lean: 2, fingR: { c: 0.5, p: 0, t: 0.4 } }],
-    [C.exile + 18, { turn: 4, headTurn: 0, armR: [10, 18], head: 24, lean: 5 }],
-    [back, { turn: 4, headTurn: 0, head: 26 }],
-    [back + 8, { turn: 4, headTurn: 34, head: 6 }],
-    [back + 22, { headTurn: 34, head: 6 }],
-    [back + 32, { headTurn: 0, head: 22 }],
-    [C.test, { turn: 2, headTurn: 0, head: 12, lean: 2, armR: [10, 16], armL: [-10, -16] }],
-  ]);
+  const s = F > C.exile + 16 && F < C.test - 8 ? Math.sin(ph * 2 * Math.PI) * Math.min(1, (F - C.exile - 16) / 8, (C.test - 8 - F) / 8) : 0;
+  const away = both(b);
   if (s) Object.assign(away, { legR: [9 + 3 * s, 1 + 9 * Math.max(0, s)], legL: [-9 + 3 * s, -1 - 9 * Math.max(0, -s)], footR: 26 * Math.max(0, s), footL: 26 * Math.max(0, -s) });
-  const stay = key<PP>(F, [
-    [C.exile, both],
-    [C.exile + 14, { armR: [60, 96], fingR: { c: 0.2, p: 0, s: 0.5, t: 0.7 }, lean: 8 }],
-    [back - 6, { armR: [58, 92], lean: 9, head: 2 }],
-    [back + 14, { armR: [30, 70], lean: 3, head: 10 }],
-    [back + 30, { armR: [10, 16], lean: 0, head: 18 }],
-  ]);
+  const mood: FaceMood = F < point - 8 ? "neutral" : F < C.exile ? "wide" : "sad";
   return [
-    { id: "spidey", el: <Actor {...a} F={F} z={-0.05} pose={F < C.exile ? both : stay} mood={F < point - 8 ? "neutral" : F < C.exile ? "wide" : "sad"} gaze={[1.5, 0]} /> },
-    { id: "scarlet", el: <Actor {...b} F={F} y={0.04 * Math.abs(s)} pose={F < C.exile ? both : away} mood={F < point - 8 ? "neutral" : F < C.exile ? "wide" : "sad"} gaze={F < C.exile ? [1.5, 0] : [0, -1.2]} wind={0.3} /> },
+    { id: "spidey", el: <Actor {...a} F={F} z={-0.05} pose={both(a)} mood={mood} gaze={[1.5, 0]} /> },
+    { id: "scarlet", el: <Actor {...b} F={F} y={0.04 * Math.abs(s)} pose={away} mood={mood} gaze={F < C.exile ? [1.5, 0] : [0, -1.2]} wind={0.3} /> },
   ];
 };
 
@@ -554,88 +741,118 @@ const Glider: React.FC<{ p: Pt; bank: number; F: number; expr: HeroExpr }> = ({ 
     <Poly k="gdr" pts={[[-1.45, 0.02], [-0.5, 0.2], [0.5, 0.26], [1.3, 0.58], [0.84, 0.14], [1.4, 0.02], [0.84, -0.06], [1.1, -0.3], [0.3, -0.14], [-0.5, -0.12]]} fill="#4E4268" ink={0.016} />
     <Poly k="gdl" pts={[[-1.3, 0.04], [-0.5, 0.15], [0.5, 0.2], [0.7, 0.12], [-0.4, 0.05]]} fill="#7A6C9A" ink={0} z={0.004} />
     <Poly k="gde" pts={ell(-1.02, 0.07, 0.07, 0.04, 8)} fill="#F4D21E" ink={0} z={0.006} />
-    <Actor who="goblin" F={F} x={0.1} y={0.2} face={-1} z={0.01} pose={{ turn: 24, lean: 16, head: -4, legR: [34, -28], legL: [-30, 26], armR: [84, 90], armL: [-50, -110], fingR: { c: 0.9, p: 1 }, fingL: { c: 1 } }} mood="angry" expr={expr} gaze={[1.6, -0.6]} />
+    <Actor who="goblin" F={F} x={0.1} y={0.2} face={-1} z={0.01} pose={{ turn: 24, lean: 16, head: -4, legR: [34, -28], legL: [-30, 26], armR: [84, 90], armL: [-50, -110], fingR: { c: 0.9, p: 1 }, fingL: { c: 1 } }} mood="angry" expr={expr} gaze={[1.6, -0.6]} talk={expr === "laugh" ? 0.5 + 0.4 * Math.abs(Math.sin(F * 0.6)) : 0} />
   </group>
 );
 const finale = (F: number): Part[] => {
   const REAL = W("test", "real") - 3;
   const hit = C.caught;
   const dz = C.quit + 44; // the suit changes on him here (film.py dissolves the two cards)
+  const P = "peterspidey";
+  const Bn = "benspidey";
   // ---- Ben: the Scarlet Spider, then Spider-Man, then down
   const lunge0 = hit - 22;
   const down = hit + 16; // on his back
   const lift0 = C.opinion + 18;
+  const drop0 = C.quit + 14; // he lets the paper go
   const bx = key(F, [[lunge0, SX], [hit - 3, SX + 0.55, "out"], [hit + 4, SX + 0.12, "out"], [down, BX]]);
   const by = key(F, [[hit, 0], [hit + 4, 0.32, "out"], [down, 0, "in"]]);
-  const bw: Who = { who: F < dz ? "scarlet" : "benspidey", x: bx, y: by };
-  const paperAt = key<Pt>(F, [[C.test + 14, [0.0, 2.0]], [C.test + 30, [SX + 0.45, 2.22]], [REAL, [SX + 0.45, 2.22]], [REAL + 6, [SX + 0.5, 1.95]], [C.quit + 6, [SX + 0.5, 1.9]]]);
+  const bw: Who = { who: F < dz ? "scarlet" : Bn, x: bx, y: by };
   const stand: PP = { turn: 6, headTurn: -22, lean: 0, head: 6, legR: [8, 1], legL: [-8, -1], armL: [-10, -16], armR: [10, 16], fingR: { c: 0.6, t: 0.5 }, fingL: { c: 0.5 } };
-  const hands: PP = { ...stand, headTurn: 0, head: 20, armR: [36, 128], armL: [-36, -128], fingR: { c: 0.1, s: 0.6, t: 0.7 }, fingL: { c: 0.1, s: 0.6, t: 0.7 } };
-  const lying: PP = { ...PIETA.ben, lean: -80, head: 6, armR: [104, 108], armL: [-96, -80] };
-  let bp = key<PP>(F, [
+  const hands: PP = hands2(Bn, { ...stand, headTurn: 0, head: 8, fingR: { c: 0.1, s: 0.6, t: 0.7 }, fingL: { c: 0.1, s: 0.6, t: 0.7 } }, [0.34, -0.4], [-0.34, -0.4]);
+  const lying: PP = { ...PIETA.ben, lean: -80, head: 6, armR: [104, 108], armRK: [1, 1], armL: [-96, -80], armLK: [1, 1] };
+  const up1: PP = { armR: [104, 108], armRK: [1, 1] };
+  let bp = poseKey(Bn, F, [
     [C.test, { ...stand, head: 12, headTurn: 0 }],
     [C.test + 8, stand],
-    [C.quit + 6, stand],
-    [C.quit + 18, { ...stand, armR: [14, 30], fingR: { c: 0.2, s: 0.5 } }], // the paper goes
-    [C.quit + 34, hands, "back"],
+    [C.test + 24, { ...stand, head: 9 }], // he reads it
+    [REAL - 2, { ...stand, head: 9 }],
+    [REAL + 4, { ...stand, head: -6, lean: -3 }, "snap"], // "the real one": his head comes up
+    [C.quit + 6, { ...stand, head: -2 }],
+    [C.quit + 34, hands, "back"], // the paper has gone: he looks at his hands
     [dz + 6, hands],
-    [dz + 16, { ...hands, fingR: { c: 1, s: 0, t: 0 }, fingL: { c: 1, s: 0, t: 0 }, head: 14 }], // the fists close in the new gloves
-    [dz + 30, { ...stand, turn: 14, headTurn: 6, head: -5, armR: [16, 34], armL: [-16, -34], fingR: { c: 1, t: 0 }, fingL: { c: 1, t: 0 }, lean: -1 }, "back"],
+    [dz + 16, { ...hands, fingR: FIST, fingL: FIST, head: 6 }], // the fists close in the new gloves
+    [dz + 30, { ...stand, turn: 14, headTurn: 6, head: -5, armR: [16, 34], armRK: [1, 1], armL: [-16, -34], armLK: [1, 1], fingR: FIST, fingL: FIST, lean: -1 }, "back"],
     [lunge0 - 12, { turn: 14, headTurn: 6 }],
     [lunge0 - 6, { turn: 24, headTurn: 34, head: -12 }, "snap"], // he sees it first
     [lunge0 + 6, { turn: 22, lean: -8, legR: [26, -20], legL: [-22, 20], armR: [30, 60], armL: [-30, -60], head: -8 }],
-    [hit - 3, { turn: 14, headTurn: 20, lean: 12, legR: [30, 6], legL: [-26, -14], armR: [98, 104], armL: [-100, -108], head: -10, fingR: { c: 0.1, s: 0.8 }, fingL: { c: 0.1, s: 0.8 } }, "out"], // in its way, arms wide
+    [hit - 3, hands2(Bn, { turn: 14, headTurn: 20, lean: 12, legR: [30, 6], legL: [-26, -14], head: -10, fingR: { c: 0.1, s: 0.8 }, fingL: { c: 0.1, s: 0.8 } }, [0.52, -0.16], [-0.5, -0.26]), "out"], // in its way, arms spread
     [hit + 3, { turn: 0, headTurn: 0, lean: -26, head: 26, armR: [84, 72], armL: [50, 70], legR: [44, 22], legL: [30, 48] }, "snap"],
     [down, lying, "in"],
     [lift0, lying],
-    [lift0 + 16, { ...PIETA.ben, armR: [104, 108] }],
-    [C.end - 36, { ...PIETA.ben, armR: [104, 108] }],
+    [lift0 + 16, { ...PIETA.ben, ...up1 }],
+    [C.end - 36, { ...PIETA.ben, ...up1 }],
     [C.end - 14, PIETA.ben, "io"],
   ]);
-  if (F > C.test + 14 && F < C.quit + 8) bp = { ...bp, armR: reach(bw, bp, "armR", [paperAt[0] - 0.04, paperAt[1] - 0.16], -1), head: F > C.test + 24 && F < REAL ? 14 : F >= REAL ? -4 : bp.head };
   // ---- Peter, his mask off: brings the paper, steps back, sees it coming, gets to him
   const run0 = hit + 8;
-  const px = key(F, [[C.test - 6, -4.8], [C.test + 12, -1.05, "out"], [C.quit + 6, -1.05], [C.quit + 32, -1.95], [hit - 12, -1.95], [hit - 2, -2.3, "out"], [run0, -2.3], [run0 + 14, PX, "io"]]);
-  const stepping = (F > C.test - 6 && F < C.test + 12) || (F > C.quit + 6 && F < C.quit + 32) || (F > run0 && F < run0 + 14);
-  const sph = Math.sin(F * 0.55);
-  const pw: Who = { who: "peterspidey", x: px, y: stepping ? 0.05 * Math.abs(sph) : 0 };
-  const pStand: PP = { turn: 22, headTurn: 4, lean: 0, head: 0, legR: [8, 1], legL: [-8, -1], armR: [10, 16], armL: [-10, -16], fingR: { c: 0.6, t: 0.5 }, fingL: { c: 0.5 } };
-  const kneel0 = run0 + 12;
-  let pp = key<PP>(F, [
-    [C.test, pStand],
-    [REAL + 4, pStand],
-    [REAL + 16, { ...pStand, head: 20, lean: -2, headTurn: 0 }],
-    [C.quit + 30, { ...pStand, head: 12 }],
-    [C.quit + 44, { ...pStand, head: 2, armR: [52, 84], fingR: { c: 0.05, s: 0.5, t: 0.8 } }, "back"], // an open hand: it's yours
-    [dz + 22, { ...pStand, head: 2, armR: [50, 82], fingR: { c: 0.05, s: 0.5, t: 0.8 } }],
-    [dz + 34, pStand],
-    [lunge0 - 2, pStand],
-    [lunge0 + 6, { ...pStand, headTurn: 30, head: -14 }, "snap"],
-    [hit - 2, { ...pStand, headTurn: 30, head: -6, lean: -12, armL: [-60, -150], armR: [70, 150], legR: [14, 6], legL: [-14, -8] }],
-    [hit + 6, { ...pStand, headTurn: 24, head: 0, lean: 4, armR: [70, 96], armL: [-20, -40], fingR: { c: 0, s: 0.9 } }],
-    [kneel0, { ...pStand, lean: 14, head: 14, armR: [60, 80], armL: [-20, -50] }],
-    [kneel0 + 12, { ...PIETA.pet, armR: [50, 60], armL: PIETA.pet.armL }, "io"],
-    [lift0 + 16, { ...PIETA.pet, armR: [50, 60] }],
-    [C.end - 36, { ...PIETA.pet, armR: [46, 70] }],
-    [C.end - 14, PIETA.pet],
-  ]);
-  if (stepping) pp = { ...pp, legR: [8 + 4 * sph, 1 + 9 * Math.max(0, sph)], legL: [-8 + 4 * sph, -1 - 9 * Math.max(0, -sph)] };
-  const give = F < C.test + 18;
-  if (give) pp = { ...pp, armR: reach(pw, pp, "armR", [Math.min(0.0, px + 1.05), 2.0 - 0.14], -1) };
-  // ---- the paper: in Peter's hand, in Ben's, then let go
-  const drop0 = C.quit + 14;
+  const kneel0 = run0 + 14;
+  const A0 = C.test - 6; // he walks in
+  const A1 = C.test + 12;
+  const B0 = C.quit + 6; // he steps back
+  const B1 = C.quit + 32;
+  const px = key(F, [[A0, -4.8], [A1, -1.05, "out"], [B0, -1.05], [B1, -1.95], [hit - 12, -1.95], [hit - 2, -2.3, "out"], [run0, -2.3], [kneel0, PX, "io"]]);
+  const pw: Who = { who: P, x: px, y: 0.14 * bump(F, hit - 6, 4, 5) };
+  const R0 = rest(P);
+  const open: PP = { ...handAt(P, R0, "armR", [0.44, -0.34]), fingR: OPEN };
+  const tell = say(F, A1 + 2, REAL - 12);
+  const yours = say(F, B1 + 8, B1 + 34);
+  let pp: PP =
+    F > A0 && F < A1
+      ? stroll(P, px, -4.8, -1.05)
+      : F > B0 && F < B1
+        ? stroll(P, px, -1.05, -1.95, 1)
+        : F > run0 && F < kneel0
+          ? { ...stroll(P, px, -2.3, PX), lean: 12 }
+          : poseKey(P, F, [
+              [A1, R0],
+              [B0, R0],
+              [B1, R0],
+              [B1 + 12, { ...R0, ...open }, "back"], // an open hand: it's yours
+              [dz + 22, { ...R0, ...open }],
+              [dz + 34, R0],
+              [lunge0 - 2, R0],
+              [lunge0 + 6, { ...R0, headTurn: 30 }, "snap"],
+              [hit - 2, { ...R0, headTurn: 30, lean: -12, armL: [-60, -150], armLK: [1, 1], armR: [70, 150], armRK: [1, 1], legR: [14, 6], legL: [-14, -8] }],
+              [hit + 6, { ...R0, headTurn: 24, lean: 4, armR: [70, 96], armRK: [1, 1], fingR: { c: 0, s: 0.9 } }], // a hand out to him
+              [run0, R0],
+              [kneel0, { ...R0, lean: 12 }],
+              [kneel0 + 12, { ...PIETA.pet, armR: [50, 60], armRK: [1, 1] }, "io"],
+              [lift0 + 16, { ...PIETA.pet, armR: [50, 60], armRK: [1, 1] }],
+              [C.end - 36, { ...PIETA.pet, armR: [46, 70], armRK: [1, 1] }],
+              [C.end - 14, PIETA.pet],
+            ]);
+  // (his head has its own track, so it runs on over the walks)
+  pp = { ...pp, head: (pp.head ?? 0) + key(F, [[A1, 0], [A1 + 8, -3], [REAL + 4, -3], [REAL + 16, 10], [B1, 8], [B1 + 12, 2], [lunge0, 0], [lunge0 + 6, -14, "snap"], [hit + 6, -4], [run0, 0], [kneel0, 6], [kneel0 + 12, 0]]) + 2.5 * (tell.beat + yours.beat) };
+  // ---- the paper: in Peter's hand, in Ben's other one, then let go
+  const sheet0 = key<Pt>(F, [[A1, [px + 0.62, 1.85]], [A1 + 5, [-0.2, 1.95]], [A1 + 18, [0.3, 2.15], "io"], [REAL, [0.3, 2.15]], [REAL + 6, [0.32, 1.75]], [drop0, [0.32, 1.72]]]);
   const pf = Math.max(0, F - drop0);
-  const sheet: Pt = F < C.test + 14 ? [Math.min(0.0, px + 1.05), 2.0] : F < drop0 ? paperAt : [SX + 0.5 + 0.25 * Math.sin(pf * 0.3) - 0.012 * Math.min(pf, 30), Math.max(0.03, 1.9 - 0.062 * pf)];
+  const sheet: Pt = F < drop0 ? sheet0 : [0.32 + 0.25 * Math.sin(pf * 0.3) - 0.012 * Math.min(pf, 30), Math.max(0.03, 1.72 - 0.058 * pf)];
   const flat = F >= drop0 ? Math.min(1, pf / 30) : 0;
+  const mixPt = (a: Pt, b: Pt, t: number): Pt => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const pHold = 1 - key(F, [[A1 + 6, 0], [A1 + 16, 1]]); // Peter has it until Ben has taken it
+  if (pHold > 0) pp = { ...pp, ...reach(pw, pp, "armR", mixPt(at(pw, heroJoints(P, pp).armR.ha), [sheet0[0] - 0.06, sheet0[1] - 0.14], pHold), 0) };
+  const bHold = key(F, [[A1 - 4, 0], [A1 + 5, 1], [drop0, 1], [drop0 + 10, 0]]);
+  if (bHold > 0 && F < drop0 + 10) bp = { ...bp, ...reach(bw, bp, "armL", mixPt(at(bw, heroJoints(Bn, bp).armL.ha), [sheet0[0] + 0.04, sheet0[1] - 0.16], bHold), 0), fingL: { c: 0.7, t: 0.6 } };
   // ---- the Goblin on the glider: down at Peter, into Ben, up and away over Peter's head
   const gp = key<Pt>(F, [[C.glider - 6, [6.4, 4.6]], [hit - 2, [bx + 1.62, 1.92], "lin"], [hit + 4, [SX + 1.5, 1.96], "out"], [hit + 14, [0.4, 3.6], "in"], [hit + 26, [-4.2, 9.5], "lin"]]);
   const bank = key(F, [[C.glider - 6, 20], [hit - 2, 14], [hit + 4, 6], [hit + 14, -30], [hit + 26, -50]]);
   const t = F - C.copy;
-  const fear = F > lunge0 && F < hit;
+  const pface = faces(F, [
+    [A0, { mood: "neutral", gaze: [1.5, 0], talk: tell.open * 0.8, brow: 0.2 + 0.3 * tell.beat }], // he tells him what it says
+    [REAL - 10, { mood: "neutral", gaze: [1.5, 0], brow: 0.1 }],
+    [REAL + 8, { mood: "sad", gaze: [1.5, -1.2], brow: -0.3 }], // and what it means for him
+    [B1 + 4, { mood: "smirk", expr: "happy", gaze: [1.5, 0], brow: 0.3, talk: yours.open * 0.8 }],
+    [dz + 28, { mood: "neutral", gaze: [1.5, 0] }],
+    [lunge0 + 2, { mood: "wide", expr: "scared", gaze: [1.8, 1], brow: 0.9 }],
+    [hit, { mood: "wide", expr: "shout", gaze: [1.8, 0.4], brow: 0.9, talk: 1 }],
+    [kneel0 + 12, { mood: "sad", gaze: [0.6, -1.6], brow: 0.5, talk: 0.6 * say(F, kneel0 + 14, lift0 + 10).open }],
+    [lift0 + 14, { mood: "sad", expr: "pain", gaze: [0.6, -1.6], brow: 0.6 }],
+  ]);
   return [
-    { id: "peter", el: <Actor {...pw} F={F} z={-0.06} pose={pp} mood={F < REAL + 4 ? "neutral" : F > hit - 20 && F < kneel0 ? "wide" : "sad"} expr={F > C.quit + 44 && F < dz + 26 ? "happy" : fear ? "scared" : F > hit && F < kneel0 + 12 ? "shout" : undefined} gaze={F < lunge0 ? [1.5, F > REAL + 8 && F < C.quit + 30 ? -1.2 : 0] : F < hit + 6 ? [1.8, 1] : [0.6, -1.6]} brow={F > hit ? 0.5 : 0} /> },
-    { id: "scarlet", el: <Actor {...bw} who="scarlet" F={F} pose={bp} mood={F < C.test + 24 ? "sad" : F < REAL ? "neutral" : "wide"} expr={F > C.test + 24 && F < REAL ? "suspicious" : undefined} gaze={F < C.test + 20 ? [-1.5, 0] : [0.8, -1]} wind={0.3} /> },
-    { id: "ben", el: <Actor {...bw} who="benspidey" F={F} pose={bp} sq={0.08 * bump(F, hit + 1, 2, 6)} mood={F < lunge0 - 8 ? "neutral" : F < hit ? "angry" : "sad"} expr={F >= hit ? "pain" : undefined} gaze={F < dz + 16 ? [0, -1.2] : [1.4, 0.6]} /> },
+    { id: "peter", el: <Actor {...pw} F={F} z={-0.06} pose={pp} {...pface} /> },
+    { id: "scarlet", el: <Actor {...bw} who="scarlet" F={F} pose={bp} mood={F < C.test + 20 ? "sad" : F < REAL ? "neutral" : "wide"} expr={F > C.test + 20 && F < REAL ? "suspicious" : undefined} gaze={F < C.test + 16 ? [-1.5, 0] : [-0.8, -0.4]} wind={0.3} /> },
+    { id: "ben", el: <Actor {...bw} who={Bn} F={F} pose={bp} sq={0.08 * bump(F, hit + 1, 2, 6)} mood={F < lunge0 - 8 ? "neutral" : F < hit ? "angry" : "sad"} expr={F >= hit ? "pain" : undefined} gaze={F < dz + 16 ? [0, -1.2] : [1.4, 0.6]} /> },
     { id: "paper", el: <Poly k="paper" pts={[[-0.17, -0.22 * (1 - 0.86 * flat)], [0.17, -0.22 * (1 - 0.86 * flat)], [0.17, 0.22 * (1 - 0.86 * flat)], [-0.17, 0.22 * (1 - 0.86 * flat)]].map((q) => rotp([sheet[0] + q[0], sheet[1] + q[1]], sheet, F < drop0 ? -8 : 20 * Math.sin(pf * 0.4) * (1 - flat)))} fill="#F4F1E8" ink={0.01} z={0.09} /> },
     { id: "goblin", el: <Glider p={gp} bank={bank} F={F} expr={F > hit ? "laugh" : "grin"} /> },
     { id: "ash", el: <Ash t={t} {...ASH} /> },
@@ -656,8 +873,6 @@ const probe = (F: number): Part[] => [
 // shoulder and swings round it (characters/motion.ts), the walk's feet stay where they land, a touch is found on the other card.
 const AT = { stop: 44, hey: 50, hear: 58, turned: 82, talk0: 88, talk1: 148, shrug0: 152, shrug1: 186, thrust: 198, calm: 216, bump0: 226, bump: 240, off: 250 };
 const XS = 1.1; // where the Scarlet Spider stands
-const OPEN = { c: 0.08, s: 0.65, t: 0.75 };
-const FIST = { c: 1, s: 0, t: 0 };
 /** A hand keyed from its own shoulder: between two keys it swings round the shoulder. */
 const handKey = (F: number, sd: 1 | -1, keys: Key<Pt>[]) => key<Pt>(F, keys, (a, b, t) => swing(sd, a, b, t));
 /** The pose with both wrists put where the keys say (card units from each shoulder). */
@@ -668,15 +883,6 @@ const withHands = (who: HeroWho, pose: PP, R: Pt, L: Pt): PP => {
 };
 /** Off from a stand: no speed at first (card units gone after s frames). */
 const setOff = (s: number) => (s <= 0 ? 0 : 0.07 * (s - 4 * (1 - Math.exp(-s / 4))));
-const SYL = [0.9, 0.5, 0.75, 0.35, 0.85, 0.6, 0.4, 0.9];
-/** A mouth for a line nobody recorded: a syllable every sixth of a second, a breath every fifth one, a stress every third. */
-const say = (F: number, a: number, b: number) => {
-  if (F < a || F > b) return { open: 0, beat: 0 };
-  const i = Math.floor((F - a) / 6);
-  const u = ((F - a) % 6) / 6;
-  const rest = i % 5 === 4;
-  return { open: rest ? 0 : SYL[i % SYL.length] * Math.sin(Math.PI * Math.min(1, u * 1.25)) ** 0.7, beat: i % 3 === 0 && !rest ? Math.sin(Math.PI * u) : 0 };
-};
 const changes = (F: number, at: number[]) => Math.max(...at.map((t) => bump(F, t, 2, 3))); // a blink over every change of face
 
 const scarletAct = (F: number): { act: Act; fist: Pt } => {

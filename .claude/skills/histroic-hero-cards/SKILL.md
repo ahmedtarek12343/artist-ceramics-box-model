@@ -262,3 +262,42 @@ Why the cards looked broken, and what replaces it (`src/characters/motion.ts`; t
   and looked at there, alone and big, before it is used in a take. Poses that fold the legs (a kneel, a crouch, a jump)
   are NOT on the sheet yet: the three tried read as the splits or a frog, so each needs its own drawing before it is used.
 - **The hero face talks** (`talk` in `faceHero.tsx`, added that day: before it only the older "man" faces had a lip flap).
+
+### A whole Short redone with it (Spider-Man variants, preview v2)
+
+The owner on going from the test to the film (December 25, 2026): "remember engagement. We need to have something new every 2 to 3
+seconds in the animations story ... so people can continue the video". The helpers are at the top of `src/scenes/SpiderTakes.tsx`:
+
+- **`poseKey(who, F, keys)` replaces `key<PP>(F, keys)` for every card.** The poses are still written the way they were; between
+  two of them each hand swings round its shoulder and the arm is solved to it. A key that gives an arm in angles after one that
+  was solved also gives `armRK: [1, 1]` (poseKey does it for you inside a key list; do it yourself on a pose you build by hand).
+- **`reach(who-in-the-take, pose, arm, point)`** puts a hand on a point of the take (a jaw, a glass, a sheet of paper); it returns
+  the arm's values, so spread it into the pose (`{ ...pose, ...reach(...) }`).
+- **Two angles close to each other are a straight arm**, and a straight arm out to the side is half a T-pose (the Vulture's
+  "claws", a look at a fist, "arms wide" all came out as a T). When the elbow must be SEEN bent, write where the wrist is from
+  its shoulder: `handAt(who, pose, "armR", [0.42, -0.2])`, `hands2(who, pose, R, L)`. Hands low and a little out read as
+  "looking at my hands"; hands at shoulder height and out read as fright or a block.
+- **Two hands in a lap or on one thing lie side by side**, never two forearms slanted in toward the middle (an X over the body).
+  A thing held in both hands is held low, at the belt, both arms hanging to it.
+- **A walk in a take is `stroll(who, x, x0, x1)`** with x keyed as a number: the phase comes from the place, so a walk backwards
+  (a step back from somebody, `face` given) plants its feet too. `rest(who)` is the pose a walk ends on: key it on both sides
+  of a walk and nothing jumps. A card that turns round to go: `stroll(..., front = true)` and `flip(rest(who, 0))` on the frame
+  the card is mirrored. A hand that carries something through a walk is put there with `reach` after the walk's pose.
+- **`faces(F, [[frame, face], ...])`**: one face per beat with a blink over each change. A masked hero gets NO blink (a lens that
+  shuts is drawn as an empty ring) and no `head` tilt over about 12: on a card that faces us `head` tips the head sideways, so
+  20 or 30 is a broken neck. Looking down is done with the eyes and the lean.
+- **Somebody who is not the one acting still does something**: the one spoken to talks back with his mouth (`say`), nods, turns
+  his head, lowers a hand. The check is the sheet of the take (`scripts/take_sheet.py <take> <first> <last> [step] [crop] [scale]
+  [part]`): if three cells in a row show the same drawing, something is added there.
+- **A change of place has a cause in the picture**: the Scarlet Spider looks up, a web goes up, it takes him off the roof, and the
+  camera goes up after him to the lamp the next scene starts on.
+- **Places that read** (measured from the shoulder, in heights; `hands2`): hands up in fright or a block `[0.36, 0.06]`; clawed or
+  open hands shown beside the face, elbows down `[0.25, 0.03]`; looking at my hands `[0.34, -0.4]`; an open hand offered
+  `[0.44, -0.34]`; pointing at somebody close `[0.5, -0.08]` (two who point at each other stop short of the middle). `[0.3,
+  -0.16]` and anything like it is an arm straight out to the side: half a T.
+- **A glass at the mouth**: the hand stops a hand's width off the face and below it (`lips + [0.2, -0.15]`) and the glass tips
+  the rest of the way. A hand AT the lips shuts the arm over the face.
+- **Legs**: thighs out and shins in (`legR: [34, -30]`) is a frog, in a crouch and in the air. A bent-over man stands on knees
+  a little bent (`[16, -14]`); a jump goes straight up with the legs nearly straight and the fists low.
+- **Look at the card in the set before filming it**: `film.py -- <seq> <root> 50 12 "frame,frame,..." 2` renders stills in a
+  minute. Two bad poses (the frog legs in the tank, the claws out wide) were only seen there, on the wider framing.

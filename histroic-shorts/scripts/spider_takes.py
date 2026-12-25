@@ -35,7 +35,7 @@ if __name__ == "__main__":
         for ps in ("color", "matte"):
             props = json.dumps(dict(take=take, part=part, **{"pass": ps})).replace('"', '\\"')
             for go in range(3):  # (the headless browser times out when something else has the machine: once more)
-                r = subprocess.run(f'npx remotion render src/index.ts SpiderTake {d}/{ps} --sequence --frames={a}-{b} --image-format=png --scale={S} --concurrency=8 --props="{props}"', shell=True, capture_output=True, text=True)
+                r = subprocess.run(f'npx remotion render src/index.ts SpiderTake {d}/{ps} --sequence --frames={a}-{b} --image-format=png --scale={S} --concurrency=5 --props="{props}"', shell=True, capture_output=True, text=True)
                 if r.returncode == 0:
                     break
                 shutil.rmtree(f"{d}/{ps}", ignore_errors=True)

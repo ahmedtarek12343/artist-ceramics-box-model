@@ -156,10 +156,10 @@ def roofA():
     ], cam=[  # (a face sits in the upper third and the floor under the caption band, y 0.70 to 0.78 of the picture)
         (-10, -10, RP(H, 0.3, 0.55), 4.3, -8, 3, 26, 0),
         (30, C["clone"] - 18, RP(H, -0.1, 0.5), 2.7, -4, 2, 26, 0.004),  # the dust takes him, feet first
-        (C["clone"] + 8, C["three"] - 24, RP(H, -0.85, 0.72), 1.9, 10, 1, 26, 0.003),  # Peter and his empty hands
+        (C["clone"] + 2, C["three"] - 24, RP(H, -0.75, 0.95), 2.3, 8, 1, 26, 0.003),  # Peter: a hand up after the ash, then his empty hands
         (C["three"] - 3, C["three"] + 36, (1.0, 1.5, 1.2), 4.6, -6, 1, 26, 0.006),  # the Scarlet Spider comes down
-        (C["three"] + 54, C["three"] + 84, (1.0, 1.5, 1.2), 2.7, 14, -2, 26, 0.003),
-        (C["noir"] - 5, C["noir"] + 7, G, 1.6, 6, -6, 26, 0.004),  # up past him to the lamp over the door
+        (C["three"] + 54, C["three"] + 84, (1.0, 1.5, 1.2), 2.7, 14, -2, 26, 0.003),  # he looks up, a web goes up, and it takes him
+        (C["noir"] - 5, C["noir"] + 7, G, 1.6, 6, -6, 26, 0.004),  # up after him to the lamp over the door
     ])
 
 
@@ -177,9 +177,9 @@ def street():
         (C["noir"] + 34, C["idol"] - 26, (-4.05, 4.2, 1.0), 4.2, 4, -3, 26, 0.004),  # he comes down off it
         (C["idol"] - 8, C["statue"], (-7.2, 2.05, 1.3), 2.8, -4, 2, 26, 0.002),  # years before, at the shop door: the statue
         (C["suit"] - 8, C["suit"] + 32, (-7.2, 2.3, 1.15), 3.6, -12, 1, 26, 0.003),  # the same spot: the suit
-        (C["suit"] + 44, v - 12, (-7.2, 2.3, 1.58), 1.9, 6, -2, 26, 0.002),  # the goggles come down
+        (C["suit"] + 44, v - 12, (-7.2, 2.52, 1.42), 2.35, 6, -2, 26, 0.002),  # his face, and the hand that was bitten: open, a fist
         (v + 12, hit - 10, (-7.0, 5.7, 1.0), 5.0, 3, 1, 26, 0.003),  # the Vulture and Aunt May
-        (hit - 2, hit + 6, (-7.0, 6.0, 1.25), 3.9, 3, 1, 32, 0),  # one push on the hit
+        (hit - 2, hit + 6, (-7.0, 6.24, 1.25), 4.5, 3, 1, 32, 0),  # one push on the hit
         (C["miguel"] - 4, C["miguel"] + 10, (-6.98, 6.2 - 0.4 * U, 0.15 + HEAD), 1.5, 0, 0, 26, 0.004),  # his face: the next one's mask
     ])
 
@@ -189,7 +189,7 @@ def lab():
     MXw = LO[0] + 1.64 * U
     SCI = Wd("miguel", "scientist")
     rs, rg, fg = C["reset"], C["rigged"], C["fangs"]
-    shut, opens, jump = rs + 38, fg + 2, fg + 14
+    shut, opens, jump = rs + 46, fg + 2, fg + 14  # (SpiderTakes.tsx RUN1: he is in the tank at rs + 44)
     DC = (-2.6, -1.6)  # where the camera stands for the supervisor at his screens
 
     def extra():
@@ -225,13 +225,15 @@ def lab():
         (C["miguel"] - 6, C["miguel"] + 8, (MXw, 3.5, HEAD), 1.5, 0, 0, 26, -0.004),
         (C["miguel"] + 20, SCI - 8, (MXw, 3.5, 1.05), 4.0, 10, 1, 26, 0.004),  # Spider-Man 2099 shows his claws
         (SCI + 6, SCI + 34, (MXw, 3.5, 1.35), 2.6, -6, 1, 26, 0.002),  # the man in the suit
-        (C["boss"] - 6, rs + 8, (MXw + 0.4, 3.5, 1.25), 3.5, 8, 1, 26, 0.002),  # the boss and the glass
+        (C["boss"] - 6, C["boss"] + 28, (MXw + 0.4, 3.5, 1.25), 3.5, 8, 1, 26, 0.002),  # the boss and the glass
+        (C["boss"] + 40, C["boss"] + 82, (MXw + 0.12, 3.5, 1.3), 2.5, -5, 1, 26, 0.002),  # he drinks it, and it bites; then the camera goes with him to the tank
+        (rs + 16, rs + 24, (0.55, 3.5, 1.2), 5.2, 2, 0, 26, 0),  # he runs for it
         (rs + 40, rg - 18, (-0.5, 3.5, 1.75), 5.2, -4, -2, 26, 0.004),  # into the tank
         (rg + 6, rg + 58, None, 0, 0, 0, 26, 0.003),  # the supervisor at the screens (placed by hand below)
         (rg + 74, fg + 10, (-0.5, 3.5, 1.6), 4.2, -8, -2, 26, 0.004),  # it runs
         (fg + 26, fg + 46, (-0.5, 1.9, 1.2), 3.2, 6, -2, 26, 0.003),  # out of it: fangs and claws
         (C["ben"] - 12, C["ben"] + 4, (-0.5, 1.9, HEAD - 0.1), 1.5, 0, 0, 26, 0.004),
-    ], hand={5: ((DC[0], DC[1], 1.45), (-4.5, 1.0, 1.4))})
+    ], hand={7: ((DC[0], DC[1], 1.45), (-4.5, 1.0, 1.4))})
 
 
 def roofB():
@@ -253,7 +255,7 @@ def roofB():
         (C["ben"] + 20, ex - 5, (-0.25, 1.6, 1.2), 3.6, -5, 1, 26, 0.002),  # two of them, moving as one
         (ex + 21, t - 15, (-0.1, 0.9, 1.2), 4.4, 10, 2, 26, -0.002),  # one walks away
         (t - 5, t + 5, (SX_, 0, 1.4), 1.9, -20, 0, 26, 0),  # on him: five years on
-        (t + 21, q - 5, (-0.33, 0, 1.25), 3.4, -4, 1, 26, 0.002),  # the test
+        (t + 16, q - 5, (-0.33, 0, 1.25), 3.4, -4, 1, 26, 0.002),  # the test
         (q + 11, q + 25, (-0.4, 0, 1.2), 4.6, 4, 1, 26, 0),  # Peter steps back
         (dz - 3, C["glider"] - 9, (SX_, 0, 1.32), 2.4, 8, 0, 26, 0.002),  # the suit is his
         (C["glider"] + 9, hit - 6, (-0.4, 0, 1.5), 6.4, -3, 1, 26, 0.003),  # the glider
