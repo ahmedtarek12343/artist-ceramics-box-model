@@ -26,14 +26,18 @@ Z0, C0 = 1.095, Vector((0, 0.018, 1.360))  # the neck and the middle of the skul
 EX, EZ, EY = 0.053, 1.300, -0.097
 
 
-def face_clay(jaw=1.0, chin=1.0, nose=1.0, brow=0.0, er=0.034, lips=1.0, neck=1.0):
+def face_clay(jaw=1.0, chin=1.0, nose=1.0, brow=0.0, er=0.034, lips=1.0, neck=1.0, eye=None, cheek=1.0, slit=0.0032):
+    """eye: (half its width, half its height, degrees its outer corner is higher) of an eye's opening, when it is not the whole round of
+    the eyeball (the owner, December 25, 2026, on round eyes: "the faces are kinda weird ... more natural"). cheek: how full the cheeks
+    are. slit: half the height of the line between the lips."""
+    rz = 0.016 if eye else 0.0  # (the ridge the brows sit on comes down with them)
     skull = s.add(0.09, s.ell((0, 0.012, 1.352), (0.136, 0.143, 0.140)), s.ell((0, -0.022, 1.250), (0.108 * jaw, 0.112, 0.098)))
-    f = s.add(0.035, skull, s.ell((0, -0.092, 1.178 - 0.006 * (chin - 1)), (0.038 * chin, 0.032, 0.026 * chin)), s.mir(s.ell((0.062, -0.088, 1.238), (0.040, 0.034, 0.032))))
+    f = s.add(0.035, skull, s.ell((0, -0.092, 1.178 - 0.006 * (chin - 1)), (0.038 * chin, 0.032, 0.026 * chin)), s.mir(s.ell((0.062, -0.088, 1.238), (0.040 * cheek, 0.034 * cheek, 0.032 * cheek))))
     f = s.add(0.022, f, s.cap((0, -0.128, 1.288), (0, -0.147 - 0.014 * (nose - 1), 1.254), 0.009 * nose, 0.0155 * nose), s.mir(s.ell((0.013 * nose, -0.138, 1.249), (0.010, 0.012, 0.009))),
-              s.mir(s.cap((0.022, -0.128 - 0.008 * brow, 1.342 - 0.004 * brow), (0.085, -0.108 - 0.006 * brow, 1.346 - 0.004 * brow), 0.010 + 0.005 * brow, 0.006 + 0.004 * brow)))
-    f = s.cut(0.018, f, s.mir(s.ell((EX, -0.128, EZ), (er + 0.003, 0.026, er - 0.005))))
+              s.mir(s.cap((0.022, -0.128 - 0.008 * brow, 1.342 - rz - 0.004 * brow), (0.085, -0.108 - 0.006 * brow, 1.346 - rz - 0.004 * brow), 0.010 + 0.005 * brow, 0.006 + 0.004 * brow)))
+    f = s.cut(0.007, f, s.mir(s.ell((EX, -0.128, EZ), (eye[0], 0.026, eye[1]), (0, -eye[2], 0)))) if eye else s.cut(0.018, f, s.mir(s.ell((EX, -0.128, EZ), (er + 0.003, 0.026, er - 0.005))))
     f = s.add(0.012, f, s.cap((-0.022, -0.124, 1.214), (0.022, -0.124, 1.214), 0.0095 * lips), s.cap((-0.016, -0.121, 1.200), (0.016, -0.121, 1.200), 0.0100 * lips))
-    f = s.cut(0.004, f, s.ell((0, -0.125, 1.2075), (0.036, 0.034, 0.0032)))
+    f = s.cut(0.004, f, s.ell((0, -0.125, 1.2075), (0.036, 0.034, slit)))
     ear = s.cut(0.008, s.ell((0.138, 0.012, 1.278), (0.013, 0.028, 0.038), (0, 12, -18)), s.ell((0.149, 0.004, 1.280), (0.010, 0.017, 0.026)))
     return s.add(0.012, f, s.mir(ear), s.cap((0, 0.006, 1.12), (0, 0.012, 1.20), 0.045 * neck, 0.044 * neck))  # (it ends ON the head's joint, 1.12 here, so its round end turns in place: lower, it swung out through the back of the collar when he bowed)
 
@@ -157,12 +161,15 @@ class Person(Char):
                            (min(0, sx * 0.12), -0.17, 1.32 + brow_dz), (max(0, sx * 0.12), -0.08, 1.39 + brow_dz), 0.002, brow_m, to=b)
         return hd
 
-    def body(self, suit, glove, boot, legs=False, trunks=None, build=1.0):
+    def body(self, suit, glove, boot, legs=False, trunks=None, build=1.0, mask=None, cuffs=True, trousers=False):
         """The body under the suit, built like a person (the owner, December 22, 2026, with a reference figure: "i wan the strucutre
         like that bro cause what u made looks weird"): ONE piece from the neck to the boots (no doll joints at the waist, the hips or
         the knees) with a chest, a waist and hips, shoulders that slope down from the neck, and arms and legs that taper to the wrist
         and the ankle over a biceps, a forearm, a thigh and a calf. build: how heavily he is built.
-        legs: the suit's second colour from the belt down. trunks: what his trunks are made of. Returns the trunk's clay (for what is worn on it)."""
+        legs: the suit's second colour from the belt down. trunks: what his trunks are made of. mask(x, y, z): where the suit's second
+        colour is, instead (a costume in two colours). cuffs: the raised bands where glove and boot start (off: sleeves). trousers: the suit runs down to
+        the ankle in one piece and there is no boot (a boot is a little wider than the leg: on trousers that is a step under the knee).
+        Returns the trunk's clay (for what is worn on it); self.whole is the body with its legs, self.hung(o) binds cloth worn on it."""
         ch, q, F = self, self.H / 1.8, self.F
         w = q * build
         nz, hz, shz, sw = ch.neck_z, ch.hip_z, ch.sh_z, ch.sw
@@ -189,7 +196,7 @@ class Person(Char):
         shin = s.chain([tuple(kn), L(kn, an, 0.26, dy=0.012 * q), L(kn, an, 0.66, dy=0.006 * q), tuple(an)], sh_r)
         seat = s.ell((0.070 * q, (0.058 if F else 0.050) * q, jz - 0.005), (0.066 * w, (0.070 if F else 0.066) * w, 0.080 * w))
         arch = s.ell((0, 0.012 * q, jz - 0.020 * q), (0.060 * w, 0.070 * w, 0.045 * w))  # between the legs, behind the front of the hips
-        whole = s.add(0.055 * q, body, arch, s.mir(s.add(0.02 * q, s.add(0.04 * q, thigh, seat), shin, cap_)))
+        whole = s.add(0.055 * q, body, arch, s.mir(s.add(0.02 * q, s.add(0.04 * q, thigh, seat), shin, *(() if trousers else (cap_,)))))  # (no kneecap shows through a trouser leg)
         sp, cz, knz = hz + 0.1 * ch.H, ch.chest_z, kn.z  # where the spine, the chest and the knees turn
 
         def hung(o):
@@ -199,8 +206,10 @@ class Person(Char):
             leg, knee, left = s.bump(jz + 0.03 - z, 0, 0.10), s.bump(knz + 0.045 - z, 0, 0.09), s.bump(x, -0.006, 0.006)
             return bind(ch, o, {"chest": chst, "spine": up - chst, "hips": (1 - up) * (1 - leg), "thigh.L": leg * (1 - knee) * left, "thigh.R": leg * (1 - knee) * (1 - left),
                                 "shin.L": leg * knee * left, "shin.R": leg * knee * (1 - left)})
-        lo, hi = (-sw - 0.12, -0.26 * q, top - 0.03), (sw + 0.12, 0.26 * q, nz + 0.10)  # (the suit ends in a flat edge round the neck)
-        hung(s.mesh(f"{ch.name}-body", s.cut(0.004, whole, s.half((0, 0, 1), top - 0.016), s.half((0, 0, -1), -(nz + 0.076))), lo, hi, 0.0046, suit, (lambda x, y, z: (z < bz) * 1.0) if legs else None, keep=0.3))
+        low = an.z - 0.02 if trousers else top - 0.016
+        lo, hi = (-sw - 0.12, -0.26 * q, low - 0.014), (sw + 0.12, 0.26 * q, nz + 0.10)  # (the suit ends in a flat edge round the neck)
+        hung(s.mesh(f"{ch.name}-body", s.cut(0.004, whole, s.half((0, 0, 1), low), s.half((0, 0, -1), -(nz + 0.076))), lo, hi, 0.0046, suit, mask or ((lambda x, y, z: (z < bz) * 1.0) if legs else None), keep=0.3))
+        self.whole, self.hung = whole, hung
         if trunks:  # worn over the suit, and bending with it: from the belt down to the tops of the legs
             cut = lambda x, y, z: np.maximum(z - bz, jz - 0.075 * q + 0.8 * np.maximum(np.abs(x) - 0.02, 0) - z)
             hung(s.mesh(f"{ch.name}-trunks", s.both(0.002, s.shell(s.grow(whole, 0.003), 0.0028), cut), (lo[0], lo[1], jz - 0.12 * q), (hi[0], hi[1], bz + 0.02), 0.0032, trunks, keep=0.3))
@@ -215,7 +224,7 @@ class Person(Char):
             o = s.mesh(f"{ch.name}-arm.{sd}", s.both(0.003, arm_, s.half((0, 0, -1), -(mz - 0.012))), *around((sh, el, (el.x, el.y, mz)), ua_r[0] + 0.05), 0.0042, suit, keep=0.3)
             fore = s.bump(el.z + 0.04 - np.array([v.co.z for v in o.data.vertices]), 0, 0.08)
             bind(ch, o, {f"upperarm.{sd}": 1 - fore, f"forearm.{sd}": fore})
-            cuff = s.both(0.003, s.grow(fa, 0.008 * q), s.box((el.x, 0, mz), (0.2, 0.2, 0.011 * q), 0.004))
+            cuff = s.both(0.003, s.grow(fa, 0.008 * q if cuffs else 0.0036), s.box((el.x, 0, mz), (0.2, 0.2, 0.011 * q), 0.004))
             put(ch, f"glove.{sd}", f"forearm.{sd}", s.add(0.004, s.both(0.003, s.grow(fa, 0.0035), s.half((0, 0, 1), mz)), cuff), *around((el, wr), fa_r[1] + 0.03), 0.0040, glove)
             hw_ = 0.55 * ch.hand_len
             palm = s.add(0.012, s.ell(tuple((wr + hd_) / 2), (0.018 * q, hw_ * 0.48, 0.042 * q)), s.ell(tuple(hd_), (0.016 * q, hw_ * 0.50, 0.019 * q)), s.ell((wr.x - sx * 0.006, wr.y - hw_ * 0.32, wr.z - 0.028 * q), (0.016 * q, 0.018 * q, 0.024 * q)))
@@ -223,9 +232,10 @@ class Person(Char):
             fingers(ch, sd, 0.0105 * q * (0.92 if F else 1.05), glove, 0.0028)
             kn, an = ch.bone_pts(f"shin.{sd}")
             leg_ = lambda X, Y, Z, sx=sx: shin(X * sx, Y, Z)  # (the shin was made on his left)
-            band = s.both(0.003, s.grow(leg_, 0.008 * q), s.box((kn.x, 0, top), (0.25, 0.25, 0.012 * q), 0.004))
+            band = s.both(0.003, s.grow(leg_, 0.008 * q if cuffs else 0.0041), s.box((kn.x, 0, top), (0.25, 0.25, 0.012 * q), 0.004))
             bt = s.add(0.004, s.both(0.003, s.grow(leg_, 0.004), s.half((0, 0, 1), top)), band)
-            put(ch, f"boot.{sd}", f"shin.{sd}", s.cut(0.004, bt, s.half((0, 0, 1), an.z - 0.03)), *around((kn, an), sh_r[1] + 0.05), 0.0045, boot)
+            if not trousers:
+                put(ch, f"boot.{sd}", f"shin.{sd}", s.cut(0.004, bt, s.half((0, 0, 1), an.z - 0.03)), *around((kn, an), sh_r[1] + 0.05), 0.0045, boot)
             shoe = s.add(0.03, s.ell((an.x, 0.004, 0.066 * q), (0.048 * q, 0.054 * q, 0.054 * q)), s.ell((an.x + sx * 0.004, -0.088 * q, 0.042 * q), (0.048 * q, 0.072 * q, 0.036 * q)))
             sole = s.both(0.004, s.grow(shoe, 0.006), s.half((0, 0, 1), 0.018))
             put(ch, f"shoe.{sd}", f"foot_ik.{sd}", s.cut(0.003, s.add(0.002, shoe, sole), s.half((0, 0, 1), 0.0)), (an.x - 0.09, -0.20 * q, -0.01), (an.x + 0.09, 0.09 * q, 0.14 * q), 0.004, boot)

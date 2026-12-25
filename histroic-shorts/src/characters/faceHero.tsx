@@ -32,6 +32,8 @@ export type HeroFace = {
   blink?: number;
   gaze?: [number, number];
   browLift?: number;
+  /** 0..1 the mouth open while talking (lip flap): drawn when no expression already opens the mouth. */
+  talk?: number;
   sclera?: string;
   /** 0..1 jaw width. */
   jaw?: number;
@@ -291,6 +293,16 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H(ellipse(0, 0.086, 0.0215, 0.0255, 16)), INK, "h-lipI"));
     out.push(c.detail(H(ellipse(0, 0.086, 0.018, 0.022, 16)), "#3E0F1A", "h-mouth"));
     if (rich) out.push(c.detail(H(ellipse(-0.008, 0.068, 0.008, 0.0035, 6)), lt(0.6), "h-liphi"));
+  } else if ((o.talk ?? 0) > 0.1 && expr !== "suspicious" && expr !== "disgust") {
+    // talking: the mouth opens as far as the syllable is loud; top teeth from a half-open mouth on, the tongue when it is wide
+    const tk = Math.min(1, o.talk ?? 0);
+    const w = 0.036 + 0.01 * tk;
+    const yt = y0 + 0.012;
+    const yb = yt - 0.014 - 0.046 * tk;
+    const up = mood === "smirk" ? 0.006 : mood === "sad" || mood === "angry" ? -0.005 : 0; // the corners keep the mood
+    out.push(c.detail(H([[-w, yt - 0.005 + up], [-w * 0.4, yt], [w * 0.4, yt], [w, yt - 0.005 + up], [w * 0.8, yb + 0.012], [w * 0.36, yb], [-w * 0.36, yb], [-w * 0.8, yb + 0.012]]), "#3E0F1A", "h-mouth", 0.01, 1));
+    if (tk > 0.35) out.push(c.detail(H([[-w * 0.74, yt - 0.006], [0, yt - 0.003], [w * 0.74, yt - 0.006], [w * 0.68, yt - 0.016], [-w * 0.68, yt - 0.016]]), "#FFFFFF", "h-teeth"));
+    if (tk > 0.6) out.push(c.detail(H(ellipse(0, yb + 0.012, 0.02, 0.007, 10)), "#C8505A", "h-tongue"));
   } else if (mood === "wide") {
     out.push(c.detail(H([[-0.036, 0.103], [0, 0.108], [0.036, 0.103], [0.03, 0.068], [0, 0.058], [-0.03, 0.068]]), "#4A1420", "h-mouth", 0.009, 1));
     out.push(c.detail(H([[-0.028, 0.101], [0, 0.104], [0.028, 0.101], [0.026, 0.091], [-0.026, 0.091]]), "#FFFFFF", "h-teeth"));

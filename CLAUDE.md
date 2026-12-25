@@ -367,6 +367,25 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   folds shut and reads as broken), elbows hang down and out, two arms never cross in front of the body, and a kneel is
   three-quarter with the shins folded under. Every held pose is looked at alone and big before it is filmed. How: the last
   section of `.claude/skills/histroic-hero-cards/SKILL.md`.
+- (WITHDRAWN the same day, see "The cards stay" below.) Back to 3D people (the owner, December 25, 2026, on Spider-Man variants preview v1, the first whole film of cards): "lets keep
+  the 3d ones like dr Doom with the same set just 3d ones and simpler animations cause ur struggling with the 2D ones". So the
+  people are the sculpted 3D models again (`doom/people.py` `Person`; the Spider-Man cast is `blender/spider/cast_spider.py`),
+  in the sets already built, and the acting is simple: a stand, a walk, a turn of the head, one clear arm move a line. This
+  beats "2D cards in 3D" above; the cards stay the design each model is built from. How: "3D people in a set built for cards"
+  in `premium-bible.md`.
+- (Only for 3D models, which are not used now.) Faces (the owner, December 25, 2026, on the first look of the 3D Spider-Man cast): "the faces are kinda weird ... more natural
+  ig or look better than this". So a face is not a ball with round staring eyes: almond eye openings with the lid resting on the
+  iris, brows close over the eyes, flatter cheeks, a narrower head, closed lips. How: "A face that looks like a person's" in
+  `premium-bible.md`.
+- The cards stay; only how they move changes (the owner, December 25, 2026, after the 3D cast and after a test of new simple
+  figures): "for a video with animations like that, I feel like the 3D models would be a bad choice because they're hard to
+  animate", then on the simple figures "Wth is this", "keep our looks and scenes like the 2d characters we had just improve their animations ... we need the motion blue of blender and the scenes and stuff and we need just the animations of the character to looks better add stylesheets and make as many expressions for better engagement all sheets u want for their possible animations I want them natural and smooth so twisting no overlapping no snapping and weird moves". So the people are
+  the 2D hero cards, exactly as they look, in the Blender sets with Blender's motion blur. A note about HOW they move never
+  changes HOW they look: no new design, no simpler figure, no 3D model, unless the owner asks for that in words. Cards are
+  animated through `src/characters/motion.ts` (a hand is keyed as a PLACE and swings round its shoulder, never a blend of
+  joint angles; an arm shortens instead of throwing its elbow out; a walk's feet stay where they land and the body is turned
+  the way it walks; eyes, then head, then body), faces change on every beat and talk, and every character has acting
+  sheets (`scripts/act_sheet.py`: faces and moves). How: "How a card moves" in `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

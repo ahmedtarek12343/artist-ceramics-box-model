@@ -18,6 +18,7 @@ TAKES = [
     ("rig", "delgato", C["rigged"] - 8, C["fangs"] + 6),
     ("clones", "spidey", C["ben"] - 8, C["test"] + 9), ("clones", "scarlet", C["ben"] - 8, C["test"] + 9),
     ("finale", "peter", C["test"] - 9, 1603), ("finale", "scarlet", C["test"] - 5, DZ + 8), ("finale", "ben", DZ - 8, 1603),
+    ("acting", "peter", 0, 300), ("acting", "scarlet", 0, 300),  # the acting test (December 25, 2026): only drawn when named
     ("finale", "paper", C["test"] - 9, C["quit"] + 60), ("finale", "goblin", C["glider"] - 6, C["caught"] + 27), ("finale", "ash", C["copy"], 1603),
 ]
 if __name__ == "__main__":
@@ -26,7 +27,7 @@ if __name__ == "__main__":
     for take, part, a, b in TAKES:
         name = f"{take}-{part}"
         d = f"out/spider/takes/{name}"
-        if A[1:] and name not in A[1:]:
+        if (A[1:] and name not in A[1:]) or (take == "acting" and not A[1:]):
             continue
         if os.path.exists(d + "/meta.json") and not A[1:]:
             continue

@@ -226,3 +226,39 @@ his right arm like they look so weird".
   (`PETER_K` in `src/scenes/SpiderTakes.tsx`); a front-on kneel with the shins out to both sides reads as the splits.
 - Look at every held pose alone, big, on a plain sheet (`scripts/take_sheet.py <take> <frame> <frame> 6 <crop> 1.0`) before it is
   filmed: in the set it is too small to see what an elbow is doing.
+
+## Owner's notes (December 25, 2026): how a card moves
+
+After a 3D cast and a test of new simple figures, both turned down: "keep our looks and scenes like the 2d characters we had just
+improve their animations", "I want them natural and smooth so twisting no overlapping no snapping and weird moves", and before
+it: "it's like they have from their shoulder to their mid hand as one bone ... It looks like their hands are broken when they're
+moving", "The hand movements, the mouth because they talk, the expressions, the reactions", "their feet to point at the direction
+they're actually walking at, their body to actually move and like be sideways if they're walking sideways", "the micro
+interactions, the micro transitions". The look of a card is never changed to make it easier to animate.
+
+Why the cards looked broken, and what replaces it (`src/characters/motion.ts`; the pattern is the `acting` take in
+`src/scenes/SpiderTakes.tsx`):
+
+- **Never blend two poses by their joint angles** (`key()` with whole poses, `mixPose`): between them the hand cuts through the
+  body and the elbow flips. Key where each HAND is, measured from its own shoulder in the hero's heights (`handKey`), and let it
+  `swing` round the shoulder (the outside way, the elbow bending in the middle); then `armAt` turns the place into arm angles.
+  Body values that are single numbers (`lean`, `head`, `turn`, `headTurn`) may be keyed as numbers.
+- **An arm shortens, it does not throw its elbow out.** `armAt` lets the elbow stand out a fifth of the arm at most and draws the
+  rest as foreshortening (`armRK`, `armLK` in the pose). Both ways the elbow could bend are weighed, so it never snaps.
+- **A walk is `walk(who, phase, w, turn)`**: the card stays in front view (the costume is only drawn from the front; side view
+  loses jackets and suits) TURNED 30 to 42 degrees the way it goes, the feet follow the turn, a foot on the ground goes back as
+  far as the card goes forward, and the phase comes from the distance walked (`WALK_END -/+ distance / (STRIDE * height)`), so
+  a walk ends and starts on a standing pose. The far arm passes behind the body (`armRFront: false`), the near one in front. `w` fades the last and first step. Speed eases in (`setOff`) and out.
+- **A turn is eyes, then head, then body**: the gaze goes first, `headTurn` leads by six to ten frames, then `turn` goes through 0,
+  where the card is mirrored (`face`), and the head settles. Never a flip of `facing` on one frame with the body turned.
+- **A touch is found on the other card**: solve the other card's pose (`heroJoints(...).armR.tip`), and send the hand there.
+- **Faces change on every beat**: a mood or expression for each thing that happens, a blink over every change (`changes`), brows
+  with the stress of a line, eyes that look at what the hands do, and a mouth that talks (`talk` 0..1; `say` for a line with no
+  recording, the word timings when there is one). Masked heroes act with the lenses, the head and the body.
+- **Small moves on top**: a weight shift after a stop, an anticipation the other way before a fast move, a settle after it, a
+  breath in the lean. One or two actions a second.
+- **Sheets**: `python scripts/act_sheet.py <who> ... [--masked who,who]` draws a character's faces (40) and moves (32, made with
+  the motion layer) into `out/sheets/`. A new character gets both; a new move is added to `MOVES` in `src/scenes/ActSheet.tsx`
+  and looked at there, alone and big, before it is used in a take. Poses that fold the legs (a kneel, a crouch, a jump)
+  are NOT on the sheet yet: the three tried read as the splits or a frog, so each needs its own drawing before it is used.
+- **The hero face talks** (`talk` in `faceHero.tsx`, added that day: before it only the older "man" faces had a lip flap).

@@ -3,6 +3,7 @@ import { useCurrentFrame } from "remotion";
 import { Pose } from "../characters/Figure";
 import { Hero, HeroWho, heroJoints } from "../characters/Hero";
 import { FaceMood } from "../characters/face";
+import { armAt, shoulder, STRIDE, swing, WALK_END, walk } from "../characters/motion";
 import { HeroExpr } from "../characters/faceHero";
 import { CineStage } from "../comic3d/CineStage";
 import { InkShape, Ribbon } from "../comic3d/InkShape";
@@ -44,14 +45,14 @@ const mixAny = (a: any, b: any, t: number): any =>
           : b;
 type Key<V> = [frame: number, value: V, ease?: Ease];
 /** Key to key: the value at frame f (numbers, points, whole poses). A key's ease shapes the move INTO it; a field a key leaves out holds. */
-function key<V>(f: number, keys: Key<V>[]): V {
+function key<V>(f: number, keys: Key<V>[], mix: (a: V, b: V, t: number) => V = mixAny): V {
   let acc = keys[0][1];
   if (f <= keys[0][0]) return acc;
   for (let i = 1; i < keys.length; i++) {
     const [t1, v1, e] = keys[i];
     const [t0] = keys[i - 1];
-    if (f < t1) return mixAny(acc, v1, EZ[e ?? "io"]((f - t0) / (t1 - t0)));
-    acc = mixAny(acc, v1, 1);
+    if (f < t1) return mix(acc, v1, EZ[e ?? "io"]((f - t0) / (t1 - t0)));
+    acc = mix(acc, v1, 1);
   }
   return acc;
 }
@@ -81,11 +82,11 @@ const reach = (a: Who, pose: PP, k: "armR" | "armL", to: Pt, bend = 1, extra = 0
 /** A joint of a card, in the take. */
 const at = (a: Who, p: Pt): Pt => [a.x + p[0] * (a.face ?? 1), (a.y ?? 0) + p[1]];
 
-type Act = Who & { F: number; rot?: number; sq?: number; z?: number; pose: PP; mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; blink?: number; brow?: number; wind?: number; item?: boolean; glow?: number };
+type Act = Who & { F: number; rot?: number; sq?: number; z?: number; pose: PP; mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; blink?: number; brow?: number; wind?: number; item?: boolean; glow?: number; talk?: number };
 /** A card in a take: placed, mirrored, tipped (`rot` degrees about its feet), squashed from its feet (`sq`). */
-const Actor: React.FC<Act> = ({ who, F, x, y = 0, face = 1, rot = 0, sq = 0, z = 0, pose, mood, expr, gaze, blink, brow, wind = 0, item = true, glow = 0 }) => (
+const Actor: React.FC<Act> = ({ who, F, x, y = 0, face = 1, rot = 0, sq = 0, z = 0, pose, mood, expr, gaze, blink, brow, wind = 0, item = true, glow = 0, talk }) => (
   <group position={[x, y, z]} rotation={[0, 0, (rot * Math.PI) / 180]} scale={[1 + sq * 0.6, 1 - sq, 1]}>
-    <Hero who={who} facing={face} shadow={false} glow={glow} frame={F} fps={30} pose={pose} mood={mood} expr={expr} gaze={gaze} blink={blink} brow={brow} wind={wind} item={item} name={who} />
+    <Hero who={who} facing={face} shadow={false} glow={glow} frame={F} fps={30} pose={pose} mood={mood} expr={expr} gaze={gaze} blink={blink} brow={brow} wind={wind} item={item} talk={talk} name={who} />
   </group>
 );
 const STAND: PP = { armR: [9, 14], armL: [-9, -14], legR: [7, 1], legL: [-7, -1], lean: 0, head: 0, turn: 0, headTurn: 0 };
@@ -649,7 +650,124 @@ const probe = (F: number): Part[] => [
   { id: "e", el: <Actor who="noir" F={F} x={3.2} y={4} pose={{ lean: 14, legR: [58, -40], legL: [-52, 44], armR: [30, 60], armL: [-30, -60], head: 10 }} wind={0.6} /> },
 ];
 
-const TAKES: Record<string, (F: number) => Part[]> = { probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale };
+// ------------------------------------------------------------------ the acting test (December 25, 2026): how a card moves now
+// Peter walks in sideways, stops, waves and talks; the Scarlet Spider turns round, listens, shrugs and shoves a fist out (Peter
+// jumps); they bump fists and walk off. Nothing here is a blend of joint angles: every hand is keyed as a place from its own
+// shoulder and swings round it (characters/motion.ts), the walk's feet stay where they land, a touch is found on the other card.
+const AT = { stop: 44, hey: 50, hear: 58, turned: 82, talk0: 88, talk1: 148, shrug0: 152, shrug1: 186, thrust: 198, calm: 216, bump0: 226, bump: 240, off: 250 };
+const XS = 1.1; // where the Scarlet Spider stands
+const OPEN = { c: 0.08, s: 0.65, t: 0.75 };
+const FIST = { c: 1, s: 0, t: 0 };
+/** A hand keyed from its own shoulder: between two keys it swings round the shoulder. */
+const handKey = (F: number, sd: 1 | -1, keys: Key<Pt>[]) => key<Pt>(F, keys, (a, b, t) => swing(sd, a, b, t));
+/** The pose with both wrists put where the keys say (card units from each shoulder). */
+const withHands = (who: HeroWho, pose: PP, R: Pt, L: Pt): PP => {
+  const sR = shoulder(who, pose, "armR");
+  const sL = shoulder(who, pose, "armL");
+  return { ...pose, ...armAt(who, pose, "armR", [sR[0] + R[0], sR[1] + R[1]]), ...armAt(who, pose, "armL", [sL[0] + L[0], sL[1] + L[1]]) };
+};
+/** Off from a stand: no speed at first (card units gone after s frames). */
+const setOff = (s: number) => (s <= 0 ? 0 : 0.07 * (s - 4 * (1 - Math.exp(-s / 4))));
+const SYL = [0.9, 0.5, 0.75, 0.35, 0.85, 0.6, 0.4, 0.9];
+/** A mouth for a line nobody recorded: a syllable every sixth of a second, a breath every fifth one, a stress every third. */
+const say = (F: number, a: number, b: number) => {
+  if (F < a || F > b) return { open: 0, beat: 0 };
+  const i = Math.floor((F - a) / 6);
+  const u = ((F - a) % 6) / 6;
+  const rest = i % 5 === 4;
+  return { open: rest ? 0 : SYL[i % SYL.length] * Math.sin(Math.PI * Math.min(1, u * 1.25)) ** 0.7, beat: i % 3 === 0 && !rest ? Math.sin(Math.PI * u) : 0 };
+};
+const changes = (F: number, at: number[]) => Math.max(...at.map((t) => bump(F, t, 2, 3))); // a blink over every change of face
+
+const scarletAct = (F: number): { act: Act; fist: Pt } => {
+  const h = heroJoints("scarlet", {}).h;
+  const d = setOff(F - AT.off - 12);
+  if (d > 0) return { fist: [0, 0], act: { who: "scarlet", F, x: XS + d, face: 1, pose: walk("scarlet", WALK_END + d / (STRIDE * h), Math.min(1, d / 0.25), 26 + 12 * Math.min(1, d / 0.25)), mood: "neutral" } };
+  // which way she is turned in the TAKE (+ toward +x): the card is mirrored when that is to the left, at the moment she faces us
+  const tS = key<number>(F, [[AT.hear + 8, 28], [AT.turned, -28], [AT.off + 2, -28], [AT.off + 11, 26]]);
+  const hS = F < AT.hear + 2 ? 8 + 10 * Math.sin(F * 0.05) : key<number>(F, [[AT.hear + 2, 12], [AT.hear + 9, -50, "out"], [AT.turned, 0], [AT.off, 0], [AT.off + 6, 40, "out"], [AT.off + 11, 0]]);
+  const face = tS >= 0 ? 1 : -1;
+  const HR: Pt = [0.1 * h, -0.78 * h];
+  const HL: Pt = [-0.1 * h, -0.78 * h];
+  const out: Pt = [0.56 * h, -0.3 * h];
+  const hit = F >= AT.bump ? 0.06 * Math.exp(-(F - AT.bump) / 2.5) : 0; // the bump pushes her fist back a little
+  const R0 = handKey(F, 1, [[AT.shrug0, HR], [AT.shrug0 + 11, out, "back"], [AT.shrug0 + 24, out], [AT.shrug1 - 2, HR], [AT.thrust - 11, HR], [AT.thrust - 5, [-0.06 * h, -0.42 * h]], [AT.thrust, [0.8 * h, -0.02 * h], "out"], [AT.thrust + 5, [0.76 * h, -0.04 * h]], [AT.off, [0.76 * h, -0.04 * h]], [AT.off + 5, HR]]);
+  const L0 = handKey(F, -1, [[AT.shrug0, HL], [AT.shrug0 + 11, [-out[0], out[1]], "back"], [AT.shrug0 + 24, [-out[0], out[1]]], [AT.shrug1 - 2, HL]]);
+  const shr = F > AT.shrug0 + 4 && F < AT.shrug1 - 6;
+  const fisted = F >= AT.thrust - 10 && F < AT.off + 3;
+  const base: PP = {
+    ...STAND,
+    turn: Math.abs(tS),
+    headTurn: face * hS,
+    lean: key<number>(F, [[AT.thrust - 10, 0], [AT.thrust - 5, -4], [AT.thrust, 9, "out"], [AT.thrust + 8, 6], [AT.off, 6], [AT.off + 6, 0]]) + 0.6 * Math.sin(F * 0.06),
+    head: key<number>(F, [[AT.talk0 + 20, 0], [AT.talk0 + 34, 6], [AT.shrug0, 3], [AT.shrug0 + 10, -9, "back"], [AT.shrug1, 0], [AT.calm - 4, 0], [AT.calm + 6, -8, "back"], [AT.bump, -2], [AT.off, 0]]),
+    fingR: fisted ? FIST : shr ? OPEN : undefined,
+    fingL: shr ? OPEN : undefined,
+  };
+  const pose = withHands("scarlet", base, [R0[0] - hit, R0[1]], L0);
+  const tip = heroJoints("scarlet", pose).armR.tip;
+  const mood: FaceMood = (F >= AT.hear && F < AT.hear + 16) || (F >= AT.calm - 6 && F < AT.calm + 24) || (F >= AT.bump && F < AT.bump + 10) ? "wide" : F >= AT.thrust - 6 && F < AT.calm - 6 ? "angry" : F >= AT.shrug0 + 6 && F < AT.shrug1 - 6 ? "sad" : "neutral";
+  return { fist: [XS + face * tip[0], tip[1]], act: { who: "scarlet", F, x: XS, face, pose, mood, blink: changes(F, [AT.hear, AT.hear + 16, AT.shrug0 + 6, AT.shrug1 - 6, AT.thrust - 6, AT.calm - 6, AT.calm + 24]) } };
+};
+
+const peterAct = (F: number, fist: Pt): Act => {
+  const h = heroJoints("peter", {}).h;
+  const X0 = -3.9;
+  const D = XS - 2.04 - X0; // he stops where her fist will end a little short of him
+  const dist = D * (1 - (1 - Math.min(1, F / AT.stop)) ** 1.7);
+  const hop = Math.min(1, Math.max(0, (F - AT.thrust - 1) / 9));
+  const d2 = setOff(F - AT.off - 14);
+  const x = X0 + dist - 0.2 * (1 - (1 - hop) ** 3) + d2;
+  if (F < AT.stop) return { who: "peter", F, x, face: 1, pose: walk("peter", WALK_END - (D - dist) / (STRIDE * h), Math.min(1, (D - dist) / 0.3), 30 + 12 * Math.min(1, (D - dist) / 0.3)), mood: "neutral", gaze: [1.4, 0] };
+  if (d2 > 0) return { who: "peter", F, x, face: 1, pose: walk("peter", WALK_END + d2 / (STRIDE * h), Math.min(1, d2 / 0.25), 30 + 12 * Math.min(1, d2 / 0.25)), mood: "smirk", expr: "happy", gaze: [1.4, 0] };
+  const s = say(F, AT.talk0, AT.talk1);
+  const hey = bump(F, AT.hey + 3, 3, 9);
+  const HR: Pt = [0.1 * h, -0.78 * h];
+  const HL: Pt = [-0.1 * h, -0.78 * h];
+  const tell: Pt = [(0.5 + 0.06 * s.beat) * h, (-0.28 + 0.1 * s.beat) * h];
+  const upR: Pt = [0.52 * h, 0.28 * h];
+  const upL: Pt = [-0.56 * h, 0.26 * h];
+  const ph = (F - AT.hey) / 9;
+  const wv = key<number>(F, [[AT.hey + 2, 0], [AT.hey + 7, 1], [AT.hey + 28, 1], [AT.hey + 34, 0]]);
+  const hi: Pt = [(-0.5 + 0.13 * Math.sin(ph * 6.283) * wv) * h, 0.6 * h];
+  const base: PP = {
+    ...STAND,
+    turn: 30,
+    headTurn: key<number>(F, [[AT.talk0 + 20, 0], [AT.talk0 + 28, -24], [AT.talk0 + 44, -4], [AT.calm + 12, 0], [AT.calm + 18, 6]]),
+    lean: key<number>(F, [[AT.stop, 6], [AT.stop + 6, -2], [AT.stop + 12, 0], [AT.talk0, 0], [AT.talk0 + 12, 3], [AT.thrust + 1, 2], [AT.thrust + 5, -12, "out"], [AT.calm, -8], [AT.calm + 10, 0], [AT.bump0 + 4, -2], [AT.bump, 7, "out"], [AT.off, 5], [AT.off + 8, 0]]) + 2 * s.beat + 0.6 * Math.sin(F * 0.07 + 1),
+    head: key<number>(F, [[AT.hey, 0], [AT.hey + 6, -5, "back"], [AT.hey + 34, 0], [AT.talk1 - 12, 0], [AT.talk1 - 3, 8, "back"], [AT.shrug0 + 14, 3], [AT.thrust, 0], [AT.thrust + 5, -6, "out"], [AT.calm + 8, 0]]),
+    lift: 0.12 * Math.sin(Math.PI * hop),
+    fingR: F >= AT.bump0 && F < AT.off + 4 ? FIST : (F > AT.talk0 + 6 && F < AT.talk1 + 4) || (F > AT.thrust + 2 && F < AT.calm + 6) ? OPEN : undefined,
+    fingL: (F > AT.hey && F < AT.hey + 36) || (F > AT.thrust + 2 && F < AT.calm + 6) ? OPEN : undefined,
+  };
+  // the bump: his knuckles go to hers, found on her own hand
+  const sR = shoulder("peter", base, "armR");
+  const to: Pt = [fist[0] - 0.04 - 0.13 * h - x - sR[0], fist[1] - sR[1]];
+  const R = handKey(F, 1, [[AT.talk0, HR], [AT.talk0 + 12, tell, "back"], [AT.talk1, tell], [AT.talk1 + 10, HR], [AT.thrust + 1, HR], [AT.thrust + 5, upR, "out"], [AT.calm, upR], [AT.calm + 12, HR], [AT.bump0, HR], [AT.bump0 + 5, [-0.02 * h, -0.5 * h]], [AT.bump - 1, to, "out"], [AT.off, to], [AT.off + 9, HR]]);
+  const L = handKey(F, -1, [[AT.hey - 8, HL], [AT.hey + 5, hi, "back"], [AT.hey + 30, hi], [AT.hey + 41, HL], [AT.thrust + 1, HL], [AT.thrust + 5, upL, "out"], [AT.calm, upL], [AT.calm + 13, HL]]);
+  const pose = withHands("peter", base, R, L);
+  const scared = F >= AT.thrust + 2 && F < AT.calm;
+  return {
+    who: "peter", F, x, face: 1,
+    pose: { ...pose, handL: pose.armL![1] + 22 * Math.sin(ph * 6.283 - 0.7) * wv },
+    sq: 0.06 * bump(F, AT.thrust + 11, 2, 6),
+    mood: scared ? "wide" : F >= AT.calm + 4 || (F >= AT.hey && F < AT.hey + 34) ? "smirk" : "neutral",
+    expr: scared ? "scared" : F >= AT.bump ? "laugh" : F >= AT.calm + 4 || (F >= AT.hey && F < AT.hey + 34) ? "happy" : undefined,
+    talk: s.open > 0 ? s.open : 0.8 * hey,
+    gaze: scared ? [1.2, -0.6] : F >= AT.calm && F < AT.bump0 ? [1.0, -1.0] : F > AT.talk0 + 22 && F < AT.talk0 + 40 ? [-0.8, 0.2] : [1.3, 0.1],
+    brow: scared ? 1 : key<number>(F, [[AT.hey, 0], [AT.hey + 3, 0.7, "out"], [AT.hey + 34, 0.1], [AT.talk1 - 10, 0.1], [AT.talk1 - 3, 0.9], [AT.shrug0 + 20, 0], [AT.calm + 4, 0.3]]) + 0.3 * s.beat,
+    blink: changes(F, [AT.stop, AT.hey, AT.hey + 34, AT.thrust + 2, AT.calm, AT.calm + 4, AT.bump]),
+  };
+};
+const acting = (F: number): Part[] => {
+  const sc = scarletAct(F);
+  return [
+    { id: "scarlet", el: <Actor {...sc.act} z={-0.06} /> },
+    { id: "peter", el: <Actor {...peterAct(F, sc.fist)} /> },
+  ];
+};
+
+const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale };
 
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
 export const SpiderTake: React.FC<{ pass?: "color" | "matte"; take?: string; part?: string; f0?: number; step?: number }> = ({ pass, take = "probe", part, f0 = 0, step = 1 }) => {

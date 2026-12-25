@@ -264,7 +264,24 @@ def roofB():
     ])
 
 
-SEQS = dict(roofA=roofA, street=street, lab=lab, roofB=roofB)
+def acting():
+    """The acting test (SpiderTakes.tsx, `acting`): Peter walks in, waves and talks; the Scarlet Spider turns, shrugs, shoves a fist out; a fist bump; both walk off."""
+    two = RP(H, 0.1, 2.0)
+    return dict(set="roof", range=(0, 300), base=-90, face=(0, -10, 0), z=0.0, cards=[
+        dict(take="acting-scarlet", at=(H[0], H[1] + 0.03), show=(0, 300)),
+        dict(take="acting-peter", at=(H[0], H[1] - 0.03), show=(0, 300)),
+    ], cam=[
+        (-10, -10, RP(H, -1.4, 1.7), 6.6, -8, 2, 26, 0),
+        (10, 40, RP(H, -0.5, 1.8), 5.6, -5, 2, 26, 0.004),  # he walks in
+        (62, 148, two, 5.2, 6, 1, 26, 0.003),  # the wave, and he talks
+        (162, 186, RP(H, 1.0, 2.2), 3.7, -9, 0, 26, 0.002),  # her shrug
+        (196, 224, RP(H, -0.1, 2.0), 5.6, 3, 1, 26, 0.002),  # the fist, and he jumps
+        (236, 252, RP(H, -0.05, 2.15), 4.1, -3, 0, 26, 0.002),  # the bump
+        (272, 300, RP(H, 1.2, 1.7), 6.0, -6, 2, 26, 0),  # off they go
+    ])
+
+
+SEQS = dict(roofA=roofA, street=street, lab=lab, roofB=roofB, acting=acting)
 
 if __name__ == "__main__":
     S = SEQS[SEQ]()

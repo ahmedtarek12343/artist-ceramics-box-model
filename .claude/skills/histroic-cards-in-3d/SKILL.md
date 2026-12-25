@@ -5,6 +5,11 @@ description: How a Histroic Short puts its flat 2D hero cards inside a Blender s
 
 # Histroic cards in a 3D set
 
+> December 25, 2026: for half a day the owner went to 3D people ("lets keep the 3d ones like dr Doom"), then withdrew it: "the 3D
+> models would be a bad choice because they're hard to animate", "keep our looks and scenes like the 2d characters we had just
+> improve their animations". So this guide is in force: cards in Blender sets, with Blender's motion blur. What changed is how a
+> card MOVES: every take is animated through `src/characters/motion.ts` ("How a card moves" in the hero-cards skill).
+
 The owner, December 24, 2026: "2D cards in 3D", then on the richer Sentry "Yes, set still", then: "follow the sheet and
 things we did with sentry and save all that in a guide or skill to use on next shorts". This is that guide. The people
 are the 2D hero cards (`histroic-hero-cards`); the world is built and lit in Blender (`blender-production.md`,

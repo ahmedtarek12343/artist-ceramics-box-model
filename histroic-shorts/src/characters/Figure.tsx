@@ -101,6 +101,10 @@ export type Pose = {
   /** Limb angles in degrees from straight down, positive toward +x. [upper, lower]. R is the near side. */
   armR?: [number, number];
   armL?: [number, number];
+  /** How long the upper arm and the forearm are DRAWN (1, 1 by default): under 1 that part points a little at the viewer. An arm that
+   *  reaches somewhere close shortens like this instead of sticking its elbow far out sideways (motion.ts, `armAt`). */
+  armRK?: [number, number];
+  armLK?: [number, number];
   legR?: [number, number];
   legL?: [number, number];
   /** Foot pitch: 0 flat, positive = toes down. */
@@ -228,7 +232,7 @@ export type FigureCtx = {
 };
 
 // body lengths (the figure is about 2.75 tall at scale 1)
-const B = { thigh: 0.6, shin: 0.6, spine: 0.84, neck: 0.1, upper: 0.42, fore: 0.4 };
+export const B = { thigh: 0.6, shin: 0.6, spine: 0.84, neck: 0.1, upper: 0.42, fore: 0.4 };
 
 // torso outline profiles: [height along the spine 0..1, half-width]
 const FRONT: [number, number][] = [[0, 0.175], [0.12, 0.17], [0.3, 0.15], [0.52, 0.2], [0.76, 0.285], [0.9, 0.3], [0.985, 0.2], [1.06, 0.075]];
@@ -276,10 +280,10 @@ export const solve = (pose: Pose) => {
   const sp = (x: number, t: number): Pt => add(hip, rot([turn ? yawX(x, ...form(t), turn) : x, t * B.spine], -lean));
   // a point on the spine's own plane (joints): it does not swing
   const axis = (x: number, t: number): Pt => add(hip, rot([x, t * B.spine], -lean));
-  const armPts = (off: number, [u, f]: [number, number], hand?: number, t = 0.9) => {
+  const armPts = (off: number, [u, f]: [number, number], hand?: number, t = 0.9, k: [number, number] = [1, 1]) => {
     const sh = axis(off, t);
-    const el = reach(sh, u, B.upper);
-    const ha = reach(el, f, B.fore);
+    const el = reach(sh, u, B.upper * k[0]);
+    const ha = reach(el, f, B.fore * k[1]);
     return { sh, el, ha, tip: reach(ha, hand ?? f, 0.13) };
   };
   return {
@@ -294,8 +298,8 @@ export const solve = (pose: Pose) => {
     neck: axis(lerp(0, 0.02, view), 1.04),
     legR: { hip: up(R.hip), knee: up(R.knee), ankle: up(R.ankle), toe: up(R.toe) },
     legL: { hip: up(Lg.hip), knee: up(Lg.knee), ankle: up(Lg.ankle), toe: up(Lg.toe) },
-    armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)], pose.handR),
-    armL: armPts(-sw, pose.armL ?? [lerp(-12, 0, view), lerp(-6, 14, view)], pose.handL),
+    armR: armPts(sw, pose.armR ?? [lerp(12, 0, view), lerp(6, 14, view)], pose.handR, 0.9, pose.armRK),
+    armL: armPts(-sw, pose.armL ?? [lerp(-12, 0, view), lerp(-6, 14, view)], pose.handL, 0.9, pose.armLK),
     extra: (pose.extra ?? []).map((e) => ({ R: armPts(sw * (e.w ?? 0.62), e.armR, e.handR, e.t), L: armPts(-sw * (e.w ?? 0.62), e.armL, e.handL, e.t) })),
   };
 };

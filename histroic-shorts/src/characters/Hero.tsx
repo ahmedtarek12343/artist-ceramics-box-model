@@ -653,7 +653,7 @@ const SON_FACE: HeroFace = { skin: "#F0C4A0", iris: "#4A7AB8", brow: "#5A3A20", 
 const XAV_FACE: HeroFace = { skin: "#EDC6AA", iris: "#5A7AA8", brow: "#C8C4CC", hair: "none", hairColor: "#EDC6AA", hairLite: "#FFFFFF", jaw: 0.5, age: 1 };
 const SENTRY_FACE: HeroFace = { skin: "#F0C09A", iris: "#4A9AE8", brow: "#B08A2E", hair: "mane", hairColor: "#F7DF7E", hairLite: "#FFF6CC", hairDark: "#CFA23C", jaw: 0.5 };
 /** A lead's face for this frame: mood, blink, eye darts; the eyes burn once glow passes 0.85. */
-const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, expr: x.expr, f: x.f, sway: x.L.sway, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.8 ? { iris: core, sclera: burn } : {}) });
+const heroFace = (f: HeroFace, x: X, burn: string, core: string): HeroFace => ({ ...f, mood: x.mood, expr: x.expr, talk: x.talk, f: x.f, sway: x.L.sway, blink: x.L.blink, gaze: x.L.gaze, browLift: x.L.browLift, swing: x.wind, lift: HEAD_FIT.headLift, ...(x.glow > 0.8 ? { iris: core, sclera: burn } : {}) });
 /** How hard the eyes burn for a glow value: nothing below 0.7, full at 1. */
 const burnK = (glow: number) => Math.max(0, Math.min(1, (glow - 0.7) / 0.3));
 /** A cape seen from the front that lives: the hem rolls, the edges breathe, the wind opens it. */

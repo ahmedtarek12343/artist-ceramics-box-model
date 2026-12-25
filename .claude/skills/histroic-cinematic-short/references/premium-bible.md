@@ -732,3 +732,40 @@ The cards themselves (the owner, same day, with our Sentry card): "like that 2D 
 toon shading that seems 3D, detailed hands, feet that point, hair that moves, and a character sheet (front, three-quarter,
 six expressions and more) for every character. Built as `look.rich` and `sentry2`; see the last section of
 `.claude/skills/histroic-hero-cards/SKILL.md`.
+
+## 3D people in a set built for cards (the owner, December 25, 2026)
+
+> WITHDRAWN the same day: "the 3D models would be a bad choice because they're hard to animate ... keep our looks and scenes like
+> the 2d characters we had just improve their animations". The Spider-Man variants Short and the ones after it use the 2D hero cards
+> (`histroic-cards-in-3d`, and "How a card moves" in the hero-cards skill). This section stays only in case 3D people are asked for again.
+
+On Spider-Man variants preview v1, the first whole film of 2D cards in 3D sets: "lets keep the 3d ones like dr Doom with the same set
+just 3d ones and simpler animations cause ur struggling with the 2D ones". So the people are sculpted 3D models again, the three sets
+stay as they are, and the acting is simple. The cards stay the design each model is built from.
+
+- The cast is `blender/spider/cast_spider.py` (`CAST[name]()`), built on `doom/people.py` `Person`. A look still of every model on its
+  own set comes first: `blender/spider/look3d.py -- <street|lab|roof> <out> name,name,...`.
+- Simple acting means: a stand, a walk, a turn of the head, ONE clear arm move a line, and a fall on the back. No grabs, no holds, no
+  two people wrapped round each other. If a line needs a touch, it is one fist or one hand on one spot (IK, `scommon.reach`).
+- A masked head has no mouth and no cheeks to speak of (`cast_spider.masked`); it acts with its lenses (`scommon.lens`), head and body.
+- Web lines, an emblem and a stripe are painted from the vertex's REST position (`scommon.rest_attr`, `scommon.webbed`), so they stay
+  on the suit when the body bends.
+- Two people who change into each other on one spot (Peter into Noir, Miguel into 2099) share a skeleton and a pose; the change is a
+  level that travels up the body with a lit edge (`scommon.sweep`, one of them with `inv`), never a pop.
+- Trousers are one piece down to the ankle (`body(trousers=True)`): a boot under a trouser leg is a step under the knee.
+- A coat or jacket is hung on the body (`ch.hung`) with its skirt on the skirt bones, no stand-up collar, no light edge on black cloth
+  (it reads as a grey plastic outline).
+
+### A face that looks like a person's (the owner, same day, on the first look of these models)
+
+"tbh the faces are kinda weird bro can we rework a bit to make them like idk more natural ig or look better than this". What was
+wrong: eyeballs open all round (a stare), brows a centimetre and a half above them, ball cheeks, a head as wide as a ball, lips
+parted on the teeth. What a civilian's face is now (`cast_spider.civilian`, `people.face_clay(eye=, cheek=, slit=)`):
+
+- The eye's opening is an almond, about half as high as it is wide, its outer corner a little higher; the upper lid rests on the top
+  of the iris (`lid_open` below zero). A whole round iris with white above it is a scared face, kept for a scare.
+- The brows sit close over the eyes (`brow_dz` about -0.024) and are thinner on a woman.
+- The cheeks are flatter (`cheek=0.72`), the head a little narrower (`cast_spider.narrow`), the lips closed (`slit=0.0022`) with their
+  own colour (`lip=0.65`).
+- Skin has a warm crease colour and some light through it (`sss`), never one flat tone.
+- Fangs, claws and anything a character gets later in the story are built hidden and shown by the take.
