@@ -97,6 +97,22 @@ def erode(o, f0, f1, t0, t1):
     L.new(mul.outputs[0], m2.inputs[0])
     L.new(alive.outputs[0], m2.inputs[1])
     L.new(m2.outputs[0], mix.inputs[0])
+    # what is about to go turns to ash first: its colour drains over the last frames before it lets go
+    em = next(n for n in N if n.type == "EMISSION")
+    left = N.new("ShaderNodeMath")
+    left.operation = "SUBTRACT"
+    L.new(add.outputs[0], left.inputs[0])
+    L.new(t.outputs[0], left.inputs[1])
+    fr = N.new("ShaderNodeMapRange")
+    L.new(left.outputs[0], fr.inputs["Value"])
+    fr.inputs["From Min"].default_value, fr.inputs["From Max"].default_value = 0.0, 11.0
+    fr.inputs["To Min"].default_value, fr.inputs["To Max"].default_value = 1.0, 0.0
+    hs = N.new("ShaderNodeHueSaturation")
+    src = em.inputs["Color"].links[0].from_socket
+    hs.inputs["Saturation"].default_value, hs.inputs["Value"].default_value = 0.12, 1.25
+    L.new(fr.outputs["Result"], hs.inputs["Fac"])
+    L.new(src, hs.inputs["Color"])
+    L.new(hs.outputs["Color"], em.inputs["Color"])
     keys(t.outputs[0], "default_value", [(f0 - 1, t0 - (t1 - t0) / (f1 - f0)), (f1 + 1, t1 + (t1 - t0) / (f1 - f0))])
 
 
@@ -199,7 +215,7 @@ def lab():
         keys(g, "location", [(f, 3.2 * (1 - s)) for f, s in sk], index=2, ease=True)
         lt = bpy.data.objects["tank"].data  # the machine runs: the lime light beats
         keys(lt, "energy", [(rg + 46, 300), (rg + 50, 1100), (rg + 56, 450), (rg + 62, 1100), (rg + 70, 500), (rg + 78, 1100), (fg - 4, 700), (fg + 8, 300)])
-        red = mats.glow("l-red", "#FF2A1E", 1.6)
+        red = mats.glow("l-red", "#F01004", 1.2)
         for i, y in enumerate((-0.9, 0.6, 2.1)):  # the screens: a red spider comes up on each as he taps
             gr = sets.Groups()
             sets.ball(gr["red"], (0, 0, -0.05), 0.11, sq=(0.15, 0.85, 1.15))

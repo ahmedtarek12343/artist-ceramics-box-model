@@ -1,0 +1,95 @@
+"""Put preview v3 of the Spider-Man variants Short together: the frames of blender/spider/cut.py (one folder, hard cuts on the words),
+a stronger grade than hal_comp's (glow in two sizes, a harder S, each place its own two colours, grain, darker corners) and captions
+that hit: up to two or three words, big, each word springs up as it is said.
+
+    python scripts/spider_cut_comp.py <folder that holds fr/####.png> <out.mp4> [--sheet sheet.jpg] [--crf n] [--one f out.png]"""
+import json, os, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import hal_comp as K
+
+sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
+import shotlist as SL
+
+K.T = json.load(open(os.path.join(K.ROOT, "src", "data", "spidervariants.timeline.json"), encoding="utf-8"))
+C = K.T["cues"]
+K.C = dict(C, end=C["out"])  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
+K.CH = K.chunks()
+K.MIX = os.path.join(K.ROOT, "public", "audio", "spidervariants", "mix.wav")
+SET = [s["set"] for s in SL.SHOTS for _ in range(s["a"], s["b"])]
+TONE = dict(  # what the shadows lean to, what the lights lean to
+    roof=((-0.004, -0.010, 0.034), (0.034, 0.008, -0.022)),
+    street=((-0.022, 0.002, 0.036), (0.040, 0.016, -0.030)),
+    lab=((-0.006, -0.006, 0.040), (0.022, 0.018, -0.022)),
+)
+_V = {}
+
+
+def grade(img, f):
+    a = np.asarray(img, np.float32) / 255
+    hi = (np.clip((a.max(2, keepdims=True) - 0.62) / 0.38, 0, 1) ** 2 * a * 255).astype(np.uint8)
+    g = sum(k * np.asarray(Image.fromarray(hi).filter(ImageFilter.GaussianBlur(img.width / r)), np.float32) / 255 for r, k in ((60, 0.35), (16, 0.4)))
+    a = 1 - (1 - a) * (1 - np.clip(g, 0, 1))
+    a = a + 0.62 * (a * a * (3 - 2 * a) - a)
+    lum = a.mean(2, keepdims=True)
+    a = lum + (a - lum) * 1.08
+    sh, li = TONE[SET[f]]
+    a = a + (1 - lum) ** 2 * np.float32(sh) + lum ** 2 * np.float32(li)
+    if img.size not in _V:
+        y, x = np.mgrid[0:img.height, 0:img.width].astype(np.float32)
+        r = np.hypot((x / img.width - 0.5) * 1.5, (y / img.height - 0.46) * 2) / 1.25
+        _V[img.size] = (1 - 0.42 * np.clip(r, 0, 1.2) ** 2.4)[..., None]
+    n = np.random.default_rng(f).standard_normal((img.height, img.width, 1)).astype(np.float32)
+    a = a * _V[img.size] + n * 0.013 * (1 - 0.6 * lum)
+    return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
+
+
+def picture(d, f):
+    im = Image.open(os.path.join(d, "fr", f"{f:04d}.png")).convert("RGB")
+    return grade(im, f).resize((K.W, K.H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 55, 2))
+
+
+FONTS = {}
+
+
+def font(size):
+    return FONTS.setdefault(size, ImageFont.truetype(K.FONT, size))
+
+
+def spring(age):
+    """0.7 to 1.12 to 1 in a sixth of a second."""
+    x = min(1.0, age / 0.17)
+    return 0.7 + 0.3 * x + 0.34 * x * (1 - x) * (1 if x > 0.2 else x / 0.2)
+
+
+def caption(img, t):
+    ch = next((c for c in K.CH if c[0]["t"] <= t < c[-1]["end"]), None)
+    if not ch:
+        return img
+    base = 116
+    words = [w["w"].upper() for w in ch]
+    dr = ImageDraw.Draw(img)
+    full = lambda s: sum(dr.textlength(w, font=font(s)) for w in words) + 0.26 * s * (len(words) - 1)
+    while full(base) > K.W - 130:
+        base -= 4
+    x, y = (K.W - full(base)) / 2, int(K.H * 0.745)
+    for w, info in zip(words, ch):
+        wd = dr.textlength(w, font=font(base))
+        on = info["t"] <= t < info["end"]
+        k = spring(t - info["t"]) if on else 1.0
+        if t >= info["t"] or info is ch[0]:
+            s = max(20, int(base * (k * (1.06 if on else 1.0))))
+            dr.text((x + wd / 2, y + 7), w, font=font(s), fill=(0, 0, 0), stroke_width=s // 9, stroke_fill=(0, 0, 0), anchor="mm")
+            dr.text((x + wd / 2, y), w, font=font(s), fill=K.GOLD if on else K.WHITE, stroke_width=s // 11, stroke_fill=(0, 0, 0), anchor="mm")
+        x += wd + 0.26 * base
+    return img
+
+
+K.picture, K.caption = picture, caption
+
+if __name__ == "__main__":
+    if "--one" in sys.argv:
+        f, o = sys.argv[sys.argv.index("--one") + 1:][:2]
+        caption(picture(sys.argv[1], int(f)), int(f) / 30 + 0.01).save(o)
+    else:
+        K.main()

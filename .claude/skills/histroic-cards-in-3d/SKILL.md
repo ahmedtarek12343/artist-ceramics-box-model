@@ -162,6 +162,30 @@ The pattern is `blender/spider/film.py`, `scripts/spider_takes.py` and `src/scen
 - Speed, measured: a card frame at half size is about 0.4 s a pass in Remotion; a film frame at half size and 16 samples is
   2.5 s on the street and more in the lab.
 
+## A film cut into short shots (Spider-Man variants preview v3, December 25, 2026)
+
+The takes stay whole (`SpiderTakes.tsx`); the film is a list of windows onto them. Four files, in this order:
+
+1. `blender/spider/shotlist.py`: plain Python, every shot as data (place, frames from cues, cards, what it looks at, `fh`, lens,
+   angle, tilt, snap, shake, what flies). `python blender/spider/shotlist.py` prints it and stops on a gap or a shot under 7 frames.
+2. `python scripts/spider_cut_takes.py [--still] [shots]`: works out which piece of each take each shot's camera sees and draws only
+   that, as big as the shot needs, so a face that fills the picture is as sharp as a wide. One Remotion bundle for all of it.
+3. `blender -b --factory-startup -P blender/spider/cut.py -- <set> <root> 40 12 --still [--only h1,h2]`: three stills a shot, a
+   second each. Look at all of them on a sheet, WITH the grade on, and fix; then the same without `--still` films it. It goes on
+   where it was stopped (a shot whose last frame exists is skipped).
+4. `python scripts/spider_cut_comp.py <root> out.mp4`: grade, captions, sound.
+
+What the stills taught:
+- Bright flat things behind a head win over the head: a wall of lit windows wants one window in ten lit; a shop window wants
+  dark things on shelves against the lamp (`sets.interior`), not one white, and not bricks of light.
+- A glass tube lit from inside turns to milk at a window's own thickness: `alpha` 0.045 there, 0.08 dark blue for window panes.
+- A lamp that should be lime or red goes white when it is strong: take the strength down (under 1.5) and the colour deeper.
+- A face needs a cool light too when night falls, or it is a black shape.
+- Two cards that point at each other are moved apart by 15 cm each, so the hands never cross.
+- Drawn props that are read (a test result) carry a picture that says it: two masks, a cross, a tick.
+- Do not draw cards and film at once while other Blender jobs run: 4 GB of video memory ran out ("Shadow buffer full" in the log,
+  then a crash). Frames made after that message are filmed again.
+
 ## Checks before anything is shown
 
 - Look at the cut-out on a mid grey and at its normal map: no hole in the mask, no part cut by the box.

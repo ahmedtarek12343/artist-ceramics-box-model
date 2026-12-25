@@ -36,7 +36,7 @@ import { ArmsLook } from "./scenes/ArmsLook";
 import { NewCast } from "./scenes/NewCast";
 import { SentrySheet, SHOTS as SENTRY_SHOTS } from "./scenes/SentrySheet";
 import { CardTake } from "./scenes/CardTake";
-import { SpiderTake } from "./scenes/SpiderTakes";
+import { SpiderTake, spiderTakeSize } from "./scenes/SpiderTakes";
 import { ACT_FRAMES, ActSheet } from "./scenes/ActSheet";
 import { SpideySuits, SUITS_TOTAL_FRAMES } from "./scenes/SpideySuits";
 import { BagMan, BAGMAN_TOTAL_FRAMES } from "./scenes/BagMan";
@@ -82,7 +82,7 @@ export const Root: React.FC = () => (
     <Composition id="RaceCast3" component={RaceCast} defaultProps={{ sheet: 3 }} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="NewCast" component={NewCast} durationInFrames={1} fps={30} width={1080} height={1920} />
     <Composition id="ActSheet" component={ActSheet} durationInFrames={ACT_FRAMES} fps={30} width={600} height={600} defaultProps={{}} />
-    <Composition id="SpiderTake" component={SpiderTake} durationInFrames={1604} fps={30} width={2400} height={2800} defaultProps={{}} />
+    <Composition id="SpiderTake" component={SpiderTake} durationInFrames={1604} fps={30} width={2400} height={2800} defaultProps={{}} calculateMetadata={spiderTakeSize} />
     <Composition id="CardTake" component={CardTake} durationInFrames={48} fps={30} width={1200} height={1200} defaultProps={{}} />
     <Composition id="SentrySheet" component={SentrySheet} durationInFrames={SENTRY_SHOTS.length} fps={30} width={1200} height={1200} />
     <Composition id="SuitsCast2" component={SuitsCast} defaultProps={{ sheet: 2 }} durationInFrames={1} fps={30} width={1080} height={1920} />

@@ -392,6 +392,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   in, takes, drinks, falls, turns, answers), and whoever is not acting still does something (talks back, nods, lowers a hand).
   The check is a sheet of each take: three cells in a row with the same drawing get something added. How: "A whole Short redone
   with it" in `.claude/skills/histroic-hero-cards/SKILL.md`.
+- On Spider-Man variants preview v2 (the owner, December 25, 2026): "the video feels slow, pacing slow, and it's not exciting ... I got
+  no reason to stay ... changes scenes every 2 or 1 second ... voice pitching up and down ... The camera zooms, camera moving ... lighting,
+  shading ... And the SFX ... the sound overall". So a narrated Short is CUT on the words: a new picture every second or so (median under
+  a second, none over two), each with its own size, lens, angle, tilt and move; the camera turns round in a place so the same wall is not
+  behind every shot; all the heroes are seen in the first nine seconds; every blow has a recorded hit with weight and throws something;
+  the music is loud at frame 0, drops for the quiet parts and stops dead on the worst blow. The voice's range is measured
+  (`scripts/voice_lift.py` widens a flat one, and the owner is told). This beats "one place, one take" except inside a fight. How: "Cut
+  on the words" in `camera-and-transitions.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

@@ -585,3 +585,17 @@ clip. Like it's some playful music. Like we should make it something more seriou
   the mixer's own ducking) is the level now; `make_audio.py` prints it ("during speech vs voice: music").
 - For this film: Unholy Knight (Kevin MacLeod, incompetech.com, CC BY 4.0): a quiet low bed for 27 seconds, then one
   big entry, which is laid on the hand on Thanos's chest and again on the sun.
+
+## Spider-Man variants preview v2 to v3: the sound (the owner, December 25, 2026)
+
+"voice pitching up and down", "the SFX and sound effects, the sound overall ... could look much more better and more engaging".
+
+- The voice was measured: 11.3 semitones of range (the references have 13 to 21) and 13% silence. The pauses were cut
+  (`scripts/tighten.py`, 3 seconds out) and the pitch of each line widened round its own middle by half
+  (`scripts/voice_lift.py`, same length, same voice, range 15.0). It is the owner's recording, so they are always told, and the
+  recording as it came is kept. A lively recording beats it every time.
+- The music is cut so its bars fall on the story: at full strength on frame 0, a build that peaks on the punch, its loudest bar as
+  he breaks out of the tank, nothing at all after the glider hits (it stops dead under the blow), and up again into the loop.
+  About 17 dB under the voice while someone speaks.
+- A big blow is layered from recordings: the hit, the body, an orchestral bass drum under it. Small things stay small.
+- Rain is heard only in the shots where it is seen, and it cuts with the picture.

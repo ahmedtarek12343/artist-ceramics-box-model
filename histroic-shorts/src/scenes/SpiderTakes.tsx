@@ -165,7 +165,7 @@ type Part = { id: string; el: React.ReactNode };
 // ---- small drawn things
 const Poly: React.FC<{ pts: Pt[]; fill: string; ink?: number; z?: number; k: string }> = ({ pts, fill, ink = 0.012, z = 0, k }) => <InkShape pts={pts} fill={fill} ink={ink} z={z} seed={k} />;
 /** A spider: a body, a head, eight legs. `s` is its length in card units, `a` its heading in degrees. */
-const Bug: React.FC<{ p: Pt; s: number; a?: number; col?: string; leg?: string; z?: number; k: string; walk?: number }> = ({ p, s, a = 0, col = "#0E0C14", leg, z = 0.06, k, walk = 0 }) => {
+const Bug: React.FC<{ p: Pt; s: number; a?: number; col?: string; leg?: string; z?: number; k: string; walk?: number; mark?: string; shine?: string }> = ({ p, s, a = 0, col = "#0E0C14", leg, z = 0.06, k, walk = 0, mark, shine }) => {
   const q = (u: number, v: number): Pt => rotp([p[0] + u * s, p[1] + v * s], p, a);
   return (
     <>
@@ -177,22 +177,35 @@ const Bug: React.FC<{ p: Pt; s: number; a?: number; col?: string; leg?: string; 
       )}
       <Poly k={`${k}b`} pts={ell(0, 0, 0.3, 0.4, 10).map(([u, v]) => q(u, v - 0.25))} fill={col} ink={0} z={z + 0.004} />
       <Poly k={`${k}h`} pts={ell(0, 0, 0.2, 0.2, 8).map(([u, v]) => q(u, v + 0.3))} fill={col} ink={0} z={z + 0.004} />
+      {shine ? <Poly k={`${k}s`} pts={ell(0, 0, 0.1, 0.2, 9).map(([u, v]) => q(u - 0.12, v - 0.2))} fill={shine} ink={0} z={z + 0.008} /> : null}
+      {mark ? <Poly k={`${k}m`} pts={[q(-0.12, -0.12), q(0.12, -0.12), q(0.02, -0.27), q(0.12, -0.44), q(-0.12, -0.44), q(-0.02, -0.27)]} fill={mark} ink={0} z={z + 0.01} /> : null}
+      {mark ? [-0.07, 0.07].map((u) => <Poly key={u} k={`${k}e${u}`} pts={ell(0, 0, 0.045, 0.045, 7).map(([x, y]) => q(u + x, y + 0.4))} fill={mark} ink={0} z={z + 0.01} />) : null}
     </>
   );
 };
 /** Ash coming off a body that turns to dust, at dust-time `t` (frames). The body lies from its feet (u = 0) to its head (u = 1);
  *  a place lets go at t = u * 72 (+ up to 14): Blender eats the card away on the same clock (film.py, `erode`). */
-const Ash: React.FC<{ t: number; feet: Pt; head: Pt; n?: number }> = ({ t, feet, head, n = 340 }) => (
+const Ash: React.FC<{ t: number; feet: Pt; head: Pt; n?: number; u0?: number; u1?: number; k?: number; r0?: number }> = ({ t, feet, head, n = 620, u0 = 0, u1 = 1, k = 0, r0 = 1 }) => (
   <>
     {Array.from({ length: n }, (_, i) => {
-      const u = rnd(i, 1);
+      const u = u0 + (u1 - u0) * rnd(i + k, 1);
       const a = t - (u * 72 + rnd(i, 2) * 14);
       const life = 34 + 44 * rnd(i, 3);
       if (a < 0 || a > life) return null;
       const x = feet[0] + (head[0] - feet[0]) * u + (0.02 + 0.034 * rnd(i, 4)) * a + 0.0007 * a * a;
       const y = feet[1] + (head[1] - feet[1]) * Math.max(0, u - 0.45) * 1.8 + 0.5 * rnd(i, 5) + (0.01 + 0.022 * rnd(i, 6)) * a + 0.05 * Math.sin(a * 0.2 + i);
-      const r = (0.018 + 0.04 * rnd(i, 7)) * (1 - a / life) ** 0.6;
-      return <Poly key={i} k={`ash${i}`} pts={ell(x, y, r, r * (0.7 + 0.5 * rnd(i, 8)), 6)} fill={["#D8CFC2", "#B4A99C", "#8E8378", "#C8544E", "#5E78C0"][Math.floor(rnd(i, 9) * 4.4)]} ink={0} z={0.02 + 0.0001 * i} />;
+      // (a flake: torn, thin, turning over as it flies; ash-grey with a little of the suit still in it. Round even bits were confetti)
+      const r = r0 * (0.007 + 0.03 * rnd(i, 7) ** 2.6) * (1 - a / life) ** 0.6;
+      const sp = a * (0.1 + 0.25 * rnd(i, 10)) + 6 * rnd(i, 11);
+      const thin = 0.25 + 0.75 * Math.abs(Math.sin(a * 0.13 + i));
+      const pts = [0, 1, 2, 3, 4].map((v) => {
+        const q = (v / 5) * 6.283 + 0.7 * rnd(i, 20 + v);
+        const m = r * (0.45 + 0.9 * rnd(i, 30 + v));
+        const [px, py] = [Math.cos(q) * m, Math.sin(q) * m * thin];
+        return [x + px * Math.cos(sp) - py * Math.sin(sp), y + px * Math.sin(sp) + py * Math.cos(sp)] as Pt;
+      });
+      const c = rnd(i, 9) * 10;
+      return <Poly key={i} k={`ash${k}-${i}`} pts={pts} fill={c < 3 ? "#CFC6BA" : c < 6 ? "#9A8F84" : c < 8 ? "#5E5650" : c < 9.2 ? "#A5544C" : "#5A6A94"} ink={0} z={0.02 + 0.0001 * i} />;
     })}
   </>
 );
@@ -219,6 +232,9 @@ const PIETA = (() => {
   return { ben, pet };
 })();
 const ASH = { feet: [BX + 1.5, 0.1] as Pt, head: [BX - 1.3, 0.55] as Pt };
+/** The dust-time of the hook's frame 0: his body has gone, the mask is going (blender/spider/shotlist.py: h1 and w2 use the same). */
+const T0 = 62;
+const HeadAsh: React.FC<{ t: number }> = ({ t }) => <Ash t={t} {...ASH} n={900} u0={0.8} u1={1.14} k={1000} r0={0.8} />;
 
 const hook = (F: number): Part[] => {
   const d = C.dust;
@@ -227,9 +243,11 @@ const hook = (F: number): Part[] => {
   const lap = (lean: number, head: number, fing: PP["fingR"], y = -0.6): PP => hands2(P, { ...PETER_K, lean, head, fingR: fing, fingL: fing }, [0.14, y], [-0.03, y - 0.02]);
   const pet = poseKey(P, F, [
     [0, PIETA.pet],
-    [d - 10, { lean: 12, head: 22 }],
-    [d + 4, { lean: 13, head: 23 }],
-    [d + 22, lap(9, 16, OPEN, -0.52), "io"], // his arms are empty: both hands open in front of him
+    [18, { lean: 12, head: 22 }],
+    [30, { lean: 13, head: 23 }],
+    [42, hands2(P, { ...PETER_K, lean: 7, head: 4, fingR: OPEN, fingL: OPEN }, [0.36, -0.36], [-0.3, -0.42]), "back"], // his arms are empty: both hands open in front of him, and his head comes up
+    [54, { lean: 4, head: -4 }],
+    [d + 40, { lean: 10, head: 16 }],
     [C.clone - 6, { lean: 8, head: 14 }],
     [C.clone + 6, { lean: 1, head: -8, armR: [118, 150], fingR: OPEN }, "out"], // a hand goes up after the last of the ash
     [C.clone + 13, { fingR: FIST }], // and shuts on nothing
@@ -240,12 +258,12 @@ const hook = (F: number): Part[] => {
     [C.three + 20, { lean: 11, head: 17 }],
   ]);
   const ben = poseKey("benspidey", F, [[0, PIETA.ben], [22, { head: -18 }], [d, { head: -20 }]]);
-  const shake = F > d + 22 ? 0.6 * Math.sin(F * 0.9) * Math.max(0, 1 - (F - d - 22) / 60) : 0;
-  const plead = say(F, 2, d - 8);
+  const shake = F > 30 ? 0.8 * Math.sin(F * 0.9) * Math.max(0, 1 - (F - 30) / 60) : 0;
+  const plead = say(F, 0, 22);
   const face = faces(F, [
-    [0, { mood: "sad", gaze: [0.6, -1.6], brow: 0.6, talk: plead.open * 0.7 }], // he is talking to him
-    [d - 6, { mood: "wide", expr: "shout", gaze: [0.6, -1.6], brow: 0.8, talk: 1 }],
-    [d + 26, { mood: "sad", gaze: [0.25, -1.9], brow: -0.3 }],
+    [0, { mood: "sad", expr: "scared", gaze: [0.6, -1.6], brow: 0.9 }], // (frame 0: he sees it start)
+    [22, { mood: "sad", expr: "scared", gaze: [0.6, -1.0], brow: 0.9, talk: 0.8 + 0.2 * Math.sin(F * 0.8) }],
+    [d + 14, { mood: "sad", expr: "pain", gaze: [0.25, -1.6], brow: 0.4 }],
     [C.clone - 2, { mood: "wide", gaze: [1.2, 1.3], brow: 0.7 }], // after the ash
     [C.clone + 26, { mood: "sad", gaze: [0.5, -1.5], brow: -0.2 }],
     [C.clone + 56, { mood: "sad", expr: "pain", gaze: [0.25, -1.9], brow: -0.4 }],
@@ -253,14 +271,15 @@ const hook = (F: number): Part[] => {
   return [
     { id: "peter", el: <Actor {...petW} F={F} z={-0.06} pose={{ ...pet, lean: (pet.lean ?? 0) + shake + 1.5 * plead.beat }} {...face} blink={Math.max(face.blink, key(F, [[C.clone + 56, 0], [C.clone + 64, 1]]))} /> },
     { id: "ben", el: <Actor {...benW} F={F} pose={ben} mood="sad" expr="pain" /> },
-    { id: "ash", el: <><Ash t={F + 19} {...ASH} />{/* the last of it runs out of his hands */}<Ash t={F - C.clone + 30} feet={[PX + 0.5, 0.75]} head={[PX - 0.1, 0.75]} n={70} /></> },
+    { id: "ash", el: <><Ash t={F + T0} {...ASH} /><HeadAsh t={F + T0} />{/* the last of it runs out of his hands */}<Ash t={F - C.clone + 30} feet={[PX + 0.5, 0.75]} head={[PX - 0.1, 0.75]} n={70} /></> },
   ];
 };
 
 // ------------------------------------------------------------------ the roof: the Scarlet Spider drops in where Peter knelt
 const READY: PP = { turn: 26, headTurn: 8, lean: 4, legR: [17, 4], legL: [-13, -4], armR: [22, 50], fingR: { c: 1, t: 0 }, armL: [-24, -46], fingL: { c: 0.8, t: 0.2 }, toeR: 30, toeL: -10, head: 0 };
-const AIR: PP = { lean: 12, legR: [56, -44], legL: [-50, 46], armR: [70, 150], armL: [-74, -150], head: 12, turn: 0, headTurn: 0 };
-const LANDED: PP = { lean: 16, legR: [66, -60], legL: [-62, 58], armR: [18, 6], armL: [-64, -110], head: 16, turn: 8, headTurn: 0, fingR: { c: 0.1, s: 0.7, t: 0.8 } };
+// (three-quarter, one knee up and one leg trailing; then down on one knee, a fist by the ground. Both legs thrown wide was a frog.)
+const AIR: PP = { turn: 28, lean: 10, legR: [64, -18], legL: [-12, -58], armR: [74, 128], armL: [-62, -112], head: 8, headTurn: -10, toeR: 10, footL: 40, fingR: { c: 0.1, s: 0.8, t: 0.9 }, fingL: { c: 0.2, s: 0.6, t: 0.8 } };
+const LANDED: PP = { turn: 30, lean: 22, legR: [82, -4], legL: [16, -86], armR: [30, 14], armL: [-58, -104], head: 4, headTurn: -8, fingR: { c: 1, t: 0 }, fingL: { c: 0.1, s: 0.8, t: 0.9 } };
 const THWIP = { c: 0.55, s: 0.7, t: 0.9 };
 /** A drop from `h` card units up: starts at frame f0, on the ground `n` frames later (it speeds up all the way down). */
 const drop = (F: number, f0: number, n: number, h: number) => (F <= f0 ? h : F >= f0 + n ? 0 : h * (1 - ((F - f0) / n) ** 2));
@@ -301,19 +320,17 @@ const intro = (F: number): Part[] => {
 };
 
 // ------------------------------------------------------------------ the street: Noir comes down off the lamp
-const PERCH: PP = { lean: 14, legR: [74, -66], legL: [-72, 64], armR: [14, -24], armL: [-14, 24], head: 20, turn: 0, headTurn: 0 };
 const TALL: PP = { turn: 14, headTurn: 0, lean: 1, legR: [11, 2], legL: [-9, -2], armR: [14, 26], armL: [-14, -30], fingR: { c: 1, t: 0 }, fingL: { c: 1, t: 0 }, head: -2 };
 const LAMP_H = 4.6 / L.mPerUnit; // the top of the lamp's arm, in card units (sets.py: street_lamp)
 const noir = (F: number): Part[] => {
-  const go = C.noir + 6;
-  const n = 26;
+  const go = C.noir - 4; // (already falling when the picture comes on)
+  const n = 36;
   const land = go + n;
   const look = C.idol - 22;
   const pose = poseKey("noir", F, [
-    [go - 8, PERCH],
-    [go, { ...PERCH, lean: 22, head: 26 }],
-    [go + 8, { ...AIR, lean: 6 }, "out"],
-    [land - 2, { ...AIR, lean: 2, armR: [84, 160], armL: [-86, -160] }],
+    [go, { ...AIR, lean: 16, legR: [50, -30], armR: [60, 110] }],
+    [go + 16, AIR],
+    [land - 3, { ...AIR, lean: 4, armR: [84, 140], armL: [-70, -124], legR: [52, -4], legL: [-4, -40] }],
     [land + 1, LANDED, "snap"],
     [land + 9, { ...LANDED, lean: 18 }],
     [land + 24, TALL, "back"],
@@ -360,7 +377,7 @@ const idolTake = (F: number): Part[] => {
     <>
       <Actor {...kid} F={F} sq={0.07 * bump(F, C.idol + 4, 2, 6) + 0.05 * bump(F, st + 3, 2, 6)} pose={p} {...kface} />
       {/* the spider that bit him: on the back of his hand, then shaken off */}
-      {F < C.idol + 12 ? <Bug k="biter" p={at(kid, [J.armR.ha[0] + 0.02, J.armR.ha[1] + 0.08])} s={0.2} a={20} walk={F} /> : F < C.idol + 30 ? <Bug k="biter" p={[kid.x + 0.7 + 0.09 * (F - C.idol - 12), 2.3 + 0.04 * (F - C.idol - 12) - 0.012 * (F - C.idol - 12) ** 2]} s={0.2} a={(F - C.idol) * 31} walk={F} /> : null}
+      {F < C.idol + 12 ? <Bug k="biter" p={at(kid, [J.armR.ha[0] + 0.05, J.armR.ha[1] + 0.1])} s={0.2} a={158} walk={F < C.idol - 3 ? F : 0} z={0.2} col="#1A1620" leg="#0E0C14" shine="#5A5470" mark="#FF3A2A" /> : F < C.idol + 30 ? <Bug k="biter" p={[kid.x + 0.7 + 0.09 * (F - C.idol - 12), 2.3 + 0.04 * (F - C.idol - 12) - 0.012 * (F - C.idol - 12) ** 2]} s={0.2} col="#1A1620" leg="#0E0C14" shine="#5A5470" mark="#FF3A2A" z={0.2} a={(F - C.idol) * 31} walk={F} /> : null}
       {/* the statue: a gold spider on a foot, cracked open */}
       <group position={[idol[0], idol[1], 0.05]} rotation={[0, 0, (-tip * Math.PI) / 180]}>
         <Poly k="idf" pts={[[-0.17, -0.2], [0.17, -0.2], [0.12, -0.08], [-0.12, -0.08]]} fill="#8A6420" />
@@ -373,7 +390,7 @@ const idolTake = (F: number): Part[] => {
         if (a < 0 || a > 90) return null;
         const onHim = F <= st + 2;
         const q: Pt = onHim ? [idol[0] + 0.05 * Math.sin(i * 2.1) + (i % 2 ? 0.012 : -0.01) * a, idol[1] + 0.05 - 0.02 * a] : [hold[0] + (i - 2) * 0.03 * (F - st) + (i % 2 ? 0.12 : -0.1), Math.max(0.05, hold[1] - 0.4 - 0.02 * (F - st) ** 1.6)];
-        return <Bug key={i} k={`sp${i}`} p={q} s={0.11} a={onHim ? 180 + 30 * Math.sin(i) : i % 2 ? -90 : 90} walk={F + i * 3} z={0.09} />;
+        return <Bug key={i} k={`sp${i}`} p={q} s={0.14} shine="#4A4458" mark="#E0301E" a={onHim ? 180 + 30 * Math.sin(i) : i % 2 ? -90 : 90} walk={F + i * 3} z={0.09} />;
       })}
     </>
   );
@@ -388,7 +405,7 @@ const idolTake = (F: number): Part[] => {
     [C.suit + 34, handAt("noir", { ...TALL, fingR: FIST, head: 8, headTurn: 16 }, "armR", [0.43, -0.12])], // a fist
     [g, { head: 6, headTurn: 18 }],
     [g + 10, handAt("noir", { ...TALL, fingR: { c: 0.1, s: 0.8, t: 0.8 }, head: 2, headTurn: 18 }, "armR", [0.46, -0.2]), "back"], // it opens: every finger
-    [g + 18, { fingR: FIST, head: 4 }],
+    [Math.min(g + 18, snap - 3), { fingR: FIST, head: 4 }],
     [snap, { ...TALL, headTurn: 14, armR: [16, 30], armL: [-16, -34] }],
     [snap + 5, { ...TALL, turn: 26, headTurn: 30, head: -6, armR: [16, 30], armL: [-16, -34] }, "snap"], // he hears her
     [C.vulture - 2, { ...TALL, turn: 26, headTurn: 30, head: -6, armR: [16, 30], armL: [-16, -34] }],
@@ -502,6 +519,36 @@ const SCI = W("miguel", "scientist");
 const HOOKED = C.boss + 62; // it bites AFTER he has drunk it (the word itself comes before the glass is at his lips)
 const RUN0 = C.reset + 2; // he runs for the tank
 const RUN1 = C.reset + 44; // and is in it (film.py shuts the glass on him two frames later)
+/** The test result: the two of them side by side, a cross under the one, a tick under the other (drawn, so that it reads in half a second). */
+const Result: React.FC<{ c: Pt; k: number; a: number }> = ({ c, k, a }) => {
+  const q = (x: number, y: number): Pt => rotp([c[0] + x, c[1] + y * k], c, a);
+  const P = (id: string, pts: Pt[], fill: string, z: number, ink = 0) => <Poly key={id} k={`paper-${id}`} pts={pts.map(([x, y]) => q(x, y))} fill={fill} ink={ink} z={z} />;
+  const bar = (id: string, x0: number, y0: number, x1: number, y1: number, w: number, fill: string) => {
+    const l = Math.hypot(x1 - x0, y1 - y0);
+    const [nx, ny] = [(-(y1 - y0) / l) * w, ((x1 - x0) / l) * w];
+    return P(id, [[x0 + nx, y0 + ny], [x1 + nx, y1 + ny], [x1 - nx, y1 - ny], [x0 - nx, y0 - ny]], fill, 0.1);
+  };
+  return (
+    <group>
+      {P("sheet", [[-0.17, -0.22], [0.17, -0.22], [0.17, 0.22], [-0.17, 0.22]], "#F4F1E8", 0.09, 0.01)}
+      {P("head", [[-0.14, 0.165], [0.14, 0.165], [0.14, 0.195], [-0.14, 0.195]], "#3A4660", 0.1)}
+      {[-1, 1].map((d) => (
+        <group key={d}>
+          {P(`box${d}`, [[d * 0.078 - 0.066, -0.02], [d * 0.078 + 0.066, -0.02], [d * 0.078 + 0.066, 0.145], [d * 0.078 - 0.066, 0.145]], "#C9D2E0", 0.1)}
+          {d > 0 ? P("hood", ell(d * 0.078, 0.035, 0.058, 0.055), "#2A5FC0", 0.105) : null}
+          {P(`mask${d}`, ell(d * 0.078, 0.068, 0.044, 0.062), "#C8202A", 0.11)}
+          {[-1, 1].map((e) => P(`eye${d}${e}`, [[d * 0.078 + e * 0.008, 0.062], [d * 0.078 + e * 0.034, 0.088], [d * 0.078 + e * 0.032, 0.06], [d * 0.078 + e * 0.018, 0.05]], "#FFFFFF", 0.115))}
+        </group>
+      ))}
+      {bar("x1", -0.115, -0.13, -0.045, -0.06, 0.011, "#D02A2A")}
+      {bar("x2", -0.115, -0.06, -0.045, -0.13, 0.011, "#D02A2A")}
+      {bar("t1", 0.035, -0.095, 0.065, -0.13, 0.011, "#1E9A48")}
+      {bar("t2", 0.058, -0.13, 0.125, -0.05, 0.011, "#1E9A48")}
+      {[0, 1].map((n) => bar(`l${n}`, -0.13, -0.165 - 0.027 * n, 0.13 - 0.07 * n, -0.165 - 0.027 * n, 0.005, "#9AA3B4"))}
+    </group>
+  );
+};
+
 /** The lab coat Miguel: one acting track from the dissolve to the tank (parts "boss" and, with fangs and claws, "m2"). */
 const miguelAct = (F: number) => {
   const M = "miguel";
@@ -646,7 +693,7 @@ const labTake = (F: number): Part[] => {
         <>
           <Actor {...sw} F={F} pose={stone} {...faces(F, [[C.boss - 24, { mood: "smirk", gaze: [1.4, 0], talk: sTalk.open * 0.8 }], [give + 10, { mood: "smirk", gaze: [1.4, 0.2], brow: -0.3 }], [HOOKED + 10, { mood: "smirk", expr: "grin", gaze: [1.4, -0.3], brow: -0.4, talk: gloat.open * 0.6 }], [leave - 6, { mood: "smirk", gaze: [1.4, 0], brow: -0.2 }]])} />
           <Actor {...mw} F={F} sq={M.sq} pose={mp} {...mface} blink={Math.max(mface.blink, F > C.rigged + 60 && F < C.fangs + 8 ? 1 : 0)} />
-          {F > C.boss - 22 ? <Glass p={glass} tilt={drink ? -55 : F > HOOKED + 6 ? Math.min(90, fall * 9) : 0} full={F > M.sip + 6 ? 0.2 : 1} /> : null}
+          {F > C.boss - 22 && F < HOOKED + 17 ? <Glass p={glass} tilt={drink ? -55 : F > HOOKED + 6 ? Math.min(90, fall * 9) : 0} full={F > M.sip + 6 ? 0.2 : 1} /> : null}
           {F > SCI - 6 ? <Tube p={tube} tilt={F > HOOKED + 8 ? Math.min(90, tfall * 9) : 8} /> : null}
         </>
       ),
@@ -753,7 +800,7 @@ const finale = (F: number): Part[] => {
   // ---- Ben: the Scarlet Spider, then Spider-Man, then down
   const lunge0 = hit - 22;
   const down = hit + 16; // on his back
-  const lift0 = C.opinion + 18;
+  const lift0 = Math.min(C.opinion + 18, C.end - 56);
   const drop0 = C.quit + 14; // he lets the paper go
   const bx = key(F, [[lunge0, SX], [hit - 3, SX + 0.55, "out"], [hit + 4, SX + 0.12, "out"], [down, BX]]);
   const by = key(F, [[hit, 0], [hit + 4, 0.32, "out"], [down, 0, "in"]]);
@@ -837,7 +884,7 @@ const finale = (F: number): Part[] => {
   // ---- the Goblin on the glider: down at Peter, into Ben, up and away over Peter's head
   const gp = key<Pt>(F, [[C.glider - 6, [6.4, 4.6]], [hit - 2, [bx + 1.62, 1.92], "lin"], [hit + 4, [SX + 1.5, 1.96], "out"], [hit + 14, [0.4, 3.6], "in"], [hit + 26, [-4.2, 9.5], "lin"]]);
   const bank = key(F, [[C.glider - 6, 20], [hit - 2, 14], [hit + 4, 6], [hit + 14, -30], [hit + 26, -50]]);
-  const t = F - C.copy;
+  const t = (T0 * (F - C.copy + 6)) / (C.out - C.copy + 6);
   const pface = faces(F, [
     [A0, { mood: "neutral", gaze: [1.5, 0], talk: tell.open * 0.8, brow: 0.2 + 0.3 * tell.beat }], // he tells him what it says
     [REAL - 10, { mood: "neutral", gaze: [1.5, 0], brow: 0.1 }],
@@ -853,9 +900,9 @@ const finale = (F: number): Part[] => {
     { id: "peter", el: <Actor {...pw} F={F} z={-0.06} pose={pp} {...pface} /> },
     { id: "scarlet", el: <Actor {...bw} who="scarlet" F={F} pose={bp} mood={F < C.test + 20 ? "sad" : F < REAL ? "neutral" : "wide"} expr={F > C.test + 20 && F < REAL ? "suspicious" : undefined} gaze={F < C.test + 16 ? [-1.5, 0] : [-0.8, -0.4]} wind={0.3} /> },
     { id: "ben", el: <Actor {...bw} who={Bn} F={F} pose={bp} sq={0.08 * bump(F, hit + 1, 2, 6)} mood={F < lunge0 - 8 ? "neutral" : F < hit ? "angry" : "sad"} expr={F >= hit ? "pain" : undefined} gaze={F < dz + 16 ? [0, -1.2] : [1.4, 0.6]} /> },
-    { id: "paper", el: <Poly k="paper" pts={[[-0.17, -0.22 * (1 - 0.86 * flat)], [0.17, -0.22 * (1 - 0.86 * flat)], [0.17, 0.22 * (1 - 0.86 * flat)], [-0.17, 0.22 * (1 - 0.86 * flat)]].map((q) => rotp([sheet[0] + q[0], sheet[1] + q[1]], sheet, F < drop0 ? -8 : 20 * Math.sin(pf * 0.4) * (1 - flat)))} fill="#F4F1E8" ink={0.01} z={0.09} /> },
+    { id: "paper", el: <Result c={sheet} k={1 - 0.86 * flat} a={F < drop0 ? -8 : 20 * Math.sin(pf * 0.4) * (1 - flat)} /> },
     { id: "goblin", el: <Glider p={gp} bank={bank} F={F} expr={F > hit ? "laugh" : "grin"} /> },
-    { id: "ash", el: <Ash t={t} {...ASH} /> },
+    { id: "ash", el: <><Ash t={t} {...ASH} /><HeadAsh t={t} /></> },
   ];
 };
 
@@ -976,13 +1023,18 @@ const acting = (F: number): Part[] => {
 const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale };
 
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
-export const SpiderTake: React.FC<{ pass?: "color" | "matte"; take?: string; part?: string; f0?: number; step?: number }> = ({ pass, take = "probe", part, f0 = 0, step = 1 }) => {
+/** `win`: [middle x, middle y, how high, pixels a card unit]: only that piece of the sheet, drawn as big as a shot needs it
+ *  (scripts/spider_cut_takes.py); `w`, `h`: its size in pixels (spiderTakeSize gives the composition the same). */
+export type SpiderTakeProps = { pass?: "color" | "matte"; take?: string; part?: string; f0?: number; step?: number; win?: [number, number, number]; w?: number; h?: number };
+export const spiderTakeSize = ({ props }: { props: SpiderTakeProps }) => (props.w && props.h ? { width: props.w, height: props.h } : {});
+export const SpiderTake: React.FC<SpiderTakeProps> = ({ pass, take = "probe", part, f0 = 0, step = 1, win }) => {
   const F = f0 + useCurrentFrame() * step;
   const fov = 12;
-  const dist0 = L.span / 2 / Math.tan((fov * Math.PI) / 360);
+  const [cx, cy, span] = win ?? [0, L.centerY, L.span];
+  const dist0 = span / 2 / Math.tan((fov * Math.PI) / 360);
   const parts = TAKES[take](F).filter((p) => !part || p.id === part);
   return (
-    <CineStage camera={{ position: [0, L.centerY, dist0], lookAt: [0, L.centerY, 0], fov }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#59627A" })}>
+    <CineStage camera={{ position: [cx, cy, dist0], lookAt: [cx, cy, 0], fov }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#59627A" })}>
       <hemisphereLight args={["#FFFFFF", "#B8B0C0", 1.3]} />
       <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF4E0" />
       {parts.map((p) => (

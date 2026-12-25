@@ -126,6 +126,41 @@ def windows(name, wall, lit, frac=0.3, k=4.0, floor=3.0, cool=None):
     return m
 
 
+def interior(name, warm, dark, k=1.2, shelf=0.46, cell=0.17):
+    """A lit window with a room behind it: shelves of things, seen dark against a warm lamp that is bright in places. No geometry.
+    (One flat white was a hole in the picture; plain bricks of light were bricks.)"""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L, node = _nodes(m)
+    p = N["Principled BSDF"]
+    M_ = lambda op, *a: node("ShaderNodeMath", tuple(enumerate(a)), operation=op).outputs[0]
+    uv = _wall_uv(node)
+    q = node("ShaderNodeSeparateXYZ", ((0, uv),))
+    u, z = M_("DIVIDE", q.outputs["X"], cell), M_("DIVIDE", q.outputs["Y"], shelf)
+    r, c = M_("FRACT", z), M_("ABSOLUTE", M_("SUBTRACT", M_("FRACT", u), 0.5))
+    wn = node("ShaderNodeTexWhiteNoise", (("Vector", node("ShaderNodeCombineXYZ", (("X", M_("FLOOR", u)), ("Y", M_("FLOOR", z)))).outputs[0]),), noise_dimensions="2D")
+    h = M_("ADD", 0.05, M_("MULTIPLY", wn.outputs["Value"], 0.75))
+    w = M_("ADD", 0.12, M_("MULTIPLY", node("ShaderNodeSeparateColor", ((0, wn.outputs["Color"]),)).outputs[1], 0.36))
+    # (narrower near the top: a neck, so that they are jars and bottles and books, not blocks)
+    w = M_("MULTIPLY", w, M_("SUBTRACT", 1.15, M_("MULTIPLY", M_("DIVIDE", r, h), 0.6)))
+    thing = M_("MULTIPLY", M_("LESS_THAN", r, h), M_("LESS_THAN", c, w))
+    off = M_("MAXIMUM", thing, M_("LESS_THAN", r, 0.06))
+    nz = node("ShaderNodeTexNoise", (("Vector", uv), ("Scale", 0.8), ("Detail", 2.0)))
+    gl = node("ShaderNodeMapRange", (("Value", nz.outputs["Fac"]), ("From Min", 0.36), ("From Max", 0.66), ("To Min", 0.12 * k), ("To Max", 1.5 * k))).outputs["Result"]
+    p.inputs["Base Color"].default_value = kit.hexc(dark)
+    p.inputs["Roughness"].default_value = 0.12
+    p.inputs["Emission Color"].default_value = kit.hexc(warm)
+    L.new(M_("MULTIPLY", gl, M_("SUBTRACT", 1.0, M_("MULTIPLY", off, 0.9))), p.inputs["Emission Strength"])
+    return m
+
+
+def puddle(bm, x, y, rx, ry, rng, z=0.012, n=22):
+    """Water lying in a low place: a flat, uneven patch that mirrors the sky and the lamps."""
+    ph = rng.uniform(0, 6.28, 3)
+    vs = [bm.verts.new((x + rx * math.cos(a) * r, y + ry * math.sin(a) * r, z)) for a in np.linspace(0, 2 * math.pi, n, endpoint=False) for r in (1 + 0.16 * math.sin(2 * a + ph[0]) + 0.1 * math.sin(3 * a + ph[1]) + 0.07 * math.sin(5 * a + ph[2]),)]
+    bm.faces.new(vs)
+
+
 def glass(name, color, alpha=0.16, rough=0.04):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -293,7 +328,7 @@ def street():
         brick=brick("n-brick", "#5A5552", "#474341", "#2A2828"),
         brick2=brick("n-brick2", "#4E5454", "#3E4444", "#242828"),
         trim=plainm("n-trim", "#8D8A80", 0.8, noise=0.3, scale=4),
-        lit=mats.glow("n-lit", "#FFC878", 1.7),
+        lit=interior("n-lit", "#FFB866", "#2A170A", 1.0),
         pane=plainm("n-pane", "#141A1E", 0.08, noise=0.0, bump=0.0),
         door=plainm("n-door", "#1F3D34", 0.45, noise=0.2),
         green=plainm("n-green", "#24493E", 0.4, noise=0.25, scale=5, coat=0.3),
@@ -433,7 +468,7 @@ def street():
         bx(g["chrome"], (0, 29 + sy, 8.56), (30, 0.07, 0.1))
     street_lamp(g, 0.0, 26.2, h=3.2, toward=1, name="lamp-el", watts=500, shadow=False)
     g.flush("street", M, bevel=dict(car=0.07, car2=0.02, brick=0.03, brick2=0.03, trim=0.02, iron=0.008, can=0.01, paper=0.006, pane=0.0, lit=0.0, globe=0.0, beam=0.0, gold=0.0), no_shadow=("lit", "globe", "beam", "tail", "gold"))
-    far = windows("n-far", "#23282C", "#FFD08A", 0.12, 1.6)
+    far = windows("n-far", "#0B0F16", "#FFD08A", 0.08, 0.8, 3.0)
     skyline("town", far, rng, 26, -70, 70, 45, 150, 20, 70)
     for sx in (-1, 1):  # the street goes on past the railway
         bm = bmesh.new()
@@ -441,12 +476,12 @@ def street():
         W.obj("block", bm, far)
 
     # light: the lamp is the key (pale and warm, from the left front), the night sky a cold edge from behind, mist to carry both
-    W.light("SUN", (0, 0, 0), (0.5, -1.0, -0.75), "#8FB4D8", 2.2, math.radians(2.0), "night-back")
-    W.light("AREA", (-2.5, -7.0, 4.0), (0, 0, 1.2), "#B9C8D8", 260, 6.0, "night-fill", False)
+    W.light("SUN", (0, 0, 0), (0.5, -1.0, -0.75), "#7FAEEA", 3.4, math.radians(2.0), "night-back")
+    W.light("AREA", (-2.5, -7.0, 4.0), (0, 0, 1.2), "#86A6DC", 170, 6.0, "night-fill", False)
     key = W.light("SPOT", (3.85, -3.5, 3.7), (0, 0, 1.2), "#FFE3A6", 2600, 0.3, "lamp-near-key")  # (the near lamp's light, gathered on whoever stands in the road)
     key.data.spot_size, key.data.spot_blend = math.radians(40), 0.8
-    kit.sky("#4A5560", "#252C36", "#0C1016", strength=0.5, clouds=0.55, cloud_lit="#6E7A88", cloud_dark="#161B22")
-    kit.haze((0, 6, -16), (30, 14, 70), "#9FB0BC", 0.014, 0.55)
+    kit.sky("#3E5068", "#1C2636", "#080C16", strength=0.5, clouds=0.55, cloud_lit="#6E7A88", cloud_dark="#161B22")
+    kit.haze((0, 6, -16), (30, 14, 70), "#8FA8C4", 0.026, 0.6)
     # (a man in black on a night street is cut out by the lamp behind him: a wider, brighter rim than a bright card takes)
     return dict(cam=((2.25, -2.85, 0.95), (-1.0, 0.9, 1.5), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), own="#3A4258", rim=dict(light="lamp-key", k=0.75, width=0.007))
 
@@ -463,18 +498,18 @@ def lab():
     kit.S["sc"], kit.S["ph"], kit.PH = sc, True, W.DISK
     rng = np.random.default_rng(99)
     M = dict(
-        panel=plainm("l-panel", "#DDD5C2", 0.42, noise=0.14, bump=0.04, scale=2.5, coat=0.2),
+        panel=plainm("l-panel", "#747A9C", 0.42, noise=0.14, bump=0.04, scale=2.5, coat=0.2),
         back=plainm("l-back", "#24262B", 0.6, noise=0.2),
         floor=plainm("l-floor", "#14161A", 0.07, noise=0.1, bump=0.02, scale=1.5, coat=0.7),
         metal=plainm("l-metal", "#3A3E45", 0.34, 0.85, noise=0.25, bump=0.06, scale=7),
         rubber=plainm("l-rubber", "#191A1E", 0.6, noise=0.15),
-        amber=mats.glow("l-amber", "#FF9A2E", 2.6),
-        lime=mats.glow("l-lime", "#B6F23A", 3.2),
-        limesoft=mats.glow("l-limesoft", "#B4F04A", 1.4),
+        amber=mats.glow("l-amber", "#FF8A1E", 1.9),
+        lime=mats.glow("l-lime", "#8CDC1C", 1.9),
+        limesoft=mats.glow("l-limesoft", "#86D61E", 0.85),
         ambersoft=mats.glow("l-ambersoft", "#FFB45A", 1.2),
-        white=mats.glow("l-white", "#F4F3E4", 1.8),
+        white=mats.glow("l-white", "#DDE8FF", 0.7),
         screen=mats.glow("l-screen", "#16261C", 0.6),
-        glass=glass("l-glass", "#DFF5D0", 0.12),
+        glass=glass("l-glass", "#22306A", 0.08),
         glassb=glass("l-glassb", "#E8F2EA", 0.3),
         seat=plainm("l-seat", "#8A5A2E", 0.55, noise=0.25),
     )
@@ -494,12 +529,12 @@ def lab():
             bx(g["metal"], (sx * 5.53, y + 0.6, 2.05), (0.03, 0.12, 0.5))
         bx(g["amber"], (sx * 5.63, 0.5, 2.92), (0.05, 16.6, 0.12))
         bx(g["metal"], (sx * 5.55, 0.5, 0.07), (0.16, 16.6, 0.14))
-        W.light("AREA", (sx * 5.2, 1.0, 2.9), (0, 1.0, 1.2), "#FFA23A", 110, 7.0, f"strip{sx}", False)
+        W.light("AREA", (sx * 5.2, 1.0, 2.9), (0, 1.0, 1.2), "#FF9A2E", 210, 7.0, f"strip{sx}", False)
     for j, y in enumerate((-3.6, 0.2, 4.0)):
         for x in (-2.5, 2.5):
             bx(g["metal"], (x, y, 4.6), (2.5, 1.2, 0.08))
             bx(g["white"], (x, y, 4.57), (2.2, 0.9, 0.05))
-            W.light("AREA", (x, y, 4.5), (x, y, 0), "#EEF2F4", 420, 1.6, f"ceil{j}{x}", False)
+            W.light("AREA", (x, y, 4.5), (x, y, 0), "#BFD0FF", 130, 1.6, f"ceil{j}{x}", False)
     tube(g["metal"], (-4.5, -8, 4.1), (-4.5, 7.8, 4.1), 0.3, 16)  # a duct, and three pipes on the other side
     for y in np.arange(-7, 8, 1.9):
         cy(g["metal"], (-4.5, y, 4.1), 0.33, 0.1, 16, rot=(math.pi / 2, 0, 0))
@@ -550,7 +585,7 @@ def lab():
         for a, b in zip(pts, pts[1:]):
             tube(g["rubber"], a, b, 0.05)
             ball(g["rubber"], b, 0.05)
-    lamp_light((tx, ty, 1.9), "#C6FF4A", 300, "tank", 0.5)
+    lamp_light((tx, ty, 1.9), "#C6FF4A", 520, "tank", 0.5)
 
     # the wall of screens he ran it from, and a chair pushed back
     bx(g["metal"], (-5.1, 0.6, 0.45), (0.7, 4.6, 0.86))
@@ -597,15 +632,16 @@ def lab():
             flask(g, (5.3, -3.1 + 0.5 * k + rng.uniform(-0.05, 0.05), z + 0.03), rng.uniform(0.09, 0.13), ("limesoft", "glassb", "ambersoft", "glassb")[(k + int(z * 3)) % 4])
     for y in (-3.4, 0.2):
         bx(g["metal"], (5.3, y, 1.4), (0.5, 0.06, 2.2))
-    M["tankglass"] = M["glass"]
+    M["tankglass"] = glass("l-tankglass", "#C6FF4A", 0.045)  # (thin: at the windows' own thickness, lit from inside, it was milk)
     g.flush("lab", M, bevel=dict(tankglass=0.0, floor=0.012, panel=0.02, metal=0.012, back=0.0, glass=0.0, glassb=0.0, lime=0.0, amber=0.0, white=0.0, screen=0.0, limesoft=0.0, ambersoft=0.0, rubber=0.0), no_shadow=("glass", "tankglass", "glassb", "lime", "limesoft", "amber", "ambersoft", "white", "screen"))
 
     # outside: towers of a city that never goes dark, far below and far above
-    skyline("city", windows("l-city", "#2C2440", "#FFB45A", 0.34, 4.0, 4.0, cool="#C6FF4A"), rng, 46, -160, 160, 40, 260, 110, 300, z0=-130)
-    key = W.light("SPOT", (2.6, -2.8, 4.3), (0, 0, 1.3), "#FFF1D8", 3400, 0.5, "key")
+    skyline("city", windows("l-city", "#141230", "#FFB45A", 0.1, 3.2, 3.4, cool="#4AD8FF"), rng, 46, -160, 160, 40, 260, 110, 300, z0=-130)
+    key = W.light("SPOT", (2.6, -2.8, 4.3), (0, 0, 1.3), "#FFE2B8", 1700, 0.5, "key")
     key.data.spot_size, key.data.spot_blend = math.radians(48), 0.8
-    kit.sky("#FF9A5A", "#8E4E84", "#1C1640", strength=0.7, clouds=0.3, cloud_lit="#FFB080", cloud_dark="#3A2A58")
-    kit.haze((0, 2.3, -0.5), (11.2, 4.5, 16), "#DCDCCC", 0.005, 0.5)
+    kit.sky("#FF7A4A", "#7A3A86", "#120E34", strength=0.7, clouds=0.4, cloud_lit="#FF9A78", cloud_dark="#241A48")
+    kit.haze((0, 2.3, -0.5), (11.2, 4.5, 16), "#C8D4E8", 0.014, 0.55)
+    kit.haze((0, -90, 90), (500, 260, 160), "#C05A9A", 0.0045, 0.4, name="city-air")
     return dict(cam=((1.75, -3.1, 1.0), (-0.4, 1.2, 1.55), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), own="#34406A", rim=dict(light="tank", k=0.8, width=0.007))
 
 
@@ -639,7 +675,7 @@ def roof():
         fan=plainm("r-fan", "#22262A", 0.5, 0.6, noise=0.2),
         tar=plainm("r-tar", "#3E3A38", 0.55, noise=0.3, scale=8),
     )
-    gravel = kit.ph("r-gravel", "rocky_trail", "#7A7268", 0.6, 2.2, 0.9, 0.9)
+    gravel = kit.ph("r-gravel", "rocky_trail", "#565060", 0.6, 2.2, 0.9, 0.9)
     assert gravel and M["green"] and M["metal"], "a texture is missing on this disk"
     for k in ("brick", "trim"):
         castle.surface(M[k], 0.0)
@@ -651,6 +687,10 @@ def roof():
         bx(g["tar"], (i * 1.9 + 0.4, 1, 0.006), (0.14, 17.4, 0.012))
     for x, y, w, d, a in ((1.6, -0.9, 1.5, 1.0, 0.3), (-2.9, 0.6, 1.1, 1.6, -0.2), (3.6, 2.6, 1.8, 0.9, 0.1)):
         bx(g["tar"], (x, y, 0.008), (w, d, 0.016), (0, 0, a))
+    pud = bmesh.new()  # it has rained: the low places hold the sky
+    for x, y, rx, ry in ((0.9, -0.9, 0.95, 0.4), (-1.9, 0.75, 0.8, 0.45), (1.9, 1.0, 0.7, 0.4), (-0.5, 3.1, 1.2, 0.5), (3.3, 3.4, 0.9, 0.6), (-3.6, -0.6, 0.9, 0.7), (2.9, -1.6, 0.8, 0.5), (-1.2, -2.0, 0.9, 0.45), (-4.6, 4.2, 1.2, 0.8)):
+        puddle(pud, x, y, rx, ry, rng, 0.02)
+    W.obj("puddles", pud, plainm("r-puddle", "#5A4866", 0.03, noise=0.0, bump=0.0, coat=1.0)).visible_shadow = False
     # the wall round the roof, with its stone on top; a gap of iron rail where the fire ladder comes up
     for p, size in (((-8.25, 1, 0.5), (0.5, 18, 1.0)), ((8.25, 1, 0.5), (0.5, 18, 1.0)), ((-2.6, 9.75, 0.5), (11.8, 0.5, 1.0)), ((6.9, 9.75, 0.5), (3.2, 0.5, 1.0))):
         bx(g["brick"], p, size)
@@ -731,15 +771,15 @@ def roof():
     g.flush("roof", M, bevel=dict(brick=0.03, trim=0.02, metal=0.02, iron=0.006, green=0.0, lit=0.0, globe=0.0, pane=0.0), no_shadow=("lit", "globe"))
 
     # the town: neighbours close by with their own tanks, towers behind them, their windows starting to come on
-    near = windows("r-near", "#6A5458", "#FFD79A", 0.16, 2.4, 3.2)
-    far = windows("r-far", "#70647C", "#FFD79A", 0.1, 1.8, 3.6)
+    near = windows("r-near", "#4A3A5C", "#FFC070", 0.24, 3.4, 2.4, cool="#8FD0FF")
+    far = windows("r-far", "#4A345A", "#FFC890", 0.16, 2.6, 2.8)
     skyline("near", near, rng, 14, -60, 60, 22, 60, 22, 60, roofs=M["iron"], z0=-40)
     skyline("far", far, rng, 40, -200, 200, 70, 320, 50, 170, roofs=M["iron"], z0=-40)
-    W.light("SUN", (0, 0, 0), -SUN, "#FFA860", 6.0, math.radians(1.6), "sun")
-    W.light("AREA", (-5.5, -4.0, 3.6), (0, 0, 1.3), "#FFD9B0", 420, 3.8, "key", False)
-    W.light("AREA", (5.5, -4.5, 3.0), (0, 0, 1.2), "#7FA6FF", 240, 4.5, "fill", False)
-    kit.sky("#FFC28A", "#E89A84", "#5878A8", strength=1.0, sun_dir=(SUN.x, SUN.z, -SUN.y), sun_col="#FFE0B0", glow=1.2, clouds=0.45, cloud_lit="#FFD9A8", cloud_dark="#8A6A84")
-    kit.haze((0, -5, -170), (700, 70, 300), "#FFC9A0", 0.0022, 0.6)  # (low: a box up into the sky veils the sky flat)
+    W.light("SUN", (0, 0, 0), -SUN, "#FF8A3E", 8.5, math.radians(1.6), "sun")
+    W.light("AREA", (-5.5, -4.0, 3.6), (0, 0, 1.3), "#FFC08A", 210, 3.8, "key", False)
+    W.light("AREA", (5.5, -4.5, 3.0), (0, 0, 1.2), "#5E7CFF", 230, 4.5, "fill", False)
+    kit.sky("#FFA050", "#D8587A", "#2C2A6A", strength=0.9, sun_dir=(SUN.x, SUN.z, -SUN.y), sun_col="#FFC070", glow=1.8, clouds=0.55, cloud_lit="#FFB07A", cloud_dark="#5A3A84")
+    kit.haze((0, -5, -170), (700, 70, 300), "#B86A98", 0.0019, 0.5)  # (low: a box up into the sky veils the sky flat)
     return dict(cam=((-1.6, -3.2, 0.9), (0.35, 0.9, 1.5), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), rim=dict(light="sun", k=0.6, width=0.005))
 
 

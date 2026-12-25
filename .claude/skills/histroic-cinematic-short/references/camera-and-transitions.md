@@ -290,3 +290,32 @@ A beat that ends a fight is a chain the viewer can follow, each link seen causin
 the push, the hit landing on the other man, his head going back, his light going out, the fall, him lying there, and
 the winner looking down at him. The camera stays until he is down. Time for it comes out of the next join (it moves
 later), never out of a word.
+
+## Cut on the words (the owner on Spider-Man variants preview v2, December 25, 2026)
+
+"the video feels slow, pacing slow, and it's not exciting ... I got no reason to stay ... sometimes the video changes scenes
+every 2 or 1 second ... scenes changing, voice pitching up and down ... The camera zooms, camera moving, and like the
+references I sent you." So this beats "one place, one take" for a Short that is told by a narrator: a FIGHT still keeps one
+framing long enough to be followed, everything else is cut.
+
+What was measured (change from frame to frame, and jumps of the picture): v2 was nearly still for 40% of its frames with 25
+big jumps a minute; the references are still for 2 to 21% with 41 to 54 jumps a minute and a median shot of 1.1 to 2.3
+seconds. Measure a preview the same way before it goes out.
+
+- **A shot list in data, not a camera path.** `blender/spider/shotlist.py`: every shot has its own place, frames (from cues
+  or spoken words), size (`fh`, metres of the world the picture is high), lens, angle, tilt and move. 58 shots in 50 seconds,
+  median 0.83 s, none over 2 s. The cut falls ON the word the new picture is about.
+- **No two shots in a row have the same size or the same angle.** Wide, then a face, then a hand. A low lens (14 to 18 mm,
+  the camera at knee height looking up) for whoever has the power, a long one (28 to 32) for a small thing. The tilt changes
+  sides from shot to shot and settles as the shot runs.
+- **Turn round in a place.** One door behind every roof shot made one picture out of twenty. The cards turn with the camera
+  (`turn`), so a shot can look 40 to 50 degrees to either side: into the sun, along the tanks, at the city.
+- **Every shot moves from its first frame**: in fast, then it goes on drifting (`EASE["out"]`). A snap by the lens and a knock
+  on the camera only on a blow, a landing, a bite.
+- **What a cut shows is a new thing**, never the same drawing nearer: the hand that is bitten, the glass on the floor, the
+  boots, the screen.
+- **The first nine seconds promise the film**: all three heroes are seen, a second each, before the first tale starts.
+- **Hits throw something**: grit, rain water, glass, sparks, small (under a centimetre), flying their own arcs. Big flat
+  triangles read as confetti.
+- **Weather and light change inside the film** (rain in the street, a red beating alarm, night falling on the roof), each
+  with its cause in the picture.

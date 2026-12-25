@@ -1,0 +1,313 @@
+# Preview v3 of the Spider-Man variants Short, filmed shot by shot from blender/spider/shotlist.py (run from histroic-shorts/):
+#   blender -b --factory-startup -P blender/spider/cut.py -- <roof | street | lab> <out root> [scale % 50] [samples 16] [blur steps 3] [--still] [--only h1,h2]
+# One set, opened once; then for every shot in it: its own cards (scripts/spider_cut_takes.py), its own camera, light, rain, sparks and
+# splashes, filmed, and cleared away again. Frames go to <root>/fr/####.png under their film frame numbers; --still: the first, the
+# middle and the last frame of each shot to <root>/st/<shot>-<1..3>.png.
+import json
+import math
+import os
+import random
+import sys
+
+import bpy
+from mathutils import Matrix, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+ARGV, sys.argv = sys.argv, ["film.py", "--", "roofA", "out"]
+import film  # (its helpers: keys, gate, erode, and the lab's own machinery; it reads its own arguments, not ours)
+sys.argv = ARGV
+import shotlist as SL
+from film import cards, keys, kit, mats, sets, world
+
+A = sys.argv[sys.argv.index("--") + 1:]
+STILL = "--still" in A
+ONLY = A[A.index("--only") + 1].split(",") if "--only" in A else None
+P = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--only")]
+SET, OUT = P[0], os.path.abspath(P[1])
+SCALE, SPP, STEPS = (int(P[i]) if len(P) > i else d for i, d in ((2, 50), (3, 16), (4, 3)))
+TK = os.path.join(film.ROOT, "out", "spider", "cutst" if STILL else "cut")
+SHUTTER = 0.4
+
+
+def put_card(s, c, Tset):
+    d = os.path.join(TK, c["id"])
+    if not os.path.exists(d + "/range.json"):
+        print("NO CARD", c["id"])
+        return None
+    x, y, z, fa = SL.card_pose(s, c)
+    at = Vector((x, y, z + 0.02))
+    o = cards.card(d, at, at + Vector((math.cos(fa), math.sin(fa), 0)), frame0=s["a"], own=Tset.get("own", "#2A3350"), name=c["id"])
+    if not c.get("plain"):
+        R = dict(Tset.get("rim", {}))
+        if "light" in R:
+            R["light"] = bpy.data.objects[R["light"]]
+        R.update(s.get("rim", {}))
+        cards.rim_from(o, **R)
+    a, b = s["a"], s["b"]
+    if "erode" in c:
+        (f0, t0), (f1, t1) = c["erode"]
+        film.erode(o, f0, f1, t0, t1)
+    if "fade" in c:
+        keys(film.gate(o)[0], "default_value", c["fade"])
+    if "mv" in c:
+        for i in (0, 1):
+            keys(o, "location", [(f, at[i] + c["mv"](f)[i]) for f in range(a - 1, b + 2)], index=i)
+    return o
+
+
+def aim(s, cam):
+    cd = cam.data
+    cam.rotation_mode = "QUATERNION"
+    last = None
+    for f in range(s["a"] - 1, s["b"] + 2):
+        p, l, lens, roll = SL.cam_at(s, f)
+        r, u, fw = SL.basis(p, l, roll)
+        q = Matrix(((r[0], u[0], -fw[0]), (r[1], u[1], -fw[1]), (r[2], u[2], -fw[2]))).to_quaternion()
+        if last and last.dot(q) < 0:
+            q.negate()
+        last = q.copy()
+        d = (Vector(l) - Vector(p)).length
+        cam.location, cam.rotation_quaternion, cd.lens, cd.dof.focus_distance = p, q, lens, d
+        for idb, k in ((cam, "location"), (cam, "rotation_quaternion"), (cd, "lens"), (cd, "dof.focus_distance")):
+            idb.keyframe_insert(k, frame=f)
+    fh = min(SL.two(s.get("fh", 2)))
+    cd.dof.aperture_fstop = s.get("fstop", 1.6 if fh < 1.3 else 2.4)
+
+
+# ------------------------------------------------------------------ what flies, falls and drips
+def bits_mat(name, col, k, alpha=1.0):
+    m = bpy.data.materials.get(name)
+    if m:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    N, L = m.node_tree.nodes, m.node_tree.links
+    N.clear()
+    e = N.new("ShaderNodeEmission")
+    e.inputs["Color"].default_value, e.inputs["Strength"].default_value = kit.hexc(col), k
+    t, mx, out = N.new("ShaderNodeBsdfTransparent"), N.new("ShaderNodeMixShader"), N.new("ShaderNodeOutputMaterial")
+    mx.inputs[0].default_value = alpha
+    L.new(t.outputs[0], mx.inputs[1])
+    L.new(e.outputs[0], mx.inputs[2])
+    L.new(mx.outputs[0], out.inputs[0])
+    kit.tryset(m, "surface_render_method", "BLENDED" if alpha < 1 else "DITHERED")
+    return m
+
+
+BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life in frames, [materials]
+    gravel=(80, 0.055, 0.9, 0.012, 0.0075, 26, [("b-gr1", "#C9A98A", 0.5), ("b-gr2", "#6A5A58", 0.4), ("b-gr3", "#FFB070", 1.2)]),
+    water=(130, 0.075, 1.2, 0.008, 0.0095, 22, [("b-w1", "#BFD6EA", 1.5), ("b-w2", "#FFE2A8", 2.6), ("b-w3", "#7E9AB4", 0.8)]),
+    spark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-s1", "#FFB347", 9.0), ("b-s2", "#FF6A2A", 7.0), ("b-s3", "#FFF0C0", 10.0)]),
+    glass=(110, 0.05, 1.3, 0.010, 0.0085, 24, [("b-g1", "#DDF6FF", 1.6), ("b-g2", "#FF9A2E", 2.4), ("b-g3", "#8FD0E8", 0.9)]),
+    gold=(60, 0.045, 1.2, 0.014, 0.008, 24, [("b-o1", "#FFC04A", 2.0), ("b-o2", "#8A6420", 0.7), ("b-o3", "#1A1208", 0.1)]),
+    steam=(120, 0.06, 0.5, 0.006, 0.004, 24, [("b-t1", "#C6FF4A", 3.0), ("b-t2", "#E8F2EA", 1.2), ("b-t3", "#7CE04A", 2.0)]),
+)
+
+
+def burst(f0, at, kind, s, made):
+    """Pieces thrown out of a blow, a landing, a break: each flies its own arc and lies down or goes out."""
+    n, v, up, size, g, life, cols = BURST[kind]
+    R = random.Random(f"{f0}{kind}")
+    ms = [bits_mat(*c) for c in cols]
+    toward = Vector(SL.cam_at(s, f0)[0]) - Vector(at)
+    toward.z = 0
+    toward = toward.normalized() if toward.length > 0.01 else Vector((0, -1, 0))
+    for i in range(n):
+        k = size * R.uniform(0.35, 1.3)
+        me = bpy.data.meshes.new("bit")
+        me.from_pydata([(-k, 0, -k * 0.6), (k * 0.9, 0.2 * k, -k * 0.4), (k * 0.2, -0.3 * k, k), (0, k * 0.7, 0)], [], [(0, 1, 2), (0, 2, 3), (1, 3, 2), (0, 3, 1)])
+        me.materials.append(ms[i % len(ms)])
+        o = bpy.data.objects.new("bit", me)
+        bpy.context.scene.collection.objects.link(o)
+        made.append(o)
+        o.visible_shadow = False
+        a = R.uniform(0, 2 * math.pi)
+        vel = (Vector((math.cos(a), math.sin(a), 0)) + toward * R.uniform(-0.5, 0.6)) * v * R.uniform(0.25, 1.0) + Vector((0, 0, v * up * R.uniform(0.3, 1.2)))
+        spin = Vector((R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5)))
+        p = Vector(at)
+        for f in range(f0 - 1, min(s["b"] + 1, f0 + life) + 1):
+            t = max(0, f - f0)
+            q = p + vel * t + Vector((0, 0, -0.5 * g * t * t))
+            fl = s.get("z", 0.0) + 0.02 if kind != "spark" else -9
+            if q.z < fl:
+                q.z = fl
+            o.location, o.rotation_euler = q, spin * t
+            sc_ = 0.0 if f < f0 else max(0.0, 1 - (t / life) ** 3)
+            o.scale = (sc_,) * 3
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("rotation_euler", frame=f)
+            o.keyframe_insert("scale", frame=f)
+
+
+def specks(s, made, n, box, size, vel, mat_, seed, tall=1.0, near=0.35):
+    """Rain, ash or dust in the air: one mesh of little upright quads that face the camera, moving as one (vel, metres a frame)."""
+    R = random.Random(seed)
+    a, b = s["a"], s["b"]
+    p, l, _, _ = SL.cam_at(s, (a + b) // 2)
+    p, l = Vector(p), Vector(l)
+    fw = (l - p)
+    fw.z = 0
+    fw.normalize()
+    rt = Vector((fw.y, -fw.x, 0))
+    W_, Dp, Hh = box
+    v, fc = [], []
+    drop = Vector(vel) * (b - a + 2)
+    for i in range(n):
+        dep = near + (Dp - near) * R.random() ** 1.3
+        c = p + fw * dep + rt * R.uniform(-W_, W_) * (0.25 + dep / Dp) + Vector((0, 0, R.uniform(-1.2, Hh))) - drop * R.random()
+        k = size * R.uniform(0.5, 1.4)
+        w, h = rt * k, Vector((0, 0, k * tall)) + Vector(vel) * 0.0
+        j = len(v)
+        v += [c - w - h, c + w - h, c + w + h, c - w + h]
+        fc.append((j, j + 1, j + 2, j + 3))
+    me = bpy.data.meshes.new("specks")
+    me.from_pydata([tuple(x) for x in v], [], fc)
+    me.materials.append(mat_)
+    o = bpy.data.objects.new("specks", me)
+    bpy.context.scene.collection.objects.link(o)
+    o.visible_shadow = False
+    made.append(o)
+    for i in range(3):
+        keys(o, "location", [(a - 1, 0.0), (b + 1, vel[i] * (b - a + 2))], index=i)
+
+
+def rain(s, made, n=900):
+    # (the fall is a third of a metre a frame: the box is as tall as what falls through it in the shot, and the blur draws the streaks)
+    fall = 0.34 * (s["b"] - s["a"] + 2)
+    d = max(SL.two(s.get("fh", 2))) * max(SL.two(s.get("lens", 24))) / 24
+    specks(s, made, int(n * (4 + fall) / 8), (3.2, 11.0, 4.0 + fall), 0.0024, (0.012, 0.0, -0.34), bits_mat("rain", "#BFD2E6", 0.9, 0.3), s["n"], tall=28.0, near=max(1.1, min(d + 0.2, 1.8)))  # (none across a face in a close shot)
+
+
+# ------------------------------------------------------------------ light that belongs to one shot
+def key_light(s, col, k, side=-1, up=0.9, made=None):
+    """A lamp on whoever the shot is about: up and to one side of the camera, as strong as the distance needs."""
+    p, l, _, _ = SL.cam_at(s, (s["a"] + s["b"]) // 2)
+    p, l = Vector(p), Vector(l)
+    v = p - l
+    v.z = 0
+    d = max(1.0, min(3.2, 1.1 * max(SL.two(s.get("fh", 2)))))
+    v = v.normalized() if v.length > 1e-3 else Vector((0, -1, 0))
+    v = Matrix.Rotation(math.radians(48 * side), 3, "Z") @ v
+    at = l + v * d + Vector((0, 0, up * d * 0.7))
+    o = world.light("AREA", at, l, col, k * d * d, 0.5 * d, "shot-key", False)
+    made.append(o)
+    return o
+
+
+class Look:
+    """Values changed for one shot and put back after it (their keys too)."""
+
+    def __init__(self):
+        self.old = []
+
+    def set(self, idb, path, v):
+        self.old.append((idb, path, getattr(idb, path)))
+        setattr(idb, path, v)
+
+    def ramp(self, idb, path, pts):
+        self.old.append((idb, path, getattr(idb, path)))
+        keys(idb, path, pts, ease=True)
+        self.old[-1] += (True,)
+
+    def back(self):
+        for idb, path, v, *k in reversed(self.old):
+            if k:
+                own = idb.id_data
+                if own.animation_data:
+                    own.animation_data_clear()
+            setattr(idb, path, v)
+        self.old = []
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    sc = kit.S["sc"] = bpy.context.scene
+    Tset = sets.SETS[SET]()
+    world.eevee(SPP, SCALE)
+    ee = sc.eevee
+    kit.tryset(ee, "motion_blur_max", 160)
+    kit.tryset(ee, "motion_blur_steps", STEPS)
+    sc.render.use_motion_blur, sc.render.motion_blur_shutter, sc.render.motion_blur_position = not STILL, SHUTTER, "START"
+    if SET == "lab":
+        film.lab()["extra"]()
+    # the camera's own bright windows and lamps bleed a little (the comp does the rest)
+    bgs = [n for n in sc.world.node_tree.nodes if n.type == "BACKGROUND"]
+    for s in SL.SHOTS:
+        if s["set"] != SET or (ONLY and s["n"] not in ONLY):
+            continue
+        a, b = s["a"], s["b"]
+        done = os.path.join(OUT, "fr", f"{b - 1:04d}.png")
+        if not STILL and not ONLY and os.path.exists(done):
+            continue  # (a run that was stopped goes on where it was)
+        had = set(bpy.data.objects)
+        made, look = [], Look()
+        cd = bpy.data.cameras.new("c")
+        cd.clip_start, cd.clip_end, cd.sensor_fit, cd.sensor_height = 0.05, 12000, "VERTICAL", 24.0
+        cd.dof.use_dof = True
+        cam = bpy.data.objects.new("c", cd)
+        sc.collection.objects.link(cam)
+        sc.camera = cam
+        aim(s, cam)
+        cs = [o for o in (put_card(s, c, Tset) for c in s["cards"]) if o]
+        for f0, at, kind in s.get("burst", ()):
+            burst(f0, at, kind, s, made)
+        ob = bpy.data.objects
+        if SET == "street":
+            rain(s, made)
+            key_light(s, "#FFC890", 40, -1, made=made)
+            key_light(s, "#5C8CFF", 22, 1.3, 0.5, made=made)
+        elif SET == "roof" and s.get("night"):
+            n0 = a + 26
+            for bg in bgs:
+                look.ramp(bg.inputs["Strength"], "default_value", [(a - 1, bg.inputs["Strength"].default_value), (n0, 0.05), (b + 1, 0.05)])
+            for nm, to in (("sun", 0.5), ("key", 30.0), ("fill", 210.0), ("door-lamp", 260.0)):
+                look.ramp(ob[nm].data, "energy", [(a - 1, ob[nm].data.energy), (n0, to), (b + 1, to)])
+            rain(s, made, 1100)
+            key_light(s, "#8FB0FF", 20, -1, made=made)
+            key_light(s, "#5E7CFF", 16, 1.3, 0.4, made=made)
+        elif SET == "roof":
+            key_light(s, "#FFB37A", 34, -1, made=made)
+            key_light(s, "#6E8CFF", 22, 1.3, 0.4, made=made)
+            hook = s["n"] in ("h1", "h2", "h3", "h4", "w2")
+            specks(s, made, 260 if hook else 90, (1.6, 5.0, 3.0), 0.0032, (0.016, 0.0, 0.006), bits_mat("mote", "#FFB27A", 1.0, 0.6), s["n"], tall=1.0)
+        else:
+            if s["cards"]:  # (a shot of the screens alone lights itself)
+                key_light(s, "#FFD2A0", 38, -1, made=made)
+                key_light(s, "#8E7CFF", 20, 1.3, 0.4, made=made)
+            if s.get("red"):  # the machine has been told something it should not have been: the room goes red, and beats
+                for o in ob:
+                    if o.type == "LIGHT" and (o.name.startswith("ceil") or o.name in ("key", "strip-1", "strip1")):
+                        look.set(o.data, "energy", o.data.energy * 0.18)
+                r = world.light("AREA", Vector(s["look"]) + Vector((1.6, -2.4, 1.6)), s["look"], "#FF2418", 200, 1.6, "alarm", False)
+                made.append(r)
+                for f in range(a - 1, b + 2):
+                    r.data.energy = (1.0 if s["cards"] else 0.12) * (60 + 420 * max(0.0, math.sin((f - SL.rg) * 2 * math.pi / 15)) ** 1.5)
+                    r.data.keyframe_insert("energy", frame=f)
+        if STILL:
+            step = max(1, (b - 1 - a) // 2)
+            for i in range(3):
+                f = a + i * step
+                for o in cs:
+                    for n in o.data.materials[0].node_tree.nodes:
+                        if n.type == "TEX_IMAGE":
+                            n.image_user.frame_start, n.image_user.frame_offset = f, i
+                sc.frame_set(f)
+                sc.render.filepath = os.path.join(OUT, "st", f"{s['n']}-{i + 1}.png")
+                bpy.ops.render.render(write_still=True)
+        else:
+            sc.frame_start, sc.frame_end = a, b - 1
+            sc.render.filepath = os.path.join(OUT, "fr") + os.sep
+            bpy.ops.render.render(animation=True)
+        look.back()
+        imgs = {n.image for o in cs for n in o.data.materials[0].node_tree.nodes if n.type == "TEX_IMAGE"}
+        for o in set(bpy.data.objects) - had:
+            bpy.data.objects.remove(o, do_unlink=True)
+        for im in imgs:
+            bpy.data.images.remove(im)
+        bpy.ops.outliner.orphans_purge(do_recursive=True)
+        print("SHOT", s["n"], a, b, flush=True)
+    print("FILMED", SET, flush=True)
+
+
+main()

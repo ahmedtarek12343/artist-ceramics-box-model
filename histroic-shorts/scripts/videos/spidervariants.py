@@ -13,32 +13,53 @@ def cues(w, st, L, FPS, x):
 
 
 def audio(C, FPS):
-    """One recorded sound per thing that is seen to happen (earshot, script/spidervariants-sfx.json), on the frames the takes act them
-    (src/scenes/SpiderTakes.tsx). No hum, no wind, no whoosh. The music is a STAND-IN from the Drake Short ("Movement Proposition",
-    Kevin MacLeod, incompetech.com, CC BY 4.0) until the owner says yes to a track of this Short's own; it sits 19 dB under the voice."""
+    """Preview v3 (the owner on v2: "the SFX and sound effects, the sound overall ... much more engaging"). Recorded sounds only
+    (earshot, script/spidervariants-sfx.json), one for each thing the picture shows, on the frame it happens
+    (blender/spider/shotlist.py). The big blows have weight under them; the small things stay small. No whoosh, hum or wind.
+    Music: "Five Armies", Kevin MacLeod, incompetech.com, CC BY 4.0: a new track for this Short, cut so that its own bars fall on the
+    story: loud on frame 0, a build to the punch, its peak as he breaks out of the tank, nothing at all once the glider hits, and up
+    again into the loop."""
     s = lambda f: f / FPS
-    three, noir, idol, st, suit, v, hit = C["three"], C["noir"], C["idol"], C["statue"], C["suit"], C["vulture"], C["finished"]
-    boss, rs, rg, fg = C["boss"], C["reset"], C["rigged"], C["fangs"]
-    ben, ex, t, q, g, got = C["ben"], C["exile"], C["test"], C["quit"], C["glider"], C["caught"]
-    hooked, run0 = boss + 62, rs + 4
+    clone, three, noir, idol, st, suit, v, hit = (C[k] for k in ("clone", "three", "noir", "idol", "statue", "suit", "vulture", "finished"))
+    mig, boss, rs, rg, fg, fw = (C[k] for k in ("miguel", "boss", "reset", "rigged", "fangs", "fangs_w"))
+    ben, ex, t, q, g, got, op, copy = (C[k] for k in ("ben", "exile", "test", "quit", "glider", "caught", "opinion", "copy"))
+    hooked, jump, dz = boss + 62, fg + 14, q + 44
+    walk = lambda a, n, step, gain, pan=0.0: [(("gravel_a", "gravel_b")[k % 2], a + step * k, gain, pan) for k in range(n)]
     effects = [
-        # the roof: he goes to dust; the Scarlet Spider lands
-        ("dust", 0, .6, .1), ("dust", 30, .4, .15), ("land_roof", three + 6, .8, .1),
-        # the street: off the lamp, the statue, the goggles, the line, the Vulture
-        ("land_road", noir + 32, .8, 0), ("crack", idol + 26, .5, -.1), ("statue_drop", st + 12, .6, -.2), ("goggles", suit + 44, .4, 0),
-        ("web", v + 3, .5, .2), ("land_road", hit - 15, .7, -.1), ("punch", hit, .9, .1),
-        # the lab: the boss and the glass, the run, the tank, the three taps, the machine, out of it
-        ("run_a", boss - 14, .25, .4), ("run_b", boss - 2, .25, .35), ("glass", boss + 22, .35, .1), ("glass_drop", hooked + 17, .5, .15),
-        *[(("run_a", "run_b")[k % 2], round(run0 + 3 + 5.5 * k), .4, .2 - .1 * k) for k in range(6)], ("shut", rs + 38, .6, -.2),
-        *[("tap", rg + 8 + 13 * k, .45, -.3) for k in range(3)], ("surge", rg + 46, .7, -.1), ("shut", fg + 2, .5, -.1), ("jump_lab", fg + 22, .7, 0),
-        # the roof again: two palms, one walks off, the paper, the glider
-        ("palm", ben + 30, .25, 0), *[(("gravel_a", "gravel_b")[k % 2], ex + 23 + 13 * k, .3, .1) for k in range(5)],
-        ("gravel_a", t - 2, .3, -.3), ("gravel_b", t + 5, .3, -.25), ("paper", t + 6, .4, 0),
-        *[(("gravel_a", "gravel_b")[k % 2], q + 12 + 8 * k, .25, -.3) for k in range(3)],
-        ("glider", g - 4, .6, .4), ("impact", got, .95, .1), ("body", got - 6, .6, 0),
-        *[(("gravel_a", "gravel_b")[k % 2], got + 11 + 5 * k, .4, -.2) for k in range(3)], ("kneel", got + 30, .35, -.1),
-        ("dust", C["copy"] - 2, .5, .1),
+        # the hook: the mask goes, then all of him; the Scarlet Spider comes down on us; the other two
+        ("bass_hit", 0, .55, 0), ("ash_long", 0, .75, .1), ("ash_long", 34, .5, -.1),
+        ("land_big", three + 6, 1.0, .1), ("bass_hit", three + 6, .6, 0), ("goggles", three + 50, .35, 0), ("claws", noir - 8, .4, .1),
+        # Noir: down out of the rain; the bite; the statue; the coat; the line; the Vulture
+        ("land_wet", noir + 32, 1.0, 0), ("bass_hit", noir + 32, .6, 0), ("cloak", noir + 36, .3, 0),
+        ("bite", idol + 6, .7, .1), ("spiders", idol + 40, .4, -.2), ("smash", st + 12, .9, -.2), ("spiders", st + 16, .5, -.2),
+        ("cloak", suit + 8, .35, 0), ("goggles", suit + 44, .6, 0), ("web", v + 3, .8, .2),
+        ("land_wet", hit - 15, .7, -.1), ("punch_big", hit, 1.0, .1), ("bass_hit", hit, .8, 0), ("cloak", hit + 8, .4, .3),
+        # 2099: he lands; the boss and the glass; the run; the tank; the three taps; the alarm; out of it
+        ("jump_lab", mig + 37, .7, 0), ("glass", boss + 22, .5, .1), ("glass_break", hooked + 17, .9, .15),
+        *[(("run_a", "run_b")[k % 2], round(rs + 5 + 5.5 * k), .6, .2 - .1 * k) for k in range(6)], ("tank_slam", rs + 46, .9, -.1),
+        *[("tap", rg + 8 + 13 * k, .6, -.3) for k in range(3)], ("surge", rg + 46, 1.0, -.1), ("alarm", rg + 52, .4, .2), ("alarm", rg + 68, .4, .2),
+        ("impact", rg + 68, .4, 0), ("impact", rg + 78, .5, 0),
+        ("burst_glass", fg + 2, .7, 0), ("jump_lab", jump + 8, .9, 0), ("bass_hit", jump + 8, .7, 0), ("claws", fw + 20, .7, 0),
+        # the roof: two palms; he walks off into the rain; the test; the suit
+        ("palm", ben + 30, .6, 0), *walk(ex + 12, 8, 11, .4, .1), ("thunder_far", ex + 44, .55, .2),
+        *walk(t - 2, 2, 8, .35, -.3), ("paper", t + 6, .6, 0), ("paper", q + 14, .5, 0), *walk(q + 8, 3, 8, .4, -.3), ("cloak", dz - 4, .5, .1),
+        # the glider
+        ("glider_in", g - 6, .9, .4), ("impact_big", got, 1.0, .1), ("body", got + 14, .8, 0), ("land_big", got + 16, .5, 0),
+        *walk(got + 9, 3, 5, .5, -.2), ("slide", got + 21, .7, -.1),
+        ("ash_long", copy - 6, .7, .1),
     ]
-    end = s(C["out"])
-    score = ("movement-proposition.mp3", [(0, 0.0, 0, end, [(0, 0)], .3, .5)])
-    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-19, drone=0, fx_lowpass=7000, fx_peak=.5, wind=lambda t: 0.0, fire=False)
+    end, S = s(C["out"]), {k: s(f) for k, f in C.items()}
+    cut = S["caught"] + .06  # it stops dead under the blow
+    m = "five-armies.mp3"
+    score = [(m, [
+        (S["three"] + .2, 38.52, 0, S["noir"], [(0, 1), (S["clone"], -1), (S["three"], 1), (S["noir"], 0)], .02, .12),
+        (S["finished"], 88.50, S["noir"], S["miguel"], [(S["noir"], 3), (S["suit"], 2), (S["finished"], 2)], .04, .12),
+        (S["fangs"], 113.75, S["miguel"], S["ben"] + .1, [(S["miguel"], 0), (S["rigged"], 0), (S["fangs"], 0)], .04, .5),
+        (S["ben"], 63.79, S["ben"], S["quit"] + .3, [(0, 3)], .3, .4),
+        (S["caught"], 132.70, S["quit"], cut, [(S["quit"], -4), (S["glider"], 0), (cut, 1)], .25, .05),
+        (S["opinion"] + .6, 70.11, S["opinion"] + .3, S["copy"] + .1, [(0, 3)], .8, .4),
+        (end, 30.08, S["copy"] - .5, end, [(S["copy"] - .5, -8), (end, 0)], .4, .02),
+    ])]
+    beds = [("rain_street", C["noir"], C["miguel"], -19, .12), ("rain_street", three + 46, three + 72, -20, .05), ("rain_roof", ex + 21, C["test"], -18, .35)]
+    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-13.5, drone=0, fx_lowpass=9500, fx_peak=.85, beds=beds, wind=lambda t: 0.0, fire=False)
+

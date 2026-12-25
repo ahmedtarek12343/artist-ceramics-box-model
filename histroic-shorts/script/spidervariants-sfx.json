@@ -432,6 +432,523 @@
      }
     ]
    }
+  },
+  {
+   "name": "ash_long",
+   "recipe": {
+    "name": "ash_long",
+    "says": "a whole body going to dust, dry grains running and running",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "pitch": -3,
+      "lowpass": 3200,
+      "gain": -2
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.25,
+      "pitch": 4,
+      "gain": -7,
+      "lowpass": 4500,
+      "fade_out": 0.3
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.6,
+      "gain": -3,
+      "lowpass": 5000
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 1.1,
+      "pitch": 6,
+      "gain": -10,
+      "lowpass": 4500,
+      "fade_out": 0.6
+     },
+     {
+      "sound": "step/leaves",
+      "at": 1.5,
+      "gain": -8,
+      "pitch": -2,
+      "lowpass": 4000
+     }
+    ]
+   }
+  },
+  {
+   "name": "bass_hit",
+   "recipe": {
+    "name": "bass_hit",
+    "says": "one orchestral bass drum, struck hard",
+    "layers": [
+     {
+      "sound": "bass_drum/orchestral",
+      "cut": [
+       0,
+       2.6
+      ],
+      "fade_out": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "gong_low",
+   "recipe": {
+    "name": "gong_low",
+    "says": "a big tam-tam, low and far",
+    "layers": [
+     {
+      "sound": "gong/hit",
+      "cut": [
+       0,
+       4.0
+      ],
+      "pitch": -5,
+      "lowpass": 1600,
+      "fade_out": 2.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "land_big",
+   "recipe": {
+    "name": "land_big",
+    "says": "a man coming down hard from a height on gravel",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "lowpass": 4000
+     },
+     {
+      "sound": "hit/drop",
+      "gain": -2
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.05,
+      "gain": -3
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.16,
+      "gain": -10,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "land_wet",
+   "recipe": {
+    "name": "land_wet",
+    "says": "a man coming down hard on a wet stone road",
+    "layers": [
+     {
+      "sound": "land/concrete",
+      "lowpass": 4500
+     },
+     {
+      "sound": "hit/drop",
+      "gain": -3
+     },
+     {
+      "sound": "step/puddle",
+      "at": 0.02,
+      "gain": -4
+     },
+     {
+      "sound": "step/puddle",
+      "at": 0.16,
+      "gain": -12,
+      "pitch": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "punch_big",
+   "recipe": {
+    "name": "punch_big",
+    "says": "one punch with everything behind it",
+    "layers": [
+     {
+      "sound": "hit/crit"
+     },
+     {
+      "sound": "punch/body",
+      "gain": -3
+     },
+     {
+      "sound": "hit/punch",
+      "at": 0.01,
+      "gain": -2
+     },
+     {
+      "sound": "cloth/flag",
+      "at": 0.1,
+      "gain": -12,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "smash",
+   "recipe": {
+    "name": "smash",
+    "says": "a clay statue bursting on a stone road",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "gain": 0
+     },
+     {
+      "sound": "glass/break",
+      "gain": -9,
+      "pitch": -7,
+      "lowpass": 3800
+     },
+     {
+      "sound": "hit/drop",
+      "gain": -3
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.2,
+      "gain": -9,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "spiders",
+   "recipe": {
+    "name": "spiders",
+    "says": "many small legs over stone",
+    "layers": [
+     {
+      "sound": "step/leaves",
+      "pitch": 7,
+      "gain": -2,
+      "lowpass": 7000
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.18,
+      "pitch": 9,
+      "gain": -4,
+      "lowpass": 7000
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.4,
+      "pitch": 6,
+      "gain": -5,
+      "lowpass": 7000
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.65,
+      "pitch": 8,
+      "gain": -8,
+      "lowpass": 7000
+     }
+    ]
+   }
+  },
+  {
+   "name": "bite",
+   "recipe": {
+    "name": "bite",
+    "says": "a small sharp bite on the back of a hand",
+    "layers": [
+     {
+      "sound": "leather/grab",
+      "pitch": 3
+     },
+     {
+      "sound": "whip/crack",
+      "gain": -14,
+      "cut": [
+       0,
+       0.25
+      ],
+      "lowpass": 5000,
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "cloak",
+   "recipe": {
+    "name": "cloak",
+    "says": "heavy cloth thrown and settling",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": -3,
+      "cut": [
+       0,
+       0.8
+      ],
+      "lowpass": 5000,
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "glass_break",
+   "recipe": {
+    "name": "glass_break",
+    "says": "a drinking glass smashing on a hard floor",
+    "layers": [
+     {
+      "sound": "glass/break",
+      "lowpass": 9000
+     },
+     {
+      "sound": "break/glass",
+      "at": 0.03,
+      "gain": -9,
+      "cut": [
+       0,
+       0.9
+      ],
+      "lowpass": 8000,
+      "fade_out": 0.4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "tank_slam",
+   "recipe": {
+    "name": "tank_slam",
+    "says": "a heavy steel and glass door coming down",
+    "layers": [
+     {
+      "sound": "gate/metal",
+      "cut": [
+       1.2,
+       2.36
+      ],
+      "pitch": -2,
+      "lowpass": 5000
+     },
+     {
+      "sound": "boom/door",
+      "gain": -2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "alarm",
+   "recipe": {
+    "name": "alarm",
+    "says": "a warning horn in a big hall",
+    "layers": [
+     {
+      "sound": "train/horn",
+      "cut": [
+       0.25,
+       0.85
+      ],
+      "pitch": 5,
+      "lowpass": 2600,
+      "fade_in": 0.02,
+      "fade_out": 0.12
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "claws",
+   "recipe": {
+    "name": "claws",
+    "says": "claws sliding out, thin and hard",
+    "layers": [
+     {
+      "sound": "sword/draw",
+      "cut": [
+       0.2,
+       0.8
+      ],
+      "pitch": 5,
+      "gain": -3,
+      "lowpass": 9000,
+      "fade_out": 0.15
+     },
+     {
+      "sound": "lock/latch",
+      "gain": -6,
+      "pitch": 3
+     }
+    ]
+   }
+  },
+  {
+   "name": "burst_glass",
+   "recipe": {
+    "name": "burst_glass",
+    "says": "a man bursting out through a tank",
+    "layers": [
+     {
+      "sound": "break/glass",
+      "lowpass": 9000
+     },
+     {
+      "sound": "hit/crit",
+      "gain": -4
+     },
+     {
+      "sound": "splash/big",
+      "at": 0.04,
+      "gain": -6
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "thunder_far",
+   "recipe": {
+    "name": "thunder_far",
+    "says": "thunder rolling a long way off",
+    "layers": [
+     {
+      "sound": "thunder/distant",
+      "cut": [
+       0,
+       4.0
+      ],
+      "fade_out": 1.8
+     }
+    ]
+   }
+  },
+  {
+   "name": "glider_in",
+   "recipe": {
+    "name": "glider_in",
+    "says": "a jet glider tearing in low over a roof",
+    "layers": [
+     {
+      "sound": "pass/jet",
+      "cut": [
+       1.2,
+       3.3
+      ],
+      "pitch": 5,
+      "lowpass": 7000,
+      "fade_in": 0.25,
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "impact_big",
+   "recipe": {
+    "name": "impact_big",
+    "says": "a steel glider hitting a man in the chest",
+    "layers": [
+     {
+      "sound": "hit/crit",
+      "lowpass": 5000
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -2,
+      "cut": [
+       0,
+       2.2
+      ],
+      "fade_out": 1.2
+     },
+     {
+      "sound": "hit/metal",
+      "gain": -8,
+      "pitch": -5,
+      "lowpass": 3600
+     },
+     {
+      "sound": "punch/body",
+      "gain": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "slide",
+   "recipe": {
+    "name": "slide",
+    "says": "a man skidding to his knees on gravel",
+    "layers": [
+     {
+      "sound": "step/pebbles",
+      "cut": [
+       0,
+       0.7
+      ],
+      "pitch": -2,
+      "fade_out": 0.3
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.1,
+      "gain": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "rain_street",
+   "recipe": {
+    "name": "rain_street",
+    "says": "rain on a road",
+    "layers": [
+     {
+      "sound": "rain/street",
+      "lowpass": 7000
+     }
+    ]
+   }
+  },
+  {
+   "name": "rain_roof",
+   "recipe": {
+    "name": "rain_roof",
+    "says": "rain on a roof",
+    "layers": [
+     {
+      "sound": "rain/roof",
+      "lowpass": 6500
+     }
+    ]
+   }
   }
  ]
 }
