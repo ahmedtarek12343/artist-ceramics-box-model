@@ -107,11 +107,11 @@ const MOVES: Record<string, (who: HeroWho) => Move> = {
   "flinch": (w) => ({ pose: { ...H(w, { ...STAND, turn: 30, lean: -12, head: -6 }, [0.52, 0.28], [-0.56, 0.26]), fingR: OPEN, fingL: OPEN }, mood: "wide", expr: "scared", brow: 1, gaze: [1.2, -0.6] }),
   "cheer": (w) => ({ pose: { ...H(w, { ...STAND, lean: -3, head: -8, legR: [12, 4], legL: [-12, -4] }, [0.34, 0.74], [-0.34, 0.74]), fingR: FIST, fingL: FIST }, expr: "laugh", brow: 0.6, y: 0.18 }),
   "reach-up": (w) => ({ pose: { ...H(w, { ...STAND, turn: 22, lean: -2, head: -14 }, [0.3, 0.86]), fingR: OPEN }, gaze: [0.6, 1.7] }),
-  "wind-up": (w) => ({ pose: { ...H(w, { ...STAND, turn: 32, lean: -7, legR: [16, 4], legL: [-14, -6] }, [-0.3, -0.22], [-0.42, -0.5]), fingR: FIST, fingL: FIST }, mood: "angry", expr: "grit", gaze: [1.5, 0] }),
+  "wind-up": (w) => ({ pose: { ...H(w, { ...STAND, turn: 32, lean: -7, legR: [16, 4], legL: [-14, -6] }, [-0.46, -0.34], [0.3, -0.36]), fingR: FIST, fingL: FIST }, mood: "angry", expr: "grit", gaze: [1.5, 0] }),
   "punch": (w) => ({ pose: { ...H(w, { ...STAND, turn: 34, lean: 14, legR: [26, 6], legL: [-22, -8] }, [0.88, 0.0], [-0.44, -0.46]), fingR: FIST, fingL: FIST }, mood: "angry", expr: "shout", gaze: [1.5, 0] }),
   "fist-out": (w) => ({ pose: { ...H(w, { ...STAND, turn: 28, lean: 7 }, [0.78, -0.03]), fingR: FIST }, mood: "smirk", expr: "happy", gaze: [1.4, 0] }),
   "hurt": (w) => ({ pose: { ...H(w, { ...STAND, turn: 20, lean: -15, head: 10, legR: [4, 10], legL: [-16, -4] }, [0.34, -0.6], [-0.5, -0.44]), fingR: OPEN, fingL: OPEN }, expr: "pain", blink: 1 }),
-  "head-down": (w) => ({ pose: H(w, { ...STAND, lean: 8, head: 24 }), mood: "sad", gaze: [0, -1.6] }),
+  "head-tilt-sad": (w) => ({ pose: H(w, { ...STAND, lean: 8, head: 24 }), mood: "sad", gaze: [0, -1.6] }),
 };
 
 export const ACT_FRAMES = Math.max(Object.keys(FACES).length, Object.keys(MOVES).length);
