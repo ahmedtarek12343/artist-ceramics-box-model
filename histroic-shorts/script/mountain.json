@@ -1,0 +1,122 @@
+{
+  "title": "Superman, Thor or Hulk: Who Drops the Mountain First?",
+  "tempo": 1.0,
+  "maxPause": 0.2,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Drop a mountain on five heroes, and Captain America lets go first.",
+      "scene": "Frame 0: the rock is already coming down on ten raised hands. It lands, the floor cracks under their feet, Cap's knee goes. Push in from wide to Cap."
+    },
+    {
+      "speaker": "narrator",
+      "id": "shield",
+      "text": "He wedges his shield under it, which is smart,",
+      "scene": "Cap jams the shield between floor and rock and leans off it. Low, close on the shield taking the weight."
+    },
+    {
+      "speaker": "narrator",
+      "id": "soap",
+      "text": "until it shoots out like a bar of soap.",
+      "scene": "The shield squirts out past the camera, everybody ducks, the rock drops half a metre. Cap rolls into the gap behind them."
+    },
+    {
+      "speaker": "narrator",
+      "id": "share",
+      "text": "Now the other four are holding his share too.",
+      "scene": "Four pairs of feet slide; four faces at once. Slow turn along the line of them."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tons",
+      "text": "Spider-Man's been stuck under tons of machinery before,",
+      "scene": "He gets his back under it, both feet up on the wall. Low angle, tilted."
+    },
+    {
+      "speaker": "narrator",
+      "id": "webs",
+      "text": "so he hangs on, and he webs the cracks shut,",
+      "scene": "One hand holds, the other fires; webs go across a crack and pull it closed."
+    },
+    {
+      "speaker": "narrator",
+      "id": "stretch",
+      "text": "but webbing stretches, and down it comes again.",
+      "scene": "The web strands go long and thin, a slab swings down on them, he drops and scrambles clear."
+    },
+    {
+      "speaker": "narrator",
+      "id": "thor",
+      "text": "Thor could probably smash the whole thing,",
+      "scene": "Thor looks at the hammer on his belt, then at the rock over his head, then grins."
+    },
+    {
+      "speaker": "narrator",
+      "id": "swing",
+      "text": "but he can't swing a hammer without letting go,",
+      "scene": "Superman and the Hulk both see it and shake their heads at him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "split",
+      "text": "so he lets go, swings, and now it's two mountains.",
+      "scene": "The blow: one crack runs up out of the picture, the whole mountain parts, dust. The big moment of the film."
+    },
+    {
+      "speaker": "narrator",
+      "id": "halves",
+      "text": "Superman gets one and the Hulk gets the other.",
+      "scene": "Wide: a half each, side by side, Thor backing out between them looking sorry."
+    },
+    {
+      "speaker": "narrator",
+      "id": "day",
+      "text": "Any other day I'd take Superman,",
+      "scene": "Superman lifts his half a little higher, calm, one eyebrow at the Hulk."
+    },
+    {
+      "speaker": "narrator",
+      "id": "dark",
+      "text": "but he runs on sunlight, and it's pitch black in here.",
+      "scene": "The last crack of daylight over him closes; his half sinks to his shoulders."
+    },
+    {
+      "speaker": "narrator",
+      "id": "annoy",
+      "text": "The Hulk only gets stronger the more you annoy him,",
+      "scene": "A pebble bounces off the Hulk's head. His half goes UP."
+    },
+    {
+      "speaker": "narrator",
+      "id": "comic",
+      "text": "and in the Secret Wars comic he actually did this,",
+      "scene": "Whip to the comic's scene: the Hulk alone under a whole mountain, heroes behind him by one small light."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tonnes",
+      "text": "with a hundred and fifty billion tons on him,",
+      "scene": "Pull back and up through the rock: how much of it there is over one small green man."
+    },
+    {
+      "speaker": "narrator",
+      "id": "insult",
+      "text": "while Mister Fantastic kept insulting him so he wouldn't drop it.",
+      "scene": "Mister Fantastic's long neck beside the Hulk's ear, talking, working on something with his hands and not looking up."
+    },
+    {
+      "speaker": "narrator",
+      "id": "think",
+      "text": "So I think Superman lets go before he does,",
+      "scene": "Back under the two halves: Superman's elbows fold, he slides out, his half tips over."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "and he's still the stronger one.",
+      "scene": "The Hulk catches it on his other hand. Both halves shut into one mountain over him: the first picture again."
+    }
+  ]
+}

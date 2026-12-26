@@ -1,4 +1,4 @@
-# The next Short: four ideas (December 26, 2026), not picked yet
+# The next Short: four ideas (December 26, 2026); the owner asked for the script of the mountain (`script/mountain.json`)
 
 The owner: "make character actual interact with 3D things and have the video be engaging so people stay we can plan next one bro I want a great
 hook and an idea worth staying". Shape for all of them: one thing, one job, every fix breaks ("Built in front of you" in `premium-bible.md`).
@@ -14,7 +14,11 @@ Whoever lets go puts more of it on the rest, so the rock comes lower each time. 
 4. Superman and the Hulk. Superman runs on sunlight, and there is no sun under a mountain, so he has only what he came in with.
 5. The Hulk gets stronger as he gets angrier, and he has really held one: a hundred and fifty billion tons (Secret Wars #4, 1984).
 Our view at the end: Superman lets go before the Hulk does, and it isn't because he's weaker.
-Left out on purpose: Sentry. To check at the script: the wording of each feat; Superman running down without the sun is sourced (his body stores it).
+In the script Thor's swing splits the mountain in two, so the last two each hold a half side by side, and the last line says Superman lets go first
+AND is the stronger one: something for both sides to argue with. Sourced: Mister Fantastic insults the Hulk for a whole page to keep him angry (Fred Van
+Lente's review of Secret Wars #4 on 13th Dimension); a hundred and fifty billion tons is the cover's number; DC says Superman still has his powers at
+night and indoors, so the script says only that he runs on sunlight and it is dark, never that he is weak.
+Left out on purpose: Sentry. Checked at the script: the wording of each feat; Superman running down without the sun is sourced (his body stores it).
 Cards: all five exist; Captain America, Thor, Superman and the Hulk need the rich drawing and a sheet. One set.
 
 ## 1. Superman's house key (a story: likes and maybe views, few comments)
