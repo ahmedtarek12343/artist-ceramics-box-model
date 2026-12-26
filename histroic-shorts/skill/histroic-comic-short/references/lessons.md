@@ -601,3 +601,15 @@ clip. Like it's some playful music. Like we should make it something more seriou
   About 17 dB under the voice while someone speaks.
 - A big blow is layered from recordings: the hit, the body, an orchestral bass drum under it. Small things stay small.
 - Rain is heard only in the shots where it is seen, and it cuts with the picture.
+
+## Doom in Secret Wars: numbers two days after it went up (December 26, 2026)
+
+9.7K views, 80.6% stayed, 49.3 watch hours (about 18 of 37 seconds a view, 50%), 263 likes (2.7% of views), 7 subscribers. Nearly all of
+the views came in the first ten or eleven hours, most of them in one evening (Christmas Eve), then it went flat. Inside the channel's
+usual range. The paper bag, for comparison: 84 to 86% stayed, 55% viewed, 0.8% liked, 127 subscribers on 82K.
+- Read off the retention chart (small, so about 5 points either way): 114% at 5 s, 85% at 9 s, 75% at 15 s, 57% at the end. The big loss is
+  the SECOND line ("By then every universe had already crashed, so Doom took whatever was left ..."): backstory straight after a hook that
+  had already finished its own story. After 10 seconds hardly anybody leaves.
+- So: the line after the hook is another thing that happens, never the background to it. Background goes in once they are held (after 10 s).
+- Why YouTube stopped showing it is not in Studio, so that part is a guess. Two of ours climbed again after a slow start (six arms 290 to
+  26K, Hal 5.2K to 13K): never delete or re-upload.
