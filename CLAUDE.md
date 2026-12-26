@@ -10,6 +10,7 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 
 | Before you... | Read in full |
 |---|---|
+| pitch an idea or start a new video | "Before every video: count first" in `histroic-shorts/skill/histroic-comic-short/references/lessons.md`: count, then pitch (the owner, December 26, 2026: "always analyse before making videos about what works what gets views and what we should do we need engagement subs likes and actually to [make] enjoyable content as well") |
 | write, pitch or edit ANY script, hook, title or description | `histroic-shorts/script/SCRIPT_GUIDE_SHORTS.md` and `histroic-shorts/script/WRITING_GUIDE.md` (both the owner's), then `.claude/skills/histroic-cinematic-short/references/script-format.md` |
 | start a new Short, or re-time one to a new recording | `.claude/skills/histroic-cinematic-short/SKILL.md` and its `references/pipeline.md` |
 | animate or pose anyone, stage a fight, a grab or a bite, light or film a 3D shot | `.claude/skills/histroic-cinematic-short/references/animation-rulebook.md` (the owner's master rulebook), `.claude/skills/histroic-acting/SKILL.md` and `.claude/skills/histroic-cinematic-short/references/acting.md` |

@@ -652,3 +652,30 @@ groups, one day, and search favours what already works: a direction, not proof. 
 - Both of those are film clips with captions, no craft at all: the argument did it. With our picture on top there is nobody to compare to.
 - Under Sentry vs Superman the long threads (16, 8 and 6 replies) are two fans going at each other over a REASON ("one sun against a million"). Give each
   side one reason that can be repeated.
+
+## Before every video: count first (the owner's standing rule, December 26, 2026)
+
+"always analyse before making videos about what works what gets views and what we should do we need engagement subs likes and actually to
+[make] enjoyable content as well". So before an idea is pitched, and shown to the owner in five lines with the pitch:
+
+1. **Ours.** Views, likes and comments of every Short (the snippet below), what changed since last time, and from the owner's Studio what the public
+   pages do not show: stayed %, watched %, subscribers. Ask for a screenshot of the last video two days after it went up.
+2. **The others, this month.** Four or five searches with the Shorts and month filter (`&sp=EgQIBBAJ` on the results page): fights, rankings, what-ifs,
+   told stories, and the subject itself. Five or so of each kind, views, likes and comments per 1,000 views. Say it is a sample.
+3. **One close look** at the best one for comments and the best one for views: its first ten seconds, its last line, its longest comment threads.
+4. **The pick names its job:** what brings the views (a famous name, a what-if), what starts the argument (a claim, a reason for each side), what gets the
+   like (acted out, a joke that lands, a big moment), what makes a stranger subscribe (he sees there is more like it).
+5. **Is it fun?** Say the best moment of the video in one sentence. If that sentence makes nobody smile or lean in, the numbers do not save it.
+6. Two days after it goes up: write its numbers down here, and what they say about the pick.
+
+First reading of LIKES (per 100 views, ours): Hal 3.9, Doom in Secret Wars 2.7, Flash vs Superman 2.5, Pompeii 2.4, six arms 2.3, the witches 1.7, Sentry vs
+Superman 1.3, the paper bag 0.7, why Batman 0.6, who is Doom 0.3. The ones that ACT a story out get three to ten times the likes of the ones that
+talk about a character. Fights elsewhere: 0.6 to 0.7 when they are a list or a quiz, 3.0 to 3.6 when somebody argues the case.
+SUBSCRIBERS are known for two only: the paper bag 127 on 82K views (1.5 per 1,000), Doom 7 on 9.7K (0.7). Not enough to say what brings them.
+
+How to count: open `youtube.com/shorts/<id>` in the browser pane and run this (it pauses the player and reads the page's own data):
+
+```js
+document.querySelectorAll('video').forEach(v=>{v.muted=true;v.pause()});var s=JSON.stringify(ytInitialData),p=ytInitialPlayerResponse,m=p.microformat.playerMicroformatRenderer;
+[p.videoDetails.title,(s.match(/"([\d.,]+[KM]?) Views"/i)||s.match(/simpleText":"([\d.,KM]+)"\},"label":\{"simpleText":"Views/)||[])[1],m.likeCount,(s.match(/View ([^"]+?) comment/)||[])[1],p.videoDetails.lengthSeconds,m.publishDate.slice(0,10),p.videoDetails.author].join(' | ')
+```

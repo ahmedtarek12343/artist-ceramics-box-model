@@ -1,4 +1,4 @@
-# The next Short: four ideas (December 26, 2026); the owner asked for the script of the mountain (`script/mountain.json`)
+# The next Short: four ideas (December 26, 2026); the owner on the mountain script (`script/mountain.json`): "Yea I think these things work"
 
 The owner: "make character actual interact with 3D things and have the video be engaging so people stay we can plan next one bro I want a great
 hook and an idea worth staying". Shape for all of them: one thing, one job, every fix breaks ("Built in front of you" in `premium-bible.md`).
