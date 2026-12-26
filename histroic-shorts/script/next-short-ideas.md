@@ -21,6 +21,20 @@ night and indoors, so the script says only that he runs on sunlight and it is da
 Left out on purpose: Sentry. Checked at the script: the wording of each feat; Superman running down without the sun is sourced (his body stores it).
 Cards: all five exist; Captain America, Thor, Superman and the Hulk need the rich drawing and a sheet. One set.
 
+## After the mountain: made-up fights, two heroes, one place that breaks (December 27, 2026, not picked yet)
+Why: "Fights we make up ourselves" in `lessons.md`. 40 to 50 seconds, two cards, one set, one travelling camera, our winner on screen.
+
+A. Thor vs the Sentry (our pick; the busiest matchup now, because of the film: no scene of the film and no spoiler in it)
+   Title: How Thor Beats the Sentry With One Move
+   Hook: "Thor beats the Sentry by leaving his hammer on the guy's chest."
+   Place: a golden bridge over open space, our own design; it cracks, tips and loses pieces under them.
+   Fight: the Sentry is stronger and shows it (catches a punch, throws Thor through a pillar, walks through the lightning). Thor stops trying to out-punch him,
+   gets him on his back once and sets the hammer down on him. The Sentry pushes; the bridge bends under him and the hammer does not move.
+   Thor fans: nobody lifts it unless he's worthy. Sentry fans: he can come apart and put himself back together, so he'd do it next to the hammer.
+   Our view: he's stuck. Open: no source found that the Sentry ever lifted it, none that says he can't. Check before the script.
+B. Hulk vs Superman: the rematch of the mountain's last two, in the open, in daylight. Use the reasons people give under the mountain Short.
+C. Doom vs Superman, or Batman vs Iron Man (285K on that channel): whichever our comments ask for by then.
+
 ## 1. Superman's house key (a story: likes and maybe views, few comments)
 Title: Why Superman Leaves His House Key Under the Doormat
 Hook: "Superman leaves his house key under the doormat, and you could show up with a truck and still not get it."

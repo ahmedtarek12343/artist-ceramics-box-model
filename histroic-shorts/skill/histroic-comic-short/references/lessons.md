@@ -679,3 +679,19 @@ How to count: open `youtube.com/shorts/<id>` in the browser pane and run this (i
 document.querySelectorAll('video').forEach(v=>{v.muted=true;v.pause()});var s=JSON.stringify(ytInitialData),p=ytInitialPlayerResponse,m=p.microformat.playerMicroformatRenderer;
 [p.videoDetails.title,(s.match(/"([\d.,]+[KM]?) Views"/i)||s.match(/simpleText":"([\d.,KM]+)"\},"label":\{"simpleText":"Views/)||[])[1],m.likeCount,(s.match(/View ([^"]+?) comment/)||[])[1],p.videoDetails.lengthSeconds,m.publishDate.slice(0,10),p.videoDetails.author].join(' | ')
 ```
+
+## Fights we make up ourselves (the owner, December 27, 2026)
+
+"After the mountain one what do we do also we need fighting yea", then: "We don't need something that happened we can make claims or just animate fights
+and people decide u feel". So a fight no longer has to come from a comic: any two heroes, our own fight, our own claim. What stays: a power we name is one
+the character really has, a made-up fight is never told as something that happened in a comic, and nobody is asked to comment.
+
+Counted the same day (public pages, YouTube search, a sample):
+- @ShortStory-0101 does nearly nothing but made-up animated fights with a narrator: of the 40 Shorts on its page 28 are over 100K, 4 under 50K, the middle one
+  177K. Its Hulk vs Superman (87 s, plain empty background): 121K views, 638 comments (5.3 per 1,000), 4.6% likes, the best like rate counted so far. Blows
+  land on the words, somebody is hurt or thrown in every sentence, it ends with one of them standing. Our edge over it is the place: a real 3D set that breaks.
+- Matchups, last month or so, middle / best views: Thor vs Sentry 14K / 1.4M (10 of 23 over 40K), Hulk vs Superman 12K / 121K, Doom vs Batman 3K / 161K,
+  Doom vs Superman 1.5K / 244K, Sentry vs Hulk 1.5K / 488K, Spider-Man vs Batman 1.6K / 59K.
+- Comments per 1,000 in seven of those fights: middle 2.6, against 0.4 for what-ifs.
+- The two with the most comments both SHOW a winner (Thor on points, 5.1; Superman, 5.3; the first also asks for comments). So "people decide" means they argue
+  with our winner: somebody wins on screen, and the loser has one good reason he should have won. Two Shorts are not proof; try it and count.
