@@ -7,12 +7,7 @@
     {
       "speaker": "narrator",
       "id": "hook",
-      "text": "A Spider-Man once turned to dust in front of Peter Parker,"
-    },
-    {
-      "speaker": "narrator",
-      "id": "clone",
-      "text": "and that's how Peter found out which of them was the clone."
+      "text": "A Spider-Man once turned to dust in front of Peter Parker."
     },
     {
       "speaker": "narrator",
@@ -37,7 +32,8 @@
     {
       "speaker": "narrator",
       "id": "vulture",
-      "text": "and when the Vulture went after Aunt May, he finished him."
+      "text": "and when the Vulture went after Aunt May, he finished him.",
+      "padAfter": 1.0
     },
     {
       "speaker": "narrator",

@@ -949,6 +949,70 @@
      }
     ]
    }
+  },
+  {
+   "name": "crates",
+   "recipe": {
+    "name": "crates",
+    "says": "a man thrown into a stack of wooden crates, planks splitting, the top crate landing on the pavement after",
+    "layers": [
+     {
+      "sound": "break/crate"
+     },
+     {
+      "sound": "person/fall",
+      "gain": -4,
+      "pitch": -2
+     },
+     {
+      "sound": "hit/wood",
+      "at": 0.07,
+      "gain": -5,
+      "pitch": -4
+     },
+     {
+      "sound": "dumbbell/place",
+      "at": 0.47,
+      "gain": -6,
+      "pitch": -2
+     },
+     {
+      "sound": "dice/throw",
+      "at": 0.53,
+      "gain": -12,
+      "pitch": -6,
+      "lowpass": 4500
+     }
+    ]
+   }
+  },
+  {
+   "name": "ash_burst",
+   "recipe": {
+    "name": "ash_burst",
+    "says": "a mask of dry ash breaking apart in two hands",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "pitch": 2,
+      "lowpass": 5200
+     },
+     {
+      "sound": "step/leaves",
+      "at": 0.05,
+      "gain": -2,
+      "lowpass": 5000
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.18,
+      "pitch": 5,
+      "gain": -7,
+      "lowpass": 4500,
+      "fade_out": 0.4
+     }
+    ]
+   }
   }
  ]
 }

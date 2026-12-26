@@ -22,6 +22,7 @@ from film import cards, keys, kit, mats, sets, world
 
 A = sys.argv[sys.argv.index("--") + 1:]
 STILL = "--still" in A
+CLASH = "--clash" in A  # films nothing: says where the set goes THROUGH a card (`clash`)
 ONLY = A[A.index("--only") + 1].split(",") if "--only" in A else None
 P = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--only")]
 SET, OUT = P[0], os.path.abspath(P[1])
@@ -46,8 +47,7 @@ def put_card(s, c, Tset):
         cards.rim_from(o, **R)
     a, b = s["a"], s["b"]
     if "erode" in c:
-        (f0, t0), (f1, t1) = c["erode"]
-        film.erode(o, f0, f1, t0, t1)
+        film.erode(o, *c["erode"])
     if "fade" in c:
         keys(film.gate(o)[0], "default_value", c["fade"])
     if "mv" in c:
@@ -101,6 +101,8 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
     spark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-s1", "#FFB347", 9.0), ("b-s2", "#FF6A2A", 7.0), ("b-s3", "#FFF0C0", 10.0)]),
     glass=(110, 0.05, 1.3, 0.010, 0.0085, 24, [("b-g1", "#DDF6FF", 1.6), ("b-g2", "#FF9A2E", 2.4), ("b-g3", "#8FD0E8", 0.9)]),
     gold=(60, 0.045, 1.2, 0.014, 0.008, 24, [("b-o1", "#FFC04A", 2.0), ("b-o2", "#8A6420", 0.7), ("b-o3", "#1A1208", 0.1)]),
+    ash=(340, 0.09, 1.7, 0.017, 0.0012, 44, [("b-a1", "#CFC6BA", 1.1), ("b-a2", "#8E847A", 0.7), ("b-a3", "#A5443C", 0.9), ("b-a4", "#4E5E94", 0.8)]),
+    wood=(70, 0.07, 1.1, 0.026, 0.0085, 30, [("b-p1", "#A9743F", 0.9), ("b-p2", "#5E3C20", 0.5), ("b-p3", "#D9A868", 1.2)]),
     steam=(120, 0.06, 0.5, 0.006, 0.004, 24, [("b-t1", "#C6FF4A", 3.0), ("b-t2", "#E8F2EA", 1.2), ("b-t3", "#7CE04A", 2.0)]),
 )
 
@@ -138,6 +140,49 @@ def burst(f0, at, kind, s, made):
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("rotation_euler", frame=f)
             o.keyframe_insert("scale", frame=f)
+
+
+def crates(f0, x0, y0, s, made):
+    """The antiques shop's crates, stacked on the pavement from y0 on, behind the plane of the cards (x0), and what a man thrown into them on frame f0 does to them: the top
+    one goes up and over and comes down flat behind him, the next one on to the stack beside it, the one under them is shoved, the bottom one hardly moves and holds him."""
+    G, K = 0.15, 1.12
+    h = 0.35 * K
+    lay = [  # x, y, level, turn, then where it goes: a push along the pavement and a turn, or (x, y, level, how high, turns, frames) through the air
+        (x0 - 0.46, y0 + 0.50, 0, 0.03, (0.05, 0.03)),
+        (x0 - 0.44, y0 + 0.53, 1, -0.06, (0.17, 0.15)),
+        (x0 - 0.47, y0 + 0.50, 2, 0.05, (x0 - 0.56, y0 + 1.5, 2, 0.16, 1, 9)),
+        (x0 - 0.42, y0 + 0.46, 3, 0.3, (x0 - 1.3, y0 - 0.12, 0, 0.55, 1, 14)),
+        (x0 - 0.62, y0 + 1.46, 0, -0.08, (0.04, 0.02)),
+        (x0 - 0.60, y0 + 1.43, 1, 0.1, (0.06, -0.05)),
+    ]
+    for x, y, lv, r, go in lay:
+        had = set(bpy.data.objects)
+        e = world.gltf("wooden_crate_01", (0, 0, 0), K)
+        bpy.context.view_layer.update()
+        new = [o for o in bpy.data.objects if o not in had]
+        P = [o.matrix_world @ Vector(c) for o in new if o.type == "MESH" for c in o.bound_box]
+        e.location = -Vector([(min(p[i] for p in P) + max(p[i] for p in P)) / 2 for i in range(3)])
+        o = bpy.data.objects.new("crate", None)
+        bpy.context.scene.collection.objects.link(o)
+        e.parent = o
+        made += new + [o]
+        z = G + h * (lv + 0.5)
+        for f in range(s["a"] - 1, s["b"] + 2):
+            t = max(0, f - f0)
+            if len(go) == 2:
+                u, rock = 1 - (1 - min(1, t / 8)) ** 3, math.exp(-0.2 * t) * math.sin(t * 0.9)  # shoved, and stopped by its own weight
+                o.location = (x - 0.05 * u * (lv > 0), y + go[0] * u, z)
+                o.rotation_euler = (0.0, 0.05 * rock * (lv > 0), math.pi / 2 + r + go[1] * u)
+            else:
+                x1, y1, lv1, up, turns, n = go
+                z1 = G + h * (lv1 + 0.5)
+                q = min(1.0, t / n)
+                late = t - n
+                hop = 0.10 * abs(math.sin(late * 0.5)) * math.exp(-0.28 * late) if late > 0 else 0.0
+                o.location = (x + (x1 - x) * q, y + (y1 - y) * q, z + (z1 - z) * q * q + 4 * up * q * (1 - q) + hop)
+                o.rotation_euler = (0.9 * hop, turns * math.pi * q + 1.2 * hop, math.pi / 2 + r + 0.6 * q)
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("rotation_euler", frame=f)
 
 
 def specks(s, made, n, box, size, vel, mat_, seed, tall=1.0, near=0.35):
@@ -220,6 +265,70 @@ class Look:
         self.old = []
 
 
+def clash(s, cs, crate, step=0.04):
+    """The owner on v5's first still: "he is phasing through it be careful" (Noir came down through the shop's awning). A card is a flat
+    sheet, so whatever crosses its plane inside the drawing goes through the man: a net of short rays IN the plane, from one drawn point
+    to the next, against the set (and the crates' boxes, which move). The ground he stands on does not count."""
+    import numpy as np
+    from mathutils.bvhtree import BVHTree
+    sc, bad = bpy.context.scene, {}
+    P = [o.matrix_world @ Vector(c) for o in cs for c in o.bound_box]
+    lo, hi = (np.array([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
+    V, F, own, n = [], [], [], 0
+    for o in bpy.data.objects:
+        if o.type != "MESH" or o in cs or o in crate or o.name.startswith(("b-", "rain", "mote", "crate")) or not o.data.polygons or o.hide_render:
+            continue
+        B = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
+        if (B.max(0) < lo - 0.4).any() or (B.min(0) > hi + 0.4).any():
+            continue
+        me = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+        v = np.empty(len(me.vertices) * 3)
+        me.vertices.foreach_get("co", v)
+        M = np.array(o.matrix_world)
+        v = v.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]
+        me.calc_loop_triangles()
+        t = np.empty(len(me.loop_triangles) * 3, int)
+        me.loop_triangles.foreach_get("vertices", t)
+        t = t.reshape(-1, 3)
+        k = ((v[t].max(1) > lo - 0.1) & (v[t].min(1) < hi + 0.1)).all(1)
+        V.append(v), F.append(t[k] + n), own.extend([o.name] * int(k.sum()))
+        n += len(v)
+    tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True)
+    for f in range(s["a"], s["b"]):
+        sc.frame_set(f)
+        boxes = []
+        for o in crate:
+            if o.type == "MESH":
+                q = [o.matrix_world @ Vector(c) for c in o.bound_box]
+                boxes.append((o.name, BVHTree.FromPolygons(q, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (1, 2, 6, 5), (0, 3, 7, 4)])))
+        for o in cs:
+            d = os.path.join(TK, o.name.split(".")[0])
+            im = bpy.data.images.load(os.path.join(d, f"card-{f - s['a'] + 1:04d}.png"))
+            w, h = im.size
+            a = np.empty(w * h * 4, "float32")
+            im.pixels.foreach_get(a)
+            bpy.data.images.remove(im)
+            a = a.reshape(h, w, 4)[:, :, 3] > 0.5
+            c0, c1, _, c3 = (o.matrix_world @ v.co for v in o.data.vertices)
+            nx, ny = max(2, int((c1 - c0).length / step)), max(2, int((c3 - c0).length / step))
+            on = lambda i, j: i < nx and j < ny and a[int((j + 0.5) / ny * h), int((i + 0.5) / nx * w)]
+            pt = lambda i, j: c0 + (c1 - c0) * ((i + 0.5) / nx) + (c3 - c0) * ((j + 0.5) / ny)
+            for i in range(nx):
+                for j in range(ny):
+                    if not on(i, j):
+                        continue
+                    for i2, j2 in ((i + 1, j), (i, j + 1)):
+                        if on(i2, j2):
+                            p, e = pt(i, j), pt(i2, j2) - pt(i, j)
+                            for name, t in [(None, tree)] + boxes:
+                                loc, nor, idx, _ = t.ray_cast(p, e.normalized(), e.length)
+                                if loc and not (name is None and nor.z > 0.7 and loc.z < 0.3):
+                                    bad.setdefault((o.name, name or own[idx]), []).append((f, tuple(round(x, 2) for x in loc)))
+    for (c, what), L in bad.items():
+        print(f"CLASH {s['n']}: {c} through {what}, {len({q[0] for q in L})} frames ({L[0][0]}-{L[-1][0]}), {len(L)} places, first at {L[0][1]}")
+    print("CLASH", s["n"], "total:", len({q[0] for L in bad.values() for q in L}), "frames", flush=True)
+
+
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     sc = kit.S["sc"] = bpy.context.scene
@@ -238,7 +347,7 @@ def main():
             continue
         a, b = s["a"], s["b"]
         done = os.path.join(OUT, "fr", f"{b - 1:04d}.png")
-        if not STILL and not ONLY and os.path.exists(done):
+        if not STILL and not ONLY and not CLASH and os.path.exists(done):
             continue  # (a run that was stopped goes on where it was)
         had = set(bpy.data.objects)
         made, look = [], Look()
@@ -252,6 +361,12 @@ def main():
         cs = [o for o in (put_card(s, c, Tset) for c in s["cards"]) if o]
         for f0, at, kind in s.get("burst", ()):
             burst(f0, at, kind, s, made)
+        crate = []
+        if "crates" in s:
+            crates(*s["crates"], s, crate)
+            made += crate
+        if CLASH and cs:
+            clash(s, cs, crate)
         ob = bpy.data.objects
         if SET == "street":
             rain(s, made)
@@ -287,7 +402,9 @@ def main():
                 for f in range(a - 1, b + 2):
                     r.data.energy = (1.0 if s["cards"] else 0.12) * (60 + 420 * max(0.0, math.sin((f - SL.rg) * 2 * math.pi / 15)) ** 1.5)
                     r.data.keyframe_insert("energy", frame=f)
-        if STILL:
+        if CLASH:
+            pass
+        elif STILL:
             step = max(1, (b - 1 - a) // 2)
             for i in range(3):
                 f = a + i * step

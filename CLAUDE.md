@@ -407,6 +407,14 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   "miguel doesnt drink correctly" (the thing is on the lips, the hand goes to the thing), and "3D look is great btw we could just enhance
   it more" with the @InsanityInteractions Shorts: same places, same colours, same cards, richer sets. How: "Raising a set that is already
   liked" in `premium-bible.md`, and the last section of `.claude/skills/histroic-hero-cards/SKILL.md`.
+- On Spider-Man variants preview v4 (the owner, December 26, 2026): "the rest of the video is really good. The camera moves are good. Okay, I
+  like that style. We should keep it like this", "work more on the 3D for our next videos". So the cut, the cameras and the card-in-3D look of
+  v4 are the house style now: the next Short starts from them and only its sets get richer. The two notes: "make the hook a little bit stronger
+  ... a reason to actually stay" (a hook never answers itself in its second half; the biggest thing falls on the biggest word), and "it showed
+  the punch, then a cut ... I didn't fully get what even happened" (who has whom is shown first, then ONE take from the hero coming in to the
+  loser out cold; a cut never falls on a blow). How: "A fight is seen to its end" in `camera-and-transitions.md`, and the end of `lessons.md`.
+  Mid-work, on a test still: "he isphasing through it be careful" (Noir came down through the awning). So cards are checked against the set on
+  every frame before any picture is sent (`cut.py --clash`, "Checks before anything is shown" in `histroic-cards-in-3d`).
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

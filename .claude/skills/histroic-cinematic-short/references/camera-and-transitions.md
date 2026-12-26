@@ -319,3 +319,18 @@ seconds. Measure a preview the same way before it goes out.
   triangles read as confetti.
 - **Weather and light change inside the film** (rain in the street, a red beating alarm, night falling on the roof), each
   with its cause in the picture.
+
+### A fight is seen to its end (the owner on preview v4, December 26, 2026)
+
+"when he said the vulture attacked Aunt May, and the spider noir like finished him, it like showed the punch, then a cut. So like I
+didn't fully get what even happened." The rest: "The camera moves are good. Okay, I like that style. We should keep it like this". So the
+cut on the words stays, and a blow is the one thing that is never cut on:
+
+- **Who has whom comes first, in one picture.** The villain's hand is ON her wrist and she pulls, both faces seen, before anybody comes in.
+  In v4 she and the Vulture were never in the same picture, so nobody knew what the punch was for.
+- **One take from the hero coming in to the loser lying there**: comes in, hit (frozen for three frames), the flight, the crash into something that
+  breaks, the slide down, out cold. About a second and a half for the whole chain. `v3` in `shotlist.py`: the camera pushes on the kick
+  (`zoom`), then goes with the thrown man and lets him land in the middle of the picture.
+- **He lands in something**: the crates scatter (`crates` in `blender/spider/cut.py`), so the landing has a weight and a sound of its own.
+- **Then the two who are left**, one second: he turns to her, she lets her breath go. That is what the fight was for.
+- **The voice makes room.** If the line is over before the fight is, a second of quiet goes in after it (`scripts/spider_v5_voice.py`).

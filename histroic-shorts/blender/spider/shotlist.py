@@ -29,7 +29,7 @@ EASE = dict(
     lin=lambda x: x,
     io=smooth,
     out=lambda x: 0.72 * (1 - (1 - x) ** 3) + 0.28 * x,  # in fast, then it goes on drifting: never dead, never a stop
-    in_=lambda x: 0.75 * x ** 2.4 + 0.25 * x,
+    in_=lambda x: 0.75 * max(0.0, x) ** 2.4 + 0.25 * x,
 )
 
 
@@ -58,6 +58,10 @@ def cam_at(s, f):
         look = mix(p[k][1], p[k + 1][1], smooth((f - p[k][0]) / max(1, p[k + 1][0] - p[k][0])))
     val = lambda k, d: two(s.get(k, d))[0] + (two(s.get(k, d))[1] - two(s.get(k, d))[0]) * u
     fh, lens, az, el, roll = val("fh", 2.0), val("lens", 24), val("az", 0), val("el", 0), val("roll", 0)
+    if "zoom" in s:  # [(frame, times fh)]: a push and a pull inside one take
+        z = s["zoom"]
+        k = max(0, min(len(z) - 2, sum(1 for q in z if q[0] <= f) - 1))
+        fh *= z[k][1] + (z[k + 1][1] - z[k][1]) * smooth((f - z[k][0]) / (z[k + 1][0] - z[k][0]))
     for f0, k, m in s.get("snap", ()):  # a snap zoom: the lens, over m frames
         lens_k = 1 + (k - 1) * smooth((f - f0) / m)
         fh /= lens_k
@@ -153,23 +157,24 @@ CO = (H[0], 1.6)  # the two Spider-Men
 IN = (1.0, 1.5)  # the Scarlet Spider comes down
 RD = (-0.4, 7.0)  # the middle of the road
 SH = (-7.2, 2.0)  # the shop door
-VU = (-7.0, 6.2)  # the Vulture and Aunt May
+VU = (-6.05, 6.2)  # the Vulture and Aunt May: out in front of the awning (its edge is at -6.7) and the hanging board (-6.25), or Noir comes down THROUGH them
 LO = (0.9, 3.5)  # the lab's take
 MX = 1.64  # Miguel in it
 MXw = LO[0] + MX * U
 TK = (-0.5, 3.5)  # the tank
 
 c, j = C, C["three"]
-clone, three, noir, idol, st, suit, vult, hit = c["clone"], c["three"], c["noir"], c["idol"], c["statue"], c["suit"], c["vulture"], c["finished"]
+three, noir, idol, st, suit, vult, hit = c["three"], c["noir"], c["idol"], c["statue"], c["suit"], c["vulture"], c["finished"]
 mig, boss, rs, rg, fg, fw_ = c["miguel"], c["boss"], c["reset"], c["rigged"], c["fangs"], c["fangs_w"]
 ben, ex, tst, qt, gl, got, op, end, copy = c["ben"], c["exile"], c["test"], c["quit"], c["glider"], c["caught"], c["opinion"], c["end"], c["copy"]
 SCI, HOOK2, DZ, REAL = W("miguel", "scientist"), boss + 62, qt + 44, W("test", "real") - 3
 SHUT, OPENS, JUMP = rs + 46, fg + 2, fg + 14
 TAP = [rg + 8 + 13 * i for i in range(3)]
-D = 31  # how long the head takes to go (frames of the hook)
+DU = c["dust"]
+DUST = ((0, 62), (22, 70), (DU - 1, 79.5), (DU + 5, 95), (DU + 13, 106), (three, 106 + three - DU - 13))  # the hook's dust clock (SpiderTakes.tsx, `DUST`)
 
 peter = dict(take="hook", part="peter", at=(H[0], 0.03))
-hben = dict(take="hook", part="ben", at=(H[0], -0.02), erode=((0, 62), (D, 62 + D)))
+hben = dict(take="hook", part="ben", at=(H[0], -0.02), erode=DUST)
 hash_ = dict(take="hook", part="ash", at=(H[0], -0.05), plain=True)
 two_men = [dict(take="clones", part="spidey", at=CO), dict(take="clones", part="scarlet", at=(CO[0], CO[1] - 0.02))]
 fpeter = dict(take="finale", part="peter", at=(H[0], 0.03))
@@ -191,6 +196,14 @@ apart = lambda two: [dict(two[0], at=(CO[0] - 0.15, CO[1])), dict(two[1], at=(CO
 def run_x(f):  # where Miguel is on his run to the tank (SpiderTakes.tsx RUN0, RUN1)
     t = min(1.0, max(0.0, (f - rs - 2) / 42))
     return MX + (-2.3 - MX) * t * t * (3 - 2 * t)
+
+
+WENT = W("vulture", "went")
+
+
+def vwalk(f):  # where the Vulture is on his way to her (SpiderTakes.tsx, `vx`)
+    t = min(1.0, max(0.0, (f - vult + 10) / (W("vulture", "after") - 4 - vult + 10)))
+    return 1.35 - 1.45 * t * t * (3 - 2 * t)
 
 
 def quit_(f):  # with Peter's head as he walks off (card x -0.99 to -1.9), along the card, which is turned 38 degrees to the camera
@@ -217,12 +230,12 @@ ML = lambda y, xu=MX: (LO[0] + xu * U, LO[1], y)
 
 # (a face in a close-up ends above the captions, which sit at 0.745 of the height: its chin at 0.70 or higher)
 SHOTS = [
-    # ---- the hook: a Spider-Man mask going to ash, as big as the screen
-    dict(n="h1", set="roof", a=0, b=26, cards=[peter, hben, hash_], look=RP(H, -0.42, 0.98), look1=RP(H, -0.45, 1.12), fh=(1.36, 1.16), lens=24, az=(-9, -1), el=(5, 1), roll=(-8, -3), ease="out"),
-    dict(n="h2", set="roof", a=26, b=50, cards=[peter, hash_], look=RP(H, -0.7, 1.35), fh=(2.3, 1.75), lens=(18, 20), az=(46, 36), el=(-9, -6), roll=(7, 2), shake=[(26, 0.012)]),
-    dict(n="h3", set="roof", a=50, b=clone, cards=[peter, hash_], look=RP(H, -0.4, 1.7), look1=RP(H, -0.6, 1.68), fh=(4.4, 1.12), lens=(18, 26), az=(-26, -4), el=(24, 2), roll=(5, 0), ease="lin"),
-    dict(n="h4", set="roof", a=clone, b=clone + 36, cards=[peter, hash_], look=RP(H, -0.45, 1.75), fh=(1.9, 1.5), lens=22, az=(-52, -42), el=(-10, -7), roll=(-6, -2)),
-    dict(n="h5", set="roof", a=clone + 36, b=three, cards=[off(k, ben + 2 - (clone + 36)) for k in two_men], look=RP(CO, -0.72, 2.62), look1=RP(CO, 0.72, 2.62), fh=(0.95, 0.9), lens=30, az=(12, -12), el=0, roll=(4, -4), ease="io", turn=0),
+    # ---- the hook (the owner on v4: "make the hook a little bit stronger ... give the people a reason to actually stay"): he holds on
+    # to a Spider-Man who is going; the mask, as big as the screen; on the word "dust" it bursts in his hands; and he is alone
+    dict(n="h1", set="roof", a=0, b=22, cards=[peter, hben, hash_], look=RP(H, -0.42, 0.98), look1=RP(H, -0.45, 1.12), fh=(1.36, 1.16), lens=24, az=(-9, -1), el=(5, 1), roll=(-8, -3), ease="out"),
+    dict(n="h2", set="roof", a=22, b=DU - 2, cards=[peter, hben, hash_], look=RP(H, -0.52, 0.66), look1=RP(H, -0.6, 0.66), fh=(0.66, 0.5), lens=30, az=(10, 3), el=(9, 5), roll=(8, 2), ease="in_"),
+    dict(n="h3", set="roof", a=DU - 2, b=DU + 18, cards=[peter, hben, hash_], look=RP(H, -0.62, 1.38), look1=RP(H, -0.72, 1.66), fh=(1.75, 1.3), lens=(18, 20), az=(-34, -26), el=(-8, -5), roll=(-7, -2), shake=[(DU + 1, 0.035)], burst=[(DU, RP((H[0], -0.10), -0.45, 0.85), "ash")]),
+    dict(n="h4", set="roof", a=DU + 18, b=three, cards=[peter, hash_], look=RP(H, -0.5, 2.0), look1=RP(H, -0.66, 1.74), fh=(3.7, 1.2), lens=(18, 24), az=(26, 8), el=(4, -2), roll=(5, 0), ease="io"),
     # ---- the Scarlet Spider lands on us; then the other two, already moving
     dict(n="t1", set="roof", a=three, b=three + 26, cards=[dict(take="intro", part="scarlet", at=(1.55, 1.5))], look=(1.0, 1.5, 1.5), look1=(1.0, 1.5, 1.0), fh=(3.6, 2.5), lens=16, az=(-14, -6), el=(-14, -8), roll=(8, 2), shake=[(three + 6, 0.03)], burst=[(three + 6, (1.0, 1.35, 0.05), "gravel")]),
     dict(n="t2", set="roof", a=three + 26, b=three + 46, cards=[dict(take="intro", part="scarlet", at=(1.55, 1.5))], look=(1.0, 1.5, 1.5), fh=(1.0, 0.8), lens=32, az=(9, 4), el=(-4, -2), roll=(-6, -2)),
@@ -240,13 +253,14 @@ SHOTS = [
     dict(n="s1", set="street", a=suit + 6, b=suit + 40, cards=[nman], look=SP(SH, 0.5, 0.5), look1=SP(SH, 0.52, 2.62), fh=(1.35, 1.0), lens=22, base=0, az=(-18, -4), el=(-3, -6), roll=(-5, 0), z=0.15, ease="io"),
     dict(n="s2", set="street", a=suit + 40, b=vult - 14, cards=[nman], look=SP(SH, 0.75, 2.25), look1=SP(SH, 0.62, 2.4), fh=(1.4, 1.05), lens=26, base=0, az=(12, 5), el=(3, 0), roll=(6, 2), z=0.15),
     dict(n="s3", set="street", a=vult - 14, b=vult + 4, cards=[nman], look=SP(SH, 0.5, 2.1), fh=(2.7, 2.1), lens=16, base=0, az=(-12, -5), el=(-15, -12), roll=(-7, -3), z=0.15),
-    # ---- the Vulture
-    dict(n="v1", set="street", a=vult + 4, b=W("vulture", "after"), cards=[mv], look=SP(VU, 0.9, 2.45), path=lambda f: SP(VU, 0.9 - 0.63 * (f - vult - 4) / 25, 2.45), fh=(1.75, 1.2), lens=18, base=0, az=(16, 8), el=(-9, -6), roll=(8, 4), z=0.15),
-    dict(n="v2", set="street", a=W("vulture", "after"), b=hit - 17, cards=[mv], look=SP(VU, -1.75, 2.16), look1=SP(VU, -1.9, 2.21), fh=(1.3, 0.95), lens=22, base=0, az=(-14, -7), el=(5, 2), roll=(-7, -3), z=0.15),
-    dict(n="v3", set="street", a=hit - 17, b=hit, cards=[mv, vno], look=SP(VU, -0.35, 1.9), fh=(3.5, 2.9), lens=18, base=0, az=(6, 2), el=(-7, -5), roll=(5, 0), z=0.15, shake=[(hit - 15, 0.02)], burst=[(hit - 15, SP((VU[0] + 0.15, VU[1]), -0.75, 0.03), "water")]),
-    # (the fist stays on him four frames: a hit that is over in one frame is not seen; the rest of the take runs that much later)
-    dict(n="v4", set="street", a=hit, b=hit + 8, cards=[dict(mv, hold=(hit, 3)), dict(vno, hold=(hit, 3))], look=SP(VU, 0.42, 2.4), fh=(1.35, 1.15), lens=20, base=0, az=(8, 6), el=(-4, -4), roll=(-9, -7), z=0.15, ease="lin", shake=[(hit, 0.05)], burst=[(hit, SP((VU[0] + 0.12, VU[1]), 0.5, 2.45), "water")]),
-    dict(n="v5", set="street", a=hit + 8, b=mig, cards=[off(mv, -3), off(vno, -3)], look=SP(VU, 1.6, 2.2), path=[(hit + 8, SP(VU, 1.7, 2.2)), (mig, SP(VU, 0.2, 1.9))], fh=(4.0, 3.1), lens=18, base=0, az=(-6, 0), el=(-8, -6), roll=(-6, 0), z=0.15),
+    # ---- the Vulture (the owner on v4: "it showed the punch, then a cut ... I didn't fully get what even happened": he has her by the
+    # wrist, both in the picture; then ONE take from Noir coming down to the Vulture out cold in the crates; then the two of them)
+    dict(n="v1", set="street", a=vult + 4, b=WENT, cards=[mv], look=SP(VU, 0.9, 2.45), path=lambda f: SP(VU, vwalk(f) - 0.12, 2.42), fh=(1.75, 1.3), lens=18, base=0, az=(16, 8), el=(-9, -6), roll=(8, 4), z=0.15),
+    dict(n="v2", set="street", a=WENT, b=hit - 12, cards=[mv], look=SP(VU, -0.98, 1.95), look1=SP(VU, -1.5, 2.02), fh=(3.0, 1.75), lens=20, base=0, az=(-16, -9), el=(-5, -3), roll=(-6, -2), z=0.15, shake=[(W("vulture", "after"), 0.02)]),
+    dict(n="v3", set="street", a=hit - 12, b=hit + 32, cards=[mv, vno], look=SP(VU, -0.9, 2.1), path=[(hit - 12, SP(VU, -1.0, 2.25)), (hit - 1, SP(VU, -0.7, 2.3)), (hit + 3, SP(VU, -0.6, 2.35)), (hit + 13, SP(VU, 1.15, 1.95)), (hit + 32, SP(VU, 1.34, 1.55))],
+         fh=4.1, zoom=[(hit - 12, 0.86), (hit - 1, 0.86), (hit + 3, 0.72), (hit + 11, 1.12), (hit + 32, 1.16)], lens=18, base=0, az=(7, -5), el=(-6, -4), roll=(5, -2), z=0.15, ease="lin",
+         shake=[(hit, 0.04), (hit + 12, 0.045)], burst=[(hit, SP((VU[0] + 0.12, VU[1]), -0.25, 1.95), "water"), (hit + 12, SP((VU[0] - 0.1, VU[1]), 2.0, 1.7), "wood")], crates=(hit + 12, VU[0], 7.32)),
+    dict(n="v4", set="street", a=hit + 32, b=mig, cards=[off(mv, 2), off(vno, 2)], look=SP(VU, -1.05, 2.2), fh=(2.45, 2.1), lens=22, base=0, az=(-12, -5), el=(-3, -1), roll=(-5, -1), z=0.15),
     # ---- Spider-Man 2099, and the man he was
     dict(n="m1", set="lab", a=mig, b=mig + 24, cards=[s99], look=ML(1.52, MX + 0.12), look1=ML(1.6, MX + 0.06), fh=(1.5, 1.1), lens=20, az=(-15, -6), el=(-8, -4), roll=(7, 2)),
     dict(n="m2", set="lab", a=mig + 24, b=SCI - 3, cards=[s99], look=ML(1.4), fh=(2.4, 1.9), lens=16, az=(12, 5), el=(-13, -9), roll=(-7, -2), shake=[(mig + 37, 0.025)]),

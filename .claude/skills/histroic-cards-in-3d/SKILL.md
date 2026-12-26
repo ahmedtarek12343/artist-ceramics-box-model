@@ -206,6 +206,14 @@ What the filmed frames taught (the stills did not show it):
 - Contact reads from one paused frame: the hand is ON the other body, and the one who is held reacts.
 - The rules of `CLAUDE.md` still hold: captions off faces, nothing pops in, something new every second or two.
 
+- **Nothing of the set goes through a card** (the owner, December 26, 2026, on a still of Noir coming down THROUGH the shop's awning: "he
+  isphasing through it be careful"). A card is a flat sheet, so an awning, a hanging board, a crate or a lamp arm that crosses its plane cuts
+  the man in two. Two parts to it: choose the plane first (in front of everything that sticks out of a wall, for as high as anybody in the
+  shot goes: a man on a web goes up past the awning), then run the check on every frame of every changed shot, BEFORE a picture is sent:
+  `blender.exe -b --factory-startup -P blender/spider/cut.py -- street out/spider/clash 10 1 --clash --only v1,v2` prints what goes through
+  whom, where and on which frames (15 seconds for four shots; `haze` is air, ignore it). It must say `total: 0 frames`. Things that fly
+  (crates) stay behind the plane, or cross it where nobody is.
+
 ## What is not built
 
 - A card seen from behind or in profile inside Blender uses the card's own side and back drawings; none has been stood

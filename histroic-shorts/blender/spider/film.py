@@ -67,9 +67,9 @@ def gate(o):
     return val.outputs[0], nt, mul, mix
 
 
-def erode(o, f0, f1, t0, t1):
+def erode(o, *clock):
     """Ben turns to dust from the feet to the head, on the clock the take's ash is drawn with (SpiderTakes.tsx, Ash and ASH: a place
-    u of the way from his feet, at card x = 2.2, to his head, at -0.6, lets go at t = 72 u + 14 noise)."""
+    u of the way from his feet, at card x = 2.2, to his head, at -0.6, lets go at t = 72 u + 14 noise). `clock`: (film frame, t) pairs."""
     _, nt, mul, mix = gate(o)
     N, L = nt.nodes, nt.links
     co = N.new("ShaderNodeTexCoord")
@@ -113,7 +113,9 @@ def erode(o, f0, f1, t0, t1):
     L.new(fr.outputs["Result"], hs.inputs["Fac"])
     L.new(src, hs.inputs["Color"])
     L.new(hs.outputs["Color"], em.inputs["Color"])
-    keys(t.outputs[0], "default_value", [(f0 - 1, t0 - (t1 - t0) / (f1 - f0)), (f1 + 1, t1 + (t1 - t0) / (f1 - f0))])
+    step = lambda p, q: (q[1] - p[1]) / (q[0] - p[0])  # (a frame more at each end, at the same speed, for the blur)
+    first, last = clock[0], clock[-1]
+    keys(t.outputs[0], "default_value", [(first[0] - 1, first[1] - step(*clock[:2])), *clock[1:-1], (last[0] + 1, last[1] + step(*clock[-2:]))])
 
 
 def place(S, spec, Tset):
@@ -132,7 +134,8 @@ def place(S, spec, Tset):
         o.hide_render = h
         o.keyframe_insert("hide_render", frame=f)
     if "erode" in spec:
-        erode(o, *spec["erode"])
+        f0, f1, t0, t1 = spec["erode"]
+        erode(o, (f0, t0), (f1, t1))
     if "fade" in spec:
         v = gate(o)[0] if "erode" not in spec else next(n for n in o.data.materials[0].node_tree.nodes if n.type == "VALUE").outputs[0]
         keys(v, "default_value", spec["fade"])

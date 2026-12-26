@@ -1,6 +1,6 @@
 """Cue frames for "Three Spider-Men who aren't the one you know" (script/spidervariants.json).
 One line of the script is one scene of 2 to 3 seconds, so every line's start is a cue; word cues are added as scenes need them."""
-IDS = ["hook", "clone", "three", "noir", "idol", "suit", "vulture", "miguel", "boss", "reset", "rigged", "fangs", "ben", "exile", "test", "quit", "glider", "opinion", "end"]
+IDS = ["hook", "three", "noir", "idol", "suit", "vulture", "miguel", "boss", "reset", "rigged", "fangs", "ben", "exile", "test", "quit", "glider", "opinion", "end"]
 
 
 def cues(w, st, L, FPS, x):
@@ -20,21 +20,22 @@ def audio(C, FPS):
     story: loud on frame 0, a build to the punch, its peak as he breaks out of the tank, nothing at all once the glider hits, and up
     again into the loop."""
     s = lambda f: f / FPS
-    clone, three, noir, idol, st, suit, v, hit = (C[k] for k in ("clone", "three", "noir", "idol", "statue", "suit", "vulture", "finished"))
+    du, three, noir, idol, st, suit, v, hit = (C[k] for k in ("dust", "three", "noir", "idol", "statue", "suit", "vulture", "finished"))
     mig, boss, rs, rg, fg, fw = (C[k] for k in ("miguel", "boss", "reset", "rigged", "fangs", "fangs_w"))
     ben, ex, t, q, g, got, op, copy = (C[k] for k in ("ben", "exile", "test", "quit", "glider", "caught", "opinion", "copy"))
     hooked, jump, dz = boss + 62, fg + 14, q + 44
     walk = lambda a, n, step, gain, pan=0.0: [(("gravel_a", "gravel_b")[k % 2], a + step * k, gain, pan) for k in range(n)]
     effects = [
         # the hook: the mask goes, then all of him; the Scarlet Spider comes down on us; the other two
-        ("bass_hit", 0, .55, 0), ("ash_long", 0, .75, .1), ("ash_long", 34, .5, -.1),
+        ("bass_hit", 0, .55, 0), ("ash_long", 0, .6, .1), ("ash_burst", du, .9, 0), ("bass_hit", du, .5, 0),
         ("land_big", three + 6, 1.0, .1), ("bass_hit", three + 6, .6, 0), ("goggles", three + 50, .35, 0), ("claws", noir - 8, .4, .1),
         # Noir: down out of the rain; the bite; the statue; the coat; the line; the Vulture
         ("web", noir - 2, .5, -.3), ("cloak", noir + 9, .3, -.2),  # (he swings in on it)
         ("land_wet", noir + 32, 1.0, 0), ("bass_hit", noir + 32, .6, 0), ("cloak", noir + 36, .3, 0),
         ("bite", idol + 6, .7, .1), ("spiders", idol + 40, .4, -.2), ("smash", st + 12, .9, -.2), ("spiders", st + 16, .5, -.2),
         ("cloak", suit + 8, .35, 0), ("goggles", suit + 44, .6, 0), ("web", v + 3, .8, .2),
-        ("land_wet", hit - 15, .7, -.1), ("punch_big", hit, 1.0, .1), ("bass_hit", hit, .8, 0), ("cloak", hit + 8, .4, .3),
+        # (v5: down the web, the kick, the Vulture into the crates, and only then Noir on his feet again)
+        ("web", hit - 12, .6, -.3), ("punch_big", hit, 1.0, 0), ("bass_hit", hit, .7, 0), ("crates", hit + 12, 1.0, .3), ("land_wet", hit + 14, .4, -.2), ("cloak", hit + 26, .3, -.1),
         # 2099: he lands; the boss and the glass; the run; the tank; the three taps; the alarm; out of it
         ("jump_lab", mig + 37, .7, 0), ("glass", boss + 22, .5, .1), ("glass_break", hooked + 17, .9, .15),
         *[(("run_a", "run_b")[k % 2], round(rs + 5 + 5.5 * k), .6, .2 - .1 * k) for k in range(6)], ("tank_slam", rs + 46, .9, -.1),
@@ -53,7 +54,7 @@ def audio(C, FPS):
     cut = S["caught"] + .06  # it stops dead under the blow
     m = "five-armies.mp3"
     score = [(m, [
-        (S["three"] + .2, 38.52, 0, S["noir"], [(0, 1), (S["clone"], -1), (S["three"], 1), (S["noir"], 0)], .02, .12),
+        (S["three"] + .2, 38.52, 0, S["noir"], [(0, 1), (S["three"], 1), (S["noir"], 0)], .02, .12),
         (S["finished"], 88.50, S["noir"], S["miguel"], [(S["noir"], 3), (S["suit"], 2), (S["finished"], 2)], .04, .12),
         (S["fangs"], 113.75, S["miguel"], S["ben"] + .1, [(S["miguel"], 0), (S["rigged"], 0), (S["fangs"], 0)], .04, .5),
         (S["ben"], 63.79, S["ben"], S["quit"] + .3, [(0, 3)], .3, .4),

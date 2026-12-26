@@ -613,3 +613,15 @@ usual range. The paper bag, for comparison: 84 to 86% stayed, 55% viewed, 0.8% l
 - So: the line after the hook is another thing that happens, never the background to it. Background goes in once they are held (after 10 s).
 - Why YouTube stopped showing it is not in Studio, so that part is a guess. Two of ours climbed again after a slow start (six arms 290 to
   26K, Hal 5.2K to 13K): never delete or re-upload.
+
+## Spider-Man variants preview v4 to v5: the hook (the owner, December 26, 2026)
+
+"Can we make the hook a little bit stronger? Like, give the people a reason to actually stay and watch?" and "the rest of the video is really
+good. The camera moves are good. Okay, I like that style. We should keep it like this".
+
+- v4 said "A Spider-Man once turned to dust in front of Peter Parker, and that's how Peter found out which of them was the clone." The second
+  half answers the first, five seconds in, so there was nothing left to wait for. **The hook says what happened and stops; who he was and why is
+  what the film is for.** The line came out (nothing was recorded again) and the end tells it.
+- The picture gave it away too early as well: he was dust after one second and Peter knelt alone for three. Now the going is slow and the
+  break falls ON the word "dust". The biggest thing in a hook happens on its biggest word, and the next person drops in right after it.
+- Checked in a sentence: what does the viewer want to know after three seconds? If the answer is "nothing", the hook is finished, not open.
