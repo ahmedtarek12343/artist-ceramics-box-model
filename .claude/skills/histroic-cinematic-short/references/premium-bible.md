@@ -790,6 +790,7 @@ MADE of gets richer. Methods from those Shorts, never their characters or their 
   `lift=2.2` brings the big clouds, which stand high in the photograph, down to where the camera looks.
 - A wet floor mirrors the lamps and the sun as white beans and holes: `specular_factor = 0` on the lamp whose disc is seen, and the sky's
   sun disc for the camera only. The wide glow of the sky gives the gleam.
+  On a road the smooth top coat does the same: `Coat Roughness` 0.22 turns white dots that slide into long soft streaks.
 - Far buildings are never the hero's colour: the towers behind the red Spider-Men went from red to violet.
 - When night falls inside a shot the far haze must go down with the light (the `air` node of `fade`, in `cut.py`).
 - EEVEE has no bevel and no pointiness node: worn edges come from the small faces of a bevelled box.

@@ -364,6 +364,7 @@ def street():
         vase=plainm("n-vase", "#8FA39A", 0.25, noise=0.2, coat=0.5),
     )
     road = kit.ph("n-road", "castle_wall_slates", "#34383C", 0.6, 2.4, 0.16, 0.9, coat=0.5)
+    next(n for n in road.node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Coat Roughness"].default_value = 0.22  # (a smooth coat showed every lamp as a white dot that slid along the road)
     walk = dress.slabs("n-walk", "#4C5056", "#25292F", 1.1, wet=0.47, gloss=0.36)
     assert road and walk and M["wood"], "a texture is missing on this disk"
     g = Groups()

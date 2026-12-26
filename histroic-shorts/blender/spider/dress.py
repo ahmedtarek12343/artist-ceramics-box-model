@@ -389,7 +389,7 @@ def shop(g, M, S):
         cy(g["i5"], (x, 1.7, 2.68), 0.26, 0.16, 18, 0.06, M=M)
         ball(g["bulb"], (x, 1.7, 2.6), 0.075, M=M)
         p = M @ Vector((x, 1.7, 2.5))
-        W.light("POINT", p, (p.x, p.y, 0), "#FFB064", 300, 0.12, f"shop{x}", x == 0.0)
+        W.light("POINT", p, (p.x, p.y, 0), "#FFB064", 300, 0.12, f"shop{x}", x == 0.0).data.specular_factor = 0.0  # (its mirror image in the wet pavement was a white dot)
     for sx in (-1, 1):  # a light on each display, and what falls out of the window on to the pavement
         p, t = M @ Vector((sx * 3.3, 0.05, 2.9)), M @ Vector((sx * 3.3, 0.6, 0.9))
         W.light("AREA", p, t, "#FFB05C", 95, 1.6, f"display{sx}", False)
