@@ -5,8 +5,9 @@ hook and an idea worth staying". Shape for all three: one thing, one job, every 
 
 ## 1. Superman's house key (our pick)
 Title: Why Superman Leaves His House Key Under the Doormat
-Hook: "Superman keeps his house key under the doormat, and in all these years nobody's managed to steal it."
-Picture at frame 0: a man in the snow with both hands on a tiny key, boots sliding, and it doesn't move.
+Hook: "Superman leaves his house key under the doormat, and you could show up with a truck and still not get it."
+(Not "nobody's ever stolen it": no source says that. The hook does not say why; the weight comes in beat 4.)
+Picture at frame 0: a truck in the snow, wheels spinning, a chain pulled tight to one tiny key. The bumper comes off on the word "truck".
 1. The key used to be huge, and only he could lift it. It lay outside, shaped like an arrow, so pilots took it for a marker.
 2. But an arrow points at something: a helicopter pilot followed it to his front door. So he hid it.
 3. But somebody still got in. Batman had cut a hole in the key, climbed inside and let Superman carry him through the door.
@@ -15,8 +16,8 @@ Picture at frame 0: a man in the snow with both hands on a tiny key, boots slidi
 Things he touches: the giant key (carried, turned in the lock, sawn open), the small key, the mat, a chain, a truck's bumper, the door.
 New place and colours: white and blue ice, a gold door, daylight. Superman and Batman exist as cards; both need the rich drawing and a sheet.
 Sources: Action Comics #241 (1958) for the arrow key, the door and Batman's prank; All-Star Superman (2005 on) for the small key, dwarf star
-matter, half a million tons. Write-ups, not the pages. Check before the script: which comic has the helicopter pilot, and that the small key is
-under a mat (Nerdist says so). The two keys are from different versions of Superman: say "these days", never that Batman is WHY he changed it.
+matter, half a million tons. Write-ups, not the pages. The mat: Nerdist and TV Tropes both
+say so. Still open: which comic has the helicopter pilot (only Wikipedia tells it), and what the key's hiding place looks like on the page. The two keys are from different versions of Superman: say "these days", never that Batman is WHY he changed it.
 
 ## 2. The Hulk under the mountain
 Title: Why the Heroes Had to Keep the Hulk Angry
