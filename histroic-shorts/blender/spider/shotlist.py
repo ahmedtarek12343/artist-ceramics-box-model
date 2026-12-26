@@ -306,9 +306,21 @@ SHOTS = [
     # (the last frame is the first: the same framing, the same moment of the same mask going)
     dict(n="w2", set="roof", a=copy - 6, b=OUT, cards=[fpeter, dict(fben, erode=((copy - 6, 0), (OUT, 62))), dict(take="finale", part="ash", at=(H[0], -0.05), plain=True)], look=RP(H, -0.42, 0.98), fh=(1.75, 1.36), lens=24, az=(2, -9), el=(0, 5), roll=(-2, -8), ease="io"),
 ]
-for s_, n_ in zip(SHOTS, SHOTS[1:]):
+if os.environ.get("THUMBS"):  # the thumbnail's own pictures: THUMBS=1, then the card script and cut.py with --still (sharp, three frames each)
+    TC = (0.6, 1.2)  # where they stand
+    SHOTS = [
+        # the title's picture: Peter's face, and the mask half gone in his arms
+        dict(n="tA", set="roof", a=12, b=25, cards=[peter, hben, hash_], look=RP(H, -0.45, 1.12), fh=1.34, lens=28, az=-5, el=3, roll=-4),
+        dict(n="tB", set="roof", a=24, b=37, cards=[peter, hben, hash_], look=RP(H, -0.42, 0.80), fh=0.74, lens=32, az=8, el=7, roll=6),
+        # the three of them on the roof, the Scarlet Spider in front
+        *[dict(n=n, set="roof", a=three + 30, b=three + 43, cards=[
+            dict(off(nman, suit + 44 - (three + 30)), at=(TC[0] - w - 0.65 * U, TC[1] + 0.34), z=0.10, base=-90),
+            dict(off(s99, mig + 12 - (three + 30)), at=(TC[0] + w - 1.70 * U, TC[1] + 0.30), z=0.10, base=-90),
+            dict(take="intro", part="scarlet", at=(TC[0] + 0.38, TC[1]))], look=(TC[0], TC[1], lz), fh=fh, lens=26, az=0, el=-9, roll=0, turn=0) for n, w, fh, lz in (("tD", 0.42, 2.1, 1.22),)],
+    ]
+for s_, n_ in zip(SHOTS, [] if os.environ.get("THUMBS") else SHOTS[1:]):
     assert s_["b"] == n_["a"], ("a gap between shots", s_["n"], s_["b"], n_["n"], n_["a"])
-assert SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == OUT
+assert os.environ.get("THUMBS") or SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == OUT
 for s_ in SHOTS:
     assert 7 <= s_["b"] - s_["a"], ("too short", s_["n"], s_["b"] - s_["a"])
     s_["cards"] = [dict(k, id=f"{s_['n']}-{k['part']}") for k in s_["cards"]]

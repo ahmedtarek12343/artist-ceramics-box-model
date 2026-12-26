@@ -46,7 +46,10 @@ def grade(img, f):
 
 def picture(d, f):
     im = Image.open(os.path.join(d, "fr", f"{f:04d}.png")).convert("RGB")
-    return grade(im, f).resize((K.W, K.H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 55, 2))
+    g = grade(im, f)
+    if g.width >= K.W:  # (the full render: nothing to win back, a light touch)
+        return g.filter(ImageFilter.UnsharpMask(1.2, 30, 2))
+    return g.resize((K.W, K.H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(2.2, 55, 2))
 
 
 FONTS = {}
