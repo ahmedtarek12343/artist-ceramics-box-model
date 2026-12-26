@@ -1,3 +1,4 @@
+import { useThree } from "@react-three/fiber";
 import React from "react";
 import { useCurrentFrame } from "remotion";
 import { Pose } from "../characters/Figure";
@@ -321,23 +322,53 @@ const intro = (F: number): Part[] => {
 
 // ------------------------------------------------------------------ the street: Noir comes down off the lamp
 const TALL: PP = { turn: 14, headTurn: 0, lean: 1, legR: [11, 2], legL: [-9, -2], armR: [14, 26], armL: [-14, -30], fingR: { c: 1, t: 0 }, fingL: { c: 1, t: 0 }, head: -2 };
-const LAMP_H = 4.6 / L.mPerUnit; // the top of the lamp's arm, in card units (sets.py: street_lamp)
+/** He comes down the street on a web (the owner on v3: "u can make him like swinging down"). The swing itself, its place in the street
+ *  and its depth, is the card's own way through the set (blender/spider/shotlist.py, `swing`, on these same frames); here his hand
+ *  stays at one point of the sheet, he hangs from it along the web, and lets go at the bottom. */
+export const SWING = { a0: -60, w: 1.66, hand: [0, 5] as Pt };
 const noir = (F: number): Part[] => {
-  const go = C.noir - 4; // (already falling when the picture comes on)
-  const n = 36;
-  const land = go + n;
+  const go = C.noir - 4; // (already on the way when the picture comes on)
+  const rel = C.noir + 20;
+  const land = C.noir + 32;
   const look = C.idol - 22;
+  const u = Math.min(1, Math.max(0, (F - go) / (rel - go)));
+  const a = SWING.a0 * Math.cos(u * SWING.w);
+  const HANG: PP = { turn: 28, headTurn: -6, lean: 2, armR: [172, 178], armL: [-46, -84], fingR: FIST, fingL: { c: 0.2, s: 0.6, t: 0.8 }, toeR: 10, footL: 40 };
   const pose = poseKey("noir", F, [
-    [go, { ...AIR, lean: 16, legR: [50, -30], armR: [60, 110] }],
-    [go + 16, AIR],
-    [land - 3, { ...AIR, lean: 4, armR: [84, 140], armL: [-70, -124], legR: [52, -4], legL: [-4, -40] }],
+    [go, { ...HANG, legR: [6, -34], legL: [-14, -62], head: 10 }], // legs trailing
+    [go + 12, { ...HANG, legR: [34, -40], legL: [2, -66], head: 6 }],
+    [rel - 2, { ...HANG, legR: [74, 20], legL: [40, -18], lean: -4, head: 4 }], // they swing through ahead of him
+    [rel + 5, { ...AIR, lean: 4, armR: [96, 150], armL: [-66, -116], legR: [60, -24], legL: [10, -50] }], // he lets go and turns upright
+    [land - 2, { ...AIR, lean: 4, armR: [84, 140], armL: [-70, -124], legR: [52, -4], legL: [-4, -40] }],
     [land + 1, LANDED, "snap"],
     [land + 9, { ...LANDED, lean: 18 }],
     [land + 24, TALL, "back"],
     [look, TALL],
     [look + 9, { ...TALL, turn: 4, headTurn: -30, head: 4 }],
   ]);
-  return [{ id: "noir", el: <Actor who="noir" F={F} x={0} y={drop(F, go, n, LAMP_H)} sq={0.13 * bump(F, land + 1, 2, 7)} pose={pose} mood={F < land + 20 ? "angry" : "neutral"} gaze={F > look - 4 ? [-1.6, -0.2] : [0, -0.6]} wind={key(F, [[go, 0.5], [go + 10, 1], [land + 6, 0.9], [land + 28, 0.45]])} /> }];
+  // the body turned to the web's own angle about his feet, and the feet put where that brings the hand to its point
+  const hang = (ang: number, p: PP): Pt => {
+    const t = rotp(heroJoints("noir", p).armR.tip, [0, 0], ang);
+    return [SWING.hand[0] - t[0], SWING.hand[1] - t[1]];
+  };
+  const v = Math.min(1, Math.max(0, (F - rel) / (land - rel)));
+  const rot = F <= rel ? a : a * (1 - v) ** 2;
+  const free = hang(SWING.a0 * Math.cos(SWING.w), { ...HANG, legR: [74, 20], legL: [40, -18], lean: -4, head: 4 }); // (where his feet are as he lets go)
+  const [x, y] = F <= rel ? hang(rot, pose) : [free[0] * (1 - v), free[1] * (1 - v * v)];
+  const web = Math.max(0, F - rel) * 1.3; // (the end he let go of runs up out of the picture)
+  const dir: Pt = [-Math.sin((a * Math.PI) / 180), Math.cos((a * Math.PI) / 180)];
+  const H = SWING.hand;
+  return [
+    {
+      id: "noir",
+      el: (
+        <>
+          <Actor who="noir" F={F} x={x} y={y} rot={rot} sq={0.13 * bump(F, land + 1, 2, 7)} pose={pose} mood={F < land + 20 ? "angry" : "neutral"} gaze={F > look - 4 ? [-1.6, -0.2] : [0, -0.6]} wind={key(F, [[go, 1], [land + 6, 0.9], [land + 28, 0.45]])} />
+          {web < 6 ? <Ribbon pts={[[H[0] + dir[0] * web, H[1] + dir[1] * web], [H[0] + dir[0] * 7, H[1] + dir[1] * 7]]} width={0.03} color="#D8DCE8" z={-0.02} seed="noirweb" /> : null}
+        </>
+      ),
+    },
+  ];
 };
 
 // ------------------------------------------------------------------ the street: the statue, the bite, and the suit
@@ -603,12 +634,33 @@ const miguelAct = (F: number) => {
   const sip = C.boss + 46; // the glass is at his lips
   return { x, y, pose, sq, sip, jump, face, show };
 };
-const Glass: React.FC<{ p: Pt; tilt?: number; full?: number }> = ({ p, tilt = 0, full = 1 }) => (
-  <group position={[p[0], p[1], 0.08]} rotation={[0, 0, (tilt * Math.PI) / 180]}>
-    <Poly k="gl" pts={[[-0.075, 0.2], [0.075, 0.2], [0.06, 0], [-0.06, 0]]} fill="#DCEFF8" ink={0.01} />
-    {full > 0 ? <Poly k="gq" pts={[[-0.066, 0.02 + 0.13 * full], [0.066, 0.02 + 0.13 * full], [0.055, 0.015], [-0.055, 0.015]]} fill="#E48A1E" ink={0} z={0.004} /> : null}
-  </group>
-);
+const GLASS_H = 0.27;
+// from: only the part of it above this height, drawn IN FRONT of a face (a card's head lies over everything else: the glass at his lips was
+// hidden by his own cheek); the rest of it stays behind the fingers, on the same spot
+const Glass: React.FC<{ p: Pt; tilt?: number; full?: number; from?: number }> = ({ p, tilt = 0, full = 1, from = 0 }) => {
+  // (what is in the glass stays level however it is tipped: its inside, turned as it is, cut off at the level)
+  const inside = ([[-0.078, GLASS_H - 0.02], [0.078, GLASS_H - 0.02], [0.064, 0.02], [-0.064, 0.02]] as Pt[]).map((q) => rotp(q, [0, 0], tilt));
+  const ys = inside.map((q) => q[1]);
+  const half = (v: number) => 0.074 + (0.016 * v) / GLASS_H;
+  const out = ([[-0.09, GLASS_H], [0.09, GLASS_H], [half(from), from], [-half(from), from]] as Pt[]).map((q) => rotp(q, [0, 0], tilt));
+  const lvl = Math.min(Math.min(...ys) + (Math.max(...ys) - Math.min(...ys)) * 0.72 * full, Math.min(ys[0], ys[1]) + 0.012); // (and never over the low edge of the rim: there it runs into his mouth)
+  const cam = useThree((st) => st.camera.position); // the front part is nearer the camera: set back so it covers the back part exactly
+  const k = from ? (cam.z - 0.5) / (cam.z - 0.08) : 1;
+  const wet: Pt[] = [];
+  const cup = from ? ([[-0.078, GLASS_H - 0.02], [0.078, GLASS_H - 0.02], [half(from) - 0.01, from], [-half(from) + 0.01, from]] as Pt[]).map((q) => rotp(q, [0, 0], tilt)) : inside;
+  cup.forEach((a, i) => {
+    const b = cup[(i + 1) % 4];
+    if (a[1] <= lvl) wet.push(a);
+    if (a[1] <= lvl !== b[1] <= lvl) wet.push([a[0] + ((b[0] - a[0]) * (lvl - a[1])) / (b[1] - a[1]), lvl]);
+  });
+  return (
+    <group position={[cam.x + (p[0] - cam.x) * k, cam.y + (p[1] - cam.y) * k, from ? 0.5 : 0.08]} scale={k}>
+      <Poly k="gl" pts={out} fill="#DCEFF8" ink={from ? 0 : 0.01} />
+      {from ? <Ribbon pts={[out[3], out[0], out[1], out[2]]} width={0.011} color="#14101A" z={0.008} seed="gl-rim" /> : null}
+      {full > 0.03 && wet.length > 2 ? <Poly k="gq" pts={wet} fill="#E48A1E" ink={0} z={0.004} /> : null}
+    </group>
+  );
+};
 /** The test tube he is looking at when the boss comes over. */
 const Tube: React.FC<{ p: Pt; tilt?: number }> = ({ p, tilt = 0 }) => (
   <group position={[p[0], p[1], 0.08]} rotation={[0, 0, (tilt * Math.PI) / 180]}>
@@ -646,17 +698,40 @@ const labTake = (F: number): Part[] => {
   const sHand = key<Pt>(F, [[C.boss - 22, [sx - 0.5, 1.75]], [C.boss + 6, [sx - 0.6, 1.8]], [give - 4, offer], [give + 6, offer], [give + 18, side], [HOOKED + 4, side], [HOOKED + 16, mShoulder], [C.reset - 2, mShoulder], [C.reset + 8, side, "out"]]);
   const stone: PP = F < C.reset + 8 ? { ...sBase, ...reach(sw, sBase, "armR", sHand) } : sBase;
   // Miguel's right hand: takes the glass, drinks, lets it fall
-  // (the hand stays a hand's width off his face and below it and the glass tips the rest of the way: a hand AT his lips folded the arm shut over his face)
+  // (the owner on v3: "miguel doesnt drink correctly": the glass stood out behind his hand, turned away from his mouth. So the glass
+  // is what is placed: its rim ON his lips, tipped up more and more, and the hand holds it from the outside, a glass's length off his face)
   const mp: PP = { ...M.pose };
-  const lips = at(mw, MJ0.head(0.03, 0.1));
+  const dk = key(F, [[M.sip - 12, 0], [M.sip - 3, 1], [M.sip + 10, 1], [HOOKED - 1, 0]]); // 1: the glass is at his lips
+  const gulp = bump(F, M.sip + 2, 2, 4) + bump(F, M.sip + 8, 2, 4);
+  mp.head = (mp.head ?? 0) - 13 * dk - 2.5 * gulp;
+  const tip = key(F, [[M.sip - 12, 0], [M.sip - 3, 66], [M.sip + 2, 78], [M.sip + 10, 98], [HOOKED - 1, 8]]);
+  const up: Pt = [-Math.sin((tip * Math.PI) / 180), Math.cos((tip * Math.PI) / 180)]; // from the glass's foot to its rim
+  const lips = at(mw, heroJoints("miguel", mp).head(0.03, 0.1));
+  // (the low edge of the rim is on the lower lip; the rest of the rim is above it, in front of the lips)
+  const foot: Pt = [lips[0] - 0.02 + 0.05 * up[1] - up[0] * GLASS_H, lips[1] + 0.008 - 0.05 * up[0] - up[1] * GLASS_H];
   const mSide = at(mw, MJ0.armR.ha);
-  const mHand = key<Pt>(F, [[give - 8, mSide], [give, [offer[0] - 0.02, offer[1]]], [give + 8, [offer[0] - 0.05, offer[1] - 0.05]], [M.sip - 4, [lips[0] + 0.2, lips[1] - 0.15]], [M.sip + 10, [lips[0] + 0.2, lips[1] - 0.13]], [HOOKED - 2, [MX + 0.55, 1.8]], [HOOKED + 10, mSide, "out"]]);
+  const mHand = key<Pt>(F, [[give - 8, mSide], [give, [offer[0] - 0.02, offer[1]]], [give + 8, [offer[0] - 0.05, offer[1] - 0.05]], [M.sip - 3, [MX + 0.5, 2.05]], [M.sip + 10, [MX + 0.5, 2.0]], [HOOKED - 1, [MX + 0.55, 1.8]], [HOOKED + 10, mSide, "out"]]);
+  // the glass sits in his PALM the whole way (it is put where the solved hand is, never beside it): GRIP is how far up the glass he holds it
+  const GRIP = 0.05;
+  const off: Pt = [0.03, -0.035];
+  const want = mixAny(mHand, [foot[0] + up[0] * GRIP + off[0], foot[1] + up[1] * GRIP + off[1]], dk) as Pt;
+  const palm = (p: PP): Pt => {
+    const A = heroJoints("miguel", p).armR;
+    return at(mw, [(A.ha[0] * 0.45 + A.tip[0] * 0.55), (A.ha[1] * 0.45 + A.tip[1] * 0.55)]);
+  };
   const holding = F >= give - 8 && F < HOOKED + 10;
-  if (holding) Object.assign(mp, reach(mw, mp, "armR", mHand));
-  const drink = F > M.sip - 4 && F < M.sip + 12;
-  if (drink) mp.head = (mp.head ?? 0) - 12;
+  if (holding) {
+    // (the wrist turns on its own: with the hand's own angle given, the palm is a fixed step from the wrist and the arm is solved to that)
+    Object.assign(mp, reach(mw, mp, "armR", want, 0.08));
+    const own = key(F, [[give - 8, 0], [give, 1], [HOOKED - 1, 1], [HOOKED + 8, 0]]);
+    mp.handR = mixAny(mp.armR![1], 122 + 62 * dk, own) as number;
+    const [pm, wr] = [palm(mp), at(mw, heroJoints("miguel", mp).armR.ha)];
+    Object.assign(mp, reach(mw, mp, "armR", [want[0] - pm[0] + wr[0], want[1] - pm[1] + wr[1]], 0));
+    Object.assign(mp, F < HOOKED + 5 ? { fingR: { c: 0.62, s: 0.12, t: 0.75 } } : {});
+  }
+  const inHand = palm(mp);
   const fall = Math.max(0, F - HOOKED - 6);
-  const glass: Pt = F < give ? [sHand[0] - 0.03, sHand[1] + 0.02] : F < HOOKED + 6 ? [mHand[0] + 0.03, mHand[1] + 0.02] : [MX + 0.56 + 0.012 * Math.min(fall, 14), Math.max(0.04, 1.42 - 0.011 * fall * fall)];
+  const glass: Pt = F < give ? [sHand[0] - 0.03, sHand[1] + 0.02] : F < HOOKED + 6 ? [inHand[0] - off[0] - up[0] * GRIP, inHand[1] - off[1] - up[1] * GRIP] : [MX + 0.56 + 0.012 * Math.min(fall, 14), Math.max(0.04, 1.42 - 0.011 * fall * fall)];
   // the tube in his other hand: it goes when the glass goes
   const tubeAt = at(mw, heroJoints("miguel", mp).armL.tip);
   const tfall = Math.max(0, F - HOOKED - 8);
@@ -668,7 +743,8 @@ const labTake = (F: number): Part[] => {
     [SCI + 30, { mood: "smirk", expr: "happy", gaze: [-1.5, 0.9], brow: 0.3 }], // it worked
     [C.boss - 4, { mood: "neutral", gaze: [1.5, 0], brow: 0.2, talk: mTalk.open * 0.7 }], // the boss
     [give - 2, { mood: "neutral", expr: "suspicious", gaze: [1.3, -0.5], brow: -0.3 }], // what is this
-    [M.sip - 6, { mood: "neutral", gaze: [0.4, -0.6] }],
+    [M.sip - 5, { mood: "neutral", expr: "ooh", gaze: [0.6, -0.4], brow: 0.1 }], // (his mouth goes round for the rim)
+    [M.sip + 11, { mood: "neutral", expr: "suspicious", gaze: [0.8, -0.7], brow: 0.4 }], // what was in that
     [HOOKED, { mood: "wide", expr: "ooh", gaze: [0, -1], brow: 0.9 }],
     [HOOKED + 8, { mood: "wide", expr: "pain", gaze: [0, -1], brow: 0.8, talk: 0.8 * bump(F, HOOKED + 12, 3, 16) }],
     [RUN0, { mood: "wide", expr: "scared", gaze: [1.4, 0], brow: 0.6 }],
@@ -692,8 +768,9 @@ const labTake = (F: number): Part[] => {
       el: (
         <>
           <Actor {...sw} F={F} pose={stone} {...faces(F, [[C.boss - 24, { mood: "smirk", gaze: [1.4, 0], talk: sTalk.open * 0.8 }], [give + 10, { mood: "smirk", gaze: [1.4, 0.2], brow: -0.3 }], [HOOKED + 10, { mood: "smirk", expr: "grin", gaze: [1.4, -0.3], brow: -0.4, talk: gloat.open * 0.6 }], [leave - 6, { mood: "smirk", gaze: [1.4, 0], brow: -0.2 }]])} />
-          <Actor {...mw} F={F} sq={M.sq} pose={mp} {...mface} blink={Math.max(mface.blink, F > C.rigged + 60 && F < C.fangs + 8 ? 1 : 0)} />
-          {F > C.boss - 22 && F < HOOKED + 17 ? <Glass p={glass} tilt={drink ? -55 : F > HOOKED + 6 ? Math.min(90, fall * 9) : 0} full={F > M.sip + 6 ? 0.2 : 1} /> : null}
+          <Actor {...mw} F={F} sq={M.sq} pose={mp} {...mface} blink={Math.max(mface.blink, key(F, [[M.sip - 3, 0], [M.sip, 1], [M.sip + 8, 1], [M.sip + 11, 0]]), F > C.rigged + 60 && F < C.fangs + 8 ? 1 : 0)} />
+          {F > C.boss - 22 && F < HOOKED + 17 ? <Glass p={glass} tilt={F > HOOKED + 6 ? Math.min(90, fall * 9) : tip} full={key(F, [[M.sip - 2, 1], [M.sip + 11, 0.12]])} /> : null}
+          {dk > 0.02 ? <Glass p={glass} tilt={tip} full={key(F, [[M.sip - 2, 1], [M.sip + 11, 0.12]])} from={0.13} /> : null}
           {F > SCI - 6 ? <Tube p={tube} tilt={F > HOOKED + 8 ? Math.min(90, tfall * 9) : 8} /> : null}
         </>
       ),

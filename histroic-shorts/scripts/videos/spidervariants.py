@@ -30,6 +30,7 @@ def audio(C, FPS):
         ("bass_hit", 0, .55, 0), ("ash_long", 0, .75, .1), ("ash_long", 34, .5, -.1),
         ("land_big", three + 6, 1.0, .1), ("bass_hit", three + 6, .6, 0), ("goggles", three + 50, .35, 0), ("claws", noir - 8, .4, .1),
         # Noir: down out of the rain; the bite; the statue; the coat; the line; the Vulture
+        ("web", noir - 2, .5, -.3), ("cloak", noir + 9, .3, -.2),  # (he swings in on it)
         ("land_wet", noir + 32, 1.0, 0), ("bass_hit", noir + 32, .6, 0), ("cloak", noir + 36, .3, 0),
         ("bite", idol + 6, .7, .1), ("spiders", idol + 40, .4, -.2), ("smash", st + 12, .9, -.2), ("spiders", st + 16, .5, -.2),
         ("cloak", suit + 8, .35, 0), ("goggles", suit + 44, .6, 0), ("web", v + 3, .8, .2),
@@ -60,6 +61,6 @@ def audio(C, FPS):
         (S["opinion"] + .6, 70.11, S["opinion"] + .3, S["copy"] + .1, [(0, 3)], .8, .4),
         (end, 30.08, S["copy"] - .5, end, [(S["copy"] - .5, -8), (end, 0)], .4, .02),
     ])]
-    beds = [("rain_street", C["noir"], C["miguel"], -19, .12), ("rain_street", three + 46, three + 72, -20, .05), ("rain_roof", ex + 21, C["test"], -18, .35)]
-    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-13.5, drone=0, fx_lowpass=9500, fx_peak=.85, beds=beds, wind=lambda t: 0.0, fire=False)
+    beds = [("rain_street", C["noir"], C["miguel"], -22, .12), ("rain_street", three + 46, three + 72, -23, .05), ("rain_roof", ex + 21, C["test"], -21, .35)]
+    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-13.5, drone=0, fx_lowpass=9500, fx_peak=.48, beds=beds, wind=lambda t: 0.0, fire=False)
 

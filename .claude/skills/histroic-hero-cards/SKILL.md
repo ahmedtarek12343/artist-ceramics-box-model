@@ -301,3 +301,20 @@ seconds in the animations story ... so people can continue the video". The helpe
   a little bent (`[16, -14]`); a jump goes straight up with the legs nearly straight and the fists low.
 - **Look at the card in the set before filming it**: `film.py -- <seq> <root> 50 12 "frame,frame,..." 2` renders stills in a
   minute. Two bad poses (the frog legs in the tank, the claws out wide) were only seen there, on the wider framing.
+
+## A thing a card drinks, holds or hangs from (the owner on preview v3, December 26, 2026)
+
+"miguel doesnt drink correctly", "when spider noir comes down u can make him like swinging down".
+
+- **The thing is placed first, the hand goes to it.** A drink: the glass's rim is ON the lips, it tips more and more (50 to 88 degrees),
+  what is in it stays level and goes down, the head goes back, the eyes shut, then it comes away empty. The hand holds the glass near
+  its foot, from outside, so the glass is seen (`SpiderTakes.tsx`, `labTake`: `foot`, `GRIP`, `palm`).
+- **A card's head lies over everything**, so a glass "on his lips" is hidden by his own cheek and reads as held at his ear. Its upper half
+  is drawn again in front of the face (`Glass from=`), set back for the camera so both halves meet; the lower half stays behind the
+  fingers. The low edge of the rim is in the corner of his mouth, the mouth is round (`expr: "ooh"`), and what is in it never stands
+  higher than that edge. Judge it on a big sheet of the drawing, every second frame, never on the shot's small still.
+- **A held thing is drawn where the solved hand IS**, never on a path of its own beside it. The hand's own angle (`handR`) is given, so
+  the palm is a fixed step from the wrist and the arm is solved once; solving again and again for the palm made the elbow jump.
+- **A swing on a web** (`noir`, `SWING`): the hand stays at one point, the body turns about it along the web (a pendulum: legs trail,
+  then swing through ahead), he lets go at the bottom, turns upright, lands. The way through the street and its depth is the card's own
+  path in the shot list (`swing`), on the same frames, and the camera goes with him.

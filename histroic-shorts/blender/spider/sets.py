@@ -15,6 +15,7 @@ from mathutils import Euler, Matrix, Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "doom"), os.path.join(HERE, "..", "looktest"), os.path.join(HERE, "..", "lib")]
 import castle
+import dress
 import kit
 import mats
 import world as W
@@ -161,12 +162,13 @@ def puddle(bm, x, y, rx, ry, rng, z=0.012, n=22):
     bm.faces.new(vs)
 
 
-def glass(name, color, alpha=0.16, rough=0.04):
+def glass(name, color, alpha=0.16, rough=0.04, spec=0.5):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     p = m.node_tree.nodes["Principled BSDF"]
     p.inputs["Base Color"].default_value = kit.hexc(color)
     p.inputs["Roughness"].default_value, p.inputs["Alpha"].default_value = rough, alpha
+    p.inputs["Specular IOR Level"].default_value = spec
     kit.tryset(m, "surface_render_method", "BLENDED")
     return m
 
@@ -180,10 +182,13 @@ def lamp_light(p, col, watts, name, size=0.12, shadow=True):
 
 
 # ------------------------------------------------------------------ pieces of a city
-def facade(g, M, w, h, floors, bays, rng, lit=0.3, first=0, door=None):
+def facade(g, M, w, h, floors, bays, rng, lit=0.3, first=0, door=None, base=0.0, body=0.0):
     """A brick front w wide and h high, standing on the ground along M's x and facing M's -y: windows with frames, sills and
-    lintels (some lit), a course of stone at every floor, a cornice with brackets. first: the first floor that gets windows."""
-    bx(g["brick"], (0, 0.4, h / 2), (w, 0.8, h), M=M)
+    lintels (some lit), a course of stone at every floor, a cornice with brackets. first: the first floor that gets windows.
+    base: the brick starts this high (a shop is built under it). body: how deep the house behind the front is, if that is ever seen."""
+    bx(g["brick"], (0, 0.4, (h + base) / 2), (w, 0.8, h - base), M=M)
+    if body:
+        bx(g["brick"], (0, 0.8 + body / 2, h / 2), (w - 0.02, body, h - 0.3), M=M)
     fh = h / floors
     for f in range(floors):
         z = f * fh
@@ -325,14 +330,24 @@ def street():
     kit.S["sc"], kit.S["ph"], kit.PH = sc, True, W.DISK
     rng = np.random.default_rng(33)
     M = dict(
-        brick=brick("n-brick", "#5A5552", "#474341", "#2A2828"),
-        brick2=brick("n-brick2", "#4E5454", "#3E4444", "#242828"),
-        trim=plainm("n-trim", "#8D8A80", 0.8, noise=0.3, scale=4),
+        brick=dress.brick("n-brick", "#6A5B54", "#4A4140", "#7A746C", soot="#17151A"),
+        brick2=dress.brick("n-brick2", "#56605E", "#3C4646", "#6E7270", soot="#14171A"),
+        trim=dress.worn("n-trim", "#8D8A80", "#A9A698", 0.75, scuff=0.35, scale=4),
+        shopglass=glass("n-shopglass", "#0A1210", 0.06, 0.03, 0.12),  # (pale glass was milk over the whole room)
+        paper2=dress.worn("n-wallpaper", "#7E5232", "#7E5232", 0.85, scuff=0.0, scale=3),
+        shelf=kit.ph("n-shelf", "weathered_planks", "#7A4E2C", 0.6, 0.8, 0.5, 0.5, coat=0.2),
+        cloth=dress.cloth("n-velvet", "#5E2A22"),
+        dark=plainm("n-dark", "#1C1613", 0.7, noise=0.2),
+        shade=mats.glow("n-shade", "#FFC173", 1.6),
+        bulb=mats.glow("n-bulb", "#FFE2A8", 12.0),
+        i1=plainm("n-i1", "#A8583A", 0.4, noise=0.25, coat=0.3), i2=plainm("n-i2", "#3E7E78", 0.3, noise=0.25, coat=0.5),
+        i3=plainm("n-i3", "#E2D6BC", 0.45, noise=0.15, coat=0.2), i4=plainm("n-i4", "#B5872F", 0.4, 0.4, noise=0.25),
+        i5=plainm("n-i5", "#33507A", 0.3, noise=0.25, coat=0.5), i6=plainm("n-i6", "#5A3220", 0.35, noise=0.3, coat=0.4),
         lit=interior("n-lit", "#FFB866", "#2A170A", 1.0),
         pane=plainm("n-pane", "#141A1E", 0.08, noise=0.0, bump=0.0),
-        door=plainm("n-door", "#1F3D34", 0.45, noise=0.2),
-        green=plainm("n-green", "#24493E", 0.4, noise=0.25, scale=5, coat=0.3),
-        cream=plainm("n-cream", "#D8CDAE", 0.7, noise=0.2),
+        door=dress.worn("n-door", "#1F3D34", "#7C7A5E", 0.4, coat=0.3, scuff=0.5),
+        green=dress.worn("n-green", "#285246", "#8C9A7C", 0.36, coat=0.35, scuff=0.55),
+        **{"cream-cloth": dress.cloth("n-cream", "#D8CDAE"), "green-cloth": dress.cloth("n-greencloth", "#2C5A4A")},
         brass=plainm("n-brass", "#B58A3C", 0.3, 1.0, noise=0.2),
         gold=mats.glow("n-gold", "#F2C56A", 0.9),
         iron=kit.ph("n-iron", "rusty_metal_04", "#3E4A48", 0.5, 1.2, 0.55, 0.6) or mats.iron(),
@@ -349,10 +364,8 @@ def street():
         vase=plainm("n-vase", "#8FA39A", 0.25, noise=0.2, coat=0.5),
     )
     road = kit.ph("n-road", "castle_wall_slates", "#34383C", 0.6, 2.4, 0.16, 0.9, coat=0.5)
-    walk = kit.ph("n-walk", "rocky_trail", "#585C5E", 0.5, 2.0, 0.3, 0.6)
+    walk = dress.slabs("n-walk", "#4C5056", "#25292F", 1.1, wet=0.47, gloss=0.36)
     assert road and walk and M["wood"], "a texture is missing on this disk"
-    for k in ("brick", "brick2", "trim"):
-        castle.surface(M[k], 0.0)
     g = Groups()
 
     # the ground: a wet road of setts, a kerb and a pavement each side, a drain (the wet road itself mirrors the lamps)
@@ -371,25 +384,13 @@ def street():
 
     # left: a tenement with a fire escape, and at its foot the antiques shop where the statue was
     L1 = at(-8.6, 2.0, 90)  # its front runs along y and faces +x
-    facade(g, L1, 13, 15.5, 5, 6, rng, lit=0.32, first=1)
+    facade(g, L1, 13, 15.5, 5, 6, rng, lit=0.32, first=1, base=3.24)
     escape(g, L1, -2.2, 5, 3.1)
-    bx(g["green"], (0, -0.1, 1.7), (11.5, 0.22, 3.4), M=L1)  # the shop front: panelled wood, two big windows, a door between
+    dress.shop(g, L1, sys.modules[__name__])  # (its joinery, its windows and the room behind them)
     for cx in (-3.3, 3.3):
-        bx(g["lit"], (cx, -0.2, 1.75), (4.2, 0.06, 2.0), M=L1)
-        for k in range(3):
-            bx(g["green"], (cx - 1.4 + 1.4 * k, -0.25, 1.75), (0.07, 0.06, 2.0), M=L1)
-        bx(g["green"], (cx, -0.3, 0.66), (4.5, 0.3, 0.12), M=L1)
-        for k, (dx, hh, rr) in enumerate(((-1.5, 0.5, 0.16), (-0.9, 0.8, 0.12), (-0.2, 0.42, 0.2), (0.5, 0.95, 0.1), (1.1, 0.6, 0.17), (1.6, 0.36, 0.13))):  # what is for sale
-            cy(g["vase"], (cx + dx, -0.36, 0.74 + hh / 2), rr, hh, 12, rr * 0.5, M=L1)
-            ball(g["vase"], (cx + dx, -0.36, 0.74 + hh * 0.45), rr * 1.25, M=L1)
-        for k in range(8):  # an awning in two colours, on iron arms
-            bx(g["cream" if k % 2 else "green"], (cx - 2.1 + 0.6 * k, -1.0, 2.82), (0.6, 1.9, 0.05), (math.radians(-22), 0, 0), M=L1)
-            bx(g["cream" if k % 2 else "green"], (cx - 2.1 + 0.6 * k, -1.88, 2.36), (0.6, 0.04, 0.26), M=L1)
-        for sx in (-2.3, 2.3):
-            tube(g["iron"], (cx + sx, -0.1, 2.1), (cx + sx, -1.85, 2.46), 0.025, M=L1)
-    bx(g["door"], (0, -0.2, 1.3), (1.2, 0.1, 2.4), M=L1)
-    bx(g["lit"], (0, -0.26, 1.75), (0.8, 0.03, 1.0), M=L1)
-    ball(g["brass"], (0.42, -0.3, 1.2), 0.05, M=L1)
+        dress.awning(g, L1, cx - 2.4, cx + 2.4, -0.18, 3.12, -1.9, 2.5)
+        for sx in (-2.3, 0, 2.3):
+            tube(g["iron"], (cx + sx, -0.1, 2.3), (cx + sx, -1.85, 2.44), 0.02, M=L1)
     bx(g["green"], (0, -0.24, 3.5), (11.7, 0.34, 0.62), M=L1)
     sign = kit.text((0, 0, 0), "ANTIQUES", M["gold"], 0.4, rot=(math.pi / 2, 0, math.pi / 2), font_path="C:/Windows/Fonts/georgiab.ttf", extrude=0.02)
     sign.location = (-8.17, 2.0, 3.5)
@@ -467,21 +468,36 @@ def street():
     for sy in (-0.75, 0.75):
         bx(g["chrome"], (0, 29 + sy, 8.56), (30, 0.07, 0.1))
     street_lamp(g, 0.0, 26.2, h=3.2, toward=1, name="lamp-el", watts=500, shadow=False)
-    g.flush("street", M, bevel=dict(car=0.07, car2=0.02, brick=0.03, brick2=0.03, trim=0.02, iron=0.008, can=0.01, paper=0.006, pane=0.0, lit=0.0, globe=0.0, beam=0.0, gold=0.0), no_shadow=("lit", "globe", "beam", "tail", "gold"))
-    far = windows("n-far", "#0B0F16", "#FFD08A", 0.08, 0.8, 3.0)
-    skyline("town", far, rng, 26, -70, 70, 45, 150, 20, 70)
+    g.flush("street", M, bevel=dict(shopglass=0.0, bulb=0.0, shade=0.0, dark=0.0, paper2=0.0, i1=0.004, i2=0.004, i3=0.004, i4=0.004, i5=0.004, i6=0.004, shelf=0.006, cloth=0.012, **{"cream-cloth": 0.0, "green-cloth": 0.0}, green=0.008, door=0.008, brass=0.004, car=0.07, car2=0.02, brick=0.03, brick2=0.03, trim=0.02, iron=0.008, can=0.01, paper=0.006, pane=0.0, lit=0.0, globe=0.0, beam=0.0, gold=0.0), no_shadow=("lit", "globe", "beam", "tail", "gold", "shopglass", "bulb", "shade"))
+    HAZE = "#121A26"  # (the night air: what is far goes into it)
+    for k in ("brick", "brick2", "trim", "lit", "pane"):
+        dress.fade(M[k], HAZE, 60, 0.85)
+    far = dress.fade(dress.towerface("n-far", "#39424E", "#2A3038", "#FFB866", "#CFE0FF", 0.12, 1.5), HAZE, 95, 0.93)
+    dark = dress.fade(plainm("n-fartop", "#1A2028", 0.8, noise=0.2), HAZE, 95, 0.93)
+    r = np.random.default_rng(5)
+    spots = [(sx * r.uniform(9, 60), r.uniform(48, 130), r.uniform(9, 17), r.uniform(9, 15), r.uniform(26, 78)) for sx in (-1, 1) for _ in range(13)] + [(-3.5, 128, 13, 12, 96), (9, 150, 12, 12, 70)]
+    dress.towers("town", far, r, spots, dark, beacon=mats.glow("n-beacon", "#FF5A3A", 5.0))
     for sx in (-1, 1):  # the street goes on past the railway
-        bm = bmesh.new()
-        bx(bm, (sx * 17, 44, 11), (16, 30, 22))
-        W.obj("block", bm, far)
+        dress.towers(f"block{sx}", far, np.random.default_rng(8 + sx), [(sx * 16.5, 41, 15, 11, 24), (sx * 17, 55, 15, 13, 31)], dark)
+    # a hotel's sign down the right-hand side, its bulbs on
+    bx(g["green"], (6.5, 23.0, 8.6), (1.25, 0.24, 6.2))
+    bx(g["brass"], (6.5, 23.0, 8.6), (1.37, 0.14, 6.32))
+    for i, ch in enumerate("HOTEL"):
+        t = kit.text((0, 0, 0), ch, mats.glow("n-neon", "#FFB04A", 5.0), 0.98, rot=(math.pi / 2, 0, 0), font_path="C:/Windows/Fonts/georgiab.ttf", extrude=0.02)
+        t.location = (6.5, 22.85, 10.98 - 1.19 * i)
+    for z in (6.2, 11.0):
+        tube(g["iron"], (8.6, 23.0, z), (7.0, 23.0, z), 0.05)
+    lamp_light((6.4, 22.2, 8.4), "#FFB04A", 160, "hotel", 0.6, False)
+    g.flush("street2", M, bevel=dict(green=0.02, brass=0.01, iron=0.0))
 
     # light: the lamp is the key (pale and warm, from the left front), the night sky a cold edge from behind, mist to carry both
     W.light("SUN", (0, 0, 0), (0.5, -1.0, -0.75), "#7FAEEA", 3.4, math.radians(2.0), "night-back")
     W.light("AREA", (-2.5, -7.0, 4.0), (0, 0, 1.2), "#86A6DC", 170, 6.0, "night-fill", False)
     key = W.light("SPOT", (3.85, -3.5, 3.7), (0, 0, 1.2), "#FFE3A6", 2600, 0.3, "lamp-near-key")  # (the near lamp's light, gathered on whoever stands in the road)
     key.data.spot_size, key.data.spot_blend = math.radians(40), 0.8
-    kit.sky("#3E5068", "#1C2636", "#080C16", strength=0.5, clouds=0.55, cloud_lit="#6E7A88", cloud_dark="#161B22")
-    kit.haze((0, 6, -16), (30, 14, 70), "#8FA8C4", 0.026, 0.6)
+    # (a photographed night sky, the moon behind its clouds, on the owner's disk)
+    kit.hdri_sky("", 0.2, 0.3, 0.8, "#A8BCD8", path=W.DISK + "/dl_hdri/kloppenheim_07_puresky_4k.hdr", sun_dir=(0.12, 0.42, -1.0), drift=0.5)
+    kit.haze((0, 6, -16), (30, 14, 70), "#93A4B8", 0.021, 0.6)
     # (a man in black on a night street is cut out by the lamp behind him: a wider, brighter rim than a bright card takes)
     return dict(cam=((2.25, -2.85, 0.95), (-1.0, 0.9, 1.5), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), own="#3A4258", rim=dict(light="lamp-key", k=0.75, width=0.007))
 
@@ -498,17 +514,22 @@ def lab():
     kit.S["sc"], kit.S["ph"], kit.PH = sc, True, W.DISK
     rng = np.random.default_rng(99)
     M = dict(
-        panel=plainm("l-panel", "#747A9C", 0.42, noise=0.14, bump=0.04, scale=2.5, coat=0.2),
+        panel=dress.worn("l-panel", "#747A9C", "#B9BEDA", 0.36, coat=0.25, scuff=0.45, dirt="#3A3E58", scale=2.6),
+        dark=dress.worn("l-dark", "#23262E", "#6E7480", 0.34, metal=0.5, scuff=0.0, scale=5),
+        yellow=dress.worn("l-yellow", "#B87A10", "#F0D488", 0.45, scuff=0.0, scale=6),
+        tubel=mats.glow("l-tubel", "#D6E4FF", 5.0),
+        cyan=mats.glow("l-cyan", "#4AD8FF", 2.2),
         back=plainm("l-back", "#24262B", 0.6, noise=0.2),
-        floor=plainm("l-floor", "#14161A", 0.07, noise=0.1, bump=0.02, scale=1.5, coat=0.7),
-        metal=plainm("l-metal", "#3A3E45", 0.34, 0.85, noise=0.25, bump=0.06, scale=7),
+        floor=dress.worn("l-floor", "#15171C", "#4A4E58", 0.16, coat=0.6, scuff=0.35, dirt="#08090B", scale=1.3),
+        metal=dress.worn("l-metal", "#444952", "#A8AEB8", 0.3, metal=0.85, scuff=0.0, dirt="#2A2D33", scale=6),  # (worn edges are for flat boards: on a round foot they were rust)
         rubber=plainm("l-rubber", "#191A1E", 0.6, noise=0.15),
         amber=mats.glow("l-amber", "#FF8A1E", 1.9),
         lime=mats.glow("l-lime", "#8CDC1C", 1.9),
         limesoft=mats.glow("l-limesoft", "#86D61E", 0.85),
         ambersoft=mats.glow("l-ambersoft", "#FFB45A", 1.2),
         white=mats.glow("l-white", "#DDE8FF", 0.7),
-        screen=mats.glow("l-screen", "#16261C", 0.6),
+        screen=mats.glow("l-screen", "#0E1C18", 0.6),
+        grid=mats.glow("l-grid", "#2E5A3E", 0.7),
         glass=glass("l-glass", "#22306A", 0.08),
         glassb=glass("l-glassb", "#E8F2EA", 0.3),
         seat=plainm("l-seat", "#8A5A2E", 0.55, noise=0.25),
@@ -527,6 +548,14 @@ def lab():
             for z, h in ((0.78, 1.28), (2.05, 1.1), (3.88, 1.3)):
                 bx(g["panel"], (sx * 5.6, y, z), (0.12, 1.53, h))
             bx(g["metal"], (sx * 5.53, y + 0.6, 2.05), (0.03, 0.12, 0.5))
+            for z, h in ((0.78, 1.28), (2.05, 1.1), (3.88, 1.3)):  # a bolt in every corner, and a sunk plate on every other panel
+                for q in (-0.68, 0.68):
+                    for w_ in (-1, 1):
+                        cy(g["metal"], (sx * 5.535, y + q, z + w_ * (h / 2 - 0.09)), 0.022, 0.02, 8, rot=(0, math.pi / 2, 0))
+                if (j + int(z)) % 2:
+                    bx(g["dark"], (sx * 5.54, y - 0.2, z), (0.02, 0.86, h * 0.5))
+                    for i in range(4):
+                        bx(g["panel"], (sx * 5.527, y - 0.2, z - h * 0.17 + h * 0.113 * i), (0.02, 0.76, 0.045))
         bx(g["amber"], (sx * 5.63, 0.5, 2.92), (0.05, 16.6, 0.12))
         bx(g["metal"], (sx * 5.55, 0.5, 0.07), (0.16, 16.6, 0.14))
         W.light("AREA", (sx * 5.2, 1.0, 2.9), (0, 1.0, 1.2), "#FF9A2E", 210, 7.0, f"strip{sx}", False)
@@ -535,6 +564,23 @@ def lab():
             bx(g["metal"], (x, y, 4.6), (2.5, 1.2, 0.08))
             bx(g["white"], (x, y, 4.57), (2.2, 0.9, 0.05))
             W.light("AREA", (x, y, 4.5), (x, y, 0), "#BFD0FF", 130, 1.6, f"ceil{j}{x}", False)
+    # strips of light down the room in their housings, beams across the ceiling, trays of cable between them: nothing up there is empty
+    for x in (-1.25, 1.25):
+        bx(g["dark"], (x, 0.4, 4.3), (0.34, 14.6, 0.12))
+        for y in np.arange(-6.4, 7.6, 1.55):
+            bx(g["tubel"], (x, y, 4.225), (0.16, 1.32, 0.035))
+            for q in (-0.7, 0.7):
+                tube(g["metal"], (x, y + q, 4.36), (x, y + q, 4.63), 0.012, 6)
+    for y in np.arange(-6.6, 7.6, 2.0):
+        bx(g["dark"], (0, y, 4.52), (11.2, 0.2, 0.26))
+        for x in (-5.2, 5.2):
+            bx(g["dark"], (x, y, 4.2), (0.5, 0.18, 0.5), (0, math.radians(45), 0))
+    for x in (-2.9, 0.0, 2.9):
+        bx(g["metal"], (x, 0.4, 4.36), (0.42, 14.4, 0.03))
+        for q in (-0.21, 0.21):
+            bx(g["metal"], (x + q, 0.4, 4.4), (0.02, 14.4, 0.1))
+        for i, c in enumerate(("rubber", "amber" if x else "rubber", "rubber", "lime" if x == 0 else "rubber")):
+            tube(g["rubber"], (x - 0.13 + 0.09 * i, -6.8, 4.41), (x - 0.13 + 0.09 * i, 7.6, 4.41), 0.03, 6)
     tube(g["metal"], (-4.5, -8, 4.1), (-4.5, 7.8, 4.1), 0.3, 16)  # a duct, and three pipes on the other side
     for y in np.arange(-7, 8, 1.9):
         cy(g["metal"], (-4.5, y, 4.1), 0.33, 0.1, 16, rot=(math.pi / 2, 0, 0))
@@ -571,6 +617,20 @@ def lab():
     cy(g["tankglass"], (tx, ty, 1.9), 0.98, 2.6, 32)
     cy(g["lime"], (tx, ty, 0.605), 0.78, 0.02, 32)
     cy(g["limesoft"], (tx, ty, 3.19), 0.9, 0.03, 32)
+    for r0, z, th in ((0.76, 0.622, 0.02), (0.5, 0.62, 0.014), (0.24, 0.62, 0.014), (0.88, 3.165, 0.03), (0.6, 3.17, 0.022), (0.3, 3.17, 0.022)):
+        for k in range(36):
+            a, b = k * math.pi / 18, (k + 1) * math.pi / 18
+            tube(g["dark"], (tx + r0 * math.cos(a), ty + r0 * math.sin(a), z), (tx + r0 * math.cos(b), ty + r0 * math.sin(b), z), th, 6)
+    for k in range(12):
+        a = k * math.pi / 6 + 0.13
+        tube(g["dark"], (tx + 0.24 * math.cos(a), ty + 0.24 * math.sin(a), 0.616), (tx + 0.76 * math.cos(a), ty + 0.76 * math.sin(a), 0.616), 0.009, 6)
+        tube(g["dark"], (tx + 0.3 * math.cos(a), ty + 0.3 * math.sin(a), 3.17), (tx + 0.88 * math.cos(a), ty + 0.88 * math.sin(a), 3.17), 0.016, 6)
+    cy(g["dark"], (tx, ty, 3.15), 0.12, 0.1, 18)
+    for k in range(24):  # round its foot: bolts, a grille, and the yellow and black that says keep off
+        a = k * math.pi / 12
+        cy(g["metal"], (tx + 1.32 * math.cos(a), ty + 1.32 * math.sin(a), 0.37), 0.035, 0.03, 6)
+        bx(g["yellow" if k % 2 else "rubber"], (tx + 1.62 * math.cos(a), ty + 1.62 * math.sin(a), 0.004), (0.14, 0.41, 0.012), (0, 0, a))
+        bx(g["dark"], (tx + 1.375 * math.cos(a), ty + 1.375 * math.sin(a), 0.17), (0.03, 0.2, 0.2), (0, 0, a))
     for a in (0.8, 2.35, 3.9, 5.5):
         tube(g["limesoft"], (tx + 0.975 * math.cos(a), ty + 0.975 * math.sin(a), 0.64), (tx + 0.975 * math.cos(a), ty + 0.975 * math.sin(a), 3.16), 0.03, 6)
     cy(g["metal"], (tx, ty, 3.45), 1.25, 0.5, 32, 1.05)
@@ -595,10 +655,30 @@ def lab():
         bx(g["metal"], (-5.3, y, 1.25), (0.08, 0.12, 0.6))
         bx(g["metal"], (-5.22, y, 1.85), (0.08, 1.3, 0.82), (0, math.radians(-8), 0))
         bx(g["screen"], (-5.17, y, 1.85), (0.02, 1.18, 0.7), (0, math.radians(-8), 0))
-        for i in range(7):
-            h = rng.uniform(0.1, 0.5)
-            bx(g["lime" if (i + k) % 3 else "amber"], (-5.13 - 0.14 * (1.6 + h / 2 - 1.85), y - 0.45 + 0.15 * i, 1.6 + h / 2), (0.012, 0.09, h), (0, math.radians(-8), 0))
+        for i in range(6):  # the bars, each built of small lit cells
+            for c_ in range(int(rng.integers(2, 9))):
+                bx(g["lime" if (i + k) % 3 else "amber"], (0.006, -0.5 + 0.095 * i, -0.28 + 0.045 * c_), (0.006, 0.07, 0.034), M=Matrix.Translation((-5.155, y, 1.85)) @ Matrix.Rotation(math.radians(-8), 4, "Y"))
+        T_ = Matrix.Translation((-5.155, y, 1.85)) @ Matrix.Rotation(math.radians(-8), 4, "Y")  # (on the screen: x out of it, y along it, z up it)
+        on = lambda m_, yy, zz, w_, h_: bx(g[m_], (0.004, yy, zz), (0.006, w_, h_), M=T_)
+        on("limesoft", -0.36, 0.3, 0.34, 0.028)  # a title, a row of small print, a clock
+        for i in range(5):
+            on("limesoft", -0.5 + 0.1 * i, 0.255, 0.06, 0.012)
+        on("cyan", 0.44, 0.3, 0.2, 0.03)
+        for i in range(5):  # the grid it is drawn on
+            on("grid", 0.0, -0.3 + 0.12 * i, 1.12, 0.006)
+        for i in range(9):
+            on("grid", -0.56 + 0.14 * i, -0.06, 0.006, 0.5)
+        wv = [(0.01, 0.12 + 0.036 * i, 0.12 + 0.07 * math.sin(i * 1.1 + k) * math.sin(i * 0.31 + 0.4)) for i in range(13)]
+        for p_, q_ in zip(wv, wv[1:]):
+            tube(g["cyan"], T_ @ Vector(p_), T_ @ Vector(q_), 0.006, 5)
+        for i in range(6):
+            on("limesoft" if i % 3 else "amber", 0.22 + 0.05 * (i % 2), -0.06 - 0.045 * i, 0.2 + 0.1 * ((i * 7) % 3), 0.014)
+        bx(g["dark"], (0.0, 0.0, 0.385), (0.05, 1.32, 0.05), M=T_)
+        bx(g["dark"], (0.0, 0.0, -0.385), (0.05, 1.32, 0.05), M=T_)
         bx(g["metal"], (-4.75, y, 0.975), (0.32, 0.8, 0.03))
+        for r_ in range(3):  # keys
+            for i in range(13):
+                bx(g["dark"], (-4.84 + 0.075 * r_, y - 0.34 + 0.056 * i, 0.998), (0.055, 0.042, 0.02))
         for i in range(5):
             ball(g["amber" if i % 2 else "limesoft"], (-4.52, y - 0.3 + 0.15 * i, 0.98), 0.025)
     cx_, cy_ = -3.6, 1.2
@@ -632,14 +712,79 @@ def lab():
             flask(g, (5.3, -3.1 + 0.5 * k + rng.uniform(-0.05, 0.05), z + 0.03), rng.uniform(0.09, 0.13), ("limesoft", "glassb", "ambersoft", "glassb")[(k + int(z * 3)) % 4])
     for y in (-3.4, 0.2):
         bx(g["metal"], (5.3, y, 1.4), (0.5, 0.06, 2.2))
+    bench_y = 6.95
+    bx(g["dark"], (2.9, bench_y, 0.42), (3.7, 0.7, 0.84))  # a bench along the window: drawers, a lit edge, and the work standing on it
+    bx(g["panel"], (2.9, bench_y - 0.02, 0.88), (3.86, 0.84, 0.07))
+    bx(g["amber"], (2.9, bench_y - 0.445, 0.845), (3.8, 0.012, 0.022))
+    for i in range(6):
+        for z in (0.24, 0.6):
+            bx(g["metal"], (1.4 + 0.6 * i, bench_y - 0.36, z), (0.54, 0.03, 0.3))
+            bx(g["panel"], (1.4 + 0.6 * i, bench_y - 0.385, z + 0.08), (0.22, 0.03, 0.025))
+    for x in (1.35, 3.95):  # two microscopes
+        bx(g["dark"], (x, bench_y, 0.94), (0.24, 0.34, 0.05))
+        bx(g["dark"], (x, bench_y + 0.13, 1.12), (0.09, 0.08, 0.36))
+        cy(g["metal"], (x, bench_y - 0.05, 1.3), 0.04, 0.34, 12, rot=(math.radians(-24), 0, 0))
+        cy(g["dark"], (x, bench_y - 0.02, 1.08), 0.03, 0.12, 10)
+        cy(g["limesoft"], (x, bench_y - 0.04, 0.985), 0.05, 0.015, 14)
+    for i in range(7):  # tubes in a rack, a spinner with its lid up, flasks
+        cy(g[("limesoft", "ambersoft", "cyan")[i % 3]], (1.95 + 0.07 * i, bench_y - 0.12, 1.03), 0.018, 0.16, 8)
+        cy(g["glassb"], (1.95 + 0.07 * i, bench_y - 0.12, 1.06), 0.026, 0.24, 8)
+    bx(g["metal"], (2.16, bench_y - 0.12, 1.0), (0.54, 0.09, 0.02))
+    cy(g["panel"], (2.95, bench_y, 1.02), 0.24, 0.22, 24, 0.21)
+    cy(g["dark"], (2.95, bench_y, 1.14), 0.18, 0.02, 24)
+    cy(g["cyan"], (2.95, bench_y - 0.235, 1.02), 0.022, 0.02, 10, rot=(math.pi / 2, 0, 0))
+    for x, r, k in ((3.35, 0.1, "ambersoft"), (3.58, 0.08, "limesoft"), (4.4, 0.11, "limesoft")):
+        flask(g, (x, bench_y, 0.915), r, k)
+    ax = [Vector(v) for v in ((4.75, 5.9, 0.0), (4.75, 5.9, 0.85), (4.45, 6.0, 1.95), (3.65, 6.35, 2.25), (3.3, 6.6, 1.85))]  # an arm that hands things over: a foot, three limbs, a claw
+    cy(g["dark"], ax[0] + Vector((0, 0, 0.1)), 0.36, 0.2, 20, 0.3)
+    for i, (a, b) in enumerate(zip(ax, ax[1:])):
+        tube(g["yellow" if i in (1, 2) else "dark"], a, b, (0.15, 0.1, 0.08, 0.05)[i], 14)
+        ball(g["metal"], b, (0.17, 0.14, 0.11, 0.07)[i])
+        cy(g["amber"], b, (0.176, 0.146, 0.115, 0.0)[i] or 0.01, 0.03, 16, rot=(math.pi / 2, 0, 0))
+    for sx in (-1, 1):
+        tube(g["metal"], ax[-1], ax[-1] + Vector((0.09 * sx, 0, -0.12)), 0.02, 6)
+        tube(g["metal"], ax[-1] + Vector((0.09 * sx, 0, -0.12)), ax[-1] + Vector((0.03 * sx, 0, -0.24)), 0.016, 6)
+    for i, x in enumerate((-4.9, -4.25, -1.95)):  # cabinets of machines at the back, their lamps on
+        bx(g["dark"], (x, 7.2, 1.0), (0.6, 0.66, 2.0))
+        for k in range(8):
+            z = 0.22 + 0.225 * k
+            bx(g["metal"], (x, 6.86, z), (0.52, 0.03, 0.19))
+            for c_ in range(5):
+                bx(g[("lime", "amber", "cyan", "limesoft")[int(rng.integers(4))]], (x - 0.18 + 0.055 * c_, 6.842, z + 0.04), (0.024, 0.012, 0.024))
+            bx(g["rubber"], (x + 0.12, 6.842, z), (0.2, 0.012, 0.1))
+    for x, y in ((5.05, 4.5), (5.05, 4.95), (5.05, 5.35)):  # gas bottles on their rail
+        cy(g["yellow" if y < 4.6 else "panel"], (x, y, 0.72), 0.17, 1.3, 18)
+        ball(g["yellow" if y < 4.6 else "panel"], (x, y, 1.37), 0.17, sq=(1, 1, 0.8))
+        cy(g["metal"], (x, y, 1.56), 0.05, 0.14, 10)
+    bx(g["metal"], (5.05, 4.93, 1.02), (0.4, 1.4, 0.04))
+    for a in (-0.42, -0.36):  # a line of light let into the floor, from the door to the tank
+        bx(g["ambersoft"], (tx + a * 0 + (1.95 if a < -0.4 else -1.95), 0.0, 0.004), (0.035, 13.0, 0.008))
     M["tankglass"] = glass("l-tankglass", "#C6FF4A", 0.045)  # (thin: at the windows' own thickness, lit from inside, it was milk)
-    g.flush("lab", M, bevel=dict(tankglass=0.0, floor=0.012, panel=0.02, metal=0.012, back=0.0, glass=0.0, glassb=0.0, lime=0.0, amber=0.0, white=0.0, screen=0.0, limesoft=0.0, ambersoft=0.0, rubber=0.0), no_shadow=("glass", "tankglass", "glassb", "lime", "limesoft", "amber", "ambersoft", "white", "screen"))
+    g.flush("lab", M, bevel=dict(tubel=0.0, cyan=0.0, grid=0.0, dark=0.008, yellow=0.008, tankglass=0.0, floor=0.012, panel=0.02, metal=0.012, back=0.0, glass=0.0, glassb=0.0, lime=0.0, amber=0.0, white=0.0, screen=0.0, limesoft=0.0, ambersoft=0.0, rubber=0.0), no_shadow=("tubel", "cyan", "grid", "glass", "tankglass", "glassb", "lime", "limesoft", "amber", "ambersoft", "white", "screen"))
 
     # outside: towers of a city that never goes dark, far below and far above
-    skyline("city", windows("l-city", "#141230", "#FFB45A", 0.1, 3.2, 3.4, cool="#4AD8FF"), rng, 46, -160, 160, 40, 260, 110, 300, z0=-130)
+    AIR = "#5A3A78"
+    city = dress.fade(dress.towerface("l-city", "#4A4470", "#2E2C54", "#FFB45A", "#5AD8FF", 0.3, 4.2, glassy="#2A2458"), AIR, 190, 0.86)
+    dark = dress.fade(plainm("l-citytop", "#2A2444", 0.7, noise=0.2), AIR, 190, 0.86)
+    r = np.random.default_rng(2099)
+    spots = [(r.uniform(-120, 120), r.uniform(45, 240), r.uniform(9, 19), r.uniform(9, 16), r.uniform(-30, 95)) for _ in range(52)]
+    dress.towers("city", city, r, spots, dark, z0=-130, beacon=mats.glow("l-beacon", "#FF4A3A", 6.0), strips=mats.glow("l-strip", "#6AE0FF", 5.0))
+    # cars in the air between the towers, two lanes of them, all through the scene
+    for i, (y, z, v, col, n) in enumerate(((38, 9.5, 0.10, "#FFE2B0", 16), (43, 12.0, -0.13, "#FF5A3A", 16), (70, 3.0, 0.16, "#FFE2B0", 22))):
+        bm = bmesh.new()
+        for _ in range(n):
+            bx(bm, (rng.uniform(-60, 60), y + rng.uniform(-0.8, 0.8), z + rng.uniform(-0.5, 0.5)), (0.9, 0.3, 0.16))
+        o = W.obj(f"lane{i}", bm, mats.glow(f"l-car{i}", col, 9.0))
+        o.visible_shadow = False
+        for f in (240, 1010):
+            o.location.x = v * (f - 700)
+            o.keyframe_insert("location", index=0, frame=f)
+        for fc in (o.animation_data.action.layers[0].strips[0].channelbags[0].fcurves):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
     key = W.light("SPOT", (2.6, -2.8, 4.3), (0, 0, 1.3), "#FFE2B8", 1700, 0.5, "key")
     key.data.spot_size, key.data.spot_blend = math.radians(48), 0.8
-    kit.sky("#FF7A4A", "#7A3A86", "#120E34", strength=0.7, clouds=0.4, cloud_lit="#FF9A78", cloud_dark="#241A48")
+    dress.photo_sky(W.DISK + "/dl_hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr", "#FF7A4A", "#8A3E8E", "#1A1444", "#FF9A78", "#3A2560", turn=60, k=0.75, light=0.8, sun=Vector((0.35, 0.93, 0.03)).normalized(), glow="#FF9A50", glow_k=0.45, lift=2.2)
     kit.haze((0, 2.3, -0.5), (11.2, 4.5, 16), "#C8D4E8", 0.014, 0.55)
     kit.haze((0, -90, 90), (500, 260, 160), "#C05A9A", 0.0045, 0.4, name="city-air")
     return dict(cam=((1.75, -3.1, 1.0), (-0.4, 1.2, 1.55), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), own="#34406A", rim=dict(light="tank", k=0.8, width=0.007))
@@ -661,12 +806,19 @@ def roof():
     kit.S["sc"], kit.S["ph"], kit.PH = sc, True, W.DISK
     rng = np.random.default_rng(7)
     M = dict(
-        brick=brick("r-brick", "#B08A62", "#97724F", "#5E4C3C"),
-        trim=plainm("r-trim", "#CFC2A8", 0.8, noise=0.3, scale=4),
+        brick=dress.brick("r-brick", "#B07C52", "#875636", "#8E7A64", soot="#2E1E20", grime=0.45),
+        trim=dress.worn("r-trim", "#CDBFA4", "#E2D6BE", 0.75, scuff=0.4, scale=4, dirt="#4A3A32"),
+        town=dress.brick("r-town", "#8E6A5C", "#6A4C4C", "#8A766C", soot="#241C28", grime=0.6),
+        towntrim=dress.worn("r-towntrim", "#A8989A", "#C6B8B4", 0.8, scuff=0.3, scale=3, dirt="#30283A"),
+        townlit=interior("r-townlit", "#FFB45E", "#2A1A14", 1.5),
+        townpane=plainm("r-townpane", "#1C2236", 0.06, noise=0.0, bump=0.0),
+        wood=kit.ph("r-wood", "weathered_planks", "#8A6A4A", 0.7, 1.2, 0.8, 0.8),
+        leaf=plainm("r-leaf", "#4E6E3A", 0.7, noise=0.4, scale=14),
+        rubber=plainm("r-rubber", "#2E5A46", 0.45, noise=0.2),
         green=kit.ph("r-tank", "weathered_planks", "#4E6B58", 0.7, 1.4, 0.8, 0.9),
         metal=kit.ph("r-metal", "rusty_metal_04", "#7E8A84", 0.45, 1.3, 0.5, 0.6),
         iron=plainm("r-iron", "#3B4440", 0.5, 0.7, noise=0.3, scale=9),
-        door=plainm("r-door", "#3D5A4A", 0.5, noise=0.25, scale=6),
+        door=dress.worn("r-door", "#3D6450", "#A79E84", 0.42, coat=0.25, scuff=0.7),
         brass=plainm("r-brass", "#B58A3C", 0.3, 1.0, noise=0.2),
         globe=mats.glow("r-globe", "#FFE2A8", 8.0),
         lit=mats.glow("r-lit", "#FFD79A", 2.4),
@@ -675,22 +827,12 @@ def roof():
         fan=plainm("r-fan", "#22262A", 0.5, 0.6, noise=0.2),
         tar=plainm("r-tar", "#3E3A38", 0.55, noise=0.3, scale=8),
     )
-    gravel = kit.ph("r-gravel", "rocky_trail", "#565060", 0.6, 2.2, 0.9, 0.9)
+    gravel = dress.slabs("r-slabs", "#70636C", "#3C343E", 1.25, joint=0.014, wet=0.45, gloss=0.6)  # (cast slabs, stained and cracked; it has rained)
     assert gravel and M["green"] and M["metal"], "a texture is missing on this disk"
-    for k in ("brick", "trim"):
-        castle.surface(M[k], 0.0)
     g = Groups()
     bm = bmesh.new()
     bx(bm, (0, 1, -0.15), (17, 18, 0.3))
     W.obj("roof", bm, gravel)
-    for i in range(-4, 5):  # strips of tar where the felt is joined, and three patches
-        bx(g["tar"], (i * 1.9 + 0.4, 1, 0.006), (0.14, 17.4, 0.012))
-    for x, y, w, d, a in ((1.6, -0.9, 1.5, 1.0, 0.3), (-2.9, 0.6, 1.1, 1.6, -0.2), (3.6, 2.6, 1.8, 0.9, 0.1)):
-        bx(g["tar"], (x, y, 0.008), (w, d, 0.016), (0, 0, a))
-    pud = bmesh.new()  # it has rained: the low places hold the sky
-    for x, y, rx, ry in ((0.9, -0.9, 0.95, 0.4), (-1.9, 0.75, 0.8, 0.45), (1.9, 1.0, 0.7, 0.4), (-0.5, 3.1, 1.2, 0.5), (3.3, 3.4, 0.9, 0.6), (-3.6, -0.6, 0.9, 0.7), (2.9, -1.6, 0.8, 0.5), (-1.2, -2.0, 0.9, 0.45), (-4.6, 4.2, 1.2, 0.8)):
-        puddle(pud, x, y, rx, ry, rng, 0.02)
-    W.obj("puddles", pud, plainm("r-puddle", "#5A4866", 0.03, noise=0.0, bump=0.0, coat=1.0)).visible_shadow = False
     # the wall round the roof, with its stone on top; a gap of iron rail where the fire ladder comes up
     for p, size in (((-8.25, 1, 0.5), (0.5, 18, 1.0)), ((8.25, 1, 0.5), (0.5, 18, 1.0)), ((-2.6, 9.75, 0.5), (11.8, 0.5, 1.0)), ((6.9, 9.75, 0.5), (3.2, 0.5, 1.0))):
         bx(g["brick"], p, size)
@@ -706,14 +848,46 @@ def roof():
     bx(g["trim"], (sx_, sy_, 3.07), (3.8, 4.2, 0.16))
     bx(g["trim"], (sx_ + 0.5, sy_ - 1.92, 1.2), (1.5, 0.12, 2.4))
     bx(g["door"], (sx_ + 0.5, sy_ - 1.97, 1.12), (1.1, 0.08, 2.12))
-    for k in range(2):
-        bx(g["trim"], (sx_ + 0.5, sy_ - 2.02, 0.65 + 0.95 * k), (0.8, 0.03, 0.66))
-    ball(g["brass"], (sx_ + 0.92, sy_ - 2.04, 1.1), 0.05)
+    dx, dy = sx_ + 0.5, sy_ - 2.01
+    for z, h in ((0.62, 0.62), (1.62, 0.82)):  # two sunk panels, each with a moulding round it
+        bx(g["trim"], (dx, dy, z), (0.78, 0.03, h))
+        bx(g["door"], (dx, dy - 0.02, z), (0.68, 0.03, h - 0.1))
+        for q in (-0.39, 0.39):
+            bx(g["door"], (dx + q, dy - 0.02, z), (0.045, 0.05, h + 0.045))
+        for q in (-h / 2, h / 2):
+            bx(g["door"], (dx, dy - 0.02, z + q), (0.82, 0.05, 0.045))
+    bx(g["metal"], (dx, dy - 0.012, 0.19), (1.02, 0.015, 0.24))  # a kick plate, hinges, a lock and its handle
+    for z in (0.35, 1.12, 1.9):
+        cy(g["iron"], (dx - 0.56, dy - 0.01, z), 0.022, 0.16, 8)
+    bx(g["brass"], (dx + 0.46, dy - 0.02, 1.1), (0.07, 0.02, 0.26))
+    ball(g["brass"], (dx + 0.46, dy - 0.07, 1.12), 0.04)
+    wy = sy_ - 1.9  # the wall's face
+    for k in range(7):  # a louvred vent with its frame
+        bx(g["metal"], (sx_ - 1.05, wy - 0.05, 2.12 + 0.075 * k), (0.62, 0.09, 0.02), (math.radians(38), 0, 0))
+    for p_, s_ in (((sx_ - 1.05, wy - 0.05, 2.05), (0.74, 0.1, 0.05)), ((sx_ - 1.05, wy - 0.05, 2.66), (0.74, 0.1, 0.05)), ((sx_ - 1.4, wy - 0.05, 2.35), (0.05, 0.1, 0.66)), ((sx_ - 0.7, wy - 0.05, 2.35), (0.05, 0.1, 0.66))):
+        bx(g["metal"], p_, s_)
+    bx(g["fan"], (sx_ - 1.05, wy - 0.01, 2.35), (0.7, 0.02, 0.6))
+    bx(g["metal"], (sx_ - 0.78, wy - 0.09, 1.38), (0.36, 0.18, 0.5))  # the meter, its pipe up the wall, its little door
+    bx(g["iron"], (sx_ - 0.78, wy - 0.185, 1.38), (0.28, 0.012, 0.4))
+    tube(g["metal"], (sx_ - 0.78, wy - 0.05, 1.6), (sx_ - 0.78, wy - 0.05, 2.95), 0.026)
+    tube(g["metal"], (sx_ - 0.78, wy - 0.05, 0.05), (sx_ - 0.78, wy - 0.05, 1.2), 0.026)
+    for z in (0.5, 1.9, 2.7):
+        bx(g["iron"], (sx_ - 0.78, wy - 0.04, z), (0.1, 0.06, 0.03))
+    tube(g["metal"], (sx_ + 1.58, wy - 0.07, 0.25), (sx_ + 1.58, wy - 0.07, 2.95), 0.05, 12)  # the rain pipe down the corner, into a shoe
+    tube(g["metal"], (sx_ + 1.58, wy - 0.07, 0.25), (sx_ + 1.58, wy - 0.26, 0.09), 0.05, 12)
+    for z in (0.7, 1.6, 2.5):
+        cy(g["metal"], (sx_ + 1.58, wy - 0.07, z), 0.066, 0.05, 12)
+    bx(g["metal"], (sx_, wy - 0.02, 2.93), (3.44, 0.05, 0.1))  # lead under the coping, and a course of stone low down
+    bx(g["trim"], (sx_, wy - 0.02, 0.14), (3.46, 0.06, 0.28))
+    for k in range(9):  # a hose on its hook
+        a0 = k * 2 * math.pi / 9
+        tube(g["rubber"], (sx_ - 1.32 + 0.17 * math.cos(a0), wy - 0.08, 0.9 + 0.2 * math.sin(a0)), (sx_ - 1.32 + 0.17 * math.cos(a0 + 0.7), wy - 0.08, 0.9 + 0.2 * math.sin(a0 + 0.7)), 0.028)
+        tube(g["rubber"], (sx_ - 1.32 + 0.13 * math.cos(a0), wy - 0.12, 0.88 + 0.16 * math.sin(a0)), (sx_ - 1.32 + 0.13 * math.cos(a0 + 0.7), wy - 0.12, 0.88 + 0.16 * math.sin(a0 + 0.7)), 0.028)
     bx(g["trim"], (sx_ + 0.5, sy_ - 2.25, 0.06), (1.6, 0.7, 0.12))
     tube(g["iron"], (sx_ + 0.5, sy_ - 1.9, 2.7), (sx_ + 0.5, sy_ - 2.3, 2.78), 0.025)
     cy(g["iron"], (sx_ + 0.5, sy_ - 2.3, 2.72), 0.05, 0.14, 10, 0.2, rot=(math.pi, 0, 0))
     ball(g["globe"], (sx_ + 0.5, sy_ - 2.3, 2.58), 0.1)
-    lamp_light((sx_ + 0.5, sy_ - 2.35, 2.5), "#FFD79A", 160, "door-lamp", 0.1, False)
+    lamp_light((sx_ + 0.5, sy_ - 2.35, 2.5), "#FFD79A", 160, "door-lamp", 0.1, False).data.specular_factor = 0.0  # (its mirror image in the wet slabs was a white bean)
     bx(g["lit"], (sx_ + 1.71, sy_ + 0.4, 1.9), (0.04, 0.9, 0.9))
     bx(g["trim"], (sx_ + 1.72, sy_ + 0.4, 1.9), (0.05, 0.06, 0.9))
     bx(g["trim"], (sx_ + 1.72, sy_ + 0.4, 1.36), (0.2, 1.2, 0.08))
@@ -768,17 +942,60 @@ def roof():
     bx(g["lit"], (-3.4, 3.2, 0.3), (1.9, 1.2, 0.04))
     for i in range(-1, 2):
         bx(g["iron"], (-3.4 + 0.62 * i, 3.2, 0.33), (0.05, 1.25, 0.05))
-    g.flush("roof", M, bevel=dict(brick=0.03, trim=0.02, metal=0.02, iron=0.006, green=0.0, lit=0.0, globe=0.0, pane=0.0), no_shadow=("lit", "globe"))
+    # a pigeon loft of old boards against the left wall, a table of plants, boxes, a dish: somebody uses this roof
+    lx, ly = -6.7, 4.6
+    for x in (-0.95, 0.95):
+        for y in (-0.6, 0.6):
+            bx(g["wood"], (lx + x, ly + y, 0.95), (0.09, 0.09, 1.9))
+    for z in (0.62, 1.25, 1.88):
+        bx(g["wood"], (lx, ly, z), (2.05, 1.35, 0.05))
+    for k in range(5):
+        bx(g["wood"], (lx - 0.95 + 0.475 * k, ly - 0.62, 1.25), (0.04, 0.03, 1.3))
+    bx(g["wood"], (lx, ly + 0.62, 1.25), (2.0, 0.04, 1.3))
+    bx(g["metal"], (lx, ly - 0.1, 2.02), (2.4, 1.8, 0.05), (math.radians(8), 0, 0))
+    for x, y, w_ in ((-6.9, 2.4, 0.9), (7.2, 6.4, 1.1), (-7.1, -1.4, 1.0)):  # plants in boxes
+        bx(g["wood"], (x, y, 0.2), (0.5, w_, 0.4))
+        for k in range(26):
+            a0, h = rng.uniform(0, 6.28), rng.uniform(0.2, 0.62)
+            ball(g["leaf"], (x + rng.uniform(-0.2, 0.2), y + rng.uniform(-0.5, 0.5) * w_, 0.38 + h * 0.6), rng.uniform(0.05, 0.12), sub=1, sq=(1, 1, 0.7))
+    for x, y, s_, a0 in ((-1.75, 5.3, 0.55, 0.2), (-2.25, 5.75, 0.6, -0.3), (-1.85, 5.35, 0.4, 0.6)):  # boxes by the stair house
+        z = 0.55 if s_ < 0.5 else 0.0
+        bx(g["wood"], (x, y, z + s_ / 2), (s_, s_, s_), (0, 0, a0))
+    cy(g["metal"], (sx_ + 1.1, sy_ + 0.2, 3.5), 0.04, 0.7, 8)
+    cy(g["metal"], (sx_ + 1.1, sy_ + 0.05, 3.95), 0.5, 0.12, 24, 0.08, rot=(math.radians(62), 0, 0.3))
+    # the neighbours: real fronts, brick, windows with frames and sills, some of them lit; tanks and huts on their roofs
+    AIR = "#7E5C98"  # (what the evening does to whatever is far: violet, never red, so that only he is red)
+    keep = {k: g.pop(k) for k in list(g)}
+    T_ = dict(M, brick=M["town"], trim=M["towntrim"], lit=M["townlit"], pane=M["townpane"])
+    r5 = np.random.default_rng(12)
+    for x, y, w_, top, fl, bays in ((-17.5, 22, 13, 7.0, 6, 5), (-4.2, 27, 12.5, 3.2, 5, 5), (9.6, 24, 12, 5.6, 6, 5), (22.5, 21, 12, 3.0, 5, 5), (-31, 30, 13, 9, 6, 5)):
+        facade(g, at(x, y, 0, -14), w_, 14 + top, fl, bays, r5, lit=0.2, first=2, body=9)
+        for k in range(3):
+            bx(g["trim"], (x + r5.uniform(-0.35, 0.35) * w_, y + r5.uniform(2, 7), top + 0.7), (r5.uniform(1.2, 2.6), 1.6, 1.4))
+        tx_, ty_ = x + r5.uniform(-0.25, 0.25) * w_, y + 3.4
+        for a0 in (0.785, 2.356, 3.927, 5.498):
+            tube(g["iron"], (tx_ + 1.1 * math.cos(a0), ty_ + 1.1 * math.sin(a0), top), (tx_ + 0.9 * math.cos(a0), ty_ + 0.9 * math.sin(a0), top + 2.2), 0.07)
+        cy(g["green"], (tx_, ty_, top + 3.4), 1.15, 2.3, 20, 1.08)
+        cy(g["metal"], (tx_, ty_, top + 5.0), 1.3, 0.9, 20, 0.06)
+    for k in ("town", "towntrim", "townlit", "townpane"):
+        dress.fade(M[k], AIR, 95, 0.8)
+    far_green, far_metal, far_iron = (dress.fade(plainm(n, c, 0.8, noise=0.3), AIR, 95, 0.8) for n, c in (("r-fargreen", "#4E6058"), ("r-farmetal", "#7E7E88"), ("r-fariron", "#3E3A48")))
+    g.flush("next", dict(T_, green=far_green, metal=far_metal, iron=far_iron), bevel=dict(brick=0.0, trim=0.03, pane=0.0, lit=0.0, green=0.0, metal=0.0, iron=0.0), no_shadow=tuple(T_))
+    g.update(keep)
+    g.flush("roof", M, bevel=dict(wood=0.01, leaf=0.0, rubber=0.0, brass=0.004, door=0.006, brick=0.03, trim=0.02, metal=0.02, iron=0.006, green=0.0, lit=0.0, globe=0.0, pane=0.0), no_shadow=("lit", "globe"))
 
     # the town: neighbours close by with their own tanks, towers behind them, their windows starting to come on
-    near = windows("r-near", "#4A3A5C", "#FFC070", 0.24, 3.4, 2.4, cool="#8FD0FF")
-    far = windows("r-far", "#4A345A", "#FFC890", 0.16, 2.6, 2.8)
-    skyline("near", near, rng, 14, -60, 60, 22, 60, 22, 60, roofs=M["iron"], z0=-40)
-    skyline("far", far, rng, 40, -200, 200, 70, 320, 50, 170, roofs=M["iron"], z0=-40)
-    W.light("SUN", (0, 0, 0), -SUN, "#FF8A3E", 8.5, math.radians(1.6), "sun")
+    far = dress.fade(dress.towerface("r-far", "#7E6C8E", "#4E4668", "#FFC27A", "#CFE4FF", 0.22, 3.0, glassy="#3A3050"), AIR, 210, 0.92)
+    dark = dress.fade(plainm("r-fartop", "#4A3E54", 0.8, noise=0.2), AIR, 210, 0.92)
+    r = np.random.default_rng(21)
+    spots = [(r.uniform(-170, 170), r.uniform(60, 260), r.uniform(12, 24), r.uniform(12, 20), r.uniform(6, 62)) for _ in range(46)]
+    spots += [(-26, 58, 14, 14, 34), (-13, 95, 13, 13, 58), (13, 88, 15, 13, 40), (31, 66, 14, 14, 30), (3, 140, 16, 14, 66), (-44, 80, 16, 14, 52), (52, 90, 15, 14, 48)]
+    dress.towers("far", far, r, spots, dark, z0=-60, beacon=mats.glow("r-beacon", "#FF6A4A", 4.0))
+    W.light("SUN", (0, 0, 0), -SUN, "#FF8A3E", 8.5, math.radians(1.6), "sun").data.specular_factor = 0.0  # (its disc in the wet floor was a white hole; the glow of the sky gives the gleam)
     W.light("AREA", (-5.5, -4.0, 3.6), (0, 0, 1.3), "#FFC08A", 210, 3.8, "key", False)
     W.light("AREA", (5.5, -4.5, 3.0), (0, 0, 1.2), "#5E7CFF", 230, 4.5, "fill", False)
-    kit.sky("#FFA050", "#D8587A", "#2C2A6A", strength=0.9, sun_dir=(SUN.x, SUN.z, -SUN.y), sun_col="#FFC070", glow=1.8, clouds=0.55, cloud_lit="#FFB07A", cloud_dark="#5A3A84")
+    # (the clouds of a photographed sky on the owner's disk, in this rooftop's own evening colours)
+    dress.photo_sky(W.DISK + "/dl_hdri/kloofendal_48d_partly_cloudy_puresky_4k.hdr", "#FF9A52", "#D8648A", "#3A3490", "#FFC48C", "#7A4488", turn=60, k=0.95, light=0.9, sun=SUN, glow="#FFB566", glow_k=0.42, lift=2.2)
     kit.haze((0, -5, -170), (700, 70, 300), "#B86A98", 0.0019, 0.5)  # (low: a box up into the sky veils the sky flat)
     return dict(cam=((-1.6, -3.2, 0.9), (0.35, 0.9, 1.5), 26), stand=(0, 0, 0.0), focus=(0, 0, 1.3), rim=dict(light="sun", k=0.6, width=0.005))
 

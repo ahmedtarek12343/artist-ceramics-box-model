@@ -51,7 +51,7 @@ def put_card(s, c, Tset):
     if "fade" in c:
         keys(film.gate(o)[0], "default_value", c["fade"])
     if "mv" in c:
-        for i in (0, 1):
+        for i in range(len(c["mv"](a))):
             keys(o, "location", [(f, at[i] + c["mv"](f)[i]) for f in range(a - 1, b + 2)], index=i)
     return o
 
@@ -261,6 +261,9 @@ def main():
             n0 = a + 26
             for bg in bgs:
                 look.ramp(bg.inputs["Strength"], "default_value", [(a - 1, bg.inputs["Strength"].default_value), (n0, 0.05), (b + 1, 0.05)])
+            for m in bpy.data.materials:
+                if m.node_tree and "air" in m.node_tree.nodes:
+                    look.ramp(m.node_tree.nodes["air"].inputs["Strength"], "default_value", [(a - 1, 1.0), (n0, 0.1), (b + 1, 0.1)])
             for nm, to in (("sun", 0.5), ("key", 30.0), ("fill", 210.0), ("door-lamp", 260.0)):
                 look.ramp(ob[nm].data, "energy", [(a - 1, ob[nm].data.energy), (n0, to), (b + 1, to)])
             rain(s, made, 1100)

@@ -1,4 +1,5 @@
-"""Widen the ups and downs of a finished voice (the owner, December 25, 2026: "voice pitching up and down"): every rise goes higher and
+"""TURNED DOWN by the owner (December 26, 2026: "something wrong with my voice it keeps going sassy"): not to be used on their voice.
+Widen the ups and downs of a finished voice (the owner, December 25, 2026: "voice pitching up and down"): every rise goes higher and
 every fall lower, round each line's own middle, with the formants (whose voice it is) kept and no word changing its length.
 
     python scripts/voice_lift.py <in.wav> <out.wav> <timeline.json> [how much wider, 1.5]"""

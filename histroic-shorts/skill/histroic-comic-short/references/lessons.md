@@ -594,6 +594,8 @@ clip. Like it's some playful music. Like we should make it something more seriou
   (`scripts/tighten.py`, 3 seconds out) and the pitch of each line widened round its own middle by half
   (`scripts/voice_lift.py`, same length, same voice, range 15.0). It is the owner's recording, so they are always told, and the
   recording as it came is kept. A lively recording beats it every time.
+  **Turned down on v3 (December 26, 2026): "there is something wrong with my voice it keeps going sassy". Never do it again: the pauses may
+  be cut, the pitch is left alone.** The effects were "a bit loud" too: `fx_peak=.48` (7 dB under the voice's peak), rain beds 3 dB down.
 - The music is cut so its bars fall on the story: at full strength on frame 0, a build that peaks on the punch, its loudest bar as
   he breaks out of the tank, nothing at all after the glider hits (it stops dead under the blow), and up again into the loop.
   About 17 dB under the voice while someone speaks.

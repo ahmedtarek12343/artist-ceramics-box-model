@@ -117,8 +117,8 @@ def window(s, c, margin=0.07):
     ax = (-math.sin(fa), math.cos(fa), 0.0)  # its own x
     X, Y, near = [], [], 1e9
     for f in list(range(s["a"], s["b"], 2)) + [s["b"] - 1]:
-        mx, my = c["mv"](f) if "mv" in c else (0, 0)
-        o = (x + mx, y + my, z + 0.02)
+        mx, my, mz = (*(c["mv"](f) if "mv" in c else (0, 0)), 0)[:3]
+        o = (x + mx, y + my, z + mz + 0.02)
         p, l, lens, roll = cam_at(s, f)
         r, u, fw = basis(p, l, roll)
         hh = 12 / lens * 1.02
@@ -141,7 +141,7 @@ def window(s, c, margin=0.07):
         s["_w"] = min(s.get("_w", 1e9), lens_w)
     w = s.pop("_w")
     m = margin * max(max(X) - min(X), 0.5) + 0.05
-    x0, x1, y0, y1 = max(-4.9, min(X) - m), min(6.9, max(X) + m), max(-0.35, min(Y) - m), min(10.0, max(Y) + m)
+    x0, x1, y0, y1 = max(-4.9, min(X) - m), min(6.9, max(X) + m), max(-0.35, min(Y) - m), min(12.0, max(Y) + m)
     return None if x1 - x0 < 0.05 or y1 - y0 < 0.05 else ((x0, y0, x1, y1), w)
 
 
@@ -198,6 +198,19 @@ def quit_(f):  # with Peter's head as he walks off (card x -0.99 to -1.9), along
     return H[0] - 0.87 * U + d * math.cos(t), H[1] + d * math.sin(t), 2.35 * U
 
 
+def swing(f):
+    """Noir's way down the street on his web: where the card of the take `noir` is, off the spot he lands on (SpiderTakes.tsx, `noir`,
+    on the same frames: he hangs from one point of his sheet, 5 units up). A pendulum out of the far left, let go at the bottom."""
+    go, rel, land, R, over = noir - 4, noir + 20, noir + 32, 4.4, 1.9  # (the web's length; how far he flies after he lets go)
+    ang = lambda u: math.radians(-60 * math.cos(1.66 * u))
+    v = min(1.0, max(0.0, (f - rel) / (land - rel)))
+    a = ang(min(1.0, max(0.0, (f - go) / (rel - go))))
+    h = R * (math.sin(a) - math.sin(ang(1))) - over * (1 - v) ** 2
+    up = (R * (math.cos(ang(1)) - math.cos(a)) + SW_UP) * (1 - v)
+    return 0.62 * h, -0.78 * h, up
+
+
+SW_UP = -0.15
 HB = RP(H, -0.55, 0.80)  # Ben's head
 PH_ = RP(H, -0.55, 1.62)  # Peter's face over it
 ML = lambda y, xu=MX: (LO[0] + xu * U, LO[1], y)
@@ -216,7 +229,7 @@ SHOTS = [
     dict(n="t3", set="street", a=three + 46, b=W("three", "just"), cards=[off(nman, suit + 34 - (three + 46))], look=SP(SH, 0.5, 2.6), fh=(1.25, 0.85), lens=24, base=0, az=(-16, -6), el=(-8, -3), roll=(8, 3), z=0.15),
     dict(n="t4", set="lab", a=W("three", "just"), b=noir, cards=[off(s99, mig + 14 - W("three", "just"))], look=ML(1.45), fh=(2.2, 1.45), lens=(16, 20), az=(14, 4), el=(-12, -5), roll=(-9, -2), shake=[(W("three", "just") + 23, 0.02)]),
     # ---- Spider-Man Noir comes down into the rain
-    dict(n="n1", set="street", a=noir, b=noir + 32, cards=[dict(take="noir", part="noir", at=RD)], look=(RD[0], RD[1], 3.9), path=lambda f: (RD[0], RD[1], 1.15 + 0.92 * 7.54 * U * (1 - min(1.0, (f - noir + 4) / 36) ** 2)), fh=(3.3, 3.0), lens=18, az=(-8, 0), el=(-16, -8), roll=(6, 0)),
+    dict(n="n1", set="street", a=noir, b=noir + 32, cards=[dict(take="noir", part="noir", at=RD, mv=swing)], look=(RD[0], RD[1], 1.2), path=lambda f: (RD[0] + swing(f)[0] + 0.12 * swing(f)[0], RD[1] + 0.5 * swing(f)[1], 1.15 + 0.62 * swing(f)[2] + 0.3 * smooth((noir + 30 - f) / 14)), fh=(2.6, 3.0), lens=(26, 18), az=(-8, 0), el=(-14, -8), roll=(7, 0)),
     dict(n="n2", set="street", a=noir + 32, b=noir + 58, cards=[dict(take="noir", part="noir", at=RD)], look=(RD[0], RD[1], 0.45), look1=(RD[0], RD[1], 1.5), fh=(1.9, 1.35), lens=18, az=(10, 3), el=(-6, -10), roll=(-5, 0), ease="io", shake=[(noir + 32, 0.03)], burst=[(noir + 32, (RD[0], RD[1] - 0.15, 0.03), "water")]),
     dict(n="n3", set="street", a=noir + 58, b=idol, cards=[dict(take="noir", part="noir", at=RD)], look=(-0.2, 9.0, 2.3), look1=(-0.2, 9.0, 2.0), fh=(7.4, 5.6), lens=22, az=(7, 2), el=(-3, -2), roll=(3, 0)),
     # ---- the bite, the statue, the suit

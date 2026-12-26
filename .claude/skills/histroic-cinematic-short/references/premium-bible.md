@@ -769,3 +769,28 @@ parted on the teeth. What a civilian's face is now (`cast_spider.civilian`, `peo
   own colour (`lip=0.65`).
 - Skin has a warm crease colour and some light through it (`sss`), never one flat tone.
 - Fangs, claws and anything a character gets later in the story are built hidden and shown by the take.
+
+## Raising a set that is already liked (the owner on Spider-Man variants preview v3, December 26, 2026)
+
+"look how perfect the 3D and stuff looks here" with three Shorts of @InsanityInteractions (wRo35xb_0LI, vdqSWMxR4Ww, uZ6Rlm10T18), then:
+"3D look is great btw we could just enhance it more". So the places, their colours, the cards and every camera stay; what the set is
+MADE of gets richer. Methods from those Shorts, never their characters or their designs:
+
+- What their picture has: a real sky with clouds, one hard sun or lamp, far things pale and hazed so only the people and one or two
+  props carry strong colour, surfaces that have been used (cracks, stains, wet patches, panel lines, bolts), and depth: near, middle
+  and far all modelled, with small real machines in the middle.
+- Ours are in `blender/spider/dress.py`: `brick` (every brick its own tone, soot running down, joints set back), `slabs` (paving with
+  joints, cracks, stains and standing water that mirrors the sky), `worn` (paint gone on the edges of flat boards; on anything round
+  give `scuff=0`, or it reads as rust), `towerface` and `towers` (each far building with its own window size, blinds, piers, steps,
+  a tank or a mast on top), `fade` (what is far goes into the air's colour), `photo_sky`, `shop`, `awning`, `cloth`.
+- A window with a room painted on it is the first thing to replace: build the room. Shelves full of things, a lamp that is on, a stand
+  with the best things, dark thin glass in front (pale glass is milk over the whole room).
+- A photographed sky put in as it is took the rooftop's colours away (grey mauve). `photo_sky` borrows only the SHAPES of the clouds from
+  a day sky and paints them in the place's own colours.
+  `lift=2.2` brings the big clouds, which stand high in the photograph, down to where the camera looks.
+- A wet floor mirrors the lamps and the sun as white beans and holes: `specular_factor = 0` on the lamp whose disc is seen, and the sky's
+  sun disc for the camera only. The wide glow of the sky gives the gleam.
+- Far buildings are never the hero's colour: the towers behind the red Spider-Men went from red to violet.
+- When night falls inside a shot the far haze must go down with the light (the `air` node of `fade`, in `cut.py`).
+- EEVEE has no bevel and no pointiness node: worn edges come from the small faces of a bevelled box.
+- Check: the same frame of the old film over the new still, every shot of the film (58 pairs), before anything is filmed.

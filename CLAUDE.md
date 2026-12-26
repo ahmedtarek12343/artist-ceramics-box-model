@@ -398,8 +398,15 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   a second, none over two), each with its own size, lens, angle, tilt and move; the camera turns round in a place so the same wall is not
   behind every shot; all the heroes are seen in the first nine seconds; every blow has a recorded hit with weight and throws something;
   the music is loud at frame 0, drops for the quiet parts and stops dead on the worst blow. The voice's range is measured
-  (`scripts/voice_lift.py` widens a flat one, and the owner is told). This beats "one place, one take" except inside a fight. How: "Cut
+  and told to the owner, never widened (see v3 below). This beats "one place, one take" except inside a fight. How: "Cut
   on the words" in `camera-and-transitions.md`.
+- On Spider-Man variants preview v3 (the owner, December 26, 2026): "pacing story telling and camera moves perfecto", so v3's cut and
+  its cameras are the ones to keep. The rest: "there is something wrong with my voice it keeps going sassy" (it was my widening of its
+  pitch: never bend, widen or re-pitch the owner's voice again; a flat take is said to them, not repaired), "the sfx are a bit loud"
+  (effects peak about 7 dB under the voice's peak, rain 22 dB under it), "when spider noir comes down u can make him like swinging down",
+  "miguel doesnt drink correctly" (the thing is on the lips, the hand goes to the thing), and "3D look is great btw we could just enhance
+  it more" with the @InsanityInteractions Shorts: same places, same colours, same cards, richer sets. How: "Raising a set that is already
+  liked" in `premium-bible.md`, and the last section of `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
