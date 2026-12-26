@@ -186,6 +186,17 @@ What the stills taught:
 - Do not draw cards and film at once while other Blender jobs run: 4 GB of video memory ran out ("Shadow buffer full" in the log,
   then a crash). Frames made after that message are filmed again.
 
+What the filmed frames taught (the stills did not show it):
+- In a close-up the chin ends at 0.70 of the height or higher: the captions sit at 0.745 and must not touch a mouth. Check it on a
+  sheet of every shot's lower half, with the captions on, a third in and two frames before the cut.
+- A camera that goes with somebody who walks is keyed on where his head IS (measured on the drawn card), along the card as it is
+  turned to the camera (`quit_` in the shot list). Two guessed ends let his face slide out of the picture in between.
+- A hit that touches for one frame is not seen: `hold=(frame, 3)` on the shot's cards keeps the contact four frames, and the next
+  shot of the same take runs that much later (`off(card, -3)`), so the one who is hit is seen flying off.
+- A change of suit: the new one comes in solid over the old one, which goes only after. Both half gone shows the wall through him.
+- One background script does the whole chain. A script that waits for a line in another one's log sat still for hours: the line it
+  waited for was not the last one.
+
 ## Checks before anything is shown
 
 - Look at the cut-out on a mid grey and at its normal map: no hole in the mask, no part cut by the box.

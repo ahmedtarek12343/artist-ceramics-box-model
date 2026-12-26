@@ -26,7 +26,8 @@ def job(s, c):
     a, b = s["a"], s["b"] - 1
     k = max(1, (b - a) // 2) if STILL else 1  # (--still: the first frame, the middle and the last)
     n = 2 if STILL else b - a
-    return dict(id=c["id"], win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph))
+    hold = None if STILL or "hold" not in c else (c["hold"][0] - a, c["hold"][1])  # (frame, how many more frames that drawing stays)
+    return dict(id=c["id"], hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph))
 
 if __name__ == "__main__":
     J = []
@@ -50,6 +51,11 @@ if __name__ == "__main__":
         d = f"{ROOT}/{j['id']}"
         subprocess.run([sys.executable, "scripts/card_cut.py", d, "win:" + ",".join(f"{v:.6f}" for v in j["win"])], check=True, capture_output=True)
         if os.path.exists(d + "/meta.json"):
+            if j["hold"]:
+                k, more = j["hold"]
+                for i in range(j["last"], k, -1):  # (from the end: what is read is never yet written over)
+                    for p in ("card", "norm"):
+                        shutil.copyfile(f"{d}/{p}-{max(k, i - more) + 1:04d}.png", f"{d}/{p}-{i + 1:04d}.png")
             json.dump(dict(first=j["first"], step=j["step"]), open(d + "/range.json", "w"))
         for p in ("color", "matte"):
             shutil.rmtree(f"{d}/{p}")

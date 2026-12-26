@@ -192,10 +192,17 @@ def run_x(f):  # where Miguel is on his run to the tank (SpiderTakes.tsx RUN0, R
     t = min(1.0, max(0.0, (f - rs - 2) / 42))
     return MX + (-2.3 - MX) * t * t * (3 - 2 * t)
 
+
+def quit_(f):  # with Peter's head as he walks off (card x -0.99 to -1.9), along the card, which is turned 38 degrees to the camera
+    d, t = -0.93 * U * smooth((f - qt - 6) / 27), math.radians(38)
+    return H[0] - 0.87 * U + d * math.cos(t), H[1] + d * math.sin(t), 2.35 * U
+
+
 HB = RP(H, -0.55, 0.80)  # Ben's head
 PH_ = RP(H, -0.55, 1.62)  # Peter's face over it
 ML = lambda y, xu=MX: (LO[0] + xu * U, LO[1], y)
 
+# (a face in a close-up ends above the captions, which sit at 0.745 of the height: its chin at 0.70 or higher)
 SHOTS = [
     # ---- the hook: a Spider-Man mask going to ash, as big as the screen
     dict(n="h1", set="roof", a=0, b=26, cards=[peter, hben, hash_], look=RP(H, -0.42, 0.98), look1=RP(H, -0.45, 1.12), fh=(1.36, 1.16), lens=24, az=(-9, -1), el=(5, 1), roll=(-8, -3), ease="out"),
@@ -205,7 +212,7 @@ SHOTS = [
     dict(n="h5", set="roof", a=clone + 36, b=three, cards=[off(k, ben + 2 - (clone + 36)) for k in two_men], look=RP(CO, -0.72, 2.62), look1=RP(CO, 0.72, 2.62), fh=(0.95, 0.9), lens=30, az=(12, -12), el=0, roll=(4, -4), ease="io", turn=0),
     # ---- the Scarlet Spider lands on us; then the other two, already moving
     dict(n="t1", set="roof", a=three, b=three + 26, cards=[dict(take="intro", part="scarlet", at=(1.55, 1.5))], look=(1.0, 1.5, 1.5), look1=(1.0, 1.5, 1.0), fh=(3.6, 2.5), lens=16, az=(-14, -6), el=(-14, -8), roll=(8, 2), shake=[(three + 6, 0.03)], burst=[(three + 6, (1.0, 1.35, 0.05), "gravel")]),
-    dict(n="t2", set="roof", a=three + 26, b=three + 46, cards=[dict(take="intro", part="scarlet", at=(1.55, 1.5))], look=(1.0, 1.5, 1.58), fh=(1.0, 0.8), lens=32, az=(9, 4), el=(-4, -2), roll=(-6, -2)),
+    dict(n="t2", set="roof", a=three + 26, b=three + 46, cards=[dict(take="intro", part="scarlet", at=(1.55, 1.5))], look=(1.0, 1.5, 1.5), fh=(1.0, 0.8), lens=32, az=(9, 4), el=(-4, -2), roll=(-6, -2)),
     dict(n="t3", set="street", a=three + 46, b=W("three", "just"), cards=[off(nman, suit + 34 - (three + 46))], look=SP(SH, 0.5, 2.6), fh=(1.25, 0.85), lens=24, base=0, az=(-16, -6), el=(-8, -3), roll=(8, 3), z=0.15),
     dict(n="t4", set="lab", a=W("three", "just"), b=noir, cards=[off(s99, mig + 14 - W("three", "just"))], look=ML(1.45), fh=(2.2, 1.45), lens=(16, 20), az=(14, 4), el=(-12, -5), roll=(-9, -2), shake=[(W("three", "just") + 23, 0.02)]),
     # ---- Spider-Man Noir comes down into the rain
@@ -214,18 +221,19 @@ SHOTS = [
     dict(n="n3", set="street", a=noir + 58, b=idol, cards=[dict(take="noir", part="noir", at=RD)], look=(-0.2, 9.0, 2.3), look1=(-0.2, 9.0, 2.0), fh=(7.4, 5.6), lens=22, az=(7, 2), el=(-3, -2), roll=(3, 0)),
     # ---- the bite, the statue, the suit
     dict(n="i1", set="street", a=idol, b=idol + 19, cards=[off(kid, -6)], look=SP(SH, 0.68, 2.22), fh=(0.95, 0.72), lens=26, base=0, az=(10, 4), el=4, roll=(-7, -2), z=0.15, snap=[(idol + 6, 1.35, 4)], shake=[(idol + 6, 0.02)]),
-    dict(n="i2", set="street", a=idol + 19, b=idol + 39, cards=[off(kid, -8)], look=SP(SH, 0.0, 2.6), fh=(1.35, 0.95), lens=20, base=0, az=(-14, -5), el=(-6, -2), roll=(9, 3), z=0.15),
-    dict(n="i3", set="street", a=idol + 39, b=st, cards=[off(kid, 0)], look=SP(SH, -0.3, 2.15), look1=SP(SH, -0.35, 2.05), fh=(1.45, 1.0), lens=26, base=0, az=(-8, 4), el=(8, 2), roll=(-4, 3), z=0.15),
+    dict(n="i2", set="street", a=idol + 19, b=idol + 39, cards=[off(kid, -8)], look=SP(SH, 0.0, 2.43), fh=(1.35, 0.95), lens=20, base=0, az=(-14, -5), el=(-6, -2), roll=(9, 3), z=0.15),
+    dict(n="i3", set="street", a=idol + 39, b=st, cards=[off(kid, 0)], look=SP(SH, -0.08, 2.15), look1=SP(SH, -0.13, 2.05), fh=(1.7, 1.28), lens=26, base=0, az=(-8, 4), el=(8, 2), roll=(-4, 3), z=0.15),
     dict(n="i4", set="street", a=st, b=suit + 6, cards=[off(kid, 0)], look=SP(SH, -0.3, 0.95), look1=SP(SH, -0.35, 0.4), fh=(1.7, 1.25), lens=16, base=0, az=(16, 9), el=(-3, 4), roll=(6, 2), z=0.15, ease="out", shake=[(st + 12, 0.022)], burst=[(st + 12, SP((SH[0] + 0.1, SH[1]), -0.5, 0.08), "gold")]),
     dict(n="s1", set="street", a=suit + 6, b=suit + 40, cards=[nman], look=SP(SH, 0.5, 0.5), look1=SP(SH, 0.52, 2.62), fh=(1.35, 1.0), lens=22, base=0, az=(-18, -4), el=(-3, -6), roll=(-5, 0), z=0.15, ease="io"),
     dict(n="s2", set="street", a=suit + 40, b=vult - 14, cards=[nman], look=SP(SH, 0.75, 2.25), look1=SP(SH, 0.62, 2.4), fh=(1.4, 1.05), lens=26, base=0, az=(12, 5), el=(3, 0), roll=(6, 2), z=0.15),
     dict(n="s3", set="street", a=vult - 14, b=vult + 4, cards=[nman], look=SP(SH, 0.5, 2.1), fh=(2.7, 2.1), lens=16, base=0, az=(-12, -5), el=(-15, -12), roll=(-7, -3), z=0.15),
     # ---- the Vulture
-    dict(n="v1", set="street", a=vult + 4, b=W("vulture", "after"), cards=[mv], look=SP(VU, 0.95, 2.45), look1=SP(VU, 0.6, 2.45), fh=(1.75, 1.2), lens=18, base=0, az=(16, 8), el=(-9, -6), roll=(8, 4), z=0.15),
-    dict(n="v2", set="street", a=W("vulture", "after"), b=hit - 17, cards=[mv], look=SP(VU, -1.75, 2.3), look1=SP(VU, -1.9, 2.35), fh=(1.3, 0.95), lens=22, base=0, az=(-14, -7), el=(5, 2), roll=(-7, -3), z=0.15),
+    dict(n="v1", set="street", a=vult + 4, b=W("vulture", "after"), cards=[mv], look=SP(VU, 0.9, 2.45), path=lambda f: SP(VU, 0.9 - 0.63 * (f - vult - 4) / 25, 2.45), fh=(1.75, 1.2), lens=18, base=0, az=(16, 8), el=(-9, -6), roll=(8, 4), z=0.15),
+    dict(n="v2", set="street", a=W("vulture", "after"), b=hit - 17, cards=[mv], look=SP(VU, -1.75, 2.16), look1=SP(VU, -1.9, 2.21), fh=(1.3, 0.95), lens=22, base=0, az=(-14, -7), el=(5, 2), roll=(-7, -3), z=0.15),
     dict(n="v3", set="street", a=hit - 17, b=hit, cards=[mv, vno], look=SP(VU, -0.35, 1.9), fh=(3.5, 2.9), lens=18, base=0, az=(6, 2), el=(-7, -5), roll=(5, 0), z=0.15, shake=[(hit - 15, 0.02)], burst=[(hit - 15, SP((VU[0] + 0.15, VU[1]), -0.75, 0.03), "water")]),
-    dict(n="v4", set="street", a=hit, b=hit + 8, cards=[mv, vno], look=SP(VU, 0.42, 2.4), fh=(1.35, 1.15), lens=20, base=0, az=(8, 6), el=(-4, -4), roll=(-9, -7), z=0.15, ease="lin", shake=[(hit, 0.05)], burst=[(hit, SP((VU[0] + 0.12, VU[1]), 0.5, 2.45), "water")]),
-    dict(n="v5", set="street", a=hit + 8, b=mig, cards=[mv, vno], look=SP(VU, 1.6, 2.2), path=[(hit + 8, SP(VU, 1.7, 2.2)), (mig, SP(VU, 0.2, 1.9))], fh=(4.0, 3.1), lens=18, base=0, az=(-6, 0), el=(-8, -6), roll=(-6, 0), z=0.15),
+    # (the fist stays on him four frames: a hit that is over in one frame is not seen; the rest of the take runs that much later)
+    dict(n="v4", set="street", a=hit, b=hit + 8, cards=[dict(mv, hold=(hit, 3)), dict(vno, hold=(hit, 3))], look=SP(VU, 0.42, 2.4), fh=(1.35, 1.15), lens=20, base=0, az=(8, 6), el=(-4, -4), roll=(-9, -7), z=0.15, ease="lin", shake=[(hit, 0.05)], burst=[(hit, SP((VU[0] + 0.12, VU[1]), 0.5, 2.45), "water")]),
+    dict(n="v5", set="street", a=hit + 8, b=mig, cards=[off(mv, -3), off(vno, -3)], look=SP(VU, 1.6, 2.2), path=[(hit + 8, SP(VU, 1.7, 2.2)), (mig, SP(VU, 0.2, 1.9))], fh=(4.0, 3.1), lens=18, base=0, az=(-6, 0), el=(-8, -6), roll=(-6, 0), z=0.15),
     # ---- Spider-Man 2099, and the man he was
     dict(n="m1", set="lab", a=mig, b=mig + 24, cards=[s99], look=ML(1.52, MX + 0.12), look1=ML(1.6, MX + 0.06), fh=(1.5, 1.1), lens=20, az=(-15, -6), el=(-8, -4), roll=(7, 2)),
     dict(n="m2", set="lab", a=mig + 24, b=SCI - 3, cards=[s99], look=ML(1.4), fh=(2.4, 1.9), lens=16, az=(12, 5), el=(-13, -9), roll=(-7, -2), shake=[(mig + 37, 0.025)]),
@@ -246,7 +254,7 @@ SHOTS = [
     dict(n="g4", set="lab", a=W("rigged", "genes"), b=fg, cards=[lboss], look=(TK[0], TK[1], 1.9), fh=(4.2, 3.2), lens=16, az=(18, 8), el=(-11, -10), roll=(-9, -3), turn=0.4, shake=[(rg + 68, 0.02), (rg + 78, 0.03)], red=1, burst=[(rg + 68, (TK[0], TK[1] - 0.9, 3.4), "spark"), (rg + 78, (TK[0], TK[1] - 0.9, 0.7), "spark")]),
     # ---- out of it: fangs and claws
     dict(n="f1", set="lab", a=fg, b=fg + 25, cards=[dict(m2, mv=lambda f: (0, -1.6 * smooth((f - JUMP) / 8)))], look=(TK[0], TK[1] - 0.8, 1.45), look1=(TK[0], TK[1] - 1.6, 0.95), fh=(3.4, 2.4), lens=16, az=(-13, -4), el=(-13, -8), roll=(8, 0), turn=0.4, shake=[(JUMP + 8, 0.035)], burst=[(JUMP + 8, (TK[0], TK[1] - 1.75, 0.04), "steam")]),
-    dict(n="f2", set="lab", a=fg + 25, b=W("fangs", "and", 1), cards=[dict(m2, at=(LO[0], LO[1] - 1.6))], look=(TK[0], TK[1] - 1.6, 1.62), fh=(1.05, 0.72), lens=24, az=(9, 3), el=(-7, -3), roll=(-7, -2), shake=[(fw_ - 5, 0.015)]),
+    dict(n="f2", set="lab", a=fg + 25, b=W("fangs", "and", 1), cards=[dict(m2, at=(LO[0], LO[1] - 1.6))], look=(TK[0], TK[1] - 1.6, 1.53), fh=(1.05, 0.72), lens=24, az=(9, 3), el=(-7, -3), roll=(-7, -2), shake=[(fw_ - 5, 0.015)]),
     dict(n="f3", set="lab", a=W("fangs", "and", 1), b=ben, cards=[dict(m2, at=(LO[0], LO[1] - 1.6))], look=(TK[0], TK[1] - 1.6, 1.52), fh=(1.75, 1.25), lens=16, az=(-12, -4), el=(-9, -4), roll=(6, 0)),
     # ---- the copy
     dict(n="c1", set="roof", a=ben, b=W("ben", "ben") - 8, cards=two_men, look=(CO[0], CO[1], 1.5), look1=RP(CO, 0.0, 2.35), fh=(2.8, 1.75), lens=(20, 24), az=(-18, -2), el=(-6, 0), roll=(-5, 3), ease="io", shake=[(ben + 31, 0.012)]),
@@ -256,9 +264,9 @@ SHOTS = [
     # ---- the test, and the suit
     dict(n="x1", set="roof", a=tst, b=W("test", "test"), cards=[fpeter, off(fscar, 0), fpaper], look=RP(H, -0.45, 1.95), look1=RP(H, -0.2, 2.05), fh=(3.6, 2.9), lens=20, az=(12, 4), el=(-6, -4), roll=(-5, 0)),
     dict(n="x2", set="roof", a=W("test", "test"), b=W("test", "he"), cards=[off(fpeter, -4), off(fscar, -4), off(fpaper, -4)], look=RP(H, 0.3, 2.12), fh=(0.95, 0.72), lens=30, az=(-7, 2), el=(6, 2), roll=(6, 1)),
-    dict(n="x3", set="roof", a=W("test", "he"), b=qt, cards=[fscar], look=RP(H, 0.8, 2.62), fh=(1.25, 0.85), lens=22, az=(-46, -36), el=(-7, -4), roll=(-6, -1), snap=[(REAL + 1, 1.22, 4)]),
-    dict(n="q1", set="roof", a=qt, b=W("quit", "and"), cards=[fpeter, fscar], look=RP(H, -1.35, 2.35), look1=RP(H, -1.9, 2.35), fh=(1.5, 1.35), lens=22, az=(42, 34), el=(-6, -3), roll=(5, 0)),
-    dict(n="q2", set="roof", a=W("quit", "and"), b=DZ + 16, cards=[dict(fscar, fade=[(DZ - 4, 1), (DZ + 4, 0)]), dict(fben, fade=[(DZ - 4, 0), (DZ + 4, 1)])], look=RP(H, 0.8, 1.95), look1=RP(H, 0.8, 2.2), fh=(1.75, 1.3), lens=22, az=(-15, -5), el=(8, 1), roll=(-5, 0)),
+    dict(n="x3", set="roof", a=W("test", "he"), b=qt, cards=[fscar], look=RP(H, 0.8, 2.47), fh=(1.25, 0.85), lens=22, az=(-46, -36), el=(-7, -4), roll=(-6, -1), snap=[(REAL + 1, 1.22, 4)]),
+    dict(n="q1", set="roof", a=qt, b=W("quit", "and"), cards=[fpeter, fscar], look=RP(H, -0.87, 2.35), path=quit_, fh=(1.5, 1.35), lens=22, az=(42, 34), el=(-6, -3), roll=(5, 0)),
+    dict(n="q2", set="roof", a=W("quit", "and"), b=DZ + 16, cards=[dict(fscar, fade=[(DZ + 2, 1), (DZ + 8, 0)]), dict(fben, at=(H[0], -0.035), fade=[(DZ - 4, 0), (DZ + 4, 1)])], look=RP(H, 0.8, 1.95), look1=RP(H, 0.8, 2.2), fh=(1.75, 1.3), lens=22, az=(-15, -5), el=(8, 1), roll=(-5, 0)),
     dict(n="q3", set="roof", a=DZ + 16, b=gl, cards=[fben], look=RP(H, 0.8, 2.0), fh=(2.9, 2.2), lens=16, az=(42, 30), el=(-17, -12), roll=(7, 1)),
     # ---- the glider
     dict(n="l1", set="roof", a=gl, b=gl + 24, cards=[gob], look=RP(H, 4.6, 4.0), path=[(gl - 1, RP(H, 4.95, 5.2)), (gl + 24, RP(H, 3.35, 4.9))], fh=(2.7, 2.2), lens=18, az=(-10, 2), el=(-9, -4), roll=(-16, -8)),
