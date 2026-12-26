@@ -27,7 +27,7 @@ Torch and Captain Marvel charge it; it splits the mountain. Marvel Super Heroes 
 Six characters, most of them new cards: the dearest of the three.
 
 ## 3. Cheating Thor's hammer
-Title: The Only Way Anyone Cheated Thor's Hammer
+Title: How the Red Hulk Cheated Thor's Hammer
 Hook: "Doctor Doom beat the whole Fantastic Four to get to Thor's hammer, and then he couldn't pick it up."
 Oklahoma, a crater; the army, then Doom, all fail. Then the Red Hulk never picks it up at all: Thor is still holding it when he jumps with it into
 space and hits him with it. Fantastic Four #536 and #537 (2006), Hulk #5 (2008).
