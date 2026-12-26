@@ -415,6 +415,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   loser out cold; a cut never falls on a blow). How: "A fight is seen to its end" in `camera-and-transitions.md`, and the end of `lessons.md`.
   Mid-work, on a test still: "he isphasing through it be careful" (Noir came down through the awning). So cards are checked against the set on
   every frame before any picture is sent (`cut.py --clash`, "Checks before anything is shown" in `histroic-cards-in-3d`).
+- The next Short's direction (the owner, December 26, 2026, with three building Shorts: a digger, a dam, a dry dock): "I like the 3d a lot ...
+  merge that and make character actual interact with 3D things and have the video be engaging so people stay". So: one big thing, one job, and
+  every fix breaks until the last one holds; the hero does the job with his own hands on real models that move, bend and break when he touches
+  them. How: "Built in front of you" in `premium-bible.md`; the ideas are in `script/next-short-ideas.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

@@ -795,3 +795,27 @@ MADE of gets richer. Methods from those Shorts, never their characters or their 
 - When night falls inside a shot the far haze must go down with the light (the `air` node of `fade`, in `cut.py`).
 - EEVEE has no bevel and no pointiness node: worn edges come from the small faces of a bevelled box.
 - Check: the same frame of the old film over the new still, every shot of the film (58 pairs), before anything is filmed.
+
+## Built in front of you: three more references (the owner, December 26, 2026)
+
+"I like the 3d a lot ... in these videos as well and as well as the ones I sent u before ... merge that and make character actual interact with
+3D things and have the video be engaging so people stay". The three: -PO7V-VpNV8 (a digger that has to cross a highway, 60 s), Op2HxwxmfvA (a
+river stopped with three rocks, 66 s), 2nU7GyV7rhU (a hole that becomes a dry dock, 70 s). Looked at one frame a second, not measured. Methods
+only, never their designs.
+
+- **One big thing, one job, and every fix breaks.** Rocks stop the river, it runs through the gaps, clay fills them, it runs over the top, the
+  wall is washed out, a stone wall, it cracks at the foot. The viewer stays to see whether THIS one holds. Nothing is told that is not seen
+  happening to the thing.
+- The first frame is already the job (a rock in the air over the river; the digger over the road). The question is asked by five seconds.
+- The world CHANGES on the word: water comes in, a wall goes up a course at a time, the ground is cut open to show what is under it, day goes to
+  night with the camera held. Two of the three stay in one place for the whole film and only that place grows.
+- Picture: open daylight and a deep blue sky with big clouds in two of them, one huge object with fine detail against plain ground, a tiny
+  person or a car beside it for the size, water with foam and a see-through side, wet ground that mirrors lamps, a cutaway wall of earth.
+- Not one of them has a character with a face doing the job. That is our place: the hero does it with his hands.
+
+**A card that works on the set** (planned, not built yet; test it in one six-second shot before a film leans on it):
+- The hand is in two pieces, the palm behind the thing and the fingers in front of it, and the thing between them is a real model that is
+  parented to the hand's place frame by frame, so it moves only when he moves it.
+- What he touches answers at once: it bends, dents, tips, cracks, throws snow or dust, and his shadow and its shadow meet.
+- Weight is acted before it is seen: feet slide, the back bends, the thing does NOT move, then the tool gives way.
+- `cut.py --clash` runs on the thing in his hands as well as on the set.
