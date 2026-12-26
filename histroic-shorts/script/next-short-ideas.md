@@ -1,9 +1,23 @@
-# The next Short: three ideas (December 26, 2026), not picked yet
+# The next Short: four ideas (December 26, 2026), not picked yet
 
 The owner: "make character actual interact with 3D things and have the video be engaging so people stay we can plan next one bro I want a great
-hook and an idea worth staying". Shape for all three: one thing, one job, every fix breaks ("Built in front of you" in `premium-bible.md`).
+hook and an idea worth staying". Shape for all of them: one thing, one job, every fix breaks ("Built in front of you" in `premium-bible.md`).
 
-## 1. Superman's house key (our pick)
+## 0. Five heroes under one mountain (our pick since the comment count, same day: "What gets comments" in `lessons.md`)
+Title: Superman, Thor or Hulk: Who Drops the Mountain First?
+Hook: "Drop a mountain on these five heroes, and Captain America's the first one to go."
+A fight, a ranking and a what-if in one ("drop a mountain on" says it is a what-if), one place, one real object everybody has his hands on.
+Whoever lets go puts more of it on the rest, so the rock comes lower each time. Everyone who lets go is safe in the gap behind the others.
+1. Captain America: the shield wedged under the rock buys a few seconds. He's a man.
+2. Spider-Man: he has got out from under tons of machinery before (Amazing Spider-Man #33). He webs the cracks shut. It isn't enough.
+3. Thor: he could break it with the hammer, but he'd have to let go to swing it.
+4. Superman and the Hulk. Superman runs on sunlight, and there is no sun under a mountain, so he has only what he came in with.
+5. The Hulk gets stronger as he gets angrier, and he has really held one: a hundred and fifty billion tons (Secret Wars #4, 1984).
+Our view at the end: Superman lets go before the Hulk does, and it isn't because he's weaker.
+Left out on purpose: Sentry. To check at the script: the wording of each feat; Superman running down without the sun is sourced (his body stores it).
+Cards: all five exist; Captain America, Thor, Superman and the Hulk need the rich drawing and a sheet. One set.
+
+## 1. Superman's house key (a story: likes and maybe views, few comments)
 Title: Why Superman Leaves His House Key Under the Doormat
 Hook: "Superman leaves his house key under the doormat, and you could show up with a truck and still not get it."
 (Not "nobody's ever stolen it": no source says that. The hook does not say why; the weight comes in beat 4.)

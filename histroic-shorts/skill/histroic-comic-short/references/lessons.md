@@ -625,3 +625,30 @@ good. The camera moves are good. Okay, I like that style. We should keep it like
 - The picture gave it away too early as well: he was dust after one second and Peter knelt alone for three. Now the going is slow and the
   break falls ON the word "dust". The biggest thing in a hook happens on its biggest word, and the next person drops in right after it.
 - Checked in a sentence: what does the viewer want to know after three seconds? If the answer is "nothing", the hook is finished, not open.
+
+## What gets comments (public pages, read December 26, 2026)
+
+The owner: "I wanna trigger comments and people to make them stay what works is rankings fights and stuff ... I need comments and engagements
+and views". Counted from the public pages: 15 of ours and 24 superhero Shorts from the last month that YouTube search put in front of us. Small
+groups, one day, and search favours what already works: a direction, not proof. Views count every start.
+
+| kind | Shorts | middle views | comments per 1,000 views, middle (best) |
+|---|---|---|---|
+| fights, "who wins" | 5 | 67K | 1.5 (5.3) |
+| rankings | 5 | 44K | 0.7 (4.0) |
+| comic stories told | 3 | 9K | 0.5 (0.8) |
+| what-ifs | 7 | 718K | 0.4 (0.6) |
+| Thor's hammer | 4 | 43K | 0.3 (0.4) |
+| ours, all | 15 | 28K | 0.4 (2.7) |
+
+- What-ifs bring VIEWS (and the most likes, about 3%), fights and "strongest" rankings bring COMMENTS. Nobody in the sample does both at once.
+- Ours: "Nobody Could Stop Doctor Doom" 2.7 per 1,000, Sentry vs Superman 1.7, the witches 0.8, Flash vs Superman 0.7; the paper bag 3 comments on
+  111K views, Hal 3 on 15K. A nice story gets a like; a claim about who is stronger gets an argument.
+- The Doom Short asks nobody for anything and has our best rate. People answered the claim by themselves with names (Rune King Thor, Hawkeye, the
+  Scarlet Witch). So the owner's rule stands: no asking. The claim is the bait.
+- The ranking with 2,866 comments on 722K says in its first ten seconds that Captain America "doesn't even make the top five", then never says who
+  is first. The fight with 451 on 85K leaves people out, and the longest thread (52 replies) is one person adding the missing names. So: a favourite
+  is put low, early and flatly; somebody people love is not there; the order is one a fan would change. Never a wrong fact planted to be corrected.
+- Both of those are film clips with captions, no craft at all: the argument did it. With our picture on top there is nobody to compare to.
+- Under Sentry vs Superman the long threads (16, 8 and 6 replies) are two fans going at each other over a REASON ("one sun against a million"). Give each
+  side one reason that can be repeated.

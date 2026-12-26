@@ -419,6 +419,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   merge that and make character actual interact with 3D things and have the video be engaging so people stay". So: one big thing, one job, and
   every fix breaks until the last one holds; the hero does the job with his own hands on real models that move, bend and break when he touches
   them. How: "Built in front of you" in `premium-bible.md`; the ideas are in `script/next-short-ideas.md`.
+  Same day: "I wanna trigger comments and people to make them stay what works is rankings fights". So: a claim about who is stronger or lasts
+  longer, with a favourite put low early and one reason a fan can repeat for each side. The claim is the bait: still never ask for comments.
+  The count behind it: "What gets comments" in `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
