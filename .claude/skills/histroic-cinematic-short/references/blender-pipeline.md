@@ -283,6 +283,15 @@ frames with the jobs in chunks of 120 frames. `open=START|END` sets where the sh
 just before someone changes place inside a whip takes `open=END`, the frame after it `open=START`, so the blur never
 shows him in both places at once (`out/pompeii/full/render.sh` did this for the four night jumps).
 
+Spider-Man variants (December 27, 2026): cards drawn at `--w 1080`, then 100%, 32 samples, 4 blur steps: 11 s a frame
+with the card to itself, 25 to 60 s while other chats render, 19 hours for 1,474 frames. On the lab's gas shot Blender
+died three times on the same frame (`VK_ERROR_DEVICE_LOST`): another film held 2.7 of the card's 4 GB. It is the
+sharing, not the shot: with the card nearly empty the same frames went through. After the card is lost Blender goes on
+SAVING: one copy of the frame before, then black frames, then it dies. So a render that says it is done is checked
+frame by frame (all there, none black, none equal to the one before), and the full render is run with
+`bash scripts/full_render.sh <cut script> <root> <frames> <sets>`, which waits for room, throws those frames away and
+goes on at the first missing one. Ask the owner to let one film render at a time: it is faster for all of them.
+
 ## The Hal Jordan Short (started December 17, 2026)
 
 The owner picked the Hal Jordan story ("Emerald Twilight") and asked for a test with a stand-in voice
