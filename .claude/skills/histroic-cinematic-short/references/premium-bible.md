@@ -841,3 +841,9 @@ only, never their designs.
 - Whatever bounces, bounces ON something you can name: the shield rings on the rock's lip, an iron tub, the floor.
 - A weight on a man is a lunge that gets deeper: the feet go apart as he sinks, the front foot flat, the back knee down at the end
   (`under` in `MountainTakes.tsx`). Two knees folded the same way are broken legs.
+- **Lightning is three things**: a core a finger wide, a blue glow that is nothing at its edge (added to what is behind it, `bolt_glow`), and short
+  side branches. One tube with a strong lamp colour burns to a flat white worm.
+- **A small lamp that hangs in the picture casts no shadow** (`use_shadow` False): its own cage shut its light in and left the tunnel black, and seven
+  of them made a frame take 14 seconds instead of 4. Shadows belong to the key, the day and the floor's bounce.
+- A wall far behind is a fine smooth grid (6 cm). On 15 cm squares with hard edges every square shows, like a broken video.
+- When filming slows down, time one shot with each lamp's shadow off before guessing. The rest is usually another chat's render on the same card.

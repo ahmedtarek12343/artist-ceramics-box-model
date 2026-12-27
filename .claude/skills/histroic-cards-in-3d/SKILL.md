@@ -214,6 +214,13 @@ What the filmed frames taught (the stills did not show it):
   whom, where and on which frames (15 seconds for four shots; `haze` is air, ignore it). It must say `total: 0 frames`. Things that fly
   (crates) stay behind the plane, or cross it where nobody is.
 
+- **Hands under a thing are measured, not judged** (the mountain, December 27, 2026). The height of the topmost painted pixel of a card
+  against the underside of the rock, every sixth frame, prints how far a hand is inside it: a flat hand's middle is 0.115 of a unit under
+  its back, the Hulk's 0.19. A man's hair counts too: a head that touches the rock is as wrong as a hand in it.
+- **The ground where anybody stands, kneels, walks or dives is empty** of loose ore, and a rail or a sleeper runs beside the feet, never under
+  them: small stones are the commonest hit of the whole check, and nobody sees them until a boot has a corner of rock in it.
+- What is left after the fixes and may stay: grass round a boot, and one or two points on a single frame of a jolt.
+
 ## What is not built
 
 - A card seen from behind or in profile inside Blender uses the card's own side and back drawings; none has been stood
@@ -221,3 +228,8 @@ What the filmed frames taught (the stills did not show it):
 - Light does not wrap from one card onto another, and a card's shadow is the flat shape's shadow.
 - A camera that travels far round a card shows it is flat: keep the camera's swing about a card under about 30 degrees,
   or cut the take into two drawn from two turns.
+- A shot with the lamps out is opened up in the grade, not in Blender (`LIFT` in `scripts/spider_cut_comp.py`, for every shot marked `dim`): filmed at night it
+  looked right alone and sank into the black next to the lit ones. The dark still falls on the word, and the eyes "get used to it" over half a second.
+- Every close-up is looked at with its caption on before the whole set is filmed: the chin ends above 0.70 of the height at the END of the push-in, not at the start.
+- `scripts/still_check.py` on the finished preview finds the shot where two people only hold still. The cure is something that happens to one of them (the rock slips and
+  he catches it, the other one grins), never a faster camera.

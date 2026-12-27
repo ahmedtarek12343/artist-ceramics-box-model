@@ -9,7 +9,7 @@ import { Actor, bump, faces, handAt, key, Part, poseKey, PP } from "./SpiderTake
 // The card takes of the mountain Short. blender/mountain/mshots.py says where the rock is on every frame (M.zl, M.zr: its underside in card
 // units) and when each beat falls (M.b, from the recording's words): a hand that is on the rock is put there on every frame.
 const b = M.b;
-const PALM = 0.085; // the middle of a flat hand is this far under the rock
+const PALM = 0.115; // the middle of a flat hand is this far under the rock (measured on the drawn cards: the back of it just touches)
 const FLAT = { c: 0.05, s: 0.35, t: 0.7 };
 const FIST = { c: 1, s: 0, t: 0 };
 const OPEN = { c: 0.1, s: 0.7, t: 0.8 };
@@ -23,12 +23,13 @@ const wrist = (who: HeroWho) => {
 /** The mouth of somebody who shouts while he works (nobody recorded it): open on some syllables, shut on others. */
 const yell = (F: number, a: number, z: number) => (F < a || F > z ? 0 : 0.35 + 0.65 * Math.abs(Math.sin((F - a) * 0.52)) ** 0.7);
 
-type Lift = { who: HeroWho; turn?: number; lean?: number; head?: number; headTurn?: number; spread?: number; least?: number; top?: number; feet?: Pt; hands?: "both" | "L" | "none" };
+type Lift = { who: HeroWho; turn?: number; lean?: number; head?: number; headTurn?: number; spread?: number; palm?: number; least?: number; top?: number; feet?: Pt; hands?: "both" | "L" | "none" };
 /** Under the rock: his hands flat on it, his knees as deep as it presses him (never his head through it), his arms nearly straight. */
 const under = (o: Lift, Z: number): PP => {
   const J = heroJoints(o.who, {});
   const L = wrist(o.who);
-  const drop = Math.max(o.least ?? 0.02, J.armR.sh[1] + 0.93 * L + PALM - Z, J.head(0, o.top ?? 0.62)[1] + 0.05 - Z);
+  const palm = o.palm ?? PALM;
+  const drop = Math.max(o.least ?? 0.02, J.armR.sh[1] + 0.93 * L + palm - Z, J.head(0, o.top ?? 0.62)[1] + 0.12 - Z);
   // (the deeper, the further apart his feet: braced, then a lunge, then down on the back knee; two knees never fold the same way)
   const t = Math.max(0, Math.min(1, (drop / J.h - 0.08) / 0.4));
   const wide = (x: number, to: number) => x + (to - x) * t * (2 - t);
@@ -37,7 +38,7 @@ const under = (o: Lift, Z: number): PP => {
     if (o.hands === "none" || (o.hands === "L" && k === "armR")) continue;
     const sh = shoulder(o.who, pose, k);
     const x = (o.spread ?? 0.34) * L * sd;
-    const up = Math.min(Z - PALM - sh[1], 1.08 * L); // (before it lands: as high as he can reach)
+    const up = Math.min(Z - palm - sh[1], 1.08 * L); // (before it lands: as high as he can reach)
     const d = Math.hypot(x, up);
     const a = armAt(o.who, pose, k, [sh[0] + x, sh[1] + up], 0.22, sd * 0.9);
     const K = Math.max(1, d / (0.995 * L)); // (a hair longer than drawn when it is a stretch)
@@ -50,7 +51,7 @@ const under = (o: Lift, Z: number): PP => {
 const part = (who: HeroWho, from: PP, to: PP, t: number): PP => (t <= 0 ? from : t >= 1 ? to : poseKey(who, t * 1000, [[0, from], [1000, to, "lin"]]));
 
 const WHO: Record<string, Lift & { face: 1 | -1; k: number }> = {
-  hulk: { who: "hulk2", face: 1, turn: 10, spread: 0.44, least: 0.22, feet: [0.26, -0.26], k: 1 },
+  hulk: { who: "hulk2", face: 1, turn: 10, spread: 0.44, palm: 0.19, least: 0.22, feet: [0.26, -0.26], k: 1 },
   thor: { who: "thor2", face: 1, turn: 22, top: 0.66, k: 2 },
   super: { who: "super2", face: -1, turn: 22, k: 3 },
   cap: { who: "cap2", face: 1, turn: 18, spread: 0.3, k: 4 },
@@ -72,7 +73,7 @@ const LOOKS: Record<string, Track> = {
   ],
   super: [
     [0, { mood: "angry", expr: "grit", gaze: [0, 1.6], brow: -0.2 }], [b.post + 5, { ...STR, gaze: [0.6, 0.6] }], [b.slip + 4, { mood: "wide", gaze: [1.4, -0.6], brow: 0.9 }], [b.shoots + 6, { mood: "wide", expr: "ooh", gaze: [0.6, -0.8], brow: 1 }], [b.share + 3, { mood: "sad", expr: "pain", gaze: [0, 0.8], brow: 0.4 }], [b.share + 22, { mood: "angry", expr: "suspicious", gaze: [1.5, -0.5], brow: -0.4 }], [b.tons, { mood: "neutral", expr: "grit", gaze: [0.9, -0.2], brow: 0.3 }],
-    [b.hangs, { mood: "wide", gaze: [1.2, 1], brow: 0.8 }], [b.snap, { mood: "wide", expr: "shout", gaze: [0, 1.4], brow: 0.6, talk: 0.8 }], [b.snap + 18, { ...STR, gaze: [0.4, 0] }], [b.reach + 8, { mood: "wide", expr: "shout", gaze: [1.6, 0], brow: 0.8, talk: 0.9 }], [b.back + 9, { mood: "angry", expr: "suspicious", gaze: [1.6, 0], brow: -0.8 }], [b.go + 3, { mood: "wide", expr: "scared", gaze: [1.6, 0], brow: 1 }], [b.step + 5, { mood: "sad", expr: "pain", gaze: [1, 0.4], brow: 0.4 }], [b.hit + 3, { mood: "wide", expr: "ooh", gaze: [1, 1.5], brow: 1 }],
+    [b.hangs, { mood: "wide", gaze: [1.2, 1], brow: 0.8 }], [b.snap, { mood: "wide", expr: "shout", gaze: [0, 1.4], brow: 0.6, talk: 0.8 }], [b.snap + 18, { ...STR, gaze: [0.4, 0] }], [b.reach + 8, { mood: "wide", expr: "shout", gaze: [1.6, 0], brow: 0.8, talk: 0.9 }], [b.back + 9, { mood: "angry", expr: "suspicious", gaze: [1.6, 0], brow: -0.8 }], [b.back + 21, { mood: "wide", expr: "ooh", gaze: [1.5, -1.4], brow: 0.8 }], [b.back + 33, { mood: "sad", expr: "grit", gaze: [0.6, 1.4], brow: 0.5 }], [b.go + 3, { mood: "wide", expr: "scared", gaze: [1.6, 0], brow: 1 }], [b.step + 5, { mood: "sad", expr: "pain", gaze: [1, 0.4], brow: 0.4 }], [b.hit + 3, { mood: "wide", expr: "ooh", gaze: [1, 1.5], brow: 1 }],
   ],
   cap: [[0, { mood: "wide", expr: "shout", gaze: [0, 1.6], brow: 0.6 }], [b.post + 5, { mood: "angry", expr: "grit", gaze: [0.6, 0.6], brow: -0.5 }], [b.slip - 11, { mood: "sad", expr: "pain", gaze: [0, 1.4], brow: 0.7 }], [b.slip + 3, { mood: "wide", expr: "shout", gaze: [0.4, 1], brow: 0.9 }], [b.slip + 17, { mood: "sad", expr: "scared", gaze: [0.8, 1.5], brow: 0.9, talk: 0.4 }]],
   spidey: [[0, { mood: "wide" }], [b.post + 5, { mood: "angry" }], [b.slip + 4, { mood: "wide" }], [b.share + 10, { mood: "sad" }], [b.tons + 10, { mood: "angry" }], [b.stretch + 6, { mood: "sad" }], [b.stretch + 28, { mood: "wide" }], [b.snap + 16, { mood: "sad" }], [b.reach + 8, { mood: "wide" }], [b.back + 8, { mood: "angry" }], [b.go + 4, { mood: "wide" }]],
@@ -103,14 +104,14 @@ const hold = (F: number): Part[] =>
     }
     if (id === "thor" && F >= b.thor && F < b.step) {
       // one hand wants the hammer; the rock comes down; it goes back up. And then he lets go with both
-      const look = key(F, [[b.thor + 6, 0], [b.thor + 16, 1], [b.back, 1], [b.back + 8, 0]]);
+      const look = key(F, [[b.thor + 6, 0], [b.thor + 16, 1], [b.back, 1], [b.back + 8, 0], [b.back + 17, 0], [b.back + 23, 1], [b.back + 32, 1], [b.back + 39, 0]]);
       o = { ...o, head: (o.head ?? 0) + 7 * look, headTurn: (o.headTurn ?? 0) + 22 * look };
       const both = under(o, Z);
       const low = { ...handAt("thor2", { ...both, lean: (o.lean ?? 0) + 9 }, "armR", [0.36, -0.74]), handR: 20, fingR: F < b.reach + 9 ? OPEN : { c: 0.7, s: 0.1, t: 0.4 } };
       pose = part("thor2", both, low, key(F, [[b.reach, 0], [b.reach + 11, 1], [b.back - 5, 1], [b.back + 3, 0, "snap"]]));
       if (F >= b.go) {
         const drop = { ...handAt("thor2", handAt("thor2", { turn: 32, headTurn: 6, lean: 17, head: -6, ...squat(0.42, 0.3, -0.3), fingR: FIST, fingL: FIST }, "armR", [0.3, -0.7]), "armL", [-0.44, -0.5]) };
-        const run = { ...handAt("thor2", handAt("thor2", { turn: 34, headTurn: 0, lean: 21, head: -8, legR: [52, -8], legL: [-24, -52], fingR: FIST, fingL: FIST }, "armR", [0.34, -0.66]), "armL", [-0.5, -0.38]) };
+        const run = { ...handAt("thor2", handAt("thor2", { turn: 34, headTurn: 0, lean: 30, head: -14, legR: [52, -8], legL: [-24, -52], fingR: FIST, fingL: FIST }, "armR", [0.34, -0.66]), "armL", [-0.5, -0.38]) };
         pose = poseKey("thor2", F, [[b.go, both], [b.go + 7, drop], [b.step, run]]);
       }
     }
@@ -167,7 +168,7 @@ const captain = (F: number): Part[] => {
   const kneel: PP = { turn: 6, headTurn: -16, lean: -6, head: 4, legR: [58, -40], legL: [-34, -50], fingL: FIST, fingR: FIST };
   const k0 = handAt(who, handAt(who, kneel, "armL", [-0.3, -0.62]), "armR", [0.4, -0.5]);
   const wind = handAt(who, handAt(who, { turn: 10, headTurn: -18, lean: 9, head: 2, ...squat(0.34, 0.26, -0.3), fingL: FIST, fingR: FIST }, "armL", [-0.12, -0.7]), "armR", [0.5, -0.3]);
-  const ram = handAt(who, handAt(who, { turn: -10, headTurn: -14, lean: -13, head: -4, legR: [26, 8], legL: [-30, -4], fingL: FIST, fingR: FIST }, "armL", [-0.68, 0.4]), "armR", [0.52, -0.24]);
+  const ram = handAt(who, handAt(who, { turn: -10, headTurn: -14, lean: -13, head: -4, legR: [26, 8], legL: [-30, -4], fingL: FIST, fingR: FIST }, "armL", [-0.68, 0.2]), "armR", [0.52, -0.24]);
   const stand: PP = { turn: 8, headTurn: -14, lean: -3, head: -2, legR: [12, 2], legL: [-12, -2], fingL: OPEN, fingR: OPEN };
   // two hands dusted off each other, out in front of his belt
   const clap = Math.abs(Math.sin((F - b.wedge - 12) * 0.5));
@@ -228,7 +229,7 @@ const half = (F: number): Part[] => {
   const gr = key(F, [[b.grow, 0], [b.grow + 8, 1, "out"]]);
   const load = key(F, [[b.grow - 9, 0], [b.grow, 1]]) - gr;
   const jl = bump(F, b.l1 + 1, 2, 12);
-  const jr = bump(F, b.r1 + 1, 2, 12);
+  const jr = bump(F, b.r1 + 1, 2, 12) + 0.9 * bump(F, b.think + 19, 2, 10); // (it lands on him; and near the end it slips)
   const calm = F >= b.think ? 1 : 0; // (at the end he hardly shakes)
   const push = 0.5 + 0.5 * Math.sin(F * 0.17);
   const K = 1 + 0.12 * (F < b.grow ? 0 : gr); // the angrier, the bigger
@@ -253,11 +254,11 @@ const half = (F: number): Part[] => {
   return [
     { id: "hulk", el: <group scale={[K, K, 1]}><Actor who="hulk2" F={F} x={0} pose={hulk} sq={0.05 * load + 0.04 * jl} {...faces(F, [
       [0, { mood: "wide", expr: "grit", gaze: [0, 1.5], brow: 0.5 }], [b.l1 + 2, { mood: "angry", expr: "shout", gaze: [0, 0.8], brow: -1, talk: 1 }], [b.l1 + 19, { mood: "angry", expr: "grin", gaze: [0, 0.2], brow: -0.4 }], [b.dark, { ...STR, gaze: [1, 0.2] }], [b.poke + 4, { mood: "wide", gaze: [0.8, -0.4], brow: 0.6 }], [b.poke + 10, { mood: "angry", expr: "grit", gaze: [1.3, -0.6], brow: -1 }],
-      [b.grow, { mood: "angry", expr: "shout", gaze: [0.6, 0.4], brow: -1, talk: 1 }], [b.grow + 27, { mood: "angry", expr: "grit", gaze: [0.8, -0.8], brow: -1 }], [b.think, { mood: "angry", expr: "suspicious", gaze: [1.5, 0], brow: -0.2 }], [b.drop + 3, { mood: "wide", gaze: [1.6, -0.6], brow: 0.8 }], [b.floor + 14, { mood: "smirk", expr: "grin", gaze: [1.4, -0.8], brow: 0.3 }],
+      [b.grow, { mood: "angry", expr: "shout", gaze: [0.6, 0.4], brow: -1, talk: 1 }], [b.grow + 27, { mood: "angry", expr: "grit", gaze: [0.8, -0.8], brow: -1 }], [b.think, { mood: "angry", expr: "suspicious", gaze: [1.5, 0], brow: -0.2 }], [b.think + 21, { mood: "smirk", expr: "grin", gaze: [1.5, -0.3], brow: 0.4 }], [b.drop + 3, { mood: "wide", gaze: [1.6, -0.6], brow: 0.8 }], [b.floor + 14, { mood: "smirk", expr: "grin", gaze: [1.4, -0.8], brow: 0.3 }],
     ])} /></group> },
     { id: "super", el: <Actor who="super2" F={F} x={0} face={-1} rot={rot} pose={sup} wind={key(F, [[b.r1 - 8, 0.4], [b.r1, 1], [b.r1 + 16, 0.12], [b.drop, 0.1], [b.drop + 9, 1], [b.drop + 26, 0.15]])} sq={0.05 * jr + 0.06 * bump(F, b.drop + 17, 3, 8)} {...faces(F, [
       [0, { mood: "wide", expr: "grit", gaze: [0, 1.6], brow: 0.5 }], [b.r1 + 2, { mood: "angry", expr: "shout", gaze: [0, 1], brow: -0.8, talk: 1 }], [b.r1 + 18, { ...STR, gaze: [0, 0.4] }], [b.dark + 8, { mood: "sad", expr: "pain", gaze: [0, 1.5], brow: 0.5 }], [b.sun + 8, { mood: "wide", gaze: [-1.2, 1.2], brow: 0.8 }], [b.out + 2, { mood: "sad", expr: "scared", gaze: [0.8, 0.8], brow: 0.9 }], [b.out + 15, { mood: "sad", expr: "pain", gaze: [0, 0.4], brow: 0.5 }],
-      [b.think + 10, { mood: "sad", expr: "grit", gaze: [1.4, 0], brow: 0.6 }], [b.drop, { mood: "wide", expr: "scared", gaze: [0, 1.6], brow: 1 }], [b.drop + 19, { mood: "sad", expr: "pain", gaze: [0, -1], brow: 0.5 }], [b.end - 12, { mood: "sad", gaze: [1.2, 0.9], brow: 0.6 }], [b.end + 6, { mood: "neutral", gaze: [0, -1], brow: 0 }], [b.sky - 11, { mood: "smirk", expr: "grin", gaze: [0, 0.6], brow: 0.5 }],
+      [b.think + 10, { mood: "sad", expr: "grit", gaze: [1.4, 0], brow: 0.6 }], [b.think + 18, { mood: "wide", expr: "shout", gaze: [0, 1.6], brow: 1, talk: 1 }], [b.think + 27, { mood: "sad", expr: "pain", gaze: [0, 1.4], brow: 0.8 }], [b.drop, { mood: "wide", expr: "scared", gaze: [0, 1.6], brow: 1 }], [b.drop + 19, { mood: "sad", expr: "pain", gaze: [0, -1], brow: 0.5 }], [b.end - 12, { mood: "sad", gaze: [1.2, 0.9], brow: 0.6 }], [b.end + 6, { mood: "neutral", gaze: [0, -1], brow: 0 }], [b.sky - 11, { mood: "smirk", expr: "grin", gaze: [0, 0.6], brow: 0.5 }],
     ])} /> },
   ];
 };
@@ -316,10 +317,10 @@ const wars = (F: number): Part[] => {
   const hulk = under({ ...WHO.hulk, lean: 1.2 * slow(F, 1) + 0.8 * noise(F, 1) + 8 * go + 6 * j, head: 6 - 8 * push + noise(F, 2) + 10 * go - 9 * up + 9 * j, headTurn: F >= b.ins - 6 ? -18 : -4, spread: 0.6, least: 0.1 }, Z);
   // he stretches: the arm runs out along the cave to the Hulk's face, and the finger wags
   const R: HeroWho = "reed2";
-  const st: PP = { turn: 26, headTurn: 6, lean: 4 + slow(F, 7), head: -4 + 2 * slow(F, 3), legR: [14, 3], legL: [-12, -3], fingL: FIST, fingR: POINT };
+  const st: PP = { turn: 26, headTurn: 6, lean: 4 + slow(F, 7), head: -4 + 2 * slow(F, 3), ...squat(0.2, 0.2, -0.24), fingL: FIST, fingR: POINT };
   const reach = key(F, [[b.reed + 3, 0], [b.reed + 15, 1, "back"], [h - 2, 1], [h + 8, 0, "out"]]);
   const wag = 0.1 * Math.sin((F - b.reed) * 0.62) * reach;
-  const home = handAt(R, handAt(R, st, "armR", [0.4, -0.18]), "armL", [-0.42, -0.5]);
+  const home = handAt(R, handAt(R, st, "armR", F < b.reed - 12 ? [0.3, -0.62] : [0.4, -0.18]), "armL", [-0.42, -0.5]);
   const sh = shoulder(R, st, "armR");
   const A = heroJoints(R, home).armR;
   const L = wrist(R);

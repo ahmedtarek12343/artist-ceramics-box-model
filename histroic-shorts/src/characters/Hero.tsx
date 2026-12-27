@@ -59,7 +59,7 @@ export type HeroProps = {
 };
 
 type Life = ReturnType<typeof life>;
-type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number; wings: number; expr?: HeroExpr; /** 0..1 mouth open while talking. */ talk: number; /** The frame this card is drawn for. */ f: number; /** `HeroProps.hold` */ hold?: number };
+type X = { L: Life; glow: number; gc: string; item: boolean; mood: FaceMood; wind: number; wings: number; expr?: HeroExpr; /** 0..1 mouth open while talking. */ talk: number; /** The frame this card is drawn for. */ f: number; /** `HeroProps.hold` */ hold?: number; /** -1: the card is mirrored, so a letter on it is drawn mirrored too and reads right */ flip: 1 | -1 };
 type Layer = (c: FigureCtx, x: X) => React.ReactNode[];
 type Def = { look: Look; /** The hands that close round the weapon while he has it (`item`). */ grip?: ("fingR" | "fingL")[]; gc?: string; mood?: FaceMood; under?: Layer; over?: Layer; top?: Layer; /** Height against the average hero. */ h?: number; /** The way this character stands when nothing else is asked: arm raise [left, right] and legs. */ arms?: [number, number]; stance?: Partial<Pose>; /** The same costume seen in profile (pose.view 1): used when the character has to face someone. */ side?: { look?: Partial<Look>; under?: Layer; far?: Layer; over?: Layer; top?: Layer; last?: Layer } };
 
@@ -632,11 +632,11 @@ const sWide = (t: number) => (0.2 + 0.13 * Math.sin(Math.PI * Math.min(1, t * 1.
 const SHIELD_OUT: Pt[] = [[-0.64, 1], [0.64, 1], [1, 0.56], [0, -1], [-1, 0.56]];
 const SHIELD_IN: Pt[] = [[-0.55, 0.85], [0.55, 0.85], [0.8, 0.54], [0, -0.76], [-0.8, 0.54]];
 /** Superman's shield: red border, yellow field, the red S. `at` places a shield-space point on the chest. */
-const shield = (c: FigureCtx, at: (p: Pt) => Pt, red: string, yellow: string, key: string): React.ReactNode[] => [
+const shield = (c: FigureCtx, at: (p: Pt) => Pt, red: string, yellow: string, key: string, flip = 1): React.ReactNode[] => [
   c.detail(SHIELD_OUT.map(at), red, `${key}A`, 0.014),
   c.detail(SHIELD_IN.map(at), yellow, `${key}B`),
-  c.detail(brush(S_PATH, sWide, 2).map(at), red, `${key}S`),
-  c.detail(([[0.39, 0.4], [0.66, 0.46], [0.6, 0.22]] as Pt[]).map(at), red, `${key}T`),
+  c.detail((flip < 0 ? mirX(brush(S_PATH, sWide, 2)) : brush(S_PATH, sWide, 2)).map(at), red, `${key}S`),
+  c.detail((flip < 0 ? mirX([[0.39, 0.4], [0.66, 0.46], [0.6, 0.22]]) : ([[0.39, 0.4], [0.66, 0.46], [0.6, 0.22]] as Pt[])).map(at), red, `${key}T`),
 ];
 /** Profile: the suit's collar and the slope from the neck to the shoulders, over the bottom of the neck. `cape` lays a cape over the back of it. */
 const trapSide = (c: FigureCtx, suit: string, cape?: string): React.ReactNode[] => {
@@ -2375,7 +2375,7 @@ const MOUNTAIN_CAST: Pick<Record<HeroWho, Def>, "cap2" | "thor2" | "super2" | "h
     look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: SUPER_FACE.skin, leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: SUPER_FACE.skin, hair: SUPER_FACE.skin, hairStyle: "bald", build: 1.17, shade: "#101A5A", rich: true, fine: true, ...HEAD_FIT },
     gc: "#FF3A2A",
     under: (c, x) => (x.item ? capeRich(c, x, "#D0202A", 1.08, "#7A0E22") : []),
-    over: (c) => {
+    over: (c, x) => {
       const sp = c.S.sp;
       const S = c.S;
       const B = "#2458C8";
@@ -2407,7 +2407,7 @@ const MOUNTAIN_CAST: Pick<Record<HeroWho, Def>, "cap2" | "thor2" | "super2" | "h
         c.detail(ellipse(b[0] + 0.006, b[1] - 0.006, 0.04, 0.03, 14), "#C98A12", "s2-bk2", 0.005),
         c.detail(ellipse(b[0] - 0.03, b[1] + 0.022, 0.012, 0.008, 8), "#FFFFFF", "s2-bkhi"),
         ...capeYoke(c, R, "#98142A"),
-        ...shield(c, at, R, "#F5C518", "s2-sh"),
+        ...shield(c, at, R, "#F5C518", "s2-sh", x.flip),
         // the shield's far side in shadow, a light along its top edge
         c.detail(([[0.66, 0.99], [0.985, 0.56], [0, -0.985], [0.02, -0.78], [0.8, 0.54], [0.56, 0.86]] as Pt[]).map(at), "#8E1226", "s2-shfar"),
         ln(c, ([[-0.6, 0.93], [0.5, 0.93]] as Pt[]).map(at), 0.008, "s2-shhi", "#F78A8A"),
@@ -2986,7 +2986,7 @@ const DEFS: Record<HeroWho, Def> = {
     look: { kind: "civ", torso: "#2458C8", arm: "#2458C8", fore: "#2458C8", hand: "#F0BE96", leg: "#2458C8", shin: "#D0202A", foot: "#D0202A", skin: "#F0BE96", hair: "#F0BE96", hairStyle: "bald", build: 1.17, ...HEAD_FIT },
     gc: "#FF3A2A",
     under: (c, x) => capeFlow(c, x, "#D0202A", 1.08, "#8E1226"),
-    over: (c) => {
+    over: (c, x0) => {
       const sp = c.S.sp;
       const b = sp(0, 0.15);
       return [
@@ -3002,7 +3002,7 @@ const DEFS: Record<HeroWho, Def> = {
         c.detail(ellipse(b[0], b[1], 0.062, 0.05, 14), "#F5C518", "buckle", 0.012),
         c.detail(ellipse(b[0], b[1], 0.036, 0.027, 12), "#D39A12", "buckle2", 0.006),
         ...capeYoke(c, "#D0202A", "#A01624"),
-        ...shield(c, ([x, y]) => sp(x * 0.215, 0.725 + y * 0.2), "#D0202A", "#F5C518", "shield"),
+        ...shield(c, ([x, y]) => sp(x * 0.215, 0.725 + y * 0.2), "#D0202A", "#F5C518", "shield", x0.flip),
       ];
     },
     top: (c, x) => [...drawHeroFront(c, heroFace(SUPER_FACE, x, "#FF3A2A", "#FFE0D0")), ...eyeBurn(c, burnK(x.glow), "#FF2A1A", "#FFF0E6", x.f, false)],
@@ -4603,7 +4603,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   // acting on top of the idle life: a gaze target (mirrored with the card), extra blinks, brow lifts
   const gz: [number, number] | null = gaze ? [Math.max(-2, Math.min(2, gaze[0] * facing + 0.12 * L0.gaze[0])), Math.max(-2.5, Math.min(2.5, gaze[1] + 0.1 * L0.gaze[1]))] : null;
   const L: Life = { ...L0, gaze: gz ?? L0.gaze, blink: Math.max(L0.blink, blink ?? 0), browLift: (gz ? gz[1] * 0.25 : L0.browLift) + (brow ?? 0) };
-  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, wings, expr, talk, f: frame ?? 0, hold };
+  const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, wings, expr, talk, f: frame ?? 0, hold, flip: facing };
   // seen in profile the character wears the side cut of the costume
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;
   const Y = prof ?? D;

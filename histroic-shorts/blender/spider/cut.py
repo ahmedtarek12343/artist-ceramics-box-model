@@ -100,6 +100,7 @@ def bits_mat(name, col, k, alpha=1.0):
 
 
 BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life in frames, [materials]
+    puff=(22, 0.022, 0.7, 0.007, 0.0045, 16, [("b-gr1", "#C9A98A", 0.5), ("b-gr2", "#6A5A58", 0.4)]),  # (what a small heavy thing knocks up)
     gravel=(80, 0.055, 0.9, 0.012, 0.0075, 26, [("b-gr1", "#C9A98A", 0.5), ("b-gr2", "#6A5A58", 0.4), ("b-gr3", "#FFB070", 1.2)]),
     water=(130, 0.075, 1.2, 0.008, 0.0095, 22, [("b-w1", "#BFD6EA", 1.5), ("b-w2", "#FFE2A8", 2.6), ("b-w3", "#7E9AB4", 0.8)]),
     spark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-s1", "#FFB347", 9.0), ("b-s2", "#FF6A2A", 7.0), ("b-s3", "#FFF0C0", 10.0)]),
@@ -284,7 +285,7 @@ def clash(s, cs, crate, step=0.04):
     lo, hi = (np.array([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
     V, F, own, n = [], [], [], 0
     for o in bpy.data.objects:
-        if o.type != "MESH" or o in cs or o in crate or o.get("moves") or o.name.startswith(("b-", "rain", "mote", "crate")) or not o.data.polygons or o.hide_render:
+        if o.type != "MESH" or o in cs or o in crate or o.get("moves") or o.name.startswith(("b-", "rain", "mote", "crate", "haze", "grass")) or not o.data.polygons or o.hide_render:
             continue
         B = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
         if (B.max(0) < lo - 0.4).any() or (B.min(0) > hi + 0.4).any():
@@ -301,7 +302,7 @@ def clash(s, cs, crate, step=0.04):
         k = ((v[t].max(1) > lo - 0.1) & (v[t].min(1) < hi + 0.1)).all(1)
         V.append(v), F.append(t[k] + n), own.extend([o.name] * int(k.sum()))
         n += len(v)
-    tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True)
+    tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True) if V else None
     for f in range(s["a"], s["b"]):
         sc.frame_set(f)
         boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.get("moves")]
@@ -328,7 +329,7 @@ def clash(s, cs, crate, step=0.04):
                     for i2, j2 in ((i + 1, j), (i, j + 1)):
                         if on(i2, j2):
                             p, e = pt(i, j), pt(i2, j2) - pt(i, j)
-                            for name, t in [(None, tree)] + boxes:
+                            for name, t in ([(None, tree)] if tree else []) + boxes:
                                 loc, nor, idx, _ = t.ray_cast(p, e.normalized(), e.length)
                                 if loc and not (name is None and nor.z > 0.7 and loc.z < 0.3):
                                     bad.setdefault((o.name, name or own[idx]), []).append((f, tuple(round(x, 2) for x in loc)))

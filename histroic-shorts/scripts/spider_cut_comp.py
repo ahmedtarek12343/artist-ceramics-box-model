@@ -31,10 +31,16 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     range=((0.004, -0.012, 0.040), (0.036, 0.004, -0.014)),
 )
 _V = {}
+LIFT = np.zeros(len(SET), np.float32)  # a shot filmed with the lamps out: opened up here, or the drawing sinks into the black on a phone
+for _s in SL.SHOTS:
+    if _s.get("dim"):
+        LIFT[_s["a"]:_s["b"]] = 1.0 if "dark" not in getattr(SL, "B", {}) else np.clip((np.arange(_s["a"], _s["b"]) - SL.B["out"] - 2) / 14, 0, 1)
 
 
 def grade(img, f):
     a = np.asarray(img, np.float32) / 255
+    if LIFT[f]:
+        a = a + LIFT[f] * (1.18 * a ** 0.74 - a)
     hi = (np.clip((a.max(2, keepdims=True) - 0.62) / 0.38, 0, 1) ** 2 * a * 255).astype(np.uint8)
     g = sum(k * np.asarray(Image.fromarray(hi).filter(ImageFilter.GaussianBlur(img.width / r)), np.float32) / 255 for r, k in ((60, 0.35), (16, 0.4)))
     a = 1 - (1 - a) * (1 - np.clip(g, 0, 1))

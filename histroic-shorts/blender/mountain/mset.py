@@ -7,6 +7,7 @@
 # Umber rock and amber lamps, a green and gold valley, a violet night: none of it a hero's own colour.
 import math
 import os
+import random
 import sys
 
 import bmesh
@@ -132,7 +133,7 @@ def half(side, m, war=False):
     o["moves"] = True
     for f in FR:
         r = SL.R[min(max(f, 0), SL.N)]
-        k_(o, "location", f, side * r[2], 0)
+        k_(o, "location", f, side * r[2] + (SL.aside(f) if side > 0 else 0.0), 0)
         k_(o, "location", f, U * r[0 if side < 0 else 1] + 0.02, 2)
     held(o)
     return o
@@ -210,7 +211,7 @@ def lantern(x, y, z, size, seed, k):
         S.cy(bm, (0, 0, -0.03 - 0.06 * i), 0.012, 0.055, 6, rot=(0.3 * (-1) ** i, 0, 0))
     ch = W.obj("b-chain", bm, bpy.data.materials["m-iron"])
     ch.parent = piv
-    l = W.light("POINT", (0, 0, 0), (0, 0, -1), "#FFB457", k, 0.09, "lantern", True)
+    l = W.light("POINT", (0, 0, 0), (0, 0, -1), "#FFB457", k, 0.09, "lantern", False)  # (no shadow: its own cage shut its light in, and seven of them were three quarters of the render time)
     l.parent = piv
     l.location = (0, 0, -top * 0.5 - 0.42)
     b_ = kit.ball((0, 0, 0), (0.034 * size,) * 3, mats.glow(f"m-flame{seed}", "#FFC46A", 16.0), sub=2)
@@ -316,6 +317,14 @@ def hammer3d():
     for fc in kit.fcurves(e.animation_data.action):
         for q in fc.keyframe_points:
             q.interpolation = "CONSTANT"
+    # it wants to be picked up: it hops where it stands, once, and then once more and higher; and again when he will not
+    for f0, n, h, t in ((SL.c["smash"] + 4, 6, 0.045, 0.10), (SL.c["smash"] + 15, 9, 0.11, -0.16), (b.back + 16, 8, 0.09, 0.15)):
+        for i in range(-1, n + 6):
+            u, a = i / n, max(0.0, i - n) / 5
+            up = 4 * u * (1 - u) if 0 < u < 1 else 0.0
+            wob = t * up + (0.35 * t * (1 - a) * math.cos(a * 9) if 0 < a < 1 else 0.0)
+            k_(e, "location", f0 + i, h * up, 2)
+            k_(e, "rotation_euler", f0 + i, 0.06 + wob, 1)
 
 
 def webs():
@@ -439,15 +448,21 @@ def mine(war=False):
     g = S.Groups()
     for who, h in () if war else SL.STONE.items():
         x, y = SL.P[who]
-        W.stone(g["ore"], (x, y + 0.02, h / 2 - 0.02), (0.95, 0.72, h + 0.04), (0, 0, 0.12), rng, 0.012)
+        cp = who == "cap"
+        bm = bmesh.new()
+        W.stone(bm, (x + (0.10 if cp else 0.0), y + (0.17 if cp else 0.0), h / 2 - 0.02), (0.66, 0.36 if cp else 0.56, h + 0.04), (0, 0, 0.12), rng, 0.012)
+        o = W.obj(f"mine-ore-{who}", bm, M["ore"], smooth=False)
+        # (nobody stands on it any more, and somebody has to get past: gone behind that cut)
+        for f, v in ((0, False), (next(q["a"] for q in SL.SHOTS if q["n"] == ("s4" if cp else "k2")), True)):
+            k_(o, "hide_render", f, v)
     if not war:
         # rails on their sleepers, running away under everybody's feet to the dark; a cart with ore in it that never got out
         for sx in (-0.42, 0.42):
             for z, w, h in ((0.075, 0.035, 0.05), (0.052, 0.085, 0.012), (0.104, 0.055, 0.018)):
-                S.bx(g["rail"], (sx + 2.05 - 2.05 * (z < 0), 2.2, z), (w, 12, h))
+                S.bx(g["rail"], (sx + 2.65, 2.2, z), (w, 12, h))
         for k in range(22):
-            S.bx(g["wood"], (2.05, -3.7 + 0.56 * k + rng.uniform(-0.03, 0.03), 0.025), (1.45, 0.2, 0.06), (0, 0, rng.uniform(-0.03, 0.03)))
-        cx, cy_ = 2.05, 3.0
+            S.bx(g["wood"], (2.65, -3.7 + 0.56 * k + rng.uniform(-0.03, 0.03), 0.025), (1.45, 0.2, 0.06), (0, 0, rng.uniform(-0.03, 0.03)))
+        cx, cy_ = 2.65, 3.0
         for (p, size, rot) in (((cx, cy_, 0.62), (0.92, 1.35, 0.04), (0, 0, 0)), ((cx - 0.5, cy_, 0.95), (0.04, 1.42, 0.72), (0, -0.16, 0)), ((cx + 0.5, cy_, 0.95), (0.04, 1.42, 0.72), (0, 0.16, 0)), ((cx, cy_ - 0.7, 0.95), (1.1, 0.04, 0.72), (0.1, 0, 0)), ((cx, cy_ + 0.7, 0.95), (1.1, 0.04, 0.72), (-0.1, 0, 0))):
             S.bx(g["cart"], p, size, rot)
         for z in (0.66, 1.29):
@@ -486,7 +501,7 @@ def mine(war=False):
         W.gltf(name, (x, y, -0.06), s_, a)
     for k in range(420):
         x, y = rng.uniform(-3.4, 3.4), rng.uniform(-3.6, 4.5)
-        if abs(y - 0.35) < 0.75 and abs(x) < 1.75:
+        if -1.95 < y < 1.15 and abs(x) < 2.35:  # (where anybody stands, kneels, walks or dives)
             continue
         r = rng.uniform(0.012, 0.075) * (1.6 if abs(x) > 2.2 else 1)
         S.ball(g["ore" if k % 3 else "rock"], (x, y, r * 0.4), r, sub=1, sq=(rng.uniform(0.7, 1.4), 1, 0.7))
@@ -511,11 +526,11 @@ def mine(war=False):
     lantern(-2.42, -0.95, 2.6, 1.5, 1, 95)
     lantern(2.45, 0.9, 2.62, 1.5, 2, 80)
     bm = bmesh.new()  # where the gallery ends: they were still digging
-    V = [[bm.verts.new((-4.5 + 9 * i / 60, 11.4 + 0.9 * crag((-4.5 + 9 * i / 60, 3.0, 4.6 * j / 36), 1.2, 17), 4.6 * j / 36)) for j in range(37)] for i in range(61)]
+    V = [[bm.verts.new((x, 11.4 + 0.5 * crag((x, 3.0, z), 0.9, 17), z)) for z in (5.4 * j / 90 - 0.8 for j in range(91))] for x in (-4.5 + 9 * i / 150 for i in range(151))]
     for u, v in zip(V, V[1:]):
-        for j in range(36):
+        for j in range(90):
             bm.faces.new((u[j], v[j], v[j + 1], u[j + 1]))
-    rocky(W.obj("end", bm, M["wall"], smooth=False))
+    rocky(W.obj("end", bm, kit.ph("m-end", "dirt_floor", "#53403C" if not war else "#54486A", 0.9, 1.5, 0.9, 1.2), smooth=False), 80)  # (dug earth: the cliff's beds read as bricks from here)
     for i, (x, y, k) in enumerate(((-0.95, 4.15, 120), (0.75, 5.65, 120), (-0.7, 7.15, 110), (0.6, 8.65, 170), (-0.5, 10.1, 260))):
         lantern(x, y, 2.3, 1.15, 3 + i, k)
     shield3d()
@@ -853,6 +868,26 @@ def copies(name, spots):
 SUN = Vector((-0.50, -0.42, 0.76)).normalized()  # where the sun is, seen from the ground
 
 
+def bolt_glow():
+    """Light round a bolt: brightest where one looks through its middle, nothing at its edge, added to what is behind it."""
+    m = bpy.data.materials.new("b-bolt-glow")
+    m.use_nodes = True
+    N_, L_ = m.node_tree.nodes, m.node_tree.links
+    N_.clear()
+    lw, pw, em, tr, ad, ou = (N_.new(f"ShaderNode{t}") for t in ("LayerWeight", "Math", "Emission", "BsdfTransparent", "AddShader", "OutputMaterial"))
+    inv = N_.new("ShaderNodeMath")
+    inv.operation, inv.inputs[0].default_value = "SUBTRACT", 1.0
+    L_.new(lw.outputs["Facing"], inv.inputs[1])
+    pw.operation, pw.inputs[1].default_value = "POWER", 2.4
+    L_.new(inv.outputs[0], pw.inputs[0])
+    L_.new(pw.outputs[0], em.inputs["Strength"])
+    em.inputs["Color"].default_value = kit.hexc("#2F8BFF")
+    L_.new(em.outputs[0], ad.inputs[0])
+    L_.new(tr.outputs[0], ad.inputs[1])
+    L_.new(ad.outputs[0], ou.inputs["Surface"])
+    return m
+
+
 def out():
     sc = bpy.context.scene
     kit.S["sc"], kit.S["ph"], kit.PH = sc, True, W.DISK
@@ -870,18 +905,29 @@ def out():
             k_(o, "rotation_euler", f, s_ * math.radians(lean), 1)
     held(lift), held(hl), held(hr)
     # light that runs up the crack before it opens
-    m = mats.glow("b-bolt", "#8FCBFF", 26.0)
+    # (a thin hot core, a soft blue glow with no edge round it, and short side branches; never one white tube)
+    core, halo = mats.glow("b-bolt", "#A9DBFF", 3.2), bolt_glow()
     pts = [Vector((jag(y, top(0.0, y)), y - 0.30, 0.12 + max(top(u, y + v) for u in (-0.4, 0.0, 0.4) for v in (-0.15, 0.0)))) for y in np.linspace(-8.1, 0.3, 60)]  # (over the lips of the crack, not in it)
-    segs = []
+    rb = random.Random(5)
     for i, (a, e) in enumerate(zip(pts, pts[1:])):
-        bm = bmesh.new()
-        S.tube(bm, a, e, 0.075, 5)
-        o = W.obj(f"b-bolt{i}", bm, m)
-        o.parent, o.visible_shadow = lift, False
+        thin = 1.0 - 0.45 * i / len(pts)
+        bits = [(a, e, thin)]
+        if i % 5 == 2:  # a branch: two short steps away from the crack, along the slope
+            sd, q0 = rb.choice((-1, 1)), a
+            for k in range(rb.choice((2, 3))):
+                x, y = q0.x + sd * rb.uniform(0.2, 0.42), q0.y + rb.uniform(0.0, 0.34)
+                q1 = Vector((x, y, 0.14 + max(top(x, y), top(x, y - 0.15))))
+                bits.append((q0, q1, thin * (0.6 - 0.15 * k)))
+                q0 = q1
         f0 = b.split + 9 * i / max(1, len(pts) - 1)  # (from the foot to the top in nine frames, and gone as it opens)
-        for f, v in ((0, True), (math.floor(f0), False), (b.two + 7, True)):
-            k_(o, "hide_render", f, v)
-        segs.append(o)
+        for nm, m, r_ in (("core", core, 0.022), ("glow", halo, 0.17)):
+            bm = bmesh.new()
+            for p0, p1, w_ in bits:
+                S.tube(bm, p0, p1, r_ * w_, 6 if nm == "core" else 12)
+            o = W.obj(f"b-bolt-{nm}{i}", bm, m)
+            o.parent, o.visible_shadow = lift, False
+            for f, v in ((0, True), (math.floor(f0), False), (b.two + 7, True)):
+                k_(o, "hide_render", f, v)
     # near: rocks and grass by the road, a fence; middle: a wood of pines, boulders; far: two rows of mountains
     g = S.Groups()
     for i in range(16):

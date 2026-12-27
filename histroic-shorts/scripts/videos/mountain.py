@@ -40,8 +40,8 @@ def audio(C, FPS):
         ("sink_a", b["hangs"], .5, .1), ("web_a", w0 - 4, .6, .2), ("web_b", w1 - 4, .55, .2), ("web_c", w2 - 4, .6, .2),
         ("web_pull_a", b["stretch"] + 5, .5, .1), ("web_pull_b", b["stretch"] + 22, .55, .1), ("web_pops", b["snap"] - 13, .5, .1),
         ("web_break", b["snap"], .7, .1), ("drop_big", b["snap"] + 3, .85, 0), ("trickle_b", b["snap"] + 26, .28, .3),
-        # Thor: the hammer spits at him; a hand goes for it; the rock says no
-        ("spit", C["smash"] + 7, .3, -.3), ("spit", C["smash"] + 21, .35, -.3), ("sink_b", b["reach"] + 8, .55, -.1), ("hand_back", b["back"] + 2, .55, -.3),
+        # Thor: the hammer hops, twice; a hand goes for it; the rock says no
+        ("hop_a", C["smash"] + 10, .45, -.2), ("hop_b", C["smash"] + 24, .6, -.2), ("hop_c", b["back"] + 24, .5, -.2), ("sink_b", b["reach"] + 8, .55, -.1), ("hand_back", b["back"] + 2, .55, -.3),
         ("drop_big", b["go"] + 5, .65, 0), ("take_hammer", b["go"] + 5, .5, -.2), ("step_a", b["step"], .4, -.2), ("step_a", b["step"] + 6, .35, -.1),
         ("hammer_hit", b["hit"] - 1, 1.0, 0), ("trickle_a", b["hit"] + 16, .3, .2),
         ("crack_run", b["split"], .7, 0), ("split", b["two"], .95, 0),
@@ -56,7 +56,7 @@ def audio(C, FPS):
         ("sink_b", b["war"] + 3, .4, 0), ("trickle_b", b["war"] + 30, .25, .3), ("sink_a", C["did"], .4, 0), ("range", C["tonnes"] - 3, .55, 0), ("ground", b["sink"] + 4, .8, 0),
         ("stretch", b["reed"] + 3, .4, -.3), ("growl", b["ins"] - 2, .35, 0), ("roar", b["heave"] - 4, .65, 0), ("heave", b["heave"] + 1, .95, 0), ("snapback", b["heave"] + 2, .3, -.4),
         # what I think
-        ("sink_a", b["think"] + 18, .35, .3), ("dive", b["drop"] + 4, .5, .3), ("tumble", b["drop"] + 16, .45, .2), ("slam", b["floor"], 1.0, .2),
+        ("sink_a", b["think"] + 17, .55, .3), ("trickle_a", b["think"] + 20, .28, .3), ("dive", b["drop"] + 4, .5, .3), ("tumble", b["drop"] + 16, .45, .2), ("slam", b["floor"], 1.0, .2),
         ("brush", b["end"] + 6, .3, .1), ("brush", b["end"] + 16, .25, .1), ("cape", b["sky"] + 4, .3, 0),
     ]
     S = {k: s(v) for k, v in b.items() if not isinstance(v, list)}

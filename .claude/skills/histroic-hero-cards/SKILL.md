@@ -335,3 +335,7 @@ weapons".
 - **Hands on a thing over his head** (`under` in `MountainTakes.tsx`): hands flat on it on every frame, the knees as deep as its height asks,
   nobody still (a shake, a push, a shift of weight, each on his own clock), and everybody jolts on the frame it gives way.
 - Many takes on one sheet: `python scripts/act_strips.py <out.jpg> <take:part:first:last:step> ...`.
+- **A letter on a card that faces left is drawn mirrored first** (`x.flip` in a costume's layers, used by `shield`): the card itself is mirrored, so Superman's S
+  came out backwards in every shot where he faced left, and nobody saw it until the close-up. Whoever gets a letter or a number on the chest needs it.
+- Two men side by side under one thing: their fingertips never meet on the picture, or they are holding hands. A hand's width of rock between them.
+- Whatever flies off a thing has a cause the viewer sees. Sparks out of a hammer that stands still are confetti; the hammer hopping in the dirt is a joke.
