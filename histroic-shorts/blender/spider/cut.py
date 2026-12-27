@@ -346,9 +346,11 @@ def main():
         if s["set"] != SET or (ONLY and s["n"] not in ONLY):
             continue
         a, b = s["a"], s["b"]
-        done = os.path.join(OUT, "fr", f"{b - 1:04d}.png")
-        if not STILL and not ONLY and not CLASH and os.path.exists(done):
-            continue  # (a run that was stopped goes on where it was)
+        go = a  # (a run that was stopped goes on at the first frame that is not there)
+        if not STILL and not ONLY and not CLASH:
+            go = next((f for f in range(a, b) if not os.path.exists(os.path.join(OUT, "fr", f"{f:04d}.png"))), b)
+            if go == b:
+                continue
         had = set(bpy.data.objects)
         made, look = [], Look()
         cd = bpy.data.cameras.new("c")
@@ -416,7 +418,7 @@ def main():
                 sc.render.filepath = os.path.join(OUT, "st", f"{s['n']}-{i + 1}.png")
                 bpy.ops.render.render(write_still=True)
         else:
-            sc.frame_start, sc.frame_end = a, b - 1
+            sc.frame_start, sc.frame_end = go, b - 1
             sc.render.filepath = os.path.join(OUT, "fr") + os.sep
             bpy.ops.render.render(animation=True)
         look.back()
