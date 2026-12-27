@@ -71,6 +71,20 @@ export const swing = (sd: 1 | -1, a: Pt, b: Pt, t: number): Pt => {
   return [Math.cos(A + dA * t) * r * sd, Math.sin(A + dA * t) * r];
 };
 
+/** Both feet on the ground, `R` and `L` along x from their own hips, and the hips `drop` lower than standing (in heights): both knees go toward +x. */
+export const squat = (drop: number, R = 0.1, L = -0.1): PP => {
+  const leg = (ax: number): [number, number] => {
+    const ay = drop - (B.thigh + B.shin) * 0.985;
+    const d0 = Math.hypot(ax, ay);
+    const d = clamp(d0, 0.3, (B.thigh + B.shin) * 0.999);
+    const h = Math.sqrt(Math.max(0, B.thigh * B.thigh - (d * d) / 4));
+    const ex = ((ax / d0) * d) / 2 - (ay / d0) * h;
+    const ey = ((ay / d0) * d) / 2 + (ax / d0) * h;
+    return [ang(ex, ey), ang((ax / d0) * d - ex, (ay / d0) * d - ey)];
+  };
+  return { legR: leg(R), legL: leg(L) };
+};
+
 const STAND = 0.09; // standing: the leading foot this far ahead of its hip, the other as far behind
 /** A walk's stride (one cycle, two steps) in the rig's own units: multiply by the hero's height for the take's. */
 export const STRIDE = 1.5;

@@ -819,3 +819,25 @@ only, never their designs.
 - What he touches answers at once: it bends, dents, tips, cracks, throws snow or dust, and his shadow and its shadow meet.
 - Weight is acted before it is seen: feet slide, the back bends, the thing does NOT move, then the tool gives way.
 - `cut.py --clash` runs on the thing in his hands as well as on the set.
+
+## Rock, trees, clouds, a mine: what the mountain's five sets taught (December 27, 2026)
+
+`blender/mountain/mset.py`. The owner: "the scenes and 3D remeeber the references and the video i sent u revise them again".
+
+- **Rock breaks along its own cells, never along a grid.** Any step taken from `noise.cell` comes out as little boxes, like a broken video. Lumps
+  from noise, creases from the distance between voronoi cells with a slope of at least two faces of the mesh, smooth shading with real edges
+  only at sharp turns (`rocky`).
+- **Snow, moss and grass on a mountain are a colour laid by height and slope** and made ragged by noise in the material (`snowed`), never
+  whole triangles of another material: those read as confetti.
+- A pine is a trunk and five drooping skirts with a ragged star edge. Three plain cones is a toy.
+- **A cloud is a sheet with its edge and its shade drawn by noise**, turned to the camera. Heaps of balls stay balls however many there are.
+- Far mountains are a strip of ground that really rises to a crest, dark and bluish, faded by the air. A flat ridge with a pale colour is a curtain.
+- What floats has an underside: stones half in it, roots and clods hanging off its edge, flat only where hands are.
+- **The place goes on behind the people**: a gallery of timber frames to a lit end, one lantern on each frame. A black hole behind them is empty.
+- What hands hold is marked by them: short cracks round each palm, the colour of deep rock, not black (black ones look like spiders).
+- A lamp that follows the people lights the hill behind them in a wide shot: none where the picture is over ten metres high.
+- **Somebody under a huge thing is filmed from well below** (25 degrees and more when the picture is wide), or its near edge hides him. And the camera
+  is never higher than the underside, or it is inside the rock.
+- Whatever bounces, bounces ON something you can name: the shield rings on the rock's lip, an iron tub, the floor.
+- A weight on a man is a lunge that gets deeper: the feet go apart as he sinks, the front foot flat, the back knee down at the end
+  (`under` in `MountainTakes.tsx`). Two knees folded the same way are broken legs.

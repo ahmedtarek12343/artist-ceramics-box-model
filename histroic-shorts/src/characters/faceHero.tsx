@@ -137,11 +137,13 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
     out.push(c.detail(H([[0.13, 0.44], [0.162, 0.39], [0.169, 0.32], [0.166, 0.24], [0.153 + jw * 0.6, 0.16], [0.133 + jw, 0.086], [0.108 + jw, 0.048], [0.122, 0.1], [0.142, 0.17], [0.151, 0.25], [0.152, 0.33], [0.14, 0.4]]), sh(0.36), "h-core", 0, 1));
     out.push(line([[0.157, 0.385], [0.1645, 0.3], [0.161, 0.22], [0.149 + jw * 0.6, 0.152], [0.129 + jw, 0.088]], 0.008, "h-rim", mixHex(skin, "#BFE0FF", 0.62)));
     out.push(c.detail(H(ellipse(-0.1, 0.168, 0.044, 0.026, 14)), mixHex(skin, "#F0705E", 0.1), "h-blush", 0, 0));
-    out.push(c.detail(H([[-0.152, 0.225], [-0.132, 0.252], [-0.104, 0.226], [-0.13, 0.204]]), lt(0.45), "h-cheekhi", 0, 2));
+    out.push(c.detail(H([[-0.152, 0.225], [-0.132, 0.252], [-0.104, 0.226], [-0.13, 0.204]]), lt(0.3), "h-cheekhi", 0, 2));
     out.push(c.detail(H([[-0.128, 0.385], [-0.09, 0.43], [-0.03, 0.444], [-0.062, 0.408], [-0.108, 0.362]]), lt(0.4), "h-browhi", 0, 2));
     out.push(c.detail(H(ellipse(-0.012, 0.032, 0.024, 0.012, 10)), lt(0.42), "h-chinhi", 0, 0));
   }
 
+  // a cowl goes on over the skull and under the eyes and brows
+  if (o.between) out.push(...o.between());
   // --- brows and eyes
   const BROW: Record<FaceMood, [number, number]> = { neutral: [-0.006, 0], angry: [-0.024, 0.006], smirk: [-0.008, 0.002], wide: [0.018, 0.016], sad: [0.016, -0.012] };
   const open = (expr === "pain" ? 0.42 : mood === "wide" ? 1.2 : mood === "angry" ? 0.68 : mood === "smirk" ? 0.8 : 0.86) * (1 - 0.93 * blink);

@@ -426,6 +426,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   December 27, 2026: "We don't need something that happened we can make claims or just animate fights and people decide". So a fight may be our own,
   between any two heroes: true powers, never told as if a comic did it, a winner shown, and one good reason for the loser. This beats "a real fight from
   the comics" above. See "Fights we make up ourselves" in `lessons.md`.
+- On the mountain Short while it was built (the owner, December 27, 2026): "make the models better ... more animations and the motion blur movement
+  like u did in this one", "hulk has no feet", "make their hand close oin the weapons", "focus on sfx to not sound like slop please and the sounds
+  in general they are so important". So: a weapon is in a closed hand, bare feet have toes, a man under a weight is a lunge that deepens (feet apart
+  and flat, never two knees folded the same way), and sound is planned like the picture (recorded parts, no sound twice the same, nothing held under
+  a scene). The reference videos are opened again before the sets of every film. How: the last sections of `.claude/skills/histroic-hero-cards/SKILL.md`,
+  `premium-bible.md` and `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

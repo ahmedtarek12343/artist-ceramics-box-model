@@ -3,6 +3,7 @@
 # One set, opened once; then for every shot in it: its own cards (scripts/spider_cut_takes.py), its own camera, light, rain, sparks and
 # splashes, filmed, and cleared away again. Frames go to <root>/fr/####.png under their film frame numbers; --still: the first, the
 # middle and the last frame of each shot to <root>/st/<shot>-<1..3>.png.
+import importlib
 import json
 import math
 import os
@@ -17,8 +18,11 @@ sys.path.insert(0, HERE)
 ARGV, sys.argv = sys.argv, ["film.py", "--", "roofA", "out"]
 import film  # (its helpers: keys, gate, erode, and the lab's own machinery; it reads its own arguments, not ours)
 sys.argv = ARGV
-import shotlist as SL
 from film import cards, keys, kit, mats, sets, world
+sys.path.insert(0, os.path.join(HERE, "..", "mountain"))
+SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots, and the module its sets are in)
+if hasattr(SL, "SETMOD"):
+    importlib.import_module(SL.SETMOD)
 
 A = sys.argv[sys.argv.index("--") + 1:]
 STILL = "--still" in A
@@ -27,7 +31,7 @@ ONLY = A[A.index("--only") + 1].split(",") if "--only" in A else None
 P = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--only")]
 SET, OUT = P[0], os.path.abspath(P[1])
 SCALE, SPP, STEPS = (int(P[i]) if len(P) > i else d for i, d in ((2, 50), (3, 16), (4, 3)))
-TK = os.path.join(film.ROOT, "out", "spider", "cutst" if STILL else "cut")
+TK = os.path.join(film.ROOT, "out", getattr(SL, "FILM", "spider"), "cutst" if STILL else "cut")
 SHUTTER = 0.4
 
 
@@ -103,6 +107,10 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
     gold=(60, 0.045, 1.2, 0.014, 0.008, 24, [("b-o1", "#FFC04A", 2.0), ("b-o2", "#8A6420", 0.7), ("b-o3", "#1A1208", 0.1)]),
     ash=(340, 0.09, 1.7, 0.017, 0.0012, 44, [("b-a1", "#CFC6BA", 1.1), ("b-a2", "#8E847A", 0.7), ("b-a3", "#A5443C", 0.9), ("b-a4", "#4E5E94", 0.8)]),
     wood=(70, 0.07, 1.1, 0.026, 0.0085, 30, [("b-p1", "#A9743F", 0.9), ("b-p2", "#5E3C20", 0.5), ("b-p3", "#D9A868", 1.2)]),
+    bolt=(90, 0.085, 0.7, 0.0065, 0.003, 15, [("b-z1", "#CFEAFF", 14.0), ("b-z2", "#5AA8FF", 10.0), ("b-z3", "#FFFFFF", 16.0)]),
+    chunk=(46, 0.065, 1.0, 0.034, 0.0085, 32, [("b-c1", "#8A7464", 0.5), ("b-c2", "#5A4C46", 0.4), ("b-c3", "#B09070", 0.7)]),
+    boulder=(70, 0.20, 1.0, 0.17, 0.018, 40, [("b-m1", "#80604A", 0.8), ("b-m2", "#4E3B30", 0.6), ("b-m3", "#A88868", 0.9)]),
+    snow=(240, 0.17, 0.7, 0.10, 0.007, 40, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),
     steam=(120, 0.06, 0.5, 0.006, 0.004, 24, [("b-t1", "#C6FF4A", 3.0), ("b-t2", "#E8F2EA", 1.2), ("b-t3", "#7CE04A", 2.0)]),
 )
 
@@ -276,7 +284,7 @@ def clash(s, cs, crate, step=0.04):
     lo, hi = (np.array([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
     V, F, own, n = [], [], [], 0
     for o in bpy.data.objects:
-        if o.type != "MESH" or o in cs or o in crate or o.name.startswith(("b-", "rain", "mote", "crate")) or not o.data.polygons or o.hide_render:
+        if o.type != "MESH" or o in cs or o in crate or o.get("moves") or o.name.startswith(("b-", "rain", "mote", "crate")) or not o.data.polygons or o.hide_render:
             continue
         B = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
         if (B.max(0) < lo - 0.4).any() or (B.min(0) > hi + 0.4).any():
@@ -296,7 +304,7 @@ def clash(s, cs, crate, step=0.04):
     tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True)
     for f in range(s["a"], s["b"]):
         sc.frame_set(f)
-        boxes = []
+        boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.get("moves")]
         for o in crate:
             if o.type == "MESH":
                 q = [o.matrix_world @ Vector(c) for c in o.bound_box]
@@ -370,7 +378,13 @@ def main():
         if CLASH and cs:
             clash(s, cs, crate)
         ob = bpy.data.objects
-        if SET == "street":
+        if "keys" in Tset:  # (a set that brings its own lamps for whoever the shot is about, and its own dust)
+            for a_ in [] if min(s["fh"]) > 10 else Tset["dim" if s.get("dim") else "keys"]:  # (none in a picture this wide: it would light the hill behind him)
+                key_light(s, *a_, made=made)
+            if Tset.get("rain"):
+                rain(s, made, 420)
+            specks(s, made, 170, (1.8, 6.0, 3.0), 0.0030, (0.004, 0.0, -0.006), bits_mat("mote", Tset["mote"], 1.0, 0.5), s["n"], tall=1.0, near=1.3)
+        elif SET == "street":
             rain(s, made)
             key_light(s, "#FFC890", 40, -1, made=made)
             key_light(s, "#5C8CFF", 22, 1.3, 0.5, made=made)

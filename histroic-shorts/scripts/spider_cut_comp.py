@@ -3,24 +3,32 @@ a stronger grade than hal_comp's (glow in two sizes, a harder S, each place its 
 that hit: up to two or three words, big, each word springs up as it is said.
 
     python scripts/spider_cut_comp.py <folder that holds fr/####.png> <out.mp4> [--sheet sheet.jpg] [--crf n] [--one f out.png]"""
-import json, os, sys
+import importlib, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import hal_comp as K
 
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
-import shotlist as SL
+sys.path.insert(0, os.path.join(K.ROOT, "blender", "mountain"))
+SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
+FILM = getattr(SL, "FILM", "spidervariants")
 
-K.T = json.load(open(os.path.join(K.ROOT, "src", "data", "spidervariants.timeline.json"), encoding="utf-8"))
+K.T = json.load(open(os.path.join(K.ROOT, "src", "data", f"{FILM}.timeline.json"), encoding="utf-8"))
 C = K.T["cues"]
 K.C = dict(C, end=C["out"])  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
 K.CH = K.chunks()
-K.MIX = os.path.join(K.ROOT, "public", "audio", "spidervariants", "mix.wav")
+K.MIX = os.path.join(K.ROOT, "public", "audio", FILM, "mix.wav")
 SET = [s["set"] for s in SL.SHOTS for _ in range(s["a"], s["b"])]
 TONE = dict(  # what the shadows lean to, what the lights lean to
     roof=((-0.004, -0.010, 0.034), (0.034, 0.008, -0.022)),
     street=((-0.022, 0.002, 0.036), (0.040, 0.016, -0.030)),
     lab=((-0.006, -0.006, 0.040), (0.022, 0.018, -0.022)),
+    # the mountain
+    out=((-0.010, -0.002, 0.034), (0.030, 0.014, -0.022)),
+    mine=((-0.014, -0.004, 0.036), (0.036, 0.012, -0.028)),
+    press=((-0.018, 0.004, 0.026), (0.024, 0.012, -0.018)),
+    war=((0.004, -0.012, 0.040), (0.040, 0.006, -0.020)),
+    range=((0.004, -0.012, 0.040), (0.036, 0.004, -0.014)),
 )
 _V = {}
 

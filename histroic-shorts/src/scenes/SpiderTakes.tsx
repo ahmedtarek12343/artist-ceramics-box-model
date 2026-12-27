@@ -10,6 +10,7 @@ import { CineStage } from "../comic3d/CineStage";
 import { InkShape, Ribbon } from "../comic3d/InkShape";
 import L from "../data/spidertake.layout.json";
 import T from "../data/spidervariants.timeline.json";
+import { MOUNTAIN_TAKES } from "./MountainTakes";
 
 // The card takes of the Spider-Man variants Short (the Scarlet Spider, Spider-Man Noir, Spider-Man 2099), for the Blender sets
 // in blender/spider. Like CardTake: a flat drawing, a camera that never moves, two passes ("color", "matte"), cut out by
@@ -19,7 +20,7 @@ import T from "../data/spidervariants.timeline.json";
 // A take is a list of parts; `part` draws one of them alone (its own cut-out, its own plane), for a body that turns to dust,
 // a costume that changes on the spot, a card that stands behind another.
 type Pt = [number, number];
-type PP = Partial<Pose>;
+export type PP = Partial<Pose>;
 const C = T.cues as Record<string, number>;
 /** The frame of a spoken word: the n-th word of a line that starts with `w`. */
 const W = (line: string, w: string, n = 0) => Math.round(T.lines.find((l) => l.id === line)!.words.filter((x) => x.w.toLowerCase().startsWith(w))[n].t * T.fps);
@@ -44,9 +45,9 @@ const mixAny = (a: any, b: any, t: number): any =>
         : t < 0.5 && a !== undefined
           ? a
           : b;
-type Key<V> = [frame: number, value: V, ease?: Ease];
+export type Key<V> = [frame: number, value: V, ease?: Ease];
 /** Key to key: the value at frame f (numbers, points, whole poses). A key's ease shapes the move INTO it; a field a key leaves out holds. */
-function key<V>(f: number, keys: Key<V>[], mix: (a: V, b: V, t: number) => V = mixAny): V {
+export function key<V>(f: number, keys: Key<V>[], mix: (a: V, b: V, t: number) => V = mixAny): V {
   let acc = keys[0][1];
   if (f <= keys[0][0]) return acc;
   for (let i = 1; i < keys.length; i++) {
@@ -58,7 +59,7 @@ function key<V>(f: number, keys: Key<V>[], mix: (a: V, b: V, t: number) => V = m
   return acc;
 }
 /** 0 to 1 to 0 round frame t: fast up, slow down (a flinch, a brow, a squash). */
-const bump = (f: number, t: number, up = 3, down = 9) => (f < t - up || f > t + down ? 0 : f < t ? EZ.out((f - (t - up)) / up) : 1 - EZ.io((f - t) / down));
+export const bump = (f: number, t: number, up = 3, down = 9) => (f < t - up || f > t + down ? 0 : f < t ? EZ.out((f - (t - up)) / up) : 1 - EZ.io((f - t) / down));
 const dist = (a: Pt, b: Pt) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const rnd = (i: number, k: number) => {
   const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
@@ -87,7 +88,7 @@ const fit = (who: HeroWho, pose: PP): PP => {
 /** key() for the poses of a card (the owner, December 25, 2026: "natural and smooth so no twisting no overlapping no snapping").
  *  Everything but the arms blends as before. Each HAND goes from where it is in one key to where it is in the next ROUND ITS OWN
  *  SHOULDER, and the arm is solved to it (characters/motion.ts): no hand cuts through a body between two keys, no elbow flips. */
-const poseKey = (who: HeroWho, F: number, keys: Key<PP>[]): PP =>
+export const poseKey = (who: HeroWho, F: number, keys: Key<PP>[]): PP =>
   F <= keys[0][0]
     ? fit(who, keys[0][1])
     : key<PP>(F, keys, (a, b, t) => {
@@ -107,7 +108,7 @@ const poseKey = (who: HeroWho, F: number, keys: Key<PP>[]): PP =>
       });
 /** A pose with one wrist put at a place measured from its own shoulder, in the card's own heights. A pose is written this way when the
  *  elbow must be SEEN bent: two angles close to each other are a straight arm, and a straight arm out to the side is half a T-pose. */
-const handAt = (who: HeroWho, pose: PP, k: "armR" | "armL", p: Pt): PP => {
+export const handAt = (who: HeroWho, pose: PP, k: "armR" | "armL", p: Pt): PP => {
   const h = heroJoints(who, {}).h;
   const s = shoulder(who, pose, k);
   return { ...pose, ...armAt(who, pose, k, [s[0] + p[0] * h, s[1] + p[1] * h]) };
@@ -128,7 +129,7 @@ const flip = (p: PP): PP => ({ ...p, armR: neg(p.armL), armL: neg(p.armR), armRK
 const rest = (who: HeroWho, turn = 30): PP => walk(who, WALK_END, 0, turn);
 type Face = { mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; brow?: number; talk?: number };
 /** A face that changes on the beats: [from this frame, the face]. A blink covers every change. */
-const faces = (F: number, tr: [number, Face][]) => {
+export const faces = (F: number, tr: [number, Face][]) => {
   let cur = tr[0][1];
   for (const [f, v] of tr) if (F >= f) cur = v;
   return { ...cur, blink: Math.max(0, ...tr.slice(1).map(([f]) => bump(F, f, 2, 3))) };
@@ -147,11 +148,11 @@ const FIST = { c: 1, s: 0, t: 0 };
 /** A joint of a card, in the take. */
 const at = (a: Who, p: Pt): Pt => [a.x + p[0] * (a.face ?? 1), (a.y ?? 0) + p[1]];
 
-type Act = Who & { F: number; rot?: number; sq?: number; z?: number; pose: PP; mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; blink?: number; brow?: number; wind?: number; item?: boolean; glow?: number; talk?: number };
+type Act = Who & { F: number; rot?: number; sq?: number; z?: number; pose: PP; mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; blink?: number; brow?: number; wind?: number; item?: boolean; glow?: number; talk?: number; hold?: number };
 /** A card in a take: placed, mirrored, tipped (`rot` degrees about its feet), squashed from its feet (`sq`). */
-const Actor: React.FC<Act> = ({ who, F, x, y = 0, face = 1, rot = 0, sq = 0, z = 0, pose, mood, expr, gaze, blink, brow, wind = 0, item = true, glow = 0, talk }) => (
+export const Actor: React.FC<Act> = ({ who, F, x, y = 0, face = 1, rot = 0, sq = 0, z = 0, pose, mood, expr, gaze, blink, brow, wind = 0, item = true, glow = 0, talk, hold }) => (
   <group position={[x, y, z]} rotation={[0, 0, (rot * Math.PI) / 180]} scale={[1 + sq * 0.6, 1 - sq, 1]}>
-    <Hero who={who} facing={face} shadow={false} glow={glow} frame={F} fps={30} pose={pose} mood={mood} expr={expr} gaze={gaze} blink={blink} brow={brow} wind={wind} item={item} talk={talk} name={who} />
+    <Hero who={who} facing={face} shadow={false} glow={glow} frame={F} fps={30} pose={pose} mood={mood} expr={expr} gaze={gaze} blink={blink} brow={brow} wind={wind} item={item} hold={hold} talk={talk} name={who} />
   </group>
 );
 const STAND: PP = { armR: [9, 14], armL: [-9, -14], legR: [7, 1], legL: [-7, -1], lean: 0, head: 0, turn: 0, headTurn: 0 };
@@ -161,7 +162,7 @@ const rotp = (p: Pt, c: Pt, deg: number): Pt => {
   return [c[0] + (p[0] - c[0]) * Math.cos(a) - (p[1] - c[1]) * Math.sin(a), c[1] + (p[0] - c[0]) * Math.sin(a) + (p[1] - c[1]) * Math.cos(a)];
 };
 
-type Part = { id: string; el: React.ReactNode };
+export type Part = { id: string; el: React.ReactNode };
 
 // ---- small drawn things
 const Poly: React.FC<{ pts: Pt[]; fill: string; ink?: number; z?: number; k: string }> = ({ pts, fill, ink = 0.012, z = 0, k }) => <InkShape pts={pts} fill={fill} ink={ink} z={z} seed={k} />;
@@ -1129,7 +1130,7 @@ const acting = (F: number): Part[] => {
   ];
 };
 
-const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale };
+const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale, ...MOUNTAIN_TAKES };
 
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
 /** `win`: [middle x, middle y, how high, pixels a card unit]: only that piece of the sheet, drawn as big as a shot needs it

@@ -3,16 +3,16 @@ at the size the shot shows it, so a close-up is as sharp as a wide.
    python scripts/spider_cut_takes.py [--w 540] [--still] [shot or shot-part ...]        (run from histroic-shorts/)
 Written to out/spider/cut/<shot>-<part>/ (--still: out/spider/cutst/, three frames of each shot: near its start, its middle, its end).
 What is there already is skipped unless it is named."""
-import json, os, shutil, subprocess, sys
+import importlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path.insert(0, "blender/spider")
-import shotlist as SL
+sys.path[:0] = ["blender/spider", "blender/mountain"]
+SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 
 A = sys.argv[1:]
 STILL = "--still" in A
 W = int(A[A.index("--w") + 1]) if "--w" in A else 540
 names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--w")]
-ROOT = "out/spider/cutst" if STILL else "out/spider/cut"
+ROOT = f"out/{getattr(SL, 'FILM', 'spider')}/cut" + ("st" if STILL else "")
 MAXPX = 2400
 
 def job(s, c):

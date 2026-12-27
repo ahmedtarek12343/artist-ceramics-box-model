@@ -695,3 +695,23 @@ Counted the same day (public pages, YouTube search, a sample):
 - Comments per 1,000 in seven of those fights: middle 2.6, against 0.4 for what-ifs.
 - The two with the most comments both SHOW a winner (Thor on points, 5.1; Superman, 5.3; the first also asks for comments). So "people decide" means they argue
   with our winner: somebody wins on screen, and the loser has one good reason he should have won. Two Shorts are not proof; try it and count.
+
+## The mountain: sound (the owner, December 27, 2026)
+
+"focus on sfx to not sound like slop please and the sounds in general they are so important and the scenes and 3D remeeber the references and the
+video i sent u revise them again".
+
+- Sound is half the film, and it is planned like the picture: a list of what is SEEN to make a sound, before any sound is made. For the mountain:
+  56 sounds, all recorded parts (`script/mountain-sfx.json`), placed on the beats of the shot list, so a new recording moves them too.
+- **One thing never sounds the same twice.** The rock gives way eight times and has five different falls (`sink_a`, `sink_b`, `drop_big`, `heave`,
+  `ground`); the shield's three strikes are three different notes on three different things (a wall, an iron cart, the floor).
+- **A big sound is built in order**: the crack, the weight under it (a real orchestral bass drum), then what trickles off after. A small one is one or
+  two parts. Between the big ones nearly nothing: a trickle of stones, a drop of water. No bed is held under a scene.
+- Everything in one place shares its room (`space`: a room in the mine, a hall in the big cave, nothing outside).
+- The music leaves holes: its stabs with the gaps between them while the shield flies and the webs hold, nothing at all in the last second before the
+  half mountain lands.
+- Measured, because it cannot be heard here: when each sound hits (a sound whose peak comes late is started early), how much of it is over 4 kHz (a
+  shield rattle came out 93% hiss and was built again), effects 7 dB under the voice's peak, music about 18 dB under the voice. earshot's listening
+  commands need a download the owner has not said yes to.
+- Go back to the reference videos BEFORE building the sets of every new film, not from memory: the gold-rush Short has a mine in it, and that is
+  what our mine was built from (rough rock in high relief, timber frames running back to a bright end, one lantern as the key).

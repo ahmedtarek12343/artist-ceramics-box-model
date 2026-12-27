@@ -318,3 +318,20 @@ seconds in the animations story ... so people can continue the video". The helpe
 - **A swing on a web** (`noir`, `SWING`): the hand stays at one point, the body turns about it along the web (a pendulum: legs trail,
   then swing through ahead), he lets go at the bottom, turns upright, lands. The way through the street and its depth is the card's own
   path in the shot list (`swing`), on the same frames, and the camera goes with him.
+
+## Hands on weapons, feet, sleeves behind the body (the owner, December 27, 2026, on the four mountain heroes)
+
+"make the models better ... alos hulk has no feet and thor could be better than this and captain america also make their hand close oin the
+weapons".
+
+- **A weapon is in a closed hand.** The fingers are drawn OVER the handle, the thumb over the fingers, the palm behind it (`grip`, `gripFist`,
+  `Def.grip`); the handle runs through the fist on both sides. A handle that ends at a fist, or a shield that floats by a wrist, goes back.
+- **Bare feet are feet**: a heel, an arch, five toes with nails and a big one inside (`bareFoot`). A leg never ends in a point or a block.
+- **More than a flat suit**: the richer four (`cap2`, `thor2`, `super2`, `hulk2`, and `reed2`) have the light on one side of every shape, a dark
+  far edge, folds, and one thing seen up close that is only theirs (scale mail and stripes, feathers and studs, a shield on the chest, torn cloth).
+- **An arm that goes behind the body takes its costume with it** (`FigureCtx.behind`): a cuff or a gauntlet drawn in front while its arm is
+  behind is a floating ring. Every costume loop over the arms skips those.
+- Trouser and boot hems are built square to the BONE, never to the page: a hem with sideways offsets turns into a horn on a bent knee.
+- **Hands on a thing over his head** (`under` in `MountainTakes.tsx`): hands flat on it on every frame, the knees as deep as its height asks,
+  nobody still (a shake, a push, a shift of weight, each on his own clock), and everybody jolts on the frame it gives way.
+- Many takes on one sheet: `python scripts/act_strips.py <out.jpg> <take:part:first:last:step> ...`.

@@ -166,6 +166,10 @@ export type Look = {
   rich?: boolean;
   /** A colour: every finger ends in a talon of it (Spider-Man 2099). Needs `rich`. */
   claws?: string;
+  /** The line's wobble is as small as the piece it goes round: fingers, toes and rings on a shield stay round. */
+  fine?: boolean;
+  /** The hands' size against everybody else's (the Hulk). */
+  handK?: number;
 };
 
 /** Head-space scale and lift for a look: `H` in the figure, `head()` in heroJoints. */
@@ -229,6 +233,8 @@ export type FigureCtx = {
   lite: (c: string, k?: number) => string;
   /** The torso's outline at spine height t (0 hip .. 1 shoulders): [x of the back / left edge, x of the front / right edge], for `S.sp`. */
   edge: (t: number) => [number, number];
+  /** The arms drawn BEHIND the body in this pose: what a costume draws over an arm (cuffs, a glove's edge) is left out for them. */
+  behind: { armR: boolean; armL: boolean };
 };
 
 // body lengths (the figure is about 2.75 tall at scale 1)
@@ -323,9 +329,15 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const p = opts.smoothing ? smooth(pts, opts.smoothing) : pts;
     return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink * (opts.inkK ?? 1)} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} boilAmp={opts.boilAmp} seed={`${name}-${key}`} />;
   };
+  const wobble = (pts: Pt[]) => {
+    if (!look.fine) return undefined;
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    return Math.min(0.0035, 0.012 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
+  };
   const detail = (pts: Pt[], fill: string, key: string, line = 0, smoothing = 0) => {
     layer += 1;
-    return mono ? null : <InkShape key={key} pts={smoothing ? smooth(pts, smoothing) : pts} fill={fill} ink={line} z={layer * 0.0016} inkZ={0.0006} boil={boil} seed={`${name}-${key}`} />;
+    return mono ? null : <InkShape key={key} pts={smoothing ? smooth(pts, smoothing) : pts} fill={fill} ink={line} z={layer * 0.0016} inkZ={0.0006} boil={boil} boilAmp={wobble(pts)} seed={`${name}-${key}`} />;
   };
   const stroke = (pts: Pt[], width: number, key: string, color = INK) => {
     layer += 1;
@@ -355,7 +367,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const hl = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1;
     const hu: Pt = [(A.tip[0] - A.ha[0]) / hl, (A.tip[1] - A.ha[1]) / hl];
     // cartoon hands: a third bigger than life, so fingers read on a phone
-    const HS = 1.3;
+    const HS = 1.3 * (look.handK ?? 1);
     const hp = (along: number, across: number): Pt => [A.ha[0] + (hu[0] * along - hu[1] * across) * HS, A.ha[1] + (hu[1] * along + hu[0] * across) * HS];
     const dirAt = (deg: number): Pt => {
       const r = (deg * Math.PI) / 180;
@@ -468,7 +480,21 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
     const f = at(FRONT);
     return [-lerp(f, at(SIDE_B), view), lerp(f, at(SIDE_F), view)];
   };
-  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge };
+  // front view: both arms sit behind the torso, unless the arm crosses the chest or the face
+  const crosses = (A: typeof S.armR) => {
+    const loc = (q: Pt): [number, number] => {
+      const r = rot([q[0] - S.hip[0], q[1] - S.hip[1]], S.lean);
+      return [r[0], r[1] / B.spine];
+    };
+    const mid: Pt = [(A.el[0] + A.ha[0]) / 2, (A.el[1] + A.ha[1]) / 2];
+    return [A.ha, A.tip, mid].some((q) => {
+      const [x, t] = loc(q);
+      return Math.abs(x) < 0.2 * b && t > -0.12 && t < 1.8;
+    });
+  };
+  const frontR = side || (pose.armRFront ?? crosses(S.armR));
+  const frontL = !side && (pose.armLFront ?? crosses(S.armL));
+  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge, behind: { armR: !frontR && pose.armRFront === false, armL: !frontL && pose.armLFront === false } };
   const underNodes = under ? under(ctx) : null;
   const isHero = look.kind !== "civ";
   const cowl = tone(isHero ? look.torso : look.skin);
@@ -560,20 +586,6 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
 
   }
 
-  // front view: both arms sit behind the torso, unless the arm crosses the chest or the face
-  const crosses = (A: typeof S.armR) => {
-    const loc = (q: Pt): [number, number] => {
-      const r = rot([q[0] - S.hip[0], q[1] - S.hip[1]], S.lean);
-      return [r[0], r[1] / B.spine];
-    };
-    const mid: Pt = [(A.el[0] + A.ha[0]) / 2, (A.el[1] + A.ha[1]) / 2];
-    return [A.ha, A.tip, mid].some((q) => {
-      const [x, t] = loc(q);
-      return Math.abs(x) < 0.2 * b && t > -0.12 && t < 1.8;
-    });
-  };
-  const frontR = side || (pose.armRFront ?? crosses(S.armR));
-  const frontL = !side && (pose.armLFront ?? crosses(S.armL));
   return (
     <group position={position} scale={scale}>
       {shadow ? <BlobShadow radius={0.6} color={shadowColor} /> : null}

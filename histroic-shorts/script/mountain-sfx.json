@@ -1,0 +1,1723 @@
+{
+ "sounds": [
+  {
+   "name": "coming",
+   "recipe": {
+    "name": "coming",
+    "says": "a mountain on its way down: stone groaning far up, earth trickling off it",
+    "layers": [
+     {
+      "sound": "explosion/far",
+      "pitch": -3,
+      "lowpass": 1400,
+      "fade_in": 0.05,
+      "fade_out": 0.6
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.35,
+      "gain": -7,
+      "pitch": -7,
+      "lowpass": 1600
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.5,
+      "gain": -9,
+      "pitch": -2,
+      "lowpass": 4000
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.95,
+      "gain": -5,
+      "pitch": -5,
+      "lowpass": 2200
+     }
+    ]
+   }
+  },
+  {
+   "name": "mountain_down",
+   "recipe": {
+    "name": "mountain_down",
+    "says": "a mountain landing on ten hands, the ground taking it",
+    "layers": [
+     {
+      "sound": "bass_drum/orchestral",
+      "cut": [
+       0,
+       3.2
+      ],
+      "fade_out": 1.6
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": -1,
+      "pitch": -4,
+      "lowpass": 4000
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.02,
+      "gain": -1,
+      "pitch": -4
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.16,
+      "gain": -4,
+      "pitch": -7,
+      "lowpass": 3000
+     },
+     {
+      "sound": "explosion/far",
+      "at": 0.05,
+      "gain": -6,
+      "pitch": -2,
+      "lowpass": 1800,
+      "fade_out": 0.8
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.4,
+      "gain": -9,
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "timber",
+   "recipe": {
+    "name": "timber",
+    "says": "a thick pit prop breaking in the middle and falling",
+    "layers": [
+     {
+      "sound": "break/crate",
+      "pitch": -3
+     },
+     {
+      "sound": "twigs/snap",
+      "gain": -3,
+      "pitch": -7,
+      "lowpass": 5000
+     },
+     {
+      "sound": "hit/wood",
+      "at": 0.02,
+      "gain": -1,
+      "pitch": -6
+     },
+     {
+      "sound": "hit/wood",
+      "at": 0.36,
+      "gain": -6,
+      "pitch": -4
+     },
+     {
+      "sound": "dice/throw",
+      "at": 0.46,
+      "gain": -10,
+      "pitch": -8,
+      "lowpass": 3500
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "sink_a",
+   "recipe": {
+    "name": "sink_a",
+    "says": "tons of rock settling a hand lower",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "gain": -1,
+      "pitch": -6,
+      "lowpass": 2600
+     },
+     {
+      "sound": "hit/drop",
+      "gain": -3,
+      "pitch": -3
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.18,
+      "gain": -10,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "sink_b",
+   "recipe": {
+    "name": "sink_b",
+    "says": "the rock settling again, a different corner of it",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "pitch": -8,
+      "lowpass": 2200
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": -6,
+      "pitch": -5,
+      "lowpass": 1800
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.12,
+      "gain": -8
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.3,
+      "gain": -12,
+      "pitch": 2,
+      "cut": [
+       0.2,
+       0.9
+      ],
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "drop_big",
+   "recipe": {
+    "name": "drop_big",
+    "says": "the whole weight coming down on them and being caught",
+    "layers": [
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -1,
+      "cut": [
+       0,
+       2.6
+      ],
+      "fade_out": 1.4
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": -1,
+      "pitch": -5,
+      "lowpass": 3400
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.01,
+      "pitch": -5
+     },
+     {
+      "sound": "land/dirt",
+      "at": 0.03,
+      "gain": -5,
+      "pitch": -3
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.22,
+      "gain": -9,
+      "fade_out": 0.4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "trickle_a",
+   "recipe": {
+    "name": "trickle_a",
+    "says": "small stones coming off the roof",
+    "layers": [
+     {
+      "sound": "step/pebbles",
+      "lowpass": 6000,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.35
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "trickle_b",
+   "recipe": {
+    "name": "trickle_b",
+    "says": "a few more, further off",
+    "layers": [
+     {
+      "sound": "step/pebbles",
+      "pitch": 3,
+      "lowpass": 5000,
+      "cut": [
+       0.4,
+       1.2
+      ],
+      "fade_out": 0.35
+     },
+     {
+      "sound": "tick/wood",
+      "at": 0.2,
+      "gain": -12,
+      "pitch": -3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "slip",
+   "recipe": {
+    "name": "slip",
+    "says": "two leather gloves sliding off stone",
+    "layers": [
+     {
+      "sound": "leather/grab",
+      "pitch": -2
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.05,
+      "gain": -5,
+      "lowpass": 5000
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "knee",
+   "recipe": {
+    "name": "knee",
+    "says": "a man going down on one knee in the dirt",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "pitch": -1,
+      "lowpass": 4500
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.03,
+      "gain": -5
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.02,
+      "gain": -10
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "pick_shield",
+   "recipe": {
+    "name": "pick_shield",
+    "says": "a steel shield picked up off the ground",
+    "layers": [
+     {
+      "sound": "dumbbell/grab",
+      "gain": -3,
+      "pitch": 3
+     },
+     {
+      "sound": "step/gravel",
+      "gain": -9
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "shield_jam",
+   "recipe": {
+    "name": "shield_jam",
+    "says": "a steel shield rammed in between a beam and the rock",
+    "layers": [
+     {
+      "sound": "shield/block"
+     },
+     {
+      "sound": "brake_drum/hit",
+      "gain": -7,
+      "pitch": -2,
+      "lowpass": 5000,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.5
+     },
+     {
+      "sound": "hit/wood",
+      "at": 0.01,
+      "gain": -4,
+      "pitch": -5
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.05,
+      "gain": -13,
+      "pitch": 2,
+      "lowpass": 4000
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "pat",
+   "recipe": {
+    "name": "pat",
+    "says": "two gloves dusted off",
+    "layers": [
+     {
+      "sound": "hit/slap",
+      "gain": -6,
+      "pitch": -5,
+      "lowpass": 2200
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.03,
+      "gain": -12
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "strain_metal",
+   "recipe": {
+    "name": "strain_metal",
+    "says": "steel complaining under a weight",
+    "layers": [
+     {
+      "sound": "bed/creak",
+      "pitch": -4,
+      "lowpass": 4500,
+      "cut": [
+       0.2,
+       1.2
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.25
+     },
+     {
+      "sound": "hit/metal",
+      "at": 0.55,
+      "gain": -14,
+      "pitch": -8,
+      "lowpass": 2500,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "shield_out",
+   "recipe": {
+    "name": "shield_out",
+    "says": "the shield squirting out from under a mountain",
+    "layers": [
+     {
+      "sound": "cork/bottle",
+      "pitch": -5
+     },
+     {
+      "sound": "trap/snap",
+      "gain": -5,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "brake_drum/hit",
+      "at": 0.02,
+      "gain": -4,
+      "pitch": 3,
+      "cut": [
+       0,
+       1.1
+      ],
+      "fade_out": 0.7
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "ping_a",
+   "recipe": {
+    "name": "ping_a",
+    "says": "the shield striking a wall of rock, edge on",
+    "layers": [
+     {
+      "sound": "clash/sword",
+      "gain": -2,
+      "pitch": -5,
+      "lowpass": 6000
+     },
+     {
+      "sound": "brake_drum/hit",
+      "gain": -5,
+      "pitch": 4,
+      "fade_out": 0.8
+     },
+     {
+      "sound": "break/rock",
+      "gain": -12,
+      "pitch": 4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "ping_b",
+   "recipe": {
+    "name": "ping_b",
+    "says": "and an iron cart",
+    "layers": [
+     {
+      "sound": "brake_drum/hit",
+      "pitch": 1,
+      "fade_out": 0.8
+     },
+     {
+      "sound": "hit/metal",
+      "gain": -6,
+      "pitch": -5
+     },
+     {
+      "sound": "saucepan/hit",
+      "gain": -10,
+      "pitch": -3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "ping_c",
+   "recipe": {
+    "name": "ping_c",
+    "says": "and the floor",
+    "layers": [
+     {
+      "sound": "shield/block",
+      "pitch": -2
+     },
+     {
+      "sound": "brake_drum/hit",
+      "gain": -6,
+      "pitch": -1,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.5
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.02,
+      "gain": -7
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "shield_rattle",
+   "recipe": {
+    "name": "shield_rattle",
+    "says": "a steel shield spinning round on its rim until it lies flat",
+    "layers": [
+     {
+      "sound": "coin/drop",
+      "gain": 2,
+      "pitch": -13,
+      "lowpass": 3800
+     },
+     {
+      "sound": "pot_lid/set",
+      "at": 0.1,
+      "gain": -2,
+      "pitch": -7,
+      "lowpass": 3200
+     },
+     {
+      "sound": "brake_drum/hit",
+      "gain": -10,
+      "lowpass": 4000,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.5
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "machine",
+   "recipe": {
+    "name": "machine",
+    "says": "tons of iron resting on a man, a pipe giving",
+    "layers": [
+     {
+      "sound": "gate/metal",
+      "pitch": -6,
+      "lowpass": 3000,
+      "cut": [
+       0.2,
+       1.8
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.6
+     },
+     {
+      "sound": "chain/rattle",
+      "at": 0.3,
+      "gain": -13,
+      "pitch": -4,
+      "lowpass": 3500,
+      "fade_out": 0.5
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "machine_up",
+   "recipe": {
+    "name": "machine_up",
+    "says": "the iron lifted off its bed",
+    "layers": [
+     {
+      "sound": "gate/metal",
+      "gain": -1,
+      "pitch": -7,
+      "lowpass": 3200,
+      "cut": [
+       1.1,
+       2.36
+      ],
+      "fade_out": 0.5
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": -4,
+      "pitch": -4,
+      "lowpass": 2400
+     },
+     {
+      "sound": "step/puddle",
+      "at": 0.08,
+      "gain": -6,
+      "pitch": -3
+     },
+     {
+      "sound": "chain/rattle",
+      "at": 0.2,
+      "gain": -12,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.4
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "drip_a",
+   "recipe": {
+    "name": "drip_a",
+    "says": "water falling in a cellar",
+    "layers": [
+     {
+      "sound": "drip/drop"
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "drip_b",
+   "recipe": {
+    "name": "drip_b",
+    "says": "another drop",
+    "layers": [
+     {
+      "sound": "drip/plink",
+      "pitch": -3
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "web_a",
+   "recipe": {
+    "name": "web_a",
+    "says": "a line of web shot out, landing on stone",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -2,
+      "lowpass": 5000
+     },
+     {
+      "sound": "tape/peel",
+      "at": 0.02,
+      "gain": -10,
+      "pitch": 6,
+      "cut": [
+       0,
+       0.16
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "hit/slap",
+      "at": 0.1,
+      "gain": -10,
+      "pitch": -5,
+      "lowpass": 2600
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_b",
+   "recipe": {
+    "name": "web_b",
+    "says": "a line of web shot out, landing on stone",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "lowpass": 5000
+     },
+     {
+      "sound": "tape/peel",
+      "at": 0.02,
+      "gain": -10,
+      "pitch": 6,
+      "cut": [
+       0,
+       0.16
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "hit/slap",
+      "at": 0.1,
+      "gain": -10,
+      "pitch": -3,
+      "lowpass": 2600
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_c",
+   "recipe": {
+    "name": "web_c",
+    "says": "a line of web shot out, landing on stone",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -4,
+      "lowpass": 5000
+     },
+     {
+      "sound": "tape/peel",
+      "at": 0.02,
+      "gain": -10,
+      "pitch": 6,
+      "cut": [
+       0,
+       0.16
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "hit/slap",
+      "at": 0.1,
+      "gain": -10,
+      "pitch": -7,
+      "lowpass": 2600
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_pull_a",
+   "recipe": {
+    "name": "web_pull_a",
+    "says": "webbing drawn out, sticky and tight",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -6,
+      "lowpass": 4200,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_in": 0.04,
+      "fade_out": 0.2
+     },
+     {
+      "sound": "zip_tie/pull",
+      "gain": -8,
+      "pitch": -8,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_pull_b",
+   "recipe": {
+    "name": "web_pull_b",
+    "says": "drawn further",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -3,
+      "lowpass": 5000,
+      "cut": [
+       0.1,
+       0.75
+      ],
+      "fade_in": 0.04,
+      "fade_out": 0.15
+     },
+     {
+      "sound": "floor/creak",
+      "gain": -9,
+      "pitch": 5,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_pops",
+   "recipe": {
+    "name": "web_pops",
+    "says": "one strand gives, then two more",
+    "layers": [
+     {
+      "sound": "twigs/snap",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.12
+      ],
+      "fade_out": 0.04
+     },
+     {
+      "sound": "bow/shot",
+      "gain": -5,
+      "pitch": 5
+     },
+     {
+      "sound": "bow/shot",
+      "at": 0.22,
+      "gain": -4,
+      "pitch": 3
+     },
+     {
+      "sound": "bow/shot",
+      "at": 0.36,
+      "gain": -3,
+      "pitch": 1
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "web_break",
+   "recipe": {
+    "name": "web_break",
+    "says": "every strand going at once",
+    "layers": [
+     {
+      "sound": "whip/crack",
+      "gain": -6,
+      "lowpass": 6000,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "bow/shot",
+      "pitch": 2
+     },
+     {
+      "sound": "bow/shot",
+      "at": 0.05,
+      "gain": -1,
+      "pitch": -3
+     },
+     {
+      "sound": "bow/shot",
+      "at": 0.1,
+      "gain": -3,
+      "pitch": 5
+     },
+     {
+      "sound": "cloth/tear",
+      "at": 0.02,
+      "gain": -8,
+      "pitch": 4,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "spit",
+   "recipe": {
+    "name": "spit",
+    "says": "sparks jumping on cold steel",
+    "layers": [
+     {
+      "sound": "lighter/flick",
+      "gain": -2,
+      "pitch": 2
+     },
+     {
+      "sound": "match/strike",
+      "at": 0.05,
+      "gain": -8,
+      "pitch": 5,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "tick/metal",
+      "at": 0.02,
+      "gain": -10,
+      "pitch": -2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "hand_back",
+   "recipe": {
+    "name": "hand_back",
+    "says": "a hand slapped back up on the rock",
+    "layers": [
+     {
+      "sound": "hit/slap",
+      "pitch": -6,
+      "lowpass": 3000
+     },
+     {
+      "sound": "land/dirt",
+      "gain": -6,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.12,
+      "gain": -13,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "take_hammer",
+   "recipe": {
+    "name": "take_hammer",
+    "says": "a heavy hammer dragged up off the ground by its leather grip",
+    "layers": [
+     {
+      "sound": "dumbbell/grab",
+      "pitch": -4
+     },
+     {
+      "sound": "leather/grab",
+      "gain": -5
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.03,
+      "gain": -8,
+      "pitch": -3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "step_a",
+   "recipe": {
+    "name": "step_a",
+    "says": "a boot in the dirt",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "pitch": -3
+     },
+     {
+      "sound": "land/dirt",
+      "gain": -10,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "hammer_hit",
+   "recipe": {
+    "name": "hammer_hit",
+    "says": "the hammer going into the mountain: steel, stone, and thunder on top of it",
+    "layers": [
+     {
+      "sound": "anvil/strike",
+      "gain": -2,
+      "pitch": -4
+     },
+     {
+      "sound": "thunder/crack",
+      "cut": [
+       0,
+       3.4
+      ],
+      "fade_out": 1.8
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -1,
+      "cut": [
+       0,
+       3.0
+      ],
+      "fade_out": 1.6
+     },
+     {
+      "sound": "hit/crit",
+      "gain": -2,
+      "pitch": -3
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.03,
+      "pitch": -3
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.2,
+      "gain": -4,
+      "pitch": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "crack_run",
+   "recipe": {
+    "name": "crack_run",
+    "says": "a crack running up through a whole mountain",
+    "layers": [
+     {
+      "sound": "ice/crack",
+      "pitch": -6
+     },
+     {
+      "sound": "ice/crack",
+      "at": 0.13,
+      "gain": -2,
+      "pitch": -3
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.05,
+      "gain": -4,
+      "pitch": -2
+     },
+     {
+      "sound": "twigs/snap",
+      "at": 0.08,
+      "gain": -5,
+      "pitch": -9,
+      "lowpass": 4500
+     }
+    ]
+   }
+  },
+  {
+   "name": "split",
+   "recipe": {
+    "name": "split",
+    "says": "a mountain coming apart, boulders going down its side",
+    "layers": [
+     {
+      "sound": "explosion/far",
+      "pitch": -1,
+      "fade_out": 0.9
+     },
+     {
+      "sound": "break/rock",
+      "pitch": -9
+     },
+     {
+      "sound": "tree/fall",
+      "gain": -6,
+      "pitch": -9,
+      "lowpass": 2200,
+      "cut": [
+       1.0,
+       3.2
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.8
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "at": 0.45,
+      "gain": -4,
+      "pitch": -3,
+      "lowpass": 3000
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.55,
+      "gain": -4,
+      "pitch": -4
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "at": 0.85,
+      "gain": -6,
+      "pitch": -6,
+      "lowpass": 2400
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.6,
+      "gain": -9,
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "half_a",
+   "recipe": {
+    "name": "half_a",
+    "says": "half a mountain caught by one man",
+    "layers": [
+     {
+      "sound": "heavy_drop/floor",
+      "pitch": -3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.01,
+      "pitch": -3
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -3,
+      "cut": [
+       0,
+       2.0
+      ],
+      "fade_out": 1.1
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.25,
+      "gain": -10,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "half_b",
+   "recipe": {
+    "name": "half_b",
+    "says": "the other half, on a bigger one",
+    "layers": [
+     {
+      "sound": "bass_drum/orchestral",
+      "pitch": -2,
+      "cut": [
+       0,
+       2.4
+      ],
+      "fade_out": 1.3
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "pitch": -7,
+      "lowpass": 3000
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.02,
+      "pitch": -7
+     },
+     {
+      "sound": "ice/crack",
+      "at": 0.05,
+      "gain": -6,
+      "pitch": -8,
+      "lowpass": 3000
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.15,
+      "gain": -9,
+      "pitch": -4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "cape",
+   "recipe": {
+    "name": "cape",
+    "says": "a long cape snapping in the wind",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": -2,
+      "lowpass": 6000,
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "lamp_dying",
+   "recipe": {
+    "name": "lamp_dying",
+    "says": "an oil lamp catching and failing",
+    "layers": [
+     {
+      "sound": "match/light",
+      "gain": -3,
+      "pitch": -3,
+      "lowpass": 4000,
+      "cut": [
+       0.1,
+       0.7
+      ],
+      "fade_in": 0.03,
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "lamp_out",
+   "recipe": {
+    "name": "lamp_out",
+    "says": "the lamp is out",
+    "layers": [
+     {
+      "sound": "lock/latch",
+      "gain": -6,
+      "pitch": -4,
+      "lowpass": 3000
+     },
+     {
+      "sound": "fire/whoosh",
+      "gain": -8,
+      "pitch": -2,
+      "lowpass": 1800,
+      "cut": [
+       1.3,
+       2.0
+      ],
+      "fade_in": 0.03,
+      "fade_out": 0.4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "flick",
+   "recipe": {
+    "name": "flick",
+    "says": "a pebble flicked off a thumb",
+    "layers": [
+     {
+      "sound": "tick/wood",
+      "pitch": 3
+     },
+     {
+      "sound": "cloth/rustle",
+      "gain": -12,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "bonk",
+   "recipe": {
+    "name": "bonk",
+    "says": "a pebble off a very thick head",
+    "layers": [
+     {
+      "sound": "knock/hollow",
+      "pitch": -5
+     },
+     {
+      "sound": "tick/wood",
+      "gain": -4,
+      "pitch": -6
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "pebble_floor",
+   "recipe": {
+    "name": "pebble_floor",
+    "says": "the pebble hopping away over the floor",
+    "layers": [
+     {
+      "sound": "dice/throw",
+      "pitch": 2,
+      "lowpass": 4500,
+      "cut": [
+       0.1,
+       0.76
+      ],
+      "fade_out": 0.2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "growl",
+   "recipe": {
+    "name": "growl",
+    "says": "something very big losing its temper",
+    "layers": [
+     {
+      "sound": "bear/growl",
+      "pitch": -4,
+      "lowpass": 3000,
+      "cut": [
+       0.6,
+       2.0
+      ],
+      "fade_in": 0.08,
+      "fade_out": 0.5
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "roar",
+   "recipe": {
+    "name": "roar",
+    "says": "and giving it everything",
+    "layers": [
+     {
+      "sound": "lion/roar",
+      "pitch": -3,
+      "lowpass": 4200,
+      "cut": [
+       0.3,
+       1.9
+      ],
+      "fade_in": 0.06,
+      "fade_out": 0.6
+     },
+     {
+      "sound": "bear/growl",
+      "gain": -5,
+      "pitch": -5,
+      "lowpass": 2400,
+      "cut": [
+       1.0,
+       2.2
+      ],
+      "fade_out": 0.5
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "heave",
+   "recipe": {
+    "name": "heave",
+    "says": "half a mountain pushed UP, stone tearing off stone",
+    "layers": [
+     {
+      "sound": "break/rock",
+      "pitch": -4
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "at": 0.02,
+      "gain": -3,
+      "pitch": -6,
+      "lowpass": 2600
+     },
+     {
+      "sound": "ice/crack",
+      "at": 0.04,
+      "gain": -3,
+      "pitch": -9,
+      "lowpass": 2800
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -3,
+      "cut": [
+       0,
+       2.2
+      ],
+      "fade_out": 1.2
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.25,
+      "gain": -8,
+      "fade_out": 0.4
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "ground",
+   "recipe": {
+    "name": "ground",
+    "says": "the floor of a cave cracking under two feet",
+    "layers": [
+     {
+      "sound": "ice/crack",
+      "pitch": -7,
+      "lowpass": 4000
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": -2,
+      "pitch": -6,
+      "lowpass": 2400
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.06,
+      "gain": -3,
+      "pitch": -5
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.3,
+      "gain": -11,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ],
+    "space": "hall"
+   }
+  },
+  {
+   "name": "range",
+   "recipe": {
+    "name": "range",
+    "says": "a mountain range at night, far thunder rolling behind it",
+    "layers": [
+     {
+      "sound": "thunder/roll",
+      "pitch": -3,
+      "lowpass": 2000,
+      "cut": [
+       0.4,
+       3.6
+      ],
+      "fade_in": 0.15,
+      "fade_out": 1.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "stretch",
+   "recipe": {
+    "name": "stretch",
+    "says": "an arm pulled out like rubber",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -11,
+      "lowpass": 2600,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.2
+     },
+     {
+      "sound": "leather/grab",
+      "at": 0.12,
+      "gain": -3,
+      "pitch": -7
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "snapback",
+   "recipe": {
+    "name": "snapback",
+    "says": "and let go",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -7,
+      "lowpass": 3000
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.03,
+      "gain": -8
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "dive",
+   "recipe": {
+    "name": "dive",
+    "says": "a man throwing himself flat out of the way",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "gain": -4,
+      "lowpass": 6000,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/gravel",
+      "gain": -3,
+      "pitch": -2
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "tumble",
+   "recipe": {
+    "name": "tumble",
+    "says": "and landing on his knee and one hand",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "pitch": -3,
+      "lowpass": 4500
+     },
+     {
+      "sound": "hit/drop",
+      "at": 0.01,
+      "gain": -5
+     },
+     {
+      "sound": "cloth/rustle",
+      "at": 0.02,
+      "gain": -8,
+      "lowpass": 5000
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.08,
+      "gain": -7,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ],
+    "space": "room"
+   }
+  },
+  {
+   "name": "slam",
+   "recipe": {
+    "name": "slam",
+    "says": "half a mountain hitting the floor",
+    "layers": [
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": 1,
+      "cut": [
+       0,
+       3.6
+      ],
+      "fade_out": 2.0
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "gain": 1,
+      "pitch": -7,
+      "lowpass": 4000
+     },
+     {
+      "sound": "break/rock",
+      "pitch": -6
+     },
+     {
+      "sound": "break/rock",
+      "at": 0.12,
+      "gain": -3,
+      "pitch": -3
+     },
+     {
+      "sound": "explosion/far",
+      "at": 0.03,
+      "gain": -3,
+      "pitch": -3,
+      "lowpass": 2000,
+      "fade_out": 0.9
+     },
+     {
+      "sound": "break/crate",
+      "at": 0.08,
+      "gain": -8,
+      "pitch": -5
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.5,
+      "gain": -8,
+      "fade_out": 0.4
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 1.1,
+      "gain": -13,
+      "pitch": 3,
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "brush",
+   "recipe": {
+    "name": "brush",
+    "says": "dust brushed off a sleeve",
+    "layers": [
+     {
+      "sound": "cloth/rustle",
+      "lowpass": 4500
+     }
+    ],
+    "space": "room"
+   }
+  }
+ ]
+}

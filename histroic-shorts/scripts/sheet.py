@@ -5,6 +5,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 src, out = sys.argv[1], sys.argv[2]
 NAME = sys.argv[3] if len(sys.argv) > 3 else None  # another character: his name for the titles (a masked one: the lenses act)
+BEFORE = NAME and "--before" in sys.argv  # a redrawn hero: his first drawing is his own old card
 ids = re.findall(r'id: "([\w-]+)"', open("src/scenes/SentrySheet.tsx", encoding="utf-8").read()) + re.findall(r'hand\("([\w-]+)"', open("src/scenes/SentrySheet.tsx", encoding="utf-8").read())
 order = re.findall(r'(?:id: "|hand\(")([\w-]+)"', open("src/scenes/SentrySheet.tsx", encoding="utf-8").read())
 im = {k: Image.open(f"{src}/element-{i:0{len(str(len(order) - 1))}d}.png").convert("RGB") for i, k in enumerate(order)} if len(order) > 10 else {}
@@ -34,9 +35,9 @@ def row(keys, labels, x, y, bw, bh, crop, gap=10):
     for i, k in enumerate(keys):
         put(k, (x + i * (bw + gap), y, bw, bh), crop, labels[i])
 
-title(f"{NAME.upper()}: BESIDE OUR CLASSIC SPIDER-MAN" if NAME else "THE SENTRY: BEFORE AND NOW", 60, 40)
+title(f"{NAME.upper()}: BEFORE AND NOW" if BEFORE else f"{NAME.upper()}: BESIDE OUR CLASSIC SPIDER-MAN" if NAME else "THE SENTRY: BEFORE AND NOW", 60, 40)
 bx = 30
-for k, lab, cr in (("body-old", "our classic Spider-Man" if NAME else "before (the Sentry Short)", (0.29, 0.1, 0.71, 0.98)), ("body-front", "front" if NAME else "now: front", (0.29, 0.1, 0.71, 0.98)), ("body-quarter", "three-quarter" if NAME else "now: three-quarter", (0.27, 0.1, 0.69, 0.98)), ("body-action", "three-quarter, acting, in wind", (0.18, 0.1, 0.8, 0.98))):
+for k, lab, cr in (("body-old", "before" if BEFORE else "our classic Spider-Man" if NAME else "before (the Sentry Short)", (0.29, 0.1, 0.71, 0.98)), ("body-front", "front" if NAME else "now: front", (0.29, 0.1, 0.71, 0.98)), ("body-quarter", "three-quarter" if NAME else "now: three-quarter", (0.27, 0.1, 0.69, 0.98)), ("body-action", "three-quarter, acting, in wind", (0.18, 0.1, 0.8, 0.98))):
     bw = int((cr[2] - cr[0]) * 1200 * 0.98)
     put(k, (bx, 120, bw, 1040), cr, lab)
     bx += bw + 14
