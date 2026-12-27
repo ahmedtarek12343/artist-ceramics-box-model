@@ -48,4 +48,5 @@ Ben spent five years thinking he was worthless, got one short run as Spider-Man,
 - Spider-Man Noir: four issues, cover dates February to May 2009 (Marvel's own site files it under 2008), David Hine, Fabrice Sapolsky, Carmine Di Giandomenico.
 
 ## Final picks
-- Not picked yet.
+- Thumbnail: C, all three heroes (`spider-thumb-C-three.png`), the owner, December 27, 2026.
+- Title: not picked yet. With thumbnail C ours is now "The 3 Craziest Spider-Man Variants in the Comics", because the picture shows the three of them.
