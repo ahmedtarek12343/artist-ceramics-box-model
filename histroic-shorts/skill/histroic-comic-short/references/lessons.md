@@ -727,7 +727,7 @@ Public pages, read December 28. Stayed % and watched % are only in the owner's S
 
 - **What changed at the same moment: ours got longer.** Every comic Short of ours at 35 s or less since November 28 has 9.8K or more; of the five longer ones only Hal
   passed 10K. Where Studio told us, people watch about 18 to 20 s whatever the length (paper bag 19 of 35, Hal 18.5 of 42, Doom 18 of 37;
-  Pompeii 26 of 43 is the exception, and a third swiped it at once). A lead, not proof: the subjects and the gaps between uploads (1.4 days, then
+  Pompeii 26 of 43 is the exception, and a third swiped it at once). A lead, not proof: the subjects and the gaps between uploads (1.6 days, then
   about 2.5) changed too.
 - It is not the look: the ones who see the new ones like them about twice as often.
 - It is not Christmas and not a rule against long ones: @TopTiered-04 (85 to 109 s, one a day, always "What If" about one famous film moment) had 2.2M
