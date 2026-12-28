@@ -334,3 +334,76 @@ cut on the words stays, and a blow is the one thing that is never cut on:
 - **He lands in something**: the crates scatter (`crates` in `blender/spider/cut.py`), so the landing has a weight and a sound of its own.
 - **Then the two who are left**, one second: he turns to her, she lets her breath go. That is what the fight was for.
 - **The voice makes room.** If the line is over before the fight is, a second of quiet goes in after it (`scripts/spider_v5_voice.py`).
+
+## The camera positions to keep (the owner, December 28, 2026: "Yes, save the camera position. Look at how the camera keeps moving")
+
+They sent the finished Spider-Man variants film again (49 s, 84% stayed) as the one to start from. These are its 56 cameras, read out of
+`blender/spider/shotlist.py` (`cam_at` there turns a row into a place, a lens and a roll). A new film takes its cameras from this table: find the row
+whose picture does the same job, copy its numbers, then change the subject.
+
+- `fh` is how many metres of the world the picture is high at the subject (a man is about 2 m): 0.5 to 1 is a face, 1.5 to 2.5 a body, 3 to 7 the place.
+- `az` round the subject, `el` up (minus is from below looking up), `roll` the tilt; "a to b" is how it moves during the shot. **Nearly every row moves in
+  all of them at once**: closer, round, and levelling out. That is what "the camera keeps moving" is.
+- `out` = in fast, then it goes on drifting (the usual one); `io` = a slow curve for a move the viewer should notice; `snap`, `shake` = only on a blow, a landing, a shock.
+
+| shot | s | what it is for | fh | lens | az | el | roll | how |
+|---|---|---|---|---|---|---|---|---|
+| h1 | 0.73 | hook: his face over the mask he holds | 1.36 to 1.16 | 24 | -9 to -1 | 5 to 1 | -8 to -3 | out |
+| h2 | 0.73 | hook: the mask as big as the screen | 0.66 to 0.5 | 30 | 10 to 3 | 9 to 5 | 8 to 2 | in_ |
+| h3 | 0.67 | hook: it bursts, from low | 1.75 to 1.3 | 18 to 20 | -34 to -26 | -8 to -5 | -7 to -2 | out +shake |
+| h4 | 1.10 | hook: he is alone, wide then onto his face | 3.7 to 1.2 | 18 to 24 | 26 to 8 | 4 to -2 | 5 to 0 | io |
+| t1 | 0.87 | a hero lands on us | 3.6 to 2.5 | 16 | -14 to -6 | -14 to -8 | 8 to 2 | out +shake |
+| t2 | 0.67 | face | 1 to 0.8 | 32 | 9 to 4 | -4 to -2 | -6 to -2 | out |
+| t3 | 0.87 | face, second hero | 1.25 to 0.85 | 24 | -16 to -6 | -8 to -3 | 8 to 3 | out |
+| t4 | 1.00 | third hero, from below | 2.2 to 1.45 | 16 to 20 | 14 to 4 | -12 to -5 | -9 to -2 | out +shake |
+| n1 | 1.07 | he swings in, camera goes with him | 2.6 to 3 | 26 to 18 | -8 to 0 | -14 to -8 | 7 to 0 | out +follows |
+| n2 | 0.87 | landing, up his body to the face | 1.9 to 1.35 | 18 | 10 to 3 | -6 to -10 | -5 to 0 | io +shake |
+| n3 | 0.73 | wide, the street | 7.4 to 5.6 | 22 | 7 to 2 | -3 to -2 | 3 to 0 | out |
+| i1 | 0.63 | a hand and what it touches | 0.95 to 0.72 | 26 | 10 to 4 | 4 | -7 to -2 | out +snap +shake |
+| i2 | 0.67 | face, it hurts | 1.35 to 0.95 | 20 | -14 to -5 | -6 to -2 | 9 to 3 | out |
+| i3 | 1.10 | body and the thing on him | 1.7 to 1.28 | 26 | -8 to 4 | 8 to 2 | -4 to 3 | out |
+| i4 | 0.73 | the floor: the thing falls | 1.7 to 1.25 | 16 | 16 to 9 | -3 to 4 | 6 to 2 | out +shake |
+| s1 | 1.13 | up the suit, boots to face | 1.35 to 1 | 22 | -18 to -4 | -3 to -6 | -5 to 0 | io |
+| s2 | 0.70 | face | 1.4 to 1.05 | 26 | 12 to 5 | 3 to 0 | 6 to 2 | out |
+| s3 | 0.60 | from below, power | 2.7 to 2.1 | 16 | -12 to -5 | -15 to -12 | -7 to -3 | out |
+| v1 | 0.67 | villain walks, camera with him | 1.75 to 1.3 | 18 | 16 to 8 | -9 to -6 | 8 to 4 | out +follows |
+| v2 | 0.70 | who has whom | 3 to 1.75 | 20 | -16 to -9 | -5 to -3 | -6 to -2 | out +shake |
+| v3 | 1.47 | the FIGHT in one take | 4.1 | 18 | 7 to -5 | -6 to -4 | 5 to -2 | lin +shake +follows |
+| v4 | 0.63 | the two who are left | 2.45 to 2.1 | 22 | -12 to -5 | -3 to -1 | -5 to -1 | out |
+| m1 | 0.80 | mask | 1.5 to 1.1 | 20 | -15 to -6 | -8 to -4 | 7 to 2 | out |
+| m2 | 0.93 | whole suit, from below | 2.4 to 1.9 | 16 | 12 to 5 | -13 to -9 | -7 to -2 | out +shake |
+| m3 | 0.83 | the man, in on his face | 1.5 to 1.2 | 24 | 14 to 5 | -5 to -2 | 5 to 0 | out |
+| m4 | 1.03 | out from his face | 1.35 to 2 | 22 | -12 to 6 | -2 to -4 | -4 to 0 | io |
+| b1 | 0.77 | the boss offers | 1.6 to 1.25 | 20 | 12 to 4 | -8 to -5 | -7 to -2 | out |
+| b2 | 1.30 | one take: glass from hand to lips | 1.05 to 0.95 | 24 | -14 to -4 | 3 to -4 | 6 to -3 | out +follows |
+| b4 | 0.47 | the shock, snap zoom | 1.75 to 1.7 | 18 | 9 to 5 | 4 to 0 | 8 to 3 | out +snap +shake |
+| b5 | 0.30 | glass breaks on the floor | 1 to 0.8 | 16 | -14 to -8 | 3 to 4 | -5 to 0 | out +shake |
+| r1 | 0.90 | run, camera beside him | 2.5 to 2.2 | 16 | 24 to -14 | -7 to -5 | -6 to 4 | out +follows |
+| r2 | 1.40 | wide machine, in on the face | 3.9 to 1.1 | 16 to 24 | -18 to -4 | -13 to -3 | 8 to 0 | io +shake |
+| g1 | 0.60 | who did it | 1.45 to 1.05 | 22 | 14 to 4 | -9 to -6 | 7 to 2 | out |
+| g2 | 0.93 | screen, then a whip to him | 1.35 to 1.05 | 20 | -24 to -8 | -6 to 0 | -8 to 0 | out +follows |
+| g3 | 0.70 | pain, close | 1.5 to 1 | 22 | -12 to -4 | -7 to -2 | 9 to 3 | out +shake |
+| g4 | 0.63 | pain, whole machine | 4.2 to 3.2 | 16 | 18 to 8 | -11 to -10 | -9 to -3 | out +shake |
+| f1 | 0.83 | jumps out | 3.4 to 2.4 | 16 | -13 to -4 | -13 to -8 | 8 to 0 | out +shake |
+| f2 | 0.70 | fangs, closest | 1.05 to 0.72 | 24 | 9 to 3 | -7 to -3 | -7 to -2 | out +shake |
+| f3 | 0.70 | claws | 1.75 to 1.25 | 16 | -12 to -4 | -9 to -4 | 6 to 0 | out |
+| c1 | 1.73 | two of them, in on the hands | 2.8 to 1.75 | 20 to 24 | -18 to -2 | -6 to 0 | -5 to 3 | io +shake |
+| c3 | 0.97 | the point | 2.5 to 2.9 | 18 | 11 to 4 | -8 to -6 | -6 to 0 | out +snap +shake |
+| e1 | 0.70 | he turns away | 2.6 to 2.2 | 18 | -14 to -4 | -6 to -4 | 5 to 0 | out |
+| e2 | 2.00 | alone, wide then in, night falls | 3.4 to 1.15 | 18 to 26 | 44 to 30 | -6 to -4 | -5 to 1 | io |
+| x1 | 1.13 | paper is handed over | 3.6 to 2.9 | 20 | 12 to 4 | -6 to -4 | -5 to 0 | out |
+| x2 | 0.50 | paper, close | 0.95 to 0.72 | 30 | -7 to 2 | 6 to 2 | 6 to 1 | out |
+| x3 | 0.87 | mask reacts, snap zoom | 1.25 to 0.85 | 22 | -46 to -36 | -7 to -4 | -6 to -1 | out +snap |
+| q1 | 1.13 | walks off, camera with him | 1.5 to 1.35 | 22 | 42 to 34 | -6 to -3 | 5 to 0 | out +follows |
+| q2 | 0.87 | the suit changes | 1.75 to 1.3 | 22 | -15 to -5 | 8 to 1 | -5 to 0 | out |
+| q3 | 0.70 | from below, hero | 2.9 to 2.2 | 16 | 42 to 30 | -17 to -12 | 7 to 1 | out |
+| l1 | 0.80 | the glider comes | 2.7 to 2.2 | 18 | -10 to 2 | -9 to -4 | -16 to -8 | out +follows |
+| l2 | 0.63 | all three, wide | 4.1 to 3.3 | 16 | 10 to 3 | -11 to -8 | 8 to 2 | out |
+| l3 | 0.53 | the hit | 2 to 2.4 | 18 | -8 to -3 | -7 to -4 | -10 to 0 | out +shake |
+| o1 | 0.93 | holding him | 3 to 2.1 | 18 | 16 to 5 | -7 to -3 | 6 to 0 | out |
+| o2 | 1.37 | face | 1.6 to 1.2 | 28 | -40 to -30 | 3 to 0 | -3 to 0 | out |
+| w1 | 1.27 | slow wide | 4.6 to 3.3 | 20 | 44 to 32 | -5 to -2 | 0 | lin |
+| w2 | 0.83 | the first picture again (loop) | 1.75 to 1.36 | 24 | 2 to -9 | 0 to 5 | -2 to -8 | io |
+
+What the table says when it is counted: the longest shot is 2 s, 45 of 56 are between 0.6 and 1.2; 51 of 56 end CLOSER than they start; the side (`az`) nearly always
+changes sign from one shot to the next (8 times in one place it does not); low cameras (`el` under -5) for whoever has the power.

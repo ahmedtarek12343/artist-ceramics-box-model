@@ -847,3 +847,43 @@ only, never their designs.
   of them made a frame take 14 seconds instead of 4. Shadows belong to the key, the day and the floor's bounce.
 - A wall far behind is a fine smooth grid (6 cm). On 15 cm squares with hard edges every square shows, like a broken video.
 - When filming slows down, time one shot with each lamp's shadow off before guessing. The rest is usually another chat's render on the same card.
+
+## Our two films beside the references (the owner, December 28, 2026)
+
+"Study the 3D of these channels, the scenes, and how they are made, and look at our last video ... we needed our characters to have expressive faces and interactions and
+motion ... move with motion blur", then, with the finished Spider-Man film: "Look how engaging and how the camera keeps moving. Look at the hook ... If you can enhance them
+further, enhance them to make the 2D cards look better, to have better animations ... to wow the user ... If you want to add effects ... do it as well."
+
+Looked at frame by frame: `b6GnuQfItbc` (a boulder split with water), `Qnj9fmrHQYo` (holes in a bridge), `v6CeIQoC_Po` (Segment Zero, the tank trap, 4.8M views), our Spider-Man
+variants (49 s) and our Thor vs the Sentry v4 (29 s). Their people are flat ink cards too, simpler than ours, so the card is not what holds us back. Methods only, never their characters.
+
+| | the references | Spider-Man variants | Thor vs the Sentry |
+|---|---|---|---|
+| a new picture about every | 1 to 3 s, the camera never stops | 1.0 s | 1.0 s |
+| places and lights | 1 place, but 3 or 4 skies in it (noon, storm, night, autumn) | 3 places, 5 lights | 1 place, 1 light |
+| people in a picture | 2 to 6, all doing something | 1 or 2 | 1 or 2, one of them on the floor for a third of the film |
+| the ground | a third of the picture: grit, tyre marks, long shadows, tools lying about | dark, plain, wet | clean tiles |
+| sky | saturated blue or a real storm, always something in it | violet dusk | black-green |
+
+So the pace was already right. **The five things to do from the next film on:**
+
+1. **The second person acts.** In the tank film the hammer lands at 0.25 s and the man beside him closes his eyes, the one behind flinches, at 2.4 s both go wide-eyed when it drops. In ours the
+   listener stands. Every picture with two people has a cause AND a reaction, a few frames apart (3 to 6: eyes first, then the brows and mouth, then the body). Bystanders are cheap: one card, three faces.
+2. **Faces are bigger than life and change inside the shot**, not only at the cut: one face when the shot starts, another when the thing happens. If three cells in a row of a sheet have the same
+   face, change it. Use the 40 faces of `src/scenes/ActSheet.tsx` by name (`grin`, `side-eye`, `ooh`, `wince`, `smug`...), never `neutral` for more than half a second.
+3. **The world answers.** A thing put down throws dust and the ground gives, a tool throws sparks, a car dips, papers move, a cap comes off. Something is thrown in every second or third shot, always from a
+   contact, always small. This is where effects go: they come OUT of what somebody did.
+4. **The light changes with the story in the same place.** One set, two or three skies (noon while it is free, a hard orange when the bill comes, night for the end) is cheaper than three sets and
+   reads as three places.
+5. **The ground and the front of the picture are dressed.** The lowest third has grit, marks, a long blue shadow and two or three things lying in it that belong to the story, and one of them near the lens. Bright,
+   saturated, sunlit; the dark vignette of the Thor film hid half the set.
+
+**Their motion, at ten frames a second:** a big move takes 4 to 6 frames with one or two smeared ones between two clear poses (the grate goes from over his head to the floor in 0.3 s), then both people
+hold a clear pose and only small things move (an arm, the lids) while the camera goes on pushing. So: fast and blurred between poses, a pose held long enough to read, never a slow even slide from
+one to the other.
+
+**Their hook:** a blow in the first quarter of a second (sparks), a small friendly close picture, then at 2.5 s the camera pulls back and shows the big trouble behind them (the tank on the road). Ours
+(the mask going to dust in his hands, the biggest picture on the biggest word) is as strong; keep doing that: something is DONE in frame 0, it gets bigger within a second, then the wide shot shows why it matters.
+
+**What is watched this week (December 28, 2026):** "Superior Iron Man" edits made of film clips have 227K and 197K views in five and six days; the ones that tell or compare had 30K in two days
+(against Superior Spider-Man) down to about 1K. In that search no title promised an animated telling of his story.

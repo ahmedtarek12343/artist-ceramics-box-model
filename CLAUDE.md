@@ -6,6 +6,9 @@ forgotten. The guides are not optional, and "I didn't open it this session" is n
 
 The project is in `histroic-shorts/`. Run commands from that folder.
 
+**Start with `histroic-shorts/STATUS.md`**: which film is in progress, what is running, what waits for the owner. Carry on with that film. On December 28, 2026 two sessions refused it halfway and
+stopped its render, and the owner lost hours ("We keep losing work and we keep losing everything we did"). Update the page before a session ends: chats get deleted, files stay.
+
 ## Which guide to read first
 
 | Before you... | Read in full |
@@ -457,6 +460,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   end of `lessons.md`. Read it before pitching.
 - The Spider-Man variants Short's first day (the owner's Studio, December 28, 2026: "u can use that to learn"): 84.2% stayed and 35 of 50 seconds watched, nearly twice our usual 18 to 19. So the cut on the words with a new picture every second
   is the format for every Short, and a fast cut matters more than a short film. Its weak spot is likes (1.2 per 100) and shares: give people something to argue about. The table: "Spider-Man variants: numbers after one day" in `lessons.md`.
+- The finished Spider-Man variants film is the one to start from (the owner, December 28, 2026, sending it again with their references): "save the camera position. Look at how the camera keeps moving", "The hook it has to be strong", "enhance them to make
+  the 2D cards look better, to have better animations ... to wow the user", "If you want to add effects in the video ... do it as well". So: take a new film's cameras from the table in `camera-and-transitions.md` ("The camera positions to keep"); the second
+  person in a picture always reacts, a few frames after the first; a face changes INSIDE a shot; every contact throws something; the light of a place changes with the story; the ground and the front of the picture are dressed. Why, and how the
+  references do it: "Our two films beside the references" at the end of `premium-bible.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

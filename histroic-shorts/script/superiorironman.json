@@ -7,74 +7,86 @@
     {
       "speaker": "narrator",
       "id": "free",
-      "text": "Iron Man made a whole city perfect for free,",
-      "scene": "Frame 0: a street full of people changing at once, phones in hand, standing up taller, chrome light running over them. Tony comes down between them in the chrome suit, arms open. Fast push onto one man looking at his own new face."
+      "text": "Iron Man made a whole city gorgeous for free,",
+      "scene": "Frame 0: a tired man's thumb is on the phone, chrome already running up his arm; Tony lands behind him. The whole street stands up taller, one after another."
     },
     {
       "speaker": "narrator",
       "id": "bill",
-      "text": "then charged them a hundred bucks a day to stay that way.",
-      "scene": "Every phone in the street buzzes at the same moment: $99.99. The same man shrinks back to who he was. Tony holds out his hand for the money."
+      "text": "then charged them a hundred bucks a day to keep the face.",
+      "scene": "Every phone buzzes at once: $99.99. The man's perfect jaw slides off. A white hand comes in, palm up."
     },
     {
       "speaker": "narrator",
       "id": "who",
-      "text": "That's Superior Iron Man, and he's still Tony.",
-      "scene": "The chrome runs back off his face like water: Tony, smiling. Turn round him."
+      "text": "That's Superior Iron Man, Tony Stark with the nice part missing.",
+      "scene": "The mask pours off his face like water: the smirk. A kid offers him a flower and he looks at it like a parking ticket."
     },
     {
       "speaker": "narrator",
-      "id": "cure",
-      "text": "A spell had turned the heroes bad, and when the cure came, he blocked it.",
-      "scene": "Red dusk, a row of heroes with hard faces. The cure rolls over them as a gold wave and each face softens; it reaches Tony and breaks on one raised finger."
+      "id": "spell",
+      "text": "A spell turned the heroes evil,",
+      "scene": "Red dusk, a row of heroes: Thor, Captain America, Daredevil, all with the same bad face."
+    },
+    {
+      "speaker": "narrator",
+      "id": "optout",
+      "text": "and when everybody got fixed, Tony opted out.",
+      "scene": "The cure rolls over them as a gold wave and every face goes soft; Tony puts up one finger and it goes round him."
     },
     {
       "speaker": "narrator",
       "id": "app",
-      "text": "He puts an app on every phone in San Francisco,",
-      "scene": "High over the city at night, windows and phones light up block by block, all his face. The bridge behind."
+      "text": "So he drops an app on San Francisco.",
+      "scene": "Roof over the city at night. He lets one light fall off his palm; windows and phones light up block by block."
     },
     {
       "speaker": "narrator",
-      "id": "tap",
-      "text": "and one tap makes you gorgeous.",
-      "scene": "One thumb, one tap: the woman with the phone changes from the hand up."
+      "id": "abs",
+      "text": "One tap and your grandpa has abs.",
+      "scene": "Grandpa on a porch, cardigan, slippers. One tap: the cardigan buttons ping off one by one. He looks down. He is thrilled."
+    },
+    {
+      "speaker": "narrator",
+      "id": "daredevil",
+      "text": "Daredevil comes to stop him,",
+      "scene": "He drops off the water tank, stick first. Tony catches the stick without looking."
     },
     {
       "speaker": "narrator",
       "id": "sight",
-      "text": "Daredevil tries to stop him, so Tony gives him his sight back,",
-      "scene": "Daredevil's staff comes down, Tony catches it and touches his forehead: the red lenses clear, and he sees his own hands, then the city."
+      "text": "so Tony gives him his sight back.",
+      "scene": "Two fingers on the forehead. The red lenses clear: he sees his own hands, then the whole city."
     },
     {
       "speaker": "narrator",
-      "id": "could",
-      "text": "just long enough to show him he could.",
-      "scene": "Tony snaps his fingers; the city goes dark in Daredevil's eyes. He reaches out for the wall."
+      "id": "trial",
+      "text": "Yeah, that was a free trial too.",
+      "scene": "The city blinks off block by block. Daredevil feels for the wall. On his porch, grandpa's stomach drops back out."
     },
     {
       "speaker": "narrator",
-      "id": "copy",
-      "text": "Then Pepper brings back a copy of the good Tony,",
-      "scene": "Pepper throws a switch and the old red and gold suit stands up beside her, the old Tony's eyes in it. He and the chrome one look at each other."
+      "id": "pepper",
+      "text": "Then Pepper boots up a backup of the nice Tony,",
+      "scene": "Pepper's workshop: she throws the lever with both arms and the old red and gold suit sits up and waves."
     },
     {
       "speaker": "narrator",
       "id": "usb",
-      "text": "and he wipes him out with a USB stick.",
-      "scene": "Tony, bored, pushes a small stick into the machine. The red suit goes out piece by piece and sits down empty. Pepper catches its hand."
+      "text": "and Tony deletes himself with a USB stick.",
+      "scene": "The chrome one puts the stick in upside down, turns it, puts it in. The red suit stops mid-wave and sits down empty."
     },
     {
       "speaker": "narrator",
       "id": "doomsday",
-      "text": "Everyone's saying that's him at the end of Doomsday,",
-      "scene": "Two people on the street argue over a phone; behind them the chrome figure turns his head. Our own picture, nothing from the film."
+      "text": "Everybody says he's the guy at the end of Doomsday.",
+      "scene": "The street at evening: two friends argue over a phone; behind them, out of focus, a white figure turns its head. Our own picture, nothing from the film."
     },
     {
       "speaker": "narrator",
-      "id": "wrong",
-      "text": "and honestly, I hope they're wrong.",
-      "scene": "He walks at us, holds up the phone, his thumb over the button: the first frame again."
+      "id": "yes",
+      "text": "I hope they're wrong, because I already pressed yes.",
+      "scene": "One of the two turns round slowly: perfect jaw, frozen smile, thumb still on the button. That thumb is the first frame."
     }
   ]
 }
