@@ -4594,6 +4594,9 @@ const LEG_W = 0.66;
 
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
+/** An arm drawn in front of the body covers its own glove, bracer and light: those parts of the costume are drawn again on top of it. */
+const worn = (p: Pose) => (n: React.ReactNode) => React.isValidElement(n) && ((!!p.armRFront && /armR$/.test(String(n.key))) || (!!p.armLFront && /armL$/.test(String(n.key))));
+
 /** Any member of the cast, standing at the origin, facing the camera. */
 export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, expr, glow = 0.5, glowColor, item = true, hold, wind = 0, wings = 1, gaze, blink, brow, talk = 0, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
   const D = DEFS[who];
@@ -4631,7 +4634,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
       over={Y.over ? (c) => Y.over!(c, x) : undefined}
       top={Y.top ? (c) => Y.top!(c, x) : undefined}
       far={prof?.far ? (c) => prof.far!(c, x) : undefined}
-      last={prof?.last ? (c) => prof.last!(c, x) : undefined}
+      last={prof?.last ? (c) => prof.last!(c, x) : !prof && D.look.rich && Y.over && (p.armRFront || p.armLFront) ? (c) => Y.over!(c, x).filter(worn(p)) : undefined}
     />
   );
 };

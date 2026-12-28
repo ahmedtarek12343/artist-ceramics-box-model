@@ -20,6 +20,7 @@ import film  # (its helpers: keys, gate, erode, and the lab's own machinery; it 
 sys.argv = ARGV
 from film import cards, keys, kit, mats, sets, world
 sys.path.insert(0, os.path.join(HERE, "..", "mountain"))
+sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots, and the module its sets are in)
 if hasattr(SL, "SETMOD"):
     importlib.import_module(SL.SETMOD)
@@ -50,6 +51,8 @@ def put_card(s, c, Tset):
         R.update(s.get("rim", {}))
         cards.rim_from(o, **R)
     a, b = s["a"], s["b"]
+    if "tilt" in c:  # (a card that lies down: 90 is flat on its back, its feet toward the camera's side)
+        keys(o, "rotation_euler", [(f, -math.radians(c["tilt"](f))) for f in range(a - 1, b + 2)], index=0)
     if "erode" in c:
         film.erode(o, *c["erode"])
     if "fade" in c:

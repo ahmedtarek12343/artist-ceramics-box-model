@@ -461,3 +461,43 @@ def photo_sky(path, low, mid, high, lit, shade, turn=0.0, k=1.0, light=0.8, sun=
     c = node("ShaderNodeVectorMath", ((0, c), (1, node("ShaderNodeCombineXYZ", ((0, st), (1, st), (2, st))).outputs[0])), operation="MULTIPLY").outputs[0]
     bg = node("ShaderNodeBackground", (("Color", c), ("Strength", k)))
     L.new(bg.outputs[0], next(n for n in N if n.type == "OUTPUT_WORLD").inputs["Surface"])
+
+
+def copies(name, spots):
+    """A scanned thing from the disk, once, and as many copies as wanted: (x, y, z, scale, turn)."""
+    was = set(bpy.data.objects)
+    e = W.gltf(name, spots[0][:3], spots[0][3], spots[0][4])
+    kids = [o for o in bpy.data.objects if o not in was and o is not e]
+    for x, y, z, k, a in spots[1:]:
+        q = bpy.data.objects.new(name, None)
+        bpy.context.scene.collection.objects.link(q)
+        q.location, q.scale, q.rotation_euler = (x, y, z), (k,) * 3, (0, 0, a)
+        for o in kids:
+            if o.parent is e:
+                d = o.copy()
+                bpy.context.scene.collection.objects.link(d)
+                d.parent, d.matrix_parent_inverse = q, o.matrix_parent_inverse.copy()
+
+
+def bolt_glow():
+    """Light round a bolt: brightest where one looks through its middle, nothing at its edge, added to what is behind it."""
+    m = bpy.data.materials.new("b-bolt-glow")
+    m.use_nodes = True
+    kit.tryset(m, "surface_render_method", "BLENDED")  # (dithered, light added to nothing is never drawn)
+    N_, L_ = m.node_tree.nodes, m.node_tree.links
+    N_.clear()
+    lw, pw, em, tr, ad, ou = (N_.new(f"ShaderNode{t}") for t in ("LayerWeight", "Math", "Emission", "BsdfTransparent", "AddShader", "OutputMaterial"))
+    inv = N_.new("ShaderNodeMath")
+    inv.operation, inv.inputs[0].default_value = "SUBTRACT", 1.0
+    L_.new(lw.outputs["Facing"], inv.inputs[1])
+    pw.operation, pw.inputs[1].default_value = "POWER", 3.2
+    L_.new(inv.outputs[0], pw.inputs[0])
+    dim = N_.new("ShaderNodeMath")
+    dim.operation, dim.inputs[1].default_value = "MULTIPLY", 0.5
+    L_.new(pw.outputs[0], dim.inputs[0])
+    L_.new(dim.outputs[0], em.inputs["Strength"])
+    em.inputs["Color"].default_value = kit.hexc("#2F8BFF")
+    L_.new(em.outputs[0], ad.inputs[0])
+    L_.new(tr.outputs[0], ad.inputs[1])
+    L_.new(ad.outputs[0], ou.inputs["Surface"])
+    return m

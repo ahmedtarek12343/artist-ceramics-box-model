@@ -23,6 +23,7 @@ import mats
 import sets as S
 import world as W
 import mshots as SL
+from dress import bolt_glow, copies
 
 U = SL.U
 b = SL.b
@@ -849,43 +850,7 @@ def valley(M, A, rng, clear):
     return H_, way
 
 
-def copies(name, spots):
-    """A scanned thing from the disk, once, and as many copies as wanted: (x, y, z, scale, turn)."""
-    was = set(bpy.data.objects)
-    e = W.gltf(name, spots[0][:3], spots[0][3], spots[0][4])
-    kids = [o for o in bpy.data.objects if o not in was and o is not e]
-    for x, y, z, k, a in spots[1:]:
-        q = bpy.data.objects.new(name, None)
-        bpy.context.scene.collection.objects.link(q)
-        q.location, q.scale, q.rotation_euler = (x, y, z), (k,) * 3, (0, 0, a)
-        for o in kids:
-            if o.parent is e:
-                d = o.copy()
-                bpy.context.scene.collection.objects.link(d)
-                d.parent, d.matrix_parent_inverse = q, o.matrix_parent_inverse.copy()
-
-
 SUN = Vector((-0.50, -0.42, 0.76)).normalized()  # where the sun is, seen from the ground
-
-
-def bolt_glow():
-    """Light round a bolt: brightest where one looks through its middle, nothing at its edge, added to what is behind it."""
-    m = bpy.data.materials.new("b-bolt-glow")
-    m.use_nodes = True
-    N_, L_ = m.node_tree.nodes, m.node_tree.links
-    N_.clear()
-    lw, pw, em, tr, ad, ou = (N_.new(f"ShaderNode{t}") for t in ("LayerWeight", "Math", "Emission", "BsdfTransparent", "AddShader", "OutputMaterial"))
-    inv = N_.new("ShaderNodeMath")
-    inv.operation, inv.inputs[0].default_value = "SUBTRACT", 1.0
-    L_.new(lw.outputs["Facing"], inv.inputs[1])
-    pw.operation, pw.inputs[1].default_value = "POWER", 2.4
-    L_.new(inv.outputs[0], pw.inputs[0])
-    L_.new(pw.outputs[0], em.inputs["Strength"])
-    em.inputs["Color"].default_value = kit.hexc("#2F8BFF")
-    L_.new(em.outputs[0], ad.inputs[0])
-    L_.new(tr.outputs[0], ad.inputs[1])
-    L_.new(ad.outputs[0], ou.inputs["Surface"])
-    return m
 
 
 def out():

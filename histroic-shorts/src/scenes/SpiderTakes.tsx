@@ -11,6 +11,7 @@ import { InkShape, Ribbon } from "../comic3d/InkShape";
 import L from "../data/spidertake.layout.json";
 import T from "../data/spidervariants.timeline.json";
 import { MOUNTAIN_TAKES } from "./MountainTakes";
+import { BRIDGE_TAKES } from "./BridgeTakes";
 
 // The card takes of the Spider-Man variants Short (the Scarlet Spider, Spider-Man Noir, Spider-Man 2099), for the Blender sets
 // in blender/spider. Like CardTake: a flat drawing, a camera that never moves, two passes ("color", "matte"), cut out by
@@ -68,7 +69,7 @@ const rnd = (i: number, k: number) => {
 type Who = { who: HeroWho; x: number; y?: number; face?: 1 | -1 };
 /** The arm that puts `a`'s hand on a point of the take (the card's own place and mirror are undone here): solved by the motion layer,
  *  so the elbow hangs down and out and the arm is drawn shorter instead of folding shut. `extra`: how far past the wrist the point is. */
-const reach = (a: Who, pose: PP, k: "armR" | "armL", to: Pt, extra = 0.05): PP => {
+export const reach = (a: Who, pose: PP, k: "armR" | "armL", to: Pt, extra = 0.05): PP => {
   const sh = shoulder(a.who, pose, k);
   const p: Pt = [(to[0] - a.x) * (a.face ?? 1), to[1] - (a.y ?? 0)];
   const d = dist(sh, p) || 1;
@@ -124,7 +125,7 @@ const stroll = (who: HeroWho, x: number, x0: number, x1: number, face: 1 | -1 = 
 };
 const neg = (v?: [number, number]) => v && ([-v[0], -v[1]] as [number, number]);
 /** A pose seen in a mirror: on the frame a card that faces us is mirrored to go the other way, its pose is mirrored back and nothing jumps. */
-const flip = (p: PP): PP => ({ ...p, armR: neg(p.armL), armL: neg(p.armR), armRK: p.armLK, armLK: p.armRK, legR: neg(p.legL), legL: neg(p.legR), fingR: p.fingL, fingL: p.fingR, armRFront: p.armLFront, armLFront: p.armRFront });
+export const flip = (p: PP): PP => ({ ...p, armR: neg(p.armL), armL: neg(p.armR), armRK: p.armLK, armLK: p.armRK, legR: neg(p.legL), legL: neg(p.legR), fingR: p.fingL, fingL: p.fingR, armRFront: p.armLFront, armLFront: p.armRFront });
 /** How a card stands when a walk has stopped (a key a walk can run into and out of with no jump). */
 const rest = (who: HeroWho, turn = 30): PP => walk(who, WALK_END, 0, turn);
 type Face = { mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; brow?: number; talk?: number };
@@ -136,7 +137,7 @@ export const faces = (F: number, tr: [number, Face][]) => {
 };
 const SYL = [0.9, 0.5, 0.75, 0.35, 0.85, 0.6, 0.4, 0.9];
 /** A mouth for a line nobody recorded: a syllable every sixth of a second, a breath every fifth one, a stress every third. */
-const say = (F: number, a: number, b: number) => {
+export const say = (F: number, a: number, b: number) => {
   if (F < a || F > b) return { open: 0, beat: 0 };
   const i = Math.floor((F - a) / 6);
   const u = ((F - a) % 6) / 6;
@@ -1130,7 +1131,7 @@ const acting = (F: number): Part[] => {
   ];
 };
 
-const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale, ...MOUNTAIN_TAKES };
+const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale, ...MOUNTAIN_TAKES, ...BRIDGE_TAKES };
 
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
 /** `win`: [middle x, middle y, how high, pixels a card unit]: only that piece of the sheet, drawn as big as a shot needs it

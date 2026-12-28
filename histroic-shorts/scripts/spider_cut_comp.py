@@ -10,6 +10,7 @@ import hal_comp as K
 
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "mountain"))
+sys.path.insert(0, os.path.join(K.ROOT, "blender", "bridge"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 FILM = getattr(SL, "FILM", "spidervariants")
 
@@ -29,6 +30,7 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     press=((-0.018, 0.004, 0.026), (0.024, 0.012, -0.018)),
     war=((0.004, -0.012, 0.040), (0.040, 0.006, -0.020)),
     range=((0.004, -0.012, 0.040), (0.036, 0.004, -0.014)),
+    bridge=((-0.014, 0.004, 0.022), (0.034, 0.010, -0.020)),  # (Thor and the Sentry)
 )
 _V = {}
 LIFT = np.zeros(len(SET), np.float32)  # a shot filmed with the lamps out: opened up here, or the drawing sinks into the black on a phone

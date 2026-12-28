@@ -221,6 +221,19 @@ What the filmed frames taught (the stills did not show it):
   them: small stones are the commonest hit of the whole check, and nobody sees them until a boot has a corner of rock in it.
 - What is left after the fixes and may stay: grass round a boot, and one or two points on a single frame of a jolt.
 
+## A man on his back, bolts and copies (Thor vs the Sentry, December 28, 2026)
+
+- **A lying card is filmed from his FEET side** (`az` 55 to 128, `el` 34 to 50): his face is then upright in the picture, with the thing on his chest and his
+  hands under it. From his side (`az` near 0) the face lies on its ear and reads as nothing. His card gets `turn=0`: he lies where he lies, the camera goes round.
+- **Hands on a thing are drawn in front of the body** (`armRFront/armLFront: true`), or they end up behind him and he "holds" nothing. The rich cards now wear
+  their gloves and bracers on those arms too, and the forearm and hand get their own thin ink line, so a blue glove reads on a blue cape.
+- **No eye flare on a card in Blender** (`glow` over 0.7 on the Sentry): light added to nothing comes out as a black block round his head. Show the power on the set.
+- Light that is added (a bolt's halo) needs `surface_render_method = "BLENDED"`; in the default it is never drawn. A bolt is a finger-wide core, a halo nine times
+  as wide that fades to nothing at its edge (`dress.bolt_glow`), a joint every half metre and a branch or two.
+- `obj.copy()` shares the original's animation: `animation_data_clear()` before a copy gets its own keys, or all the copies blink with the last one.
+- Before stills, print where every face, foot and prop lands in the picture (0 to 1 across and down, at the start, middle and end of each shot). It found eleven
+  shots with somebody cut off, in one second, before any of them was filmed.
+
 ## What is not built
 
 - A card seen from behind or in profile inside Blender uses the card's own side and back drawings; none has been stood

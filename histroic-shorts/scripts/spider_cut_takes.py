@@ -5,7 +5,7 @@ Written to out/spider/cut/<shot>-<part>/ (--still: out/spider/cutst/, three fram
 What is there already is skipped unless it is named."""
 import importlib, json, os, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = ["blender/spider", "blender/mountain"]
+sys.path[:0] = ["blender/spider", "blender/mountain", "blender/bridge"]
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 
 A = sys.argv[1:]

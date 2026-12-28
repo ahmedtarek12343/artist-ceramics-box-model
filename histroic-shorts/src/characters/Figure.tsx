@@ -323,11 +323,13 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   const lite = (c: string, k = 0.22) => (mono ? mono : mixHex(tone(c), "#FFFFFF", k));
   let layer = 0;
   // every fill gets its own thin layer; every outline sits behind ALL fills, so the body has one contour
+  let onBody = 0; // the layer an arm in front of the body starts on: its outline is drawn on the body, not behind it
   const shape = (pts: Pt[], fill: string, key: string, opts: { line?: boolean; smoothing?: number; inkK?: number; boilAmp?: number } = {}) => {
     layer += 1;
     const z = layer * 0.0016;
+    const on = /(up|de)$/.test(key) ? 0 : onBody; // (the upper arm runs into the shoulder with no line)
     const p = opts.smoothing ? smooth(pts, opts.smoothing) : pts;
-    return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink * (opts.inkK ?? 1)} inkColor={mono ? mono : INK} inkZ={-0.02 - z} z={z} boil={boil} boilAmp={opts.boilAmp} seed={`${name}-${key}`} />;
+    return <InkShape key={key} pts={p} fill={mono ?? fill} ink={opts.line === false ? 0 : ink * (opts.inkK ?? 1) * (on ? 0.45 : 1)} inkColor={mono ? mono : INK} inkZ={on ? on * 0.0016 - 0.0008 - z : -0.02 - z} z={z} boil={boil} boilAmp={opts.boilAmp} seed={`${name}-${key}`} />;
   };
   const wobble = (pts: Pt[]) => {
     if (!look.fine) return undefined;
@@ -492,6 +494,12 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       return Math.abs(x) < 0.2 * b && t > -0.12 && t < 1.8;
     });
   };
+  const inFront = (draw: () => React.ReactNode) => {
+    onBody = look.rich && !side ? layer + 1 : 0;
+    const a = draw();
+    onBody = 0;
+    return a;
+  };
   const frontR = side || (pose.armRFront ?? crosses(S.armR));
   const frontL = !side && (pose.armLFront ?? crosses(S.armL));
   const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge, behind: { armR: !frontR && pose.armRFront === false, armL: !frontL && pose.armLFront === false } };
@@ -615,8 +623,8 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
         {over ? over(ctx) : null}
         {head}
         {top ? top(ctx) : null}
-        {frontL ? armParts(S.armL, "aL", true, 1, pose.fingL) : null}
-        {frontR ? armParts(S.armR, "aR", false, -1, pose.fingR) : null}
+        {frontL ? inFront(() => armParts(S.armL, "aL", true, 1, pose.fingL)) : null}
+        {frontR ? inFront(() => armParts(S.armR, "aR", false, -1, pose.fingR)) : null}
         {last ? last(ctx) : null}
       </group>
     </group>
