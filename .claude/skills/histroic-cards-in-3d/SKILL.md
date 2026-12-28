@@ -236,6 +236,8 @@ What the filmed frames taught (the stills did not show it):
 - **A path that jumps on a cut leaves a ghost** in the motion blur of the last frame before it: card paths are held to their own shot (`inside()` in `bshots.py`).
 - **Nobody in a long cape sits facing us.** The cape covers the seat and he looks like a man with tiny legs. He stands, or he sits side on.
 - **A dark metal thing carried against a night sky gets its own small light** that follows it (`on-hammer` in `bset.py`), or it is a grey smudge.
+- **Bolts are filmed from in front, standing behind or beside the man.** A camera among the strikes turns them into fat flat bars across the lens, and a shake over 0.025
+  smears them into stripes. One shake, on the strike that hits him.
 - **A gesture is made with the hand the camera can see**: behind a prop on the chest it is lost.
 
 ## What is not built

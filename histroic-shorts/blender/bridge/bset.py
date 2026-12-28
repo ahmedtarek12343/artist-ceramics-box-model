@@ -729,12 +729,12 @@ def bridge():
     hammer()
     # ---- his lightning
     core, halo = mats.glow("b-bolt", "#8FC6FF", 3.4), dress.bolt_glow()
-    for i, (f, x) in enumerate(zip(b.bolts, (5.4, 4.3, 3.1, 1.8, 0.25))):
-        y = (0.9, -0.5, 0.7, -0.3, 0.05)[i]
+    for i, (f, x) in enumerate(zip(b.bolts, (2.9, 2.45, 1.95, 1.35, 0.25))):
+        y = (1.5, 0.7, 1.2, 0.6, 0.05)[i]
         foot = (x, y, 0.0 if i < 4 else 1.86)  # (the last one is his)
         for k in range(2):
-            bolt(f"bolt{i}{k}", (x + (1.5 - i) * 0.8, y + 3, 17), foot, 40 + 7 * i + k, [(f + 3 * k, f + 3 * k + 3 + k)], core, halo, 0.013 + 0.003 * i)
-        flash(f"flash{i}", (x, y - 0.4, 1.2), [f], 380 + 60 * i)
+            bolt(f"bolt{i}{k}", (x + (1 - 2 * k) * 0.9, y + 2.5, 16), foot, 40 + 7 * i + k, [(f + 3 * k, f + 3 * k + 3 + k)], core, halo, 0.012 + 0.001 * i)
+        flash(f"flash{i}", (x, y - 0.4, 1.2), [f], 190 + 30 * i)
         if i < 4:
             seen(cracks(f"b-burn{i}", x, y, 0.7, 60 + i, dark, 8), (f, b.moves + 40))
     hx, hz = 14.5 + 0.30, 2.42
