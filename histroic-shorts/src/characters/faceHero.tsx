@@ -536,6 +536,27 @@ export const drawHeroSide = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   return out;
 };
 
+/** Out for the "dark" drawing of a card: what is missing in it is the light its own eyes give (scripts/card_cut.py). */
+export const LAMPS = { off: false };
+/** Eyes lit from inside: two angry almonds, gold with a white heart, their light on the lids, the nose and the hair. `k` 0..1. */
+export const eyeLamps = (c: FigureCtx, k: number, color: string, core: string, f: number): React.ReactNode[] => {
+  if (k <= 0.02) return [];
+  const H = c.H;
+  const fl = 0.94 + 0.06 * Math.sin(f * 0.9) * Math.sin(f * 0.37);
+  const out: React.ReactNode[] = [];
+  ([[-0.086, 0.258, -1], [0.086, 0.258, 1]] as [number, number, number][]).forEach(([x, y, t], n) => {
+    // an angry almond: the inner corner low, the outer one high
+    const eye = (m: number): Pt[] => [[x - t * 0.05 * m, y - 0.011 * m], [x - t * 0.012 * m, y + 0.012 * m], [x + t * 0.03 * m, y + 0.018 * m], [x + t * 0.058 * m, y + 0.02 * m], [x + t * 0.036 * m, y - 0.008 * m], [x - t * 0.004 * m, y - 0.017 * m]];
+    out.push(c.detail(H(eye(0.7 + 0.42 * k)), LAMPS.off ? "#000000" : color, `el-a${n}`, 0, 1));
+    out.push(c.detail(H(eye(0.5 + 0.38 * k)), LAMPS.off ? "#000000" : core, `el-b${n}`, 0, 1));
+    if (LAMPS.off) return;
+    const p = H([[x, y]])[0];
+    out.push(<Flare key={`el-f${n}`} at={[p[0], p[1], 0.6]} size={0.36 * (0.7 + 0.3 * k) * fl} color={color} power={1.2} k={0.42 * k} />);
+    out.push(<Flare key={`el-g${n}`} at={[p[0], p[1], 0.61]} size={0.62 * fl} color={color} power={1} k={0.07 * k} />);
+  });
+  return out;
+};
+
 /**
  * Eyes that burn: a hot shape over each eye with a white core, a streak of light through it, flames licking off it
  * and a soft bloom. `k` 0..1 is how hard they burn; `f` is the frame (on twos) so the flames flicker.

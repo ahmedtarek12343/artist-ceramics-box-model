@@ -4,12 +4,13 @@ at the size the shot shows it, so a close-up is as sharp as a wide.
 Written to out/spider/cut/<shot>-<part>/ (--still: out/spider/cutst/, three frames of each shot: near its start, its middle, its end).
 What is there already is skipped unless it is named."""
 import importlib, json, os, shutil, subprocess, sys
+from itertools import accumulate
 from concurrent.futures import ThreadPoolExecutor
 sys.path[:0] = ["blender/spider", "blender/mountain", "blender/bridge"]
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 
 A = sys.argv[1:]
-STILL = "--still" in A
+STILL, FAST, SUB = "--still" in A, "--fast" in A, 6  # (--fast: no blur of the limbs, for a test)
 W = int(A[A.index("--w") + 1]) if "--w" in A else 540
 names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--w")]
 ROOT = f"out/{getattr(SL, 'FILM', 'spider')}/cut" + ("st" if STILL else "")
@@ -27,7 +28,8 @@ def job(s, c):
     k = max(1, (b - a) // 2) if STILL else 1  # (--still: the first frame, the middle and the last)
     n = 2 if STILL else b - a
     hold = None if STILL or "hold" not in c else (c["hold"][0] - a, c["hold"][1])  # (frame, how many more frames that drawing stays)
-    return dict(id=c["id"], hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph))
+    sub = None if STILL or FAST or "shutter" not in s else [SUB, s["shutter"]]  # (a shot with its own shutter: its limbs blur as well)
+    return dict(id=c["id"], passes=("color", "matte", "dark") if s.get("lamps") == c["part"] else ("color", "matte"), sub=sub[0] if sub else 1, hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph, **(dict(sub=sub) if sub else {})))
 
 if __name__ == "__main__":
     J = []
@@ -42,32 +44,32 @@ if __name__ == "__main__":
     jobs = []
     for j in J:
         shutil.rmtree(f"{ROOT}/{j['id']}", ignore_errors=True)
-        jobs += [dict(props=dict(j["props"], **{"pass": p}), frames=[0, j["last"]], out=os.path.abspath(f"{ROOT}/{j['id']}/{p}")) for p in ("color", "matte")]
-    print(len(J), "cards,", sum(j["last"] + 1 for j in J), "frames of cards,", round(sum((j["last"] + 1) * j["w"] * j["h"] for j in J) / 1e9, 1), "gigapixels", flush=True)
+        jobs += [dict(props=dict(j["props"], **{"pass": p}), frames=[0, (j["last"] + 1) * j["sub"] - 1], out=os.path.abspath(f"{ROOT}/{j['id']}/{p}")) for p in j["passes"]]
+    print(len(J), "cards,", sum((j["last"] + 1) * j["sub"] for j in J), "frames of cards,", round(sum((j["last"] + 1) * j["w"] * j["h"] for j in J) / 1e9, 1), "gigapixels", flush=True)
     os.makedirs(ROOT, exist_ok=True)
     json.dump(jobs, open(ROOT + "/jobs.json", "w"))
     pool, todo = ThreadPoolExecutor(3), []
     def cut(j):
         d = f"{ROOT}/{j['id']}"
-        subprocess.run([sys.executable, "scripts/card_cut.py", d, "win:" + ",".join(f"{v:.6f}" for v in j["win"])], check=True, capture_output=True)
+        subprocess.run([sys.executable, "scripts/card_cut.py", d, "win:" + ",".join(f"{v:.6f}" for v in j["win"]), str(j["sub"])], check=True, capture_output=True)
         if os.path.exists(d + "/meta.json"):
             if j["hold"]:
                 k, more = j["hold"]
                 for i in range(j["last"], k, -1):  # (from the end: what is read is never yet written over)
-                    for p in ("card", "norm"):
+                    for p in ("card", "norm") + (("glow",) if "dark" in j["passes"] else ()):
                         shutil.copyfile(f"{d}/{p}-{max(k, i - more) + 1:04d}.png", f"{d}/{p}-{i + 1:04d}.png")
             json.dump(dict(first=j["first"], step=j["step"]), open(d + "/range.json", "w"))
-        for p in ("color", "matte"):
+        for p in j["passes"]:
             shutil.rmtree(f"{d}/{p}")
     if jobs:
         r = subprocess.Popen(["node", "scripts/spider_cards.mjs", ROOT + "/jobs.json", "5"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        n = 0
+        n, ends = 0, list(accumulate(len(j["passes"]) for j in J))
         for line in r.stdout:
             print(line.rstrip(), flush=True)
             if line.startswith("DRAWN"):
                 n += 1
-                if n % 2 == 0:
-                    todo.append(pool.submit(cut, J[n // 2 - 1]))
+                if n in ends:
+                    todo.append(pool.submit(cut, J[ends.index(n)]))
         assert r.wait() == 0, "the drawing stopped"
     for t in todo:
         t.result()

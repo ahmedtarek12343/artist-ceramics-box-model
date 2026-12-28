@@ -28,7 +28,8 @@ def audio(C, FPS):
         ("strain_a", 0, .55, -.3), ("floor_gives", 7, .45, -.2), ("thor_step_a", 10, .28, .3), ("strain_b", 24, .5, -.3), ("thor_step_b", 30, .28, .2), ("thor_step_a", b["leave"] + 4, .38, 0), ("thor_step_b", b["ham"] + 2, .38, 0),
         ("strain_c", b["ham"] + 13, .45, 0), ("floor_gives", b["chest"] - 1, .55, 0), ("flop", b["chest"] + 11, .5, 0),
         # punching first
-        ("coming_down", b["catch"] - 4, .5, .3), ("landing", b["land"], .95, .1), ("hammer_down", b["land"] + 9, .5, -.1), ("run_a", b["go"] + 17, .45, .3), ("caught", b["hit"], 1.0, 0), ("tug", b["look"] + 4, .45, .1),
+        ("coming_down", b["catch"] - 4, .5, .3), ("landing", b["land"], .95, .1), ("hammer_down", b["land"] + 9, .5, -.1), ("run_a", b["go"] + 8, .45, .3), ("run_b", b["go"] + 17, .45, .2), ("first_miss", b["miss"] - 3, .5, .1), ("steps_back", b["miss"] + 6, .4, .2), ("caught", b["hit"], 1.0, 0),
+        ("eyes_light", b["look"] + 1, .5, -.1), ("tug", b["face"] + 5, .45, .1),
         # through two pillars and half the bridge
         ("heave_him", b["rel"] - 4, .6, -.1), ("pillar_a", b["p1"], .95, 0), ("pillar_b", b["p2"], .9, .1), ("plough", b["down"], .8, .1), ("half_falls", b["half"] + 4, .8, .2), ("grabs_edge", b["grab"], .55, -.1),
         # all his lightning
@@ -36,7 +37,7 @@ def audio(C, FPS):
         ("bolt_a", z[0], .6, .5), ("bolt_b", z[1], .65, .3), ("bolt_c", z[2], .7, .1), ("bolt_d", z[3], .75, -.1), ("bolt_him", z[4], 1.0, -.2),
         ("sen_step_a", b["rain"] + 8, .3, -.1), ("palm_a", p[0], .55, .1), ("sen_step_b", p[0] + 6, .28, 0), ("palm_b", p[1], .5, .1), ("sen_step_a", p[1] + 7, .28, 0), ("arm_drops", b["fade"] + 4, .4, 0),
         # quits swinging, trips him
-        ("swing_stops", b["quits"] - 6, .4, -.1), ("sen_step_b", b["duel"] + 3, .3, -.3), ("jab_misses", b["jab"] - 3, .5, -.1), ("trip", b["sweep"] - 1, .7, 0), ("on_his_back", b["flat"], 1.0, -.1),
+        ("swing_stops", b["quits"] - 6, .4, -.1), ("sen_step_b", b["duel"] + 3, .3, -.3), ("sen_step_a", b["duel"] + 11, .32, -.2), ("jab_misses", b["jab"] - 3, .5, -.1), ("trip", b["sweep"] - 1, .7, 0), ("on_his_back", b["flat"], 1.0, -.1),
         ("lift", b["lift"], .45, .1), ("set_down", b["set"], 1.0, 0), ("lets_go", b["off"], .3, .1),
         # a million suns
         ("push_one", b["push"] - 2, .5, 0), ("strain_b", b["push"] + 9, .4, 0), ("power", b["million"], .95, 0), ("sun_a", b["million"] + 14, .4, -.5), ("sun_b", b["million"] + 22, .42, .5), ("sun_c", b["burst"], .6, -.2), ("sun_a", b["burst"] + 12, .42, .4), ("sun_b", b["burst"] + 19, .4, -.4), ("sun_c", b["burst"] + 27, .45, .3),

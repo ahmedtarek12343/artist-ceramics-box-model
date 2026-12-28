@@ -17,10 +17,10 @@ T = json.load(open(os.path.join(DATA, "thorsentry.timeline.json"), encoding="utf
 C = c = T["cues"]
 OUT = N = C["out"]
 B = dict(  # the beats the cards and the set act on
-    leave=c["leaving"], ham=c["hammer"], chest=c["chest"], catch=c["catch"], land=c["punching"], go=c["punching"] + 17, hit=c["catches"], look=c["catches"] + 14, throw=c["throw"], rel=c["throws"] + 8,
-    p1=c["pillars"] - 7, p2=c["pillars"] + 3, down=c["pillars"] + 12, edge=c["brk"], half=c["half"], grab=c["brk"] + 6, up=c["lightning"], got=c["lightning"] + 9, top=c["light"] - 13, sky=c["light"] - 5,
+    leave=c["leaving"], ham=c["hammer"], chest=c["chest"], catch=c["catch"], land=c["punching"], go=c["punching"] + 11, miss=c["sentry"] - 1, cock=c["catches"] - 9, hit=c["catches"], look=c["catches"] + 14, face=c["catches"] + 28, throw=c["throw"], rel=c["throws"] + 8,
+    p1=c["pillars"] - 7, p2=c["pillars"] + 3, down=c["pillars"] + 12, edge=c["brk"], half=c["half"], grab=c["brk"] + 6, up=c["lightning"] - 26, got=c["lightning"] - 16, top=c["light"] - 17, sky=c["light"] - 4,
     bolts=[c["light"] + 3, c["light"] + 7, c["light"] + 11, c["light"] + 15, c["light"] + 19], rain=c["rain"], palm=[c["walks"] + 3, c["raining"] - 9], fade=c["raining"] + 6,
-    quits=c["quits"], duel=c["quits"] + 13, jab=c["trips"] - 9, sweep=c["trips"], flat=c["trips"] + 13, lift=c["sets"] - 3, set=c["dwn"] - 5, off=c["dwn"] + 3, suns=c["suns"], push=c["suns"] + 17, million=c["million"], burst=c["sunw"],
+    quits=c["quits"], duel=c["quits"] + 6, jab=c["trips"] - 6, sweep=c["trips"] + 1, flat=c["trips"] + 16, lift=c["sets"] - 1, set=c["dwn"] - 5, off=c["dwn"] + 3, suns=c["suns"], push=c["suns"] + 17, million=c["million"], burst=c["sunw"],
     bridge=c["bridge"], moves=c["moves"], rest=c["rest"], hop=c["rest"] + 16, worthy=c["worthy"], sit=c["worthy"] + 30, word=c["word"], likes=c["likes"], finger=c["likes"] + 32, him=c["him"], end=c["end"], last=N)
 b = type("B", (), B)
 
@@ -39,22 +39,28 @@ PY = 1.95
 LX, LY = 7.62, -0.36  # the Sentry's feet once he is down, and the line his back lies along
 STUMP = (9.0, PY, 0.56)  # what is left of the second pillar: Thor's seat
 CHEST = (LX - 1.07, 0.05, 0.05)  # where the hammer stands
-PLANT = (2.04, -0.13)  # where Thor puts it down before he tries his fists
+LANDX = 3.5  # where Thor comes down out of the sky
+PLANT = (LANDX - 0.46, -0.13)  # where he puts the hammer down before he tries his fists
 HIT = 0.76  # the open hand that stops the fist: this far from the Sentry, in metres, and
 HITZ = 1.18  # this high
-TH = 1.72  # Thor stands this far from him when the punch lands (metres along x)
+TH = 1.45  # Thor stands this far from him when the punch lands (metres along x)
 
 
 def sen(f):
     """The Sentry's feet: x, y."""
-    x = keyed([(0, LX), (b.catch - 1, LX)], f) if f < b.catch else keyed([(b.catch, 0.0), (b.rain, 0.0), (b.fade - 2, 0.0 + 0.047 * (b.fade - 2 - b.rain), "lin")], f) if f < b.quits else keyed([(b.quits, 5.7), (b.duel, 6.15, "lin"), (b.jab - 3, 6.62), (b.sweep - 1, 6.7), (b.sweep + 5, 7.25, "out"), (b.flat, LX), (N, LX)], f)
+    x = keyed([(0, LX), (b.catch - 1, LX)], f) if f < b.catch else keyed([(b.catch, 0.0), (b.rain, 0.0), (b.fade - 2, 0.0 + 0.047 * (b.fade - 2 - b.rain), "lin")], f) if f < b.quits else keyed([(b.quits, 5.0), (b.duel, 5.3, "lin"), (b.jab - 5, 6.52), (b.jab + 1, 6.82, "out"), (b.sweep, 6.88), (b.sweep + 8, 7.36, "out"), (b.flat, LX), (N, LX)], f)
     y = LY if f < b.catch or f >= b.flat else keyed([(b.sweep, 0.0), (b.flat, LY)], f) if f > b.sweep else 0.0
     return x, y
 
 
 def fist(f):
     """Where the open hand and the fist meet: x (held, then he is pulled in and thrown)."""
-    return keyed([(0, HIT), (b.throw + 1, HIT), (b.rel - 3, HIT - 0.16), (b.rel, HIT + 0.22, "in"), (N, HIT + 0.22)], f)
+    return keyed([(0, HIT), (b.throw + 1, HIT), (b.rel - 5, HIT - 0.34), (b.rel, HIT + 0.42, "in"), (N, HIT + 0.42)], f)
+
+
+def fistz(f):
+    """... and how high: he dips, and takes him up off his feet with it."""
+    return keyed([(0, HITZ), (b.throw + 2, HITZ), (b.rel - 5, HITZ - 0.10), (b.rel, HITZ + 0.52, "in"), (N, HITZ + 0.52)], f)
 
 
 HANG = (16.05, 0.3, -1.85)  # hanging by one hand from the edge
@@ -69,19 +75,22 @@ def thor(f):
     if f < b.catch:
         return 7.1 - GO * f, WALK + (0.577 * GO * f if f < b.leave - 5 else 0.0), 0.0  # (0.577: the first and last shots are turned 30 degrees, and he walks along the bridge)
     if f < b.throw + 1:
-        return k((b.catch, 3.0), (b.land, 2.5, "lin"), (b.go, 2.5), (b.hit - 1, TH, "in"), (N, TH)), 0.0, k((b.catch, 6.0), (b.land, 0.0, "lin"), (N, 0.0))
+        return k((b.catch, LANDX + 0.5), (b.land, LANDX, "lin"), (b.go, LANDX), (b.miss - 1, 1.22), (b.miss + 3, 1.22), (b.cock, 1.86), (b.cock + 3, 1.86), (b.hit, TH, "in"), (N, TH)), 0.0, k((b.catch, 6.0), (b.land, 0.0, "lin"), (N, 0.0))
     if f < b.rel:
-        return TH + 0.8 * (fist(f) - HIT), 0.0, k((b.throw, 0.0), (b.rel - 4, 0.0), (b.rel, 0.12))
+        return TH + 0.9 * (fist(f) - HIT), 0.0, k((b.throw, 0.0), (b.rel - 5, 0.0), (b.rel, 0.46, "in"))
     if f < b.edge - 2:
-        x = k((b.rel, TH + 0.18), (b.p1, 5.0, "lin"), (b.p2, 8.55, "lin"), (b.down, 11.1, "lin"), (b.edge, 15.5, "out"))
-        return x, k((b.rel, 0.0), (b.p1, PY - 0.12), (b.p2, PY - 0.12), (b.down, 1.2), (b.edge, 0.7)), k((b.rel, 0.12), (b.rel + 6, 0.5, "out"), (b.p2, 0.5), (b.down, 0.0, "in"), (N, 0.0))
+        x = k((b.rel, TH + 0.38), (b.p1, 5.0, "lin"), (b.p2, 8.55, "lin"), (b.down, 11.1, "lin"), (b.edge, 15.5, "out"))
+        return x, k((b.rel, 0.0), (b.p1, PY - 0.12), (b.p2, PY - 0.12), (b.down, 1.2), (b.edge, 0.7)), k((b.rel, 0.46), (b.rel + 6, 0.72, "out"), (b.p2, 0.5), (b.down, 0.0, "in"), (N, 0.0))
     if f < b.rain:  # he hangs from the edge; the hammer comes to his hand and pulls him up over it
         h = HANG
-        return k((b.edge - 2, h[0] + 0.1), (b.grab, h[0]), (b.got + 1, h[0]), (b.top - 6, 15.2), (b.top, 14.5), (N, 14.5)), h[1], k((b.edge - 2, -0.55), (b.grab, h[2] - 0.04, "in"), (b.grab + 3, h[2] - 0.08), (b.grab + 8, h[2]), (b.got + 1, h[2]), (b.top - 6, 1.1, "out"), (b.top, 0.0, "in"), (N, 0.0))
+        # (his arms take it first and he sinks; then he rises clear of the edge, and only then comes in over it: one long curve)
+        x = k((b.edge - 2, h[0] + 0.1), (b.grab, h[0]), (b.got + 4, h[0]), (b.got + 11, h[0] + 0.28), (b.got + 14, h[0] + 0.28), (b.top + 1, 14.5), (N, 14.5))
+        z = k((b.edge - 2, -0.55), (b.grab, h[2] - 0.04, "in"), (b.grab + 4, h[2] - 0.10), (b.grab + 12, h[2]), (b.got, h[2]), (b.got + 5, h[2] - 0.09), (b.got + 25, 0.60), (b.top, 0.0, "in"), (N, 0.0))
+        return x, h[1], z
     if f < b.duel:
         return 9.2, 0.1, 0.0
     if f < b.sit - 20:
-        x = k((b.duel, 8.1), (b.jab, 7.52), (b.sweep - 2, 7.46), (b.sweep + 4, 7.62), (b.flat + 1, 7.8), (b.lift + 5, 7.22), (b.off + 1, 7.20), (b.suns + 14, 7.7), (b.million, 7.7), (b.burst - 2, 7.8), (b.burst + 12, 8.2), (b.hop - 6, 8.5), (b.hop + 8, 8.75))
+        x = k((b.duel, 7.98), (b.jab - 6, 7.95), (b.jab + 1, 7.88), (b.sweep - 1, 7.74), (b.sweep + 6, 7.72), (b.flat + 1, 7.74), (b.lift + 5, 7.22), (b.off + 1, 7.20), (b.suns + 14, 7.7), (b.million, 7.7), (b.burst - 2, 7.8), (b.burst + 12, 8.2), (b.hop - 6, 8.5), (b.hop + 8, 8.75))
         y = k((b.sweep + 6, 0.02), (b.flat + 4, 0.62), (b.off, 0.62), (b.suns + 14, WALK), (N, WALK))
         return x, y, 0.34 * max(0.0, 1 - ((f - b.hop - 1) / 7) ** 2)
     if f < b.end + 6:
@@ -116,39 +125,42 @@ def flight(f):
     g = lambda q: thor(min(max(q, b.throw), b.edge - 3))[0]
     x = sum(g(f - 1 + i) for i in range(-4, 5)) / 9
     q = smooth((f - b.rel + 1) / 9)
-    return 1.05 + (x + 0.05 - 1.05) * q, 0.7 * q, 1.25 - 0.12 * smooth((f - b.p2) / 8) - 0.30 * smooth((f - b.down) / 8)
+    return 0.74 + (x + 0.05 - 0.74) * q, 0.7 * q, 1.25 - 0.12 * smooth((f - b.p2) / 8) - 0.30 * smooth((f - b.down) / 8)
 
 
 
 def rise(f):
     """Up over the edge with him: the camera goes where he goes, so he never leaves the top of the picture."""
     m = lambda i, d: sum(thor(min(max(f + j, b.up), b.sky + 5))[i] for j in range(-d, d + 1)) / (2 * d + 1)
-    return m(0, 3) - 0.12, 0.3, m(2, 2) + 1.5 + 0.25 * smooth((f - b.top) / 14)
+    return m(0, 6) - 0.12, 0.3, m(2, 5) + 1.5 + 0.25 * smooth((f - b.top) / 14)
 
 
+FIGHT = 0.7  # (the shutter of a fight shot: his swinging arm smears, the frame of the contact is sharp because he has stopped)
 SHOTS = [
     # ---- the hook: the Sentry on his back on the last piece of a bridge, a hammer on his chest, and Thor walking off
     dict(n="h1", a=0, b=b.leave - 5, cards=[S_(), T_()], pivot=(6.72, 0.55), look=(6.72, 0.55, 0.62), look1=(6.34, 0.34, 0.72), fh=(4.5, 3.6), lens=20, az=(34, 26), el=(33, 31), roll=(-6, 0), ease="io", shake=[(8, 0.012), (26, 0.012)], burst=[(8, (HB + 0.5, -0.6, 0.05), "gravel"), (26, (HB - 0.4, -0.6, 0.05), "gravel")]),
     dict(n="h2", a=b.leave - 5, b=b.ham + 12, cards=[S_(), T_()], path=lambda f: (thor(f)[0] + 0.05, 1.08, 1.15), look=(5.95, 0.9, 1.02), fh=(2.9, 2.4), lens=22, az=(14, 6), el=(12, 8), roll=(5, 0)),
     dict(n="h3", a=b.ham + 12, b=b.catch, cards=[S_()], look=(6.22, 0.05, 0.22), look1=(6.14, 0.05, 0.20), fh=(1.75, 1.35), lens=26, az=(72, 62), el=(48, 46), roll=(-6, 0), snap=[(b.chest, 1.08, 5)], shake=[(b.chest, 0.02)], burst=[(b.chest, (HB, -0.5, 0.05), "gravel")]),
     # ---- he tries punching first
-    dict(n="c1", a=b.catch, b=b.land - 2, cards=[S_(), T_()], look=(1.5, 0, 2.6), look1=(1.25, 0, 1.55), fh=(8.8, 6.4), lens=20, az=(-18, -8), el=(-9, -6), roll=(7, 0), ease="io"),
-    dict(n="c2", a=b.land - 2, b=b.go + 14, cards=[T_()], look=(2.5, 0, 1.25), look1=(2.3, 0, 1.2), fh=(3.4, 2.7), lens=20, az=(15, 6), el=(-5, -2), roll=(-6, 0), shake=[(b.land, 0.025)], burst=[(b.land, (2.4, -0.3, 0.05), "chunk"), (b.land, (2.5, -0.2, 0.05), "gravel")]),
-    dict(n="c3", a=b.go + 14, b=b.look, cards=[S_(z=0.0), T_()], look=(1.28, 0, 1.3), look1=(0.92, 0, 1.22), fh=(5.9, 4.8), lens=24, az=(-9, -3), el=(-4, -2), roll=(5, 0), snap=[(b.hit - 1, 1.08, 4)], shake=[(b.hit, 0.025)], burst=[(b.hit, (-0.5, 0.0, 0.9), "puff"), (b.hit, (-0.9, 0.1, 0.05), "gravel"), (b.hit + 2, (-1.6, 0.3, 0.05), "chunk")]),
-    dict(n="c4", a=b.look, b=b.throw + 1, cards=[S_(), T_()], look=(1.5, 0, 1.36), look1=(1.58, 0, 1.40), fh=(1.75, 1.35), lens=30, az=(10, 4), el=(-3, -2), roll=(-5, 0)),
+    dict(n="c1", a=b.catch, b=b.land - 2, cards=[S_(), T_()], shutter=FIGHT, look=(1.95, 0, 2.6), look1=(1.75, 0, 1.6), fh=(8.8, 7.3), lens=20, az=(-18, -8), el=(-9, -6), roll=(7, 0), ease="io"),
+    dict(n="c2", a=b.land - 2, b=b.go + 8, cards=[T_()], shutter=FIGHT, look=(LANDX, 0, 1.2), look1=(LANDX - 0.5, 0, 1.2), fh=(3.4, 2.9), lens=20, az=(15, 6), el=(-5, -2), roll=(-6, 0), shake=[(b.land, 0.012)], burst=[(b.land, (LANDX - 0.1, -0.3, 0.05), "chunk"), (b.land, (LANDX, -0.2, 0.05), "gravel")]),
+    dict(n="c3", lamps="sen", a=b.go + 8, b=b.look, cards=[S_(z=0.0), T_()], shutter=FIGHT, look=(1.6, 0, 1.3), path=[(b.go + 8, (1.62, 0, 1.3)), (b.miss - 2, (0.72, 0, 1.28)), (b.miss + 3, (0.72, 0, 1.28)), (b.cock + 2, (1.12, 0, 1.28)), (b.hit + 6, (0.78, 0, 1.26)), (b.look, (0.74, 0, 1.26))], fh=(5.9, 5.7), zoom=[(b.go + 8, 1), (b.miss, 0.86), (b.miss + 3, 0.86), (b.cock + 1, 1), (b.hit - 1, 0.98), (b.hit + 9, 0.74), (b.look, 0.72)], lens=24, az=(-9, -3), el=(-4, -2), roll=(5, 0), shake=[(b.hit, 0.010)], burst=[(b.hit, (-0.5, 0.0, 0.9), "puff"), (b.hit, (-0.9, 0.1, 0.05), "gravel"), (b.hit + 2, (-1.6, 0.3, 0.05), "chunk")]),
+    # he has it, and his eyes light up; and Thor sees them
+    dict(n="c4", lamps="sen", a=b.look, b=b.face, cards=[S_()], look=(0.10, 0, 1.52), look1=(0.05, 0, 1.56), fh=(1.5, 1.0), lens=30, az=(-10, -4), el=(-3, -1), roll=(5, 0)),
+    dict(n="c5", a=b.face, b=b.throw + 1, cards=[S_(), T_()], look=(1.26, 0, 1.42), look1=(1.32, 0, 1.46), fh=(1.6, 1.3), lens=30, az=(10, 4), el=(-3, -2), roll=(-5, 0)),
     # ---- through two pillars and half the bridge: one take
-    dict(n="t1", a=b.throw + 1, b=b.edge - 2, cards=[S_(), T_()], look=(1.05, 0, 1.25), path=flight, pivot=(0, 0), turn=0, fh=(4.6, 5.6), lens=20, az=(-6, 9), el=(-4, 5), roll=(4, -3), ease="lin", shake=[(b.rel, 0.02), (b.p1, 0.035), (b.p2, 0.035), (b.down, 0.03)],
+    dict(n="t1", lamps="sen", a=b.throw + 1, b=b.edge - 2, cards=[S_(), T_()], shutter=FIGHT, look=(0.74, 0, 1.25), path=flight, pivot=(0, 0), turn=0, fh=(4.6, 5.6), lens=20, az=(-6, 9), el=(-4, 5), roll=(4, -3), ease="lin", shake=[(b.p1, 0.014), (b.p2, 0.014), (b.down, 0.012)],
          burst=[(b.p1, (5.3, PY - 0.5, 1.5), "chunk"), (b.p1, (5.3, PY - 0.5, 1.5), "gravel"), (b.p2, (8.9, PY - 0.5, 1.4), "chunk"), (b.p2, (8.9, PY - 0.5, 1.4), "gravel"), (b.down, (11.3, 0.7, 0.05), "gravel"), (b.down + 6, (13.0, 0.5, 0.05), "chunk"), (b.down + 12, (14.4, 0.4, 0.05), "gravel")]),
-    dict(n="t2", a=b.edge - 2, b=b.up, cards=[T_()], look=(15.95, 0.3, 0.1), look1=(15.95, 0.3, -0.55), pivot=(EDGE, 0.3), fh=(5.2, 4.2), lens=18, az=(30, 20), el=(4, 8), roll=(-6, 0), shake=[(b.edge, 0.03)], burst=[(b.edge, (EDGE, -0.6, 0.0), "chunk"), (b.edge + 1, (EDGE + 0.3, 0.5, 0.0), "gravel")]),
+    dict(n="t2", a=b.edge - 2, b=b.up, cards=[T_()], shutter=FIGHT, look=(15.95, 0.3, 0.1), look1=(15.95, 0.3, -0.55), pivot=(EDGE, 0.3), fh=(5.2, 4.2), lens=18, az=(30, 20), el=(4, 8), roll=(-6, 0), shake=[(b.edge, 0.010)], burst=[(b.edge, (EDGE, -0.6, 0.0), "chunk"), (b.edge + 1, (EDGE + 0.3, 0.5, 0.0), "gravel")]),
     # ---- all his lightning
-    dict(n="l1", a=b.up, b=b.sky + 6, cards=[T_()], look=(15.7, 0.3, -0.1), path=rise, pivot=(14.8, 0.3), fh=(3.4, 3.9), lens=20, az=(9, -8), el=(-6, -16), roll=(6, 0), ease="io", shake=[(b.top, 0.025)], burst=[(b.top, (14.5, -0.2, 0.05), "gravel")]),
+    dict(n="l1", lamps="thor", a=b.up, b=b.sky + 6, cards=[T_()], shutter=FIGHT, look=(15.7, 0.3, -0.1), path=rise, pivot=(14.8, 0.3), fh=(3.4, 3.9), lens=20, az=(9, -8), el=(-6, -16), roll=(6, 0), ease="io", shake=[(b.top, 0.010)], burst=[(b.top, (14.5, -0.2, 0.05), "gravel")]),
     dict(n="l2", a=b.sky + 6, b=b.rain, cards=[S_()], look=(1.15, 0.1, 1.7), look1=(0.42, 0, 1.45), pivot=(0, 0), fh=(6.6, 3.6), lens=22, az=(-16, -4), el=(3, -3), roll=(-4, 2), ease="io", shake=[(b.bolts[4], 0.02)], burst=[(b.bolts[4], (0.2, -0.5, 0.05), "gravel")]),
     dict(n="r1", a=b.rain, b=b.palm[0] + 9, cards=[S_()], look=(0.3, 0, 1.0), path=lambda f: (sen(f)[0] + 0.1, 0, 1.02), fh=(2.9, 2.5), lens=22, az=(-13, -4), el=(-5, -4), roll=(-5, 0), shake=[(b.palm[0], 0.012)]),
     dict(n="r2", a=b.palm[0] + 9, b=b.fade - 2, cards=[S_()], look=(1.6, 0, 1.5), path=lambda f: (sen(f)[0] + 0.06, 0, 1.52), fh=(1.6, 1.12), lens=28, az=(10, 3), el=(-3, -1), roll=(4, 0),),
     dict(n="r3", a=b.fade - 2, b=c["down"] + 3, cards=[T_()], look=(9.2, 0.1, 1.5), look1=(9.2, 0.1, 1.46), fh=(1.9, 1.25), lens=26, az=(-12, -4), el=(-5, -2), roll=(-6, 0)),
     # ---- quits swinging, trips him, sets the hammer down
-    dict(n="d1", a=c["down"] + 3, b=b.duel, cards=[T_()], look=(9.15, 0.1, 1.2), look1=(9.12, 0.1, 1.35), fh=(2.9, 1.7), lens=22, az=(14, 5), el=(-7, -3), roll=(6, 0)),
-    dict(n="d2", a=b.duel, b=b.suns, cards=[S_(), T_()], look=(7.3, 0.1, 1.05), path=[(b.duel, (7.25, 0.1, 1.15)), (b.sweep, (7.2, 0.1, 1.1)), (b.flat + 4, (6.95, 0.1, 0.95)), (b.lift + 6, (6.95, 0.15, 1.0)), (b.set + 2, (6.75, 0.15, 0.75)), (b.suns, (6.72, 0.15, 0.75))], pivot=(7.3, 0.0), fh=(5.6, 5.0), lens=22, az=(-7, 3), el=(1, 24), roll=(-4, 0), ease="io", snap=[(b.set - 1, 1.08, 5)], shake=[(b.flat, 0.045), (b.set, 0.02)],
+    dict(n="d1", a=c["down"] + 3, b=b.duel, cards=[T_()], shutter=FIGHT, look=(9.15, 0.1, 1.2), look1=(9.12, 0.1, 1.35), fh=(2.9, 1.7), lens=22, az=(14, 5), el=(-7, -3), roll=(6, 0)),
+    dict(n="d2", lamps="sen", a=b.duel, b=b.suns, cards=[S_(), T_()], shutter=FIGHT, look=(7.3, 0.1, 1.05), path=[(b.duel, (7.25, 0.1, 1.15)), (b.sweep, (7.2, 0.1, 1.1)), (b.flat + 4, (6.95, 0.1, 0.95)), (b.lift + 6, (6.95, 0.15, 1.0)), (b.set + 2, (6.75, 0.15, 0.75)), (b.suns, (6.72, 0.15, 0.75))], pivot=(7.3, 0.0), fh=(5.6, 5.0), lens=22, az=(-7, 3), el=(1, 24), roll=(-4, 0), ease="io", snap=[(b.jab - 2, 1.10, 6), (b.set - 1, 1.08, 5)], shake=[(b.flat, 0.012), (b.set, 0.010)],
          burst=[(b.flat, (6.6, -0.55, 0.05), "gravel"), (b.flat, (6.2, -0.5, 0.05), "chunk"), (b.set, (HB, -0.5, 0.06), "gravel"), (b.set, (HB + 0.2, -0.5, 0.06), "chunk")]),
     # ---- he pushes, and the suns go off behind him
     dict(n="s1", a=b.suns, b=b.million - 5, cards=[S_()], look=(6.24, 0.05, 0.22), look1=(6.16, 0.05, 0.2), fh=(1.8, 1.4), lens=26, az=(58, 70), el=(46, 44), roll=(6, 0), shake=[(b.push, 0.014)], burst=[(b.push, (HB, -0.5, 0.05), "gravel")]),
@@ -246,11 +258,24 @@ for s, n in zip(SHOTS, SHOTS[1:]):
     assert s["b"] == n["a"], ("a gap between shots", s["n"], s["b"], n["n"], n["a"])
 assert SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == N
 for s in SHOTS:
-    assert 10 <= s["b"] - s["a"] <= 75, ("too short or too long", s["n"], s["b"] - s["a"])
+    assert 10 <= s["b"] - s["a"] <= 85, ("too short or too long", s["n"], s["b"] - s["a"])
 
 r4 = lambda v: [round(float(q), 4) for q in v]
+
+
+def steps(fn, way):
+    """Metres walked up to every frame (the way he faces is forward: `way` 1 is +x), and 0 to 1 how much he is walking."""
+    P_ = [fn(f)[:2] for f in range(N + 1)]
+    v = [0.0] + [min(0.3, math.dist(p, q)) * (1 if (q[0] - p[0]) * way >= 0 else -1) for p, q in zip(P_, P_[1:])]
+    d = [sum(v[:i + 1]) for i in range(N + 1)]
+    k = [smooth(sum(abs(v[min(N, max(0, i + j))]) for j in range(-3, 4)) / 7 / 0.035) for i in range(N + 1)]
+    return r4(d), r4(k)
+
+
+sd, sk = steps(sen, 1)
+td, tk = steps(thor, -1)
 OUTJ = os.path.join(DATA, "thorsentry.rock.json")
-_j = json.dumps(dict(b=B, u=U, hz=HITZ, fx=r4(fist(f) for f in range(N + 1)), hang=[EDGE - HANG[0], -HANG[2]], call=[CALL[0] - HANG[0], CALL[2] - HANG[2]], stump=STUMP[2], chest=round(LX - CHEST[0], 4), sx=r4(sen(f)[0] for f in range(N + 1)), tx=r4(thor(f)[0] for f in range(N + 1)), tz=r4(thor(f)[2] for f in range(N + 1)), gx=r4(grip(f)[0] for f in range(N + 1)), gz=r4(grip(f)[2] for f in range(N + 1))))
+_j = json.dumps(dict(sd=sd, sk=sk, td=td, tk=tk, b=B, u=U, hz=HITZ, fz=r4(fistz(f) for f in range(N + 1)), fx=r4(fist(f) for f in range(N + 1)), hang=[EDGE - HANG[0], -HANG[2]], call=[CALL[0] - HANG[0], CALL[2] - HANG[2]], stump=STUMP[2], chest=round(LX - CHEST[0], 4), sx=r4(sen(f)[0] for f in range(N + 1)), tx=r4(thor(f)[0] for f in range(N + 1)), tz=r4(thor(f)[2] for f in range(N + 1)), gx=r4(grip(f)[0] for f in range(N + 1)), gz=r4(grip(f)[2] for f in range(N + 1))))
 if not os.path.exists(OUTJ) or open(OUTJ).read() != _j:
     open(OUTJ, "w").write(_j)
 

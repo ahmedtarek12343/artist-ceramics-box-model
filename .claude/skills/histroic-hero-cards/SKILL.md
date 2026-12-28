@@ -339,3 +339,27 @@ weapons".
   came out backwards in every shot where he faced left, and nobody saw it until the close-up. Whoever gets a letter or a number on the chest needs it.
 - Two men side by side under one thing: their fingertips never meet on the picture, or they are holding hands. A hand's width of rock between them.
 - Whatever flies off a thing has a cause the viewer sees. Sparks out of a hammer that stands still are confetti; the hammer hopping in the dirt is a joke.
+
+## A fight between two cards (the owner on Thor vs the Sentry preview v1, December 28, 2026)
+
+"it's good but the fight could be better more blur and when he punches him like Sentry eyes glow or something and when thor gets up it's kinda
+choppy and fast u feel like the smoothness of te fight could be better and the fight overall can be better the way they move and punch".
+What was wrong, found on a sheet of every third frame, and what fixes it (`BridgeTakes.tsx`, `blender/bridge/bshots.py`):
+
+- **A swinging arm had no blur at all.** Blender blurs a card that MOVES, never an arm that moves INSIDE the card: every punch was a row of crisp
+  drawings. A shot with `shutter=` (0.7 in a fight, 0.4 elsewhere) is drawn six times a frame while the shutter is open and averaged
+  (`sub` in `SpiderTake`, `card_cut.py`). Whatever the acting reads by whole frame must be read between two frames (`rd` in `BridgeTakes.tsx`).
+  `--fast` leaves it out for a rough test.
+- **Blur belongs to the blow, not to the camera.** A shake or a zoom ON the frame of the contact smears the one picture that has to be read. The
+  push starts one frame before the hit and runs after it; a shake is 0.010 to 0.014.
+- **Nobody slides into a blow on still legs.** `stepping()` turns the metres he really travels (`steps` in `bshots.py`) into walking legs.
+- **One punch is not a fight.** A quick one first that the other sways away from, two steps back to load, then the big one, eight frames from behind
+  him with the NEAR arm. An overhand goes up over his own head (a key with the fist above it), never across his own face.
+- **A throw is pulled in, dipped, lifted, let go**: the feet of the one thrown leave the floor BEFORE he is let go, and the thrower's whole body turns.
+- **A climb gets its time**: hang, the open hand, the hammer in it, his arms take the weight and he SINKS, then one long curve up and over (thirty
+  frames), a soft landing, and only then the next thing. It was crammed into one second. The room came from `padAfter` on two lines of the script.
+- **Eyes that light up** are `eyeLamps` (a white almond with a gold rim and its light on the face), not `eyeBurn` (long streaks that look like whiskers
+  on a turned head). They catch fire in his own close-up, right after the blow he caught, never already lit. `lamps="sen"` on a shot draws the card a
+  second time with them out, and the difference is real light in Blender (`cards.py`): painted white alone goes grey in a dark set.
+- **The rim light only sits where a card is solid**, or a blurred limb gets a halo of white specks (`cards.py`, the edge times the alpha to the 8th).
+- A glow is not in the card's mask any more (`CineStage` matte): it used to be cut out as a dark box round the head.

@@ -1404,6 +1404,110 @@
      }
     ]
    }
+  },
+  {
+   "name": "run_b",
+   "recipe": {
+    "name": "run_b",
+    "says": "the last two running steps, heavier",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "pitch": -6
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.02,
+      "gain": -10,
+      "pitch": -2
+     },
+     {
+      "sound": "step/stone",
+      "at": 0.16,
+      "pitch": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "first_miss",
+   "recipe": {
+    "name": "first_miss",
+    "says": "the first fist goes past his face: a sleeve and a breath of air",
+    "layers": [
+     {
+      "sound": "swing/heavy",
+      "pitch": -2
+     },
+     {
+      "sound": "cloth/flag",
+      "at": 0.03,
+      "gain": -9,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "steps_back",
+   "recipe": {
+    "name": "steps_back",
+    "says": "two quick steps back to load up",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "pitch": -1
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.05,
+      "gain": -12,
+      "pitch": 0
+     },
+     {
+      "sound": "step/stone",
+      "at": 0.14,
+      "gain": -2,
+      "pitch": -7
+     }
+    ]
+   }
+  },
+  {
+   "name": "eyes_light",
+   "recipe": {
+    "name": "eyes_light",
+    "says": "something catches fire behind his eyes",
+    "layers": [
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": -5,
+      "lowpass": 5000,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.5
+     },
+     {
+      "sound": "match/light",
+      "at": 0.04,
+      "gain": -5,
+      "pitch": -6,
+      "lowpass": 4500,
+      "fade_out": 0.45,
+      "cut": [
+       0,
+       0.8
+      ]
+     }
+    ]
+   }
   }
  ]
 }

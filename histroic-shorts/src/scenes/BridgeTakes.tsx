@@ -29,6 +29,19 @@ const palm = (who: HeroWho, p: PP, to: Pt, k: "armR" | "armL" = "armR", past = 0
   const d = Math.hypot(to[0] - sh[0], to[1] - sh[1]) || 1;
   return { ...p, ...armAt(who, p, k, [to[0] - ((to[0] - sh[0]) / d) * past, to[1] - ((to[1] - sh[1]) / d) * past]) };
 };
+/** A number of the rock file between two frames (the limbs are drawn several times a frame, for their blur). */
+const rd = (a: number[], F: number): number => {
+  const i = Math.min(a.length - 1, Math.max(0, Math.floor(F)));
+  return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * (F - i);
+};
+/** The pose with its legs walking as far as he really goes (metres and "how much" from bshots.steps): nobody slides on still legs. */
+const stepping = (who: HeroWho, p: PP, d: number[], k: number[], F: number, h: number, most = 1): PP => {
+  const w = rd(k, F) * most;
+  if (w < 0.02) return p;
+  const s = walk(who, rd(d, F) / U / (STRIDE * h) + 0.24, 1, 34);
+  const mix = (a: [number, number] | undefined, c: [number, number] | undefined): [number, number] => [0, 1].map((i) => (a?.[i] ?? 0) + ((c?.[i] ?? 0) - (a?.[i] ?? 0)) * w) as [number, number];
+  return { ...p, legR: mix(p.legR, s.legR), legL: mix(p.legL, s.legL) };
+};
 type Track = Parameters<typeof faces>[1];
 const inn = (F: number, a: number, z: number) => F >= a && F < z;
 
@@ -93,19 +106,22 @@ const sentry = (F: number): Part[] => {
   let pose: PP;
   let rot = 0;
   let y = 0;
-  const fx = R.fx[F] / U - R.sx[F] / U; // the open hand on the fist
-  const fz = R.hz / U;
+  const fx = rd(R.fx, F) / U - rd(R.sx, F) / U; // the open hand on the fist
+  const fz = rd(R.fz, F) / U;
   const calm: PP = put(S, { ...S0, turn: 24, lean: -2, head: -3 }, [0.60, 1.42], [-0.54, 1.36]);
   if (F < b.look + 60 && F < b.sky) {
     const up = put(S, { ...calm, headTurn: 4, lean: -3, head: -12 }, [0.60, 1.42], [-0.54, 1.36]); // he watches him come down
     const see = put(S, { ...S0, turn: 28, lean: 0, head: 2 }, [0.58, 1.40], [-0.54, 1.34]);
-    const grab = palm(S, { ...S0, turn: 30, lean: -1.5 + 1.2 * bump(F, b.hit + 1, 2, 12), head: 1, legR: [16, 4], legL: [-15, -5], fingR: OPEN }, [fx, fz]);
-    const heldP = palm(S, { ...S0, turn: 30, lean: key(F, [[b.look, -1], [b.throw, 0], [b.rel - 3, -13], [b.rel, 13, "in"], [b.rel + 8, 15]]), head: key(F, [[b.look, 2], [b.look + 6, 7]]), legR: [20, 6], legL: [-20, -8], fingR: F < b.rel ? HOLD : OPEN }, [fx, fz]);
-    const thrown = put(S, { ...S0, turn: 30, lean: 15, head: -4, legR: [24, 4], legL: [-22, -10], fingR: OPEN }, [1.36, 2.16], [-0.9, 1.7]);
+    // the first one: his head goes back out of its way, and his hands never leave his sides
+    const sway = put(S, { ...S0, turn: 14, lean: -24, head: -6, legR: [17, 5], legL: [-13, -4] }, [0.52, 1.36], [-0.66, 1.30]);
+    const back = put(S, { ...S0, turn: 28, lean: 2, head: 1 }, [0.58, 1.40], [-0.54, 1.34]);
+    const grab = palm(S, { ...S0, turn: 30, lean: -1.5 - 3 * bump(F, b.hit + 1, 1, 11), head: 1, legR: [16, 4], legL: [-15, -5], fingR: F < b.hit + 4 ? OPEN : HOLD }, [fx, fz]);
+    const heldP = palm(S, { ...S0, turn: key(F, [[b.throw, 30], [b.rel - 5, 14], [b.rel, 42, "in"]]), lean: key(F, [[b.look, -1], [b.throw, 0], [b.rel - 5, -17], [b.rel, 18, "in"]]), head: key(F, [[b.look, 2], [b.look + 6, 7]]), legR: key(F, [[b.throw, [16, 4]], [b.rel - 5, [34, 0]], [b.rel, [32, 6], "in"]]), legL: key(F, [[b.throw, [-15, -5]], [b.rel - 5, [-30, -30]], [b.rel, [-24, -14], "in"]]), fingR: F < b.rel ? HOLD : OPEN }, [fx, fz]);
+    const thrown = put(S, { ...S0, turn: 44, lean: 24, head: -6, legR: [32, 4], legL: [-24, -16], fingR: OPEN }, [1.30, 2.62], [-0.96, 1.66]);
     const L2 = (p: PP) => put(S, p, undefined, [-0.62, 1.4]);
     pose = F < b.hit
-      ? poseKey(S, F, [[b.land, up], [b.go + 2, see], [b.hit - 9, see], [b.hit - 1, L2(grab), "in"]])
-      : F < b.rel ? L2(F < b.look ? grab : heldP) : poseKey(S, F, [[b.rel, L2(heldP)], [b.rel + 5, thrown, "out"], [b.rel + 18, see]]);
+      ? poseKey(S, F, [[b.land, up], [b.go + 4, see], [b.miss - 7, see], [b.miss - 1, sway, "out"], [b.miss + 3, sway], [b.miss + 12, back], [b.hit - 8, back], [b.hit - 1, L2(grab), "out"]])
+      : F < b.rel ? L2(F < b.throw ? grab : heldP) : poseKey(S, F, [[b.rel, L2(heldP)], [b.rel + 6, thrown, "out"], [b.rel + 12, thrown], [b.rel + 26, see]]);
   } else if (F < b.rain) {
     // it comes down the bridge at him, nearer and nearer; at the last one he puts a hand up over his eyes
     const st = put(S, { ...S0, turn: 14, lean: -2, head: -6 }, [0.62, 1.36], [-0.62, 1.32]);
@@ -114,30 +130,34 @@ const sentry = (F: number): Part[] => {
     pose = poseKey(S, F, [[b.sky, st], [b.bolts[1], lk], [b.bolts[3], lk], [b.bolts[4] + 1, over, "snap"], [b.rain, over]]);
   } else if (F < b.quits) {
     // like a man with no umbrella
-    const p = walk(S, (R.sx[F] - R.sx[b.fade - 2]) / U / (STRIDE * 1.07) + 0.24, 1, 34);
+    const p = walk(S, (rd(R.sx, F) - R.sx[b.fade - 2]) / U / (STRIDE * 1.07) + 0.24, 1, 34);
     const k = Math.max(bump(F, b.palm[0], 2, 7), bump(F, b.palm[1], 2, 7));
-    const sw = 0.13 * Math.sin((R.sx[F] / U / (STRIDE * 1.07)) * 2 * Math.PI);
+    const sw = 0.13 * Math.sin((rd(R.sx, F) / U / (STRIDE * 1.07)) * 2 * Math.PI);
     pose = palm(S, { ...put(S, p, undefined, [-0.62 + sw, 1.36]), armLFront: undefined, lean: 5 + 2 * k, head: key(F, [[b.rain, 7], [b.palm[0] + 12, 3], [b.palm[1] - 6, -4]]) + 3 * k, headTurn: key(F, [[b.rain, 0], [b.palm[0] + 12, -8]]), fingR: FLAT, handR: 262, armRFront: undefined }, [0.62, 3.02 - 0.05 * k]);
   } else {
     // he throws one punch; it goes over Thor's back; his feet are gone
     const come = put(S, { ...S0, turn: 32, lean: 6, head: 2, fingR: FIST, fingL: FIST }, [0.72, 1.72], [-0.56, 1.44]);
-    const wind = put(S, { ...S0, turn: 22, lean: -9, head: 2, legR: [20, 6], legL: [-20, -8], fingR: FIST, fingL: FIST }, [0.44, 1.62], [-0.72, 1.8]);
-    const jab = put(S, { ...S0, turn: 36, lean: 13, head: -3, legR: [26, 6], legL: [-24, -12], fingR: FIST, fingL: FIST }, [1.34, 2.74], [-0.72, 1.64]);
-    const oops = put(S, { ...S0, turn: 34, lean: 9, head: 6, legR: [30, 8], legL: [-12, -6], fingR: OPEN, fingL: FIST }, [1.36, 2.4], [-0.86, 1.84]);
-    const fly = put(S, { ...S0, turn: 20, lean: -6, head: 12, legR: [46, 18], legL: [22, -4], fingR: OPEN, fingL: OPEN }, [1.06, 2.5], [-0.92, 2.56]);
+    const wind = put(S, { ...S0, turn: 8, lean: -15, head: 6, legR: [24, 6], legL: [-20, -16], fingR: FIST, fingL: FIST }, [0.72, 1.86], [-1.02, 2.42]);
+    const jab = put(S, { ...S0, turn: 46, lean: 21, head: -8, legR: [34, 2], legL: [-24, -18], fingR: FIST, fingL: FIST, armLFront: true }, [0.62, 1.42], [1.30, 2.42]);
+    // (the fist goes up and over his own head, never across his face)
+    const over = put(S, { ...S0, turn: 26, lean: 3, head: -4, legR: [30, 4], legL: [-22, -17], fingR: FIST, fingL: FIST }, [0.80, 1.56], [-0.30, 3.12]);
+    const oops = put(S, { ...S0, turn: 48, lean: 27, head: -2, legR: [36, 4], legL: [-18, -16], fingR: OPEN, fingL: FIST, armLFront: true }, [0.72, 1.50], [1.36, 1.92]);
+    const fly = put(S, { ...S0, turn: 18, lean: -10, head: 14, legR: [62, 34], legL: [34, 2], fingR: OPEN, fingL: OPEN }, [1.08, 2.46], [-0.96, 2.60]);
     const land = put(S, { ...S0, turn: 0, lean: 0, head: -8, legR: [30, 4], legL: [-26, 0], fingR: OPEN, fingL: OPEN }, [1.02, 2.12], [-1.0, 1.98]);
-    pose = poseKey(S, F, [[b.duel, come], [b.jab - 5, wind, "back"], [b.jab, jab, "in"], [b.jab + 4, jab], [b.sweep, oops], [b.sweep + 6, fly, "out"], [b.flat, land]]);
-    rot = key(F, [[b.sweep, 0], [b.flat, 90, "in"]]);
-    y = key(F, [[b.sweep, 0], [b.sweep + 6, 0.3, "out"], [b.flat, 0.66, "in"]]);
+    pose = poseKey(S, F, [[b.duel, come], [b.jab - 7, wind], [b.jab - 5, { ...wind, lean: -17 }], [b.jab - 2, over, "in"], [b.jab, jab, "lin"], [b.sweep, oops, "out"], [b.sweep + 8, fly], [b.flat, land]]);
+    if (F < b.sweep) pose = stepping(S, pose, R.sd, R.sk, F, 1.07, key(F, [[b.jab - 9, 1], [b.jab - 3, 0.35]]));
+    // his feet go up past his head, he hangs there a moment, and comes down flat
+    rot = key(F, [[b.sweep, 0], [b.sweep + 9, 58, "out"], [b.flat, 90, "in"]]);
+    y = key(F, [[b.sweep, 0], [b.sweep + 8, 0.72, "out"], [b.flat, 0.66, "in"]]);
   }
   const f = faces(F, [
-    [0, { mood: "smirk", gaze: [0.6, 1.6], brow: 0.6 }], [b.go, { mood: "smirk", gaze: [1.4, 0.2], brow: 0.3 }], [b.hit - 8, { mood: "neutral", gaze: [1.4, 0], brow: 0 }], [b.look + 2, { mood: "smirk", gaze: [1.2, -0.2], brow: 0.9 }], [b.throw + 2, { mood: "angry", expr: "grin", gaze: [1.4, 0], brow: -0.6 }],
+    [0, { mood: "smirk", gaze: [0.6, 1.6], brow: 0.6 }], [b.go, { mood: "smirk", gaze: [1.4, 0.2], brow: 0.3 }], [b.miss - 4, { mood: "smirk", gaze: [1.4, 0], brow: 0.9 }], [b.hit - 8, { mood: "neutral", gaze: [1.4, 0], brow: 0 }], [b.hit + 3, { mood: "angry", gaze: [1.2, -0.1], brow: -0.5 }], [b.look + 5, { mood: "angry", gaze: [1.2, -0.1], brow: -1 }], [b.throw + 2, { mood: "angry", expr: "grin", gaze: [1.4, 0], brow: -0.6 }],
     [b.rel - 2, { mood: "angry", expr: "shout", gaze: [1.4, 0.2], brow: -1, talk: 0.9 }], [b.rel + 10, { mood: "smirk", expr: "grin", gaze: [1.4, 0.4], brow: 0.5 }], [b.sky, { mood: "neutral", gaze: [0.4, 1.3], brow: 0.5 }], [b.bolts[2], { mood: "wide", expr: "ooh", gaze: [0.3, 1.6], brow: 0.8 }], [b.bolts[4], { mood: "sad", expr: "pain", gaze: [0, 0.6], brow: 0.2 }],
     [b.rain + 6, { mood: "neutral", expr: "suspicious", gaze: [0.4, 1.5], brow: 0.3 }], [b.palm[0] + 5, { mood: "smirk", gaze: [0.8, 1.2], brow: 0.5 }], [b.palm[0] + 14, { mood: "smirk", expr: "happy", gaze: [1.4, 0.1], brow: 0.4 }], [b.palm[1] + 3, { mood: "smirk", expr: "grin", gaze: [1.5, 0], brow: 0.8 }],
     [b.quits, { mood: "angry", expr: "grin", gaze: [1.4, 0], brow: -0.4 }], [b.jab - 6, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 0.8 }], [b.jab + 3, { mood: "wide", expr: "ooh", gaze: [1.3, -1.2], brow: 0.9 }], [b.sweep + 1, { mood: "wide", expr: "scared", gaze: [0.6, 1.4], brow: 1 }],
   ]);
-  const wind = key(F, [[b.catch, 0.35], [b.land - 1, 0.35], [b.land + 1, 0.9], [b.land + 14, 0.3], [b.hit - 1, 0.25], [b.hit + 1, 1, "snap"], [b.hit + 14, 0.5], [b.look + 6, 0.2], [b.rel, 0.7], [b.rel + 12, 0.3], [b.bolts[3], 0.4], [b.bolts[4], 1], [b.rain + 12, 0.7], [b.fade, 0.5], [b.jab, 0.8], [b.flat, 0.9]]);
-  return [{ id: "sen", el: <Actor who={S} F={F} x={0} y={y} rot={rot} pose={pose} {...f} wind={wind} sq={0.04 * bump(F, b.bolts[4] + 1, 2, 8) + 0.02 * bump(F, b.hit + 1, 2, 7)} /> }];
+  const wind = key(F, [[b.catch, 0.35], [b.land - 1, 0.35], [b.land + 1, 0.9], [b.land + 14, 0.3], [b.miss, 0.55], [b.hit - 1, 0.3], [b.hit + 1, 1, "snap"], [b.hit + 12, 0.6], [b.throw, 0.6], [b.rel, 0.9], [b.rel + 14, 0.3], [b.bolts[3], 0.4], [b.bolts[4], 1], [b.rain + 12, 0.7], [b.fade, 0.5], [b.jab, 0.8], [b.flat, 0.9]]);
+  return [{ id: "sen", el: <Actor who={S} F={F} x={0} y={y} rot={rot} pose={pose} {...f} wind={wind} glow={key(F, [[b.look + 2, 0], [b.look + 2.1, 0.7], [b.look + 7, 1, "out"], [b.rel + 10, 1], [b.rel + 20, 0], [b.jab - 9, 0], [b.jab - 3, 0.95], [b.sweep, 0.95], [b.sweep + 5, 0]])} sq={0.04 * bump(F, b.bolts[4] + 1, 2, 8) + 0.02 * bump(F, b.hit + 1, 2, 7)} /> }];
 };
 
 // ================================================================== Thor
@@ -176,14 +196,21 @@ const thor = (F: number): Part[] => {
     const low: PP = { turn: 34, headTurn: -6, lean: 24, head: -14, ...squat(0.44, 0.34, -0.40), fingR: FIST, fingL: FIST };
     const plant = put(T, low, [0.78, 0.66], [-0.86, 1.5]);
     const tall = put(T, { ...T0, turn: 28, lean: 3, head: 2 }, [0.62, 1.40], [-0.56, 1.36]);
-    const wound = put(T, { ...T0, turn: 14, lean: -13, head: 5, legR: [24, 2], legL: [-24, -16] }, [0.30, 1.70], [-0.92, 1.9]);
-    const fx = (R.tx[F] - R.fx[F]) / U;
-    const fz = R.hz / U;
-    const tug = key(F, [[b.look + 3, 0], [b.look + 7, 1, "out"], [b.look + 10, 0.3], [b.throw, 1, "out"]]);
-    const stop = palm(T, { ...T0, turn: 38, lean: 13 - 17 * tug, head: -4 + 10 * tug, headTurn: 0, legR: [30, 8], legL: [-28, -16] }, [fx + 0.02, fz], "armR", 0.12);
-    const held = put(T, stop, undefined, [-0.86, 1.66 + 0.06 * tug]);
+    const charge = put(T, { ...T0, turn: 32, lean: 19, head: -8 }, [0.74, 1.72], [-0.62, 1.48]);
+    const cocked = put(T, { ...T0, turn: 20, lean: 12, head: -4 }, [0.80, 2.06], [-0.74, 1.66]);
+    // the first is a straight one with the far arm, a hand short of his nose
+    const jab = put(T, { ...T0, turn: 42, lean: 17, head: -8, legR: [30, 4], legL: [-26, -16] }, [1.62, 2.44], [-0.80, 1.66]);
+    // the second is loaded on the back leg and comes round from behind him with the near one
+    const load = put(T, { ...T0, turn: 4, lean: -17, head: 8, legR: [26, 4], legL: [-20, -20] }, [0.82, 1.92], [-1.06, 2.26]);
+    const fx = (rd(R.tx, F) - rd(R.fx, F)) / U;
+    const fz = rd(R.fz, F) / U;
+    const tug = key(F, [[b.hit + 7, 0], [b.hit + 11, 0.7, "out"], [b.hit + 14, 0.2], [b.face + 3, 0.2], [b.face + 7, 1, "out"], [b.face + 10, 0.4], [b.throw, 1, "out"], [b.rel - 5, -0.6], [b.rel, 1.5, "in"]]);
+    const stop = put(T, { ...T0, turn: 46, lean: 19 - 15 * tug, head: -8 + 11 * tug, headTurn: 0, legR: [32, 4], legL: [-28, -20], armLFront: true }, [0.70, 1.50]);
+    const held = palm(T, stop, [fx + 0.02, fz], "armL", 0.12);
     if (F < b.hit) {
-      pose = poseKey(T, F, [[b.land - 3, drop], [b.land, plant, "in"], [b.land + 9, { ...plant, lean: 21 }], [b.go + 3, tall], [b.go + 16, wound, "back"], [b.hit - 5, { ...wound, lean: -15 }], [b.hit, held, "in"]]);
+      pose = poseKey(T, F, [[b.land - 3, drop], [b.land, plant, "in"], [b.land + 4, { ...plant, lean: 28 }, "out"], [b.go, { ...plant, lean: 25 }], [b.go + 8, charge], [b.miss - 9, cocked], [b.miss, jab, "in"], [b.miss + 3, jab], [b.cock, load], [b.cock + 3, { ...load, lean: -19 }], [b.hit, held, "in"]]);
+      pose = stepping(T, pose, R.td, R.tk, F, 1.09, key(F, [[b.go, 0], [b.go + 6, 1], [b.miss - 7, 1], [b.miss - 1, 0], [b.miss + 4, 0], [b.miss + 7, 0.8], [b.cock, 0]]));
+      if (F > b.hit - 1.01) pose = palm(T, pose, [fx + 0.02, fz], "armL", 0.12);
       item = F < b.land + 9;
       ham = key(F, [[b.catch, 74], [b.land - 3, 60], [b.land, -90, "in"]]);
       rot = key(F, [[b.catch, -14], [b.land - 3, -10], [b.land, 0]]);
@@ -206,25 +233,27 @@ const thor = (F: number): Part[] => {
       wind = key(F, [[b.rel, 0.3], [b.rel + 4, 1]]);
     }
     tr = [
-      [0, { mood: "angry", expr: "shout", gaze: [1, -1], brow: -1, talk: 1 }], [b.go, { mood: "angry", expr: "grit", gaze: [1.4, 0], brow: -0.9 }], [b.hit - 6, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.hit + 5, { mood: "wide", expr: "ooh", gaze: [1.4, -0.3], brow: 0.8 }],
-      [b.look + 5, { mood: "wide", gaze: [1.5, -0.4], brow: 1 }], [b.throw - 3, { mood: "sad", expr: "scared", gaze: [1.4, 0.4], brow: 0.9 }], [b.rel, { mood: "wide", expr: "shout", gaze: [1.2, 0], brow: 1, talk: 1 }], [b.p1 + 1, { mood: "sad", expr: "pain", gaze: [0, 0], brow: 0.6 }], [b.p2 - 3, { mood: "wide", expr: "scared", gaze: [0.6, 0.6], brow: 1 }], [b.p2 + 1, { mood: "sad", expr: "pain", gaze: [0, 0], brow: 0.6 }], [b.down + 3, { mood: "wide", expr: "shout", gaze: [0, 1.2], brow: 1, talk: 1 }],
+      [0, { mood: "angry", expr: "shout", gaze: [1, -1], brow: -1, talk: 1 }], [b.go, { mood: "angry", expr: "grit", gaze: [1.4, 0], brow: -0.9 }], [b.miss - 3, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 0.8 }], [b.miss + 5, { mood: "angry", expr: "grit", gaze: [1.4, 0], brow: -1 }], [b.hit - 6, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.hit + 5, { mood: "wide", expr: "ooh", gaze: [1.4, -0.3], brow: 0.8 }],
+      [b.face - 3, { mood: "wide", gaze: [1.5, 0.3], brow: 1 }], [b.throw - 3, { mood: "sad", expr: "scared", gaze: [1.4, 0.4], brow: 0.9 }], [b.rel, { mood: "wide", expr: "shout", gaze: [1.2, 0], brow: 1, talk: 1 }], [b.p1 + 1, { mood: "sad", expr: "pain", gaze: [0, 0], brow: 0.6 }], [b.p2 - 3, { mood: "wide", expr: "scared", gaze: [0.6, 0.6], brow: 1 }], [b.p2 + 1, { mood: "sad", expr: "pain", gaze: [0, 0], brow: 0.6 }], [b.down + 3, { mood: "wide", expr: "shout", gaze: [0, 1.2], brow: 1, talk: 1 }],
     ];
   } else if (F < b.rain) {
     // by one hand from the edge; the hammer comes; and it pulls him up over it
     face = 1;
     const e: Pt = [R.hang[0] / U, R.hang[1] / U];
-    const sw = 9 * Math.sin((F - b.grab) * 0.34) * Math.exp(-Math.max(0, F - b.grab) * 0.05);
+    const sw = 10 * Math.sin((F - b.grab) * 0.24) * Math.exp(-Math.max(0, F - b.grab) * 0.045);
     const fall = put(T, { turn: 8, headTurn: -10, lean: -3, head: -10, legR: [28, -20], legL: [-22, -34], fingR: OPEN, fingL: OPEN }, [0.86, 2.86], [-0.46, 3.1]);
     const hangP = (r: Pt, f = OPEN): PP => put(T, palm(T, { turn: 6, headTurn: -8, lean: -4 + 0.4 * sw, head: -8, legR: [10 + sw, -4 + 1.6 * sw], legL: [-6 + 0.8 * sw, -20 + 1.4 * sw], fingR: f, fingL: { c: 0.8, s: 0.1, t: 0.4 } }, e, "armL", 0.05), r);
     const call: Pt = [R.call[0] / U, R.call[1] / U];
     const pull = put(T, { turn: 10, headTurn: -14, lean: -6, head: -10, legR: [8, -14], legL: [-8, -30], fingR: FIST, fingL: OPEN }, [0.36, 3.12], [-0.7, 1.5]);
+    const tuck = put(T, { turn: 14, headTurn: -20, lean: 4, head: 0, legR: [58, -34], legL: [16, -56], fingR: FIST, fingL: OPEN }, [0.52, 3.02], [-0.92, 2.0]);
+    const reach = put(T, { turn: 16, headTurn: -24, lean: 2, head: 2, legR: [30, -8], legL: [-14, -22], fingR: FIST, fingL: OPEN }, [0.80, 2.4], [-0.96, 1.9]);
     const crouch = put(T, { turn: 16, headTurn: -24, lean: -10, head: 2, ...squat(0.3, 0.3, -0.3), fingR: FIST, fingL: FIST }, [0.86, 1.5], [-0.78, 1.1]);
     const sky = put(T, { turn: 12, headTurn: -16, lean: -4, head: -9, legR: [17, 3], legL: [-17, -3], fingR: FIST, fingL: FIST }, [0.42, 3.08], [-0.62, 1.42]);
-    pose = F < b.grab ? poseKey(T, F, [[b.edge - 2, fall], [b.grab, hangP([0.9, 2.5]), "in"]]) : poseKey(T, F, [[b.grab + 4, hangP([0.86, 1.6])], [b.up + 1, hangP([0.80, 1.5])], [b.got - 1, hangP(call), "back"], [b.got + 2, hangP([call[0], call[1] + 0.1], FIST)], [b.got + 7, pull, "out"], [b.top - 2, pull], [b.top + 1, crouch, "in"], [b.top + 5, crouch], [b.sky, sky, "back"], [b.rain, sky]]);
+    pose = F < b.grab ? poseKey(T, F, [[b.edge - 2, fall], [b.grab, hangP([0.9, 2.5]), "in"]]) : poseKey(T, F, [[b.grab + 7, hangP([0.90, 1.7])], [b.up, hangP([0.82, 1.5])], [b.got - 2, hangP(call)], [b.got, hangP(call)], [b.got + 4, hangP([call[0] + 0.05, call[1] + 0.16], FIST), "out"], [b.got + 14, pull], [b.got + 24, tuck], [b.top, reach], [b.top + 4, crouch, "out"], [b.top + 6, crouch], [b.sky, sky], [b.rain, sky]]);
     item = F >= b.got;
-    ham = key(F, [[b.got, 60], [b.got + 4, 92, "out"], [b.top - 1, 84], [b.top + 2, 20], [b.sky - 1, 90, "back"]]);
+    ham = key(F, [[b.got, 60], [b.got + 6, 92, "out"], [b.got + 24, 86], [b.top + 4, 18], [b.top + 6, 18], [b.sky, 90]]);
     glow = key(F, [[b.sky - 3, 0], [b.sky + 1, 1]]);
-    wind = key(F, [[b.edge, 1], [b.grab + 4, 0.3], [b.got, 0.4], [b.got + 3, 1], [b.top, 0.8], [b.sky, 1]]);
+    wind = key(F, [[b.edge, 1], [b.grab + 10, 0.3], [b.got, 0.4], [b.got + 8, 1], [b.top, 0.9], [b.top + 8, 0.6], [b.sky, 1]]);
     tr = [[0, { mood: "wide", expr: "scared", gaze: [-0.6, 1.4], brow: 1 }], [b.grab + 1, { mood: "angry", expr: "grit", gaze: [-1, 1.2], brow: -0.6 }], [b.up, { mood: "angry", expr: "grin", gaze: [-1.2, 0.8], brow: -0.7 }], [b.got, { mood: "angry", expr: "shout", gaze: [-0.4, 1.2], brow: -1, talk: 0.8 }], [b.top + 2, { mood: "angry", expr: "grit", gaze: [-1.5, 0], brow: -1 }], [b.sky - 4, { mood: "angry", expr: "shout", gaze: [-1, 0.6], brow: -1, talk: 1 }]];
   } else if (F < b.duel) {
     // his face falls; he goes to swing again; and thinks better of it
@@ -232,15 +261,16 @@ const thor = (F: number): Part[] => {
     const sag = put(T, { ...T0, turn: 30, lean: -5, head: 4 }, [0.78, 1.62], [-0.52, 1.36]);
     const raise = put(T, { ...T0, turn: 18, lean: -10, head: 2, legR: [22, 4], legL: [-22, -10] }, [0.62, 3.02], [-0.86, 1.84]);
     const think = put(T, { ...T0, turn: 24, lean: 2, head: 8 }, [0.80, 1.80], [-0.54, 1.34]);
-    pose = poseKey(T, F, [[b.fade - 2, aim], [b.fade + 3, aim], [b.fade + 12, sag], [b.quits - 8, sag], [b.quits, raise, "back"], [b.quits + 2, raise], [b.quits + 9, think], [b.duel, { ...think, head: 11 }]]);
+    pose = poseKey(T, F, [[b.fade - 2, aim], [b.fade + 3, aim], [b.fade + 12, sag], [b.quits - 12, sag], [b.quits - 4, raise], [b.quits - 2, raise], [b.duel - 1, think]]);
     item = true;
-    ham = key(F, [[b.fade, 46], [b.fade + 3, 40], [b.fade + 12, -62], [b.quits - 8, -66], [b.quits, 96, "back"], [b.quits + 2, 96], [b.quits + 9, 24], [b.duel, 14]]);
-    tr = [[0, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.fade + 1, { mood: "wide", expr: "ooh", gaze: [1.4, 0], brow: 0.8 }], [b.fade + 10, { mood: "sad", expr: "ooh", gaze: [1.4, 0], brow: 0.9 }], [b.quits - 9, { mood: "angry", expr: "grit", gaze: [1.4, 0.2], brow: -1 }], [b.quits + 3, { mood: "neutral", gaze: [1.2, 1.2], brow: 0.5 }], [b.quits + 8, { mood: "smirk", gaze: [1.4, -1.3], brow: 0.7 }]];
+    ham = key(F, [[b.fade, 46], [b.fade + 3, 40], [b.fade + 12, -62], [b.quits - 12, -66], [b.quits - 4, 96], [b.quits - 2, 96], [b.duel, 14]]);
+    tr = [[0, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.fade + 1, { mood: "wide", expr: "ooh", gaze: [1.4, 0], brow: 0.8 }], [b.fade + 10, { mood: "sad", expr: "ooh", gaze: [1.4, 0], brow: 0.9 }], [b.quits - 12, { mood: "angry", expr: "grit", gaze: [1.4, 0.2], brow: -1 }], [b.quits - 2, { mood: "neutral", gaze: [1.2, 1.0], brow: 0.5 }], [b.quits + 3, { mood: "smirk", gaze: [1.4, -1.3], brow: 0.7 }]];
     wind = 0.35;
   } else if (F < b.sit - 20) {
-    const g: Pt = [(R.tx[F] - R.gx[F]) / U, R.gz[F] / U];
+    const g: Pt = [(rd(R.tx, F) - rd(R.gx, F)) / U, rd(R.gz, F) / U];
     const come = put(T, { ...T0, turn: 30, lean: 6, head: 3 }, [0.50, 1.36], [-0.62, 1.44]);
     const duck = put(T, { turn: 36, headTurn: 0, lean: 60, head: -30, ...squat(0.60, 0.46, -0.6), fingR: FIST, fingL: OPEN }, [0.92, 0.62], [-0.30, 1.76]);
+    const set = put(T, { ...T0, turn: 32, lean: 12, head: -2, ...squat(0.16, 0.26, -0.28), fingR: FIST, fingL: FIST }, [0.62, 1.30], [-0.70, 1.52]);
     // the foot goes out behind his ankle, and comes back with it
     const hook = put(T, { turn: 34, headTurn: 0, lean: 34, head: -22, legR: [66, 54], legL: [-6, -86], fingR: FIST, fingL: OPEN }, [0.80, 0.86], [-0.80, 1.60]);
     const swept = put(T, { turn: 30, headTurn: 0, lean: 24, head: -12, legR: [44, 18], legL: [-14, -58], fingR: FIST, fingL: OPEN }, [0.72, 0.98], [-0.86, 1.72]);
@@ -253,8 +283,9 @@ const thor = (F: number): Part[] => {
     const jump = put(T, { ...T0, turn: 20, lean: 5, head: 10, legR: [34, -44], legL: [-14, -66], fingR: OPEN, fingL: OPEN }, [1.0, 2.1], [-1.0, 2.2]);
     const caught = put(T, { ...T0, turn: 20, lean: 7, head: 6, ...squat(0.18, 0.28, -0.3), fingR: OPEN, fingL: OPEN }, [0.94, 1.78], [-0.94, 1.7]);
     pose = F < b.suns
-      ? poseKey(T, F, [[b.duel, come], [b.jab - 3, come], [b.jab, duck, "out"], [b.jab + 4, duck], [b.sweep - 1, hook, "back"], [b.sweep + 5, swept, "out"], [b.flat + 2, rise], [b.lift + 5, up], [b.lift + 8, up], [b.set, lay, "in"], [b.off - 1, lay], [b.off + 6, off, "back"]])
+      ? poseKey(T, F, [[b.duel, come], [b.jab - 7, set], [b.jab, duck], [b.jab + 2, duck], [b.sweep, hook], [b.sweep + 6, swept, "out"], [b.flat + 3, rise], [b.lift + 5, up], [b.lift + 8, up], [b.set, lay, "in"], [b.off - 1, lay], [b.off + 6, off, "back"]])
       : F < b.million ? hips(stand) : poseKey(T, F, [[b.million, hips(stand)], [b.million + 7, shield, "out"], [b.burst, shield], [b.burst + 5, { ...shield, lean: -13 }], [b.bridge, shield], [b.hop - 9, caught], [b.hop - 5, { ...caught, ...squat(0.3, 0.28, -0.3) }], [b.hop - 1, jump, "out"], [b.hop + 4, jump], [b.hop + 8, { ...caught, ...squat(0.28, 0.28, -0.3) }, "in"], [b.hop + 18, hips(stand)]]);
+    pose = stepping(T, pose, R.td, R.tk, F, 1.09, key(F, [[b.flat, 0], [b.flat + 4, 0.8], [b.set - 6, 0.8], [b.set, 0], [b.off + 1, 0], [b.off + 5, 0.8], [b.million - 6, 0.8], [b.million, 0]]));
     if (inn(F, b.lift - 4, b.off)) pose = palm(T, pose, g, "armR", 0.09); // (his fist is on the handle every frame he carries it)
     item = F < b.lift - 4;
     ham = key(F, [[b.duel, -76], [b.jab, -20], [b.sweep, -10], [b.flat + 2, -70], [b.lift - 4, -84]]);

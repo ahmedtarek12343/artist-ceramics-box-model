@@ -441,6 +441,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   search for what work already and make videos about it like next one could be who is superior iron man". So every idea is pitched with this week's numbers
   for that subject (views, likes per 100 views, comments, length), and a trend is made within days. The next Short after Thor vs the Sentry is Superior Iron
   Man (`script/superiorironman.json`). The table: "Go where people already are" at the end of `lessons.md`.
+- On Thor vs the Sentry preview v1 (the owner, December 28, 2026): "It's good but the fight could be better more blur and when he punches him like Sentry eyes glow
+  or something and when thor gets up it's kinda choppy and fast ... the fight overall can be better the way they move and punch". So: a fight shot is drawn six times a
+  frame so the ARMS blur (never the camera on the frame of the hit), everybody walks into a blow on real steps, one punch misses before the big one lands, a throw lifts
+  him first, and a climb or a get-up is one slow curve with its own seconds (made from longer pauses in the voice). How: "A fight between two cards" in
+  `.claude/skills/histroic-hero-cards/SKILL.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

@@ -311,10 +311,17 @@ const CinePost: React.FC<CinePostProps> = (props) => {
       const bgWas = scene.background;
       scene.background = null;
       scene.overrideMaterial = kit.white;
+      // (a glow is light, not a thing: painted white it was a black box round the head)
+      const glows: THREE.Object3D[] = [];
+      scene.traverse((o) => {
+        if ((o as THREE.Sprite).isSprite && o.visible && (o as THREE.Sprite).material.blending === THREE.AdditiveBlending) glows.push(o);
+      });
+      glows.forEach((o) => (o.visible = false));
       gl.setRenderTarget(kit.rtScene);
       gl.setClearColor(0x000000, 1);
       gl.clear();
       gl.render(scene, camera);
+      glows.forEach((o) => (o.visible = true));
       scene.overrideMaterial = null;
       scene.background = bgWas;
       kit.matte.uniforms.tScene.value = kit.rtScene.texture;

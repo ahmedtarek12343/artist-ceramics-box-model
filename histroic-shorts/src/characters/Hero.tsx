@@ -5,7 +5,7 @@ import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { drawFace, FaceMood, FaceOpts, life } from "./face";
 import { drawFaceM, jawFit, ManOpts } from "./faceM";
 import { cowlSide, drawFaceSide } from "./faceSide";
-import { brush, drawHeroFront, drawHeroSide, eyeBurn, HeroExpr, HeroFace, maneBack } from "./faceHero";
+import { brush, drawHeroFront, drawHeroSide, eyeBurn, eyeLamps, HeroExpr, HeroFace, maneBack } from "./faceHero";
 import { Figure, FigureCtx, headFit, headYaw, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
@@ -2355,7 +2355,7 @@ const MOUNTAIN_CAST: Pick<Record<HeroWho, Def>, "cap2" | "thor2" | "super2" | "h
       out.push(...drawHeroFront(c, { ...heroFace(THOR_FACE, x, "#CFEBFF", "#FFFFFF"), rich: true }));
       out.push(c.stroke(c.H([[0.112, 0.362], [0.094, 0.318]]), 0.007, "t2-scar", "#B0584A"), c.stroke(c.H([[0.086, 0.226], [0.076, 0.196]]), 0.007, "t2-scar2", "#B0584A"));
       out.push(...thorHelm(c));
-      out.push(...eyeBurn(c, burnK(x.glow), "#7ACBFF", "#FFFFFF", x.f, false));
+      out.push(...eyeLamps(c, burnK(x.glow), "#6AC4FF", "#FFFFFF", x.f));
       if (x.item) {
         const A = c.S.armR;
         const d = handDir(A);
@@ -3128,7 +3128,7 @@ const DEFS: Record<HeroWho, Def> = {
       );
       return out;
     },
-    top: (c, x) => [...drawHeroFront(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), rich: true }), ...eyeBurn(c, burnK(x.glow), "#FFC81E", "#FFFFFF", x.f, false)],
+    top: (c, x) => [...drawHeroFront(c, { ...heroFace(SENTRY_FACE, x, "#FFE27A", "#FFF6C0"), rich: true }), ...eyeLamps(c, burnK(x.glow), "#FFC81E", "#FFFDF0", x.f)],
   },
   // Ares, god of war: black armour with a skull on the chest, bare arms, bracers, a crested helmet.
   ares: {

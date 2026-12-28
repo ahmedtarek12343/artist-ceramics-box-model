@@ -672,8 +672,8 @@ def bridge():
     broken_pillar(SL.PILLARS[1], b.p2, SL.STUMP[2], R)
     # ---- what blows leave on it
     dark = S.plainm("b-crack", "#2A1618", 0.95, noise=0.0, bump=0.0)
-    seen(cracks("b-crack-land", 2.35, -0.05, 1.25, 3, dark, 9), (b.land, b.moves + 40))
-    shards("land", 2.35, -0.05, 0.52, 9, 4, b.land, [(b.land, b.moves + 30)])
+    seen(cracks("b-crack-land", SL.LANDX - 0.15, -0.05, 1.25, 3, dark, 9), (b.land, b.moves + 40))
+    shards("land", SL.LANDX - 0.15, -0.05, 0.52, 9, 4, b.land, [(b.land, b.moves + 30)])
     seen(cracks("b-crack-hit", -0.05, 0.05, 2.6, 5, dark, 8, 0.028, (math.pi * 0.72, math.pi * 1.28)), (b.hit, b.moves + 40))  # (the blow goes past him, and the floor behind him opens)
     seen(cracks("b-crack-foot", 0.0, 0.0, 0.8, 6, dark, 7), (b.hit, b.moves + 40))
     # the furrow he ploughs on his back

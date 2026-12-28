@@ -18,7 +18,9 @@ PAD = 24
 ROUND = 0.7  # how far the balloon stands out: 1 is a half circle in section, 0 is flat
 cols, mats = sorted(glob.glob(os.path.join(d, "color", "*.png"))), sorted(glob.glob(os.path.join(d, "matte", "*.png")))
 assert cols and len(cols) == len(mats), (len(cols), len(mats))
-M = [np.asarray(Image.open(p).convert("L")) for p in mats]
+SUB = int(sys.argv[3]) if len(sys.argv) > 3 else 1  # (so many drawings are one frame: averaged, each as see-through as its own mask)
+raw = [np.asarray(Image.open(p).convert("L")) for p in mats]
+M = raw if SUB == 1 else [np.mean(raw[i:i + SUB], axis=0).round().astype(np.uint8) for i in range(0, len(raw), SUB)]
 H, W = M[0].shape
 any_ = np.max(M, axis=0) > 100
 if WIN and not any_.any():  # (nobody in this shot's piece of the take)
@@ -28,9 +30,23 @@ ys, xs = np.where(any_)
 x0, x1, y0, y1 = max(0, xs.min() - PAD), min(W, xs.max() + PAD), max(0, ys.min() - PAD), min(H, ys.max() + PAD)
 ppu = H / L["span"]  # pixels a card unit
 ground = (L["centerY"] + L["span"] / 2) * ppu  # the row of the card world's y = 0 (the floor), from the top
-for i, (pc, m) in enumerate(zip(cols, M)):
-    c = Image.open(pc).convert("RGB").crop((x0, y0, x1, y1))
+darks = sorted(glob.glob(os.path.join(d, "dark", "*.png")))  # (the same drawings with the lamps in his eyes out)
+
+
+def picture(i, of=cols):
+    pics = [Image.open(p).convert("RGB").crop((x0, y0, x1, y1)) for p in of[i * SUB:(i + 1) * SUB]]
+    if SUB == 1:
+        return pics[0]
+    k = [r[y0:y1, x0:x1, None].astype(np.float32) for r in raw[i * SUB:(i + 1) * SUB]]
+    return Image.fromarray((sum(np.asarray(p, np.float32) * a for p, a in zip(pics, k)) / np.maximum(sum(k), 1)).round().astype(np.uint8))
+
+
+for i, m in enumerate(M):
+    c = picture(i)
     a = m[y0:y1, x0:x1]
+    if darks:
+        g = np.clip(np.asarray(c, np.int16) - np.asarray(picture(i, darks), np.int16), 0, 255).astype(np.uint8)
+        Image.fromarray(np.where(a[..., None] > 0, g, 0).astype(np.uint8)).save(os.path.join(d, f"glow-{i + 1:04d}.png"))
     Image.merge("RGBA", (*c.split(), Image.fromarray(a))).save(os.path.join(d, f"card-{i + 1:04d}.png"))
     # the mask blown up like a balloon: every part rounds off toward its own edge, a limb fully, the trunk over its outer part
     r = 3.0 * ppu / 100 if WIN else (y1 - y0) / 100  # (a hundredth of a man, however much of him is in the picture)
@@ -43,6 +59,6 @@ for i, (pc, m) in enumerate(zip(cols, M)):
     n = np.stack([nx, ny, nz], -1)
     n /= np.linalg.norm(n, axis=-1, keepdims=True)
     Image.fromarray(np.clip((n * 0.5 + 0.5) * 255, 0, 255).astype(np.uint8)).save(os.path.join(d, f"norm-{i + 1:04d}.png"))
-meta = dict(frames=len(cols), w=int(x1 - x0), h=int(y1 - y0), ground=float(ground - y0), x0=float(W / 2 - (WIN[0] * ppu if WIN else 0) - x0), px_per_m=float(ppu / L["mPerUnit"]))
+meta = dict(frames=len(M), w=int(x1 - x0), h=int(y1 - y0), ground=float(ground - y0), x0=float(W / 2 - (WIN[0] * ppu if WIN else 0) - x0), px_per_m=float(ppu / L["mPerUnit"]))
 json.dump(meta, open(os.path.join(d, "meta.json"), "w"), indent=1)
 print("CUT", d, meta)

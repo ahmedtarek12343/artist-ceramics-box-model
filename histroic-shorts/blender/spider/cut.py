@@ -358,6 +358,7 @@ def main():
         if s["set"] != SET or (ONLY and s["n"] not in ONLY):
             continue
         a, b = s["a"], s["b"]
+        sc.render.motion_blur_shutter = s.get("shutter", SHUTTER)
         go = a  # (a run that was stopped goes on at the first frame that is not there)
         if not STILL and not ONLY and not CLASH:
             go = next((f for f in range(a, b) if not os.path.exists(os.path.join(OUT, "fr", f"{f:04d}.png"))), b)

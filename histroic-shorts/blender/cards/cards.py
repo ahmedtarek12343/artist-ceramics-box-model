@@ -86,8 +86,13 @@ def card(take, at, toward, frame0=1, offset=0, own="#2A3350", round_k=1.0, name=
     # the rim: where the picture just beyond this point, toward the back light, is empty (rim_from sets the three nodes)
     shift = node("ShaderNodeVectorMath", {0: node("ShaderNodeTexCoord").outputs["UV"], 1: (0, 0, 0)}, operation="ADD", name="rim-shift")
     edge = node("ShaderNodeMath", {0: 1.0, 1: tex(img, shift.outputs[0]).outputs["Alpha"]}, operation="SUBTRACT", use_clamp=True).outputs[0]
+    # (only where he is solid: the see-through edge of a limb that moved while the shutter was open is no edge a light can catch)
+    edge = node("ShaderNodeMath", {0: edge, 1: node("ShaderNodeMath", {0: pic.outputs["Alpha"], 1: 8.0}, operation="POWER").outputs[0]}, operation="MULTIPLY").outputs[0]
     rim = node("ShaderNodeVectorMath", {0: (0, 0, 0), "Scale": edge}, operation="SCALE", name="rim-colour")
     col = vm("ADD", col, rim.outputs[0])
+    if os.path.exists(os.path.join(take, f"glow-{first:04d}.png")):  # what his eyes give off is light, however dark the set is
+        lamp = tex(_image(os.path.join(take, f"glow-{first:04d}.png"), n, frame0, offset))
+        col = vm("ADD", col, node("ShaderNodeVectorMath", {0: lamp.outputs["Color"], "Scale": 3.0}, operation="SCALE").outputs[0])
     mix = node("ShaderNodeMixShader", {0: pic.outputs["Alpha"], 1: node("ShaderNodeBsdfTransparent").outputs[0], 2: node("ShaderNodeEmission", {"Color": col}).outputs[0]})
     node("ShaderNodeOutputMaterial", {"Surface": mix.outputs[0]})
     kit.tryset(m, "surface_render_method", "DITHERED")
