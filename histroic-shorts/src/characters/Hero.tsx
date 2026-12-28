@@ -13,7 +13,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic";
+export type HeroWho = "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic";
 
 export type HeroProps = {
   who: HeroWho;
@@ -2919,10 +2919,284 @@ const IRON_CAST: Pick<Record<HeroWho, Def>, "sim" | "daredevil" | "pepper" | "ir
   },
 };
 
+// ---- the street people of the Superior Iron Man Short (December 28, 2026), after the owner turned the plain ones down: "the models
+// look ... bad make them like the reference", then "look at last thor and sentry and spider and peter and miguel these are the neew ones".
+// So: their proportions (HEAD_FIT, a neck that shows) and their depth (`depthPass`), bright clothes, and on every sleeve and leg one hard
+// dark side and one bright streak.
+// Each has a head of its own (`shape` bends the shared face), and `hold` is the app: 0 himself, 1 perfect, 1..2 the jaw runs like wet clay.
+type FolkOpt = {
+  top: string; legs: string; shoes: string; h: number; build: number;
+  /** bare forearms: a short-sleeved shirt */ short?: boolean;
+  skirt?: string;
+  /** Head shape before the app: cheeks (wider low down), brow (wider at the top), long (taller), nose (bigger), chin (weaker), eyes (bigger; they stay big when he is perfect). */
+  shape?: { cheeks?: number; brow?: number; long?: number; nose?: number; chin?: number; eyes?: number };
+  headScale?: number;
+  /** How long the neck is (0.1 like the rest of the cast). */ lift?: number;
+  /** No hollow cheeks and no cords in the neck: women and children. */ soft?: boolean;
+  /** What the app turns the face into; the hair changes halfway. */
+  perfect?: Partial<HeroFace>;
+  under?: Layer; wear?: Layer; hair?: Layer; hairAfter?: Layer; lips?: string;
+};
+const PERFECT: Partial<HeroFace> = { jaw: 1.25, cleft: true, age: 0, hair: "super", curl: false };
+/** How far the app has got: `k` 0 himself .. 1 perfect, `m` 0..1 melting. */
+const appK = (x: X) => { const h = x.hold ?? 0; const s = Math.max(0, Math.min(1, h)); return { k: s * s * (3 - 2 * s), m: Math.max(0, Math.min(1, h - 1)) }; };
+const bell = (v: number, at: number, w: number) => Math.exp(-(((v - at) / w) ** 2));
+const folkHead = (c: FigureCtx, x: X, o: FolkOpt): FigureCtx => {
+  const s = o.shape ?? {};
+  const { k, m } = appK(x);
+  const j = 1 - k;
+  return {
+    ...c,
+    H: (pts) => c.H(pts.map(([a, b]) => {
+      let u = a * (1 + (o.perfect ? k : 0) * (0.13 * bell(b, 0.045, 0.06) + 0.05 * bell(b, 0.2, 0.05)) + j * ((s.cheeks ?? 0) * bell(b, 0.09, 0.13) + (s.brow ?? 0) * bell(b, 0.42, 0.14)));
+      let v = b + j * ((s.long ?? 0) * (b - 0.2) + (s.chin ?? 0) * Math.max(0, 0.1 - b));
+      const n = j * (s.nose ?? 0) * bell(b, 0.16, 0.05) * bell(a, 0, 0.045);
+      u += a * n; v -= 0.05 * n;
+      for (const sd of [-1, 1]) {
+        const dx = a - sd * 0.088, dy = b - 0.262;
+        const g = (s.eyes ?? 0.12) * bell(dx, 0, 0.07) * bell(dy, 0, 0.055);
+        u += dx * g; v += dy * g;
+      }
+      if (m > 0) {
+        // the jaw slides off to one side and hangs in slow drips; the eyes stay where they are and watch it go
+        const low = (Math.max(0, 0.17 - b) / 0.17) * Math.max(0, Math.min(1, (b + 0.11) / 0.1)); // (the neck stays)
+        v -= m * low * (0.13 + 0.035 * Math.sin(a * 46 + x.f * 0.12));
+        u += m * low * (0.07 + 0.02 * Math.sin(x.f * 0.1 + b * 20)) + a * m * low * 0.12;
+      }
+      return [u, v] as Pt;
+    })),
+  };
+};
+const folk = (f: HeroFace, o: FolkOpt): Def => ({
+  h: o.h,
+  mood: "smirk",
+  arms: [13, 13],
+  stance: { legR: [8, 0], legL: [-8, 0], toeR: 0.45, toeL: -0.45 },
+  look: { kind: "civ", torso: o.top, arm: o.top, fore: o.short ? f.skin : o.top, hand: f.skin, leg: o.legs, shin: o.legs, foot: o.shoes, skin: f.skin, hair: f.skin, hairStyle: "bald", build: o.build, shade: "#3A1238", rich: true, fine: true, handK: 1.05, ...(o.skirt ? { skirt: o.skirt } : {}), ...HEAD_FIT, headScale: o.headScale ?? 0.88, headLift: o.lift ?? HEAD_FIT.headLift },
+  under: o.under,
+  over: (c, x) => {
+    if (isSide(c)) return [];
+    const S = c.S;
+    const fo = o.short ? f.skin : o.top;
+    const hard = (col: string) => mixHex(col, "#3A1238", 0.42);
+    return [
+      torsoShade(c, o.top, "#3A1238"),
+      ...limbLight(c, o.legs, o.legs, o.top, fo),
+      ...depthPass(c, o.top, o.legs, o.legs, o.top, fo, "#3A1238").filter((n) => /^dp-(core|neck|pit|hipsh|seam|collar)/.test(String((n as React.ReactElement)?.key))), // (cloth is matte)
+      ...(["legL", "legR"] as const).flatMap((k) => [edgeStreak(c, S[k].hip, S[k].knee, 0.1, 1, 0.05, 0.05, hard(o.legs), `fk-th${k}`), edgeStreak(c, S[k].knee, S[k].ankle, 0, 0.92, 0.036, 0.042, hard(o.legs), `fk-sh${k}`)]),
+      ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => [
+        edgeStreak(c, S[k].sh, S[k].el, 0.12, 1, 0.036, 0.042, hard(o.top), `fk-up${k}`),
+        edgeStreak(c, S[k].el, S[k].ha, 0, 0.9, 0.026, 0.034, hard(fo), `fk-fo${k}`),
+        ...(o.short ? [flare(c, S[k].sh, S[k].el, 0.62, 1.02, 0.088, 0.094, o.top, `fk-sl${k}`), edgeStreak(c, S[k].sh, S[k].el, 0.62, 1.02, 0.05, 0.05, hard(o.top), `fk-sls${k}`)] : [flare(c, S[k].el, S[k].ha, 0.84, 0.99, 0.066, 0.068, mixHex(o.top, "#FFFFFF", 0.14), `fk-cu${k}`)]),
+      ]),
+      ...(o.wear ? o.wear(c, x) : []),
+      ...boots(c, o.shoes, undefined, o.legs),
+    ];
+  },
+  top: (c, x) => {
+    if (isSide(c)) return [];
+    const { k } = appK(x);
+    const q = folkHead(c, x, o);
+    const after = k > 0.5 && !!o.perfect;
+    const F: HeroFace = { ...f, ...(after ? { ...PERFECT, ...o.perfect } : {}), jaw: lerp(f.jaw ?? 0.4, o.perfect ? 1.25 : f.jaw ?? 0.4, k) };
+    const face = o.lips ? ladyFace(q, x, { ...F, rich: true }, o.lips, "#F2D27A") : drawHeroFront(q, { ...heroFace(F, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true, lift: o.lift ?? HEAD_FIT.headLift });
+    const plain = o.soft ? face.filter((n) => !/^h-(hollow|cord|cheek$|cheekup|bag|nl|chin$|sockx)/.test(String((n as React.ReactElement)?.key))) : face;
+    // the perfect grin throws one star of light off a tooth
+    const t = q.H([[-0.03, 0.094]])[0];
+    const shine = after && x.expr === "grin" ? [c.detail(starburst(t[0], t[1], 0.012, 0.062, 4, "tooth"), "#FFFFFF", "fk-shine", 0.004)] : [];
+    return [...plain, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
+  },
+});
+/** A stomach that hangs over the belt, grown out of the shirt (no line across its top); `k` 1 full, 0 gone; `w` how wide it starts. */
+const belly = (c: FigureCtx, col: string, k: number, key: string, w = 0.19): React.ReactNode[] => {
+  if (k < 0.06) return [];
+  const sp = c.S.sp;
+  const r = w + 0.085 * k;
+  const d = 0.02 - 0.09 * k;
+  const R: Pt[] = [[w * 0.9, 0.72], [w + 0.012, 0.58], [r - 0.012, 0.42], [r, 0.27], [r * 0.9, 0.12], [r * 0.55, d + 0.012], [0, d]];
+  const ring = [...R, ...mirX(R).slice(1)].map(([a, b]) => sp(a, b));
+  return [
+    c.detail(ring, col, `${key}-b`, 0, 2),
+    c.detail([sp(w * 0.8, 0.6), sp(r - 0.014, 0.42), sp(r - 0.006, 0.27), sp(r * 0.88, 0.13), sp(r * 0.5, d + 0.02), sp(r * 0.2, d + 0.01), sp(r * 0.56, 0.2), sp(r * 0.6, 0.42)], mixHex(col, "#3A1238", 0.36), `${key}-bs`, 0, 2),
+    c.detail([sp(-r * 0.82, 0.32), sp(-r * 0.7, 0.44), sp(-r * 0.5, 0.48), sp(-r * 0.62, 0.36)], mixHex(col, "#FFFFFF", 0.45), `${key}-bh`, 0, 2),
+    ln(c, ring.slice(1, -1), 0.014, `${key}-bl`),
+  ];
+};
+/** Two open fronts of one jacket with a hard shade, a rounded hem and lapels or a zip edge. */
+const openFront = (c: FigureCtx, col: string, key: string, lo = -0.14, wide = 0.1): React.ReactNode[] => [-1, 1].flatMap((s) => {
+  const sp = c.S.sp;
+  const P: Pt[] = [sp(s * wide * 0.75, 1.02), sp(s * 0.2, 0.92), fp(c, s * 1.03, 0.8), fp(c, s * 1.04, 0.5), sp(s * 0.225, 0.2), sp(s * 0.25, lo + 0.05), sp(s * 0.2, lo), sp(s * (wide + 0.03), lo + 0.012), sp(s * wide, lo + 0.07), sp(s * wide, 0.5)];
+  return [
+    c.detail(P, col, `${key}f${s}`, 0.013, 1),
+    c.detail(s > 0 ? [sp(0.17, 0.86), fp(c, 1.01, 0.8), fp(c, 1.02, 0.5), sp(0.22, 0.2), sp(0.24, lo + 0.05), sp(0.2, lo + 0.012), sp(0.17, 0.2), sp(0.16, 0.5)] : [sp(-wide - 0.012, 0.8), sp(-wide - 0.044, 0.8), sp(-wide - 0.04, lo + 0.07), sp(-wide - 0.012, lo + 0.08)], mixHex(col, s > 0 ? "#3A1238" : "#FFFFFF", s > 0 ? 0.42 : 0.26), `${key}s${s}`, 0, 1),
+  ];
+});
+const roundHair = (c: FigureCtx, P: [number, number, number][], col: string, key: string): React.ReactNode[] => [
+  ...P.map(([a, b, r], i) => c.shape(c.H(ellipse(a, b, r, r, 16)), col, `${key}${i}`)),
+  ...P.map(([a, b, r], i) => c.detail(c.H(ellipse(a, b, r * 0.93, r * 0.93, 16)), col, `${key}m${i}`)),
+  ...P.map(([a, b, r], i) => c.detail(c.H(ell(a + r * 0.3, b - r * 0.25, r * 0.5, r * 0.5, 0, 14)), mixHex(col, "#0A0414", 0.36), `${key}d${i}`)),
+  ...P.map(([a, b, r], i) => c.detail(c.H(ell(a - r * 0.35, b + r * 0.4, r * 0.26, r * 0.15, 30, 10)), mixHex(col, "#FFFFFF", 0.34), `${key}h${i}`)),
+];
+/** Round glasses on the nose. */
+const specs = (c: FigureCtx, col: string): React.ReactNode[] => [
+  ...[-1, 1].flatMap((s) => [c.stroke(c.H([...ellipse(s * 0.088, 0.252, 0.062, 0.056, 22), [s * 0.088 + 0.062, 0.252]]), 0.014, `sp-r${s}`, col), c.detail(c.H([[s * 0.088 - 0.034, 0.27], [s * 0.088 - 0.01, 0.292], [s * 0.088 + 0.004, 0.288], [s * 0.088 - 0.028, 0.256]]), "#FFFFFF", `sp-g${s}`)]),
+  c.stroke(c.H([[-0.028, 0.262], [0, 0.272], [0.028, 0.262]]), 0.013, "sp-n", col),
+];
+const WALT_FACE: HeroFace = { skin: "#EFB48C", iris: "#6A8A4A", brow: "#6A3E20", hair: "none", hairColor: "#8A5228", hairLite: "#D8935A", hairDark: "#54301A", jaw: 0.2, curl: false, age: 0.75 };
+const GRAMP_FACE: HeroFace = { skin: "#F2BE9C", iris: "#4A7AA8", brow: "#F2F0EA", hair: "none", hairColor: "#F2F0EA", hairLite: "#FFFFFF", hairDark: "#B9B6C6", jaw: 0.2, curl: false, age: 1 };
+const LUPE_FACE: HeroFace = { skin: "#B9764E", iris: "#5A3018", brow: "#24121A", hair: "none", hairColor: "#2E1626", hairLite: "#7A3E5A", hairDark: "#16080F", jaw: 0.1, curl: false };
+const MIA_FACE: HeroFace = { skin: "#F4C29A", iris: "#4A8A3E", brow: "#4A2416", hair: "none", hairColor: "#5A2A18", hairLite: "#B0643A", hairDark: "#321408", jaw: 0.0, curl: false };
+const DEZ_FACE: HeroFace = { skin: "#8E5636", iris: "#3A2012", brow: "#1A0E0C", hair: "none", hairColor: "#1A0E0C", hairLite: "#5A3A30", hairDark: "#0A0504", jaw: 0.5, curl: false, beard: "#1E100E" };
+const NICK_FACE: HeroFace = { skin: "#F0B890", iris: "#3E7A9A", brow: "#8A5A1E", hair: "none", hairColor: "#D89A34", hairLite: "#FFDC82", hairDark: "#96601A", jaw: 0.05, curl: false };
+const IRON_FOLK = {
+  // the first customer: office shirt, loose tie, a belly, three hairs combed over
+  walt: folk(WALT_FACE, {
+    top: "#F0932E", legs: "#5A3F78", shoes: "#4A2418", h: 0.98, build: 0.98, short: true,
+    lift: 0.06, shape: { cheeks: 0.24, brow: -0.06, nose: 0.6, chin: -0.2 }, perfect: { hairColor: "#8A5228", hairLite: "#E8A468", hairDark: "#54301A" },
+    wear: (c, x) => {
+      const sp = c.S.sp;
+      const { k } = appK(x);
+      const sw = x.L.sway * 0.01;
+      return [
+        c.detail([fp(c, -0.97, 0.46), fp(c, 0.97, 0.46), sp(0.198, 0.08), sp(-0.198, 0.08)], "#F0932E", "wl-hem"),
+        ...[-1, 1].map((s) => ln(c, [fp(c, s, 0.5), fp(c, s, 0.3), sp(s * 0.2, 0.07)], 0.016, `wl-hl${s}`)),
+        c.detail([sp(0.115, 0.52), fp(c, 0.95, 0.52), fp(c, 0.95, 0.42), sp(0.19, 0.08), sp(0.09, 0.08)], mixHex("#F0932E", "#3A1238", 0.42), "wl-hems"),
+        ...belly(c, "#F0932E", 1 - k, "wl"),
+        c.detail([sp(-0.2, 0.1), sp(0.2, 0.1), sp(0.2, 0.02), sp(-0.2, 0.02)], "#3A2030", "wl-belt", 0.011, 1),
+        c.detail([sp(-0.035, 0.108), sp(0.035, 0.108), sp(0.035, 0.012), sp(-0.035, 0.012)], "#F4CE5A", "wl-bk", 0.009),
+        c.detail([sp(-0.036, 0.94), sp(0.036, 0.94), sp(0.055 + sw, 0.36), sp(0.008 + sw, 0.26), sp(-0.044 + sw, 0.36)], "#1E8A86", "wl-tie", 0.012),
+        ...[0.8, 0.64, 0.48].map((t, i) => c.detail([sp(-0.04, t), sp(0.044, t + 0.05), sp(0.046, t + 0.015), sp(-0.042, t - 0.035)], "#F4CE5A", `wl-ts${i}`)),
+        ...[-1, 1].map((s) => c.detail([sp(s * 0.012, 0.98), sp(s * 0.1, 1.05), sp(s * 0.15, 0.93), sp(s * 0.07, 0.86)], "#FFB860", `wl-col${s}`, 0.011)),
+      ];
+    },
+    hair: (c) => [
+      ...[-1, 1].flatMap((s) => [c.shape(c.H([[s * 0.15, 0.24], [s * 0.196, 0.25], [s * 0.216, 0.34], [s * 0.18, 0.42], [s * 0.15, 0.35]]), WALT_FACE.hairColor, `wh-s${s}`, { smoothing: 1 })]),
+      ...[0, 1, 2].map((i) => ln(c, c.H([[-0.15, 0.39 + i * 0.026], [-0.06, 0.478 + i * 0.014], [0.05, 0.482 + i * 0.01], [0.12, 0.43 + i * 0.02]]), 0.013, `wh-c${i}`, WALT_FACE.hairColor)),
+    ],
+  }),
+  // grandpa: cardigan, vest, braces, round glasses, a moustache; `hold` gives him abs
+  gramps: folk(GRAMP_FACE, {
+    top: "#C8323C", legs: "#A8763E", shoes: "#5A3A8A", h: 0.88, build: 0.9,
+    lift: 0.05, shape: { cheeks: 0.12, brow: 0.08, nose: 0.7, chin: -0.12 },
+    wear: (c, x) => {
+      const sp = c.S.sp;
+      const { k } = appK(x);
+      const skin = GRAMP_FACE.skin;
+      const line = mixHex(skin, "#7A1E30", 0.55);
+      const bare = k > 0.5;
+      return [
+        c.detail([sp(-0.13, 1.02), sp(0.13, 1.02), sp(0.15, 0.1), sp(-0.15, 0.1)], bare ? skin : "#FFF4DC", "gp-in", 0.01),
+        ...(bare
+          ? [
+              c.detail([sp(0.05, 1.0), sp(0.13, 1.0), sp(0.15, 0.1), sp(0.07, 0.1), sp(0.09, 0.6)], mixHex(skin, "#C05A48", 0.3), "gp-absh", 0, 1),
+              ...[-1, 1].map((s) => ln(c, [sp(s * 0.13, 0.76), sp(s * 0.095, 0.68), sp(s * 0.04, 0.665), sp(s * 0.004, 0.7)], 0.016, `gp-pec${s}`, line)),
+              ...[-1, 1].map((s) => c.detail([sp(s * 0.02, 0.86), sp(s * 0.1, 0.88), sp(s * 0.085, 0.76), sp(s * 0.03, 0.74)], mixHex(skin, "#FFF4E4", s < 0 ? 0.5 : 0.2), `gp-ph${s}`, 0, 2)),
+              ...[0.54, 0.41, 0.28].flatMap((t, i) => [-1, 1].flatMap((s) => [
+                ln(c, [sp(s * 0.006, t), sp(s * 0.045, t - 0.016), sp(s * 0.086, t + 0.004)], 0.013, `gp-al${i}${s}`, line),
+                c.detail([sp(s * 0.016, t + 0.1), sp(s * 0.07, t + 0.1), sp(s * 0.074, t + 0.03), sp(s * 0.016, t + 0.026)], mixHex(skin, "#FFF4E4", s < 0 ? 0.42 : 0.1), `gp-ah${i}${s}`, 0, 2),
+              ])),
+              ...[-1, 1].map((s) => ln(c, [sp(s * 0.09, 0.62), sp(s * 0.1, 0.4), sp(s * 0.075, 0.14)], 0.01, `gp-as${s}`, line)),
+              ln(c, [sp(0, 0.86), sp(0, 0.14)], 0.014, "gp-mid", line),
+            ]
+          : [c.detail([sp(0.06, 1.0), sp(0.13, 1.0), sp(0.15, 0.1), sp(0.05, 0.1)], "#D8C4B4", "gp-insh")]),
+        c.detail([sp(-0.2, 0.09), sp(0.2, 0.09), sp(0.2, 0.01), sp(-0.2, 0.01)], "#5A3420", "gp-belt", 0.011, 1),
+        ...openFront(c, "#C8323C", "gp", -0.12, 0.13),
+        ...(bare ? [] : belly(c, "#FFF4DC", 1 - k * 1.6, "gp", 0.12)),
+        ...(bare ? [] : [0.62, 0.44].map((t, i) => c.detail(ellipse(sp(0.15, t)[0], sp(0.15, t)[1], 0.022, 0.022, 12), "#F4CE5A", `gp-bt${i}`, 0.008))),
+      ];
+    },
+    hair: (c) => gramHair(c), hairAfter: (c) => gramHair(c),
+  }),
+  // the neighbour: a big round head of curls, a yellow coat, a red scarf
+  lupe: folk(LUPE_FACE, {
+    top: "#F6C02E", legs: "#7A2E5E", shoes: "#C8323C", h: 0.92, build: 0.82, lips: "#D8324A", soft: true, shape: { cheeks: 0.08, chin: 0.1 },
+    under: (c) => roundHair({ ...c }, [[-0.2, 0.12, 0.13], [0.2, 0.12, 0.13], [-0.25, 0.3, 0.14], [0.25, 0.3, 0.14], [0, 0.3, 0.27]], LUPE_FACE.hairColor, "lu-b"),
+    wear: (c) => {
+      const sp = c.S.sp;
+      return [
+        c.detail([sp(-0.12, 1.02), sp(0.12, 1.02), sp(0.09, 0.0), sp(-0.09, 0.0)], "#7A2E5E", "lu-in", 0.01),
+        ...openFront(c, "#F6C02E", "lu", -0.36, 0.07),
+        ...[-1, 1].map((s) => c.detail([sp(s * 0.13, 0.2), sp(s * 0.205, 0.2), sp(s * 0.21, 0.02), sp(s * 0.13, 0.02)], s > 0 ? "#B87A2E" : "#FFD868", `lu-p${s}`, 0.01, 1)),
+        c.detail([sp(-0.15, 1.05), sp(0, 0.95), sp(0.15, 1.05), sp(0.17, 0.95), sp(0.02, 0.83), sp(-0.17, 0.95)], "#D8324A", "lu-sc", 0.012, 1),
+        c.detail([sp(0.02, 0.9), sp(0.1, 0.9), sp(0.13, 0.55), sp(0.04, 0.55)], "#D8324A", "lu-sct", 0.012),
+        c.detail([sp(0.07, 0.88), sp(0.1, 0.88), sp(0.128, 0.57), sp(0.09, 0.57)], "#8E1838", "lu-scs"),
+      ];
+    },
+    hair: (c) => roundHair(c, [[-0.17, 0.4, 0.075], [0.18, 0.4, 0.075], [-0.1, 0.47, 0.09], [0.11, 0.47, 0.09], [0, 0.5, 0.1]], LUPE_FACE.hairColor, "lu-h"),
+  }),
+  // the kid with the flower
+  mia: folk(MIA_FACE, {
+    top: "#F6D23E", legs: "#E0527E", shoes: "#5A3A8A", h: 0.62, build: 0.8, headScale: 1.28, short: true, lift: 0.0, soft: true, shape: { cheeks: 0.3, brow: 0.12, long: -0.12, nose: -0.5, chin: -0.4, eyes: 0.7 },
+    under: (c) => [-1, 1].flatMap((s) => [c.shape(smooth(c.H([[s * 0.16, 0.36], [s * 0.29, 0.44], [s * 0.35, 0.3], [s * 0.31, 0.1], [s * 0.26, 0.02], [s * 0.24, 0.16], [s * 0.17, 0.26]]), 1), MIA_FACE.hairColor, `mi-p${s}`), ln(c, c.H([[s * 0.24, 0.36], [s * 0.3, 0.27], [s * 0.275, 0.1]]), 0.016, `mi-pl${s}`, s < 0 ? MIA_FACE.hairLite : MIA_FACE.hairDark!), c.detail(c.H(ellipse(s * 0.19, 0.35, 0.036, 0.036, 12)), "#E0527E", `mi-t${s}`, 0.01)]),
+    wear: (c) => {
+      const sp = c.S.sp;
+      return [
+        c.detail([sp(-0.13, 0.7), sp(0.13, 0.7), sp(0.19, 0.4), sp(0.2, 0.0), sp(-0.2, 0.0), sp(-0.19, 0.4)], "#E0527E", "mi-bib", 0.013, 1),
+        c.detail([sp(0.07, 0.68), sp(0.125, 0.68), sp(0.185, 0.4), sp(0.195, 0.01), sp(0.09, 0.01)], "#9A2A5E", "mi-bibs", 0, 1),
+        ...[-1, 1].flatMap((s) => [c.detail([sp(s * 0.07, 0.7), sp(s * 0.12, 0.7), sp(s * 0.17, 1.0), sp(s * 0.11, 1.02)], "#E0527E", `mi-st${s}`, 0.011), c.detail(ellipse(sp(s * 0.095, 0.66)[0], sp(s * 0.095, 0.66)[1], 0.022, 0.022, 10), "#FFF4DC", `mi-bt${s}`, 0.008)]),
+        c.detail(star(sp(0, 0.4)[0], sp(0, 0.4)[1], 0.08), "#F6D23E", "mi-star", 0.01),
+      ];
+    },
+    hair: (c) => {
+      const O: Pt[] = [[-0.158, 0.25], [-0.196, 0.34], [-0.178, 0.47], [-0.1, 0.545], [0, 0.56], [0.1, 0.545], [0.178, 0.47], [0.196, 0.34], [0.158, 0.25], [0.14, 0.33], [0.08, 0.385], [0.03, 0.36], [-0.02, 0.4], [-0.08, 0.36], [-0.14, 0.34]];
+      return [c.shape(c.H(O), MIA_FACE.hairColor, "mi-h", { smoothing: 1 }), c.detail(c.H([[0.06, 0.55], [0.17, 0.47], [0.19, 0.34], [0.158, 0.27], [0.142, 0.34], [0.09, 0.385], [0.11, 0.46]]), MIA_FACE.hairDark!, "mi-hs", 0, 1), c.detail(c.H([[-0.16, 0.42], [-0.1, 0.5], [-0.02, 0.525], [-0.08, 0.48], [-0.13, 0.4]]), MIA_FACE.hairLite, "mi-hh", 0, 2), ...[-0.11, -0.085, -0.06, 0.06, 0.085, 0.11].map((a, i) => c.detail(c.H(ellipse(a, 0.17 + (i % 2) * 0.016, 0.0065, 0.0065, 8)), "#C0683E", `mi-fr${i}`))];
+    },
+  }),
+  // the two friends at the end: Dez (beanie, green bomber) and Nick (long face, big ears, rust jacket), who pressed yes
+  dez: folk(DEZ_FACE, {
+    top: "#2E9A5E", legs: "#3A2E5E", shoes: "#F0932E", h: 0.98, build: 1.02, shape: { cheeks: 0.12, brow: 0.08, nose: 0.5 },
+    wear: (c) => {
+      const sp = c.S.sp;
+      return [
+        c.detail([sp(-0.12, 1.02), sp(0.12, 1.02), sp(0.12, 0.05), sp(-0.12, 0.05)], "#F6C02E", "dz-in", 0.01),
+        c.detail([sp(0.04, 1.0), sp(0.11, 1.0), sp(0.11, 0.06), sp(0.04, 0.06)], "#B87A2E", "dz-ins"),
+        ...openFront(c, "#2E9A5E", "dz", -0.02, 0.09),
+        c.detail([sp(-0.235, 0.06), sp(-0.09, 0.05), sp(-0.09, -0.04), sp(-0.23, -0.03)], "#F0732E", "dz-r1", 0.011),
+        c.detail([sp(0.235, 0.06), sp(0.09, 0.05), sp(0.09, -0.04), sp(0.23, -0.03)], "#A83E1E", "dz-r2", 0.011),
+        ...[-1, 1].map((s) => c.detail([sp(s * 0.075, 1.07), sp(s * 0.2, 0.98), sp(s * 0.17, 0.9), sp(s * 0.07, 0.95)], s > 0 ? "#A83E1E" : "#F0732E", `dz-c${s}`, 0.011)),
+      ];
+    },
+    hair: (c) => [
+      c.shape(c.H([[-0.178, 0.35], [-0.2, 0.46], [-0.14, 0.58], [0, 0.63], [0.14, 0.58], [0.2, 0.46], [0.178, 0.35]]), "#F0732E", "dz-bn", { smoothing: 1 }),
+      c.detail(c.H([[0.05, 0.615], [0.14, 0.57], [0.194, 0.46], [0.176, 0.37], [0.1, 0.37], [0.12, 0.48]]), "#A83E1E", "dz-bns", 0, 1),
+      c.detail(c.H([[-0.15, 0.48], [-0.1, 0.56], [-0.04, 0.59], [-0.09, 0.51], [-0.12, 0.45]]), "#FFA868", "dz-bnh", 0, 2),
+      c.detail(c.H([[-0.194, 0.33], [0, 0.352], [0.194, 0.33], [0.2, 0.415], [0, 0.44], [-0.2, 0.415]]), "#FF9A4E", "dz-bf", 0.013, 1),
+      ...[-0.14, -0.09, -0.04, 0.01, 0.06, 0.11, 0.155].map((a, i) => ln(c, c.H([[a, 0.35], [a * 1.02, 0.42]]), 0.007, `dz-bl${i}`, "#A83E1E")),
+    ],
+  }),
+  nick: folk(NICK_FACE, {
+    top: "#C8502E", legs: "#2E6A6E", shoes: "#F2E2C4", h: 1.03, build: 0.86,
+    shape: { long: 0.14, cheeks: -0.14, brow: -0.06, nose: 0.55, chin: -0.2 }, perfect: { hairColor: "#D89A34", hairLite: "#FFDC82", hairDark: "#96601A" },
+    wear: (c) => {
+      const sp = c.S.sp;
+      return [
+        c.detail([sp(-0.12, 1.02), sp(0.12, 1.02), sp(0.12, 0.03), sp(-0.12, 0.03)], "#F2E2C4", "nk-in", 0.01),
+        ...[0.86, 0.68, 0.5, 0.32].map((t, i) => c.detail([sp(-0.118, t), sp(0.118, t), sp(0.118, t - 0.07), sp(-0.118, t - 0.07)], "#2E9A8E", `nk-s${i}`)),
+        ...openFront(c, "#C8502E", "nk", -0.08, 0.1),
+        ...[-1, 1].flatMap((s) => [c.detail([sp(s * 0.075, 1.07), sp(s * 0.2, 0.98), sp(s * 0.18, 0.84), sp(s * 0.09, 0.86)], "#FFE2B0", `nk-c${s}`, 0.012, 1), c.detail([sp(s * 0.13, 0.66), sp(s * 0.2, 0.66), sp(s * 0.2, 0.52), sp(s * 0.13, 0.52)], s > 0 ? "#8A2E2E" : "#E07A4E", `nk-p${s}`, 0.009)]),
+      ];
+    },
+    hair: (c) => {
+      const O: Pt[] = [[-0.156, 0.24], [-0.21, 0.32], [-0.196, 0.4], [-0.236, 0.44], [-0.18, 0.49], [-0.19, 0.56], [-0.11, 0.55], [-0.06, 0.61], [0.0, 0.565], [0.07, 0.6], [0.11, 0.545], [0.18, 0.56], [0.18, 0.48], [0.23, 0.43], [0.19, 0.38], [0.2, 0.31], [0.156, 0.24], [0.144, 0.33], [0.09, 0.31], [0.06, 0.38], [0.01, 0.33], [-0.03, 0.39], [-0.08, 0.32], [-0.14, 0.34]];
+      return [c.shape(c.H(O), NICK_FACE.hairColor, "nk-h"), c.detail(c.H([[0.06, 0.58], [0.1, 0.53], [0.17, 0.545], [0.17, 0.475], [0.215, 0.43], [0.18, 0.38], [0.19, 0.31], [0.158, 0.26], [0.146, 0.33], [0.1, 0.32], [0.12, 0.42]]), NICK_FACE.hairDark!, "nk-hs"), ...([[[-0.15, 0.4], [-0.14, 0.48], [-0.09, 0.53]], [[-0.05, 0.42], [-0.03, 0.5], [0.0, 0.55]], [[0.04, 0.43], [0.07, 0.5], [0.09, 0.53]]] as Pt[][]).map((q, i) => ln(c, c.H(q), 0.012, `nk-hl${i}`, NICK_FACE.hairLite))];
+    },
+  }),
+} satisfies Partial<Record<HeroWho, Def>>;
+/** Grandpa's white tufts, his moustache and his glasses. */
+function gramHair(c: FigureCtx): React.ReactNode[] {
+  const W = GRAMP_FACE.hairColor;
+  return [
+    ...[-1, 1].flatMap((s) => [c.shape(smooth(c.H([[s * 0.15, 0.22], [s * 0.22, 0.2], [s * 0.262, 0.28], [s * 0.245, 0.38], [s * 0.19, 0.43], [s * 0.152, 0.36]]), 1), W, `gp-t${s}`), c.detail(smooth(c.H([[s * 0.17, 0.225], [s * 0.216, 0.21], [s * 0.25, 0.28], [s * 0.2, 0.28]]), 1), GRAMP_FACE.hairDark!, `gp-ts${s}`)]),
+    ...[-1, 1].map((s) => c.detail(smooth(c.H([[0, 0.138], [s * 0.05, 0.146], [s * 0.1, 0.12], [s * 0.128, 0.074], [s * 0.08, 0.084], [s * 0.03, 0.098], [0, 0.106]]), 1), s < 0 ? "#FFFFFF" : "#DAD6E2", `gp-m${s}`, 0.011)),
+    ...specs(c, "#8A3A1E"),
+  ];
+}
+
 const DEFS: Record<HeroWho, Def> = {
   ...NEW_CAST,
   ...MOUNTAIN_CAST,
   ...IRON_CAST,
+  ...IRON_FOLK,
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
   doom: {
     look: { kind: "civ", torso: "#2FA24A", arm: IRON, fore: IRON, hand: "#7E869C", leg: IRON, shin: "#8D94AE", foot: IRON_D, skin: IRON, hair: IRON, hairStyle: "bald", build: 1.04 },

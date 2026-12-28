@@ -9,6 +9,21 @@ The project is in `histroic-shorts/`. Run commands from that folder.
 **Start with `histroic-shorts/STATUS.md`**: which film is in progress, what is running, what waits for the owner. Carry on with that film. On December 28, 2026 two sessions refused it halfway and
 stopped its render, and the owner lost hours ("We keep losing work and we keep losing everything we did"). Update the page before a session ends: chats get deleted, files stay.
 
+## The standard: the last two films (the owner, December 28, 2026)
+
+"look at last thor and sentry and spider and peter and miguel these are the neew ones and u would always create a sheet for character animations as i told u they need to be so
+expressive new things every scene they need to be expressive and animate well and good pacing like the thor v sentry and the spiderman ones good camera always moving please bro bring
+the rules back". So every new Short is measured against `out/spidervariants-full-v1.mp4` and `out/thorsentry-preview-v4.mp4`, and nothing is shown before this list is true:
+
+1. **The people** look like `thor2`, `sentry2`, `scarlet`, `peter`, `miguel` beside them on one sheet: the same head size and neck, a drawn face, hard shade. Never the old plain cards
+   (`kid`, `bob`, `banner`, `connors`...). A look the owner likes is locked: `sim`, `ironclassic` and `pepper` ("i like the tony and superior models and pepper") are not touched again.
+2. **Two sheets for every character before any scene**: faces and moves, `python scripts/act_sheet.py <who> ...`. Looked at, then sent.
+3. **The face changes inside every shot**, and whoever is not acting reacts a few frames later. Three cells in a row with the same drawing: something is added.
+4. **A new picture about every 0.8 to 0.9 s** (the median of both films; none over 2.5 s, and those are fights or one long take), each with its own size, angle and lens.
+5. **The camera moves in every shot**, closer, round and levelling at once: the table "The camera positions to keep" in `camera-and-transitions.md`.
+6. **Motion blur in every shot** (`shutter` 0.4; 0.7 in a fight or a throw, drawn six times a frame).
+7. Hands keyed as places, walks with planted feet, contact on the spot, `--clash` on every frame ("How a card moves" in the hero-cards skill).
+
 ## Which guide to read first
 
 | Before you... | Read in full |
