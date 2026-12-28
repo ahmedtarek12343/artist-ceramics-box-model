@@ -715,3 +715,23 @@ video i sent u revise them again".
   commands need a download the owner has not said yes to.
 - Go back to the reference videos BEFORE building the sets of every new film, not from memory: the gold-rush Short has a mine in it, and that is
   what our mine was built from (rough rock in high relief, timber frames running back to a bright end, one lantern as the key).
+
+## "I don't get views anymore": the count (the owner, December 28, 2026)
+
+Public pages, read December 28. Stayed % and watched % are only in the owner's Studio.
+
+| comic Shorts | how many | middle views | length | likes per 100 views, middle |
+|---|---|---|---|---|
+| November 29 to December 17 | 12 | 29K (9.8K to 112K) | 24 to 34 s | 1.1 |
+| since December 19 | 4 | 6.3K (Hal 15.3K, Doom 9.8K, Pompeii 2.8K, Spider-Man variants 1.9K after 14 hours) | 37 to 49 s | 2.5 |
+
+- **What changed at the same moment: ours got longer.** Every comic Short of ours at 35 s or less since November 28 has 9.8K or more; of the five longer ones only Hal
+  passed 10K. Where Studio told us, people watch about 18 to 20 s whatever the length (paper bag 19 of 35, Hal 18.5 of 42, Doom 18 of 37;
+  Pompeii 26 of 43 is the exception, and a third swiped it at once). A lead, not proof: the subjects and the gaps between uploads (1.4 days, then
+  about 2.5) changed too.
+- It is not the look: the ones who see the new ones like them about twice as often.
+- It is not Christmas and not a rule against long ones: @TopTiered-04 (85 to 109 s, one a day, always "What If" about one famous film moment) had 2.2M
+  on December 23 and again on December 26. Length costs US, until people stay for all of it.
+- Still climbing a week later: Sentry vs Superman 43K to 49K, the paper bag 107K to 112K. Hal went 13K to 15.3K, so a slow start is not the end.
+- So the next ones: under 35 s if the story allows, a subject people already argue about, uploads closer together. Count again after two of them;
+  if the short ones stay low too, length was not it.
