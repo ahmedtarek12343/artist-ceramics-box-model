@@ -735,3 +735,27 @@ Public pages, read December 28. Stayed % and watched % are only in the owner's S
 - Still climbing a week later: Sentry vs Superman 43K to 49K, the paper bag 107K to 112K. Hal went 13K to 15.3K, so a slow start is not the end.
 - So the next ones: under 35 s if the story allows, a subject people already argue about, uploads closer together. Count again after two of them;
   if the short ones stay low too, length was not it.
+
+## Go where people already are (the owner, December 28, 2026)
+
+"From now on we look for ideas and stuff that will generate likes and comments and that people would like to watfh we can search for what work
+already and make videos about it like next one could be who is superior iron man". So an idea is pitched with its numbers: search the subject on
+YouTube (Shorts, this week), write down views, likes per 100 views, comments and length of the ones that did well, and say what they have in common. The
+subject is theirs to share; the script, the drawings and the staging are always ours.
+
+Superior Iron Man, read December 28 (Avengers: Doomsday came out December 18; fans say the Tony at its end is him, nobody has confirmed it):
+
+| Short | length | views | likes per 100 | comments | days old |
+|---|---|---|---|---|---|
+| "Superior Iron Man is Not What You Think" (his story told) | 173 s | 1.82M | 5.2 | 1.8K | 7 |
+| "Superior Ironman is NOT a hero!" (his story told) | 60 s | 1.46M | 4.8 | 814 | 7 |
+| "... is coming for Secret Wars" (edit) | 19 s | 1.65M | 1.4 | 702 | 8 |
+| "Will Superior Iron Man defeat God Emperor Doom?" (edit) | 16 s | 456K | 1.1 | 516 | 8 |
+| "How Superior Iron Man vs Dr Doom would go" | 47 s | 128K | 3.6 | 240 | 1 |
+| Sentry vs Superior Iron Man | 22 s | 53K | 3.2 | 89 | 5 |
+
+Telling who he is gets three to four times the likes of an edit, and the most comments. The word "Superior Iron Man" is in every title. The big ones are a week
+old, the new ones do 50K to 130K in a day or two, so a trend like this has to be made within days, not weeks. Script: `script/superiorironman.json`.
+Checked: the inversion and the way he shielded himself from the cure, the free app in San Francisco, $99.99 a day, Daredevil's sight back for a while, and the
+backup of the old Tony wiped by a virus (the USB stick is in one source only: marvelheroeslibrary.com on issue 9). Against the rumour: the pod in the film says
+"Stark Solutions", a company from the 1998 comics. Not in the script: he dies against Captain America in Avengers #44.

@@ -744,7 +744,7 @@ def bridge():
     hand = lambda f: Vector((SL.sen(f)[0], 0, 0))
     for i, f in enumerate(b.palm):
         for k in range(2):
-            bolt(f"palm{i}{k}", (0.9 - 1.6 * i, 1.0, 15), (0.42, -0.03, 2.02), 90 + 3 * i + k, [(f + 3 * k, f + 3 * k + 3 + k)], core, halo, 0.012, follow=hand)
+            bolt(f"palm{i}{k}", (0.9 - 1.6 * i, 1.0, 15), (0.38, -0.06, 1.87), 90 + 3 * i + k, [(f + 3 * k, f + 3 * k + 3 + k)], core, halo, 0.012, follow=hand)
         flash(f"flash-palm{i}", (SL.sen(f)[0] + 0.5, -0.5, 2.3), [f], 150)
     # ---- the light: a low warm sun from the left, long shadows, the sky's green in them, and a cool edge from behind
     sun = W.light("SUN", (0, 0, 0), (0.62, 0.62, -0.52), "#FFD8B0", 4.0, math.radians(1.0), "key-sun", True)
@@ -758,6 +758,11 @@ def bridge():
     l = W.light("POINT", (HB - 0.1, -0.45, 0.10), (HB, 0, 0), "#FFB648", 0.0, 0.25, "gold-floor", False)
     l.data.specular_factor = 0.2
     K(l.data, "energy", [(f, 3.0 * v) for f, v in puls])
+    h = W.light("POINT", (0, 0, 0), (HB, 0, 0), "#EAF2FF", 0.0, 0.3, "on-hammer", False)  # (iron against a dark sky: it gets its own light while he carries it)
+    for f in range(b.lift - 4, b.off + 1, 2):
+        gx, gy, gz = SL.grip(f)
+        K(h, "location", [(f, (gx - 0.5, gy - 1.1, gz + 0.1))])
+    K(h.data, "energy", [(b.lift - 8, 0.0), (b.lift, 90.0), (b.set, 90.0), (b.off + 4, 0.0)])
     straight()
     return dict(cam=((0, -6, 1.5), (0, 0, 1.1), 24), stand=(0, 0, 0), focus=(0, 0, 1.2), rim=dict(light="back", k=0.6, width=0.005), own="#20383A", keys=(("#FFE0BC", 22, -1), ("#6FD0BC", 11, 1.3, 0.4)), dim=(("#CFE0FF", 15, -1), ("#5C8CA0", 9, 1.3, 0.4)), mote="#D8FFEE")
 

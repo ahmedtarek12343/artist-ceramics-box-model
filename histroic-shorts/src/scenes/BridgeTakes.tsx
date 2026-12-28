@@ -67,7 +67,7 @@ const lying = (F: number): { pose: PP; face: ReturnType<typeof faces>; glow: num
   } else if (F < b.worthy) pose = poseKey(S, F, [[b.suns, at(flop)], [b.suns + 7, at([[0.62, 1.62], [-0.6, 1.6]])], [b.suns + 12, at(on, IN), "back"]]);
   else if (F < b.likes) pose = poseKey(S, F, [[b.worthy + 2, at(on, IN)], [b.worthy + 8, at([[0.66, 1.55], [-0.62, 1.56]], { fingR: OPEN, fingL: OPEN })], [b.worthy + 14, at([[0.30, CH + 0.08], [-0.30, CH + 0.04]], IN), "snap"], [b.likes, at(on, IN)]]);
   else {
-    const pat: PP = at([[0.29 + 0.12 * tick, CH + 0.05 + 0.03 * tick], [-0.6, 1.42]], { handR: -72, fingR: FLAT, fingL: HOLD, headTurn: 8 });
+    const pat: PP = at([[0.6, 1.42], [-0.29 - 0.12 * tick, CH + 0.02 + 0.03 * tick]], { handL: 72, fingL: FLAT, fingR: HOLD, headTurn: -8 });
     const fing: PP = at([[0.40 - 0.09 * one, CH + 0.02], [-0.66, 1.45]], { handR: -80, fingR: POINT, headTurn: 6 });
     const give: PP = at(flop, { fingR: OPEN, fingL: OPEN });
     pose = poseKey(S, F, [[b.likes, at([[0.6, 1.5], [-0.6, 1.42]])], [b.likes + 5, pat], [b.finger - 4, pat], [b.finger + 3, fing], [b.finger + 21, fing], [b.finger + 27, give, "back"], [b.end + 4, give], [b.last - 28, give], [b.last - 22, at(on, IN), "snap"], [b.last, at(on, IN)]]);
@@ -265,13 +265,12 @@ const thor = (F: number): Part[] => {
       [b.million + 2, { mood: "wide", expr: "grit", gaze: [1.4, -0.6], brow: 0.4 }], [b.burst + 4, { mood: "wide", expr: "ooh", gaze: [1.2, 0.8], brow: 1 }], [b.moves, { mood: "wide", expr: "scared", gaze: [-1, -1.4], brow: 1 }], [b.hop - 5, { mood: "wide", expr: "shout", gaze: [-0.6, -1.5], brow: 1, talk: 0.8 }], [b.hop + 9, { mood: "smirk", expr: "ooh", gaze: [-0.4, -1.4], brow: 0.8 }],
     ];
   } else {
-    // sitting on what is left of the pillar he broke
-    const sit: PP = { turn: 16, headTurn: 0, lean: 3, head: 2, hipY: (R.stump + 0.05) / U / 1.09, thighK: 0.42, legR: [30, 3], legL: [-28, -4], toeR: 0.6, toeL: -0.4, fingR: HOLD, fingL: HOLD };
-    const h = R.stump / U;
-    const kn = put(T, sit, [0.62, h + 0.34], [-0.60, h + 0.34]);
-    const thumb = put(T, { ...sit, lean: 6, head: 5, fingR: { c: 0.95, s: 0, t: 1 } }, [1.02, h + 1.02], [-0.60, h + 0.34]);
-    const me = put(T, { ...sit, lean: -5, head: -5, headTurn: -6, fingR: OPEN }, [0.70, h + 0.80], [-0.82, h + 0.78]);
-    const shrug = put(T, { ...sit, lean: 0, head: 9, fingR: OPEN, fingL: OPEN }, [1.00, h + 0.88], [-0.98, h + 0.88]);
+    // he stands over the man on the floor and explains it (sitting, his cape hid the seat: he looked like a man with tiny legs)
+    const st: PP = { turn: 16, headTurn: 0, lean: 2, head: 2, legR: [13, 3], legL: [-12, -3], fingR: HOLD, fingL: HOLD };
+    const kn = put(T, st, [0.62, 1.42], [-0.60, 1.40]);
+    const thumb = put(T, { ...st, lean: 5, head: 5, fingR: { c: 0.95, s: 0, t: 1 } }, [1.06, 1.98], [-0.62, 1.42]);
+    const me = put(T, { ...st, lean: -4, head: -4, headTurn: -6, fingR: OPEN, fingL: OPEN }, [0.98, 1.66], [-0.96, 1.62]);
+    const shrug = put(T, { ...st, lean: 0, head: 9, fingR: OPEN, fingL: OPEN }, [1.04, 1.98], [-1.02, 1.98]);
     pose = poseKey(T, F, [[b.sit - 3, kn], [b.sit + 7, thumb, "back"], [b.sit + 24, { ...thumb, lean: 9 }], [b.word - 7, thumb], [b.word + 3, me, "back"], [b.likes, me], [b.finger + 4, kn], [b.finger + 13, { ...kn, lean: 12, head: 8 }], [b.him - 3, { ...kn, lean: 12, head: 8 }], [b.him + 5, shrug, "back"], [b.end + 3, shrug]]);
     tr = [[0, { mood: "smirk", gaze: [1.2, -0.8], brow: 0.5, talk: 0.4 }], [b.sit + 12, { mood: "neutral", gaze: [0.4, 0], brow: 0.7, talk: 0.5 }], [b.word - 2, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }], [b.word + 9, { mood: "smirk", expr: "happy", gaze: [0, 0.2], brow: 0.6 }], [b.finger, { mood: "neutral", gaze: [1.3, -1], brow: 0.3 }], [b.finger + 14, { mood: "wide", gaze: [1.3, -1.1], brow: 0.8 }], [b.him + 1, { mood: "smirk", expr: "suspicious", gaze: [0.6, 0], brow: 0.9 }]];
     wind = 0.2;

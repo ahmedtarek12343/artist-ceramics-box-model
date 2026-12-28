@@ -43,7 +43,7 @@ def audio(C, FPS):
         # only the bridge moves
         ("strain_a", b["bridge"] + 3, .5, 0), ("floor_gives", b["bridge"] + 14, .4, 0), ("bridge_goes", b["moves"] + 1, 1.0, 0), ("slab_goes", b["hop"] - 1, .55, .3), ("hops", b["hop"] + 8, .5, .1),
         # worthy, and nicely
-        ("yank", b["worthy"] + 14, .55, 0), ("sits", b["sit"] - 1, .45, .1), ("armour_a", b["sit"] + 8, .3, .1), ("armour_a", b["word"], .28, .1),
+        ("yank", b["worthy"] + 14, .55, 0), ("thor_step_b", b["sit"] - 1, .35, .1), ("armour_a", b["sit"] + 8, .3, .1), ("armour_a", b["word"], .28, .1),
         ("pat_a", b["likes"] + 7, .4, 0), ("pat_b", b["likes"] + 17, .38, 0), ("finger", b["finger"] + 6, .35, 0), ("shrug", b["him"] + 2, .4, .1), ("flop", b["finger"] + 24, .35, -.1),
         ("thor_step_a", b["end"] + 12, .35, .3), ("thor_step_b", b["end"] + 26, .35, .2), ("strain_a", b["last"] - 25, .5, -.3), ("floor_gives", b["last"] - 18, .4, -.2),
     ]

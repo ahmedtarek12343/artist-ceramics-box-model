@@ -437,6 +437,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   `premium-bible.md` and `lessons.md`.
 - The mountain Short is dropped (the owner, December 28, 2026: "ignore the mountain one we dont do it"). Never pitch it or finish it. What it
   taught about hands, feet, sound and sets still counts. The next Short is Thor vs the Sentry (`script/thorsentry.json`).
+- Go where people already are (the owner, December 28, 2026): "From now on we look for ideas and stuff that will generate likes and comments ... we can
+  search for what work already and make videos about it like next one could be who is superior iron man". So every idea is pitched with this week's numbers
+  for that subject (views, likes per 100 views, comments, length), and a trend is made within days. The next Short after Thor vs the Sentry is Superior Iron
+  Man (`script/superiorironman.json`). The table: "Go where people already are" at the end of `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

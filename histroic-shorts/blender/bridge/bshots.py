@@ -119,6 +119,13 @@ def flight(f):
     return 1.05 + (x + 0.05 - 1.05) * q, 0.7 * q, 1.25 - 0.12 * smooth((f - b.p2) / 8) - 0.30 * smooth((f - b.down) / 8)
 
 
+
+def rise(f):
+    """Up over the edge with him: the camera goes where he goes, so he never leaves the top of the picture."""
+    m = lambda i, d: sum(thor(min(max(f + j, b.up), b.sky + 5))[i] for j in range(-d, d + 1)) / (2 * d + 1)
+    return m(0, 3) - 0.12, 0.3, m(2, 2) + 1.5 + 0.25 * smooth((f - b.top) / 14)
+
+
 SHOTS = [
     # ---- the hook: the Sentry on his back on the last piece of a bridge, a hammer on his chest, and Thor walking off
     dict(n="h1", a=0, b=b.leave - 5, cards=[S_(), T_()], pivot=(6.72, 0.55), look=(6.72, 0.55, 0.62), look1=(6.34, 0.34, 0.72), fh=(4.5, 3.6), lens=20, az=(34, 26), el=(33, 31), roll=(-6, 0), ease="io", shake=[(8, 0.012), (26, 0.012)], burst=[(8, (HB + 0.5, -0.6, 0.05), "gravel"), (26, (HB - 0.4, -0.6, 0.05), "gravel")]),
@@ -134,14 +141,14 @@ SHOTS = [
          burst=[(b.p1, (5.3, PY - 0.5, 1.5), "chunk"), (b.p1, (5.3, PY - 0.5, 1.5), "gravel"), (b.p2, (8.9, PY - 0.5, 1.4), "chunk"), (b.p2, (8.9, PY - 0.5, 1.4), "gravel"), (b.down, (11.3, 0.7, 0.05), "gravel"), (b.down + 6, (13.0, 0.5, 0.05), "chunk"), (b.down + 12, (14.4, 0.4, 0.05), "gravel")]),
     dict(n="t2", a=b.edge - 2, b=b.up, cards=[T_()], look=(15.95, 0.3, 0.1), look1=(15.95, 0.3, -0.55), pivot=(EDGE, 0.3), fh=(5.2, 4.2), lens=18, az=(30, 20), el=(4, 8), roll=(-6, 0), shake=[(b.edge, 0.03)], burst=[(b.edge, (EDGE, -0.6, 0.0), "chunk"), (b.edge + 1, (EDGE + 0.3, 0.5, 0.0), "gravel")]),
     # ---- all his lightning
-    dict(n="l1", a=b.up, b=b.sky + 6, cards=[T_()], look=(15.7, 0.3, -0.1), path=[(b.up, (15.85, 0.3, -0.35)), (b.got + 1, (15.9, 0.3, -0.25)), (b.top - 5, (15.2, 0.3, 1.5)), (b.top, (14.7, 0.3, 1.2)), (b.sky + 6, (14.6, 0.3, 1.75))], pivot=(14.8, 0.3), fh=(3.4, 3.9), lens=20, az=(9, -8), el=(-6, -16), roll=(6, 0), ease="io", shake=[(b.top, 0.025)], burst=[(b.top, (14.5, -0.2, 0.05), "gravel")]),
+    dict(n="l1", a=b.up, b=b.sky + 6, cards=[T_()], look=(15.7, 0.3, -0.1), path=rise, pivot=(14.8, 0.3), fh=(3.4, 3.9), lens=20, az=(9, -8), el=(-6, -16), roll=(6, 0), ease="io", shake=[(b.top, 0.025)], burst=[(b.top, (14.5, -0.2, 0.05), "gravel")]),
     dict(n="l2", a=b.sky + 6, b=b.rain, cards=[S_()], look=(2.5, 0.1, 1.6), look1=(0.45, 0, 1.25), pivot=(0, 0), fh=(6.8, 3.4), lens=18, az=(52, 38), el=(9, 3), roll=(-5, 2), ease="io", shake=[(f, 0.02 + 0.006 * i) for i, f in enumerate(b.bolts)], burst=[(b.bolts[4], (0.2, -0.5, 0.05), "gravel")]),
     dict(n="r1", a=b.rain, b=b.palm[0] + 9, cards=[S_()], look=(0.3, 0, 1.0), path=lambda f: (sen(f)[0] + 0.1, 0, 1.02), fh=(2.9, 2.5), lens=22, az=(-13, -4), el=(-5, -4), roll=(-5, 0), shake=[(b.palm[0], 0.012)]),
     dict(n="r2", a=b.palm[0] + 9, b=b.fade - 2, cards=[S_()], look=(1.6, 0, 1.5), path=lambda f: (sen(f)[0] + 0.06, 0, 1.52), fh=(1.6, 1.12), lens=28, az=(10, 3), el=(-3, -1), roll=(4, 0),),
     dict(n="r3", a=b.fade - 2, b=c["down"] + 3, cards=[T_()], look=(9.2, 0.1, 1.5), look1=(9.2, 0.1, 1.46), fh=(1.9, 1.25), lens=26, az=(-12, -4), el=(-5, -2), roll=(-6, 0)),
     # ---- quits swinging, trips him, sets the hammer down
     dict(n="d1", a=c["down"] + 3, b=b.duel, cards=[T_()], look=(9.15, 0.1, 1.2), look1=(9.12, 0.1, 1.35), fh=(2.9, 1.7), lens=22, az=(14, 5), el=(-7, -3), roll=(6, 0)),
-    dict(n="d2", a=b.duel, b=b.suns, cards=[S_(), T_()], look=(7.3, 0.1, 1.05), path=[(b.duel, (7.25, 0.1, 1.15)), (b.sweep, (7.2, 0.1, 1.1)), (b.flat + 4, (6.95, 0.1, 0.95)), (b.lift + 6, (6.95, 0.15, 1.0)), (b.set + 2, (6.75, 0.15, 0.75)), (b.suns, (6.72, 0.15, 0.75))], pivot=(7.3, 0.0), fh=(5.6, 5.0), lens=22, az=(-7, 3), el=(1, 24), roll=(-4, 0), ease="io", snap=[(b.set - 1, 1.08, 5)], shake=[(b.flat, 0.045), (b.set, 0.045)],
+    dict(n="d2", a=b.duel, b=b.suns, cards=[S_(), T_()], look=(7.3, 0.1, 1.05), path=[(b.duel, (7.25, 0.1, 1.15)), (b.sweep, (7.2, 0.1, 1.1)), (b.flat + 4, (6.95, 0.1, 0.95)), (b.lift + 6, (6.95, 0.15, 1.0)), (b.set + 2, (6.75, 0.15, 0.75)), (b.suns, (6.72, 0.15, 0.75))], pivot=(7.3, 0.0), fh=(5.6, 5.0), lens=22, az=(-7, 3), el=(1, 24), roll=(-4, 0), ease="io", snap=[(b.set - 1, 1.08, 5)], shake=[(b.flat, 0.045), (b.set, 0.02)],
          burst=[(b.flat, (6.6, -0.55, 0.05), "gravel"), (b.flat, (6.2, -0.5, 0.05), "chunk"), (b.set, (HB, -0.5, 0.06), "gravel"), (b.set, (HB + 0.2, -0.5, 0.06), "chunk")]),
     # ---- he pushes, and the suns go off behind him
     dict(n="s1", a=b.suns, b=b.million - 5, cards=[S_()], look=(6.24, 0.05, 0.22), look1=(6.16, 0.05, 0.2), fh=(1.8, 1.4), lens=26, az=(58, 70), el=(46, 44), roll=(6, 0), shake=[(b.push, 0.014)], burst=[(b.push, (HB, -0.5, 0.05), "gravel")]),
@@ -153,12 +160,12 @@ SHOTS = [
     dict(n="b3", a=b.hop - 8, b=b.worthy, cards=[T_()], look=(8.65, 1.2, 0.95), look1=(8.75, 1.2, 1.1), fh=(2.9, 2.4), lens=22, az=(-13, -5), el=(8, 5), roll=(-6, 0), burst=[(b.hop, (9.4, 0.4, 0.0), "chunk")]),
     # ---- worthy
     dict(n="w1", a=b.worthy, b=b.sit - 3, cards=[S_()], look=(6.24, 0.05, 0.24), look1=(6.16, 0.05, 0.22), fh=(1.75, 1.3), lens=26, az=(114, 104), el=(40, 38), roll=(6, 0), shake=[(b.worthy + 16, 0.012)], burst=[(b.worthy + 16, (HB, -0.5, 0.05), "puff")]),
-    dict(n="w2", a=b.sit - 3, b=b.word - 7, cards=[T_()], look=(8.98, 1.3, 1.02), look1=(8.98, 1.3, 1.1), fh=(2.4, 1.9), lens=24, az=(-12, -5), el=(4, 2), roll=(-5, 0)),
-    dict(n="w3", a=b.word - 7, b=b.likes, cards=[T_()], look=(8.98, 1.3, 1.30), look1=(8.98, 1.3, 1.34), fh=(1.35, 1.02), lens=30, az=(9, 3), el=(-2, -1), roll=(4, 0)),
+    dict(n="w2", a=b.sit - 3, b=b.word - 7, cards=[T_()], look=(8.98, 1.3, 1.38), look1=(8.98, 1.3, 1.46), fh=(2.4, 1.9), lens=24, az=(-12, -5), el=(4, 2), roll=(-5, 0)),
+    dict(n="w3", a=b.word - 7, b=b.likes, cards=[T_()], look=(8.98, 1.3, 1.62), look1=(8.98, 1.3, 1.66), fh=(1.35, 1.02), lens=30, az=(9, 3), el=(-2, -1), roll=(4, 0)),
     # ---- he asks nicely
     dict(n="k1", a=b.likes, b=b.finger, cards=[S_()], look=(6.2, 0.05, 0.22), look1=(6.1, 0.05, 0.2), fh=(1.7, 1.25), lens=26, az=(76, 66), el=(48, 46), roll=(-6, 0)),
     dict(n="k2", a=b.finger, b=b.him - 1, cards=[S_()], look=(6.22, 0.05, 0.24), look1=(6.18, 0.05, 0.24), fh=(1.75, 1.35), lens=26, az=(128, 117), el=(36, 34), roll=(5, 0)),
-    dict(n="k3", a=b.him - 1, b=b.end + 6, cards=[T_()], look=(8.95, 1.3, 0.95), look1=(8.95, 1.3, 1.0), pivot=(9.0, 1.33), fh=(2.6, 2.2), lens=22, az=(16, 9), el=(7, 5), roll=(5, 0)),
+    dict(n="k3", a=b.him - 1, b=b.end + 6, cards=[T_()], look=(8.95, 1.3, 1.34), look1=(8.95, 1.3, 1.40), pivot=(9.0, 1.33), fh=(2.6, 2.2), lens=22, az=(16, 9), el=(7, 5), roll=(5, 0)),
     # ---- and off he goes: the last picture is the first
     dict(n="e1", a=b.end + 6, b=N, cards=[S_(), T_()], pivot=(6.72, 0.55), turn=30 / 19, look=(8.45, 0.75, 1.0), look1=(6.72, 0.55, 0.62), fh=(3.9, 4.5), lens=20, az=(4, 34), el=(18, 33), roll=(4, -6), ease="io", shake=[(b.think if hasattr(b, "think") else N - 24, 0.012)], burst=[(N - 24, (HB, -0.6, 0.05), "gravel")]),
 ]

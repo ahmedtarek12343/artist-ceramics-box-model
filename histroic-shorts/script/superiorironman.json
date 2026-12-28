@@ -1,0 +1,80 @@
+{
+  "title": "Superior Iron Man Is the Worst Tony Stark",
+  "tempo": 1.0,
+  "maxPause": 0.2,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "free",
+      "text": "Iron Man made a whole city perfect for free,",
+      "scene": "Frame 0: a street full of people changing at once, phones in hand, standing up taller, chrome light running over them. Tony comes down between them in the chrome suit, arms open. Fast push onto one man looking at his own new face."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bill",
+      "text": "then charged them a hundred bucks a day to stay that way.",
+      "scene": "Every phone in the street buzzes at the same moment: $99.99. The same man shrinks back to who he was. Tony holds out his hand for the money."
+    },
+    {
+      "speaker": "narrator",
+      "id": "who",
+      "text": "That's Superior Iron Man, and he's still Tony.",
+      "scene": "The chrome runs back off his face like water: Tony, smiling. Turn round him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "cure",
+      "text": "A spell turned the heroes bad, and he's the one who blocked the cure.",
+      "scene": "The cure rolls over a line of heroes and each one's face softens; it reaches Tony and slides off a shield he holds up with one finger."
+    },
+    {
+      "speaker": "narrator",
+      "id": "app",
+      "text": "He puts an app on every phone in San Francisco,",
+      "scene": "High over the city at night, windows and phones light up block by block, all his face. The bridge behind."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tap",
+      "text": "and one tap makes you gorgeous.",
+      "scene": "One thumb, one tap: the woman with the phone changes from the hand up."
+    },
+    {
+      "speaker": "narrator",
+      "id": "sight",
+      "text": "Daredevil tries to stop him, so Tony gives him his sight back,",
+      "scene": "Daredevil's staff comes down, Tony catches it and touches his forehead: the red lenses clear, and he sees his own hands, then the city."
+    },
+    {
+      "speaker": "narrator",
+      "id": "could",
+      "text": "just long enough to show him he could.",
+      "scene": "Tony snaps his fingers; the city goes dark in Daredevil's eyes. He reaches out for the wall."
+    },
+    {
+      "speaker": "narrator",
+      "id": "copy",
+      "text": "Then Pepper brings back a copy of the good Tony,",
+      "scene": "Pepper throws a switch and the old red and gold suit stands up beside her, the old Tony's eyes in it. He and the chrome one look at each other."
+    },
+    {
+      "speaker": "narrator",
+      "id": "usb",
+      "text": "and he wipes him out with a USB stick.",
+      "scene": "Tony, bored, pushes a small stick into the machine. The red suit goes out piece by piece and sits down empty. Pepper catches its hand."
+    },
+    {
+      "speaker": "narrator",
+      "id": "doomsday",
+      "text": "Everyone's saying that's him at the end of Doomsday,",
+      "scene": "Two people on the street argue over a phone; behind them the chrome figure turns his head. Our own picture, nothing from the film."
+    },
+    {
+      "speaker": "narrator",
+      "id": "wrong",
+      "text": "and honestly, I hope they're wrong.",
+      "scene": "He walks at us, holds up the phone, his thumb over the button: the first frame again."
+    }
+  ]
+}

@@ -233,6 +233,10 @@ What the filmed frames taught (the stills did not show it):
 - `obj.copy()` shares the original's animation: `animation_data_clear()` before a copy gets its own keys, or all the copies blink with the last one.
 - Before stills, print where every face, foot and prop lands in the picture (0 to 1 across and down, at the start, middle and end of each shot). It found eleven
   shots with somebody cut off, in one second, before any of them was filmed.
+- **A path that jumps on a cut leaves a ghost** in the motion blur of the last frame before it: card paths are held to their own shot (`inside()` in `bshots.py`).
+- **Nobody in a long cape sits facing us.** The cape covers the seat and he looks like a man with tiny legs. He stands, or he sits side on.
+- **A dark metal thing carried against a night sky gets its own small light** that follows it (`on-hammer` in `bset.py`), or it is a grey smudge.
+- **A gesture is made with the hand the camera can see**: behind a prop on the chest it is lost.
 
 ## What is not built
 
