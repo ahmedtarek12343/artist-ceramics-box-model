@@ -2,11 +2,12 @@
 //   node scripts/spider_cards.mjs <jobs.json> [concurrency 5]      jobs: [{ props, frames: [a, b], out }]
 import { bundle } from "@remotion/bundler";
 import { openBrowser, renderFrames, selectComposition } from "@remotion/renderer";
-import { readFileSync, mkdirSync } from "fs";
+import { readFileSync, mkdirSync, rmSync } from "fs";
 import path from "path";
 const jobs = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const concurrency = Number(process.argv[3] ?? 5);
 const serveUrl = await bundle({ entryPoint: path.resolve("src/index.ts") });
+process.on("exit", () => rmSync(serveUrl, { recursive: true, force: true })); // (half a gigabyte a run was left in the temp folder)
 const chromiumOptions = { gl: "angle" };
 let browser = await openBrowser("chrome", { chromiumOptions });
 let n = 0;
