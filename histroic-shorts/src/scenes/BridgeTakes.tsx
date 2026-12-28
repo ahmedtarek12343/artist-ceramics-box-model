@@ -11,31 +11,31 @@ const b = R.b;
 const U = R.u;
 const S: HeroWho = "sentry2";
 const T: HeroWho = "thor2";
-const FIST = { c: 1, s: 0, t: 0 };
-const OPEN = { c: 0.1, s: 0.7, t: 0.8 };
-const FLAT = { c: 0.05, s: 0.3, t: 0.7 };
-const HOLD = { c: 0.55, s: 0.25, t: 0.6 };
-const POINT = { c: 0.95, s: 0, p: 1, t: 0.1 };
-const noise = (F: number, k: number) => Math.sin(F * 1.73 + k) * 0.6 + Math.sin(F * 2.9 + 2 * k) * 0.4;
-const slow = (F: number, k: number) => Math.sin(F * 0.13 + k) * 0.6 + Math.sin(F * 0.21 + 2 * k) * 0.4;
+export const FIST = { c: 1, s: 0, t: 0 };
+export const OPEN = { c: 0.1, s: 0.7, t: 0.8 };
+export const FLAT = { c: 0.05, s: 0.3, t: 0.7 };
+export const HOLD = { c: 0.55, s: 0.25, t: 0.6 };
+export const POINT = { c: 0.95, s: 0, p: 1, t: 0.1 };
+export const noise = (F: number, k: number) => Math.sin(F * 1.73 + k) * 0.6 + Math.sin(F * 2.9 + 2 * k) * 0.4;
+export const slow = (F: number, k: number) => Math.sin(F * 0.13 + k) * 0.6 + Math.sin(F * 0.21 + 2 * k) * 0.4;
 /** A pose with its wrists on places of the card itself (not measured from the shoulder). */
-const put = (who: HeroWho, p: PP, r?: Pt, l?: Pt): PP => {
+export const put = (who: HeroWho, p: PP, r?: Pt, l?: Pt): PP => {
   const a = r ? { ...p, ...armAt(who, p, "armR", r) } : p;
   return l ? { ...a, ...armAt(who, a, "armL", l) } : a;
 };
 /** ... and with the middle of the right palm on a place. */
-const palm = (who: HeroWho, p: PP, to: Pt, k: "armR" | "armL" = "armR", past = 0.1): PP => {
+export const palm = (who: HeroWho, p: PP, to: Pt, k: "armR" | "armL" = "armR", past = 0.1): PP => {
   const sh = heroJoints(who, p)[k].sh;
   const d = Math.hypot(to[0] - sh[0], to[1] - sh[1]) || 1;
   return { ...p, ...armAt(who, p, k, [to[0] - ((to[0] - sh[0]) / d) * past, to[1] - ((to[1] - sh[1]) / d) * past]) };
 };
 /** A number of the rock file between two frames (the limbs are drawn several times a frame, for their blur). */
-const rd = (a: number[], F: number): number => {
+export const rd = (a: number[], F: number): number => {
   const i = Math.min(a.length - 1, Math.max(0, Math.floor(F)));
   return a[i] + (a[Math.min(a.length - 1, i + 1)] - a[i]) * (F - i);
 };
 /** The pose with its legs walking as far as he really goes (metres and "how much" from bshots.steps): nobody slides on still legs. */
-const stepping = (who: HeroWho, p: PP, d: number[], k: number[], F: number, h: number, most = 1): PP => {
+export const stepping = (who: HeroWho, p: PP, d: number[], k: number[], F: number, h: number, most = 1): PP => {
   const w = rd(k, F) * most;
   if (w < 0.02) return p;
   const s = walk(who, rd(d, F) / U / (STRIDE * h) + 0.24, 1, 34);

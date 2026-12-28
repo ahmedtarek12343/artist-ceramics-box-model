@@ -6,7 +6,7 @@ What is there already is skipped unless it is named."""
 import importlib, json, os, shutil, subprocess, sys
 from itertools import accumulate
 from concurrent.futures import ThreadPoolExecutor
-sys.path[:0] = ["blender/spider", "blender/mountain", "blender/bridge"]
+sys.path[:0] = ["blender/spider", "blender/mountain", "blender/bridge", "blender/ironman"]
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 
 A = sys.argv[1:]

@@ -2,14 +2,14 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
-**December 28, 2026, 9:40 PM**
+**December 29, 2026, night**
 
-1. **Thor vs the Sentry**: preview v4 approved, the full-quality render is running: 864 frames into `out/thorsentry/full/fr`. If it stopped, run it again, it goes
-   on at the first missing frame: `SHOTS=bshots bash scripts/full_render.sh blender/spider/cut.py out/thorsentry/full 864 bridge`. After it: grade, captions and sound, then
-   thumbnail, title, description. Never stop it for another job.
-2. **Superior Iron Man** (the next Short, the owner's pick): script v2 in `script/superiorironman.json` (v1 kept), 34 shots with their cameras in `script/superiorironman-shots.md`.
-   Cast drawn: `sim`, `daredevil`, `pepper`, `ironclassic` (sheets in `out/sheets`). **The STREET is built** (`blender/ironman/iset.py`, three lights: noon, gold, night) and Tony has stood in it:
-   `out/ironman/set/t6.jpg`, `three-lights.jpg`, `card-before-after.jpg`; made with `blender/ironman/ilook.py`. New card surface: `scripts/card_relief.py` and `blender/ironman/icards.py`.
-   Waiting for: the owner's yes to the script and to this look, then their voice recording. Still to draw: grandpa, the kid, the neighbour, two friends. Still to build: ROOF, FIELD, LAB.
+1. **Thor vs the Sentry**: preview v4 approved, the full-quality frames are in `out/thorsentry/full/fr` (864; `SHOTS=bshots bash scripts/full_render.sh blender/spider/cut.py out/thorsentry/full 864 bridge` goes on at the
+   first missing one). After the frames: grade, captions and sound, send it, then thumbnail, title, description.
+2. **Superior Iron Man** (the next Short, in progress): their recording is in and timed (`src/data/superiorironman.timeline.json`, 997 frames), the plan is `script/superiorironman-shots.md`, the shot list with every
+   camera is `blender/ironman/ishots.py` (42 shots, median 0.8 s), **every card is animated** (`src/scenes/IronTakes.tsx`; look at one with `python scripts/take_sheet.py <noon|gold|field|roof|works|night> <first> <last>
+   [step] [crop] [scale] [part]`), every character has a faces and a moves sheet (`out/sheets`). The owner likes `sim`, `ironclassic` and `pepper` as they are: do not touch them.
+   Sets: the street is `blender/ironman/iset.py`; the hotel roof, the field and the workshop go in `blender/ironman/iplaces.py`. Then:
+   `SHOTS=ishots python scripts/spider_cut_takes.py`, `SHOTS=ishots blender -b --factory-startup -P blender/spider/cut.py -- <set> out/superiorironman/v1 50 12 4`, `scripts/spider_cut_comp.py`, sound. Preview first, low quality.
 3. **What the owner asked us to learn from** (December 28): their Spider-Man film (`C:/Users/ahmed/Downloads/yCkBBJrDQNKc5wpNeNGYcw.mp4`), Segment Zero, `b6GnuQfItbc`, `Qnj9fmrHQYo`. What came out of it is in
    `camera-and-transitions.md` ("The camera positions to keep") and `premium-bible.md` ("Our two films beside the references", "A bright street").

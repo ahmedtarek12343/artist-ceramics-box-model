@@ -2751,12 +2751,21 @@ const ddHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     }),
   );
   const m = spMood(x);
+  const clear = x.item ? 0 : Math.max(0, Math.min(1, x.hold ?? 0)); // (with no stick in his hand, `hold` is how clear his lenses are)
   const br = m === "angry" ? -0.012 : m === "sad" ? 0.008 : m === "wide" ? 0.014 : 0;
   const op = m === "wide" ? 1.24 : x.expr === "pain" ? 0.4 : 1;
   for (const s of [-1, 1]) {
     const E: Pt[] = [[0.03, 0.244], [0.05, 0.272 + br], [0.1, 0.292], [0.146, 0.292 - br], [0.138, 0.256], [0.1, 0.234], [0.06, 0.23]].map(([a, b]) => [a, 0.256 + (b - 0.256) * op] as Pt);
     const q = s > 0 ? E : mirX(E);
-    out.push(c.detail(H(q), "#F2483A", `dd-ey${s}`, 0.012, 1), c.detail(H(q.map(([a, b]) => [s * 0.074 + (a - s * 0.074) * 0.45, 0.27 + (b - 0.256) * 0.36] as Pt)), "#FFB49A", `dd-eh${s}`, 0, 1));
+    if (clear > 0.02) {
+      // his sight comes back: the red goes out of the lens and there is an eye behind it (his gaze moves it)
+      const g = x.L.gaze ?? [0, 0];
+      const e = H([[s * 0.088 + g[0] * 0.012, 0.262 + g[1] * 0.01]])[0];
+      const o = H([[0, 0]])[0];
+      const u = H([[0.1, 0]])[0][0] - o[0];
+      out.push(c.detail(H(q), mixHex("#F2483A", "#F4F8FF", clear), `dd-ey${s}`, 0.012, 1));
+      if (clear > 0.4 && x.L.blink < 0.6) out.push(c.detail(ellipse(e[0], e[1], u * 0.24, u * 0.27, 16), "#8A5A2E", `dd-ir${s}`, 0.008), c.detail(ellipse(e[0], e[1], u * 0.11, u * 0.13, 12), "#1A0E10", `dd-pu${s}`), c.detail(ellipse(e[0] - u * 0.08, e[1] + u * 0.1, u * 0.06, u * 0.06, 10), "#FFFFFF", `dd-gl${s}`));
+    } else out.push(c.detail(H(q), "#F2483A", `dd-ey${s}`, 0.012, 1), c.detail(H(q.map(([a, b]) => [s * 0.074 + (a - s * 0.074) * 0.45, 0.27 + (b - 0.256) * 0.36] as Pt)), "#FFB49A", `dd-eh${s}`, 0, 1));
     out.push(ln(c, H((s > 0 ? (r: Pt[]) => r : mirX)([[0.016, 0.282 + br * 1.4], [0.06, 0.306 + br], [0.12, 0.322], [0.166, 0.318]])), 0.014, `dd-br${s}`, DD.dp));
   }
   return out;
@@ -2795,7 +2804,8 @@ const ddSuit = (c: FigureCtx): React.ReactNode[] => {
 // The suit everybody knows: red with gold upper arms, thighs and faceplate, a round white lamp. `hold` 1 = the faceplate is down.
 const IC = { r: "#BE1E2A", d: "#7C0E1E", g: "#F0B43A", gd: "#A8701E", gh: "#FFE49A", hi: "#F2605A" };
 const OLDTONY_FACE: HeroFace = { ...TONY_FACE, brow: "#2A1A16", hairColor: "#2E1E1A", hairLite: "#6A4E44", goatee: "#2A1A16" };
-const icSuit = (c: FigureCtx): React.ReactNode[] => {
+const icSuit = (c: FigureCtx, x?: X): React.ReactNode[] => {
+  const dead = !!x && x.glow < 0; // (glow -1: switched off, eyes and chest)
   const S = c.S;
   const sp = S.sp;
   const lamp = "#C8F2FF";
@@ -2810,7 +2820,7 @@ const icSuit = (c: FigureCtx): React.ReactNode[] => {
     ln(c, [fp(c, -0.4, 0.42), fp(c, 0, 0.4), fp(c, 0.4, 0.42)], 0.008, "ic-st", "#4A0814"),
     c.detail([sp(-0.2, 0.18), sp(0.2, 0.18), sp(0.2, 0.07), sp(0.06, 0.0), sp(-0.06, 0.0), sp(-0.2, 0.07)], IC.r, "ic-hip", 0.011, 0),
     c.detail([sp(0.05, 0.174), sp(0.195, 0.174), sp(0.195, 0.074), sp(0.06, 0.008)], IC.d, "ic-hipsh"),
-    ...suitLamp(c, sp(0, 0.75), 0.066, 0.066, "ic", lamp, 1),
+    ...(dead ? [c.detail(ellipse(sp(0, 0.75)[0], sp(0, 0.75)[1], 0.066, 0.066, 24), "#3E4A60", "ic-off", 0.012), c.detail(ellipse(sp(0, 0.75)[0] - 0.018, sp(0, 0.75)[1] + 0.02, 0.02, 0.014, 12), "#8A98B0", "ic-offh")] : suitLamp(c, sp(0, 0.75), 0.066, 0.066, "ic", lamp, 1)),
   );
   for (const k of ["legL", "legR"] as const) {
     const kn = S[k].knee;
@@ -2852,9 +2862,9 @@ const icHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     for (const s of [-1, 1]) {
       const E: Pt[] = [[0.03, 0.236], [0.03, 0.262], [0.126, 0.288], [0.13, 0.256], [0.1, 0.236]];
       const q = s > 0 ? E : mirX(E);
-      out.push(c.detail(H(q), LAMPS.off ? "#000000" : "#D8F6FF", `ic-ey${s}`, 0.012, 0));
+      out.push(c.detail(H(q), LAMPS.off ? "#000000" : x.glow < 0 ? "#2A2230" : "#D8F6FF", `ic-ey${s}`, 0.012, 0));
       const at = H([[s * 0.08, 0.258]])[0];
-      if (!LAMPS.off) out.push(<Flare key={`ic-ef${s}`} at={[at[0], at[1], 0.5]} size={0.26} color="#A8ECFF" power={1.2} k={0.36} />);
+      if (!LAMPS.off && x.glow >= 0) out.push(<Flare key={`ic-ef${s}`} at={[at[0], at[1], 0.5]} size={0.26} color="#A8ECFF" power={1.2} k={0.36} />);
     }
   }
   for (const s of [-1, 1]) {
@@ -2905,7 +2915,7 @@ const IRON_CAST: Pick<Record<HeroWho, Def>, "sim" | "daredevil" | "pepper" | "ir
     stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
     look: { kind: "civ", torso: IC.r, arm: IC.g, fore: IC.r, hand: IC.r, leg: IC.g, shin: IC.r, foot: IC.r, skin: OLDTONY_FACE.skin, hair: OLDTONY_FACE.skin, hairStyle: "bald", build: 1.1, shade: "#4A0814", rich: true, fine: true, ...HEAD_FIT },
     gc: "#C8F2FF",
-    over: (c) => (isSide(c) ? [] : [...icSuit(c), ...(["armL", "armR"] as const).filter((a) => !c.behind[a]).flatMap((k) => {
+    over: (c, x) => (isSide(c) ? [] : [...icSuit(c, x), ...(["armL", "armR"] as const).filter((a) => !c.behind[a]).flatMap((k) => {
       const A = c.S[k];
       return [c.shape(ellipse(A.sh[0], A.sh[1] + 0.012, 0.138, 0.114, 20), IC.r, `ic-pd${k}`), c.detail(ell(A.sh[0] + 0.044, A.sh[1] - 0.024, 0.082, 0.074, 0, 18), IC.d, `ic-pds${k}`), c.detail(ell(A.sh[0] + 0.012, A.sh[1] + 0.004, 0.076, 0.066, 0, 18), IC.r, `ic-pdm${k}`), ln(c, [[A.sh[0] - 0.1, A.sh[1] + 0.04], [A.sh[0] - 0.05, A.sh[1] + 0.094], [A.sh[0] + 0.03, A.sh[1] + 0.102]], 0.016, `ic-pdh${k}`, IC.hi)];
     })]),

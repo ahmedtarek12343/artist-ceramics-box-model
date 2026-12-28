@@ -378,3 +378,6 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
   faceplate shut, `glow` 1 turns his lamps red. Chrome is white with a cool lavender shade, hard dark bands where a plate turns under, and dark joints; a white suit with only soft
   shade reads as pyjamas. Shoulder plates belong in `over` with a key that ends in the arm's name, or an arm in front of the body covers them. Any list of poses on one picture:
   `python scripts/lineup_sheet.py list.json out.jpg [cols] [px] [sky]`.
+- **What the Superior Iron Man cards taught** (December 29, 2026; `src/scenes/IronTakes.tsx` is the pattern): `reach` and `armAt` give back ONLY the arm, so a pose built from them alone loses its lean, its turn and its fingers
+  (`onto` in that file spreads them into the pose). `turn` and `headTurn` add up: past about 30 a drawn face smears. A thing in two hands (a phone, one finger on it) is held in FRONT of the belly with both elbows out; held at the
+  hip, the other arm has to cross the chest or goes behind it. `python scripts/act_sheet.py <who>` first, then every part of every take on a sheet, big and alone.
