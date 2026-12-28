@@ -363,3 +363,9 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
   second time with them out, and the difference is real light in Blender (`cards.py`): painted white alone goes grey in a dark set.
 - **The rim light only sits where a card is solid**, or a blurred limb gets a halo of white specks (`cards.py`, the edge times the alpha to the 8th).
 - A glow is not in the card's mask any more (`CineStage` matte): it used to be cut out as a dark box round the head.
+- **A fall is seen whole** (the owner on preview v2: "he slowed down before falling and frame later he is on the edge and holding to get up like it looks weird"). His slide eased out before the edge and a cut skipped the
+  drop. Now `t1` is one take from the throw to the hang: his path runs at the same speed all the way (`"lin"` keys), the pillar turns him over so he lands on his back FEET first, his feet and then his hips go past the end,
+  one hand gets the lip, and he swings under it like a pendulum (`70 * cos * exp`, round the hand, never round the hips) and settles. The cut comes a dozen frames after the catch.
+  - While he swings, the card's path waits and the drawing does the moving (`b.hung`): a path that jumps is smeared by the motion blur. A card drawn below its own feet line needs a `box=` that reaches down there.
+  - A card that has to turn to face the other way is swapped on the frame it is seen square on (`turn: 0`, both halves alike), in the middle of a flip.
+  - A long take that ends where another shot begins carries that shot's lamps too (`lit_as="l1"`), or he goes dark and pops bright on the cut.

@@ -679,8 +679,8 @@ def bridge():
     # the furrow he ploughs on his back
     for k in range(12):
         t = k / 11
-        f0 = int(b.down + 1 + (b.edge - b.down - 3) * (1 - (1 - t) ** 0.6))
-        x, y = 11.2 + 4.1 * t, 1.15 - 0.55 * t
+        f0 = int(b.down + 1 + (b.edge - b.down - 3) * t)
+        x, y = 12.1 + 3.2 * t, 1.05 - 0.55 * t
         q = piece(f"b-fur{k}", (x, y, 0.0), [("core", lambda bm: S.bx(bm, (0, 0, 0.0), (0.44, 0.50 + 0.12 * math.sin(k * 2.1), 0.014)))], 0.0, (0, 0, -0.13))
         seen(q, (f0, b.moves + 20))
         for s_ in (-1, 1) if x < 13.7 else ():

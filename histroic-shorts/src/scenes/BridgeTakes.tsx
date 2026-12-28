@@ -44,6 +44,7 @@ const stepping = (who: HeroWho, p: PP, d: number[], k: number[], F: number, h: n
 };
 type Track = Parameters<typeof faces>[1];
 const inn = (F: number, a: number, z: number) => F >= a && F < z;
+const [HX, HY]: Pt = [R.hang[0] / U, R.hang[1] / U]; // the edge of the broken bridge, from the feet of the man who hangs there
 
 // ================================================================== the Sentry
 const CH = R.chest / U; // the hammer: this far up his body
@@ -190,7 +191,7 @@ const thor = (F: number): Part[] => {
     pose = put(T, { ...w, armRFront: undefined, armLFront: undefined, headTurn: -46 * back, head: -3 - 4 * back, lean: 1, fingR: HOLD, fingL: HOLD }, [0.60 + sw - 0.02 * back, 1.40 + 0.42 * back], [-0.50 + sw, 1.38]);
     wind = 0.4;
     tr = [[0, { mood: "smirk", gaze: [0.8, 0], brow: 0.2 }], [b.leave + 1, { mood: "smirk", expr: "grin", gaze: [-1.4, -0.6], brow: 0.8 }], [b.ham + 6, { mood: "smirk", expr: "happy", gaze: [0.6, 0.2], brow: 0.5 }], [b.last - 40, { mood: "smirk", gaze: [0.8, 0], brow: 0.3 }], [b.last - 21, { mood: "smirk", expr: "grin", gaze: [0.8, 0], brow: 0.6 }]];
-  } else if (F < b.throw + 1 || F < b.edge - 2) {
+  } else if (F < b.grab) {
     // out of the sky, the hammer down beside him, and a fist
     const drop = put(T, { ...T0, turn: 24, lean: 8, head: 6, legR: [52, -46], legL: [-14, -62] }, [0.72, 3.0], [-0.86, 2.5]);
     const low: PP = { turn: 34, headTurn: -6, lean: 24, head: -14, ...squat(0.44, 0.34, -0.40), fingR: FIST, fingL: FIST };
@@ -223,14 +224,18 @@ const thor = (F: number): Part[] => {
       const kick = Math.max(bump(F, b.p1 + 1, 2, 7), bump(F, b.p2 + 1, 2, 7));
       const f1 = put(T, { turn: 34, headTurn: 0, lean: -10, head: 18, legR: [74, 40], legL: [46, 22], fingR: OPEN, fingL: OPEN }, [1.06, 2.46], [-0.86, 2.78]);
       const f2 = put(T, { turn: 34, headTurn: 0, lean: -16 - 8 * kick, head: 10 - 26 * kick, legR: [66 + 22 * kick, 24 + 40 * kick], legL: [30 + 24 * kick, -4 + 30 * kick], fingR: OPEN, fingL: OPEN }, [1.10, 2.1 + 0.3 * kick], [-0.92, 2.5 + 0.3 * kick]);
-      const sl = put(T, { turn: 30, headTurn: 0, lean: -4 + 2 * noise(F, 2), head: 16 + 3 * noise(F, 5), legR: [64 + 5 * noise(F, 3), 10], legL: [28 + 5 * noise(F, 6), -30], fingR: OPEN, fingL: OPEN }, [0.92, 2.62], [-0.80, 2.92]);
-      pose = poseKey(T, F, [[b.rel, held], [b.rel + 6, f1, "out"], [b.p1, f2], [b.p2 + 5, f2], [b.down + 2, sl]]);
-      rot = key(F, [[b.rel, 0], [b.rel + 6, -34], [b.p1, -48], [b.p2, -66], [b.down, -84]]);
-      const H = key(F, [[b.rel, 1.4], [b.p2, 1.4], [b.down, 0.44, "in"]]); // (he turns about his hips)
+      const sl = put(T, { turn: 30, headTurn: 0, lean: -4 + 2 * noise(F, 2), head: 14 + 3 * noise(F, 5), legR: [46 + 5 * noise(F, 3), 8], legL: [20 + 5 * noise(F, 6), -16], fingR: OPEN, fingL: OPEN }, [0.98 + 0.14 * Math.sin(F * 0.75), 2.45 + 0.22 * Math.cos(F * 0.75)], [-0.44, 3.0]);
+      const over = put(T, { turn: 20, headTurn: 0, lean: -4, head: 6, legR: [34, 0], legL: [12, -20], fingR: OPEN, fingL: OPEN }, [1.05, 2.3], [HX, HY]); // (his feet are off the end; one hand has the lip)
+      // (over the second pillar he comes round to face the other way: the drawing is swapped on the one frame he is seen square on, both halves alike)
+      const mid = put(T, { turn: 0, headTurn: 0, lean: 0, head: 0, legR: [34, 6], legL: [-34, -6], fingR: OPEN, fingL: OPEN }, [0.96, 2.5], [-0.96, 2.5]);
+      if (F >= b.p2 + 6) face = 1;
+      pose = poseKey(T, F, [[b.rel, held], [b.rel + 6, f1, "out"], [b.p1, f2], [b.p2, f2], [b.p2 + 6, mid], [b.down + 1, sl], [b.edge - 2, sl], [b.grab, over]]);
+      rot = key(F, [[b.rel, 0], [b.rel + 6, -34], [b.p1, -48], [b.p2, -66], [b.down, -259, "lin"], [b.edge - 5, -259], [b.grab, -290, "in"]]);
+      const H = key(F, [[b.rel, 1.4], [b.p2, 1.4], [b.down, 0.60, "in"], [b.edge, 0.60], [b.grab, 0.135, "in"]]); // (he turns about his hips)
       const a = (rot * Math.PI) / 180;
       x = 1.4 * Math.sin(a);
       y = H - 1.4 * Math.cos(a);
-      wind = key(F, [[b.rel, 0.3], [b.rel + 4, 1]]);
+      wind = key(F, [[b.rel, 0.3], [b.rel + 4, 1], [b.p2 + 6, 1], [b.down - 1, 0], [b.edge, 0], [b.grab, 0.8]]);
     }
     tr = [
       [0, { mood: "angry", expr: "shout", gaze: [1, -1], brow: -1, talk: 1 }], [b.go, { mood: "angry", expr: "grit", gaze: [1.4, 0], brow: -0.9 }], [b.miss - 3, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 0.8 }], [b.miss + 5, { mood: "angry", expr: "grit", gaze: [1.4, 0], brow: -1 }], [b.hit - 6, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.hit + 5, { mood: "wide", expr: "ooh", gaze: [1.4, -0.3], brow: 0.8 }],
@@ -239,9 +244,14 @@ const thor = (F: number): Part[] => {
   } else if (F < b.rain) {
     // by one hand from the edge; the hammer comes; and it pulls him up over it
     face = 1;
-    const e: Pt = [R.hang[0] / U, R.hang[1] / U];
-    const sw = 10 * Math.sin((F - b.grab) * 0.24) * Math.exp(-Math.max(0, F - b.grab) * 0.045);
-    const fall = put(T, { turn: 8, headTurn: -10, lean: -3, head: -10, legR: [28, -20], legL: [-22, -34], fingR: OPEN, fingL: OPEN }, [0.86, 2.86], [-0.46, 3.1]);
+    const e: Pt = [HX, HY];
+    // he swings down round the hand that has the edge, past the plumb line and back
+    const th = (t: number): number => 70 * Math.cos(0.196 * t) * Math.exp(-0.1 * t) * (1 - key(F, [[b.got - 6, 0], [b.got, 1]]));
+    rot = F < b.got ? th(F - b.grab) : 0;
+    const a = (rot * Math.PI) / 180;
+    x = e[0] - (e[0] * Math.cos(a) - e[1] * Math.sin(a)) - (F < b.hung ? 0.64 / U : 0); // (his path waits where he went over: bshots.thor)
+    y = e[1] - (e[0] * Math.sin(a) + e[1] * Math.cos(a)) - (F < b.hung ? HY : 0);
+    const sw = F < b.got ? 0.4 * (th(F - b.grab - 4) - th(F - b.grab)) : 0;
     const hangP = (r: Pt, f = OPEN): PP => put(T, palm(T, { turn: 6, headTurn: -8, lean: -4 + 0.4 * sw, head: -8, legR: [10 + sw, -4 + 1.6 * sw], legL: [-6 + 0.8 * sw, -20 + 1.4 * sw], fingR: f, fingL: { c: 0.8, s: 0.1, t: 0.4 } }, e, "armL", 0.05), r);
     const call: Pt = [R.call[0] / U, R.call[1] / U];
     const pull = put(T, { turn: 10, headTurn: -14, lean: -6, head: -10, legR: [8, -14], legL: [-8, -30], fingR: FIST, fingL: OPEN }, [0.36, 3.12], [-0.7, 1.5]);
@@ -249,11 +259,11 @@ const thor = (F: number): Part[] => {
     const reach = put(T, { turn: 16, headTurn: -24, lean: 2, head: 2, legR: [30, -8], legL: [-14, -22], fingR: FIST, fingL: OPEN }, [0.80, 2.4], [-0.96, 1.9]);
     const crouch = put(T, { turn: 16, headTurn: -24, lean: -10, head: 2, ...squat(0.3, 0.3, -0.3), fingR: FIST, fingL: FIST }, [0.86, 1.5], [-0.78, 1.1]);
     const sky = put(T, { turn: 12, headTurn: -16, lean: -4, head: -9, legR: [17, 3], legL: [-17, -3], fingR: FIST, fingL: FIST }, [0.42, 3.08], [-0.62, 1.42]);
-    pose = F < b.grab ? poseKey(T, F, [[b.edge - 2, fall], [b.grab, hangP([0.9, 2.5]), "in"]]) : poseKey(T, F, [[b.grab + 7, hangP([0.90, 1.7])], [b.up, hangP([0.82, 1.5])], [b.got - 2, hangP(call)], [b.got, hangP(call)], [b.got + 4, hangP([call[0] + 0.05, call[1] + 0.16], FIST), "out"], [b.got + 14, pull], [b.got + 24, tuck], [b.top, reach], [b.top + 4, crouch, "out"], [b.top + 6, crouch], [b.sky, sky], [b.rain, sky]]);
+    pose = poseKey(T, F, [[b.grab, hangP([1.05, 2.3])], [b.grab + 14, hangP([0.90, 1.7])], [b.up, hangP([0.82, 1.5])], [b.got - 2, hangP(call)], [b.got, hangP(call)], [b.got + 4, hangP([call[0] + 0.05, call[1] + 0.16], FIST), "out"], [b.got + 14, pull], [b.got + 24, tuck], [b.top, reach], [b.top + 4, crouch, "out"], [b.top + 6, crouch], [b.sky, sky], [b.rain, sky]]);
     item = F >= b.got;
     ham = key(F, [[b.got, 60], [b.got + 6, 92, "out"], [b.got + 24, 86], [b.top + 4, 18], [b.top + 6, 18], [b.sky, 90]]);
     glow = key(F, [[b.sky - 3, 0], [b.sky + 1, 1]]);
-    wind = key(F, [[b.edge, 1], [b.grab + 10, 0.3], [b.got, 0.4], [b.got + 8, 1], [b.top, 0.9], [b.top + 8, 0.6], [b.sky, 1]]);
+    wind = key(F, [[b.grab, 1], [b.grab + 12, 0.3], [b.got, 0.4], [b.got + 8, 1], [b.top, 0.9], [b.top + 8, 0.6], [b.sky, 1]]);
     tr = [[0, { mood: "wide", expr: "scared", gaze: [-0.6, 1.4], brow: 1 }], [b.grab + 1, { mood: "angry", expr: "grit", gaze: [-1, 1.2], brow: -0.6 }], [b.up, { mood: "angry", expr: "grin", gaze: [-1.2, 0.8], brow: -0.7 }], [b.got, { mood: "angry", expr: "shout", gaze: [-0.4, 1.2], brow: -1, talk: 0.8 }], [b.top + 2, { mood: "angry", expr: "grit", gaze: [-1.5, 0], brow: -1 }], [b.sky - 4, { mood: "angry", expr: "shout", gaze: [-1, 0.6], brow: -1, talk: 1 }]];
   } else if (F < b.duel) {
     // his face falls; he goes to swing again; and thinks better of it

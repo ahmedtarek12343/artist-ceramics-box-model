@@ -759,3 +759,46 @@ old, the new ones do 50K to 130K in a day or two, so a trend like this has to be
 Checked: the inversion and the way he shielded himself from the cure, the free app in San Francisco, $99.99 a day, Daredevil's sight back for a while, and the
 backup of the old Tony wiped by a virus (the USB stick is in one source only: marvelheroeslibrary.com on issue 9). Against the rumour: the pod in the film says
 "Stark Solutions", a company from the 1998 comics. Not in the script: he dies against Captain America in Avengers #44.
+
+## Why the views fell, and what it takes to get paid (the owner, December 28, 2026)
+
+"study what happened to the channel like why r we getting so low views and stuff now what should we do to get views and get monetised". Public pages, read
+December 28; what a viewer did inside a video (stayed, watched) is only in the owner's Studio. Four videos are a small group: leads, not proof.
+
+**It is us, not YouTube.** Of six channels near ours, three did better after December 18 (Dan Exclaims, middle 89K to 131K; Comics Unlocked 24K to 43K; Segment Zero 98K
+to 253K), one had nothing to compare (Insanity Interactions, 573K since) and two did worse (Your Guy Max 331K to 166K, Top Tiered 3.2M to 675K).
+
+| ours, comic Shorts | how many | uploads a day | middle views | middle length | likes per 100 |
+|---|---|---|---|---|---|
+| to December 17 | 13 | 0.9 (all Shorts) | 28.4K (2.8K to 112K) | 31 s | 1.1 |
+| since December 18 | 4 | 0.4 | 7.1K (2.8K to 15.3K; the last is a day and a half old, 4.5K and still going) | 42 s | 2.5 |
+
+- **Fewer tries.** A few Shorts make most of the views, for everybody: Top Tiered goes from 57K to 4.6M inside two weeks with the same format. We went from one a day to one every
+  two and a half days while each took longer to make.
+- **No format.** Top Tiered is only ever "What If ...", Insanity Interactions only "Why He ... (one insane thing)", almost one a day or more. Before that second format Insanity
+  Interactions posted other people's clips at 17K to 35K. We did history, GTA, explainers, tales, what-ifs, fights and rankings in five weeks.
+- **Our two best are already that format:** a hero everybody knows, one odd true thing, one event, 27 and 34 seconds (the witches 99K, "Why Spider-Man Once Wore a Paper Bag on
+  His Head" 112K; six arms, same title shape, 27K). The same shape with the Flash, Thor and Green Lantern did 2.8K, 9.8K and 15K. So: Spider-Man first.
+- **Not the quality:** the new ones get over twice the likes. **Not the subscribers:** Comics Unlocked has 690K of them and a middle of 32K, about what we had with a few hundred. Our subscribers per
+  view are 0.65 per 1,000 (359 on 549K).
+- Length: theirs run 56 to 178 s, so length alone is no wall; it is still the thing that changed with ours, and people give us about 18 to 20 s. Stay at 24 to 34.
+
+**So:** one series, "Why [famous hero] once [did one insane thing]", true, one event, 24 to 34 s; four or five uploads a week, by building one set and telling three stories in it; a
+trend or a fight in between. When one hits, its brother goes up within two days. Count again after eight uploads, not after one.
+What people are on this week: Spider-Man's marriage and Mephisto (Dan Exclaims, 350K with 6 likes per 100 in a day, and 94K).
+Pitched to the owner the same day, first in the series: "Why Spider-Man Once Punched the Hulk Into Space" (Amazing Spider-Man #328, cover date January 1990: he has the powers of Captain Universe and does
+not know it, Hulk was hired to beat him; into space and brought back down is from ComicBook.com alone, look at the issue before the script). Then "Why Spider-Man Once Gave Up His
+Marriage" (Amazing Spider-Man #545: Aunt May's life for the marriage; his wife made the last condition) and "Why Thor Was Once a Frog" (Thor #364 to #366, 1986: Loki, and a war with the rats in Central Park).
+
+**Getting paid** (YouTube's own help pages and Google's post of August 11, 2026, read December 28):
+
+| | now, if you apply by January 31, 2027 | new channels from February 1, 2027 |
+|---|---|---|
+| ads | 1,000 subscribers and 10M Shorts views in 90 days, or 4,000 hours of long videos in a year | 1,000 and 20M in 90 days, or 8,000 hours |
+| money from Shorts themselves | same door | only in months with 10M Shorts views in the last 90 days |
+| tips, memberships, shopping | 500 subscribers, 3 uploads in 90 days, and 3M Shorts views in 90 days or 3,000 hours | unchanged |
+
+- Hours watched in the Shorts feed do not count toward the hours. Only "qualified" views count: last time we saw Studio that was about half of what the public page shows.
+- So Shorts alone will not pay a channel our size next year. Shorts bring people; LONG videos open the door: 8,000 hours is 120,000 views at four minutes each, 10,000 a month.
+  Our three long ones have 938, 110 and 74 views. The sets are 3D and the stories are ours: a wide 8-minute video out of a series we have already built, linked from every Short in it.
+- "Inauthentic" means mass-made from a template; our own drawn stories are the allowed kind. The pages say nothing about drawing other companies' heroes: a rights claim is a risk we carry.

@@ -446,6 +446,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   frame so the ARMS blur (never the camera on the frame of the hit), everybody walks into a blow on real steps, one punch misses before the big one lands, a throw lifts
   him first, and a climb or a get-up is one slow curve with its own seconds (made from longer pauses in the voice). How: "A fight between two cards" in
   `.claude/skills/histroic-hero-cards/SKILL.md`.
+- On Thor vs the Sentry preview v2 (the owner, December 28, 2026): "thor was pushed and he slowed down before falling and frame later he is on the edge and holding to get up like it looks weird". So: a thrown
+  man never brakes on his own before the edge, and a fall and the catch that ends it are ONE take: he goes over at the speed he came, one hand gets the edge, he swings under it and comes to rest; only then a cut. How: "A
+  fight between two cards" in `.claude/skills/histroic-hero-cards/SKILL.md`.
+- "study what happened to the channel like why r we getting so low views" (same day). What we found, the one series to make now, and what YouTube asks before it pays: "Why the views fell, and what it takes to get paid" at the
+  end of `lessons.md`. Read it before pitching.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

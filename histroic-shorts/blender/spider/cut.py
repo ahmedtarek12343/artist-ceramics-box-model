@@ -385,7 +385,8 @@ def main():
         ob = bpy.data.objects
         if "keys" in Tset:  # (a set that brings its own lamps for whoever the shot is about, and its own dust)
             for a_ in [] if min(s["fh"]) > 10 else Tset["dim" if s.get("dim") else "keys"]:  # (none in a picture this wide: it would light the hill behind him)
-                key_light(s, *a_, made=made)
+                for q in [s] + [z for z in SL.SHOTS if z["n"] == s.get("lit_as")]:  # (a long take that ends where another begins has that one's lamps as well: no jump in the light on the cut)
+                    key_light(q, *a_, made=made)
             if Tset.get("rain"):
                 rain(s, made, 420)
             specks(s, made, 170, (1.8, 6.0, 3.0), 0.0030, (0.004, 0.0, -0.006), bits_mat("mote", Tset["mote"], 1.0, 0.5), s["n"], tall=1.0, near=1.3)
