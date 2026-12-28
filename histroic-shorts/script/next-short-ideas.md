@@ -3,7 +3,7 @@
 The owner: "make character actual interact with 3D things and have the video be engaging so people stay we can plan next one bro I want a great
 hook and an idea worth staying". Shape for all of them: one thing, one job, every fix breaks ("Built in front of you" in `premium-bible.md`).
 
-## 0. Five heroes under one mountain (our pick since the comment count, same day: "What gets comments" in `lessons.md`)
+## 0. DROPPED by the owner on December 28, 2026. Five heroes under one mountain (our pick since the comment count, same day: "What gets comments" in `lessons.md`)
 Title: Superman, Thor or Hulk: Who Drops the Mountain First?
 Hook: "Drop a mountain on these five heroes, and Captain America's the first one to go."
 A fight, a ranking and a what-if in one ("drop a mountain on" says it is a what-if), one place, one real object everybody has his hands on.

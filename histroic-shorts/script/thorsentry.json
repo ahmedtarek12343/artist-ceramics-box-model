@@ -8,103 +8,67 @@
       "speaker": "narrator",
       "id": "hook",
       "text": "Thor beats the Sentry by leaving his hammer on the guy's chest.",
-      "scene": "Frame 0: the Sentry flat on his back on a golden bridge, the hammer already on him, both hands shoving at it, the deck cracking out from under him. Fast push from over the bridge down to the hammer."
-    },
-    {
-      "speaker": "narrator",
-      "id": "city",
-      "text": "The Sentry flattened Thor's whole city once,",
-      "scene": "Whip up the bridge: the golden city behind it with a hole through the middle, towers leaning, still smoking. Thor lands with his back to us."
-    },
-    {
-      "speaker": "narrator",
-      "id": "bridge",
-      "text": "so let's say Thor catches him out on the bridge.",
-      "scene": "The Sentry hovers in at the far end, cape out. The two walk at each other, the planks bounce under each step. Camera low, sliding with Thor's boots."
+      "scene": "Frame 0: the Sentry flat on his back on a golden bridge, the hammer on his chest, both hands shoving at it, the deck cracking under him. Thor walks past him, wiping his hands. Fast push down onto the hammer; it lands on 'hammer'."
     },
     {
       "speaker": "narrator",
       "id": "catch",
-      "text": "He throws the first punch, and the Sentry just catches it,",
-      "scene": "Wind-up, swing, and the fist stops dead in an open hand. The air behind the Sentry blows out; he has not moved. Thor looks at his own fist."
+      "text": "Let's say he tries punching first, and the Sentry just catches it,",
+      "scene": "Thor lands and swings in one move; the fist stops dead in an open hand and the air behind the Sentry blows out. He has not moved. Thor looks at his own fist."
     },
     {
       "speaker": "narrator",
-      "id": "pillars",
-      "text": "then puts him through two pillars and most of a statue.",
-      "scene": "One shove: Thor goes the length of the bridge, pillar, pillar, statue. Camera travels beside him all the way; the statue's head lands last, next to him."
+      "id": "throw",
+      "text": "then throws him through two pillars and half the bridge.",
+      "scene": "One heave: pillar, pillar, then Thor ploughs the deck up with his back until it runs out. Camera travels beside him all the way, one take; he hangs on to the broken edge."
     },
     {
       "speaker": "narrator",
       "id": "lightning",
-      "text": "So Thor drops every bit of lightning he's got on him,",
-      "scene": "On one knee he lifts the hammer; the sky folds in; bolts come down the bridge in a row and the deck jumps. Pull back wide."
+      "text": "Thor drops all his lightning on him,",
+      "scene": "Up over the edge, hammer to the sky, the clouds fold in and bolts come down the bridge in a row, each one nearer. Pull back wide."
     },
     {
       "speaker": "narrator",
       "id": "rain",
       "text": "and the guy walks through it like it's raining.",
-      "scene": "The Sentry strolls out of it with a hand up over his eyes like a man without an umbrella. Slow push in to his face, a small smile."
+      "scene": "The Sentry strolls out of it, one hand up over his eyes like a man with no umbrella. Slow push to his small smile; Thor's face falls."
+    },
+    {
+      "speaker": "narrator",
+      "id": "down",
+      "text": "So Thor quits swinging, trips him, and sets the hammer down.",
+      "scene": "The next punch goes over Thor's back, his foot goes behind the ankle, the Sentry lands flat, and the hammer is put on him like a cup on a table. One take, no cut."
     },
     {
       "speaker": "narrator",
       "id": "suns",
-      "text": "He's got a million exploding suns, and Thor's got half a bridge.",
-      "scene": "He lights up gold; the far half of the bridge lets go and drops into the stars. Thor looks left, looks right, looks at what is left."
+      "text": "The Sentry pushes with a million exploding suns behind him,",
+      "scene": "Both hands under the head of it, teeth together, gold light pouring out from under his back through every crack in the deck."
     },
     {
       "speaker": "narrator",
-      "id": "trip",
-      "text": "So he quits swinging, trips him, and just sets the hammer down.",
-      "scene": "The next punch goes over Thor's back, the foot goes behind the ankle, the Sentry lands flat, and Thor puts the hammer down on him like a cup on a table. One take, no cut."
-    },
-    {
-      "speaker": "narrator",
-      "id": "push",
-      "text": "The Sentry pushes, and the only thing that moves is the bridge.",
-      "scene": "Both hands under the head of it, teeth together, gold light round him; the hammer stays where it is and the deck bends down like a mattress under his back."
+      "id": "bridge",
+      "text": "and the only thing that moves is the rest of the bridge.",
+      "scene": "The hammer stays exactly where it is and the deck bends down like a mattress; lamps, railings and a statue slide in toward him. Thor steps over one."
     },
     {
       "speaker": "narrator",
       "id": "worthy",
-      "text": "That hammer only moves if it thinks you're worthy,",
+      "text": "That hammer won't budge unless it thinks you're worthy,",
       "scene": "Close on the hammer: dust jumping all round it, the hammer still. Turn round it to Thor sitting down on the rail."
     },
     {
       "speaker": "narrator",
       "id": "likes",
-      "text": "and I can't find a comic where it likes him.",
-      "scene": "The Sentry tries one finger, politely. Nothing. He looks at Thor. Thor shrugs."
-    },
-    {
-      "speaker": "narrator",
-      "id": "hulk",
-      "text": "In one comic he even parked it on the Hulk, underwater.",
-      "scene": "Down through the gap in the bridge into dark green water: the Hulk on the sea floor, the hammer on his chest, a fish looking at him, bubbles."
-    },
-    {
-      "speaker": "narrator",
-      "id": "melted",
-      "text": "The Sentry's been melted before and come back from it,",
-      "scene": "Up out of the water to the bridge: his arm runs to gold liquid down the deck and pulls itself back into a hand."
-    },
-    {
-      "speaker": "narrator",
-      "id": "pour",
-      "text": "so he could probably pour himself out from under it,",
-      "scene": "The liquid creeps along a crack toward the edge. Thor lifts his boot to let it past, interested."
-    },
-    {
-      "speaker": "narrator",
-      "id": "calm",
-      "text": "but he'd have to calm down first,",
-      "scene": "It boils, snaps back, he is whole again and punching the hammer. The bridge drops another metre."
+      "text": "and I can't find a comic where it likes him,",
+      "scene": "The Sentry tries asking nicely: a pat, a smile at it, one finger under the handle. Nothing. Thor shrugs at him."
     },
     {
       "speaker": "narrator",
       "id": "end",
-      "text": "and honestly, I think he's still lying there.",
-      "scene": "Thor walks off home past the camera, whistling hands behind his back; behind him the Sentry shoves at the hammer: the first picture again."
+      "text": "so honestly, I think he's still lying there.",
+      "scene": "Thor walks off past the camera, hands behind his back; behind him the Sentry shoves at the hammer again: the first picture."
     }
   ]
 }

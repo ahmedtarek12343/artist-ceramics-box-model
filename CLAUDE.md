@@ -58,6 +58,9 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
 - 25 to 35 seconds was the rule; on December 18, 2026 the owner said "the video can be longer no problem can tolerate
   till 1 min" so that "each scene be understood". So: as long as the story needs for every scene to be understood, up
   to a minute (about 3 words a second in their voice), one line per scene. Longer is allowed, never padding.
+- 24 to 34 seconds again (the owner, December 28, 2026, after the count showed our views fell when our Shorts got longer:
+  "make the thor vs sentry from 24 to 34 with the script"). This beats the minute above. About 85 to 115 words in their
+  ElevenLabs voice (3.4 to 3.5 words a second once the pauses are cut); aim for the middle. How the count went: the end of `lessons.md`.
 - Twist first, a scene every 2 to 3 seconds (the owner, December 24, 2026, on the Spider-Man variants script): "always remeber
   yea we need the twist at the start the craziest thing then the script follows nad to make it enagging and humane we split
   the script into 2 or 3 seconds scene each for engagement and priortize camera moves and animations". So: the first line
@@ -432,6 +435,8 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   and flat, never two knees folded the same way), and sound is planned like the picture (recorded parts, no sound twice the same, nothing held under
   a scene). The reference videos are opened again before the sets of every film. How: the last sections of `.claude/skills/histroic-hero-cards/SKILL.md`,
   `premium-bible.md` and `lessons.md`.
+- The mountain Short is dropped (the owner, December 28, 2026: "ignore the mountain one we dont do it"). Never pitch it or finish it. What it
+  taught about hands, feet, sound and sets still counts. The next Short is Thor vs the Sentry (`script/thorsentry.json`).
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

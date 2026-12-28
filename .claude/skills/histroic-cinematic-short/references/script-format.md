@@ -18,7 +18,7 @@ plus the file format.
 - **The end invites comments, said like a friend** (the owner, December 21, 2026: "bait for people to comment ... in a humane
   way"): our own theory, then "but if you think one of those traps gets him first, tell me which one". Never a cringy question
   tacked on ("So who do you blame?", sent back December 18). It still lets the Short loop.
-- Length: up to a minute when every scene needs its time to be understood (the owner, the same day).
+- Length: 24 to 34 seconds, 85 to 115 words in their ElevenLabs voice (the owner, December 28, 2026; it replaces "up to a minute").
 
 ## Voice
 
