@@ -1,49 +1,54 @@
-# Superior Iron Man: shots, sets, pacing (planned December 28, 2026, before the recording)
+# Superior Iron Man: shots, sets, pacing (for script v2, December 28, 2026; the plan for v1 is kept in superiorironman-shots.v1.md)
 
-114 words, about 30 s without pauses. 30 pictures, so a new one about every second; cut on the words (`camera-and-transitions.md`, "Cut on the words").
-The owner: "Make him look like comics and engaging video with engaging scenes 3D pacing". One thing in every place answers a hand: a phone, a staff, a
-lever, a stick in a slot. His white and blue stay off the sets. Seen in the first nine seconds: Tony, the crowd, Daredevil (among the heroes in 9), the heroes.
+117 words, about 34 s. 34 pictures, one about every second, cut on the words. **cam** names the row of the owner's saved cameras to start from
+(`camera-and-transitions.md`, "The camera positions to keep"). Every picture has: something done, somebody who reacts 3 to 6 frames later, something thrown by the contact.
 
 | set | what it is | light |
 |---|---|---|
-| STREET | a steep San Francisco street: tall narrow wooden houses in coral, mustard and brick, a cable car on its rails, parked cars, the bay and a red bridge standing out of fog at the bottom | hard morning sun from the left, long shade; no other film of ours is bright day in a city |
-| ROOF | a hotel roof over the whole city at night: water tank, vents, the lit grid of streets below, the bridge behind | plum sky, amber and pink windows |
-| FIELD | broken ground with tipped slabs where the heroes stand when the cure comes | red dusk, the cure is a wave of gold |
-| LAB | Pepper's workshop: racks of old armour, a cradle, cables, one big lever | dark green walls, amber lamps |
+| STREET (built: `blender/ironman/iset.py`) | the top of a steep San Francisco street, painted wooden houses, cable car, the bay and the red bridge in fog | `noon` while it is free, `gold` when the bill comes, `night` at the end |
+| ROOF (to build) | a hotel roof over the same city at night: water tank, vents, the lit grid below | plum sky, amber and pink windows, all of them go out block by block |
+| FIELD (to build, small) | broken ground, tipped slabs | red dusk; the cure is a gold wave |
+| LAB (to build) | Pepper's workshop: racks of old armour, a cradle, cables, one big lever | dark green walls, amber lamps |
 
-| # | words | picture | camera |
-|---|---|---|---|
-| 1 | Iron Man made | STREET. A tired man's own thumb is on the phone, the chrome is already running up his arm; Tony lands behind him | already pushing in, low |
-| 2 | a whole city | the wave of change runs down the hill: everybody stands up taller, one after another | rushes down the street with it |
-| 3 | perfect for free, | the man looks at his new face in a car window, grins | round him, close |
-| 4 | then charged them | every phone in the street buzzes at once | high, straight down |
-| 5 | a hundred bucks a day | one phone fills the picture: $99.99 | snap in |
-| 6 | to stay that way. | the man shrinks back; a white hand comes in, palm up, for the money | tilt up the arm to Tony |
-| 7 | That's Superior Iron Man, | the mask shut, eyes lit | turn round him, low |
-| 8 | and he's still Tony. | the metal pours off his face: the smirk | stops on his eyes |
-| 9 | A spell had turned | FIELD. Thor, Captain America and Daredevil, faces hard, red dusk | along the row |
-| 10 | the heroes bad, | Captain America's face alone, wrong | push |
-| 11 | and when the cure came, | the gold wave rolls over them; each face goes soft | with the wave |
-| 12 | he blocked it. | it breaks on one raised finger of Tony's | behind his shoulder |
-| 13 | He puts an app | ROOF. he opens his hand, a light hangs over it | close on the hand |
-| 14 | on every phone | windows light up block by block | flies out over the city |
-| 15 | in San Francisco, | all the lights together make his face, the bridge behind | keeps climbing |
-| 16 | and one tap | a woman's thumb goes down | macro |
-| 17 | makes you gorgeous. | she changes from the hand up and laughs | up with it |
-| 18 | Daredevil | he drops off the water tank, stick first | falls with him |
-| 19 | tries to stop him, | Tony catches the stick in one hand without looking | wide enough for both, held |
-| 20 | so Tony gives him | two fingers on the forehead, light under them | push |
-| 21 | his sight back, | the red lenses clear: he sees his own hands, then the city | from his eyes, the city comes into focus |
-| 22 | just long enough | he smiles, reaches for the lights | slow turn |
-| 23 | to show him he could. | Tony snaps his fingers; the city goes dark, block by block; Daredevil gropes for the wall | pull back |
-| 24 | Then Pepper brings back | LAB. she throws the lever with both arms | low, with the lever |
-| 25 | a copy of the good Tony, | the old red and gold suit sits up, its eyes light | up with it |
-| 26 | and he wipes him out | the chrome one walks past her, the two face each other | round the two |
-| 27 | with a USB stick. | the stick goes into the slot; the eyes go out, the head drops | macro, then the head |
-| 28 | Everyone's saying that's him | STREET, evening: two friends argue over a phone | handheld, close |
-| 29 | at the end of Doomsday, | behind them, out of focus, a white figure turns its head | focus goes to him |
-| 30 | and honestly, I hope they're wrong. | he walks at us, thumb over the button | into frame 1 |
+| # | words | what is done, and who reacts | thrown | cam | light |
+|---|---|---|---|---|---|
+| 1 | Iron Man made | frame 0: a tired man's thumb goes down on YES, light bursts under it; his eyes go wide | light, sparks | h2 | noon |
+| 2 | a whole city | Tony lands behind him, grinning; the man's jaw squares off with a snap, he feels it with both hands | grit | t1 | noon |
+| 3 | gorgeous for free, | down the hill everybody pops up taller, one after another, to the bay; a woman checks herself in a car mirror | hats, leaves | h4 turned round: out, not in | noon |
+| 4 | then charged them | every phone in the street buzzes at once, everybody looks down together | the phone hops on the road | n3 from above | gold |
+| 5 | a hundred bucks a day | one phone fills the picture, $99.99 | | x2, snap | gold |
+| 6 | to keep the face. | the man's jaw slides off like wet clay, he catches it; a white hand comes in, palm up | | b1 | gold |
+| 7 | That's Superior Iron Man, | up the armour from the boots, mask shut, lights on; the sun runs over the chrome | | s1 | gold |
+| 8 | Tony Stark | the mask pours off his face: the smirk | drops of metal | t2 | gold |
+| 9 | with the nice part missing. | a kid holds up a flower; he looks at it like a parking ticket; the kid's smile goes | a petal | v2 | gold |
+| 10 | A spell turned | FIELD. Captain America's face, wrong: the brows come down, the grin comes up | embers | f2 | dusk |
+| 11 | the heroes evil, | Thor, Captain America, Daredevil in a row, all with that face | | s3 | dusk |
+| 12 | and when everybody got fixed, | the gold wave rolls over them, each face goes soft in turn, Thor looks at his own hands | dust | c1 | dusk to gold |
+| 13 | Tony opted out. | it splits on one raised finger; he does not look up from his nails | | t3 | gold |
+| 14 | So he drops an app | ROOF. he tips his hand and one light falls off his palm | | b2 | night |
+| 15 | on San Francisco. | it lands in the city: windows light up block by block | light | n3 | night |
+| 16 | One tap | STREET. grandpa on his stoop, cardigan, slippers; one finger, very slowly, on the phone | | x2 | noon |
+| 17 | and your grandpa has abs. | the buttons ping off one by one, he looks down, looks at us, thrilled; the neighbour drops his shopping | buttons, oranges | e2, then a snap | noon |
+| 18 | Daredevil | ROOF. he drops off the water tank, stick first | | l1 | night |
+| 19 | comes to stop him, | Tony catches the stick in one hand without looking; Daredevil's mouth: oh | sparks | v3: ONE take | night |
+| 20 | so Tony gives him | two fingers on the forehead, light under them | light | c3 | night |
+| 21 | his sight back. | the red lenses clear: his own hands, then the whole city comes into focus; he laughs | | f3, then n3 | night |
+| 22 | Yeah, that was | Tony looks at a watch he is not wearing | | t4 | night |
+| 23 | a free trial too. | he snaps his fingers, the city goes out block by block, Daredevil feels for the wall | | q3 | night, lamps out |
+| 24 | (same words) | on his stoop grandpa's stomach drops back out; he pulls the cardigan shut | | i4 | night |
+| 25 | Then Pepper boots up | LAB. she throws the lever with both arms, hair flies up | sparks, dust | r1 | lab |
+| 26 | a backup of the nice Tony, | the old red and gold suit sits up, its eyes light, it waves; she covers her mouth | | m3 | lab |
+| 27 | and Tony deletes himself | the chrome one walks in past her; the two face each other, the nice one still waving | | v2 | lab |
+| 28 | with a USB stick. | upside down, turns it, in; the hand stops mid-wave, the eyes go out, it sits down empty | dust | x2, then w1 | lab |
+| 29 | Everybody says | STREET. two friends argue over a phone, both at once | | c3 | night |
+| 30 | he's the guy | behind them, out of focus, a white figure under a lamp turns its head | | e1 | night |
+| 31 | at the end of Doomsday. | focus goes to him; one friend goes quiet and pulls the other's sleeve (our own picture, nothing from the film) | | s3 | night |
+| 32 | I hope they're wrong, | the other one has not noticed, still talking | | v4 | night |
+| 33 | because I already | he turns round slowly: perfect jaw, frozen smile | | m1 | night |
+| 34 | pressed yes. | down his arm to the thumb on the button: the same thumb, place and size as frame 0 | | w2 into h2 | night to noon |
 
-People you hear (real recordings, `assets/sfx-library/`): a gasp and laughs in 2 and 3, a groan in 5, Tony's chuckle in 8, a grunt in 19, a wet breath out in 22,
-her effort in 24. Music: slick and cold, a new track; it stops for nothing.
-Still to do before scenes: the owner's yes to the look and the recording; a look still on STREET.
+To draw: the tired man (`gus`, with his new face), grandpa (before, after), the neighbour, the kid with the flower, two friends. Drawn already: Tony (`sim`), Daredevil, Pepper, the old suit
+(`ironclassic`), Captain America (`cap2`), Thor (`thor2`).
+People you hear (real recordings, `assets/sfx-library/`): a gasp in 1, a chuckle in 2 and 8, a groan in 5, an old man's delighted "oh" in 17, a grunt in 19, a laugh in 21, her effort in 25. Music: slick and
+cold, new, never down to nothing in the middle.
+Before scenes: the owner's yes to the script and to the look, and their recording.

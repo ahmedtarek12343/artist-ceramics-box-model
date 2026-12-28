@@ -887,3 +887,14 @@ one to the other.
 
 **What is watched this week (December 28, 2026):** "Superior Iron Man" edits made of film clips have 227K and 197K views in five and six days; the ones that tell or compare had 30K in two days
 (against Superior Spider-Man) down to about 1K. In that search no title promised an animated telling of his story.
+
+### A bright street (the first set built to that list, December 28, 2026)
+
+`blender/ironman/iset.py`: the top of a San Francisco hill. What made it work, for the next set:
+
+- **A street that falls away** shows its houses, its cars, the water and the far shore one above the other in a tall picture; a flat street hides everything behind the first car.
+- **One house function, six paints, two tops**, each house standing a metre lower than the last: angled bays, hooded windows, brackets, a stair, a garage. Trim in one warm cream ties them together. The hero's colours (white, blue) are on none.
+- **Three lights in one table** (`TIMES`): sun, key, fill, sky, fog, lamps and windows change together. The sun stands behind his shoulder and high enough to reach him over the houses (work it out: the ray from his feet must clear the first roof).
+- **The bridge had to be pulled out of the haze** (less `fade`) and stand where the picture is empty, beside his head, never behind it.
+- **The ground**: stones the size of a thumb, thin tar lines (thick ones read as a cartoon crack), painted bars, rails, and things of the story lying near the lens (the phone that says FREE, flyers, a cup).
+- **In daylight the film's vignette goes down to a third** (`scripts/look_grade.py <in> <out> out 0.35`): the full one greyed the clouds.

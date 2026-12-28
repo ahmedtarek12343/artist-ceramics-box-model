@@ -252,3 +252,17 @@ What the filmed frames taught (the stills did not show it):
 - Every close-up is looked at with its caption on before the whole set is filmed: the chin ends above 0.70 of the height at the END of the push-in, not at the start.
 - `scripts/still_check.py` on the finished preview finds the shot where two people only hold still. The cure is something that happens to one of them (the rock slips and
   he catches it, the other one grins), never a faster camera.
+
+## A card that shines, part by part (December 28, 2026: "enhance them to make the 2D cards look better")
+
+The drawing, its lines and its colours stay as they are; only what the set's light does to it changed. Before and after: `out/ironman/set/card-before-after.jpg`.
+
+- **Every part is its own pillow.** `python scripts/card_relief.py <take> [strength]` after `card_cut.py`: each plate, muscle, finger and cheek between two ink lines gets its own roundness in the normal map
+  (the cutter alone rounds the whole man as one balloon). 1.25 for armour, 0.8 for cloth; skin takes 40% of it by itself.
+- **A sheen worked out from the camera's angle** (`blender/ironman/icards.py`, `card(..., gloss=)`): the sky on what faces up, the sun on the edges, the ground's colour thrown back on his legs, his feet a little darker where they
+  stand. It moves when he or the camera moves, and there is no noise in it to flicker. Armour 0.85, cloth 0.12 to 0.15. Skin and red or yellow cloth take almost none: with it a face looked like plastic.
+- **Leave room for the light.** A white suit lit to the top has no highlights: the floor colour (`own`) goes down (`#54515F` at noon) before the gloss goes up.
+- **The rim stays thin**: `k=0.55, width=0.006`. At 1.0 and 0.009 he had a sticker's white border.
+- Seen on stills only so far. The first moving take must be looked at for shimmer in the relief, frame by frame, before a preview.
+
+**Stills while a film renders:** the card is 4 GB. `CYCLES=1` with `ilook.py` checks a SET on the processor (cards need EEVEE). Before an EEVEE still look at `nvidia-smi`; a YouTube tab in the Browser pane alone held about a gigabyte: close it.
