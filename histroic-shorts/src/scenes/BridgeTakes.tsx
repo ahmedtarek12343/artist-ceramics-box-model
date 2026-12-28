@@ -205,7 +205,7 @@ const thor = (F: number): Part[] => {
     const load = put(T, { ...T0, turn: 4, lean: -17, head: 8, legR: [26, 4], legL: [-20, -20] }, [0.82, 1.92], [-1.06, 2.26]);
     const fx = (rd(R.tx, F) - rd(R.fx, F)) / U;
     const fz = rd(R.fz, F) / U;
-    const tug = key(F, [[b.hit + 7, 0], [b.hit + 11, 0.7, "out"], [b.hit + 14, 0.2], [b.face + 3, 0.2], [b.face + 7, 1, "out"], [b.face + 10, 0.4], [b.throw, 1, "out"], [b.rel - 5, -0.6], [b.rel, 1.5, "in"]]);
+    const tug = key(F, [[b.hit + 7, 0], [b.hit + 11, 0.7, "out"], [b.hit + 14, 0.2], [b.face + 3, 0.2], [b.face + 6, 1, "out"], [b.face + 8, 0.4], [b.throw, 1, "out"], [b.rel - 5, -0.6], [b.rel, 1.5, "in"]]);
     const stop = put(T, { ...T0, turn: 46, lean: 19 - 15 * tug, head: -8 + 11 * tug, headTurn: 0, legR: [32, 4], legL: [-28, -20], armLFront: true }, [0.70, 1.50]);
     const held = palm(T, stop, [fx + 0.02, fz], "armL", 0.12);
     if (F < b.hit) {
@@ -271,10 +271,10 @@ const thor = (F: number): Part[] => {
     const sag = put(T, { ...T0, turn: 30, lean: -5, head: 4 }, [0.78, 1.62], [-0.52, 1.36]);
     const raise = put(T, { ...T0, turn: 18, lean: -10, head: 2, legR: [22, 4], legL: [-22, -10] }, [0.62, 3.02], [-0.86, 1.84]);
     const think = put(T, { ...T0, turn: 24, lean: 2, head: 8 }, [0.80, 1.80], [-0.54, 1.34]);
-    pose = poseKey(T, F, [[b.fade - 2, aim], [b.fade + 3, aim], [b.fade + 12, sag], [b.quits - 12, sag], [b.quits - 4, raise], [b.quits - 2, raise], [b.duel - 1, think]]);
+    pose = poseKey(T, F, [[b.fade - 2, aim], [b.fade + 3, aim], [b.fade + 11, sag], [b.quits - 8, sag], [b.quits - 2, raise], [b.quits, raise], [b.duel - 1, think]]);
     item = true;
-    ham = key(F, [[b.fade, 46], [b.fade + 3, 40], [b.fade + 12, -62], [b.quits - 12, -66], [b.quits - 4, 96], [b.quits - 2, 96], [b.duel, 14]]);
-    tr = [[0, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.fade + 1, { mood: "wide", expr: "ooh", gaze: [1.4, 0], brow: 0.8 }], [b.fade + 10, { mood: "sad", expr: "ooh", gaze: [1.4, 0], brow: 0.9 }], [b.quits - 12, { mood: "angry", expr: "grit", gaze: [1.4, 0.2], brow: -1 }], [b.quits - 2, { mood: "neutral", gaze: [1.2, 1.0], brow: 0.5 }], [b.quits + 3, { mood: "smirk", gaze: [1.4, -1.3], brow: 0.7 }]];
+    ham = key(F, [[b.fade, 46], [b.fade + 3, 40], [b.fade + 11, -62], [b.quits - 8, -66], [b.quits - 2, 96], [b.quits, 96], [b.duel, 14]]);
+    tr = [[0, { mood: "angry", expr: "shout", gaze: [1.4, 0], brow: -1, talk: 1 }], [b.fade + 1, { mood: "wide", expr: "ooh", gaze: [1.4, 0], brow: 0.8 }], [b.fade + 10, { mood: "sad", expr: "ooh", gaze: [1.4, 0], brow: 0.9 }], [b.quits - 7, { mood: "angry", expr: "grit", gaze: [1.4, 0.2], brow: -1 }], [b.quits, { mood: "neutral", gaze: [1.2, 1.0], brow: 0.5 }], [b.quits + 4, { mood: "smirk", gaze: [1.4, -1.3], brow: 0.7 }]];
     wind = 0.35;
   } else if (F < b.sit - 20) {
     const g: Pt = [(rd(R.tx, F) - rd(R.gx, F)) / U, rd(R.gz, F) / U];

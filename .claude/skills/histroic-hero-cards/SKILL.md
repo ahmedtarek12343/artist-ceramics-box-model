@@ -357,7 +357,9 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
   him with the NEAR arm. An overhand goes up over his own head (a key with the fist above it), never across his own face.
 - **A throw is pulled in, dipped, lifted, let go**: the feet of the one thrown leave the floor BEFORE he is let go, and the thrower's whole body turns.
 - **A climb gets its time**: hang, the open hand, the hammer in it, his arms take the weight and he SINKS, then one long curve up and over (thirty
-  frames), a soft landing, and only then the next thing. It was crammed into one second. The room came from `padAfter` on two lines of the script.
+  frames), a soft landing, and only then the next thing. It was crammed into one second. (v2 and v3 bought the room with a silence in the voice, 0.65 s at
+  the catch and 1.2 s at the cliff: the owner heard both as the video stopping, "a pause can cause a swipe". The room comes from the picture instead: the catch lands ten frames before its
+  word, the flight starts on "two", he climbs under "Thor drops all his lightning", and the bolts come down under "on him, and the guy".)
 - **Eyes that light up** are `eyeLamps` (a white almond with a gold rim and its light on the face), not `eyeBurn` (long streaks that look like whiskers
   on a turned head). They catch fire in his own close-up, right after the blow he caught, never already lit. `lamps="sen"` on a shot draws the card a
   second time with them out, and the difference is real light in Blender (`cards.py`): painted white alone goes grey in a dark set.
@@ -369,3 +371,6 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
   - While he swings, the card's path waits and the drawing does the moving (`b.hung`): a path that jumps is smeared by the motion blur. A card drawn below its own feet line needs a `box=` that reaches down there.
   - A card that has to turn to face the other way is swapped on the frame it is seen square on (`turn: 0`, both halves alike), in the middle of a flip.
   - A long take that ends where another shot begins carries that shot's lamps too (`lit_as="l1"`), or he goes dark and pops bright on the cut.
+  - Things a sliding man breaks up start BEHIND him (after his head has gone by) and fly away from the camera: thrown up at his hips they crossed his face five frames later. While he slides, the card rides 8 cm
+    over the floor, or its lower arm sinks into it.
+  - Somebody who drops into a wide shot is checked at the edges of the frame, top to landing: Thor came down half cut off in v1 to v3 and I never saw it. Turn the camera (`az`) before widening it.

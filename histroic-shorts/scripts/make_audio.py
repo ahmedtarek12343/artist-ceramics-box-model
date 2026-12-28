@@ -220,7 +220,7 @@ def sample(name, dur=None, lpf=None):
 late = []
 for ev in PLAN["effects"]:   # (sound, frame, gain, pan[, {keyword arguments for the sound}])
     name, fr, g, pan = ev[:4]; kw = ev[4] if len(ev) > 4 else {}
-    if os.path.exists(f"{AUDIO}/{name}.wav"): late.append((sample(name, kw.get("dur"), kw.get("lp")), sec(fr), g)); continue
+    if os.path.exists(f"{AUDIO}/{name}.wav"): late.append((sample(name, kw.get("dur"), kw.get("lp")) * [np.sqrt(2) * np.cos((pan + 1) * np.pi / 4), np.sqrt(2) * np.sin((pan + 1) * np.pi / 4)], sec(fr), g)); continue  # (each on its own side: this was left out)
     place(fx, LIB[name](**kw), sec(fr), g, pan)
 if PLAN.get("fx_lowpass"): fx = lp(fx, PLAN["fx_lowpass"])   # take the edge off every effect for this video
 for x, t, g in late: place(fx, x, t, g)
@@ -319,7 +319,7 @@ def level(x, db): return x if not x.any() else x * vref * 10 ** (db / 20) / (np.
 music = level(music, PLAN.get("music_db", -15)) * (1 - .45 * speech)[:, None]
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]
 beds = beds * vref * (1 - .35 * speech)[:, None]
-fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - .2 * speech)[:, None]
+fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - PLAN.get("fx_duck", .2) * speech)[:, None]
 mix = voice + music + fx + amb + beds
 if os.environ.get("STEMS"):  # the parts on their own, to see what covers what
     for n_, x_ in (("voice", voice), ("music", music), ("fx", fx)): sf.write(f"{os.environ['STEMS']}/{n_}.wav", x_.astype(np.float32), SR, subtype="FLOAT")

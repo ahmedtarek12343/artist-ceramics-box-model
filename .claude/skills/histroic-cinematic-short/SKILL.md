@@ -61,7 +61,7 @@ These came from their notes on earlier versions. Each one fixed a real complaint
   as a T-pose for a frame; lead the move with the elbow instead.
 - **Arms never draw over a body or face by accident.** Check every pose change in a still.
 - **Captions and source tags never sit over a face.** Captions go low-centre.
-- **Every sound has a source on screen.** Quiet effects, no whooshes, no laughter.
+- **Every sound has a source on screen.** Quiet effects, no whooshes. People react out loud (chuckle, grunt, gasp) with real recordings: "People you can hear" in `lessons.md`.
 - **Facts are verified; rumours are labelled.** Tell the owner which facts you could not confirm.
 - **No gore. Never the word "god".** No mascot or host character.
 - **The last frame meets the first** so the Short loops.

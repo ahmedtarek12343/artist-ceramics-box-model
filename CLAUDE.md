@@ -444,22 +444,32 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - On Thor vs the Sentry preview v1 (the owner, December 28, 2026): "It's good but the fight could be better more blur and when he punches him like Sentry eyes glow
   or something and when thor gets up it's kinda choppy and fast ... the fight overall can be better the way they move and punch". So: a fight shot is drawn six times a
   frame so the ARMS blur (never the camera on the frame of the hit), everybody walks into a blow on real steps, one punch misses before the big one lands, a throw lifts
-  him first, and a climb or a get-up is one slow curve with its own seconds (made from longer pauses in the voice). How: "A fight between two cards" in
+  him first, and a climb or a get-up is one slow curve with its own seconds (it starts early and runs on under the next line, never a pause in the voice). How: "A fight between two cards" in
   `.claude/skills/histroic-hero-cards/SKILL.md`.
 - On Thor vs the Sentry preview v2 (the owner, December 28, 2026): "thor was pushed and he slowed down before falling and frame later he is on the edge and holding to get up like it looks weird". So: a thrown
   man never brakes on his own before the edge, and a fall and the catch that ends it are ONE take: he goes over at the speed he came, one hand gets the edge, he swings under it and comes to rest; only then a cut. How: "A
   fight between two cards" in `.claude/skills/histroic-hero-cards/SKILL.md`.
 - "study what happened to the channel like why r we getting so low views" (same day). What we found, the one series to make now, and what YouTube asks before it pays: "Why the views fell, and what it takes to get paid" at the
   end of `lessons.md`. Read it before pitching.
+- The Spider-Man variants Short's first day (the owner's Studio, December 28, 2026: "u can use that to learn"): 84.2% stayed and 35 of 50 seconds watched, nearly twice our usual 18 to 19. So the cut on the words with a new picture every second
+  is the format for every Short, and a fast cut matters more than a short film. Its weak spot is likes (1.2 per 100) and shares: give people something to argue about. The table: "Spider-Man variants: numbers after one day" in `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
 
 ## Sound
 
-- No whooshes. Quiet effects. Every sound has a source on screen. No laughter.
+- No whooshes. Quiet effects. Every sound has a source on screen.
+- People react out loud (the owner, December 28, 2026: "from now on we use human interactions for the laughs and grins and stuff if we need to add them as an sfx u can use audio
+  library that sounds natural and fit the emotion of the scene"; this ends the old "no laughter"). So: a chuckle on a grin, a grunt on a blow, a gasp on a fright, on the frame the
+  face does it: a real recording of a person, never re-pitched or synthesized, one take per moment, under the voice. Ours are in `histroic-shorts/assets/sfx-library/` (CC0, with
+  sources); look there first, then Freesound, CC0 only. Never a crowd laugh track. How: "People you can hear" in `lessons.md`.
 - One quiet sound per visible thing; do not repeat the same effect over and over.
 - Effects are built from recorded parts with earshot (as in the St Kilda Short), never computed tones or noise, and no hum
   or buzz is ever held under a scene (the owner, December 19, 2026, on Hal: "so slop", "so annoying"). See `lessons.md`.
 - No square waves, bare high tones or bright noise bursts. Music changes with the story.
 - Processing never changes the length of a spoken line.
+- No pauses in the voice, ever (the owner, December 28, 2026, on Thor vs the Sentry v3, where I had put 0.65 s in at the catch and 1.2 s at the cliff to make room for the
+  fight): "We can't have pauses in the voice bro my voice pauses it needs to be smooth with me always talking a pause can cause a swipe". So: nothing longer than 0.08 s
+  between two words (`maxPause`, the default in `scripts/use_vo.py`, which prints any pause it leaves), never `padAfter`, the last word runs into the first, and the music
+  never drops to nothing in the middle. An action that needs more time starts before its words and runs on under the next line.

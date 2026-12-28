@@ -41,7 +41,7 @@ effects = [
 ```
 
 - One sound for each thing that visibly happens. Comment each line with its on-screen source.
-- Quiet. No whooshes, no laughs.
+- Quiet. No whooshes. Laughs, grunts and gasps are real recordings of people, on the frame the face does it (since December 28, 2026).
 - The mix targets about -14 LUFS. Lock the picture's timing before the sound; a timing change means re-running it.
 
 ## Commands

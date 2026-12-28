@@ -44,7 +44,8 @@ when they say too much, remove simultaneous layers (shake + flash + speed lines 
 
 **The turning point needs steps.** Any moment where the story flips has to be shown as a chain the
 viewer can follow: who did it, the thing travelling, the hit, the change, the result. Buy the time
-with `padAfter` in the script, then fill it with effects so it is not dead air.
+by starting the picture before its words and running on under the next line, never with a silence in the voice (the owner,
+December 28, 2026: "we can't have pauses in the voice ... a pause can cause a swipe").
 
 **Sound.** No whooshes on cuts. Few, good effects. Buzzy or bleepy synth sounds read as "bad sfx";
 build each effect from a low thump, a body and a click, and put them all in one reverb. Music should
@@ -781,7 +782,8 @@ to 253K), one had nothing to compare (Insanity Interactions, 573K since) and two
   His Head" 112K; six arms, same title shape, 27K). The same shape with the Flash, Thor and Green Lantern did 2.8K, 9.8K and 15K. So: Spider-Man first.
 - **Not the quality:** the new ones get over twice the likes. **Not the subscribers:** Comics Unlocked has 690K of them and a middle of 32K, about what we had with a few hundred. Our subscribers per
   view are 0.65 per 1,000 (359 on 549K).
-- Length: theirs run 56 to 178 s, so length alone is no wall; it is still the thing that changed with ours, and people give us about 18 to 20 s. Stay at 24 to 34.
+- Length: theirs run 56 to 178 s, so length alone is no wall, and the Spider-Man variants Short settled it the same evening: 50 s long and watched for 35 (next section). It is how often the
+  picture changes that holds them, not how short it is. 24 to 34 s stays because the owner asked for it.
 
 **So:** one series, "Why [famous hero] once [did one insane thing]", true, one event, 24 to 34 s; four or five uploads a week, by building one set and telling three stories in it; a
 trend or a fight in between. When one hits, its brother goes up within two days. Count again after eight uploads, not after one.
@@ -802,3 +804,39 @@ Marriage" (Amazing Spider-Man #545: Aunt May's life for the marriage; his wife m
 - So Shorts alone will not pay a channel our size next year. Shorts bring people; LONG videos open the door: 8,000 hours is 120,000 views at four minutes each, 10,000 a month.
   Our three long ones have 938, 110 and 74 views. The sets are 3D and the stories are ours: a wide 8-minute video out of a series we have already built, linked from every Short in it.
 - "Inauthentic" means mass-made from a template; our own drawn stories are the allowed kind. The pages say nothing about drawing other companies' heroes: a rights claim is a risk we carry.
+
+## People you can hear, and no pauses (the owner on Thor vs the Sentry v3, December 28, 2026)
+
+"We can't have pauses in the voice bro my voice pauses it needs to be smooth with me always talking a pause can cause a swipe", "It paused when Sentry held his hand and when he was
+getting up the cliff", then "we can add better effects and from now on we use human interactions for the laughs and grins and stuff if we need to add them as an sfx u can use audio
+library that sounds natural and fit the emotion of the scene".
+
+- **The pauses were mine**: 0.65 s and 1.2 s of silence put into the voice in v2 to give the fight room. Now `use_vo.py` leaves 0.08 s between any two words and prints what is longer. The film went
+  from 32.3 s to 28.8 s, and the action kept its time by starting before its words and running on under the next line (the beats in `blender/bridge/bshots.py`).
+- Words are aligned on the untouched recording and moved through the same cuts as the sound: aligned on the tightened voice they were up to 7 frames off.
+- The music stopping dead at the catch was part of the same hole. It drops low there now, and never to nothing in the middle of a Short.
+- **Reactions** (`assets/sfx-library/`, sources and licences in `sources.json`; the cuts in `script/thorsentry-lib.json`; `python scripts/lib_sfx.py <video>`): one for every face that does something big, in
+  the shot where we see that face. A man pushing, a pleased low chuckle, a punch breathed out, a gasp, an "oof", a tickled laugh, a hopeful little laugh. Never two at once, never the same take twice close
+  together, 5 ms in and a short fade, no pitch change. Each man keeps his own few recordings, so he sounds like one man.
+- **Big hits**: a real recording (close thunder, concrete breaking, debris, a heavy stone, high-voltage sparks) on top, with its tail cut to a third of a second to 0.8 s, and the old layer under it turned
+  down by half. Left at full length they were as loud as the voice for a whole second. `STEMS=<folder>` on `make_audio.py` writes voice, music and effects apart: effects should average 6 dB or more under the voice.
+- Read the licence on the clip's own page. An upload marked CC0 that says it comes from a film studio's or a cartoon's sound reels is not used.
+
+## Spider-Man variants: numbers after one day, the best hold we have had (the owner's Studio, December 28, 2026, 6:07 PM)
+
+Up since December 27, 5:35 PM. The owner sent the page with "u can use that to learn this was for last vid".
+
+| Short | stayed | watched | of it | likes per 100 |
+|---|---|---|---|---|
+| **Spider-Man variants (0:50, a new picture every second)** | **84.2%** | **35 s** | **70%** | 1.2 (63 on 5.2K engaged views, 3 shares) |
+| paper bag (0:34) | 84 to 86% | 19 s | 55% | 0.8 |
+| Doom (0:37) | 80.6% | 18 s | 50% | 2.7 |
+| Hal (0:42) | 73.3% | 18.5 s | 44% | |
+| Pompeii (0:43) | 65.4% | 26 s | 60% | |
+
+- **Nearly twice the seconds of any other Short of ours but Pompeii, in the longest one we made this month.** What it had that the others had not: a new picture every second or so cut on the words, all three heroes in the first nine
+  seconds, tales instead of explanation, famous characters. So that cut is the format: every Short gets it (Thor vs the Sentry: 29 shots in 28.8 s).
+- **It was still speeding up after a day** (flat for the first half, then steeper every hour). A slow first day says nothing: never delete, re-upload or judge one before two days are over.
+- **The weak spot is likes and shares**, not watching: 1.2 likes per 100 and 3 shares, against Doom's 2.7. People watched to the end and had nothing to argue about. A fight with a winner and one
+  good reason for the loser is the test of that: compare Thor vs the Sentry's likes and comments with this.
+- Not there yet: the retention curve (Studio says up to two days), where the viewers came from, subscribers gained. Ask for those two pages after December 29.

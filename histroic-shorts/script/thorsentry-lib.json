@@ -1,0 +1,13 @@
+{
+ "about": "Pieces of recordings from assets/sfx-library (all CC0), cut by scripts/lib_sfx.py. name: [recording, from, to]",
+ "reactions": {
+  "sen_strains": [481753, 17.50, 18.42], "sen_strains_b": [481753, 18.78, 19.55], "thor_heh": [790713, 1.90, 2.92], "thor_jab": [718967, 0.86, 1.14], "thor_swings": [718967, 19.64, 19.96],
+  "thor_gasps": [677888, 0.05, 0.56], "sen_heaves": [464485, 0.18, 0.66], "thor_oof": [609797, 5.70, 6.26], "thor_grabs": [841313, 6.24, 6.60], "thor_climbs": [511023, 26.27, 26.82],
+  "sen_laughs": [459455, 0.33, 1.02], "sen_gasps": [536757, 0.08, 0.28], "sen_oof": [547209, 0.0, 0.31], "sen_ugh": [609797, 2.86, 3.28], "sen_pushes": [536751, 0.03, 1.10],
+  "thor_hops": [718967, 12.12, 12.46], "sen_tugs": [841313, 9.67, 10.00], "sen_hopes": [463814, 0.18, 1.04], "thor_chuckles": [790713, 6.17, 7.30]
+ },
+ "effects": {
+  "stone_hit": [476117, 0.0, 0.5], "stone_smash": [522098, 0.0, 1.03], "debris": [703247, 0.0, 2.6], "rocks": [567250, 0.0, 2.6], "thunder_close": [840628, 0.4, 3.4], "thunderclap": [534023, 0.7, 2.6],
+  "spark_a": [403252, 0.72, 1.35], "spark_b": [403252, 1.62, 2.2], "spark_c": [403252, 2.2, 2.9], "body_down": [504626, 0.0, 0.9], "boots_down": [614064, 0.0, 0.9], "heavy_stone": [513694, 0.05, 1.0]
+ }
+}

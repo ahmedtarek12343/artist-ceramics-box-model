@@ -686,10 +686,11 @@ def bridge():
         for s_ in (-1, 1) if x < 13.7 else ():
             a = R.uniform(0.35, 0.75)
             e = piece(f"b-lip{k}{s_}", (x, y + s_ * 0.36, 0.03), [("marble" if (k + s_) % 3 else "rose", lambda bm: S.bx(bm, (0, 0, 0), (R.uniform(0.28, 0.42), 0.26, 0.09)))], 0.008, (s_ * a, R.uniform(-0.2, 0.2), R.uniform(-0.3, 0.3)))
-            seen(e, (f0, b.moves + 20))
-        if k % 2 == 0:  # slabs thrown up by his shoulders
+            seen(e, (f0 + (6 if s_ < 0 else 0), b.moves + 20))  # (the near side breaks up once his head has gone by: before that it lay over his face)
+        if k % 2 == 0:  # slabs thrown up behind him, away from us, never across him
+            f0, y = f0 + 6, y + 0.25
             o = piece(f"b-up{k}", (x, y, 0.05), [("marble", lambda bm: S.bx(bm, (0, 0, 0), (0.42, 0.34, 0.12)))], 0.01)
-            v, w = Vector((R.uniform(0.02, 0.07), R.uniform(0.03, 0.08) * R.choice((-0.6, 1)), R.uniform(0.09, 0.16))), Vector([R.uniform(-0.25, 0.25) for _ in range(3)])
+            v, w = Vector((R.uniform(0.02, 0.07), R.uniform(0.03, 0.08) * abs(R.choice((-0.6, 1))), R.uniform(0.09, 0.16))), Vector([R.uniform(-0.25, 0.25) for _ in range(3)])
             for t_ in range(0, 46, 2):
                 p = Vector((x, y, 0.05)) + v * t_ + Vector((0, 0, -0.5 * G * t_ * t_))
                 K(o, "location", [(f0 + t_, p)]), K(o, "rotation_euler", [(f0 + t_, w * t_)])

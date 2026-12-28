@@ -186,7 +186,7 @@ pacing slightly faster".
 - A body change is a join too: Connors swells to the Lizard's size from his feet while he melts into him
   (`v4_stills.py swell=`), so the outline grows instead of jumping.
 - **A slightly faster pace**: shorten the pauses between phrases (`maxPause` in `script/<id>.json`, 0.35 to 0.17 took
-  1.3 seconds out of 32). Never speed up a spoken line.
+  1.3 seconds out of 32; since December 28, 2026 always 0.08: no pauses at all). Never speed up a spoken line.
 
 ### v11: a zoom on the beat (the owner on v10, December 16, 2026)
 

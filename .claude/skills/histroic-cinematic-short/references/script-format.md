@@ -42,21 +42,23 @@ Write the way a person tells a friend something interesting.
 {
   "title": "Working title",
   "tempo": 1.025,
-  "maxPause": 0,
+  "maxPause": 0.08,
   "characterVoiceFx": false,
   "lines": [
     { "speaker": "narrator", "id": "hook", "text": "The first line: the strange result, cause missing." },
     { "speaker": "narrator", "id": "want", "text": "Who wanted what, so they did this." },
     { "speaker": "narrator", "id": "turn", "text": "But this happened, so the problem got worse." },
-    { "speaker": "narrator", "id": "answer", "text": "The answer to the first line.", "padAfter": 0.3 }
+    { "speaker": "narrator", "id": "answer", "text": "The answer to the first line." }
   ]
 }
 ```
 
 - `id` names the line. Cue frames are looked up by line id and word.
-- `tempo` plays the recording back faster without changing pitch. `maxPause` (seconds) shortens long silences; 0
-  leaves them alone.
-- `padAfter` (seconds) buys silence after a line for a visual beat.
+- `tempo` plays the recording back faster without changing pitch. `maxPause` (seconds) is the longest silence left between
+  two words, 0.08 unless the file says otherwise (`quietDb`, -33, is what counts as silence). `use_vo.py` prints every pause it leaves.
+- **Never a pause in the voice** (the owner, December 28, 2026: "we can't have pauses in the voice ... it needs to be smooth with me always talking a pause
+  can cause a swipe"). `padAfter` (silence after a line for a visual beat) is an old tool: don't use it. A picture that needs more time starts before its words
+  and runs on under the next line.
 - The recording must follow the text word for word, in one file, voice only.
 
 ## Twist first, a scene every 2 to 3 seconds (the owner, December 24, 2026)

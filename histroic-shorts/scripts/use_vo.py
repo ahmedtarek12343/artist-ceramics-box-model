@@ -20,12 +20,16 @@ os.makedirs(AUDIO, exist_ok=True)
 raw = f"{AUDIO}/vo_raw.wav"
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", src, "-ac", "1", "-ar", str(SR), raw], check=True)
 
+from align import align
+A = align([l["text"] for l in script["lines"]], raw)  # (heard on the untouched recording; the word times then go through the same cuts as the sound)
+moved = lambda t: t
+
 # ---- pacing: shorten every pause longer than "maxPause", then play the read back at "tempo" (pitch unchanged)
-max_pause = float(script.get("maxPause", 0)); tempo = float(script.get("tempo", 1.0))
+max_pause = float(script.get("maxPause", 0.08)); tempo = float(script.get("tempo", 1.0))
 if max_pause > 0:
     a_, _ = sf.read(raw, dtype="float32"); hop = int(0.01 * SR); m = len(a_) // hop
     env = np.sqrt(np.mean(a_[:m * hop].reshape(m, hop) ** 2, axis=1) + 1e-12)
-    quiet = env < max(env.max() * 10 ** (-38 / 20), 1e-4)
+    quiet = env < max(env.max() * 10 ** (float(script.get("quietDb", -33)) / 20), 1e-4)
     keep = np.ones(m, bool); i = 0
     while i < m:
         if quiet[i]:
@@ -36,21 +40,24 @@ if max_pause > 0:
                 k = int(max_pause / 0.01 / 2); keep[i + k:j - k] = False
             i = j
         else: i += 1
-    out = a_[:m * hop].reshape(m, hop)[keep].reshape(-1)
-    print(f"pauses trimmed: {len(a_) / SR:.2f}s -> {len(out) / SR:.2f}s")
+    a_ = a_[:m * hop].reshape(m, hop).copy(); up = np.linspace(0, 1, hop // 2, dtype=np.float32)
+    for q in np.flatnonzero(keep[:-1] != keep[1:]):          # a join goes down to nothing and up again, so it never clicks
+        if keep[q]: a_[q, -len(up):] *= up[::-1]
+        else: a_[q + 1, :len(up)] *= up
+    out = a_[keep].reshape(-1); cum = np.concatenate([[0], np.cumsum(keep)]) * 0.01
+    moved = lambda t: float(np.interp(t, np.arange(m + 1) * 0.01, cum))
+    print(f"pauses trimmed: {a_.size / SR:.2f}s -> {len(out) / SR:.2f}s")
     sf.write(raw, out, SR)
 if abs(tempo - 1.0) > 1e-3:
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", f"atempo={tempo}", "-ar", str(SR), "-ac", "1", raw + ".t.wav"], check=True); os.replace(raw + ".t.wav", raw)
     print(f"tempo x{tempo}")
 
-from align import align
-A = align([l["text"] for l in script["lines"]], raw)
 print("aligned:", A["method"], f"{A['matched']:.0%}")
 if A["method"] != "asr": print("WARNING: speech model not found (run scripts/setup.sh). Timing is only estimated.")
 lines = []
 for ln, s in zip(script["lines"], A["lines"]):
-    lines.append(dict(id=ln["id"], speaker=ln["speaker"], text=ln["text"], start=round(s["start"], 3), end=round(s["end"], 3),
-                      words=[dict(w=w["w"], t=round(w["t"], 3)) for w in s["words"]]))
+    lines.append(dict(id=ln["id"], speaker=ln["speaker"], text=ln["text"], start=round(moved(s["start"]) / tempo, 3), end=round(moved(s["end"]) / tempo, 3),
+                      words=[dict(w=w["w"], t=round(moved(w["t"]) / tempo, 3)) for w in s["words"]]))
 
 # ---- optional breathing room: "padAfter" (seconds of silence) after a line, inserted mid-gap
 x0, _ = sf.read(raw, dtype="float32")
@@ -94,6 +101,12 @@ if "no" in L:
         subprocess.run(["node", "scripts/lipsync.mjs", f"{AUDIO}/vo_no.wav", no["text"]], check=True)
     else:
         print("rhubarb not on PATH: keeping the existing mouth cues")
+
+# ---- the owner, December 28, 2026: "we can't have pauses in the voice": say so if one is left
+q_ = np.sqrt(np.mean(x[:len(x) // 480 * 480].reshape(-1, 480) ** 2, axis=1)); q_ = q_ < q_.max() * 10 ** (-33 / 20)
+at = [0] + [i + 1 for i in range(len(q_)) if not q_[i]] + [len(q_)]
+gaps = [(a * .01, (b - a - 1) * .01) for a, b in zip(at, at[1:]) if b - a > 13]
+print("PAUSES LEFT (second, how long):" if gaps else "no pause over 0.12 s", *[f"{a:.2f}+{d:.2f}" for a, d in gaps])
 
 # ---- cue frames: the single source of truth for scene cuts, acting beats and sound effects
 clean = lambda w: re.sub(r"[^a-z0-9']", "", w.lower())

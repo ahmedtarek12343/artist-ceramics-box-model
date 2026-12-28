@@ -1,7 +1,8 @@
 {
   "title": "How Thor Beats the Sentry With One Move",
   "tempo": 1.0,
-  "maxPause": 0.2,
+  "maxPause": 0.08,
+  "quietDb": -33,
   "characterVoiceFx": false,
   "lines": [
     {
@@ -14,15 +15,13 @@
       "speaker": "narrator",
       "id": "catch",
       "text": "Let's say he tries punching first, and the Sentry just catches it,",
-      "scene": "Thor lands and swings in one move; the fist stops dead in an open hand and the air behind the Sentry blows out. He has not moved. Thor looks at his own fist.",
-      "padAfter": 0.5
+      "scene": "Thor lands and swings in one move; the fist stops dead in an open hand and the air behind the Sentry blows out. He has not moved. Thor looks at his own fist."
     },
     {
       "speaker": "narrator",
       "id": "throw",
       "text": "then throws him through two pillars and half the bridge.",
-      "scene": "One heave: pillar, pillar, then Thor ploughs the deck up with his back until it runs out. Camera travels beside him all the way, one take; he hangs on to the broken edge.",
-      "padAfter": 1.0
+      "scene": "One heave: pillar, pillar, then Thor ploughs the deck up with his back until it runs out. Camera travels beside him all the way, one take; he hangs on to the broken edge."
     },
     {
       "speaker": "narrator",
