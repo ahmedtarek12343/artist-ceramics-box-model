@@ -758,7 +758,8 @@ Superior Iron Man, read December 28 (Avengers: Doomsday came out December 18; fa
 Telling who he is gets three to four times the likes of an edit, and the most comments. The word "Superior Iron Man" is in every title. The big ones are a week
 old, the new ones do 50K to 130K in a day or two, so a trend like this has to be made within days, not weeks. Script: `script/superiorironman.json`.
 Checked: the inversion and the way he shielded himself from the cure, the free app in San Francisco, $99.99 a day, Daredevil's sight back for a while, and the
-backup of the old Tony wiped by a virus (the USB stick is in one source only: marvelheroeslibrary.com on issue 9). Against the rumour: the pod in the film says
+backup of the old Tony wiped by a virus on a USB stick (issue 9: marvelheroeslibrary.com, Marvel Fandom on Virginia Potts and TV Tropes agree; the last drive with him on it is then burned by the armour).
+Daredevil's sight comes back only for a while and runs out (TV Tropes; no source says Tony switches it off with a snap: that picture is ours). Against the rumour: the pod in the film says
 "Stark Solutions", a company from the 1998 comics. Not in the script: he dies against Captain America in Avengers #44.
 
 ## Why the views fell, and what it takes to get paid (the owner, December 28, 2026)

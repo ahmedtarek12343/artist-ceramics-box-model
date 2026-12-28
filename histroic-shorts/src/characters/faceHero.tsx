@@ -54,6 +54,8 @@ export type HeroFace = {
   age?: number;
   /** A short beard and moustache in this colour (front view). */
   beard?: string;
+  /** A thin moustache in two halves and a pointed goatee in this colour, cheeks shaved (Tony Stark). */
+  goatee?: string;
   /** "slick" hair: how far the side locks fall, 1 = to the shoulders, 0.45 = to the jaw. */
   locks?: number;
   /** The richer look (December 24, 2026): a second shadow tone, a cool rim light, lights on the skin, eyes with a lid
@@ -230,6 +232,15 @@ export const drawHeroFront = (c: FigureCtx, o: HeroFace): React.ReactNode[] => {
   }
   out.push(line([[-0.012, 0.275], [-0.016, 0.21]], 0.005, "h-bridge", sh(0.42)));
 
+  // --- a goatee: the moustache in two halves, the patch under the lip, the chin with a point swept up each jaw
+  if (o.goatee) {
+    const gc = o.goatee;
+    for (const sd of [-1, 1]) out.push(c.detail(H(mx(sd, [[0.005, 0.121], [0.022, 0.13], [0.05, 0.123], [0.074, 0.1], [0.08, 0.082], [0.06, 0.1], [0.03, 0.113], [0.005, 0.112]])), gc, `h-gs${sd}`, 0, 1));
+    const G: Pt[] = [[0, 0.064], [0.013, 0.056], [0.016, 0.042], [0.05, 0.046], [0.086, 0.07], [0.118 + jw, 0.112], [0.112 + jw, 0.05], [0.074, 0.006], [0.036, -0.012], [0, -0.016]];
+    out.push(c.detail(H([...G, ...mir(G).slice(1, -1)]), gc, "h-gt", 0, 1));
+    out.push(c.detail(H([[0.018, 0.04], [0.05, 0.045], [0.086, 0.069], [0.118 + jw, 0.111], [0.112 + jw, 0.05], [0.074, 0.006], [0.036, -0.012], [0.02, 0.01]]), mixHex(gc, "#05020A", 0.4), "h-gtsh", 0, 1));
+    out.push(line([[-0.07, 0.036], [-0.04, 0.012], [-0.008, 0.004]], 0.006, "h-gthi", mixHex(gc, "#FFFFFF", 0.28)));
+  }
   // --- a short beard along the jaw and round the chin, a moustache; the lips stay clear
   if (o.beard) {
     const bc = o.beard;

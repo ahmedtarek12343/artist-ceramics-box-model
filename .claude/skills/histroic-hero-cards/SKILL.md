@@ -374,3 +374,7 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
   - Things a sliding man breaks up start BEHIND him (after his head has gone by) and fly away from the camera: thrown up at his hips they crossed his face five frames later. While he slides, the card rides 8 cm
     over the floor, or its lower arm sinks into it.
   - Somebody who drops into a wide shot is checked at the edges of the frame, top to landing: Thor came down half cut off in v1 to v3 and I never saw it. Turn the camera (`az`) before widening it.
+- Superior Iron Man's cast (December 28, 2026, "Make him look like comics"): `sim`, `daredevil`, `pepper`, `ironclassic` (`IRON_CAST` in `Hero.tsx`). `sim`: `hold` 0..1 pours the
+  faceplate shut, `glow` 1 turns his lamps red. Chrome is white with a cool lavender shade, hard dark bands where a plate turns under, and dark joints; a white suit with only soft
+  shade reads as pyjamas. Shoulder plates belong in `over` with a key that ends in the arm's name, or an arm in front of the body covers them. Any list of poses on one picture:
+  `python scripts/lineup_sheet.py list.json out.jpg [cols] [px] [sky]`.

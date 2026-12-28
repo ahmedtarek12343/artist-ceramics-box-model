@@ -5,14 +5,15 @@ import { ellipse, Pt, smooth, starburst } from "../comic3d/shapes";
 import { drawFace, FaceMood, FaceOpts, life } from "./face";
 import { drawFaceM, jawFit, ManOpts } from "./faceM";
 import { cowlSide, drawFaceSide } from "./faceSide";
-import { brush, drawHeroFront, drawHeroSide, eyeBurn, eyeLamps, HeroExpr, HeroFace, maneBack } from "./faceHero";
+import { Flare } from "../comic3d/CineStage";
+import { brush, drawHeroFront, drawHeroSide, eyeBurn, eyeLamps, HeroExpr, HeroFace, LAMPS, maneBack } from "./faceHero";
 import { Figure, FigureCtx, headFit, headYaw, Look, Pose, solve } from "./Figure";
 import { raise } from "./Witch";
 
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2";
+export type HeroWho = "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic";
 
 export type HeroProps = {
   who: HeroWho;
@@ -34,7 +35,7 @@ export type HeroProps = {
   glowColor?: string;
   /** false hides the signature item (Thor's hammer, Cap's shield). */
   item?: boolean;
-  /** How a weapon sits in the hand. Thor (`thor2`): the hammer's handle, in degrees off the forearm (24: it hangs). Captain America (`cap2`): 0 = the shield is carried by its rim, 1 = it is worn on the forearm. */
+  /** How a weapon sits in the hand. Thor (`thor2`): the hammer's handle, in degrees off the forearm (24: it hangs). Captain America (`cap2`): 0 = the shield is carried by its rim, 1 = it is worn on the forearm. Superior Iron Man (`sim`) and the old suit (`ironclassic`): how far the faceplate is shut (0 his face shows, 1 shut). */
   hold?: number;
   /** 0..1 how hard capes, hair and wings stream out behind (side view). */
   wind?: number;
@@ -2526,9 +2527,402 @@ const MOUNTAIN_CAST: Pick<Record<HeroWho, Def>, "cap2" | "thor2" | "super2" | "h
   },
 };
 
+// ---- the Superior Iron Man Short (December 28, 2026). His armour is living white metal: one smooth skin with a cool lavender shade, soft
+// round lamps that are blue, and red once `glow` passes 0.7 (he is angry). `hold` 0..1 pours the faceplate shut from the temples.
+const TONY_FACE: HeroFace = { skin: "#EDB890", iris: "#3E86C8", brow: "#1A1216", hair: "super", hairColor: "#1E161C", hairLite: "#54486A", hairDark: "#0C080C", jaw: 0.72, curl: false, goatee: "#1E151A" };
+const SM = { w: "#E9ECF6", sh: "#9BA3C6", dp: "#535B86", jt: "#343A56", jd: "#1D2036", lite: "#FFFFFF", blue: "#5CC8FF", red: "#FF3A2E" };
+/** A lamp set in a suit: a dark socket, the light, its hot heart and its glow (out for the "dark" drawing, like the eyes). */
+const suitLamp = (c: FigureCtx, p: Pt, rx: number, ry: number, key: string, col: string, k = 1, deg = 0): React.ReactNode[] => {
+  if (rx < 0.004) return [];
+  const e = (m: number) => ell(p[0], p[1], rx * m, ry * m, deg, 18);
+  const off = LAMPS.off;
+  return [
+    c.detail(e(1.24), SM.jt, `lp-r${key}`, 0.007),
+    c.detail(e(1), off ? "#000000" : mixHex(col, "#10203A", 0.2 * (1 - k)), `lp-a${key}`),
+    c.detail(e(0.7), off ? "#000000" : mixHex(col, "#FFFFFF", 0.42), `lp-b${key}`),
+    c.detail(e(0.4), off ? "#000000" : mixHex(col, "#FFFFFF", 0.86), `lp-c${key}`),
+    ...(off ? [] : [<Flare key={`lp-f${key}`} at={[p[0], p[1], 0.3]} size={5.2 * Math.max(rx, ry)} color={col} power={1.3} k={0.34 * k} />]),
+  ];
+};
+/** What colour his lamps are: blue, through a flash of white, to red. */
+const simCol = (x: X) => mixHex(SM.blue, SM.red, burnK(x.glow));
+/** A plate's edge: a dark seam with a thin light just under it. */
+const plate = (c: FigureCtx, pts: Pt[], key: string, w = 0.008): React.ReactNode[] => [
+  ln(c, pts.map(([a, b]) => [a + 0.004, b - 0.009] as Pt), w * 0.8, `${key}-l`, SM.lite),
+  ln(c, pts, w, `${key}-d`, SM.dp),
+];
+const simSuit = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const col = simCol(x);
+  const out: React.ReactNode[] = [
+    ...flat(physique(c, SM.w, "#3E4674")).filter((n) => !/ph-ab|ph-ser|ph-stern/.test(String((n as React.ReactElement)?.key))),
+    ...limbLight(c, SM.w, SM.w, SM.w, SM.w),
+    ...depthPass(c, SM.w, SM.w, SM.w, SM.w, SM.w, "#4A5284"),
+    // (his boots' shade is the chrome's lavender, not the warm one leather gets)
+    ...boots(c, SM.w).flat().map((n) => (React.isValidElement(n) && /^(bootsh|bcr|bank)/.test(String(n.key)) ? React.cloneElement(n as React.ReactElement<{ fill: string }>, { fill: SM.sh }) : n)),
+  ];
+  // the dark, bending part under the plates: the sides of the waist and the front of the hips
+  for (const s of [-1, 1]) {
+    out.push(c.detail([fp(c, s * 0.99, 0.56), fp(c, s * 0.7, 0.5), fp(c, s * 0.56, 0.34), fp(c, s * 0.62, 0.2), fp(c, s * 0.99, 0.2)], s < 0 ? SM.jt : SM.jd, `sm-side${s}`, 0.008, 1));
+    for (const [i, t] of [0.46, 0.39, 0.32, 0.25].entries()) out.push(ln(c, [fp(c, s * 0.97, t + 0.012), fp(c, s * 0.8, t), fp(c, s * 0.64, t - 0.004)], 0.007, `sm-rib${s}${i}`, s < 0 ? "#6A7298" : "#4A5174"));
+  }
+  // the breastplate: one shell, its lower edge a wide V, a sheen poured over the near side and a dark band of sky across the far one
+  out.push(
+    ...plate(c, [fp(c, -0.96, 0.66), fp(c, -0.5, 0.585), fp(c, 0, 0.535), fp(c, 0.5, 0.585), fp(c, 0.96, 0.66)], "sm-br", 0.012),
+    c.detail([fp(c, 0.3, 0.9), fp(c, 0.62, 0.88), fp(c, 0.72, 0.74), fp(c, 0.52, 0.645), fp(c, 0.4, 0.62), fp(c, 0.52, 0.74)], SM.sh, "sm-ref", 0, 2),
+    c.detail([fp(c, -0.78, 0.86), fp(c, -0.4, 0.9), fp(c, -0.24, 0.84), fp(c, -0.44, 0.8), fp(c, -0.66, 0.7), fp(c, -0.82, 0.72)], SM.lite, "sm-sheen", 0, 2),
+    // the stomach plate: a long shield between the dark sides, cut across twice
+    ...plate(c, [fp(c, -0.5, 0.42), fp(c, 0, 0.395), fp(c, 0.5, 0.42)], "sm-st1", 0.007),
+    ...plate(c, [fp(c, -0.52, 0.3), fp(c, 0, 0.275), fp(c, 0.52, 0.3)], "sm-st2", 0.007),
+    c.detail([fp(c, 0.26, 0.54), fp(c, 0.46, 0.5), fp(c, 0.44, 0.24), fp(c, 0.3, 0.22)], SM.sh, "sm-stsh", 0, 1),
+    // the hips: the trunk runs into the thighs; two seams meet low in the middle, a dark line closes the waist
+    c.detail([fp(c, -0.62, 0.205), fp(c, 0, 0.18), fp(c, 0.62, 0.205), fp(c, 0.62, 0.178), fp(c, 0, 0.15), fp(c, -0.62, 0.178)], SM.jt, "sm-waist", 0, 1),
+    ...[-1, 1].map((s) => ln(c, [fp(c, s * 0.97, 0.16), fp(c, s * 0.55, 0.05), sp(s * 0.03, -0.05)], 0.011, `sm-vee${s}`, SM.dp)),
+    c.detail([sp(0.05, 0.135), sp(0.18, 0.15), sp(0.2, 0.09), sp(0.1, 0.0), sp(0.03, -0.03)], SM.sh, "sm-hipsh", 0, 1),
+    c.detail([sp(-0.17, 0.135), sp(-0.08, 0.125), sp(-0.1, 0.075), sp(-0.16, 0.1)], SM.lite, "sm-hiphi", 0, 2),
+    // chrome: a hard dark band where the breastplate turns under, and one down the far side
+    c.detail([fp(c, -0.72, 0.66), fp(c, -0.4, 0.632), fp(c, -0.12, 0.612), fp(c, -0.4, 0.606), fp(c, -0.74, 0.634)], SM.dp, "sm-band1", 0, 2),
+    c.detail([fp(c, 0.12, 0.612), fp(c, 0.4, 0.632), fp(c, 0.72, 0.68), fp(c, 0.74, 0.634), fp(c, 0.4, 0.6)], SM.dp, "sm-band2", 0, 2),
+    c.detail([fp(c, 0.74, 0.86), fp(c, 0.84, 0.8), fp(c, 0.8, 0.7), fp(c, 0.7, 0.72), fp(c, 0.74, 0.79)], SM.dp, "sm-band3", 0, 2),
+  );
+  // the lamps: a big one in the chest, one on each thigh and shin
+  const B = sp(0, 0.735);
+  out.push(...suitLamp(c, B, 0.066, 0.066, "chest", col));
+  for (const k of ["legL", "legR"] as const) {
+    const G = S[k];
+    const kn = G.knee;
+    const th = along(G.hip, kn, 0.52);
+    const shn = along(kn, G.ankle, 0.42);
+    const deg = (Math.atan2(kn[0] - G.hip[0], G.hip[1] - kn[1]) * 180) / Math.PI;
+    out.push(ln(c, [[kn[0] - 0.09, kn[1] + 0.09], [kn[0], kn[1] + 0.056], [kn[0] + 0.09, kn[1] + 0.09]], 0.009, `sm-ka${k}`, SM.dp));
+    out.push(c.detail(ellipse(kn[0], kn[1], 0.068, 0.074, 16), SM.w, `sm-kn${k}`, 0.01), c.detail(ell(kn[0] + 0.022, kn[1] - 0.012, 0.038, 0.054, 0), SM.sh, `sm-kns${k}`), c.detail(ellipse(kn[0] - 0.026, kn[1] + 0.03, 0.017, 0.013, 8), SM.lite, `sm-knh${k}`));
+    out.push(...suitLamp(c, th, 0.028, 0.05, `th${k}`, col, 0.75, deg));
+    out.push(...suitLamp(c, shn, 0.022, 0.04, `sh${k}`, col, 0.7, deg));
+    // the boot's seam
+    out.push(ln(c, [[G.ankle[0] - 0.066, G.ankle[1] + 0.075], [G.ankle[0], G.ankle[1] + 0.05], [G.ankle[0] + 0.066, G.ankle[1] + 0.075]], 0.009, `sm-an${k}`, SM.dp));
+  }
+  for (const k of (["armL", "armR"] as const).filter((a) => !c.behind[a])) {
+    const A = S[k];
+    // the dark elbow, the forearm's shell and its lamp
+    out.push(c.detail(ellipse(A.el[0], A.el[1], 0.068, 0.07, 18), SM.jt, `sm-elb${k}`, 0.008), c.detail(ellipse(A.el[0] - 0.012, A.el[1] + 0.012, 0.036, 0.034, 14), SM.dp, `sm-elc${k}`));
+    out.push(streak(c, A.sh, A.el, 0.34, 0.78, -0.02, 0.02, SM.dp, `sm-upd${k}`));
+    out.push(flare(c, A.el, A.ha, 0.14, 0.96, 0.084, 0.06, SM.w, `sm-fo${k}`));
+    const n: Pt = [A.ha[1] - A.el[1], A.el[0] - A.ha[0]];
+    const L = Math.hypot(n[0], n[1]) || 1;
+    const sd = n[0] >= 0 ? 1 : -1;
+    const at = (t: number, o: number): Pt => { const q = along(A.el, A.ha, t); return [q[0] + (sd * n[0] * o) / L, q[1] + (sd * n[1] * o) / L]; };
+    out.push(c.detail([at(0.18, 0.074), at(0.92, 0.054), at(0.92, 0.02), at(0.5, 0.034), at(0.18, 0.04)], SM.sh, `sm-fosh${k}`, 0, 1));
+    out.push(ln(c, [at(0.2, -0.056), at(0.5, -0.052), at(0.88, -0.04)], 0.013, `sm-fohi${k}`, SM.lite));
+    out.push(...suitLamp(c, at(0.44, 0), 0.026, 0.046, `fo${k}`, col, 0.8, (Math.atan2(A.ha[0] - A.el[0], A.el[1] - A.ha[1]) * 180) / Math.PI));
+  }
+  return out;
+};
+/** The round shoulder shells, over the tops of the arms. */
+const simShoulders = (c: FigureCtx, x: X): React.ReactNode[] => (["armL", "armR"] as const).filter((a) => !c.behind[a]).flatMap((k) => {
+  const A = c.S[k];
+  const s = k === "armR" ? 1 : -1;
+  const p: Pt = [A.sh[0] + s * 0.012, A.sh[1] + 0.012];
+  return [
+    c.shape(ellipse(p[0], p[1], 0.13, 0.108, 22), SM.w, `sm-pd${k}`),
+    c.detail(ell(p[0] + 0.042, p[1] - 0.03, 0.08, 0.074, 0, 18), SM.sh, `sm-pds${k}`),
+    c.detail(ell(p[0] + 0.012, p[1] - 0.008, 0.074, 0.068, 0, 18), SM.w, `sm-pdm${k}`),
+    ln(c, [[p[0] - 0.1, p[1] + 0.036], [p[0] - 0.056, p[1] + 0.084], [p[0] + 0.02, p[1] + 0.098]], 0.016, `sm-pdh${k}`, SM.lite),
+    ln(c, [[p[0] - 0.112, p[1] - 0.042], [p[0] - 0.02, p[1] - 0.08], [p[0] + 0.1, p[1] - 0.05]], 0.011, `sm-pde${k}`, SM.dp),
+    ...suitLamp(c, [p[0] + s * 0.012, p[1] - 0.004], 0.036, 0.036, `sd${k}`, simCol(x), 0.85),
+  ];
+});
+/** Leaves the bare neck out: a suit's collar takes its place. */
+const noNeck = (n: React.ReactNode) => !/^h-(neck|cord|collar)/.test(String((n as React.ReactElement)?.key));
+/** The cowl round his face (open on top: his own hair shows), a disc on each temple, and the metal that pours over the face. */
+const simHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const col = simCol(x);
+  const shut = Math.max(0, Math.min(1, x.hold ?? 0));
+  // his hair lies down as the metal comes over it
+  const flatHair = (q: Pt[]): Pt[] => q.map(([a, b]) => [a * (1 - 0.12 * Math.min(1, shut * 2)), b > 0.5 ? 0.5 + (b - 0.5) * (1 - 0.62 * Math.min(1, shut * 2)) : b] as Pt);
+  const out: React.ReactNode[] = [...drawHeroFront(c, { ...heroFace(TONY_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"), rich: true }).filter(noNeck)];
+  out.push(
+    c.shape(H(flatHair([[-0.128, 0.4], [-0.158, 0.47], [-0.128, 0.55], [-0.07, 0.565], [-0.028, 0.606], [0.03, 0.59], [0.076, 0.602], [0.12, 0.556], [0.156, 0.5], [0.14, 0.41], [0.08, 0.402], [0.03, 0.424], [-0.03, 0.404], [-0.08, 0.416]])), TONY_FACE.hairColor, "sm-quiff", { smoothing: 1 }),
+    c.detail(H(flatHair([[-0.126, 0.45], [-0.112, 0.526], [-0.05, 0.552], [-0.016, 0.584], [-0.026, 0.53], [-0.08, 0.5]])), TONY_FACE.hairLite, "sm-qhi", 0, 2),
+    ...([[[-0.04, 0.41], [-0.03, 0.48], [0.01, 0.56]], [[0.03, 0.43], [0.05, 0.5], [0.07, 0.575]], [[0.09, 0.41], [0.108, 0.47], [0.112, 0.535]]] as Pt[][]).map((q, i) => ln(c, H(flatHair(q)), 0.007, `sm-ql${i}`, mixHex(TONY_FACE.hairColor, TONY_FACE.hairLite, 0.75))),
+  );
+  // the neck of the suit
+  out.push(
+    c.shape(H([[-0.112, 0.03], [0, -0.03], [0.112, 0.03], [0.142, nb + 0.03], [0.08, nb - 0.02], [0, nb - 0.036], [-0.08, nb - 0.02], [-0.142, nb + 0.03]]), SM.jt, "sm-neck", { smoothing: 1 }),
+    ...[-0.05, -0.085].map((y, i) => ln(c, H([[-0.1, y + 0.02], [0, y - 0.01], [0.1, y + 0.02]]), 0.007, `sm-nk${i}`, "#5C6488")),
+  );
+  // the cowl: outside past the ears and under the jaw, inside along the cheek
+  const O: Pt[] = [[0.118, 0.468], [0.176, 0.43], [0.206, 0.35], [0.21, 0.25], [0.194, 0.13], [0.156, 0.03], [0.09, -0.046], [0, -0.07]];
+  const I: Pt[] = [[0, -0.022], [0.056, -0.012], [0.1, 0.018], [0.138, 0.076], [0.152, 0.15], [0.16, 0.24], [0.158, 0.33], [0.142, 0.39], [0.104, 0.42]];
+  out.push(c.shape(H([...O, ...mirX(O).slice(1), ...mirX(I), ...I.slice(1)]), SM.w, "sm-cowl", { smoothing: 1 }));
+  out.push(
+    c.detail(H([[0.176, 0.428], [0.204, 0.35], [0.208, 0.25], [0.192, 0.13], [0.155, 0.032], [0.09, -0.043], [0.02, -0.064], [0.06, -0.03], [0.12, 0.02], [0.16, 0.09], [0.178, 0.17], [0.184, 0.27], [0.18, 0.36]]), SM.sh, "sm-cowlsh", 0, 1),
+    ln(c, H([[-0.188, 0.36], [-0.194, 0.25], [-0.178, 0.14], [-0.142, 0.046]]), 0.012, "sm-cowlhi", SM.lite),
+    ln(c, H(mirX(O)), 0.012, "sm-cowlL"),
+    ln(c, H(O), 0.012, "sm-cowlR"),
+    c.detail(H([[-0.176, 0.2], [-0.166, 0.13], [-0.13, 0.05], [-0.09, 0.0], [-0.13, 0.034], [-0.166, 0.1]]), SM.dp, "sm-cowlbd", 0, 2),
+    // the shadow the cowl throws on the cheeks
+    ln(c, H([[-0.15, 0.32], [-0.15, 0.2], [-0.136, 0.1], [-0.1, 0.034]]), 0.008, "sm-cst", mixHex(TONY_FACE.skin, "#6A1E38", 0.4)),
+    // the points that run in over the cheekbones and the jaw's seam
+    ...[-1, 1].flatMap((s) => [
+      c.detail(H((s > 0 ? (q: Pt[]) => q : mirX)([[0.166, 0.262], [0.132, 0.2], [0.112, 0.152], [0.15, 0.15], [0.168, 0.2]])), s < 0 ? SM.w : SM.sh, `sm-ck${s}`, 0, 0),
+      ln(c, H((s > 0 ? (q: Pt[]) => q : mirX)([[0.16, 0.268], [0.132, 0.2], [0.112, 0.152], [0.15, 0.148]])), 0.009, `sm-ckl${s}`),
+      ln(c, H([[s * 0.15, 0.066], [s * 0.18, 0.09], [s * 0.2, 0.15]]), 0.006, `sm-jw${s}`, SM.dp),
+    ]),
+  );
+  // the metal pours in from the temples: two tongues that meet down the middle, the brow and chin last
+  if (shut > 0.01) {
+    const e = shut * shut * (3 - 2 * shut);
+    if (e > 0.985) {
+      const F: Pt[] = [[0, 0.5], [0.09, 0.482], [0.15, 0.42], [0.166, 0.32], [0.162, 0.2], [0.142, 0.09], [0.1, 0.012], [0.045, -0.026], [0, -0.03]];
+      out.push(c.shape(H([...F, ...mirX(F).slice(1, -1)]), SM.w, "sm-face", { smoothing: 1 }));
+      out.push(c.shape(H([[-0.2, 0.36], [-0.186, 0.45], [-0.12, 0.53], [0, 0.556], [0.12, 0.53], [0.186, 0.45], [0.2, 0.36], [0.15, 0.4], [0.07, 0.44], [0, 0.448], [-0.07, 0.44], [-0.15, 0.4]]), SM.w, "sm-crown", { smoothing: 1 }));
+      out.push(
+        c.detail(H([[0.04, 0.548], [0.12, 0.526], [0.184, 0.448], [0.196, 0.366], [0.15, 0.402], [0.1, 0.43], [0.13, 0.47]]), SM.sh, "sm-crownsh", 0, 1),
+        c.detail(H([[0.07, 0.42], [0.146, 0.4], [0.16, 0.32], [0.156, 0.2], [0.138, 0.094], [0.098, 0.016], [0.045, -0.02], [0.09, 0.06], [0.112, 0.16], [0.116, 0.26], [0.1, 0.34]]), SM.sh, "sm-facesh", 0, 1),
+        c.detail(H([[-0.12, 0.47], [-0.06, 0.52], [0.0, 0.53], [-0.05, 0.49], [-0.1, 0.44]]), SM.lite, "sm-facehi", 0, 2),
+        c.detail(H([[-0.126, 0.21], [-0.1, 0.22], [-0.086, 0.12], [-0.108, 0.1]]), SM.lite, "sm-facehi2", 0, 2),
+        // the seams: from the eyes to the jaw, the mouth a thin line
+        ...[-1, 1].map((s) => ln(c, H([[s * 0.13, 0.226], [s * 0.098, 0.15], [s * 0.082, 0.06], [s * 0.054, -0.016]]), 0.008, `sm-fs${s}`, SM.dp)),
+        ln(c, H([[-0.052, 0.082], [0, 0.074], [0.052, 0.082]]), 0.01, "sm-fm", SM.dp),
+        ln(c, H([[-0.2, 0.36], [-0.186, 0.45], [-0.12, 0.53], [0, 0.556], [0.12, 0.53], [0.186, 0.45], [0.2, 0.36]]), 0.013, "sm-crownl"),
+        ln(c, H([[-0.168, 0.405], [-0.08, 0.44], [0, 0.35], [0.08, 0.44], [0.168, 0.405]]), 0.009, "sm-peak", SM.dp),
+        c.detail(H([[0.05, 0.4], [0.1, 0.4], [0.13, 0.33], [0.06, 0.3], [0.02, 0.318]]), SM.sh, "sm-browsh", 0, 1),
+        c.detail(H([[-0.148, 0.3], [-0.142, 0.18], [-0.12, 0.09], [-0.09, 0.03], [-0.104, 0.1], [-0.126, 0.2]]), SM.dp, "sm-fband", 0, 2),
+      );
+      // two eyes of light, slanted
+      for (const s of [-1, 1]) {
+        const E: Pt[] = [[0.026, 0.25], [0.07, 0.27], [0.132, 0.296], [0.128, 0.262], [0.088, 0.24], [0.04, 0.236]];
+        const q = s > 0 ? E : mirX(E);
+        out.push(c.detail(H(q), LAMPS.off ? "#000000" : col, `sm-ey${s}`, 0.009, 0), c.detail(H(q.map(([a, b]) => [s * 0.082 + (a - s * 0.082) * 0.66, 0.26 + (b - 0.26) * 0.55] as Pt)), LAMPS.off ? "#000000" : mixHex(col, "#FFFFFF", 0.8), `sm-eh${s}`, 0, 0));
+        const at = H([[s * 0.082, 0.26]])[0];
+        if (!LAMPS.off) out.push(<Flare key={`sm-ef${s}`} at={[at[0], at[1], 0.5]} size={0.3} color={col} power={1.2} k={0.4} />);
+      }
+    } else {
+      // [height, half the head's width there, how late the metal gets there]
+      const ROW: [number, number, number][] = [[0.558, 0.05, 0.5], [0.53, 0.12, 0.46], [0.47, 0.176, 0.38], [0.4, 0.19, 0.2], [0.34, 0.166, 0.06], [0.28, 0.164, 0], [0.22, 0.162, 0.08], [0.16, 0.154, 0.18], [0.1, 0.144, 0.3], [0.04, 0.114, 0.42], [-0.018, 0.056, 0.5]].map(([y, w, lag]) => [y, y > 0.38 && e < lag + 0.12 ? w * lerp(0.8, 1, Math.max(0, (e - lag) / 0.12)) : w, lag] as [number, number, number]);
+      for (const s of [-1, 1]) {
+        const m = (q: Pt[]) => (s > 0 ? q : mirX(q));
+        const edge: Pt[] = ROW.map(([y, w, lag], i) => {
+          const k = Math.max(0, Math.min(1, (e - lag) / 0.5));
+          return [w * (1 - k) + 0.016 * Math.sin(i * 2.1 + s + x.f * 0.5) * Math.sin(Math.PI * k), y];
+        });
+        const back: Pt[] = ROW.map(([y, w, lag]) => [w + (e > lag ? 0.004 : 0), y] as Pt).reverse();
+        out.push(c.detail(H(m([...edge, ...back])), s < 0 ? SM.w : mixHex(SM.w, SM.sh, 0.4), `sm-pour${s}`, 0, 1));
+        const on = edge.filter((_, i) => e > ROW[i][2] + 0.015);
+        if (on.length > 2) {
+          out.push(ln(c, H(on.map(([a, b]) => [s * (a + 0.02), b] as Pt)), 0.016, `sm-pourhi${s}`, s < 0 ? SM.lite : SM.sh));
+          out.push(ln(c, H(on.map(([a, b]) => [s * a, b] as Pt)), 0.014, `sm-pourl${s}`));
+          const rim = ROW.filter(([y, , lag]) => y > 0.33 && e > lag + 0.1).map(([y, w]) => [s * (w + 0.004), y] as Pt);
+          if (rim.length > 1) out.push(ln(c, H(rim), 0.013, `sm-pourr${s}`));
+        }
+      }
+    }
+  }
+  for (const s of [-1, 1]) {
+    const p = H([[s * 0.196, 0.31]])[0];
+    out.push(c.detail(ellipse(p[0], p[1], 0.043, 0.05, 18), s < 0 ? SM.w : SM.sh, `sm-disc${s}`, 0.011), ...suitLamp(c, p, 0.02, 0.025, `tp${s}`, col, 0.7));
+  }
+  return out;
+};
+
+// Daredevil: a dark red suit, a cowl with two small horns that leaves the jaw bare, red lenses, his stick in a closed hand.
+const DD = { r: "#C2202A", d: "#7E0F1E", dp: "#480812", hi: "#F0564E" };
+const MATT_FACE: HeroFace = { skin: "#EDBC98", iris: "#8A8A92", brow: "#6A2E16", hair: "none", hairColor: "#8A3A1A", hairLite: "#EDBC98", jaw: 0.9, cleft: true };
+const ddHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const out = drawHeroFront(c, { ...heroFace(MATT_FACE, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }).filter((n) => !UNDER_COWL.has(String((n as React.ReactElement)?.key)) && !/h-ear/.test(String((n as React.ReactElement)?.key)));
+  out.push(c.shape(H([[-0.112, 0.02], [0, -0.05], [0.112, 0.03], [0.142, nb + 0.03], [0.08, nb - 0.02], [0, nb - 0.036], [-0.08, nb - 0.02], [-0.142, nb + 0.03]]), DD.d, "dd-neck", { smoothing: 1 }));
+  // the cowl: over the skull and the nose, down past the ears to the jaw's corner
+  const C: Pt[] = [[0, 0.532], [0.1, 0.512], [0.17, 0.45], [0.192, 0.35], [0.19, 0.24], [0.176, 0.13], [0.154, 0.062], [0.138, 0.13], [0.108, 0.176], [0.062, 0.184], [0.036, 0.158], [0, 0.146]];
+  out.push(c.shape(H([...C, ...mirX(C).slice(1, -1)]), DD.r, "dd-cowl", { smoothing: 1 }));
+  out.push(
+    c.detail(H([[0.08, 0.515], [0.168, 0.448], [0.189, 0.35], [0.187, 0.24], [0.174, 0.13], [0.156, 0.075], [0.146, 0.14], [0.15, 0.24], [0.146, 0.35], [0.12, 0.43]]), DD.d, "dd-cowlsh", 0, 1),
+    c.detail(H([[-0.15, 0.38], [-0.126, 0.45], [-0.06, 0.498], [-0.02, 0.5], [-0.08, 0.46], [-0.12, 0.4], [-0.136, 0.32]]), DD.hi, "dd-cowlhi", 0, 2),
+    ln(c, H([[0, 0.52], [0, 0.4], [0, 0.31]]), 0.009, "dd-ridge", DD.dp),
+    c.detail(H([[0.008, 0.3], [0.03, 0.2], [0.034, 0.162], [0.004, 0.15], [0.01, 0.2]]), DD.d, "dd-nosesh", 0, 1),
+    // two short horns, growing out of the brow
+    ...[-1, 1].flatMap((s) => {
+      const m = s > 0 ? (q: Pt[]) => q : mirX;
+      return [c.detail(H(m([[0.052, 0.426], [0.062, 0.5], [0.086, 0.572], [0.1, 0.52], [0.112, 0.436], [0.084, 0.418]])), s < 0 ? DD.r : DD.d, `dd-horn${s}`, 0.012, 1), ln(c, H(m([[0.068, 0.44], [0.074, 0.5], [0.085, 0.55]])), 0.009, `dd-hornh${s}`, s < 0 ? DD.hi : DD.r)];
+    }),
+  );
+  const m = spMood(x);
+  const br = m === "angry" ? -0.012 : m === "sad" ? 0.008 : m === "wide" ? 0.014 : 0;
+  const op = m === "wide" ? 1.24 : x.expr === "pain" ? 0.4 : 1;
+  for (const s of [-1, 1]) {
+    const E: Pt[] = [[0.03, 0.244], [0.05, 0.272 + br], [0.1, 0.292], [0.146, 0.292 - br], [0.138, 0.256], [0.1, 0.234], [0.06, 0.23]].map(([a, b]) => [a, 0.256 + (b - 0.256) * op] as Pt);
+    const q = s > 0 ? E : mirX(E);
+    out.push(c.detail(H(q), "#F2483A", `dd-ey${s}`, 0.012, 1), c.detail(H(q.map(([a, b]) => [s * 0.074 + (a - s * 0.074) * 0.45, 0.27 + (b - 0.256) * 0.36] as Pt)), "#FFB49A", `dd-eh${s}`, 0, 1));
+    out.push(ln(c, H((s > 0 ? (r: Pt[]) => r : mirX)([[0.016, 0.282 + br * 1.4], [0.06, 0.306 + br], [0.12, 0.322], [0.166, 0.318]])), 0.014, `dd-br${s}`, DD.dp));
+  }
+  return out;
+};
+const ddSuit = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const out: React.ReactNode[] = [...flat(physique(c, DD.r, DD.dp)), ...limbLight(c, DD.r, DD.d, DD.r, DD.d), ...depthPass(c, DD.r, DD.r, DD.d, DD.r, DD.d, DD.dp), ...boots(c, DD.d)];
+  // two Ds, one stepped behind the other, drawn with a brush
+  const D = (dx: number, dy: number, key: string, col: string, w: number) => {
+    const q = (u: number, v: number) => sp(u * 0.115 + dx, 0.74 + dy + v * 0.105);
+    return [ln(c, [q(-0.42, 0.9), q(-0.42, 0), q(-0.42, -0.9)], w, `${key}a`, col), ln(c, [q(-0.7, 0.86), q(0.1, 0.86), q(0.62, 0.4), q(0.66, -0.24), q(0.2, -0.78), q(-0.7, -0.86)], w, `${key}b`, col)];
+  };
+  out.push(...D(-0.032, 0.018, "dd-d1", DD.dp, 0.03), ...D(0.038, -0.018, "dd-d2", DD.dp, 0.03));
+  out.push(
+    c.detail([sp(-0.2, 0.17), sp(0.2, 0.17), sp(0.196, 0.07), sp(-0.196, 0.07)], DD.d, "dd-belt", 0.011, 1),
+    c.detail([sp(-0.045, 0.176), sp(0.045, 0.176), sp(0.045, 0.064), sp(-0.045, 0.064)], "#5A5F70", "dd-buck", 0.009, 1),
+    ln(c, [sp(-0.03, 0.158), sp(0.02, 0.158)], 0.007, "dd-buckhi", "#B8BED0"),
+  );
+  for (const k of ["legL", "legR"] as const) {
+    out.push(flare(c, S[k].knee, S[k].ankle, 0.1, 0.2, 0.088, 0.082, DD.d, `dd-bt${k}`));
+    out.push(c.detail(ellipse(S[k].knee[0], S[k].knee[1] + 0.016, 0.056, 0.05, 14), DD.d, `dd-kn${k}`, 0.008), ln(c, [[S[k].knee[0] - 0.034, S[k].knee[1] + 0.03], [S[k].knee[0] - 0.006, S[k].knee[1] + 0.046]], 0.008, `dd-knh${k}`, DD.hi));
+  }
+  // the holster on the thigh
+  const h = along(S.legL.hip, S.legL.knee, 0.42);
+  const h2 = along(S.legL.hip, S.legL.knee, 0.72);
+  out.push(c.detail(seg([h[0] - 0.05, h[1]], [h2[0] - 0.05, h2[1]], 0.036), DD.dp, "dd-hol", 0.009, 1), c.detail(seg([along(S.legL.hip, S.legL.knee, 0.5)[0] - 0.085, along(S.legL.hip, S.legL.knee, 0.5)[1]], [along(S.legL.hip, S.legL.knee, 0.5)[0] + 0.09, along(S.legL.hip, S.legL.knee, 0.5)[1]], 0.014), DD.dp, "dd-strap", 0.006));
+  for (const k of (["armL", "armR"] as const).filter((a) => !c.behind[a])) {
+    const A = S[k];
+    out.push(flare(c, A.el, A.ha, 0.2, 0.34, 0.086, 0.078, DD.d, `dd-cf${k}`));
+    for (const [i, t] of [0.5, 0.64, 0.78].entries()) out.push(c.stroke(seg(along(A.el, A.ha, t), along(A.el, A.ha, t + 0.01), 0.058).filter((_, j) => j === 0 || j === 3), 0.008, `dd-w${k}${i}`, DD.dp));
+  }
+  return out;
+};
+
+// The suit everybody knows: red with gold upper arms, thighs and faceplate, a round white lamp. `hold` 1 = the faceplate is down.
+const IC = { r: "#BE1E2A", d: "#7C0E1E", g: "#F0B43A", gd: "#A8701E", gh: "#FFE49A", hi: "#F2605A" };
+const OLDTONY_FACE: HeroFace = { ...TONY_FACE, brow: "#2A1A16", hairColor: "#2E1E1A", hairLite: "#6A4E44", goatee: "#2A1A16" };
+const icSuit = (c: FigureCtx): React.ReactNode[] => {
+  const S = c.S;
+  const sp = S.sp;
+  const lamp = "#C8F2FF";
+  const out: React.ReactNode[] = [...flat(physique(c, IC.r, "#4A0814")).filter((n) => !/ph-ab|ph-ser/.test(String((n as React.ReactElement)?.key))), ...limbLight(c, IC.g, IC.r, IC.g, IC.r), ...depthPass(c, IC.r, IC.g, IC.r, IC.g, IC.r, "#5A1020"), ...boots(c, IC.r)];
+  for (const s of [-1, 1]) {
+    out.push(c.detail([fp(c, s * 0.98, 0.56), fp(c, s * 0.62, 0.5), fp(c, s * 0.5, 0.22), fp(c, s * 0.98, 0.2)], s < 0 ? IC.g : IC.gd, `ic-side${s}`, 0.01, 1));
+    out.push(ln(c, [fp(c, s * 0.94, 0.42), fp(c, s * 0.58, 0.36)], 0.007, `ic-sl${s}`, IC.d));
+  }
+  out.push(
+    ln(c, [fp(c, -0.96, 0.66), fp(c, -0.46, 0.575), fp(c, 0, 0.6), fp(c, 0.46, 0.575), fp(c, 0.96, 0.66)], 0.013, "ic-br", "#4A0814"),
+    c.detail([fp(c, -0.8, 0.88), fp(c, -0.42, 0.9), fp(c, -0.3, 0.85), fp(c, -0.6, 0.78), fp(c, -0.84, 0.74)], IC.hi, "ic-hi", 0, 2),
+    ln(c, [fp(c, -0.4, 0.42), fp(c, 0, 0.4), fp(c, 0.4, 0.42)], 0.008, "ic-st", "#4A0814"),
+    c.detail([sp(-0.2, 0.18), sp(0.2, 0.18), sp(0.2, 0.07), sp(0.06, 0.0), sp(-0.06, 0.0), sp(-0.2, 0.07)], IC.r, "ic-hip", 0.011, 0),
+    c.detail([sp(0.05, 0.174), sp(0.195, 0.174), sp(0.195, 0.074), sp(0.06, 0.008)], IC.d, "ic-hipsh"),
+    ...suitLamp(c, sp(0, 0.75), 0.066, 0.066, "ic", lamp, 1),
+  );
+  for (const k of ["legL", "legR"] as const) {
+    const kn = S[k].knee;
+    out.push(flare(c, kn, S[k].ankle, 0.1, 0.24, 0.1, 0.09, IC.r, `ic-bt${k}`), c.detail(ellipse(kn[0], kn[1], 0.07, 0.078, 16), IC.r, `ic-kn${k}`, 0.011), c.detail(ell(kn[0] + 0.024, kn[1] - 0.012, 0.038, 0.056, 0), IC.d, `ic-kns${k}`), c.detail(ellipse(kn[0] - 0.026, kn[1] + 0.032, 0.018, 0.013, 8), IC.hi, `ic-knh${k}`));
+    out.push(ln(c, [[S[k].ankle[0] - 0.066, S[k].ankle[1] + 0.09], [S[k].ankle[0], S[k].ankle[1] + 0.062], [S[k].ankle[0] + 0.066, S[k].ankle[1] + 0.09]], 0.018, `ic-an${k}`, IC.g));
+  }
+  for (const k of (["armL", "armR"] as const).filter((a) => !c.behind[a])) {
+    const A = S[k];
+    out.push(flare(c, A.el, A.ha, 0.02, 0.92, 0.09, 0.064, IC.r, `ic-ga${k}`), c.detail(seg(along(A.el, A.ha, 0.74), along(A.el, A.ha, 0.9), 0.068, 0.064), IC.g, `ic-gb${k}`, 0.008), ln(c, [[along(A.el, A.ha, 0.12)[0] - 0.05, along(A.el, A.ha, 0.12)[1]], [along(A.el, A.ha, 0.66)[0] - 0.036, along(A.el, A.ha, 0.66)[1]]], 0.012, `ic-gh${k}`, IC.hi));
+  }
+  return out;
+};
+const icHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const nb = -HEAD_FIT.headLift - 0.03;
+  const shut = Math.max(0, Math.min(1, x.hold ?? 1));
+  const out: React.ReactNode[] = shut < 0.98 ? [...drawHeroFront(c, { ...heroFace(OLDTONY_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"), rich: true }).filter(noNeck)] : [c.shape(H([[0, 0], [0.09, 0.02], [0.15, 0.12], [0.166, 0.3], [0.12, 0.46], [0, 0.49], [-0.12, 0.46], [-0.166, 0.3], [-0.15, 0.12], [-0.09, 0.02]]), IC.gd, "ic-skull", { smoothing: 1 })];
+  out.push(c.shape(H([[-0.112, 0.03], [0, -0.035], [0.112, 0.03], [0.14, nb + 0.03], [0.08, nb - 0.02], [0, nb - 0.036], [-0.08, nb - 0.02], [-0.14, nb + 0.03]]), IC.d, "ic-neck", { smoothing: 1 }));
+  // the red helmet round the face
+  const O: Pt[] = [[0, 0.56], [0.11, 0.538], [0.182, 0.462], [0.206, 0.35], [0.206, 0.22], [0.186, 0.1], [0.142, 0.006], [0.08, -0.05], [0, -0.066]];
+  const I: Pt[] = [[0, -0.018], [0.058, -0.006], [0.104, 0.03], [0.136, 0.1], [0.146, 0.2], [0.146, 0.32], [0.12, 0.4], [0.06, 0.424], [0, 0.43]];
+  out.push(c.shape(H([O[0], ...O, ...mirX(O).slice(1), O[0], I[I.length - 1], ...mirX(I), ...I.slice(1), I[I.length - 1]]), IC.r, "ic-helm", { smoothing: 1 }));
+  out.push(
+    c.detail(H([[0.07, 0.548], [0.11, 0.535], [0.18, 0.46], [0.203, 0.35], [0.203, 0.22], [0.183, 0.1], [0.14, 0.01], [0.08, -0.046], [0.12, 0.03], [0.156, 0.11], [0.168, 0.22], [0.168, 0.35], [0.14, 0.45]]), IC.d, "ic-helmsh", 0, 1),
+    c.detail(H([[-0.166, 0.43], [-0.12, 0.5], [-0.05, 0.532], [-0.08, 0.49], [-0.13, 0.42]]), IC.hi, "ic-helmhi", 0, 2),
+  );
+  // the gold faceplate: shut, or folded up over the brow (`hold` slides it)
+  const P: Pt[] = [[0, 0.436], [0.06, 0.43], [0.122, 0.404], [0.15, 0.32], [0.148, 0.2], [0.12, 0.12], [0.106, 0.034], [0.056, -0.012], [0, -0.022]];
+  const sq = (q: Pt[]): Pt[] => q.map(([a, b]) => [a * (1 + 0.1 * (1 - shut)), lerp(0.49 + (b - 0.2) * 0.24, b, shut)] as Pt);
+  out.push(c.shape(H(sq([...P, ...mirX(P).slice(1, -1)])), IC.g, "ic-plate", { smoothing: 1 }));
+  if (shut <= 0.98) out.push(ln(c, H(sq([[-0.12, 0.27], [-0.03, 0.24]])), 0.014, "ic-slL", "#3A2208"), ln(c, H(sq([[0.12, 0.27], [0.03, 0.24]])), 0.014, "ic-slR", "#3A2208"), ln(c, H(sq([[-0.11, 0.38], [-0.06, 0.41], [0.02, 0.415]])), 0.01, "ic-slh", IC.gh));
+  if (shut > 0.98) {
+    out.push(
+      c.detail(H([[0.06, 0.424], [0.12, 0.4], [0.147, 0.32], [0.145, 0.2], [0.117, 0.12], [0.103, 0.038], [0.056, -0.007], [0.076, 0.08], [0.084, 0.18], [0.1, 0.24], [0.1, 0.34]]), IC.gd, "ic-platesh", 0, 1),
+      c.detail(H([[-0.116, 0.39], [-0.07, 0.416], [-0.02, 0.42], [-0.07, 0.376], [-0.108, 0.33]]), IC.gh, "ic-platehi", 0, 2),
+      ln(c, H([[-0.05, 0.088], [0, 0.08], [0.05, 0.088]]), 0.011, "ic-mouth", "#5A3410"),
+      ...[-1, 1].map((s) => ln(c, H([[s * 0.116, 0.21], [s * 0.09, 0.15], [s * 0.084, 0.06]]), 0.009, `ic-ps${s}`, "#7A4C14")),
+    );
+    for (const s of [-1, 1]) {
+      const E: Pt[] = [[0.03, 0.236], [0.03, 0.262], [0.126, 0.288], [0.13, 0.256], [0.1, 0.236]];
+      const q = s > 0 ? E : mirX(E);
+      out.push(c.detail(H(q), LAMPS.off ? "#000000" : "#D8F6FF", `ic-ey${s}`, 0.012, 0));
+      const at = H([[s * 0.08, 0.258]])[0];
+      if (!LAMPS.off) out.push(<Flare key={`ic-ef${s}`} at={[at[0], at[1], 0.5]} size={0.26} color="#A8ECFF" power={1.2} k={0.36} />);
+    }
+  }
+  for (const s of [-1, 1]) {
+    const p = H([[s * 0.2, 0.27]])[0];
+    out.push(c.detail(ellipse(p[0], p[1], 0.04, 0.054, 16), s < 0 ? IC.r : IC.d, `ic-ear${s}`, 0.011), c.detail(ellipse(p[0], p[1], 0.02, 0.03, 12), IC.gd, `ic-ear2${s}`));
+  }
+  return out;
+};
+const PEPPER_FACE: HeroFace = { skin: "#F6CDB2", iris: "#4E9A7A", brow: "#A8481E", hair: "mane", hairColor: "#DE6A2A", hairLite: "#FFB070", hairDark: "#9A3A14", jaw: 0.1, curl: false };
+const IRON_CAST: Pick<Record<HeroWho, Def>, "sim" | "daredevil" | "pepper" | "ironclassic"> = {
+  sim: {
+    h: 1.03,
+    arms: [14, 14],
+    stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: SM.w, arm: SM.w, fore: SM.w, hand: SM.w, leg: SM.w, shin: SM.w, foot: SM.w, skin: TONY_FACE.skin, hair: TONY_FACE.skin, hairStyle: "bald", build: 1.08, shade: "#6E769E", rich: true, fine: true, ...HEAD_FIT },
+    gc: SM.blue,
+    mood: "smirk",
+    over: (c, x) => (isSide(c) ? [] : [...simSuit(c, x), ...simShoulders(c, x)]),
+    top: (c, x) => (isSide(c) ? [] : simHead(c, x)),
+  },
+  daredevil: {
+    h: 1.0,
+    arms: [13, 13],
+    stance: { legR: [9, 2], legL: [-9, -2], toeR: 0.45, toeL: -0.45 },
+    grip: ["fingR"],
+    look: { kind: "civ", torso: DD.r, arm: DD.r, fore: DD.d, hand: DD.d, leg: DD.r, shin: DD.d, foot: DD.d, skin: MATT_FACE.skin, hair: MATT_FACE.skin, hairStyle: "bald", build: 1.02, shade: DD.dp, rich: true, fine: true, ...HEAD_FIT },
+    gc: "#F2483A",
+    over: (c) => (isSide(c) ? [] : ddSuit(c)),
+    top: (c, x) => {
+      if (isSide(c)) return [];
+      const out = ddHead(c, x);
+      if (x.item) {
+        // his stick, held in the middle; `hold` turns it off the forearm (degrees)
+        const A = c.S.armR;
+        const d = handDir(A);
+        const a = ((x.hold ?? 70) * Math.PI) / 180;
+        const u: Pt = [d[0] * Math.cos(a) - d[1] * Math.sin(a), d[0] * Math.sin(a) + d[1] * Math.cos(a)];
+        const p: Pt = [A.ha[0] + d[0] * 0.08, A.ha[1] + d[1] * 0.08];
+        const q = (t: number): Pt => [p[0] + u[0] * t, p[1] + u[1] * t];
+        out.push(c.shape(seg(q(-0.34), q(0.34), 0.021), "#D8DCE8", "dd-stick"), c.detail(seg(q(-0.34), q(0.34), 0.006).map(([m, n]) => [m + 0.009, n - 0.006] as Pt), "#8A90A8", "dd-sticksh"), c.detail(seg(q(-0.1), q(0.1), 0.023), DD.d, "dd-stickg", 0.006), ...[-0.33, 0.33].map((t, i) => c.detail(seg(q(t - 0.02), q(t + 0.02), 0.025), "#5A5F70", `dd-stickc${i}`, 0.006)), ...gripFist(c, p, u, DD.d, "dd-g"));
+      }
+      return out;
+    },
+  },
+  ironclassic: {
+    h: 1.02,
+    arms: [14, 14],
+    stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: IC.r, arm: IC.g, fore: IC.r, hand: IC.r, leg: IC.g, shin: IC.r, foot: IC.r, skin: OLDTONY_FACE.skin, hair: OLDTONY_FACE.skin, hairStyle: "bald", build: 1.1, shade: "#4A0814", rich: true, fine: true, ...HEAD_FIT },
+    gc: "#C8F2FF",
+    over: (c) => (isSide(c) ? [] : [...icSuit(c), ...(["armL", "armR"] as const).filter((a) => !c.behind[a]).flatMap((k) => {
+      const A = c.S[k];
+      return [c.shape(ellipse(A.sh[0], A.sh[1] + 0.012, 0.138, 0.114, 20), IC.r, `ic-pd${k}`), c.detail(ell(A.sh[0] + 0.044, A.sh[1] - 0.024, 0.082, 0.074, 0, 18), IC.d, `ic-pds${k}`), c.detail(ell(A.sh[0] + 0.012, A.sh[1] + 0.004, 0.076, 0.066, 0, 18), IC.r, `ic-pdm${k}`), ln(c, [[A.sh[0] - 0.1, A.sh[1] + 0.04], [A.sh[0] - 0.05, A.sh[1] + 0.094], [A.sh[0] + 0.03, A.sh[1] + 0.102]], 0.016, `ic-pdh${k}`, IC.hi)];
+    })]),
+    top: (c, x) => (isSide(c) ? [] : icHead(c, x)),
+  },
+  // Pepper Potts: copper hair to the shoulders, a dark green suit jacket over a cream blouse.
+  pepper: {
+    ...civ(PEPPER_FACE, { jk: "#24584E", shirt: "#F4E8D4", legs: "#1E2A32", shoes: "#14161C", h: 0.93, build: 0.76 }),
+    under: (c, x) => maneBack(c, PEPPER_FACE.hairColor, PEPPER_FACE.hairDark!, x.L.sway, x.wind, x.f),
+    top: (c, x) => (isSide(c) ? [] : ladyFace(c, x, { ...PEPPER_FACE, rich: true }, "#C8485A", "#F2D27A").filter((n) => !/h-cheekup|h-bag/.test(String((n as React.ReactElement)?.key)) && (!/h-frown/.test(String((n as React.ReactElement)?.key)) || x.mood === "angry"))),
+  },
+};
+
 const DEFS: Record<HeroWho, Def> = {
   ...NEW_CAST,
   ...MOUNTAIN_CAST,
+  ...IRON_CAST,
   // Doctor Doom: iron mask and armour, green hooded cloak and tunic.
   doom: {
     look: { kind: "civ", torso: "#2FA24A", arm: IRON, fore: IRON, hand: "#7E869C", leg: IRON, shin: "#8D94AE", foot: IRON_D, skin: IRON, hair: IRON, hairStyle: "bald", build: 1.04 },
