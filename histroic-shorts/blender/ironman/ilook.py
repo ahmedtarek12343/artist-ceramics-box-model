@@ -1,5 +1,5 @@
 # A look still of the Iron Man street, with a card standing on it (run from histroic-shorts/):
-#   blender -b --factory-startup -P blender/ironman/ilook.py -- <noon | gold | night> <out.png> [take folder or "-"] [scale % 50] [samples 16] [view]
+#   blender -b --factory-startup -P blender/ironman/ilook.py -- <noon | gold | night | hotel | field | works> <out.png> [take folder or "-"] [scale % 50] [samples 16] [view]
 # view: nothing = the set's own camera; "wide", "right", "left", "down". CYCLES=1: on the processor, for a check of the set while the
 # graphics card is busy with a render (cards need EEVEE).
 import os
@@ -9,13 +9,18 @@ import bpy
 from mathutils import Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [HERE, os.path.join(HERE, "..", "cards"), os.path.join(HERE, "..", "lib")]
+os.environ.setdefault("SHOTS", "ishots")
+ARGV, sys.argv = sys.argv, ["film.py", "--", "roofA", "out"]  # (iplaces borrows film.py's keys)
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "spider"), os.path.join(HERE, "..", "cards"), os.path.join(HERE, "..", "lib")]
 import iset
 import cards
 import icards
 import kit
 import world
 
+import film  # noqa: F401
+
+sys.argv = ARGV
 A = sys.argv[sys.argv.index("--") + 1:]
 TIME, OUT = A[0], os.path.abspath(A[1])
 TAKE = A[2] if len(A) > 2 and A[2] != "-" else None
@@ -24,7 +29,10 @@ VIEW = A[5] if len(A) > 5 else ""
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = kit.S["sc"] = bpy.context.scene
-T = iset.street(TIME)
+import iplaces
+T = iplaces.S.SETS[TIME]()
+if os.environ.get("FRAME"):  # (what the set does on that frame of the film)
+    sc.frame_set(int(os.environ["FRAME"]))
 world.eevee(SPP, SCALE)
 if os.environ.get("CYCLES"):
     sc.render.engine = "CYCLES"

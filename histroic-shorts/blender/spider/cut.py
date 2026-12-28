@@ -21,6 +21,7 @@ sys.argv = ARGV
 from film import cards, keys, kit, mats, sets, world
 sys.path.insert(0, os.path.join(HERE, "..", "mountain"))
 sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
+sys.path.insert(0, os.path.join(HERE, "..", "ironman"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots, and the module its sets are in)
 if hasattr(SL, "SETMOD"):
     importlib.import_module(SL.SETMOD)
@@ -43,7 +44,8 @@ def put_card(s, c, Tset):
         return None
     x, y, z, fa = SL.card_pose(s, c)
     at = Vector((x, y, z + 0.02))
-    o = cards.card(d, at, at + Vector((math.cos(fa), math.sin(fa), 0)), frame0=s["a"], own=Tset.get("own", "#2A3350"), name=c["id"])
+    to, kw = at + Vector((math.cos(fa), math.sin(fa), 0)), dict(frame0=s["a"], own=Tset.get("own", "#2A3350"), name=c["id"])
+    o = SL.put(c, s, d, at, to, **kw) if hasattr(SL, "put") else cards.card(d, at, to, **kw)  # (a film may have its own surface for a card)
     if not c.get("plain"):
         R = dict(Tset.get("rim", {}))
         if "light" in R:
@@ -384,7 +386,7 @@ def main():
             clash(s, cs, crate)
         ob = bpy.data.objects
         if "keys" in Tset:  # (a set that brings its own lamps for whoever the shot is about, and its own dust)
-            for a_ in [] if min(s["fh"]) > 10 else Tset["dim" if s.get("dim") else "keys"]:  # (none in a picture this wide: it would light the hill behind him)
+            for a_ in [] if min(SL.two(s["fh"])) > 10 else Tset["dim" if s.get("dim") else "keys"]:  # (none in a picture this wide: it would light the hill behind him)
                 for q in [s] + [z for z in SL.SHOTS if z["n"] == s.get("lit_as")]:  # (a long take that ends where another begins has that one's lamps as well: no jump in the light on the cut)
                     key_light(q, *a_, made=made)
             if Tset.get("rain"):

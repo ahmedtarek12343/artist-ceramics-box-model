@@ -489,6 +489,9 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
       return [r[0], r[1] / B.spine];
     };
     const mid: Pt = [(A.el[0] + A.ha[0]) / 2, (A.el[1] + A.ha[1]) / 2];
+    // (a hand that has gone right past the body to its other side: the arm went across it, so it is in front, never hidden behind the belly)
+    const [hx, ht] = loc(A.ha);
+    if (hx * loc(A.sh)[0] < -0.03 && ht > -0.12 && ht < 1.8) return true;
     return [A.ha, A.tip, mid].some((q) => {
       const [x, t] = loc(q);
       return Math.abs(x) < 0.2 * b && t > -0.12 && t < 1.8;

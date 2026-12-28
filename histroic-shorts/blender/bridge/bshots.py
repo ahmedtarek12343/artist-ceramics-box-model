@@ -182,6 +182,16 @@ SHOTS = [
     dict(n="e1", a=b.end + 6, b=N, cards=[S_(), T_()], pivot=(6.72, 0.55), turn=30 / 19, look=(8.45, 0.75, 1.0), look1=(6.72, 0.55, 0.62), fh=(3.9, 4.5), lens=20, az=(4, 34), el=(18, 33), roll=(4, -6), ease="io", shake=[(b.think if hasattr(b, "think") else N - 24, 0.012)], burst=[(N - 24, (HB, -0.6, 0.05), "gravel")]),
 ]
 
+THUMBS = bool(os.environ.get("THUMBS"))
+if THUMBS:  # the thumbnail's own pictures, sharp: THUMBS=1, then spider_cut_takes.py --still --w 1080 and cut.py --still (scripts/thor_thumbs.py)
+    SHOTS = [
+        # the first frame again, nearer: him on his back, the hammer on him, Thor over him
+        dict(n="tA", a=0, b=13, cards=[S_(), T_()], look=(6.66, 0.52, 0.66), fh=3.25, lens=20, az=30, el=31, roll=-6),
+        dict(n="tB", a=2, b=15, cards=[S_(), T_()], look=(6.55, 0.40, 0.86), fh=2.95, lens=18, az=48, el=30, roll=-7),
+        # his face and the hammer
+        dict(n="tC", a=b.ham + 14, b=b.ham + 27, cards=[S_()], look=(6.20, 0.02, 0.20), fh=1.32, lens=26, az=66, el=45, roll=5),
+    ]
+
 
 # ------------------------------------------------------------------ the cards' places, turned with the camera; and the window of a card that lies down
 def inside(fn, s):
@@ -254,9 +264,9 @@ def window(s, c, margin=0.07):
     return None if x1 - x0 < 0.05 or y1 - y0 < 0.05 else ((x0, y0, x1, y1), wide)
 
 
-for s, n in zip(SHOTS, SHOTS[1:]):
+for s, n in zip(SHOTS, [] if THUMBS else SHOTS[1:]):
     assert s["b"] == n["a"], ("a gap between shots", s["n"], s["b"], n["n"], n["a"])
-assert SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == N
+assert THUMBS or SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == N
 for s in SHOTS:
     assert 10 <= s["b"] - s["a"] <= 85, ("too short or too long", s["n"], s["b"] - s["a"])
 

@@ -50,10 +50,11 @@ LUPE = walk_(4.02, 6.45)
 LAMP = road(-3.05, 4.7)  # the white man under the street lamp
 ROW = dict(cap=(-0.68, 0.0, 0.0), thor=(0.02, -0.18, 0.0), dd=(0.72, 0.02, 0.0))
 OPTOUT = (3.3, -0.4, 0.0)
+FINGER = (2.90, 1.60)  # x and z of the finger he holds up into the gold (the card is mirrored: the gold comes from the left)
 EDGE = (0.0, 2.45, 0.0)  # at the parapet of the hotel's roof
 DUEL = (0.0, 0.0, 0.0)
 NICE = (0.72, 0.62, 0.12)  # the old suit in its cradle
-PEP = (-0.72, 0.05, 0.0)
+PEP = (-2.75, 0.05, 0.0)  # at her console, well left of the cradle
 
 
 def lands(f):  # Tony comes down behind the man (his boots hold him a hair off the road until he lets them)
@@ -85,7 +86,7 @@ FIGHT = 0.7
 G = 0.55  # how much armour shines (icards.py); cloth and skin 0.1
 
 everyone = lambda take, who=CROWD: [card(take, k, road(*v), gloss=0.1) for k, v in CROWD.items() if k in who]
-OUTSIDE = dict(base=180)  # (the camera stands in the road and looks at the pavement)
+OUTSIDE = dict(base=180, z=GRAN[2])  # (the camera stands in the road and looks at the pavement)
 
 SHOTS = [
     # ---- the hook: the thumb goes down, the man gets a new face, Tony comes down behind him, the whole hill pops
@@ -108,7 +109,7 @@ SHOTS = [
     dict(n="f2", set="field", a=c["heroes"], b=c["optout"], cards=[card("field", k, v, gloss=0.3) for k, v in ROW.items()], pivot=(0, 0), look=(0.02, 0, 1.32), look1=(0.02, 0, 1.40), fh=(4.3, 3.3), lens=16, az=(15, 4), el=(-12, -9), roll=(8, 1), shake=[(b.evil, 0.014)], burst=[(b.evil, (0.0, -0.6, 0.05), "ash")]),
     dict(n="f3", set="field", a=c["optout"], b=c["fixed"] - 3, cards=[card("field", k, v, gloss=0.3) for k, v in ROW.items()], pivot=(0, 0), look=(-0.30, 0, 1.42), path=[(c["optout"], (-0.55, 0, 1.45)), (c["fixed"] - 4, (0.45, 0, 1.45))], fh=(2.7, 2.35), lens=20, az=(-17, 6), el=(-5, -3), roll=(-6, 3), ease="io", burst=[(b.soft, (-0.7, -0.5, 0.05), "gold"), (b.soft + 6, (0.6, -0.5, 0.05), "gold")]),
     dict(n="f4", set="field", a=c["fixed"] - 3, b=c["opted"] - 4, cards=[card("field", "thor", ROW["thor"], gloss=0.3), card("field", "dd", ROW["dd"], gloss=0.3)], pivot=(0, 0), look=(0.14, -0.1, 1.50), look1=(0.10, -0.1, 1.52), fh=(1.95, 1.55), lens=24, az=(11, 3), el=(5, 0), roll=(5, 0)),
-    dict(n="f5", set="field", a=c["opted"] - 4, b=c["app"], cards=[card("field", "tony", OPTOUT, gloss=G)], look=(3.36, -0.4, 1.36), look1=(3.36, -0.4, 1.44), fh=(2.9, 1.75), lens=20, az=(-14, -3), el=(-8, -4), roll=(7, 0), burst=[(b.split, (3.7, -0.9, 1.5), "gold")]),
+    dict(n="f5", set="field", a=c["opted"] - 4, b=c["app"], cards=[card("field", "tony", OPTOUT, gloss=G)], look=(3.22, -0.4, 1.36), look1=(3.22, -0.4, 1.44), fh=(2.9, 1.75), lens=20, az=(-14, -3), el=(-8, -4), roll=(7, 0), burst=[(b.split, (2.88, -0.5, 1.60), "gold")]),
     # ---- the app
     dict(n="r1", set="hotel", a=c["app"], b=c["san"] - 6, cards=[card("roof", "tony", EDGE, gloss=G)], look=(0.16, 2.45, 1.44), look1=(0.22, 2.45, 1.32), fh=(1.95, 1.65), lens=22, az=(-15, -4), el=(1, 8), roll=(6, -1), ease="io"),
     dict(n="r2", set="hotel", a=c["san"] - 6, b=c["abs"], cards=[], path=lambda f: (2.0, 58.0 + 0.9 * (f - c["san"]), -9.0 - 0.10 * (f - c["san"])), look=(0, 60, -10), fh=(74, 58), lens=20, az=(-13, 6), el=(20, 13), roll=(-7, 2), ease="io", fstop=16),
@@ -125,9 +126,9 @@ SHOTS = [
     dict(n="d6", set="hotel", a=c["trialw"] - 3, b=c["too"] - 1, cards=[card("roof", "duel", DUEL, gloss=0.35)], look=(0, 0, 1.34), look1=(-0.04, 0, 1.36), fh=(2.9, 2.6), lens=20, az=(10, 5), el=(-5, -3), roll=(5, 0)),
     dict(n="p4", set="gold", a=c["too"] - 1, b=c["pepper"] + 3, cards=[gold("gran2", GRAN, gloss=0.1)], **OUTSIDE, look=(4.15, 5.35, 0.84), look1=(4.15, 5.35, 0.90), fh=(2.1, 1.75), lens=20, az=(-10, -4), el=(-7, -5), roll=(7, 2), shake=[(b.belly, 0.016)], burst=[(b.belly, (3.95, 5.35, 0.55), "puff")]),
     # ---- Pepper and the nice one
-    dict(n="l1", set="works", a=c["pepper"] + 3, b=b.eyes - 6, cards=[card("works", "pepper", PEP, gloss=0.1)], look=(-0.50, 0, 1.20), look1=(-0.45, 0, 1.24), fh=(2.9, 2.15), lens=18, az=(17, -4), el=(-8, -4), roll=(-7, 2), ease="io", shake=[(b.lever + 5, 0.016)], burst=[(b.lever + 5, (0.0, -0.12, 0.95), "spark")]),
+    dict(n="l1", set="works", a=c["pepper"] + 3, b=b.eyes - 6, cards=[card("works", "pepper", PEP, gloss=0.1)], look=(-2.53, 0, 1.20), look1=(-2.48, 0, 1.24), fh=(2.9, 2.15), lens=18, az=(17, -4), el=(-8, -4), roll=(-7, 2), ease="io", shake=[(b.lever + 5, 0.016)], burst=[(b.lever + 5, (-2.03, -0.12, 0.95), "spark")]),
     dict(n="l2", set="works", a=b.eyes - 6, b=c["nicet"] + 6, cards=[card("works", "nice", NICE, gloss=G)], lamps="nice", look=(0.72, 0.62, 1.36), look1=(0.72, 0.62, 1.60), fh=(2.5, 1.62), lens=20, az=(-13, -3), el=(-9, -4), roll=(6, 0), shake=[(b.eyes, 0.008)]),
-    dict(n="l3", set="works", a=c["nicet"] + 6, b=c["usb"], cards=[card("works", "pepper", PEP, gloss=0.1)], look=(-0.70, 0.05, 1.48), look1=(-0.70, 0.05, 1.50), fh=(1.35, 1.0), lens=28, az=(12, 4), el=(-3, -1), roll=(-5, 0)),
+    dict(n="l3", set="works", a=c["nicet"] + 6, b=c["usb"], cards=[card("works", "pepper", PEP, gloss=0.1)], look=(-2.73, 0.05, 1.48), look1=(-2.73, 0.05, 1.50), fh=(1.35, 1.0), lens=28, az=(12, 4), el=(-3, -1), roll=(-5, 0)),
     dict(n="l4", set="works", a=c["usb"], b=c["deletes"] + 10, cards=[card("works", "chrome", comes, gloss=G), card("works", "nice", NICE, gloss=G)], pivot=(0.2, 0.55), look=(0.10, 0.55, 1.36), look1=(0.20, 0.55, 1.44), fh=(3.1, 2.35), lens=20, az=(-15, -5), el=(-5, -3), roll=(5, 0)),
     dict(n="l5", set="works", a=c["deletes"] + 10, b=c["usbw"] - 4, cards=[card("works", "chrome", comes, gloss=G), card("works", "nice", NICE, gloss=G)], pivot=(0.2, 0.55), look=(-0.18, 0.55, 1.60), look1=(-0.20, 0.55, 1.62), fh=(1.45, 1.10), lens=28, az=(8, 2), el=(-3, -1), roll=(-6, -1)),
     dict(n="l6", set="works", a=c["usbw"] - 4, b=c["stick"] - 2, cards=[card("works", "usb", (0.5, 0.3, 1.0), gloss=G)], look=(0.5, 0.3, 1.42), look1=(0.5, 0.3, 1.43), fh=(0.92, 0.72), lens=30, az=(-9, 2), el=(5, 2), roll=(-6, 1), shake=[(b.plug, 0.012)], burst=[(b.plug, (0.52, 0.22, 1.42), "spark")]),

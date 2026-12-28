@@ -464,7 +464,7 @@ const optout = (F: number): Part => {
     [t - 9, H(w, { turn: -8, headTurn: -14, head: 8, lean: -3, fingR: HOLD, fingL: OPEN }, [0.2, -0.66], nails)], [t - 2, H(w, { turn: -8, headTurn: -16, head: 9, lean: -4, fingR: POINT, fingL: OPEN }, [0.36, 0.5], nails), "back"],
     [t + 13, H(w, { turn: -8, headTurn: -16, head: 11, lean: -4, fingR: POINT, fingL: OPEN }, [0.37, 0.47], [-0.36, -0.22])], [t + 22, H(w, { turn: -4, headTurn: 2, head: -3, lean: -3, fingR: POINT, fingL: OPEN }, [0.35, 0.48], [-0.34, -0.34])],
   ]);
-  return { id: "tony", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 6, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [-0.9, -1.4], brow: 0.2 }], [t + 3, { mood: "neutral", expr: "ooh", gaze: [-0.9, -1.3], brow: 0.5 }], [t + 12, { mood: "smirk", gaze: [-0.9, -1.3], brow: 0.8 }], [t + 19, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.6 }]])} hold={0} glow={0.5} /> };
+  return { id: "tony", el: <Actor who={w} F={F} x={0} face={-1} pose={live(pose, F, 6, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [-0.9, -1.4], brow: 0.2 }], [t + 3, { mood: "neutral", expr: "ooh", gaze: [-0.9, -1.3], brow: 0.5 }], [t + 12, { mood: "smirk", gaze: [-0.9, -1.3], brow: 0.8 }], [t + 19, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.6 }]])} hold={0} glow={0.5} /> };
 };
 
 // ------------------------------------------------------------------ the hotel's roof

@@ -355,6 +355,34 @@ def tree(g, x, y, h, rng, z=None):
             v.co = c + v.co * (1 + 0.30 * noise.noise(v.co * 5 + c * 3) + 0.16 * noise.noise(v.co * 13 + c)) * 1.0
 
 
+def bridge(air, BY=330.0, towers=(-30.0, 104.0), water=WATER):
+    """The red bridge: legs that step in as they rise, a truss under the deck, two cables and their hangers."""
+    b = bmesh.new()
+    DK, TP = water + 24, water + 86
+    for tx in towers:
+        for s in (-1, 1):
+            for z0, z1, w_ in ((water, DK, 6.4), (DK, DK + 24, 5.4), (DK + 24, DK + 45, 4.6), (DK + 45, TP, 3.8)):  # its legs step in as they rise
+                bx(b, (tx, BY + s * 8, (z0 + z1) / 2), (w_ * 1.15, w_, z1 - z0))
+        for z in (DK + 16, DK + 34, DK + 50, TP - 1.5):
+            bx(b, (tx, BY, z), (4.0, 16, 4.6))
+        for s in (-1, 1):
+            bx(b, (tx - 4.2, BY + s * 8, TP + 0.8), (2, 5, 1.6))
+    bx(b, (10, BY, DK), (900, 11, 3.0))
+    for i in range(170):  # the stiffening truss under the deck
+        bx(b, (-440 + 5.3 * i, BY - 5.6, DK - 2.4), (0.9, 0.9, 4.6), (0, 0.5 * (-1) ** i, 0))
+    bx(b, (10, BY - 5.6, DK - 4.8), (900, 1.0, 1.0))
+    span = towers[1] - towers[0]
+    cab = lambda x: DK + 5 + (TP - DK - 5) * (((x - sum(towers) / 2) / (span / 2)) ** 2 if towers[0] <= x <= towers[1] else max(0.0, 1 - (min(abs(x - towers[0]), abs(x - towers[1])) / 118)) ** 1.35)
+    for s in (-1, 1):
+        xs = np.linspace(towers[0] - 118, towers[1] + 118, 92)
+        for x0, x1 in zip(xs, xs[1:]):
+            tube(b, (x0, BY + s * 6, cab(x0)), (x1, BY + s * 6, cab(x1)), 0.75, 6)
+    for x in np.arange(towers[0] - 112, towers[1] + 112, 7.0):
+        if min(abs(x - v) for v in towers) > 4:
+            tube(b, (x, BY - 6, DK), (x, BY - 6, cab(x)), 0.36, 5)
+    W.obj("bridge", b, dress.fade(dress.worn("i-bridge", "#E23A1C", "#F0703A", 0.6, scuff=0.15, scale=0.3), air, 1500, 0.5)).visible_shadow = False
+
+
 def street(time="noon"):
     t = TIMES[time]
     sc = bpy.context.scene
@@ -486,10 +514,16 @@ def street(time="noon"):
         bx(g["wood"], (x, y + 8, WATER + 1.2), (5, 20, 0.4))
 
     fr = Matrix.Translation((0.17, -0.92, 0.02)) @ Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(7), 4, "X")
-    bx(g["phone"], (0, 0, 0.02), (0.30, 0.60, 0.035), M=fr)
-    bx(g["screen"], (0, 0, 0.040), (0.27, 0.55, 0.006), M=fr)
-    ball(g["face"], (0, 0.09, 0.044), 0.075, M=fr, sq=(1, 1.25, 0.04))
-    bx(g["btn"], (0, -0.16, 0.045), (0.19, 0.075, 0.006), M=fr)
+    ph = S.Groups()  # (the phone in the road, a thing of its own: in the evening it rings, and hops)
+    bx(ph["phone"], (0, 0, 0.02), (0.30, 0.60, 0.035))
+    bx(ph["screen"], (0, 0, 0.040), (0.27, 0.55, 0.006))
+    if time == "gold":
+        bx(ph["btn"], (0, -0.185, 0.045), (0.21, 0.085, 0.006))
+        for k in (-1, 1):
+            bx(ph["face"], (0, 0.235 * k + 0.012, 0.045), (0.21, 0.006, 0.004))
+    else:
+        ball(ph["face"], (0, 0.09, 0.044), 0.075, sq=(1, 1.25, 0.04))
+        bx(ph["btn"], (0, -0.16, 0.045), (0.19, 0.075, 0.006))
     for x, y, a in ((-0.92, -0.30, 24), (1.75, -0.15, -50), (-1.75, -0.35, 80), (2.55, 0.5, 15), (-0.5, 1.1, 130)):
         f_ = Matrix.Translation((x, y, 0.012)) @ Matrix.Rotation(math.radians(a), 4, "Z")
         rows = [[g["blind"].verts.new(f_ @ Vector((u, v, 0.012 + 0.05 * max(0, u * 4) ** 2 + 0.03 * max(0, -v * 4 - 0.5)))) for u in (-0.17, -0.05, 0.07, 0.17)] for v in (-0.23, -0.08, 0.08, 0.23)]
@@ -507,16 +541,26 @@ def street(time="noon"):
         x, y = rng.uniform(-3.4, 3.4), rng.uniform(-3.2, 2.6)
         bx(g["leaf2" if i % 3 else "mustard"], (x, y, 0.02), (0.07, 0.045, 0.004), (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 6)))
 
-    bev = dict(phone=0.012, screen=0.0, face=0.0, btn=0.0, trim=0.012, stone=0.02, pane=0.0, lit=0.0, blind=0.0, paint=0.0, steel=0.0, slot=0.0, leaf=0.0, leaf2=0.0, beam=0.0, tail=0.0, globe=0.0, bark=0.0, gold=0.006, chrome=0.004, **{"cream-cloth": 0.0, "coral-cloth": 0.0})
+    bev = dict(trim=0.012, stone=0.02, pane=0.0, lit=0.0, blind=0.0, paint=0.0, steel=0.0, slot=0.0, leaf=0.0, leaf2=0.0, beam=0.0, tail=0.0, globe=0.0, bark=0.0, gold=0.006, chrome=0.004, **{"cream-cloth": 0.0, "coral-cloth": 0.0})
     for k in ("c_green", "c_yel", "c_red"):
         bev[k] = 0.03
     out = g.flush("st", M, bevel=bev, no_shadow=("lit", "globe", "beam", "tail", "paint"))
     for k in ("leaf", "leaf2", "tyre", "globe"):
         if k in out:
             out[k].data.shade_smooth()
-    for body, size, v, k in (("FREE", 0.085, -0.19, "phone"), ("a new you", 0.05, 0.215, "face")):
+    hop = bpy.data.objects.new("phone", None)
+    bpy.context.scene.collection.objects.link(hop)
+    hop.matrix_world = fr
+    bill = [("$99.99", 0.088, 0.02, "face"), ("A DAY", 0.052, -0.075, "face"), ("your new face", 0.030, 0.135, "face"), ("PAY", 0.052, -0.203, "phone")]
+    things = list(ph.flush("ph", M, bevel=dict(phone=0.012), no_shadow=("screen", "face", "btn")).values())
+    for body, size, v, k in bill if time == "gold" else (("FREE", 0.085, -0.19, "phone"), ("a new you", 0.05, 0.215, "face")):
         w_ = kit.text((0, 0, 0), body, M[k], size, rot=(0, 0, 0), font_path="C:/Windows/Fonts/arialbd.ttf", extrude=0.002)
-        w_.matrix_world = fr @ Matrix.Translation((0, v, 0.0485))
+        w_.location, w_.rotation_euler = (0, v, 0.0485), (0, 0, 0)
+        things.append(w_)
+    for o in things:
+        o.parent = hop
+        if o.type == "MESH":
+            o["moves"] = 1
     sign = kit.text((0, 0, 0), "COFFEE", M["cream"], 0.42, rot=(math.pi / 2, 0, -math.pi / 2), font_path="C:/Windows/Fonts/georgiab.ttf", extrude=0.02)
     sign.location = (FX - 0.24, 6.3, gz(6.3) + 3.3)
 
@@ -560,31 +604,7 @@ def street(time="noon"):
     bm = bmesh.new()
     bx(bm, (0, 2080, WATER - 0.5), (7000, 4000, 1.0))
     W.obj("bay", bm, dress.fade(m, t["air"], 1500, 0.9))
-    b = bmesh.new()
-    BY, DK, TP = 330.0, WATER + 24, WATER + 86
-    towers = (-30.0, 104.0)
-    for tx in towers:
-        for s in (-1, 1):
-            for z0, z1, w_ in ((WATER, DK, 6.4), (DK, DK + 24, 5.4), (DK + 24, DK + 45, 4.6), (DK + 45, TP, 3.8)):  # its legs step in as they rise
-                bx(b, (tx, BY + s * 8, (z0 + z1) / 2), (w_ * 1.15, w_, z1 - z0))
-        for z in (DK + 16, DK + 34, DK + 50, TP - 1.5):
-            bx(b, (tx, BY, z), (4.0, 16, 4.6))
-        for s in (-1, 1):
-            bx(b, (tx - 4.2, BY + s * 8, TP + 0.8), (2, 5, 1.6))
-    bx(b, (10, BY, DK), (900, 11, 3.0))
-    for i in range(170):  # the stiffening truss under the deck
-        bx(b, (-440 + 5.3 * i, BY - 5.6, DK - 2.4), (0.9, 0.9, 4.6), (0, 0.5 * (-1) ** i, 0))
-    bx(b, (10, BY - 5.6, DK - 4.8), (900, 1.0, 1.0))
-    span = towers[1] - towers[0]
-    cab = lambda x: DK + 5 + (TP - DK - 5) * (((x - sum(towers) / 2) / (span / 2)) ** 2 if towers[0] <= x <= towers[1] else max(0.0, 1 - (min(abs(x - towers[0]), abs(x - towers[1])) / 118)) ** 1.35)
-    for s in (-1, 1):
-        xs = np.linspace(towers[0] - 118, towers[1] + 118, 92)
-        for x0, x1 in zip(xs, xs[1:]):
-            tube(b, (x0, BY + s * 6, cab(x0)), (x1, BY + s * 6, cab(x1)), 0.75, 6)
-    for x in np.arange(towers[0] - 112, towers[1] + 112, 7.0):
-        if min(abs(x - v) for v in towers) > 4:
-            tube(b, (x, BY - 6, DK), (x, BY - 6, cab(x)), 0.36, 5)
-    W.obj("bridge", b, dress.fade(dress.worn("i-bridge", "#E23A1C", "#F0703A", 0.6, scuff=0.15, scale=0.3), t["air"], 1500, 0.5)).visible_shadow = False
+    bridge(t["air"])
     far = dress.fade(P("i-far", "#8E9A4A", 0.95, noise=0.45, bump=0.0, scale=0.04), t["air"], 1100, 0.8)
     for x0, x1, y, h, sd in ((-560, 240, 520, 92, 4), (20, 760, 600, 120, 9), (-1000, 1000, 900, 190, 15)):
         hills(f"far{sd}", x0, x1, y, h, sd, far)
