@@ -11,6 +11,7 @@ import hal_comp as K
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "mountain"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "bridge"))
+sys.path.insert(0, os.path.join(K.ROOT, "blender", "ironman"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 FILM = getattr(SL, "FILM", "spidervariants")
 
@@ -31,7 +32,15 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     war=((0.004, -0.012, 0.040), (0.040, 0.006, -0.020)),
     range=((0.004, -0.012, 0.040), (0.036, 0.004, -0.014)),
     bridge=((-0.014, 0.004, 0.022), (0.034, 0.010, -0.020)),  # (Thor and the Sentry)
+    # Superior Iron Man: a hard clean noon, a gold evening, a blue night with warm lamps, the red field, the plum roof, the green workshop
+    noon=((-0.012, 0.000, 0.026), (0.022, 0.012, -0.014)),
+    gold=((0.000, -0.012, 0.034), (0.036, 0.010, -0.024)),
+    night=((-0.012, -0.004, 0.036), (0.034, 0.014, -0.024)),
+    field=((0.008, -0.012, 0.030), (0.036, 0.010, -0.022)),
+    hotel=((0.002, -0.012, 0.036), (0.032, 0.006, -0.014)),
+    works=((-0.014, 0.008, 0.012), (0.034, 0.016, -0.024)),
 )
+VIG = dict(noon=0.35, gold=0.7)  # (how much of the dark corners a set gets: by day hardly any)
 _V = {}
 LIFT = np.zeros(len(SET), np.float32)  # a shot filmed with the lamps out: opened up here, or the drawing sinks into the black on a phone
 for _s in SL.SHOTS:
@@ -56,7 +65,7 @@ def grade(img, f):
         r = np.hypot((x / img.width - 0.5) * 1.5, (y / img.height - 0.46) * 2) / 1.25
         _V[img.size] = (1 - 0.42 * np.clip(r, 0, 1.2) ** 2.4)[..., None]
     n = np.random.default_rng(f).standard_normal((img.height, img.width, 1)).astype(np.float32)
-    a = a * _V[img.size] + n * 0.013 * (1 - 0.6 * lum)
+    a = a * (1 - VIG.get(SET[f], 1.0) * (1 - _V[img.size])) + n * 0.013 * (1 - 0.6 * lum)
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 

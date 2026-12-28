@@ -2948,24 +2948,25 @@ type FolkOpt = {
   under?: Layer; wear?: Layer; hair?: Layer; hairAfter?: Layer; lips?: string;
 };
 const PERFECT: Partial<HeroFace> = { jaw: 1.25, cleft: true, age: 0, hair: "super", curl: false };
-/** How far the app has got: `k` 0 himself .. 1 perfect, `m` 0..1 melting. */
-const appK = (x: X) => { const h = x.hold ?? 0; const s = Math.max(0, Math.min(1, h)); return { k: s * s * (3 - 2 * s), m: Math.max(0, Math.min(1, h - 1)) }; };
+/** How far the app has got: `k` 0 himself .. 1 perfect, `m` 0..2 melting (at 2 the jaw hangs over his tie). */
+const appK = (x: X) => { const h = x.hold ?? 0; const s = Math.max(0, Math.min(1, h)); return { k: s * s * (3 - 2 * s), m: Math.max(0, Math.min(2, h - 1)) }; };
 const bell = (v: number, at: number, w: number) => Math.exp(-(((v - at) / w) ** 2));
 const folkHead = (c: FigureCtx, x: X, o: FolkOpt): FigureCtx => {
   const s = o.shape ?? {};
   const { k, m } = appK(x);
-  const j = 1 - k;
+  const j = (s.eyes ?? 0) > 0.5 ? 1 : 1 - k; // (a child keeps her own face: the app only does the grown-ups)
   return {
     ...c,
     H: (pts) => c.H(pts.map(([a, b]) => {
       let u = a * (1 + (o.perfect ? k : 0) * (0.13 * bell(b, 0.045, 0.06) + 0.05 * bell(b, 0.2, 0.05)) + j * ((s.cheeks ?? 0) * bell(b, 0.09, 0.13) + (s.brow ?? 0) * bell(b, 0.42, 0.14)));
-      let v = b + j * ((s.long ?? 0) * (b - 0.2) + (s.chin ?? 0) * Math.max(0, 0.1 - b));
+      let v = b + j * ((s.long ?? 0) * (b - 0.2) + (s.chin ?? 0) * Math.max(0, 0.1 - ((s.chin ?? 0) > 0 ? Math.abs(b) : b))); // (a small chin goes up; the neck under it stays)
       const n = j * (s.nose ?? 0) * bell(b, 0.16, 0.05) * bell(a, 0, 0.045);
       u += a * n; v -= 0.05 * n;
       for (const sd of [-1, 1]) {
         const dx = a - sd * 0.088, dy = b - 0.262;
         const g = (s.eyes ?? 0.12) * bell(dx, 0, 0.07) * bell(dy, 0, 0.055);
-        u += dx * g; v += dy * g;
+        const child = (s.eyes ?? 0) > 0.5; // a child's eyes are round, not long
+        u += dx * g * (child ? 0.25 : 1); v += dy * g * (child ? 1.5 : 1);
       }
       if (m > 0) {
         // the jaw slides off to one side and hangs in slow drips; the eyes stay where they are and watch it go
@@ -3014,7 +3015,13 @@ const folk = (f: HeroFace, o: FolkOpt): Def => ({
     // the perfect grin throws one star of light off a tooth
     const t = q.H([[-0.03, 0.094]])[0];
     const shine = after && x.expr === "grin" ? [c.detail(starburst(t[0], t[1], 0.012, 0.062, 4, "tooth"), "#FFFFFF", "fk-shine", 0.004)] : [];
-    return [...plain, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
+    const { m } = appK(x);
+    const drops = m < 0.7 ? [] : [0, 1, 2].map((i) => { // wax running off his chin
+      const u = (x.f * 0.055 + i * 0.37) % 1;
+      const [a, b] = q.H([[-0.045 + 0.05 * i, -0.028]])[0];
+      return c.detail(ellipse(a, b + 0.015 - 0.34 * u * u, 0.017, 0.017 + 0.03 * u, 14), f.skin, `fk-dr${i}`, 0.01);
+    });
+    return [...drops, ...plain, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
   },
 });
 /** A stomach that hangs over the belt, grown out of the shirt (no line across its top); `k` 1 full, 0 gone; `w` how wide it starts. */
@@ -3136,7 +3143,7 @@ const IRON_FOLK = {
   }),
   // the kid with the flower
   mia: folk(MIA_FACE, {
-    top: "#F6D23E", legs: "#E0527E", shoes: "#5A3A8A", h: 0.62, build: 0.8, headScale: 1.28, short: true, lift: 0.0, soft: true, shape: { cheeks: 0.3, brow: 0.12, long: -0.12, nose: -0.5, chin: -0.4, eyes: 0.7 },
+    top: "#F6D23E", legs: "#E0527E", shoes: "#5A3A8A", h: 0.62, build: 0.8, headScale: 1.05, short: true, lift: 0.0, soft: true, shape: { cheeks: 0.12, brow: 0.14, long: -0.14, nose: -0.6, chin: 0.3, eyes: 0.8 },
     under: (c) => [-1, 1].flatMap((s) => [c.shape(smooth(c.H([[s * 0.16, 0.36], [s * 0.29, 0.44], [s * 0.35, 0.3], [s * 0.31, 0.1], [s * 0.26, 0.02], [s * 0.24, 0.16], [s * 0.17, 0.26]]), 1), MIA_FACE.hairColor, `mi-p${s}`), ln(c, c.H([[s * 0.24, 0.36], [s * 0.3, 0.27], [s * 0.275, 0.1]]), 0.016, `mi-pl${s}`, s < 0 ? MIA_FACE.hairLite : MIA_FACE.hairDark!), c.detail(c.H(ellipse(s * 0.19, 0.35, 0.036, 0.036, 12)), "#E0527E", `mi-t${s}`, 0.01)]),
     wear: (c) => {
       const sp = c.S.sp;
@@ -5276,6 +5283,15 @@ const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, s
 const worn = (p: Pose) => (n: React.ReactNode) => React.isValidElement(n) && ((!!p.armRFront && /armR$/.test(String(n.key))) || (!!p.armLFront && /armL$/.test(String(n.key))));
 
 /** Any member of the cast, standing at the origin, facing the camera. */
+/** Which way his feet point: a little out, and round with his body and a bit with his head, so nobody looks one way and stands another. (A pose that names its toes keeps them.) */
+const feet = (D: Def, pose?: Partial<Pose>): Partial<Pose> => {
+  if (!pose || pose.toeR !== undefined || pose.toeL !== undefined) return {};
+  const s = Math.sin((((pose.turn ?? 0) + 0.35 * (pose.headTurn ?? 0)) * Math.PI) / 180);
+  const out = (D.stance?.toeR ?? 0.3) * (1 - Math.min(1, Math.abs(s) * 1.4));
+  const k = (v: number) => Math.max(-1, Math.min(1, v));
+  return { toeR: k(out + 2.1 * s), toeL: k(-out + 2.1 * s) };
+};
+
 export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1, facing = 1, armL: aL, armR: aR, lean = 0, head = 0, pose, mood, expr, glow = 0.5, glowColor, item = true, hold, wind = 0, wings = 1, gaze, blink, brow, talk = 0, mono, frame, fps = 30, ink, boil = 0, shadow = true, shadowColor, name = who }) => {
   const D = DEFS[who];
   const armL = aL ?? D.arms?.[0] ?? 8;
@@ -5289,7 +5305,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;
   const Y = prof ?? D;
   const breathe = (L.breath - 1) * 90;
-  const p0: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...(item && D.grip ? Object.fromEntries(D.grip.map((k) => [k, { c: 1, s: 0, t: 0 }])) : {}), ...pose };
+  const p0: Pose = { view: 0, lean, head: head + L.tilt * 0.7, armR: raise(armR + breathe, 1), armL: raise(armL + breathe, -1), legR: [6, 2], legL: [-6, -2], toeFront: TOE_FRONT, ...D.stance, ...feet(D, pose), ...(item && D.grip ? Object.fromEntries(D.grip.map((k) => [k, { c: 1, s: 0, t: 0 }])) : {}), ...pose };
   // a posed character keeps breathing and shifting its head too (never a frozen cut-out)
   const br = (a: [number, number] | undefined, sg: 1 | -1): [number, number] | undefined => (a ? [a[0] + sg * 0.92 * breathe, a[1] + sg * 1.12 * breathe] : a);
   const p: Pose = pose ? { ...p0, head: (pose.head ?? 0) + L.tilt * 0.7, armR: pose.armR ? br(pose.armR, 1) : p0.armR, armL: pose.armL ? br(pose.armL, -1) : p0.armL } : p0;
@@ -5336,6 +5352,8 @@ export const Stormbreaker: React.FC<{ position?: [number, number, number]; rotat
 );
 /** How tall each character stands against scale 1 (for placing things at eye height: eyes are at 2.41 x scale x this). */
 export const heroHeight = (who: HeroWho) => DEFS[who].h ?? 1;
+/** What colour his hands are (for a hand drawn over the thing it holds). */
+export const heroSkin = (who: HeroWho) => DEFS[who].look.hand;
 
 /** Where a character's joints are for a pose, in the units of `position` at scale 1 (feet at the origin, before `facing`: mirror x for facing -1). `head(x, y)` places a head-space point. */
 export const heroJoints = (who: HeroWho, pose: Partial<Pose>) => {

@@ -30,7 +30,8 @@ A = sys.argv[sys.argv.index("--") + 1:]
 STILL = "--still" in A
 CLASH = "--clash" in A  # films nothing: says where the set goes THROUGH a card (`clash`)
 ONLY = A[A.index("--only") + 1].split(",") if "--only" in A else None
-P = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--only")]
+PICK = [int(v) for v in A[A.index("--frames") + 1].split(",")] if "--frames" in A else None  # (only these frames, as the film will have them: a look at a join)
+P = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] not in ("--only", "--frames"))]
 SET, OUT = P[0], os.path.abspath(P[1])
 SCALE, SPP, STEPS = (int(P[i]) if len(P) > i else d for i, d in ((2, 50), (3, 16), (4, 3)))
 TK = os.path.join(film.ROOT, "out", getattr(SL, "FILM", "spider"), "cutst" if STILL else "cut")
@@ -111,9 +112,12 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
     spark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-s1", "#FFB347", 9.0), ("b-s2", "#FF6A2A", 7.0), ("b-s3", "#FFF0C0", 10.0)]),
     glass=(110, 0.05, 1.3, 0.010, 0.0085, 24, [("b-g1", "#DDF6FF", 1.6), ("b-g2", "#FF9A2E", 2.4), ("b-g3", "#8FD0E8", 0.9)]),
     gold=(60, 0.045, 1.2, 0.014, 0.008, 24, [("b-o1", "#FFC04A", 2.0), ("b-o2", "#8A6420", 0.7), ("b-o3", "#1A1208", 0.1)]),
+    glint=(54, 0.045, 1.2, 0.011, 0.008, 22, [("b-i1", "#FFC04A", 2.2), ("b-i2", "#FFE9B0", 2.6), ("b-i3", "#FFFFFF", 3.0)]),  # (light, by day: nothing dark in it, or it reads as flies)
+    petal=(18, 0.030, 1.2, 0.022, 0.0030, 34, [("b-f1", "#FF7FA8", 1.1), ("b-f2", "#FFA2C0", 1.2), ("b-f3", "#FFD23E", 1.1)]),
     ash=(340, 0.09, 1.7, 0.017, 0.0012, 44, [("b-a1", "#CFC6BA", 1.1), ("b-a2", "#8E847A", 0.7), ("b-a3", "#A5443C", 0.9), ("b-a4", "#4E5E94", 0.8)]),
     wood=(70, 0.07, 1.1, 0.026, 0.0085, 30, [("b-p1", "#A9743F", 0.9), ("b-p2", "#5E3C20", 0.5), ("b-p3", "#D9A868", 1.2)]),
     bolt=(90, 0.085, 0.7, 0.0065, 0.003, 15, [("b-z1", "#CFEAFF", 14.0), ("b-z2", "#5AA8FF", 10.0), ("b-z3", "#FFFFFF", 16.0)]),
+    zap=(44, 0.040, 0, 0.0065, 0.0008, 11, [("b-z1", "#CFEAFF", 14.0), ("b-z2", "#5AA8FF", 10.0), ("b-z3", "#FFFFFF", 16.0)]),  # (up 0: round the spot in the picture, what a touch gives off)
     chunk=(46, 0.065, 1.0, 0.034, 0.0085, 32, [("b-c1", "#8A7464", 0.5), ("b-c2", "#5A4C46", 0.4), ("b-c3", "#B09070", 0.7)]),
     boulder=(70, 0.20, 1.0, 0.17, 0.018, 40, [("b-m1", "#80604A", 0.8), ("b-m2", "#4E3B30", 0.6), ("b-m3", "#A88868", 0.9)]),
     snow=(240, 0.17, 0.7, 0.10, 0.007, 40, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),
@@ -140,6 +144,8 @@ def burst(f0, at, kind, s, made):
         o.visible_shadow = False
         a = R.uniform(0, 2 * math.pi)
         vel = (Vector((math.cos(a), math.sin(a), 0)) + toward * R.uniform(-0.5, 0.6)) * v * R.uniform(0.25, 1.0) + Vector((0, 0, v * up * R.uniform(0.3, 1.2)))
+        if not up:
+            vel = (Vector((math.cos(a), 0, math.sin(a))) + toward * R.uniform(0, 0.4)) * v * R.uniform(0.3, 1.0)
         spin = Vector((R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5)))
         p = Vector(at)
         for f in range(f0 - 1, min(s["b"] + 1, f0 + life) + 1):
@@ -360,9 +366,11 @@ def main():
         if s["set"] != SET or (ONLY and s["n"] not in ONLY):
             continue
         a, b = s["a"], s["b"]
+        if PICK and not any(a <= f < b for f in PICK):
+            continue
         sc.render.motion_blur_shutter = s.get("shutter", SHUTTER)
         go = a  # (a run that was stopped goes on at the first frame that is not there)
-        if not STILL and not ONLY and not CLASH:
+        if not STILL and not ONLY and not CLASH and not PICK:
             go = next((f for f in range(a, b) if not os.path.exists(os.path.join(OUT, "fr", f"{f:04d}.png"))), b)
             if go == b:
                 continue
@@ -438,6 +446,11 @@ def main():
                             n.image_user.frame_start, n.image_user.frame_offset = f, i
                 sc.frame_set(f)
                 sc.render.filepath = os.path.join(OUT, "st", f"{s['n']}-{i + 1}.png")
+                bpy.ops.render.render(write_still=True)
+        elif PICK:
+            for f in (f for f in PICK if a <= f < b):
+                sc.frame_set(f)
+                sc.render.filepath = os.path.join(OUT, "fr", f"{f:04d}.png")
                 bpy.ops.render.render(write_still=True)
         else:
             sc.frame_start, sc.frame_end = go, b - 1

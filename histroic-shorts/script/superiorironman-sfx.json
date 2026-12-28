@@ -1,0 +1,1517 @@
+{
+ "sounds": [
+  {
+   "name": "thumb_yes",
+   "recipe": {
+    "name": "thumb_yes",
+    "says": "a thumb set down on a phone's glass",
+    "layers": [
+     {
+      "sound": "tap/finger"
+     },
+     {
+      "sound": "tap/glass",
+      "at": 0.01,
+      "gain": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "jaw_snap",
+   "recipe": {
+    "name": "jaw_snap",
+    "says": "his jaw clicks into its new shape",
+    "layers": [
+     {
+      "sound": "knuckles/crack",
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "lock/latch",
+      "pitch": -5,
+      "gain": -6,
+      "lowpass": 4500
+     }
+    ]
+   }
+  },
+  {
+   "name": "tony_lands",
+   "recipe": {
+    "name": "tony_lands",
+    "says": "a man in metal boots comes down on the road",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "pitch": -1,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/metal",
+      "pitch": -5,
+      "gain": -5
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.1,
+      "gain": -13,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "car_bell",
+   "recipe": {
+    "name": "car_bell",
+    "says": "a cable car's brass bell, struck twice",
+    "layers": [
+     {
+      "sound": "bell/desk",
+      "pitch": -7,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_out": 0.6
+     },
+     {
+      "sound": "bell/desk",
+      "pitch": -7,
+      "at": 0.27,
+      "cut": [
+       0,
+       1.3
+      ],
+      "fade_out": 0.8,
+      "seed": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "car_rolls",
+   "recipe": {
+    "name": "car_rolls",
+    "says": "the cable car comes up the hill on its rails and goes by all round you",
+    "layers": [
+     {
+      "sound": "train/pass",
+      "pitch": -2,
+      "cut": [
+       0.4,
+       2.0
+      ],
+      "fade_in": 0.5,
+      "fade_out": 0.5
+     },
+     {
+      "sound": "skateboard/roll",
+      "pitch": -9,
+      "gain": -7,
+      "cut": [
+       0.5,
+       2.0
+      ],
+      "fade_in": 0.3,
+      "fade_out": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "buzz_a",
+   "recipe": {
+    "name": "buzz_a",
+    "says": "a phone going off in a hand",
+    "layers": [
+     {
+      "sound": "phone/vibrate",
+      "cut": [
+       0,
+       0.55
+      ],
+      "fade_out": 0.1,
+      "lowpass": 5000
+     }
+    ]
+   }
+  },
+  {
+   "name": "buzz_b",
+   "recipe": {
+    "name": "buzz_b",
+    "says": "another one, further down the road",
+    "layers": [
+     {
+      "sound": "phone/vibrate",
+      "pitch": 2,
+      "seed": 1,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.1,
+      "lowpass": 3000
+     }
+    ]
+   }
+  },
+  {
+   "name": "buzz_road",
+   "recipe": {
+    "name": "buzz_road",
+    "says": "a phone shaking on the road",
+    "layers": [
+     {
+      "sound": "phone/vibrate",
+      "pitch": -2,
+      "seed": 2,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "step/pebbles",
+      "gain": -14,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "till",
+   "recipe": {
+    "name": "till",
+    "says": "the bill: an old till rings it up",
+    "layers": [
+     {
+      "sound": "cash_register/open",
+      "seed": 2,
+      "cut": [
+       0.55,
+       1.7
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.45
+     }
+    ]
+   }
+  },
+  {
+   "name": "jaw_slides",
+   "recipe": {
+    "name": "jaw_slides",
+    "says": "a jaw going soft like wet clay",
+    "layers": [
+     {
+      "sound": "water/plop",
+      "pitch": -4,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "leather/grab",
+      "pitch": -6,
+      "at": 0.05,
+      "gain": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "jaw_caught",
+   "recipe": {
+    "name": "jaw_caught",
+    "says": "both hands catch it",
+    "layers": [
+     {
+      "sound": "hit/slap",
+      "pitch": -3,
+      "lowpass": 3500
+     },
+     {
+      "sound": "cloth/rustle",
+      "gain": -9,
+      "at": 0.03,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "palm_out",
+   "recipe": {
+    "name": "palm_out",
+    "says": "a metal hand comes in, palm up",
+    "layers": [
+     {
+      "sound": "leather/grab",
+      "pitch": -2
+     },
+     {
+      "sound": "metal/drop",
+      "gain": -17,
+      "pitch": 1,
+      "cut": [
+       0,
+       0.15
+      ],
+      "fade_out": 0.08,
+      "lowpass": 5000
+     }
+    ]
+   }
+  },
+  {
+   "name": "boot_down",
+   "recipe": {
+    "name": "boot_down",
+    "says": "a metal boot planted on the road",
+    "layers": [
+     {
+      "sound": "step/metal",
+      "pitch": -6
+     },
+     {
+      "sound": "step/stone",
+      "pitch": -5,
+      "gain": -4
+     }
+    ]
+   }
+  },
+  {
+   "name": "lamp_1",
+   "recipe": {
+    "name": "lamp_1",
+    "says": "a lamp on the suit comes on",
+    "layers": [
+     {
+      "sound": "switch/electronic",
+      "pitch": -1
+     }
+    ]
+   }
+  },
+  {
+   "name": "lamp_2",
+   "recipe": {
+    "name": "lamp_2",
+    "says": "and the next",
+    "layers": [
+     {
+      "sound": "switch/small",
+      "pitch": -2
+     }
+    ]
+   }
+  },
+  {
+   "name": "lamp_3",
+   "recipe": {
+    "name": "lamp_3",
+    "says": "and the big one",
+    "layers": [
+     {
+      "sound": "switch/lamp",
+      "pitch": -5
+     },
+     {
+      "sound": "lighter/flick",
+      "gain": -9,
+      "pitch": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "mask_pours",
+   "recipe": {
+    "name": "mask_pours",
+    "says": "the mask runs off his face like poured metal",
+    "layers": [
+     {
+      "sound": "water/pour",
+      "pitch": -6,
+      "cut": [
+       0.2,
+       1.0
+      ],
+      "fade_in": 0.08,
+      "fade_out": 0.25,
+      "lowpass": 5000
+     },
+     {
+      "sound": "leather/grab",
+      "pitch": -3,
+      "gain": -8
+     }
+    ]
+   }
+  },
+  {
+   "name": "flower_up",
+   "recipe": {
+    "name": "flower_up",
+    "says": "paper round a flower held up",
+    "layers": [
+     {
+      "sound": "paper/crumple",
+      "pitch": 2,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "petals",
+   "recipe": {
+    "name": "petals",
+    "says": "the petals come off",
+    "layers": [
+     {
+      "sound": "flick/paper",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "twigs/snap",
+      "gain": -12,
+      "pitch": 4,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "name": "shield_up",
+   "recipe": {
+    "name": "shield_up",
+    "says": "a shield set against an arm",
+    "layers": [
+     {
+      "sound": "saucepan/hit",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.35,
+      "lowpass": 4500
+     },
+     {
+      "sound": "leather/grab",
+      "gain": -5,
+      "pitch": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "far_thunder",
+   "recipe": {
+    "name": "far_thunder",
+    "says": "thunder over the hill behind him",
+    "layers": [
+     {
+      "sound": "thunder/roll",
+      "cut": [
+       0,
+       1.5
+      ],
+      "fade_out": 0.8,
+      "pitch": -1
+     }
+    ]
+   }
+  },
+  {
+   "name": "hammer_turns",
+   "recipe": {
+    "name": "hammer_turns",
+    "says": "a big hammer swung up on its strap",
+    "layers": [
+     {
+      "sound": "leather/grab",
+      "pitch": -4
+     },
+     {
+      "sound": "cloth/flag",
+      "gain": -8,
+      "pitch": -3,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "cure_rolls",
+   "recipe": {
+    "name": "cure_rolls",
+    "says": "the light rolls over the broken ground like a wave over pebbles",
+    "layers": [
+     {
+      "sound": "waves/pebbles",
+      "cut": [
+       0.2,
+       1.8
+      ],
+      "fade_in": 0.25,
+      "fade_out": 0.6
+     }
+    ]
+   }
+  },
+  {
+   "name": "hammer_drops",
+   "recipe": {
+    "name": "hammer_drops",
+    "says": "he lets the hammer down on the ground",
+    "layers": [
+     {
+      "sound": "hammer/drop",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "land/dirt",
+      "gain": -3,
+      "pitch": -4
+     }
+    ]
+   }
+  },
+  {
+   "name": "cure_parts",
+   "recipe": {
+    "name": "cure_parts",
+    "says": "it runs apart round one finger",
+    "layers": [
+     {
+      "sound": "faucet/run",
+      "cut": [
+       0.3,
+       1.0
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.3,
+      "highpass": 300
+     },
+     {
+      "sound": "glass/tap",
+      "gain": -9
+     }
+    ]
+   }
+  },
+  {
+   "name": "light_falls",
+   "recipe": {
+    "name": "light_falls",
+    "says": "one drop of light off his palm",
+    "layers": [
+     {
+      "sound": "water/drop",
+      "pitch": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "block_a",
+   "recipe": {
+    "name": "block_a",
+    "says": "one more block of windows comes on",
+    "layers": [
+     {
+      "sound": "switch/wall",
+      "pitch": 0
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -13,
+      "pitch": 2,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "block_b",
+   "recipe": {
+    "name": "block_b",
+    "says": "one more block of windows comes on",
+    "layers": [
+     {
+      "sound": "switch/lamp",
+      "pitch": -2
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -12,
+      "pitch": 1,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "block_c",
+   "recipe": {
+    "name": "block_c",
+    "says": "one more block of windows comes on",
+    "layers": [
+     {
+      "sound": "switch/power_strip",
+      "pitch": 1
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -11,
+      "pitch": 0,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "block_d",
+   "recipe": {
+    "name": "block_d",
+    "says": "one more block of windows comes on",
+    "layers": [
+     {
+      "sound": "switch/heater",
+      "pitch": -4
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -10,
+      "pitch": -1,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "block_e",
+   "recipe": {
+    "name": "block_e",
+    "says": "one more block of windows comes on",
+    "layers": [
+     {
+      "sound": "switch/panel",
+      "pitch": -1
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -9,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "poke",
+   "recipe": {
+    "name": "poke",
+    "says": "one slow finger on the glass",
+    "layers": [
+     {
+      "sound": "tap/knuckle",
+      "pitch": 1,
+      "lowpass": 5000
+     },
+     {
+      "sound": "tap/glass",
+      "at": 0.012,
+      "gain": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "button_a",
+   "recipe": {
+    "name": "button_a",
+    "says": "a button flies off",
+    "layers": [
+     {
+      "sound": "bubblewrap/pop",
+      "pitch": -2
+     },
+     {
+      "sound": "chips/stack",
+      "gain": -15,
+      "at": 0.12,
+      "cut": [
+       0,
+       0.1
+      ],
+      "fade_out": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "name": "button_b",
+   "recipe": {
+    "name": "button_b",
+    "says": "and another, against the window",
+    "layers": [
+     {
+      "sound": "cork/bottle",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "glass/tap",
+      "at": 0.16,
+      "gain": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "button_c",
+   "recipe": {
+    "name": "button_c",
+    "says": "and the last one, down the steps",
+    "layers": [
+     {
+      "sound": "pop/mouth",
+      "pitch": 2,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "coin/drop",
+      "at": 0.18,
+      "gain": -10,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "bag_drops",
+   "recipe": {
+    "name": "bag_drops",
+    "says": "a paper bag of oranges dropped on the pavement",
+    "layers": [
+     {
+      "sound": "bag/drop"
+     },
+     {
+      "sound": "paper/crumple",
+      "gain": -8,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "apple/drop",
+      "at": 0.09,
+      "gain": -2
+     }
+    ]
+   }
+  },
+  {
+   "name": "cape_falls",
+   "recipe": {
+    "name": "cape_falls",
+    "says": "somebody coming down through the air, clothes snapping",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "cut": [
+       0,
+       0.55
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.12,
+      "pitch": -1
+     }
+    ]
+   }
+  },
+  {
+   "name": "dd_lands",
+   "recipe": {
+    "name": "dd_lands",
+    "says": "he lands in a crouch on gravel",
+    "layers": [
+     {
+      "sound": "land/concrete",
+      "pitch": -2
+     },
+     {
+      "sound": "step/gravel",
+      "gain": -4,
+      "at": 0.02
+     },
+     {
+      "sound": "step/pebbles",
+      "at": 0.2,
+      "gain": -10,
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "stick_misses",
+   "recipe": {
+    "name": "stick_misses",
+    "says": "the stick goes past his face",
+    "layers": [
+     {
+      "sound": "swish/cane",
+      "pitch": -3,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "kick_blocked",
+   "recipe": {
+    "name": "kick_blocked",
+    "says": "a boot on an armoured forearm",
+    "layers": [
+     {
+      "sound": "punch/body",
+      "pitch": -1
+     },
+     {
+      "sound": "hit/metal",
+      "pitch": -7,
+      "gain": -4,
+      "lowpass": 3800,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "stick_caught",
+   "recipe": {
+    "name": "stick_caught",
+    "says": "the stick stops dead in a metal hand",
+    "layers": [
+     {
+      "sound": "hit/slap",
+      "pitch": -3
+     },
+     {
+      "sound": "hit/metal",
+      "pitch": -2,
+      "gain": -3,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "hit/wood",
+      "pitch": -3,
+      "gain": -4
+     }
+    ]
+   }
+  },
+  {
+   "name": "heels",
+   "recipe": {
+    "name": "heels",
+    "says": "heels scraping back over gravel",
+    "layers": [
+     {
+      "sound": "step/gravel",
+      "pitch": -2,
+      "seed": 3
+     },
+     {
+      "sound": "leather/grab",
+      "at": 0.05,
+      "gain": -3,
+      "pitch": -2
+     },
+     {
+      "sound": "step/gravel",
+      "at": 0.24,
+      "gain": -3,
+      "seed": 1,
+      "pitch": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "stick_goes",
+   "recipe": {
+    "name": "stick_goes",
+    "says": "it comes out of his hands like a cork",
+    "layers": [
+     {
+      "sound": "cork/pop",
+      "pitch": -4,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "leather/grab",
+      "gain": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "stick_lands",
+   "recipe": {
+    "name": "stick_lands",
+    "says": "and clatters away over the roof behind",
+    "layers": [
+     {
+      "sound": "crutch/tap",
+      "pitch": -2
+     },
+     {
+      "sound": "hit/wood",
+      "gain": -5,
+      "pitch": 2
+     },
+     {
+      "sound": "metal/drop",
+      "gain": -6,
+      "at": 0.03,
+      "pitch": 1,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4,
+      "lowpass": 6000
+     }
+    ]
+   }
+  },
+  {
+   "name": "two_fingers",
+   "recipe": {
+    "name": "two_fingers",
+    "says": "two fingers on his forehead, and something lights under them",
+    "layers": [
+     {
+      "sound": "tap/fingertip",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "match/light",
+      "at": 0.05,
+      "gain": -3,
+      "pitch": -5,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_out": 0.5,
+      "lowpass": 4500
+     }
+    ]
+   }
+  },
+  {
+   "name": "sight_in",
+   "recipe": {
+    "name": "sight_in",
+    "says": "the world comes into focus like a lens",
+    "layers": [
+     {
+      "sound": "camera/shutter",
+      "pitch": -3
+     },
+     {
+      "sound": "switch/push",
+      "gain": -10,
+      "at": 0.12,
+      "pitch": -2
+     }
+    ]
+   }
+  },
+  {
+   "name": "no_watch",
+   "recipe": {
+    "name": "no_watch",
+    "says": "he taps the wrist where a watch would be",
+    "layers": [
+     {
+      "sound": "tap/fingertip",
+      "pitch": 1,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "metal/drop",
+      "gain": -18,
+      "cut": [
+       0,
+       0.12
+      ],
+      "fade_out": 0.06,
+      "lowpass": 4500
+     },
+     {
+      "sound": "clock/tick",
+      "at": 0.2,
+      "gain": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "snap_off",
+   "recipe": {
+    "name": "snap_off",
+    "says": "he snaps his fingers",
+    "layers": [
+     {
+      "sound": "snap/finger"
+     }
+    ]
+   }
+  },
+  {
+   "name": "city_off",
+   "recipe": {
+    "name": "city_off",
+    "says": "and the whole city is switched off",
+    "layers": [
+     {
+      "sound": "switch/industrial",
+      "pitch": -3,
+      "cut": [
+       0,
+       1.8
+      ],
+      "fade_out": 1.0
+     },
+     {
+      "sound": "switch/wall",
+      "at": 0.16,
+      "gain": -7,
+      "pitch": -3
+     },
+     {
+      "sound": "switch/heater",
+      "at": 0.3,
+      "gain": -9,
+      "pitch": -6
+     }
+    ]
+   }
+  },
+  {
+   "name": "belly_back",
+   "recipe": {
+    "name": "belly_back",
+    "says": "his stomach drops back out",
+    "layers": [
+     {
+      "sound": "ball/bounce",
+      "pitch": -7
+     },
+     {
+      "sound": "water/plop",
+      "gain": -6,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "lever_sticks",
+   "recipe": {
+    "name": "lever_sticks",
+    "says": "a big iron lever that does not want to move",
+    "layers": [
+     {
+      "sound": "bed/creak",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "ratchet/wrench",
+      "gain": -9,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "lever_goes",
+   "recipe": {
+    "name": "lever_goes",
+    "says": "and then it goes",
+    "layers": [
+     {
+      "sound": "gate/metal",
+      "pitch": -1,
+      "cut": [
+       0,
+       1.1
+      ],
+      "fade_out": 0.6
+     },
+     {
+      "sound": "switch/industrial",
+      "gain": -2,
+      "pitch": 2,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.5
+     }
+    ]
+   }
+  },
+  {
+   "name": "hoop_runs",
+   "recipe": {
+    "name": "hoop_runs",
+    "says": "a ring of lamps comes on, one relay after another",
+    "layers": [
+     {
+      "sound": "ratchet/wrench",
+      "pitch": 1,
+      "cut": [
+       0.15,
+       0.95
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.12,
+      "lowpass": 6000
+     }
+    ]
+   }
+  },
+  {
+   "name": "eyes_on",
+   "recipe": {
+    "name": "eyes_on",
+    "says": "two lamps behind a mask",
+    "layers": [
+     {
+      "sound": "switch/light",
+      "pitch": -3
+     },
+     {
+      "sound": "lighter/flick",
+      "at": 0.06,
+      "gain": -7,
+      "pitch": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "suit_sits_up",
+   "recipe": {
+    "name": "suit_sits_up",
+    "says": "old armour sits up in its cradle",
+    "layers": [
+     {
+      "sound": "chain/rattle",
+      "pitch": -5,
+      "gain": -4,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "gate/metal",
+      "pitch": 4,
+      "gain": -9,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "leather/grab",
+      "pitch": -5
+     }
+    ]
+   }
+  },
+  {
+   "name": "hello_a",
+   "recipe": {
+    "name": "hello_a",
+    "says": "a rusty wrist waves",
+    "layers": [
+     {
+      "sound": "door/creak",
+      "pitch": 5,
+      "cut": [
+       0.1,
+       0.36
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.06
+     }
+    ]
+   }
+  },
+  {
+   "name": "hello_b",
+   "recipe": {
+    "name": "hello_b",
+    "says": "and back",
+    "layers": [
+     {
+      "sound": "door/creak",
+      "pitch": 7,
+      "cut": [
+       0.4,
+       0.64
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.06,
+      "seed": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "chrome_step_a",
+   "recipe": {
+    "name": "chrome_step_a",
+    "says": "a light metal boot on the workshop floor",
+    "layers": [
+     {
+      "sound": "step/metal",
+      "pitch": -1
+     },
+     {
+      "sound": "step/concrete",
+      "gain": -5,
+      "pitch": -2
+     }
+    ]
+   }
+  },
+  {
+   "name": "chrome_step_b",
+   "recipe": {
+    "name": "chrome_step_b",
+    "says": "the other one",
+    "layers": [
+     {
+      "sound": "step/metal",
+      "pitch": -3,
+      "seed": 1
+     },
+     {
+      "sound": "step/concrete",
+      "gain": -5,
+      "pitch": -1,
+      "seed": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "usb_out",
+   "recipe": {
+    "name": "usb_out",
+    "says": "a cap thumbed off a USB stick",
+    "layers": [
+     {
+      "sound": "pen/cap",
+      "pitch": -1
+     }
+    ]
+   }
+  },
+  {
+   "name": "usb_wrong",
+   "recipe": {
+    "name": "usb_wrong",
+    "says": "the wrong way up",
+    "layers": [
+     {
+      "sound": "tap/knuckle",
+      "pitch": 3
+     },
+     {
+      "sound": "click/mouse",
+      "gain": -6,
+      "pitch": -4
+     }
+    ]
+   }
+  },
+  {
+   "name": "usb_in",
+   "recipe": {
+    "name": "usb_in",
+    "says": "and in",
+    "layers": [
+     {
+      "sound": "lock/latch",
+      "pitch": -1
+     },
+     {
+      "sound": "switch/small",
+      "at": 0.03,
+      "gain": -5,
+      "pitch": -4
+     }
+    ]
+   }
+  },
+  {
+   "name": "runs_down",
+   "recipe": {
+    "name": "runs_down",
+    "says": "an old machine running down to a stop",
+    "layers": [
+     {
+      "sound": "vacuum/cleaner",
+      "pitch": -5,
+      "cut": [
+       0,
+       1.1
+      ],
+      "halt": 0.9,
+      "lowpass": 2600,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "suit_slumps",
+   "recipe": {
+    "name": "suit_slumps",
+    "says": "the empty suit folds up where it sits",
+    "layers": [
+     {
+      "sound": "metal/drop",
+      "pitch": -7,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4,
+      "lowpass": 5500
+     },
+     {
+      "sound": "chain/rattle",
+      "gain": -7,
+      "pitch": -4,
+      "at": 0.08,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "person/fall",
+      "gain": -4,
+      "pitch": -4,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "sleeve",
+   "recipe": {
+    "name": "sleeve",
+    "says": "a sleeve pulled",
+    "layers": [
+     {
+      "sound": "cloth/rustle",
+      "pitch": -1,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "jaw_again",
+   "recipe": {
+    "name": "jaw_again",
+    "says": "the same jaw",
+    "layers": [
+     {
+      "sound": "knuckles/crack",
+      "seed": 1,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "lock/latch",
+      "pitch": -3,
+      "gain": -7,
+      "lowpass": 4500,
+      "seed": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "thumb_down",
+   "recipe": {
+    "name": "thumb_down",
+    "says": "a thumb coming down on the same button",
+    "layers": [
+     {
+      "sound": "tap/finger",
+      "pitch": -2,
+      "seed": 1
+     },
+     {
+      "sound": "tap/glass",
+      "at": 0.01,
+      "gain": -4,
+      "pitch": -2,
+      "seed": 1
+     }
+    ]
+   }
+  }
+ ]
+}

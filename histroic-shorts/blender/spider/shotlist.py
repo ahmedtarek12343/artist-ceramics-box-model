@@ -41,6 +41,21 @@ def mix(a, b, u):
     return tuple(x + (y - x) * u for x, y in zip(a, b))
 
 
+def glide(ks, f):
+    """A value (or a place) through [(frame, value)], with no corner at any of them; past the ends it runs straight on."""
+    if isinstance(ks[0][1], (tuple, list)):
+        return tuple(glide([(k[0], k[1][i]) for k in ks], f) for i in range(len(ks[0][1])))
+    m = [(ks[min(i + 1, len(ks) - 1)][1] - ks[max(i - 1, 0)][1]) / (ks[min(i + 1, len(ks) - 1)][0] - ks[max(i - 1, 0)][0]) for i in range(len(ks))]
+    if f <= ks[0][0] or f >= ks[-1][0]:
+        i = 0 if f <= ks[0][0] else -1
+        return ks[i][1] + m[i] * (f - ks[i][0])
+    i = max(j for j in range(len(ks) - 1) if ks[j][0] <= f)
+    (a, p), (b, q) = ks[i], ks[i + 1]
+    h = b - a
+    t = (f - a) / h
+    return (2 * t ** 3 - 3 * t * t + 1) * p + (t ** 3 - 2 * t * t + t) * h * m[i] + (3 * t * t - 2 * t ** 3) * q + (t ** 3 - t * t) * h * m[i + 1]
+
+
 def cam_at(s, f):
     """Where shot s's camera is on frame f: (place, what it looks at, lens, roll in degrees). `fh` is how many metres of the world
     the picture is high at the subject, so a size stays a size whatever the lens (the sensor is 24 mm high: distance = fh * lens / 24)."""
@@ -73,6 +88,17 @@ def cam_at(s, f):
         az += deg * max(0.0, 1 - (f - s["a"]) / m) ** 2.2
     a, e = math.radians(s.get("base", -90) + az), math.radians(el)
     pos = [look[0] + d * math.cos(e) * math.cos(a), look[1] + d * math.cos(e) * math.sin(a), look[2] + d * math.sin(e)]
+    if "cam" in s:  # the whole camera by hand, for a flight through something: f -> (place, what it looks at, lens, roll)
+        pos, look, lens, roll = s["cam"](f)
+        pos, a, fh = list(pos), math.atan2(pos[1] - look[1], pos[0] - look[0]), 24 * math.dist(pos, look) / lens
+    for k, t in (("swing_out", 1 - (s["b"] - f) / s["swing_out"][2] if "swing_out" in s else 0), ("swing_in", 1 - (f - s["a"]) / s["swing_in"][2] if "swing_in" in s else 0)):
+        if t > 0:  # (degrees to the right, degrees up, frames): the head turns off the subject and into the cut; the next shot, with the same numbers, comes on out of it
+            q = t ** 2.2 * (1 if k == "swing_out" else -1)
+            v = [m - n for m, n in zip(look, pos)]
+            r_, h_ = math.dist(look, pos), math.hypot(v[0], v[1])
+            yaw, dip = math.atan2(v[1], v[0]) - math.radians(s[k][0] * q), math.atan2(v[2], h_) + math.radians(s[k][1] * q)
+            dip = max(-1.45, min(1.45, dip))
+            look = (pos[0] + r_ * math.cos(dip) * math.cos(yaw), pos[1] + r_ * math.cos(dip) * math.sin(yaw), pos[2] + r_ * math.sin(dip))
     # a hand on the camera (small, slow), and the knock a blow gives it (dies in ten frames)
     h = s.get("hand", 0.004) * fh
     shx, shy, shr = h * math.sin(f * 0.23 + s["a"]), h * math.sin(f * 0.31 + 2 + s["a"]), 0.35 * math.sin(f * 0.17 + s["a"])

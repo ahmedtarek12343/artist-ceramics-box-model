@@ -17,7 +17,7 @@ AUDIO = "public/audio" if VIDEO == "sentry" else f"public/audio/{VIDEO}"
 T = json.load(open("src/data/timeline.json" if VIDEO == "sentry" else f"src/data/{VIDEO}.timeline.json")); FPS = T["fps"]; C = T["cues"]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 PLAN = importlib.import_module(f"videos.{VIDEO}").audio(C, FPS)
-END = PLAN.get("length", C["end"])  # the film's last frame (a film whose cue "end" is a line of its script names it itself)
+END = PLAN.get("length") or C["end"]  # the film's last frame (a film whose cue "end" is a line of its script names it itself)
 sec = lambda fr: fr / FPS
 
 def lp(x, fc, o=2): b, a = butter(o, min(fc, SR * .45) / (SR / 2), "low"); return lfilter(b, a, x, axis=0)

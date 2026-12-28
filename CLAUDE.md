@@ -479,6 +479,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   the 2D cards look better, to have better animations ... to wow the user", "If you want to add effects in the video ... do it as well". So: take a new film's cameras from the table in `camera-and-transitions.md` ("The camera positions to keep"); the second
   person in a picture always reacts, a few frames after the first; a face changes INSIDE a shot; every contact throws something; the light of a place changes with the story; the ground and the front of the picture are dressed. Why, and how the
   references do it: "Our two films beside the references" at the end of `premium-bible.md`.
+- On the first pictures of Superior Iron Man (the owner, December 28 and 29, 2026): "aiming at the direction that the character is looking", "doesn't really look like he's holding it", "just make the phone fill it ... or make just tips appear",
+  "is this normal his hand is behind his back", "the tram from behind him would walk fast, and the camera go through it as a transition", "Make sure you fix all phases and or flickering", "make the fighting actually really look cool". So: feet point
+  where he looks; a phone is whole in front of the hand with only fingertips round its edges; a hand is never behind the back; what he held before a cut he still holds after it; about one cut in five is a join you can name (through a thing with the
+  cut inside it, onto the same shape, between two people, the same man in another world); `node scripts/take_check.mjs` finds the shapes that vanish between two frames (that was the flicker). How: the last sections of
+  `.claude/skills/histroic-hero-cards/SKILL.md` and `camera-and-transitions.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

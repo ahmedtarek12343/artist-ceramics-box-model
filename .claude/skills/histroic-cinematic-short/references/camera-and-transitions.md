@@ -407,3 +407,19 @@ whose picture does the same job, copy its numbers, then change the subject.
 
 What the table says when it is counted: the longest shot is 2 s, 45 of 56 are between 0.6 and 1.2; 51 of 56 end CLOSER than they start; the side (`az`) nearly always
 changes sign from one shot to the next (8 times in one place it does not); low cameras (`el` under -5) for whoever has the power.
+
+## Joins people feel (the owner on Superior Iron Man, December 28 and 29, 2026)
+
+"the tram from behind him would walk fast, and the camera go through it as a transition ... it feels creative and also makes people so engaged", "cool transitions, seamless and smooth". So about one cut in five is a join you can name, the rest are
+hard cuts on a word or a blow. The kinds, all in `blender/ironman/ishots.py`:
+
+- **THROUGH a thing, with the cut inside it** (`fly`, `out`). The cable car is seen coming behind him first (and its bell is heard), the camera backs away over the street, goes in at the front window, the picture is cut in the MIDDLE of the car, and
+  it comes out of the back window at another hour. What makes it hold: the thing itself is in both sets, the camera's place, direction, lens and speed are the same on both sides, and so is the light inside (the lamps in the car go from noon's to
+  the evening's in the seven frames before the cut). The inside tells the story too: a board over the doorway says FREE TODAY on the way in and $99 A DAY on the way out.
+- **The head turns away and turns back somewhere else**: `swing_out=(degrees right, degrees up, frames)` on the shot that ends, `swing_in` with the same numbers on the next. 52 to 64 degrees in 4 to 7 frames; up for "from the sky", sideways for
+  "meanwhile". The two blurs should be of one brightness.
+- **The same man, spot, size and pose, and only the world changes** (the field becomes the roof): one light over his fingertip is on both sides, and he walks out of the pose after the cut.
+- **Onto the same shape** (`last_bulb`, `street_lamp`): the one lamp of the hoop that still burns is the street lamp's globe, same place and same radius in the picture. Measure both frames, do not guess.
+- **Between two people** (`between`): the camera flies between the two friends who are talking, to the one they are talking about. Their cards go past the lens out of focus. A card is flat: keep the camera square to it until it has gone by.
+- **The last frame is the first one**, and only the hour is different (a thumb on YES, at night, at noon).
+- Film every join frame by frame first (`bash scripts/iron_frames.sh out/<film>/st 40 8 3 87,88,89,90,91,92`): a join is judged on the three frames each side of the cut.

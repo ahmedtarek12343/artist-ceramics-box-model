@@ -162,7 +162,7 @@ export const life = (name: string, frame: number, fps: number): Life => {
     const k = Math.min(1, (f + 1) / 2); // an eye dart takes two frames
     gaze = [prev[0] + (target[0] - prev[0]) * k, prev[1] + (target[1] - prev[1]) * k];
     const jump = Math.hypot(target[0] - prev[0], target[1] - prev[1]);
-    if (jump > 0.9 && f >= 0 && f < 4) blink = Math.max(blink, [0.6, 1, 0.7, 0.3][f]);
+    if (jump > 0.9 && f >= 0 && f < 4) blink = Math.max(blink, [0.6, 1, 0.7, 0.3][Math.floor(f)]);
     lift = target[1] * 0.6 * Math.min(1, f / 5);
     prev = target;
     at += 1 + random(`gzt-${name}-${n}`) * 1.6;

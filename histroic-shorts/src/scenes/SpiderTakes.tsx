@@ -131,11 +131,17 @@ export const flip = (p: PP): PP => ({ ...p, armR: neg(p.armL), armL: neg(p.armR)
 /** How a card stands when a walk has stopped (a key a walk can run into and out of with no jump). */
 const rest = (who: HeroWho, turn = 30): PP => walk(who, WALK_END, 0, turn);
 type Face = { mood?: FaceMood; expr?: HeroExpr; gaze?: [number, number]; brow?: number; talk?: number };
-/** A face that changes on the beats: [from this frame, the face]. A blink covers every change. */
-export const faces = (F: number, tr: [number, Face][]) => {
-  let cur = tr[0][1];
+/** A face that changes on the beats: [from this frame, the face]. A blink covers every change; in a film cut fast that shuts the eyes half the time, so with
+ *  `apart` two blinks are at least that many frames apart, and eyes that go wide never blink first. */
+export const faces = (F: number, tr: [number, Face][], apart = 0) => {
+  let cur = tr[0][1], last = -999, blink = 0;
   for (const [f, v] of tr) if (F >= f) cur = v;
-  return { ...cur, blink: Math.max(0, ...tr.slice(1).map(([f]) => bump(F, f, 2, 3))) };
+  for (const [f, v] of tr.slice(1)) {
+    if (f - last < apart || (apart && v.mood === "wide")) continue;
+    last = f;
+    blink = Math.max(blink, bump(F, f, 2, 3));
+  }
+  return { ...cur, blink };
 };
 const SYL = [0.9, 0.5, 0.75, 0.35, 0.85, 0.6, 0.4, 0.9];
 /** A mouth for a line nobody recorded: a syllable every sixth of a second, a breath every fifth one, a stress every third. */

@@ -53,9 +53,32 @@ LAMPS = dict(
 )
 
 
+def ride(time):
+    """The cable car: on every frame of its run where ishots.tram has it; the rest of the time it stands down the hill."""
+    o = bpy.data.objects["tram"]
+    home = (o.location.y, o.location.z, o.rotation_euler.x)
+    if time not in ("noon", "gold"):
+        return
+    a, z = (0, C["bill"]) if time == "noon" else (C["bill"], C["hundred"])
+    run = [(f, SL.tram(time, f)) for f in range(a - 1, z)] + [(z - 0.5, SL.tram(time, z - 0.5)), (z - 0.49, home), (N + 2, home)]  # (it is gone between two frames: nothing is drawn in between)
+    if time == "gold":
+        run = [(0, home), (a - 1.01, home)] + run
+    for f, (y, h, dip) in run:
+        o.location, o.rotation_euler = (0.0, y, h), (dip, 0, 0)
+        o.keyframe_insert("location", frame=f)
+        o.keyframe_insert("rotation_euler", frame=f)
+    for l in (l for l in bpy.data.objects if l.name.startswith("tram-lamp")):  # the evening comes on inside the car: by the cut both sides have the same light
+        a_, z_ = (C["bill"] - 7, C["bill"]) if time == "noon" else (C["bill"] - 1, C["bill"])
+        keys(l.data, "energy", [(a_, 26.0 if time == "noon" else 60.0), (z_, 60.0)])
+        for i, (u, v) in enumerate(zip(kit.hexc("#FFD9A0"), kit.hexc("#FF9450"))):
+            if i < 3:
+                keys(l.data, "color", [(a_, u if time == "noon" else v), (z_, v)], index=i)
+
+
 def street(time):
     T = iset.street(time)
     T.update(LAMPS[time])
+    ride(time)
     if time == "gold":  # the phone rings: it hops on the asphalt, and hops again when the price lands
         o = bpy.data.objects["phone"]
         z0, r0, c = o.location.z, o.rotation_euler.z, C["day"]
@@ -266,14 +289,14 @@ def hotel():
     o.parent, o.visible_shadow = orb, False
     lamp = W.light("POINT", (0, 0, 0), (0, 0, -1), "#FFB45A", 0.0, 0.3, "orb-lamp", False)
     lamp.parent = orb
-    size = lambda f: 0.0 if f < b.tip or f > b.lit + 5 else 0.055 + 1.0 * SL.smooth((f - b.tip - 8) / 18) if f <= b.lit else 1.05 + 2.6 * (f - b.lit) / 5
-    for f in range(b.tip - 2, b.lit + 8):
+    size = lambda f: 0.0 if f < C["app"] - 1 or f > b.lit + 5 else 0.055 + 1.0 * SL.smooth((f - b.tip - 8) / 18) if f <= b.lit else 1.05 + 2.6 * (f - b.lit) / 5
+    for f in range(C["app"] - 3, b.lit + 8):
         orb.location, orb.scale = SL.orb(f), (max(1e-4, size(f)),) * 3
         lamp.data.energy = 0.0 if size(f) == 0 else 26.0 + 9000 * SL.smooth((f - b.lit + 8) / 8)
         orb.keyframe_insert("location", frame=f), orb.keyframe_insert("scale", frame=f), lamp.data.keyframe_insert("energy", frame=f)
 
     sun = Vector((-0.50, 0.66, 0.46)).normalized()
-    W.light("SUN", (0, 0, 0), -sun, "#C8A6FF", 3.6, math.radians(1.2), "back").data.specular_factor = 0.3
+    W.light("SUN", (0, 0, 0), -sun, "#C8A6FF", 3.6, math.radians(1.2), "back").data.specular_factor = 0.05  # (more, and the wet floor has a white patch in it)
     W.light("AREA", (X - 0.6, Y - 0.5, 4.2), (0, 0, 1.2), "#FF6A48", 420, 2.6, "neon-light", False).data.specular_factor = 0.5
     W.light("AREA", (-5.0, -4.0, 3.2), (0, 0, 1.3), "#FFB98A", 120, 3.6, "key", False)
     W.light("AREA", (5.0, -4.5, 3.0), (0, 0, 1.2), "#7A66FF", 170, 4.5, "fill", False)
@@ -423,7 +446,7 @@ def field():
         e.scale = (s,) * 3
         e.keyframe_insert("scale", frame=f)
     # ... and round one finger. He is not looking.
-    m, head, tail = running("f-part", "#FFC24A", 4.2)
+    m, head, tail = running("f-part", "#FFAE2E", 1.5)  # (4.2 was cream, not gold)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     fx, fz = SL.FINGER
@@ -431,18 +454,27 @@ def field():
         s = (i - 8) / 8 + 0.03
         R = 0.86 if s > 0 else 1.25
         pts = []
-        for j in range(46):
-            x = fx - 3.6 + 7.6 * j / 45
-            open_ = SL.smooth((x - fx + 0.05) / 0.62) * (1 - 0.75 * SL.smooth((x - fx - 1.5) / 1.6))
+        for j in range(140):
+            x = fx - 3.6 + 7.6 * j / 139
+            open_ = SL.smooth((x - fx + 0.14) / 0.95) * (1 - 0.75 * SL.smooth((x - fx - 1.5) / 1.6))
             z = fz + math.copysign(math.sqrt((abs(s) * 0.95) ** 2 + (R * open_) ** 2), s) + 0.03 * math.sin(x * 3 + i)
             pts.append((x, -0.22 + 0.05 * (i % 3), max(0.05, z)))
         ribbon(uv, bm, pts, 0.022 + 0.022 * (i % 3))
     W.obj("b-part", bm, m).visible_shadow = False
     at_ = 3.6 / 7.6
-    key_(head, [(b.split - 14, 0.0), (b.split, at_), (b.split + 7, 1.1), (b.last, 1.1)])
+    key_(head, [(b.split - 8, 0.0), (b.split, at_), (b.split + 7, 1.1), (b.last, 1.1)])
     key_(tail, [(b.split - 14, -0.5), (b.split + 6, -0.5), (b.split + 24, 0.9), (b.last, 0.9)])
     spark = S.lamp_light((fx - 0.1, -0.75, fz), "#FFC24A", 0.0, "finger", 0.1, False)
-    keys(spark.data, "energy", [(b.split - 8, 0.0), (b.split, 90.0), (b.split + 9, 60.0), (b.split + 20, 10.0)])
+    keys(spark.data, "energy", [(b.split - 8, 0.0), (b.split, 90.0), (b.split + 9, 60.0), (b.split + 16, 26.0), (b.last, 26.0)])
+    # ... what is left of it is one light over his fingertip. He takes it with him to the roof
+    bm = bmesh.new()
+    ball(bm, (0, 0, 0), 1.0, sub=3)
+    bead = W.obj("f-bead", bm, mats.glow("f-bead", "#FFC86A", 14.0), smooth=True)
+    bead.visible_shadow = False
+    bead.location = (SL.OPTOUT[0] + SL.TIP[0], SL.OPTOUT[1], SL.TIP[1])
+    for f, s in ((0, 0.0001), (b.split + 5, 0.0001), (b.split + 12, 0.055), (b.last, 0.055)):
+        bead.scale = (s,) * 3
+        bead.keyframe_insert("scale", frame=f)
 
     sun = Vector((0.42, 0.80, 0.24)).normalized()
     o = W.light("SUN", (0, 0, 0), -sun, "#FF7A4A", 5.0, math.radians(1.5), "back")
@@ -628,6 +660,7 @@ def works():
             o.data.shade_auto_smooth(angle=0.7) if hasattr(o.data, "shade_auto_smooth") else o.data.shade_smooth()
     # the hoop's lamps: each its own, on in turn from the lever to his eyes, out all at once when the stick is in
     out_ = [(b.dead, 7.0), (b.dead + 2, 0.4), (b.dead + 4, 5.0), (b.dead + 6, 0.0), (b.last, 0.0)]
+    last_ = [(b.dead, 7.0), (b.dead + 2, 1.5), (b.dead + 4, 8.0), (b.dead + 6, 2.5), (b.dead + 8, 9.0), (b.last, 9.0)]  # (the one at the top burns on: the camera goes to it, and it is the street lamp)
     nl = 22
     for i in range(nl):
         side = (i + 1) // 2 * (1 if i % 2 else -1)
@@ -637,7 +670,7 @@ def works():
         p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         p.inputs["Base Color"].default_value, p.inputs["Emission Color"].default_value = kit.hexc("#5A3E22"), kit.hexc("#FFB85A")
         t = b.lever + 7 + int((b.eyes - b.lever - 9) * i / nl)
-        key_(p.inputs["Emission Strength"], [(b.lever - 20, 0.05), (t, 0.05), (t + 2, 11.0), (t + 5, 7.0), *out_])
+        key_(p.inputs["Emission Strength"], [(b.lever - 20, 0.05), (t, 0.05), (t + 2, 11.0), (t + 5, 7.0), *(out_ if i else last_)])
         bm = bmesh.new()
         r_ = Matrix.Translation((nx, hy - 0.09, hz)) @ Matrix.Rotation(a, 4, "Y")
         cy(bm, (0, 0, hr), 0.055, 0.05, 18, rot=(math.pi / 2, 0, 0), M=r_)

@@ -1,19 +1,21 @@
 import React from "react";
 import { Fing } from "../characters/Figure";
 import { LAMPS } from "../characters/faceHero";
-import { HeroWho, heroJoints } from "../characters/Hero";
+import { HeroWho, heroHeight, heroJoints, heroSkin } from "../characters/Hero";
 import { armAt, Pt, squat } from "../characters/motion";
 import { Flare } from "../comic3d/CineStage";
 import { InkShape, Ribbon } from "../comic3d/InkShape";
 import R from "../data/superiorironman.rock.json";
+import { mixHex } from "../comic3d/palette";
 import { FIST, FLAT, HOLD, noise, OPEN, palm, POINT, put, slow, stepping } from "./BridgeTakes";
-import { Actor, bump, faces, handAt, key, Key, Part, poseKey, PP, reach, say } from "./SpiderTakes";
+import { Actor, bump, faces as facesOf, handAt, key, Key, Part, poseKey, PP, reach, say } from "./SpiderTakes";
 
 // The card takes of Superior Iron Man. blender/ironman/ishots.py says when each beat falls (R.b) and where the cards stand; who does what is here.
 // Card units, feet at 0. A hand is a PLACE: `H` measures it from its own shoulder in the hero's heights, `put` on the card itself.
 const b = R.b;
 const U = R.u;
-type Track = Parameters<typeof faces>[1];
+type Track = Parameters<typeof facesOf>[1];
+const faces = (F: number, tr: Track) => facesOf(F, tr, 26);  // (a shot is under a second: one blink in it, never three)
 const TWO: Fing = { c: 0.9, s: 0.1, p: 1, t: 0.2 };
 const S0: PP = { turn: 24, headTurn: 0, lean: 0, head: 0, legR: [9, 2], legL: [-9, -2], fingR: HOLD, fingL: HOLD };
 const HR: Pt = [0.12, -0.78];
@@ -58,6 +60,61 @@ const Phone: React.FC<{ at: Pt; deg?: number; k: string; col?: string; z?: numbe
       <Poly pts={q(rbox(-0.045, 0.245, 0.07, 0.085, 0.02))} fill="#1C1626" ink={0} z={0.008} k={`${k}c`} />
       {[0.262, 0.226].map((y, i) => <Poly key={i} pts={q(oval(-0.045, y, 0.013, 0.013, 10))} fill="#8A9AC8" ink={0} z={0.01} k={`${k}l${i}`} />)}
     </group>
+  );
+};
+
+/** The back of a hand closed round a thing and drawn over it: the palm from the wrist to the thing's near edge, four fingers across it that go round its far edge, the thumb up the other
+ *  side of the near edge. `at` is the middle of the grip, `half` half the thing's width, `s` the way the fingers point; it all turns with the thing (`deg`). The card's own hand is under it: a fist. */
+const Grip: React.FC<{ at: Pt; wrist: Pt; half: number; s: 1 | -1; deg?: number; skin: string; k: string; z?: number; size?: number; thumb?: boolean }> = ({ at, wrist, half, s, deg = 0, skin, k, z = 0.42, size = 1, thumb = true }) => {
+  const q = (p: Pt[]): Pt[] => p.map(([x, y]) => rot([at[0] + x * size, at[1] + y * size], at, deg));
+  const w0 = rot(wrist, at, -deg);
+  const W: Pt = [(w0[0] - at[0]) / size, (w0[1] - at[1]) / size];
+  const h = Math.max(half / size, 0.05);
+  const m: Pt = [-s * h, 0.03];
+  const l = Math.hypot(m[0] - W[0], m[1] - W[1]) || 1;
+  const n: Pt = [-(m[1] - W[1]) / l, (m[0] - W[0]) / l]; // square to the wrist
+  const up = n[1] >= 0 ? 1 : -1;
+  const dark = mixHex(skin, "#5A1E30", 0.4);
+  const ys = [0.108, 0.053, -0.002, -0.054];
+  return (
+    <group>
+      {thumb ? <Poly pts={q(cap([-s * (h + 0.012), 0.0], [-s * (h - 0.004), 0.205], 0.043, 0.034))} fill={skin} ink={0.013} z={z - 0.012} k={`${k}-th`} /> : null}
+      <Poly pts={q([[W[0] + n[0] * 0.062 * up, W[1] + n[1] * 0.062 * up], [-s * (h + 0.026), 0.118], [-s * (h - 0.034), 0.142], [-s * (h - 0.05), 0.03], [-s * (h - 0.034), -0.086], [-s * (h + 0.022), -0.078], [W[0] - n[0] * 0.062 * up, W[1] - n[1] * 0.062 * up]])} fill={skin} ink={0.013} z={z + 0.012} k={`${k}-pa`} />
+      <Poly pts={q([[W[0] - n[0] * 0.02 * up, W[1] - n[1] * 0.02 * up], [-s * (h + 0.01), 0.0], [-s * (h - 0.03), -0.076], [-s * (h + 0.02), -0.068], [W[0] - n[0] * 0.056 * up, W[1] - n[1] * 0.056 * up]])} fill={dark} ink={0} z={z + 0.0125} k={`${k}-ps`} />
+      {ys.map((y, i) => {
+        const a: Pt = [-s * (h - 0.024), y];
+        const e: Pt = [s * (h - [0.002, -0.006, 0.0, 0.02][i]), y + 0.012 - 0.008 * i];
+        return (
+          <React.Fragment key={i}>
+            <Poly pts={q(cap(a, e, 0.0305, 0.0275 - 0.002 * (i === 3 ? 1 : 0)))} fill={skin} ink={0.012} z={z + 0.014 + 0.003 * (3 - i)} k={`${k}-f${i}`} />
+            <Poly pts={q(cap([a[0] + s * 0.004, a[1] - 0.017], [e[0], e[1] - 0.015], 0.0105, 0.0095))} fill={dark} ink={0} z={z + 0.0145 + 0.003 * (3 - i)} k={`${k}-g${i}`} />
+            <Poly pts={q(oval(a[0] + s * 0.012, a[1] + 0.009, 0.015, 0.009, 10))} fill={mixHex(skin, "#FFFFFF", 0.4)} ink={0} z={z + 0.015 + 0.003 * (3 - i)} k={`${k}-n${i}`} />
+          </React.Fragment>
+        );
+      })}
+    </group>
+  );
+};
+/** A phone really held: the phone is whole and in front, his hand is behind it, and only his fingertips come round its edge: four on the far side, the thumb on the near one (the owner: "just tips appear"). `J` is the arm (heroJoints) in the take. */
+const Held: React.FC<{ who: HeroWho; J: { ha: Pt; tip: Pt }; deg?: number; k: string; col?: string; z?: number; side?: 1 | -1 }> = ({ who, J, deg = 0, k, col, z = 0.42, side }) => {
+  const s: 1 | -1 = side ?? (J.tip[0] >= J.ha[0] ? 1 : -1); // (`side`: which edge the four fingers are on, for a hand that travels: they never change edges)
+  const u = 0.7 + 0.3 * heroHeight(who);
+  const skin = heroSkin(who);
+  const dark = mixHex(skin, "#5A1E30", 0.4);
+  const at: Pt = [J.ha[0] + (J.tip[0] - J.ha[0]) * 0.72, J.ha[1] + (J.tip[1] - J.ha[1]) * 0.72];
+  const q = (p: Pt[]): Pt[] => p.map(([x, y]) => rot([at[0] + x, at[1] + y], at, deg));
+  const tip = (e: number, y: number, len: number, lift: number, r: number, key_: string) => ( // a fingertip that comes round the edge `e` and lies on the phone
+    <React.Fragment key={key_}>
+      <Poly pts={q(cap([e * 0.118, y], [e * (0.108 - len * u), y + lift], r * u, r * 0.92 * u))} fill={skin} ink={0.012} z={z + 0.014} k={`${k}-${key_}`} />
+      <Poly pts={q(cap([e * 0.116, y - r * 0.55 * u], [e * (0.112 - len * u), y + lift - r * 0.52 * u], r * 0.36 * u, r * 0.3 * u))} fill={dark} ink={0} z={z + 0.0165} k={`${k}-${key_}s`} />
+    </React.Fragment>
+  );
+  return (
+    <>
+      <Phone at={rot([at[0], at[1] - 0.05], at, deg)} deg={deg} k={k} col={col} z={z} />
+      {[0.094, 0.04, -0.013, -0.062].map((y, i) => tip(s, y, [0.036, 0.044, 0.04, 0.028][i], 0.004, 0.0255, `t${i}`))}
+      {tip(-s as 1 | -1, 0.055, 0.032, 0.034, 0.031, "th")}
+    </>
   );
 };
 
@@ -164,23 +221,35 @@ const walt = (F: number): Part => {
   const w: HeroWho = "walt";
   const k = key(F, [[b.snap - 6, 0], [b.snap - 3, 0.12], [b.snap + 3, 1, "back"]]);
   const j = bump(F, b.snap + 1, 2, 8);
+  const sw = 0.13 * Math.sin(F * 0.42 + 0.6) * R.wk[Math.min(R.wk.length - 1, Math.max(0, Math.floor(F)))]; // his free arm swings while he walks
+  const reads: PP = { turn: 24, lean: 4, head: 13, headTurn: -6, fingL: FIST };
   const pose = poseKey(w, F, [
-    [b.snap - 4, H(w, WALT0, [0.16, -0.72], [-0.18, -0.7])],
-    [b.snap + 2, H(w, { turn: 6, head: -9, lean: -5, fingR: OPEN, fingL: OPEN }, [0.5, -0.14], [-0.5, -0.16]), "out"],
-    [b.snap + 11, H(w, { turn: 4, head: -2, lean: 0, fingR: OPEN, fingL: OPEN }, [0.27, 0.05], [-0.27, 0.05])],
-    [b.land - 2, H(w, { turn: 4, head: 3, lean: 1, fingR: OPEN, fingL: OPEN }, [0.27, 0.07], [-0.27, 0.07])],
-    [b.land + 6, H(w, { turn: 16, headTurn: 14, head: -4, lean: -3, fingR: OPEN, fingL: OPEN }, [0.29, 0.02], [-0.34, -0.1]), "out"],
-    [b.pops - 2, H(w, { turn: 8, head: 0, lean: 0, fingR: OPEN, fingL: OPEN }, [0.29, 0.0], [-0.42, -0.34])],
-    [b.pops + 8, H(w, { turn: 10, head: -8, lean: -4, fingR: FIST, fingL: FIST }, [0.36, 0.5], [-0.36, 0.48]), "back"],
-    [b.pops + 14, H(w, { turn: 10, head: 4, lean: 3, fingR: FIST, fingL: FIST }, [0.4, 0.2], [-0.4, 0.2])],
-    [b.pops + 20, H(w, { turn: 12, head: -9, lean: -5, fingR: FIST, fingL: FIST }, [0.36, 0.54], [-0.38, 0.5]), "back"],
-    [b.pops + 27, H(w, { turn: -14, headTurn: -10, head: 3, lean: 2, fingR: OPEN, fingL: OPEN }, [0.42, -0.16], [-0.42, 0.02])],
+    [b.snap - 4, H(w, reads, [0.15 + sw, -0.72 + 0.3 * Math.abs(sw)], [-0.03, -0.4])],
+    [b.snap + 2, H(w, { turn: 8, head: -10, lean: -6, fingR: OPEN, fingL: FIST }, [0.5, -0.14], [-0.42, -0.14]), "out"],
+    [b.snap + 10, H(w, { turn: -8, headTurn: -16, head: -3, lean: 1, fingR: OPEN, fingL: FIST }, [0.27, 0.05], [-0.4, 0.1])], // the phone is his mirror
+    [b.land - 2, H(w, { turn: -10, headTurn: -18, head: 5, lean: 2, fingR: OPEN, fingL: FIST }, [0.26, 0.1], [-0.4, 0.13])],
+    [b.land + 6, H(w, { turn: 16, headTurn: 16, head: -5, lean: -4, fingR: OPEN, fingL: FIST }, [0.3, -0.02], [-0.36, -0.2]), "out"],
+    [b.pops - 2, H(w, { turn: 8, head: 0, lean: 0, fingR: OPEN, fingL: FIST }, [0.3, 0.02], [-0.4, -0.1])],
+    [b.pops + 6, H(w, { turn: 10, head: -9, lean: -5, fingR: FIST, fingL: FIST }, [0.36, 0.52], [-0.36, 0.44]), "back"],
+    [b.pops + 12, H(w, { turn: 10, head: 5, lean: 4, fingR: FIST, fingL: FIST }, [0.42, 0.18], [-0.4, 0.16])],
+    [b.pops + 18, H(w, { turn: 14, head: -9, lean: -5, fingR: FIST, fingL: FIST }, [0.36, 0.55], [-0.36, 0.46]), "back"],
+    [b.pops + 27, H(w, { turn: 22, headTurn: 12, head: -3, lean: 3, fingR: OPEN, fingL: FIST }, [0.44, 0.24], [-0.4, 0.1])],
   ]);
   const tr: Track = [
-    [0, { mood: "sad", gaze: [0, -1.3], brow: 0.2 }], [b.snap - 7, { mood: "wide", expr: "ooh", gaze: [0, -1.2], brow: 0.8 }], [b.snap + 1, { mood: "wide", expr: "ooh", gaze: [0, 0], brow: 1 }], [b.snap + 7, { mood: "wide", expr: "scared", gaze: [1.1, -0.5], brow: 0.8 }],
-    [b.land - 6, { mood: "smirk", expr: "suspicious", gaze: [-0.9, 0], brow: 0.3 }], [b.land + 3, { mood: "wide", expr: "ooh", gaze: [1.5, 0.4], brow: 0.9 }], [b.pops - 4, { mood: "smirk", expr: "happy", gaze: [0, 0], brow: 0.4 }], [b.pops + 6, { mood: "smirk", expr: "laugh", gaze: [0, 0.4], brow: 0.7 }],
+    [0, { mood: "sad", gaze: [-0.3, -1.4], brow: 0.2 }], [b.snap - 7, { mood: "wide", expr: "ooh", gaze: [-0.2, -1.3], brow: 0.8 }], [b.snap + 1, { mood: "wide", expr: "ooh", gaze: [0, 0], brow: 1 }], [b.snap + 7, { mood: "wide", expr: "happy", gaze: [-1.3, 0.1], brow: 0.9 }],
+    [b.land - 6, { mood: "smirk", expr: "grin", gaze: [-1.2, 0.1], brow: 0.6 }], [b.land + 3, { mood: "wide", expr: "ooh", gaze: [1.5, 0.4], brow: 0.9 }], [b.pops - 4, { mood: "smirk", expr: "laugh", gaze: [0, 0], brow: 0.6 }], [b.pops + 6, { mood: "smirk", expr: "laugh", gaze: [0, 0.4], brow: 0.8 }],
   ];
-  return { id: "walt", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 1)} {...faces(F, tr)} sq={-0.05 * j} hold={k} wind={0.1 + 0.6 * bump(F, b.land, 1, 14)} /> };
+  const deg = key(F, [[b.snap - 4, 9], [b.snap + 3, 16], [b.land - 2, 12], [b.land + 6, 14], [b.pops - 2, 10], [b.pops + 6, -9], [b.pops + 12, 6], [b.pops + 18, -8], [b.pops + 27, 8]]);
+  const p = stepping(w, live(pose, F, 1), R.wd, R.wk, F, heroHeight(w));
+  return {
+    id: "walt",
+    el: (
+      <>
+        <Actor who={w} F={F} x={0} pose={p} {...faces(F, tr)} sq={-0.05 * j} hold={k} wind={0.1 + 0.6 * bump(F, b.land, 1, 14)} />
+        <Held who={w} J={heroJoints(w, p).armL} deg={deg} k="wl-ph" side={1} />
+      </>
+    ),
+  };
 };
 
 /** Tony, coming down behind him; then the city is his to show. */
@@ -199,7 +268,7 @@ const tonyNoon = (F: number): Part => {
   const tr: Track = [
     [0, { mood: "smirk", gaze: [-0.8, -0.8], brow: 0.2 }], [L + 3, { mood: "smirk", expr: "grin", gaze: [-1, -0.4], brow: 0.7 }], [b.pops - 6, { mood: "smirk", gaze: [0, 0], brow: -0.2 }], [b.pops + 5, { mood: "smirk", expr: "grin", gaze: [0.9, 0.3], brow: 0.9 }], [b.pops + 18, { mood: "smirk", expr: "suspicious", gaze: [0, 0], brow: 0.5, talk: 0.3 }],
   ];
-  return { id: "tony", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 7)} {...faces(F, tr)} sq={0.05 * bump(F, L + 1, 2, 7)} hold={0} glow={0.5} /> };
+  return { id: "tony", el: <Actor who={w} F={F} x={0} face={F >= R.cuts.g4[0] ? -1 : 1} pose={live(pose, F, 7)} {...faces(F, tr)} sq={0.05 * bump(F, L + 1, 2, 7)} hold={0} glow={0.5} /> }; // (in the wide he is on the other side of the rails)
 };
 
 /** Everybody on the hill: tired one moment, taller and thrilled the next, one after another down to the bay. */
@@ -214,15 +283,15 @@ const pops = (who: HeroWho, id: string, F: number, late: number, k: number, face
     [t + 26, { ...best, turn: 14, head: -9 }, "back"],
   ]);
   const up = bump(F, t + 5, 6, 7) + 0.45 * bump(F, t + 24, 5, 5);
-  const tr: Track = [[0, { mood: "sad", gaze: [0, -0.9], brow: 0.1 }], [t - 2, { mood: "wide", expr: "ooh", gaze: [0, 0], brow: 0.9 }], [t + 5, { mood: "smirk", expr: "laugh", gaze: [0, 0.3], brow: 0.8 }], [t + 15, { mood: "smirk", expr: "grin", gaze: [k % 2 ? 1 : -1, 0], brow: 0.5 }]];
+  const tr: Track = [[0, { mood: "sad", gaze: [0, -0.9], brow: 0.1 }], [t - 2, { mood: "wide", expr: "ooh", gaze: [0, 0], brow: 0.9 }], [t + 5, { mood: "smirk", expr: "laugh", gaze: [0, 0.3], brow: 0.8 }], [t + 15, { mood: who === "mia" ? "wide" : "smirk", expr: who === "mia" ? "happy" : "grin", gaze: [k % 2 ? 1 : -1, 0], brow: 0.5 }]];
   return { id, el: <Actor who={who} F={F} x={0} y={0.3 * up} face={face} pose={live(pose, F, k)} {...faces(F, tr)} sq={0.06 * bump(F, t - 2, 4, 3) - 0.09 * bump(F, t + 3, 3, 8)} hold={F >= t + 1 ? 1 : 0} wind={0.2 + 0.7 * up} /> };
 };
 
 /** Grandpa and the app: one finger, very slowly. Then the buttons go. */
 const gran = (F: number): Part => {
   const w: HeroWho = "gramps";
-  if (F < R.cuts.p1[0] - 20) return pops(w, "gran", F, 13, 5, 1, H(w, { turn: 8, lean: -4, head: -8, fingR: FIST, fingL: FIST }, [0.34, 0.6], [-0.34, 0.6]));
-  const base: PP = { ...S0, turn: 2, head: -4, lean: 3, headTurn: -6, fingL: HOLD, fingR: POINT };
+  if (F < R.cuts.p1[0] - 20) return pops(w, "gran", F, 13, 5, -1, H(w, { turn: 8, lean: -4, head: -8, fingR: FIST, fingL: FIST }, [0.34, 0.6], [-0.34, 0.6]));
+  const base: PP = { ...S0, turn: -15, head: -4, lean: 3, headTurn: -8, fingL: FIST, fingR: POINT };
   const holds = (p: PP): PP => handAt(w, p, "armL", [0.02, -0.42]);
   const G = spot(w, holds(base), 0, 1, "armL", "tip"); // the phone in his left hand
   const taps = (p: PP, to: Pt): PP => holds(onto({ who: w, x: 0, face: 1 }, holds(p), "armR", to, 0));
@@ -231,11 +300,11 @@ const gran = (F: number): Part => {
   const A = b.abs;
   const pose = poseKey(w, F, [
     [b.poke - 14, far], [b.poke - 3, taps(base, [G[0] + 0.34, G[1] + 0.3]), "lin"], [b.poke + 1, near, "snap"], [A - 10, near],
-    [A - 7, H(w, { turn: 4, head: 2, lean: 2, fingR: OPEN, fingL: OPEN }, [0.5, -0.32], [-0.5, -0.34]), "out"],
-    [A - 1, H(w, { turn: 2, head: 8, lean: 5, fingR: OPEN, fingL: OPEN }, [0.42, -0.46], [-0.42, -0.46])],
-    [A + 3, H(w, { turn: 0, head: -10, lean: -9, fingR: OPEN, fingL: OPEN }, [0.62, -0.2], [-0.62, -0.18]), "snap"],
-    [A + 10, H(w, { turn: 2, head: 16, lean: 2, fingR: OPEN, fingL: OPEN }, [0.5, -0.4], [-0.5, -0.4])],
-    [A + 16, H(w, { turn: 2, head: 14, lean: 1, fingR: OPEN, fingL: OPEN }, [0.48, -0.42], [-0.48, -0.42])],
+    [A - 7, H(w, { turn: 4, head: 2, lean: 2, fingR: OPEN, fingL: FIST }, [0.5, -0.32], [-0.5, -0.34]), "out"], // (the phone stays in his left hand: it was gone after the cut)
+    [A - 1, H(w, { turn: 2, head: 8, lean: 5, fingR: OPEN, fingL: FIST }, [0.42, -0.46], [-0.42, -0.46])],
+    [A + 3, H(w, { turn: 0, head: -10, lean: -9, fingR: OPEN, fingL: FIST }, [0.62, -0.2], [-0.62, -0.18]), "snap"],
+    [A + 10, H(w, { turn: 2, head: 16, lean: 2, fingR: OPEN, fingL: FIST }, [0.5, -0.4], [-0.5, -0.4])],
+    [A + 16, H(w, { turn: 2, head: 14, lean: 1, fingR: OPEN, fingL: FIST }, [0.48, -0.42], [-0.48, -0.42])],
     [A + 23, H(w, { turn: 8, head: -6, lean: -6, fingR: FIST, fingL: FIST }, [0.42, 0.42], [-0.42, 0.4]), "back"],
     [A + 32, H(w, { turn: -10, head: 4, lean: 3, fingR: FIST, fingL: FIST }, [0.36, 0.5], [-0.46, 0.34])],
   ]);
@@ -249,7 +318,7 @@ const gran = (F: number): Part => {
     el: (
       <>
         <Actor who={w} F={F} x={0} pose={live(pose, F, 3)} {...faces(F, tr)} hold={n >= 0 ? 1 : 0} sq={0.05 * bump(F, A - 2, 5, 2) - 0.07 * bump(F, A + 2, 2, 8)} wind={0.1 + 0.8 * bump(F, A + 1, 2, 10)} />
-        {F < A - 9 ? <Phone at={[G[0], G[1]]} deg={9} k="gp-ph" /> : null}
+        <Held who={w} J={heroJoints(w, live(pose, F, 3)).armL} deg={F < R.cuts.p2[0] ? 8 : key(F, [[A + 12, 14], [A + 23, -10]])} side={F < R.cuts.p2[0] ? undefined : -1} k="gp-ph" />
         {F >= A && n < 26 ? [0, 1, 2, 3].map((i) => {
           const s = i % 2 ? 1 : -1;
           const p: Pt = [0.08 * s + s * (0.05 + 0.028 * i) * n, 1.35 - 0.15 * i + (0.075 + 0.012 * i) * n - 0.0055 * n * n];
@@ -271,9 +340,10 @@ const lupe2 = (F: number): Part => {
     [D + 14, H(w, { turn: 12, lean: -5, head: -2, fingR: OPEN, fingL: OPEN }, [0.4, -0.06], [-0.34, 0.02])],
   ]);
   const tr: Track = [[0, { mood: "neutral", gaze: [1, 0], brow: 0 }], [D - 5, { mood: "wide", gaze: [1.5, -0.3], brow: 0.7 }], [D + 2, { mood: "wide", expr: "ooh", gaze: [1.5, -0.6], brow: 1 }], [D + 11, { mood: "smirk", expr: "grin", gaze: [1.5, -0.7], brow: 0.8 }]];
-  const n = Math.max(0, F - D);
+  const n = Math.max(0, F - D + 2); // (it goes on the frame her fingers start to open)
   const h = spot(w, poseKey(w, D - 2, [[D - 2, H(w, { turn: 20, headTurn: 8, lean: -2, fingR: FIST }, [0.32, -0.6], [-0.2, -0.7])]]), 0, 1, "armR", "tip");
-  const y = Math.max(0, h[1] - 0.62 - 0.013 * n * n);
+  const hill = (x: number) => 0.149 * x; // (the pavement climbs to the right)
+  const y = Math.max(hill(h[0]), h[1] - 0.62 - 0.013 * n * n);
   const flat = Math.min(1, Math.max(0, (n - 8) / 4));
   const bag: Pt[] = [[h[0] - 0.2 - 0.05 * flat, y], [h[0] + 0.2 + 0.05 * flat, y], [h[0] + 0.22, y + 0.46 * (1 - 0.35 * flat)], [h[0] - 0.22, y + 0.46 * (1 - 0.35 * flat)]];
   return {
@@ -285,13 +355,14 @@ const lupe2 = (F: number): Part => {
           {n < 1 ? <Ribbon pts={[[h[0] - 0.1, y + 0.46], [h[0] - 0.05, h[1] - 0.04], [h[0] + 0.05, h[1] - 0.04], [h[0] + 0.1, y + 0.46]]} width={0.022} color="#5A3A20" z={-0.02} /> : null}
           {[0, 1, 2, 3].map((i) => {
             const m = Math.max(0, n - 8);
-            const s = [-1, 0.6, 1.3, -0.35][i];
-            const o: Pt = m ? [h[0] + s * (0.12 + 0.05 * m), 0.07 + Math.abs(Math.sin(m * 0.42 + i)) * 0.42 * Math.exp(-m * 0.1) + 0.1 * Math.exp(-m)] : [h[0] + [-0.11, 0.1, 0.0, 0.04][i], y + [0.46, 0.47, 0.5, 0.44][i]];
+            const s = [-1.5, 0.35, -0.5, -2.3][i];
+            const o: Pt = m ? [h[0] + s * (0.12 + 0.05 * m), hill(h[0] + s * (0.12 + 0.05 * m)) + 0.075 + Math.abs(Math.sin(m * 0.42 + i)) * 0.42 * Math.exp(-m * 0.1) + 0.1 * Math.exp(-m)] : [h[0] + [-0.11, 0.1, 0.0, 0.04][i], y + [0.46, 0.47, 0.5, 0.44][i]];
             return <React.Fragment key={i}><Poly pts={oval(o[0], o[1], 0.078, 0.078, 18)} fill="#FF8A1E" ink={0.011} z={m ? 0.02 + i * 0.004 : -0.01 + i * 0.001} k={`lu-o${i}`} /><Poly pts={oval(o[0] - 0.024, o[1] + 0.028, 0.02, 0.014, 10)} fill="#FFC070" ink={0} z={m ? 0.022 + i * 0.004 : -0.0095 + i * 0.001} k={`lu-oh${i}`} /></React.Fragment>;
           })}
           <Poly pts={bag} fill="#C08A4E" ink={0.014} k="lu-bag" />
           <Poly pts={[[bag[1][0] - 0.13, y], bag[1], bag[2], [bag[2][0] - 0.11, bag[2][1]]]} fill="#8A5A30" ink={0} z={0.003} k="lu-bags" />
         </group>
+        {n < 1 ? <Grip at={h} wrist={spot(w, live(pose, F, 9), 0, 1, "armR", "ha")} half={0.02} s={1} deg={-90} skin={heroSkin(w)} k="lu-gr" z={0.48} size={0.9} thumb={false} /> : null}
       </>
     ),
   };
@@ -301,10 +372,10 @@ const lupe2 = (F: number): Part => {
 const buzzed = (who: HeroWho, id: string, F: number, late: number, k: number, face: 1 | -1): Part => {
   const t = b.buzz + late;
   const shake = F >= b.buzz && F < b.buzz + 9 ? 0.022 * noise(F * 2.2, k) : 0;
-  const up = (p: PP): PP => H(who, { ...p, fingR: HOLD }, [0.36 + shake, -0.36 + shake], [-0.15, -0.74]);
+  const up = (p: PP): PP => H(who, { ...p, fingR: FIST }, [0.36 + shake, -0.36 + shake], [-0.15, -0.74]);
   const pose = poseKey(who, F, [
-    [b.buzz - 3, H(who, { turn: 14, lean: -3, head: -6, fingR: HOLD }, [0.3, -0.62], [-0.16, -0.74])],
-    [t + 3, up({ turn: 14, lean: 1, head: 4 }), "out"], [t + 9, up({ turn: 14, lean: 7, head: 13 })], [t + 15, H(who, { turn: 14, lean: -7, head: -4, fingR: HOLD, fingL: OPEN }, [0.42, -0.3], [-0.42, -0.2]), "back"],
+    [b.buzz - 3, H(who, { turn: 14, lean: -3, head: -6, fingR: FIST }, [0.3, -0.62], [-0.16, -0.74])],
+    [t + 3, up({ turn: 14, lean: 1, head: 4 }), "out"], [t + 9, up({ turn: 14, lean: 7, head: 13 })], [t + 15, H(who, { turn: 14, lean: -7, head: -4, fingR: FIST, fingL: OPEN }, [0.42, -0.3], [-0.42, -0.2]), "back"],
   ]);
   const tr: Track = [[0, { mood: "smirk", expr: "grin", gaze: [0, 0.3], brow: 0.5 }], [t + 2, { mood: "wide", gaze: [0.9, -1], brow: 0.6 }], [t + 8, { mood: "neutral", expr: "suspicious", gaze: [0.8, -1.5], brow: -0.3 }], [t + 14, { mood: "wide", expr: "ooh", gaze: [0.8, -1.3], brow: 1 }]];
   const live_ = live(pose, F, k);
@@ -314,7 +385,7 @@ const buzzed = (who: HeroWho, id: string, F: number, late: number, k: number, fa
     el: (
       <group scale={[face, 1, 1]}>
         <Actor who={who} F={F} x={0} pose={live_} {...faces(F, tr)} hold={1} />
-        <Phone at={[J.tip[0], J.tip[1] - 0.02]} deg={-8 + 60 * shake} k={`${id}-ph`} col={["#3A2E48", "#8A2E4A", "#2E5E6A", "#6A4A1E"][k % 4]} />
+        <Held who={who} J={J} deg={-8 + 60 * shake} k={`${id}-ph`} col={["#3A2E48", "#8A2E4A", "#2E5E6A", "#6A4A1E"][k % 4]} />
       </group>
     ),
   };
@@ -325,13 +396,13 @@ const waltGold = (F: number): Part => {
   if (F < R.cuts.b2[1]) return buzzed("walt", "walt", F, 1, 0, 1);
   const w: HeroWho = "walt";
   const m = b.melt;
-  const k = key(F, [[m, 1], [m + 12, 1.55], [m + 17, 1.4], [m + 32, 1.95]]);
+  const k = key(F, [[m, 1], [m + 8, 2.5, "in"], [m + 12, 2.2, "out"], [m + 28, 3]]);
   const pose = poseKey(w, F, [
     [m - 2, H(w, { turn: 6, lean: -2, head: -2, fingR: OPEN, fingL: OPEN }, [0.42, -0.42], [-0.3, -0.5])],
-    [m + 6, H(w, { turn: 4, lean: 2, head: 7, fingR: OPEN, fingL: OPEN }, [0.36, -0.12], [-0.38, -0.14]), "out"],
-    [m + 13, H(w, { turn: 2, lean: 4, head: 11, fingR: OPEN, fingL: OPEN }, [0.25, -0.02], [-0.3, 0.0])],
-    [b.palm + 2, H(w, { turn: 2, lean: 3, head: 9, fingR: OPEN, fingL: OPEN }, [0.25, -0.04], [-0.3, -0.02])],
-    [b.palm + 10, H(w, { turn: 18, headTurn: 12, lean: -4, head: 5, fingR: OPEN, fingL: OPEN }, [0.27, -0.03], [-0.34, -0.06])],
+    [m + 6, H(w, { turn: 4, lean: 2, head: 7, fingR: OPEN, fingL: OPEN }, [0.46, -0.26], [-0.46, -0.18]), "out"], // (his hands stay low: the white one comes in over them)
+    [m + 13, H(w, { turn: 2, lean: 4, head: 9, fingR: OPEN, fingL: OPEN }, [0.4, -0.46], [-0.5, -0.1])],
+    [b.palm + 2, H(w, { turn: 2, lean: 3, head: 7, fingR: OPEN, fingL: OPEN }, [0.4, -0.48], [-0.5, -0.06])],
+    [b.palm + 10, H(w, { turn: 16, headTurn: 10, lean: -5, head: 3, fingR: OPEN, fingL: OPEN }, [0.36, -0.52], [-0.5, 0.02])],
   ]);
   const tr: Track = [[0, { mood: "wide", expr: "ooh", gaze: [0, -1], brow: 0.8 }], [m + 5, { mood: "wide", expr: "scared", gaze: [0.6, -1.4], brow: 1 }], [m + 15, { mood: "wide", expr: "scared", gaze: [0, 0], brow: 1 }], [b.palm + 6, { mood: "sad", expr: "scared", gaze: [1.5, -0.7], brow: 1 }]];
   return { id: "walt", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 2, 1.5)} {...faces(F, tr)} hold={k} /> };
@@ -397,8 +468,9 @@ const kid = (F: number): Part => {
     el: (
       <>
         <Actor who={T} F={F} x={0.72} z={-0.3} face={-1} pose={live(tp, F, 5, 0.6)} {...faces(F, [[0, { mood: "smirk", gaze: [1.1, -0.4], brow: 0.2 }], [f0 + 7, { mood: "neutral", expr: "suspicious", gaze: [1.2, -1.4], brow: 0.7 }], [f0 + 14, { mood: "neutral", expr: "disgust", gaze: [1.2, -1.4], brow: 0.9 }], [W + 3, { mood: "neutral", gaze: [-1.4, 0.2], brow: 0.3 }]])} hold={0} glow={0.5} />
-        <Actor who={M} F={F} x={mx} y={hop} pose={live(mp, F, 6)} {...faces(F, [[0, { mood: "smirk", expr: "laugh", gaze: [0.9, 1.1], brow: 0.8 }], [f0 + 10, { mood: "smirk", expr: "happy", gaze: [0.9, 1.4], brow: 1 }], [W, { mood: "wide", gaze: [0.9, 1.3], brow: 0.7 }], [W + 4, { mood: "sad", gaze: [0.7, 0.2], brow: 1 }]])} wind={0.25} />
+        <Actor who={M} F={F} x={mx} y={hop} pose={live(mp, F, 6)} {...faces(F, [[0, { mood: "smirk", expr: "laugh", gaze: [0.9, 1.1], brow: 0.8 }], [f0 + 10, { mood: "wide", expr: "happy", gaze: [0.9, 1.2], brow: 1 }], [W, { mood: "wide", gaze: [0.9, 1.3], brow: 0.7 }], [W + 4, { mood: "sad", gaze: [0.7, 0.2], brow: 1 }]])} wind={0.25} />
         <Flower at={at} droop={key(F, [[W - 1, 0], [W + 7, 1]])} fall={Math.max(0, F - W - 1)} />
+        <Grip at={at} wrist={[mx + hand.ha[0], hand.ha[1] + hop]} half={0.02} s={1} deg={-6} skin={heroSkin(M)} k="mi-fl" z={0.47} size={0.76} thumb={false} />
       </>
     ),
   };
@@ -408,9 +480,9 @@ const gran2 = (F: number): Part => {
   const t = b.belly;
   const pose = poseKey(w, F, [
     [t - 4, H(w, { turn: 2, lean: -5, head: -4, fingR: FIST, fingL: FIST }, [0.4, 0.42], [-0.4, 0.42])],
-    [t + 2, H(w, { turn: 0, lean: 6, head: 12, fingR: OPEN, fingL: OPEN }, [0.52, -0.2], [-0.52, -0.2]), "out"], [t + 9, H(w, { turn: 0, lean: 4, head: 15, fingR: OPEN, fingL: OPEN }, [0.42, -0.42], [-0.42, -0.42])],
+    [t + 2, H(w, { turn: 0, lean: 6, head: 12, fingR: OPEN, fingL: FIST }, [0.52, -0.2], [-0.52, -0.2]), "out"], [t + 9, H(w, { turn: 0, lean: 4, head: 15, fingR: OPEN, fingL: FIST }, [0.42, -0.42], [-0.42, -0.42])],
   ]);
-  return { id: "gran2", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 3)} {...faces(F, [[0, { mood: "smirk", expr: "laugh", gaze: [0, 0], brow: 0.8 }], [t, { mood: "wide", expr: "ooh", gaze: [0, -1.5], brow: 1 }], [t + 6, { mood: "sad", expr: "scared", gaze: [0, 0], brow: 1 }]])} hold={F >= t ? 0 : 1} sq={0.09 * bump(F, t + 1, 1, 6) - 0.05 * bump(F, t + 5, 2, 5)} /> };
+  return { id: "gran2", el: <><Actor who={w} F={F} x={0} pose={live(pose, F, 3)} {...faces(F, [[0, { mood: "smirk", expr: "laugh", gaze: [0, 0], brow: 0.8 }], [t, { mood: "wide", expr: "ooh", gaze: [0, -1.5], brow: 1 }], [t + 6, { mood: "sad", expr: "scared", gaze: [0, 0], brow: 1 }]])} hold={F >= t ? 0 : 1} sq={0.09 * bump(F, t + 1, 1, 6) - 0.05 * bump(F, t + 5, 2, 5)} /><Held who={w} J={heroJoints(w, live(pose, F, 3)).armL} deg={key(F, [[t - 2, -10], [t + 6, 14]])} side={-1} k="g2-ph" /></> };
 };
 
 // ------------------------------------------------------------------ the field
@@ -435,8 +507,9 @@ const thor = (F: number): Part => {
   const look = (d: number): PP => H(w, { turn: -4, headTurn: -6 + 2 * d, lean: 3, head: -9 + d, fingR: FIST, fingL: OPEN }, [0.24, -0.64], [-0.36, -0.26 - 0.015 * d]);
   const pose = poseKey(w, F, [
     [b.evil - 6, H(w, { turn: -4, lean: 2, head: 8, fingR: FIST, fingL: FIST }, [0.3, -0.6], [-0.3, -0.62])], [b.evil + 3, H(w, { turn: -2, lean: -5, head: -7, legR: [17, 2], legL: [-17, -2], fingR: FIST, fingL: FIST }, [0.44, 0.24], [-0.46, -0.42]), "back"],
-    [b.evil + 14, H(w, { turn: 4, lean: 4, head: 6, legR: [17, 2], legL: [-17, -2], fingR: FIST, fingL: FIST }, [0.5, -0.12], [-0.44, -0.3])], [b.evil + 21, H(w, { turn: -4, lean: -7, head: -9, legR: [17, 2], legL: [-17, -2], fingR: FIST, fingL: FIST }, [0.36, 0.4], [-0.46, -0.42]), "back"],
-    [s, H(w, { turn: -2, lean: -4, head: -5, legR: [17, 2], legL: [-17, -2], fingR: FIST, fingL: FIST }, [0.42, 0.3], [-0.46, -0.42])], [s + 7, H(w, { turn: 2, lean: -9, head: -11, fingR: FIST, fingL: OPEN }, [0.44, -0.3], [-0.52, -0.2]), "out"], [hands, look(0)],
+    [b.evil + 9, H(w, { turn: -6, lean: -9, head: -8, legR: [20, 2], legL: [-17, -4], fingR: FIST, fingL: FIST }, [0.26, 0.6], [-0.36, -0.52]), "out"], [b.evil + 14, H(w, { turn: 10, lean: 11, head: 9, legR: [24, 4], legL: [-19, -5], fingR: FIST, fingL: FIST }, [0.52, -0.3], [-0.34, -0.5]), "in"],
+    [b.evil + 18, H(w, { turn: 10, lean: 8, head: 5, legR: [24, 4], legL: [-19, -5], fingR: FIST, fingL: FIST }, [0.5, -0.24], [-0.36, -0.5])], [b.evil + 27, H(w, { turn: -6, lean: -8, head: -10, legR: [19, 2], legL: [-17, -3], fingR: FIST, fingL: FIST }, [0.28, 0.58], [-0.38, -0.5]), "out"],
+    [s - 5, H(w, { turn: 6, lean: 8, head: 4, legR: [22, 3], legL: [-18, -4], fingR: FIST, fingL: FIST }, [0.52, -0.06], [-0.36, -0.5]), "in"], [s, H(w, { turn: 2, lean: 3, head: 0, legR: [20, 2], legL: [-17, -3], fingR: FIST, fingL: FIST }, [0.48, 0.0], [-0.36, -0.5])], [s + 7, H(w, { turn: 2, lean: -9, head: -11, fingR: FIST, fingL: OPEN }, [0.44, -0.3], [-0.52, -0.2]), "out"], [hands, look(0)],
     [b.hands + 10, look(2)], [b.hands + 17, look(-3)], [b.hands + 24, H(w, { turn: 10, headTurn: 18, lean: 1, head: 2, fingR: FIST, fingL: OPEN }, [0.22, -0.66], [-0.34, -0.4])],
   ]);
   const face = F < hands
@@ -455,6 +528,7 @@ const ddField = (F: number): Part => {
   ]);
   return { id: "dd", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 5)} {...evilAt(F, b.evil - 2, s, { hurt: { mood: "angry", brow: -0.4 }, bad: { mood: "angry", expr: "grit", brow: -1 }, worse: { mood: "angry", expr: "grin", brow: -1 }, well: { mood: "wide", expr: "ooh", brow: 0.8 }, after: { mood: "sad", brow: 1 } })} blink={0} glow={0} /> };
 };
+const fingerUp = (): PP => H("sim", { turn: -4, headTurn: 2, head: -3, lean: -3, fingR: POINT, fingL: OPEN }, [0.35, 0.48], [-0.34, -0.34]); // (the field ends on it and the roof begins on it: only the world changes)
 /** One finger. He does not look up from his nails. */
 const optout = (F: number): Part => {
   const w: HeroWho = "sim";
@@ -462,26 +536,29 @@ const optout = (F: number): Part => {
   const nails: Pt = [-0.37, -0.26];
   const pose = poseKey(w, F, [
     [t - 9, H(w, { turn: -8, headTurn: -14, head: 8, lean: -3, fingR: HOLD, fingL: OPEN }, [0.2, -0.66], nails)], [t - 2, H(w, { turn: -8, headTurn: -16, head: 9, lean: -4, fingR: POINT, fingL: OPEN }, [0.36, 0.5], nails), "back"],
-    [t + 13, H(w, { turn: -8, headTurn: -16, head: 11, lean: -4, fingR: POINT, fingL: OPEN }, [0.37, 0.47], [-0.36, -0.22])], [t + 22, H(w, { turn: -4, headTurn: 2, head: -3, lean: -3, fingR: POINT, fingL: OPEN }, [0.35, 0.48], [-0.34, -0.34])],
+    [t + 8, H(w, { turn: -8, headTurn: -16, head: 11, lean: -4, fingR: POINT, fingL: OPEN }, [0.37, 0.47], [-0.36, -0.22])], [R.cuts.f5[1] - 2, fingerUp()],
   ]);
-  return { id: "tony", el: <Actor who={w} F={F} x={0} face={-1} pose={live(pose, F, 6, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [-0.9, -1.4], brow: 0.2 }], [t + 3, { mood: "neutral", expr: "ooh", gaze: [-0.9, -1.3], brow: 0.5 }], [t + 12, { mood: "smirk", gaze: [-0.9, -1.3], brow: 0.8 }], [t + 19, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.6 }]])} hold={0} glow={0.5} /> };
+  const tip = heroJoints(w, pose).armR.tip;
+  return { id: "tony", el: <><Actor who={w} F={F} x={0} face={-1} pose={live(pose, F, 6, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [-0.9, -1.4], brow: 0.2 }], [t + 3, { mood: "neutral", expr: "ooh", gaze: [-0.9, -1.3], brow: 0.5 }], [t + 7, { mood: "smirk", gaze: [-0.9, -1.3], brow: 0.8 }], [t + 11, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.6 }]])} hold={0} glow={0.5} />{!LAMPS.off && F > t + 6 ? <Flare at={[-(tip[0] - 0.03), tip[1] + 0.12, 0.5]} size={0.5 * Math.min(1, (F - t - 6) / 6)} color="#FFB45A" power={1.6} k={0.95} /> : null}</> };
 };
 
 // ------------------------------------------------------------------ the hotel's roof
 const tipping = (F: number): Part => {
   const w: HeroWho = "sim";
   const t = b.tip;
+  const a = R.cuts.r1[0];
   const hold_: PP = { turn: 22, lean: -1, head: 4, fingR: OPEN, handR: 96 };
   const pose = poseKey(w, F, [
-    [t - 12, H(w, hold_, [0.44, 0.0])], [t - 3, H(w, { ...hold_, lean: -3, head: 1 }, [0.44, 0.07])], [t + 5, H(w, { ...hold_, handR: 40, lean: 3, head: 9 }, [0.5, -0.06]), "out"], [t + 14, H(w, { ...hold_, handR: 30, lean: 2, head: 9 }, [0.5, -0.12])],
+    [a + 1, fingerUp()], [t - 3, H(w, { ...hold_, lean: -3, head: 1 }, [0.44, 0.07])], [t + 4, H(w, { ...hold_, handR: 40, lean: 3, head: 9 }, [0.5, -0.06]), "out"], [t + 8, H(w, { ...hold_, handR: 30, lean: 2, head: 9 }, [0.5, -0.1])],
+    ...[0, 1, 2, 3].map((i): [number, PP] => [t + 12 + 3 * i, H(w, { turn: 20, headTurn: -6, lean: -3, head: i % 2 ? -5 : 1, fingR: OPEN, handR: i % 2 ? 158 : 196 }, [i % 2 ? 0.5 : 0.36, 0.36])]), // (bye-bye: 180 is fingers straight up, 0 hangs)
   ]);
   const tip = heroJoints(w, pose).armR.tip;
   return {
     id: "tony",
     el: (
       <>
-        <Actor who={w} F={F} x={0} pose={live(pose, F, 8, 0.4)} {...faces(F, [[0, { mood: "smirk", gaze: [1.2, -0.5], brow: 0.3 }], [t - 4, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }], [t + 6, { mood: "smirk", expr: "ooh", gaze: [1.2, -1.2], brow: 0.8 }], [t + 14, { mood: "smirk", expr: "grin", gaze: [1.1, -1.4], brow: 0.4 }]])} hold={0} glow={0.5} />
-        {!LAMPS.off && F < t ? <Flare at={[tip[0] - 0.03, tip[1] + 0.12, 0.5]} size={0.5 + 0.05 * Math.sin(F)} color="#FFB45A" power={1.6} k={0.95} /> : null}
+        <Actor who={w} F={F} x={0} face={-1} pose={live(pose, F, 6, 0.7)} {...faces(F, [[0, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.6 }], [a + 3, { mood: "smirk", gaze: [1.2, -0.5], brow: 0.3 }], [t - 4, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }], [t + 3, { mood: "smirk", expr: "ooh", gaze: [1.2, -1.2], brow: 0.8 }], [t + 11, { mood: "smirk", expr: "grin", gaze: [0.6, -0.8], brow: 0.9 }], [t + 18, { mood: "smirk", expr: "laugh", gaze: [0.6, -0.8], brow: 0.6 }]])} hold={0} glow={0.5} />
+        {!LAMPS.off && F < t ? <Flare at={[-(tip[0] - 0.03), tip[1] + 0.12, 0.5]} size={0.5 + 0.05 * Math.sin(F)} color="#FFB45A" power={1.6} k={0.95} /> : null}
       </>
     ),
   };
@@ -506,12 +583,28 @@ const stickTo = (p: PP, end: Pt, deg: number): { pose: PP; hold: number } => {
 const falls = (F: number): Part => {
   const w: HeroWho = "daredevil";
   const g = b.floor;
+  const cut = R.cuts.d2[0];
+  const fly: PP = { turn: 32, fingR: FIST, fingL: FIST };
+  const tuck: PP = H(w, { ...fly, lean: 30, head: 16, legR: [112, -22], legL: [84, -40] }, [0.5, -0.16], [0.02, -0.5]); // one turn over himself, knees in
   const pose = poseKey(w, F, [
-    [b.fall - 2, H(w, { turn: 30, lean: 10, head: -8, legR: [38, -40], legL: [-18, -34], fingR: FIST, fingL: OPEN }, [0.4, 0.62], [-0.62, 0.1])], [g - 5, H(w, { turn: 32, lean: 16, head: -10, legR: [44, -34], legL: [-20, -40], fingR: FIST, fingL: OPEN }, [0.3, 0.7], [-0.66, 0.04])],
-    [g + 1, H(w, { ...squat(0.2, 0.3, -0.28), turn: 30, lean: 16, head: -8, fingR: FIST, fingL: OPEN }, [0.36, 0.1], [-0.6, -0.1]), "in"], [g + 5, H(w, { ...squat(0.18, 0.3, -0.28), turn: 30, lean: 12, head: -10, fingR: FIST, fingL: FIST }, [0.44, 0.02], [-0.4, -0.3])],
-    [g + 12, H(w, { turn: 32, lean: -2, head: 0, legR: [18, 4], legL: [-16, -6], fingR: FIST, fingL: FIST }, [0.44, 0.3], [-0.4, -0.3])],
+    [b.fall - 3, H(w, { ...fly, lean: 12, head: -8, legR: [46, -30], legL: [-22, -50], fingL: OPEN }, [0.42, 0.6], [-0.62, 0.12])],
+    [b.fall + 2, tuck], [g - 6, tuck],
+    [g - 2, H(w, { ...fly, lean: 6, head: -14, legR: [34, 12], legL: [-26, -20], fingL: OPEN }, [0.3, 0.66], [-0.62, 0.26]), "out"],
+    [g + 1, H(w, { ...squat(0.25, 0.34, -0.3), ...fly, lean: 24, head: -14 }, [0.52, -0.34], [-0.62, 0.02]), "in"],
+    [g + 4, H(w, { ...squat(0.23, 0.34, -0.3), ...fly, lean: 21, head: -18 }, [0.5, -0.3], [-0.6, 0.06])],
+    [cut + 1, put(w, { ...S0, ...fly, lean: -8, head: -4, legR: [20, 0], legL: [-20, -10] }, [-0.04, 2.84], [-0.52, 1.62]), "out"],
   ]);
-  return { id: "falls", el: <Actor who={w} F={F} x={0} pose={pose} {...faces(F, [[0, { mood: "angry", expr: "shout", brow: -1 }], [g + 1, { mood: "angry", expr: "grit", brow: -1 }]])} blink={0} glow={0} hold={62} sq={0.05 * bump(F, g + 1, 2, 7)} /> };
+  const spin = key(F, [[b.fall - 3, 385], [g - 2, 0, "lin"]]);
+  return {
+    id: "falls",
+    el: (
+      <group position={[0, 1.7, 0]} rotation={[0, 0, (spin * Math.PI) / 180]}>
+        <group position={[0, -1.7, 0]}>
+          <Actor who={w} F={F} x={0} pose={pose} {...faces(F, [[0, { mood: "angry", expr: "shout", brow: -1 }], [g + 1, { mood: "angry", expr: "grit", brow: -1 }], [cut - 3, { mood: "angry", expr: "shout", brow: -1 }]])} blink={0} glow={0} hold={key(F, [[g + 2, 62], [cut + 1, 96]])} sq={0.09 * bump(F, g + 1, 2, 6) - 0.05 * bump(F, g - 2, 3, 2)} />
+        </group>
+      </group>
+    ),
+  };
 };
 /** Tony, waiting for it. */
 const bored = (F: number): Part => {
@@ -520,6 +613,18 @@ const bored = (F: number): Part => {
   const pose = poseKey(w, F, [[b.fall, H(w, { turn: 22, lean: -3, head: 12, fingR: OPEN, handR: 20 }, [0.36, -0.3], [-0.2, -0.7])], [b.fall + 7, H(w, { turn: 14, headTurn: -20, lean: -6, head: -10, fingR: HOLD, handR: -10 }, [0.4, -0.12], [-0.24, -0.68]), "out"], [g - 2, H(w, { turn: 22, headTurn: 6, lean: 1, head: 13, fingR: OPEN, handR: 26 }, [0.38, -0.16], [-0.2, -0.7])], [g + 7, H(w, { turn: 18, headTurn: -30, lean: -2, head: 2, fingR: OPEN }, [0.33, -0.34], [-0.2, -0.7])]]);
   return { id: "bored", el: <Actor who={w} F={F} x={0.2} pose={live(pose, F, 3, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [1, -1.4], brow: 0.2 }], [b.fall + 4, { mood: "neutral", expr: "suspicious", gaze: [-1.2, 1.4], brow: 0.8 }], [b.fall + 11, { mood: "neutral", expr: "disgust", gaze: [1, -1.4], brow: -0.2 }], [g + 2, { mood: "neutral", expr: "suspicious", gaze: [-1.5, 0], brow: 0.8 }]])} hold={0} glow={0.5} /> };
 };
+/** Daredevil's stick when nobody he knows is holding it (the same drawing as the one in his hand, Hero.tsx). */
+const Stick: React.FC<{ c: Pt; deg: number }> = ({ c, deg }) => {
+  const a = (deg * Math.PI) / 180;
+  const bar = (l: number, w: number, dx = 0, dy = 0): Pt[] => ([[-l, -w], [l, -w], [l, w], [-l, w]] as Pt[]).map(([p, q]) => [c[0] + dx + p * Math.cos(a) - q * Math.sin(a), c[1] + dy + p * Math.sin(a) + q * Math.cos(a)]);
+  return (
+    <>
+      <Poly k="st" pts={bar(0.34, 0.021)} fill="#D8DCE8" ink={0.02} z={0.5} />
+      <Poly k="sts" pts={bar(0.34, 0.006, 0.009, -0.006)} fill="#8A90A8" ink={0} z={0.51} />
+      <Poly k="stg" pts={bar(0.1, 0.023)} fill="#8E1420" ink={0.006} z={0.52} />
+    </>
+  );
+};
 /** One take: the stick comes over, one hand has it, and he has not looked. Then two fingers on the forehead; and, later, a snap of them. */
 const duel = (F: number): Part => {
   const D: HeroWho = "daredevil";
@@ -527,10 +632,19 @@ const duel = (F: number): Part => {
   const s = b.swing;
   const c = b.catch;
   const t = b.touch;
+  const k = b.kick;
+  const y = b.yank;
   const E: Pt = [0.2, 2.36]; // where the stick is caught
-  const pull = F > c && F < R.cuts.d2[1] ? 0.03 * noise(F * 0.9, 2) * Math.min(1, (F - c) / 6) : 0;
+  const drag = key(F, [[y - 1, 0], [y + 3, 1, "out"], [y + 9, 1.05]]); // the stick is torn out of his hands, and he comes after it
+  const pull = F > c && F < y ? 0.03 * noise(F * 0.9, 2) * Math.min(1, (F - c) / 6) : 0;
   const give = F >= c ? bump(F, c + 1, 1, 9) : 0;
-  const end: Pt = [E[0] + 0.02 * give + pull, E[1] - 0.05 * give + 0.4 * pull];
+  const end: Pt = F < y ? [E[0] + 0.02 * give + pull, E[1] - 0.05 * give + 0.4 * pull] : key<Pt>(F, [[y, E], [y + 2, [0.2, 2.8], "in"], [y + 4, [0.44, 3.02], "out"], [y + 9, [0.4, 2.9]]]); // Tony's fist: up, and over his shoulder
+  const jolt = 0.07 * bump(F, k, 1, 7); // what the kick moves him
+  // his forearm, up in front of his face: what the kick lands on
+  const guard: PP = H(T, { turn: 28, headTurn: -16, lean: -1, head: 4, fingR: FIST, fingL: HOLD }, [0.4, 0.36], [-0.2, -0.7]);
+  const GJ = heroJoints(T, guard).armR;
+  const block: Pt = [TX + jolt - (GJ.el[0] * 0.35 + GJ.ha[0] * 0.65), GJ.el[1] * 0.35 + GJ.ha[1] * 0.65];
+  let up = 0;
   let dd: PP;
   let hold = 70;
   let x = DDx;
@@ -539,26 +653,49 @@ const duel = (F: number): Part => {
   let touchAt: Pt | null = null;
   if (F < R.cuts.d2[1]) {
     const fight: PP = { ...S0, turn: 32, fingR: FIST, fingL: FIST };
-    const back = put(D, { ...fight, lean: -9, head: -2, legR: [16, 4], legL: [-18, -8] }, [-0.02, 2.86], [-0.5, 1.6]);
-    const hit = stickTo({ ...put(D, { ...fight, lean: 13, head: -3, legR: [27, 3], legL: [-24, -10] }, undefined, [-0.62, 1.55]) }, [end[0] - DDx, end[1]], 16);
-    dd = F <= s + 1 ? poseKey(D, F, [[s - 6, back], [s + 1, { ...back, lean: -13 }]]) : F < c ? poseKey(D, F, [[s + 1, { ...back, lean: -13 }], [c, hit.pose, "in"]]) : hit.pose;
-    hold = F < c ? key(F, [[s + 1, 96], [c, hit.hold, "in"]]) : hit.hold;
-    // both hands on it, pulling
-    if (F > c + 8) {
-      const k = Math.min(1, (F - c - 8) / 5);
+    const back = put(D, { ...fight, lean: -8, head: -4, legR: [30, 6], legL: [-26, -30] }, [-0.04, 2.84], [-0.5, 1.62]);
+    const past = put(D, { ...fight, lean: 24, head: -12, legR: [36, -2], legL: [-34, -22] }, [0.98, 1.72], [-0.6, 1.9]); // the stick has gone by his nose
+    // the kick: the thigh is turned until the shin lies on the forearm
+    const kickAt = (a: number): PP => put(D, { ...fight, lean: -27, head: 20, legR: [a, a - 6], legL: [-7, -4], turn: 36 }, [0.04, 2.52], [-0.95, 1.86]);
+    let th = 90;
+    for (let i = 0; i < 24; i++) th += (block[1] - heroJoints(D, kickAt(th)).legR.ankle[1]) * 14;
+    const kick = kickAt(th);
+    const KA = heroJoints(D, kick).legR.ankle;
+    const chamber = put(D, { ...fight, lean: -14, head: 8, legR: [84, -30], legL: [-9, -6], turn: 16 }, [0.4, 2.16], [-0.66, 1.86]);
+    const high = put(D, { ...fight, lean: -15, head: -2, legR: [34, -34], legL: [-6, -46] }, [-0.02, 2.92], [-0.3, 2.86]); // both hands over his head, off the ground
+    const hit = stickTo({ ...put(D, { ...fight, lean: 15, head: -3, legR: [29, 3], legL: [-26, -10] }, undefined, [-0.62, 1.55]) }, [end[0] - DDx, end[1]], 16);
+    x = key(F, [[s - 6, DDx - 0.62], [s + 1, DDx + 0.02, "out"], [k - 5, DDx + 0.06], [k, block[0] - KA[0], "in"], [k + 2, block[0] - KA[0]], [k + 6, DDx - 0.26, "out"], [c, DDx, "in"], [c + 40, DDx]]) + 0.34 * drag;
+    up = 0.3 * bump(F, c - 3, 4, 3);
+    dd = F <= c
+      ? poseKey(D, F, [[s - 6, back], [s - 2, { ...back, lean: -14 }], [s + 2, past, "in"], [k - 4, chamber, "lin"], [k, kick, "in"], [k + 2, kick], [k + 5, high, "out"], [c - 3, { ...high, lean: -19 }], [c, hit.pose, "in"]])
+      : hit.pose;
+    hold = F < c ? key(F, [[s - 2, 96], [s + 2, 40, "in"], [k, 60], [k + 5, 100], [c - 3, 104], [c, hit.hold, "in"]]) : hit.hold;
+    // both hands on it, heels in, pulling with all he has
+    if (F > c + 3 && F < y) {
+      const q = Math.min(1, (F - c - 3) / 4);
+      const heave = bump(F, c + 8, 2, 3) + bump(F, c + 12, 2, 3);
       const u: Pt = [Math.cos(0.28), Math.sin(0.28)];
-      const grip: Pt = [end[0] - DDx - 0.6 * u[0], end[1] - 0.6 * u[1]];
+      const grip: Pt = [end[0] - x - 0.6 * u[0], end[1] - 0.6 * u[1]];
       const l0 = heroJoints(D, dd).armL.ha;
-      dd = put(D, { ...dd, lean: 13 - 20 * k - 5 * bump(F, c + 20, 4, 5) - 4 * bump(F, c + 11, 3, 5) }, undefined, [l0[0] + (grip[0] - 0.1 - l0[0]) * k, l0[1] + (grip[1] - 0.06 - l0[1]) * k - 0.5 * Math.sin(Math.PI * k)]);
-      const again = stickTo(dd, [end[0] - DDx, end[1]], 16);
+      dd = put(D, { ...dd, lean: 15 - 26 * q - 5 * heave, head: -3 + 6 * q + 7 * heave, legR: [29 + 9 * q, 3 + 17 * q], legL: [-26 + 12 * q, -10 - 32 * q] }, undefined, [l0[0] + (grip[0] - 0.1 - l0[0]) * q, l0[1] + (grip[1] - 0.06 - l0[1]) * q - 0.5 * Math.sin(Math.PI * q)]);
+    }
+    if (F > c && F < y) {
+      const again = stickTo(dd, [end[0] - x, end[1]], 16);
       dd = again.pose;
       hold = again.hold;
     }
-    const got = onto({ who: T, x: TX, face: -1 }, { ...calm, headTurn: -20, head: 4, fingR: F < c + 1 ? OPEN : FIST }, "armR", end, 0.1);
-    tony = poseKey(T, F, [[c - 9, { ...calm, headTurn: -20, head: 4 }], [c, got, "out"], [c + 40, got]]);
-    if (F > c) tony = got;
+    // ... and it is gone, and he falls after it with his hands open
+    if (F >= y) dd = poseKey(D, F, [[y - 1, put(D, { ...fight, lean: -4, head: 2, legR: [36, 18], legL: [-14, -40] }, [0.6, 2.2], [0.2, 1.98])], [y + 3, put(D, { ...fight, lean: 22, head: -20, legR: [38, -2], legL: [-32, -26], fingR: OPEN, fingL: OPEN }, [0.92, 2.34], [0.62, 1.66]), "out"], [y + 9, put(D, { ...fight, lean: 17, head: -8, legR: [36, 0], legL: [-30, -22], fingR: OPEN, fingL: OPEN }, [0.8, 1.72], [0.42, 1.4])]]);
+    // one hand is enough: he looks at the nails of the other
+    const nails = key(F, [[c + 3, 0], [c + 8, 1], [y - 4, 1], [y, 0, "in"]]);
+    const idle = handAt(T, { ...calm, headTurn: -20 - 14 * nails + 22 * drag, head: 4 + 5 * nails - 5 * drag, lean: -2 - 5 * drag, fingR: F < c + 1 || F > y + 3 ? OPEN : FIST, fingL: nails > 0.3 ? OPEN : HOLD }, "armL", [-0.2 - 0.17 * nails, -0.7 + 0.45 * nails]);
+    const got = onto({ who: T, x: TX, face: -1 }, idle, "armR", end, 0.1);
+    const away = H(T, { ...S0, turn: 22, headTurn: -8, lean: -23, head: -12, fingR: OPEN, fingL: OPEN }, [0.16, -0.66], [-0.3, -0.62]);
+    tony = F >= c ? got : poseKey(T, F, [[s - 4, { ...calm, headTurn: -12, head: 9 }], [s + 1, away, "out"], [s + 3, away], [k - 1, guard, "out"], [k + 1, { ...guard, lean: -4 }], [k + 3, guard], [c - 3, H(T, { ...calm, turn: 27, headTurn: -18, head: 6, fingR: OPEN }, [0.37, 0.2], [-0.2, -0.7])], [c, got, "out"]]);
   } else if (F < R.cuts.d3[1]) {
-    const dazed: PP = H(D, { turn: 28, lean: key(F, [[t - 2, 4], [t + 3, -4, "out"], [t + 20, 0]]), head: key(F, [[t - 2, 2], [t + 3, -8, "out"], [t + 20, -3]]), fingR: OPEN, fingL: OPEN }, [0.3, -0.5], [-0.34, -0.46]);
+    const shiver = F > t ? 0.016 * noise(F * 1.9, 3) * Math.min(1, (F - t) / 4) : 0;
+    const lift = key(F, [[t - 1, 0], [t + 5, 1, "back"]]); // his hands come up by themselves
+    const dazed: PP = H(D, { turn: 28, lean: key(F, [[t - 6, 14], [t - 1, 5], [t + 3, -4, "out"], [t + 20, 0]]), head: key(F, [[t - 6, 6], [t - 1, 2], [t + 3, -8, "out"], [t + 20, -3]]) + 40 * shiver, fingR: OPEN, fingL: OPEN }, [0.3 + 0.12 * lift + shiver, -0.5 + 0.36 * lift - shiver], [-0.34 - 0.08 * lift - shiver, -0.46 + 0.4 * lift + shiver]);
     dd = dazed;
     const J = heroJoints(D, { ...dazed, lean: 1, head: 0 });
     const brow = J.head(0.075, 0.41);
@@ -574,16 +711,27 @@ const duel = (F: number): Part => {
     tony = poseKey(T, F, [[q - 5, H(T, { turn: 24, lean: -2, head: 0, fingR: { c: 0.5, s: 0, p: 1, t: 0 } }, [0.36, 0.3], [-0.2, -0.7])], [q, H(T, { turn: 24, lean: -2, head: -3, fingR: { c: 1, s: 0, p: 0.2, t: 1 } }, [0.38, 0.22], [-0.2, -0.7]), "snap"], [q + 12, H(T, { turn: 20, lean: -3, head: -4, fingR: HOLD }, [0.3, -0.2], [-0.2, -0.7])]]);
   }
   const d3 = F >= R.cuts.d3[0] && F < R.cuts.d3[1];
+  // in Tony's fist by its end; then let go, and over his shoulder end over end
+  const go = y + 3;
+  const inFist = (f: number): { c: Pt; deg: number } => {
+    const h: Pt = key<Pt>(f, [[y, E], [y + 2, [0.2, 2.8], "in"], [y + 4, [0.44, 3.02], "out"]]);
+    const deg = key(f, [[y, 16], [y + 2, 58, "in"], [go, 116]]);
+    return { c: [h[0] - 0.3 * Math.cos((deg * Math.PI) / 180), h[1] - 0.3 * Math.sin((deg * Math.PI) / 180)], deg };
+  };
+  const at0 = inFist(go);
+  const stick = F <= go ? inFist(F) : { c: [at0.c[0] + 0.3 * (F - go), at0.c[1] + 0.24 * (F - go) - 0.03 * (F - go) ** 2] as Pt, deg: at0.deg - 52 * (F - go) };
   const late = F >= R.cuts.d4[0];
   const clear = d3 ? key(F, [[t + 4, 0], [t + 22, 0.5]]) : key(F, [[b.click + 1, 1], [b.click + 4, 0]]);
-  const ddFace = faces(F, [[0, { mood: "angry", expr: "shout", brow: -1 }], [c, { mood: "wide", expr: "ooh", brow: 1 }], [c + 8, { mood: "angry", expr: "grit", brow: -0.8 }], [c + 22, { mood: "wide", expr: "pain", brow: 0.6 }], [R.cuts.d3[0], { mood: "angry", expr: "grit", brow: -0.5 }], [t, { mood: "wide", expr: "ooh", brow: 1 }], [t + 12, { mood: "wide", expr: "scared", brow: 1 }], [R.cuts.d4[0], { mood: "wide", expr: "laugh", gaze: [0.6, 0.6], brow: 0.8 }], [b.click + 2, { mood: "wide", expr: "scared", brow: 1 }]]);
-  const tyFace = faces(F, [[0, { mood: "neutral", gaze: [-1.2, -0.6], brow: 0.2 }], [c + 5, { mood: "smirk", gaze: [-1.2, -0.4], brow: 0.8 }], [c + 17, { mood: "smirk", expr: "grin", gaze: [1.3, 0], brow: 0.5 }], [R.cuts.d3[0], { mood: "smirk", gaze: [1.2, 0.2], brow: 0.3 }], [t + 6, { mood: "smirk", expr: "grin", gaze: [1.2, 0.2], brow: 0.9 }], [R.cuts.d4[0], { mood: "neutral", expr: "suspicious", gaze: [1.2, 0], brow: 0.6 }], [b.click + 3, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }]]);
+  const ddFace = faces(F, [[0, { mood: "angry", expr: "shout", brow: -1 }], [s + 3, { mood: "angry", expr: "grit", brow: -1 }], [k - 2, { mood: "angry", expr: "shout", brow: -1 }], [k + 1, { mood: "wide", expr: "pain", brow: 0.5 }], [k + 5, { mood: "angry", expr: "shout", brow: -1 }], [c, { mood: "wide", expr: "ooh", brow: 1 }], [c + 4, { mood: "angry", expr: "grit", brow: -0.8 }], [c + 10, { mood: "wide", expr: "pain", brow: 0.6 }], [y, { mood: "wide", expr: "ooh", brow: 1 }], [R.cuts.d3[0], { mood: "angry", expr: "grit", brow: -0.5 }], [t, { mood: "wide", expr: "ooh", brow: 1 }], [t + 12, { mood: "wide", expr: "scared", brow: 1 }], [R.cuts.d4[0], { mood: "wide", expr: "laugh", gaze: [0.6, 0.6], brow: 0.8 }], [b.click + 2, { mood: "wide", expr: "scared", brow: 1 }]]);
+  const tyFace = faces(F, [[0, { mood: "neutral", gaze: [-1.2, -0.6], brow: 0.2 }], [s, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.5], brow: 0.8 }], [k - 2, { mood: "smirk", gaze: [-1.2, -0.2], brow: 0.2 }], [c - 3, { mood: "neutral", gaze: [-1.2, -0.5], brow: 0.1 }], [c + 1, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.1], brow: 0.7 }], [c + 5, { mood: "smirk", gaze: [-1.1, -1.3], brow: 0.8 }], [c + 9, { mood: "smirk", expr: "ooh", gaze: [-1.1, -1.3], brow: 0.4 }], [y - 2, { mood: "smirk", expr: "grin", gaze: [1.3, 0], brow: 0.5 }], [R.cuts.d3[0], { mood: "smirk", gaze: [1.2, 0.2], brow: 0.3 }], [t + 6, { mood: "smirk", expr: "grin", gaze: [1.2, 0.2], brow: 0.9 }], [R.cuts.d4[0], { mood: "neutral", expr: "suspicious", gaze: [1.2, 0], brow: 0.6 }], [b.click + 3, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }]]);
   return {
     id: "duel",
     el: (
       <>
-        <Actor who={D} F={F} x={x} pose={F < R.cuts.d2[1] ? dd : live(dd, F, 4)} {...ddFace} blink={0} glow={0} item={F < R.cuts.d2[1]} hold={F < R.cuts.d2[1] ? hold : clear} />
-        <Actor who={T} F={F} x={d3 ? 0.5 : TX} z={0.32} face={-1} pose={d3 || (F >= c && !late) ? tony : live(tony, F, 9, 0.5)} {...tyFace} hold={0} glow={0.5} />
+        <Actor who={D} F={F} x={x} y={up} pose={F < R.cuts.d2[1] ? dd : live(dd, F, 4)} {...ddFace} blink={0} glow={0} item={F < y} hold={F < R.cuts.d2[1] ? hold : clear} />
+        {F >= y && F < R.cuts.d2[1] + 1 ? <Stick c={stick.c} deg={stick.deg} /> : null}
+        <Actor who={T} F={F} x={d3 ? 0.5 : TX + jolt} z={0.32} face={-1} pose={d3 || (F >= c && !late) ? tony : live(tony, F, 9, 0.5)} {...tyFace} hold={0} glow={0.5 + 0.2 * bump(F, k, 1, 6) + 0.2 * bump(F, c, 1, 8)} />
+        {!LAMPS.off && F >= k - 0.5 && F < k + 5 ? <Flare at={[block[0], block[1], 0.8]} size={0.5 * (1 - (F - k) / 6)} color="#BFE4FF" power={1.7} k={0.9} /> : null}
         {touchAt && !LAMPS.off && F >= t - 1 ? <Flare at={[touchAt[0] + 0.02, touchAt[1], 0.8]} size={0.42 + 0.3 * bump(F, t + 2, 3, 8) + 0.03 * Math.sin(F * 1.3)} color="#9AD8FF" power={1.7} k={0.9} /> : null}
       </>
     ),
@@ -746,7 +894,7 @@ const twoFriends = (F: number): Part => {
   const facing: 1 | -1 = -1;
   const nick = poseKey(K, F, [
     [t0 - 4, H(K, { turn: 30, lean: 4, head: 2, fingR: OPEN }, [0.42, -0.22 + 0.05 * beat(0)], [-0.2, -0.56])], [t0 + 9, H(K, { turn: 30, lean: 7, head: -4, fingR: POINT }, [0.5, 0.02 + 0.05 * beat(1)], [-0.2, -0.56]), "back"], [t0 + 20, H(K, { turn: 28, lean: 0, head: 5, fingR: OPEN }, [0.38, -0.2], [-0.22, -0.5])],
-    [R.cuts.e2[0] + 14, H(K, { turn: 30, lean: 3, head: -3, fingR: OPEN }, [0.4, 0.2], [-0.2, -0.56])], [h, H(K, { turn: 30, lean: 4, head: 0, fingR: OPEN }, [0.42, -0.1 + 0.05 * beat(2)], [-0.2, -0.56])], [tug + 8, H(K, { turn: 28, lean: -2 + 14 * jr, head: 3, fingR: OPEN }, [0.36, -0.3], [-0.2, -0.56])],
+    [R.cuts.e2[0] - 2, H(K, { turn: 30, lean: -3, head: 4, fingR: HOLD }, [0.16, -0.6], [-0.24, -0.5])], [R.cuts.e2[0] + 12, H(K, { turn: 30, lean: -2, head: 2, fingR: HOLD }, [0.16, -0.6], [-0.24, -0.5])], [h, H(K, { turn: 30, lean: 4, head: 0, fingR: OPEN }, [0.42, -0.1 + 0.05 * beat(2)], [-0.2, -0.56])], [tug + 8, H(K, { turn: 28, lean: -2 + 14 * jr, head: 3, fingR: OPEN }, [0.36, -0.3], [-0.2, -0.56])],
     [b.turns, H(K, { turn: 16, lean: 0, head: 5, fingR: HOLD }, [0.24, -0.56], [-0.22, -0.54])], [b.jaw + 1, H(K, { turn: 0, lean: -3, head: -3, fingR: HOLD }, [0.2, -0.64], [-0.3, -0.42]), "out"], [R.cuts.e5[1], H(K, { turn: -2, lean: 0, head: 0, fingR: HOLD }, [0.2, -0.64], [-0.29, -0.44])],
   ]);
   const face = faces(F, [[0, { mood: "smirk", expr: "happy", gaze: [1.1, 0], brow: 0.6 }], [t0 + 10, { mood: "angry", gaze: [1.1, 0], brow: 0.3 }], [t0 + 21, { mood: "smirk", expr: "laugh", gaze: [1.1, 0.4], brow: 0.8 }], [h - 6, { mood: "smirk", gaze: [1.1, 0], brow: 0.6 }], [tug + 9, { mood: "neutral", expr: "suspicious", gaze: [1.2, -0.3], brow: 0.5 }], [b.turns - 1, { mood: "neutral", gaze: [0.4, -0.2], brow: 0.4 }], [b.jaw - 1, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.5 }], [b.jaw + 22, { mood: "smirk", expr: "grin", gaze: [0, -1.2], brow: 0.5 }]]);
@@ -768,14 +916,14 @@ const twoFriends = (F: number): Part => {
   }
   const dFace = faces(F, [[0, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0], brow: 0.4 }], [t0 + 11, { mood: "angry", expr: "shout", gaze: [1.2, 0.2], brow: -0.4, talk: 0.6 }], [t0 + 24, { mood: "smirk", gaze: [1.2, 0], brow: 0.7 }], [h, { mood: "wide", gaze: [-1.4, 0.2], brow: 0.9 }], [tug - 2, { mood: "wide", expr: "scared", gaze: [-1.5, 0.2], brow: 1 }], [b.turns + 2, { mood: "wide", expr: "scared", gaze: [1.3, 0.2], brow: 1 }]]);
   const J = heroJoints(K, nk).armL;
-  const ph: Pt = [NK - J.tip[0], J.tip[1] - 0.02];
+  const inTake = (p: Pt): Pt => [NK - p[0], p[1]];
   return {
     id: "two",
     el: (
       <>
         <Actor who={D} F={F} x={DZ} z={held > 0.3 ? 0.4 : 0} pose={dz} {...dFace} wind={0.1} />
         <Actor who={K} F={F} x={NK} z={0} face={facing} pose={nk} {...face} talk={F < h + 4 ? Math.max(face.talk ?? 0, talkT.open) : face.talk} hold={F >= b.jaw ? 1 : 0} sq={-0.03 * bump(F, b.jaw + 1, 2, 7)} />
-        <Phone at={ph} deg={7} k="nk-ph" z={0.42} />
+        <Held who={K} J={{ ha: inTake(J.ha), tip: inTake(J.tip) }} deg={7} k="nk-ph" />
       </>
     ),
   };
@@ -794,7 +942,7 @@ const thumbNight = (F: number): Part => ({ id: "thumb", el: <Thumb F={F} down={k
 
 const crowd = (F: number): Part[] => [
   pops("lupe", "lupe", F, 0, 1, 1, H("lupe", { turn: 8, lean: -5, head: -7, fingR: OPEN, fingL: OPEN }, [0.34, 0.56], [-0.34, 0.5])),
-  pops("mia", "mia", F, 3, 2, 1, H("mia", { turn: 8, lean: -3, head: -6, fingR: FIST, fingL: FIST }, [0.36, 0.7], [-0.36, 0.7])),
+  pops("mia", "mia", F, 3, 2, -1, H("mia", { turn: 8, lean: -3, head: -6, fingR: FIST, fingL: FIST }, [0.36, 0.7], [-0.36, 0.7])),
   pops("dez", "dez", F, 6, 3, -1, H("dez", { turn: 10, lean: -5, head: -5, fingR: FIST, fingL: FIST }, [0.46, 0.22], [-0.46, 0.22])),
   pops("nick", "nick", F, 10, 4, 1, H("nick", { turn: 8, lean: -4, head: -7, fingR: OPEN, fingL: FIST }, [0.36, 0.66], [-0.4, 0.16])),
 ];

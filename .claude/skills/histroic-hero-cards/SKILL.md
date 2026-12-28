@@ -381,3 +381,22 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
 - **What the Superior Iron Man cards taught** (December 29, 2026; `src/scenes/IronTakes.tsx` is the pattern): `reach` and `armAt` give back ONLY the arm, so a pose built from them alone loses its lean, its turn and its fingers
   (`onto` in that file spreads them into the pose). `turn` and `headTurn` add up: past about 30 a drawn face smears. A thing in two hands (a phone, one finger on it) is held in FRONT of the belly with both elbows out; held at the
   hip, the other arm has to cross the chest or goes behind it. `python scripts/act_sheet.py <who>` first, then every part of every take on a sheet, big and alone.
+
+## Held things, feet, a child's face, a hand behind the back (the owner on the Superior Iron Man cards, December 28 and 29, 2026)
+
+"the feet ... would be moving or aiming at the direction that the character is looking", "the character needs to keep the phone visible ... but doesn't really look like he's holding it", "the little girl's face, I feel like it's a little big", "is this
+normal his hand is behind his back", and on four fingers drawn across a phone's back: "just make the phone fill it that looks bad or make just tips appear". So:
+
+- **A phone is whole and in FRONT of the hand**, and all that shows of the hand is the fingertips round its two edges (`Held` in `IronTakes.tsx`; `side` keeps the four tips on one edge when the hand travels). Never fingers across its back. A thin
+  thing (a flower's stem, a handle, a stick, a lever) is wrapped by a closed hand (`Grip`).
+- **What he held at the end of one shot he still holds in the next.** Grandpa's phone was gone after a cut. Look at the last cell of a shot beside the first of the next one.
+- **Feet point where he looks**: `feet()` in `Hero.tsx` turns the toes with `turn` and `headTurn`, for everybody.
+- **A child has a small face in a normal head** (`mia`): only the eyes a bit rounder.
+- **A hand behind the back is a mistake**, never a pose. An arm whose hand would land behind the body is bent out in front of it (`crosses` in `Figure.tsx`, for everybody).
+- **`handR` / `handL` is where the fingers point**: 0 hangs, 90 is straight out, 180 straight up. Left out of one key and not of the next, it runs through 0: a goodbye wave with a limp hand.
+- **A face that is meant to change has to change from across the room.** The jaw that slides off (`hold` 1 to 3 on the San Francisco people) could not be seen at 1.5; at 3 it hangs over his tie and drips. Judge it at the size of the film, not on the sheet.
+- **Anything looked up by frame needs `Math.floor`.** A fight is drawn six times a frame, so F is 38.17 and `blink[38.17]` is nothing: the eyes were gone for one frame in six, which is the flicker people see. Before a take is filmed:
+  `node scripts/take_check.mjs IronTakes noon 0 90` names every shape with a broken number.
+- **The fight they can follow** (`duel`, 42 frames, one camera): he swings and MISSES because the other leans away without hurry, his kick lands on a forearm, he comes down with the stick in both hands and ONE hand catches it, he pulls with all he
+  has while the other looks at his nails, and the stick is torn out of his hands, upwards. Miss, block, catch, tug, loss: five links, each with its own frame to read, and each one says the same thing about who is stronger.
+  The camera stays wide enough for the one who leans away AND the one who is thrown back, and pushes in only on the block and the catch.

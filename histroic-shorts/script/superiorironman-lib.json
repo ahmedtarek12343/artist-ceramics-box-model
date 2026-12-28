@@ -1,0 +1,13 @@
+{
+ "about": "Pieces of recordings from assets/sfx-library (all CC0), cut by scripts/lib_sfx.py. name: [recording, from, to]",
+ "reactions": {
+  "walt_gasps": [318077, 0.40, 0.92], "walt_laughs": [463814, 4.38, 5.02], "tony_heh": [790713, 0.16, 0.50], "tony_chuckles": [790713, 3.80, 4.22], "crowd_ooh": [439258, 5.52, 6.20], "crowd_groans": [488472, 0.18, 1.18],
+  "walt_ugh": [189565, 0.32, 0.78], "cap_chuckles": [463814, 6.40, 6.96], "thor_roars": [841313, 7.98, 8.22], "cap_wakes": [171942, 1.48, 1.76], "thor_wakes": [171942, 3.88, 4.18],
+  "gran_laughs": [166150, 0.10, 1.30], "lupe_gasps": [740310, 0.72, 1.12], "dd_lands_oof": [609797, 0.94, 1.28], "dd_swings": [511023, 9.06, 9.28], "dd_kicks": [511023, 13.76, 13.94], "dd_comes_down": [511023, 22.28, 22.44],
+  "dd_pulls": [481753, 30.88, 31.56], "dd_gasps": [171942, 9.18, 9.52], "dd_oh": [171942, 12.72, 12.94], "dd_laughs": [463814, 8.40, 9.06], "dd_groans": [609797, 1.84, 2.34], "gran_groans": [609797, 3.98, 4.32],
+  "pep_heaves": [507730, 0.04, 0.28], "pep_gasps": [207325, 5.92, 6.60], "nick_laughs": [463814, 11.04, 11.58], "dez_gasps": [171942, 6.38, 6.64]
+ },
+ "effects": {
+  "lever_sparks": [403252, 0.72, 1.35], "gravel_jump": [614064, 0.0, 0.9]
+ }
+}

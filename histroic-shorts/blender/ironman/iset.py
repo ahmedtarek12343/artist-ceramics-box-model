@@ -319,7 +319,7 @@ def cable_car(g, M):
             tube(g["gold"], (s * (W2 + 0.02), y, 0.66), (s * (W2 + 0.02), y, 2.62), 0.035, M=M)
         bx(g["wood"], (s * 0.62, -2.35, 1.08), (0.46, 2.5, 0.08), M=M)  # the benches people sit on, facing out
         bx(g["wood"], (s * 0.40, -2.35, 1.42), (0.07, 2.5, 0.60), M=M)
-        bx(g["wood"], (s * (W2 + 0.28), -2.35, 0.46), (0.34, 2.7, 0.07), M=M)
+        bx(g["wood"], (s * (W2 + 0.15), -2.35, 0.46), (0.22, 2.7, 0.07), M=M)
     bx(g["car_red"], (0, -3.68, 1.08), (1.9, 0.10, 0.90), M=M)  # its nose: a panel, a lamp, a number
     bx(g["cream"], (0, -3.74, 1.12), (1.5, 0.03, 0.56), M=M)
     bx(g["gold"], (0, -3.75, 1.54), (1.9, 0.04, 0.05), M=M)
@@ -334,6 +334,40 @@ def cable_car(g, M):
     bx(g["car_red"], (0, -0.1, 3.15), (1.4, 6.9, 0.09), M=M)
     bx(g["cream"], (0, -4.02, 2.86), (1.30, 0.06, 0.30), M=M)
     ball(g["brass"], (0.45, -3.5, 3.28), 0.13, M=M, sq=(1, 1, 0.8))
+    # inside (the camera flies through it, front to back, at 1.9 m): a cream ceiling on ribs, two rows of lamps, rails with straps, long seats, two walls with a doorway and a board over it
+    bx(g["cream"], (0, -0.05, 2.60), (2.16, 7.3, 0.03), M=M)
+    for k in range(13):
+        bx(g["wood"], (0, -3.5 + 0.58 * k, 2.555), (2.14, 0.075, 0.07), M=M)
+    for s in (-1, 1):
+        for k in range(6):
+            y = -3.2 + 1.16 * k
+            cy(g["brass"], (s * 0.50, y, 2.52), 0.085, 0.05, 14, M=M)
+            ball(g["globe"], (s * 0.50, y, 2.45), 0.085, M=M)
+        tube(g["gold"], (s * 0.74, -0.75, 2.34), (s * 0.74, 2.95, 2.34), 0.022, M=M)
+        for k in range(10):
+            y = -0.55 + 0.37 * k
+            bx(g["door"], (s * 0.74, y, 2.24), (0.012, 0.045, 0.20), M=M)
+            for q in (-0.055, 0.055):
+                bx(g["cream"], (s * 0.74, y + q, 2.10), (0.022, 0.018, 0.13), M=M)
+            for q in (2.04, 2.16):
+                bx(g["cream"], (s * 0.74, y, q), (0.022, 0.125, 0.018), M=M)
+        for q in range(4):
+            bx(g["wood"], (s * (0.70 + 0.10 * q), 1.12, 1.06), (0.085, 3.6, 0.045), M=M)
+            bx(g["wood"], (s * 1.045, 1.12, 1.16 + 0.11 * q), (0.03, 3.6, 0.085), M=M)
+        bx(g["door"], (s * 0.70, 1.12, 0.85), (0.04, 3.6, 0.38), M=M)
+        for y in (-0.86, 3.04):
+            bx(g["wood"], (s * 0.78, y, 1.12), (0.64, 0.07, 0.95), M=M)
+            bx(g["cream"], (s * 0.78, y, 1.14), (0.46, 0.09, 0.62), M=M)
+            bx(g["wood"], (s * 0.47, y, 1.62), (0.07, 0.10, 1.95), M=M)
+            bx(g["pane"], (s * 0.78, y, 1.98), (0.54, 0.02, 0.62), M=M)
+            bx(g["wood"], (s * 0.78, y, 2.30), (0.64, 0.08, 0.05), M=M)
+        tube(g["brass"], (s * 0.17, -2.75, 0.66), (s * 0.20, -2.95, 1.42), 0.022, M=M)
+        ball(g["door"], (s * 0.20, -2.95, 1.45), 0.05, M=M)
+        tube(g["gold"], (s * 1.06, 3.58, 0.66), (s * 1.06, 3.58, 2.60), 0.03, M=M)
+    for y in (-0.86, 3.04):
+        bx(g["car_red"], (0, y, 2.43), (2.14, 0.09, 0.26), M=M)
+        bx(g["gold"], (0, y - 0.05, 2.315), (1.06, 0.02, 0.025), M=M)
+        bx(g["cream"], (0, y - 0.05, 2.435), (1.0, 0.02, 0.19), M=M)
 
 
 def tree(g, x, y, h, rng, z=None):
@@ -405,13 +439,14 @@ def street(time="noon"):
         beam=mats.glow("i-beam", "#FFF2D0", 1.2 + 11 * t["lamps"]), tail=mats.glow("i-tail", "#FF4A36", 0.8 + 3 * t["lamps"]),
         car_red=dress.worn("i-carred", "#A02C34", "#D0685A", 0.32, coat=0.5, scuff=0.3), cream=dress.worn("i-cream", "#F4DFB4", "#FFF3D6", 0.4, coat=0.4, scuff=0.25),
         wood=dress.worn("i-wood", "#A8683A", "#D09A62", 0.5, coat=0.3, scuff=0.4),
+        shop=dress.worn("i-shop", "#1F5E4C", "#5C9A7C", 0.42, coat=0.35, scuff=0.35, dirt="#10241E"), shopd=dress.worn("i-shopd", "#174638", "#3E7A62", 0.4, coat=0.35, scuff=0.3), cafe=S.interior("i-cafe", "#FFC98A", "#7A4A30", max(t["win"], 1.5)),
         soil=P("i-soil", "#5A4236", 0.95, noise=0.4, scale=14), bark=P("i-bark", "#6A4C3C", 0.9, noise=0.4, scale=12, bump=0.5),
         leaf=leafy("i-leaf", "#2E6E3C", "#4F9A44"), leaf2=leafy("i-leaf2", "#5BA646", "#A6CC52"),
         paint=dress.worn("i-paint", "#EFE3CC", "#EFE3CC", 0.8, scuff=0.75, scale=6, dirt="#7A7478"),
         steel=P("i-steel", "#9A948F", 0.5, 0.75, noise=0.3, scale=5), slot=P("i-slot", "#1E1B22", 0.9, noise=0.1),
         hyd=dress.worn("i-hyd", "#E9A83A", "#F8D88A", 0.4, coat=0.4, scuff=0.5),
         c_green=P("i-cgreen", "#2F7D63", 0.25, 0.35, noise=0.06, bump=0.0, coat=0.8), c_yel=P("i-cyel", "#E9B23C", 0.28, 0.1, noise=0.06, bump=0.0, coat=0.8), c_red=P("i-cred", "#B8403C", 0.25, 0.3, noise=0.06, bump=0.0, coat=0.8),
-        phone=P("i-phone", "#1E1A22", 0.25, 0.4, noise=0.05, bump=0.0, coat=0.6), screen=mats.glow("i-screen", "#FF7A5C", 1.15), face=mats.glow("i-face", "#FFE9C8", 1.5), btn=mats.glow("i-btn", "#FFD24A", 1.8),
+        phone=P("i-phone", "#1E1A22", 0.25, 0.4, noise=0.05, bump=0.0, coat=0.6), screen=mats.glow("i-screen", "#FF7A5C", 1.15) if time != "gold" else mats.glow("i-screen", "#B4122E", 0.55), face=mats.glow("i-face", "#FFE9C8", 1.5), btn=mats.glow("i-btn", "#FFD24A", 1.8),
         globe=mats.glow("i-globe", "#FFE2A8", 0.7 + 9 * t["lamps"]),
         lit=S.interior("i-lit", "#FFC47A", "#6A4A38", t["win"]) if t["win"] else P("i-lit", "#54707C", 0.08, noise=0.1, bump=0.0, coat=0.4),
         **{"cream-cloth": dress.cloth("i-ccloth", "#F6E6C6"), "coral-cloth": dress.cloth("i-rcloth", "#E0604E")},
@@ -483,6 +518,64 @@ def street(time="noon"):
     dress.awning(g, A, -2.75, 2.75, -0.16, 3.05, -1.55, 2.42, stripes=9, keys=("cream", "coral"))
     for sx in (-2.7, 0.0, 2.7):
         tube(g["iron"], (sx, -0.1, 2.4), (sx, -1.5, 2.42), 0.022, M=A)
+    # its front: green wood with raised panels, three warm windows with the day's cakes in them, a door, flowers, a board, a table and two chairs
+    gr = lambda u: gz(6.3 - u) - gz(6.3) + 0.157  # (the pavement climbs along it)
+    bx(g["shop"], (0, -0.10, -0.12), (5.5, 0.20, 1.56), M=A)
+    bx(g["shop"], (0, -0.10, 2.52), (5.5, 0.24, 0.24), M=A)
+    bx(g["brass"], (0, -0.225, 2.42), (5.5, 0.02, 0.03), M=A)
+    bx(g["shop"], (0, -0.15, 0.70), (5.5, 0.34, 0.07), M=A)
+    for u in (-2.68, -1.62, -0.06, 1.50, 2.68):
+        bx(g["shop"], (u, -0.12, 1.55), (0.13, 0.22, 1.8), M=A)
+    for u, w_ in ((-0.84, 1.42), (0.72, 1.42), (2.09, 1.04)):
+        bx(g["cafe"], (u, -0.03, 1.57), (w_, 0.03, 1.72), M=A)
+        bx(g["shop"], (u, -0.13, 2.06), (w_, 0.05, 0.045), M=A)
+        bx(g["shop"], (u, -0.215, 0.36), (w_ - 0.16, 0.03, 0.42), M=A)
+        bx(g["shopd"], (u, -0.235, 0.36), (w_ - 0.34, 0.02, 0.27), M=A)
+        for q in np.arange(-w_ / 2 + 0.2, w_ / 2 - 0.1, 0.30):  # cakes, loaves and cups on the sill
+            k = int(rng.integers(0, 4))
+            c_ = (u + q, -0.17, 0.735)
+            if k == 0:
+                cy(g["cream"], (c_[0], c_[1], 0.79), 0.085, 0.11, 18, M=A)
+                ball(g["coral"], (c_[0], c_[1], 0.86), 0.03, M=A)
+            elif k == 1:
+                ball(g["wood"], (c_[0], c_[1], 0.785), 0.09, sq=(1.25, 0.8, 0.62), M=A)
+            elif k == 2:
+                cy(g["brass"], (c_[0], c_[1], 0.79), 0.012, 0.12, 8, M=A)
+                cy(g["brass"], (c_[0], c_[1], 0.85), 0.10, 0.012, 20, M=A)
+                for j in range(3):
+                    ball(g["mustard"], (c_[0] + 0.05 * math.cos(j * 2.1), c_[1] + 0.05 * math.sin(j * 2.1), 0.885), 0.036, M=A)
+            else:
+                cy(g["cream"], (c_[0], c_[1], 0.785), 0.042, 0.09, 16, 0.055, M=A)
+    bx(g["shopd"], (-2.15, -0.06, 1.0), (0.94, 0.06, 2.3), M=A)
+    bx(g["stone"], (-2.15, -0.45, gr(-2.15) + 0.04), (1.1, 0.5, 0.2), M=A)
+    bx(g["cafe"], (-2.15, -0.10, 1.40), (0.66, 0.02, 1.16), M=A)
+    ball(g["brass"], (-1.82, -0.14, 1.0), 0.04, M=A)
+    for u, w_ in ((1.66, 0.62), (-1.42, 0.5)):
+        bx(g["wood"], (u, -0.42, gr(u) + 0.17), (w_, 0.30, 0.42), M=A)
+        for j in range(int(40 * w_)):
+            h_ = rng.uniform(0.40, 0.70)
+            q = (u + rng.uniform(-0.46, 0.46) * w_, -0.42 + rng.uniform(-0.12, 0.12), gr(u) + h_)
+            ball(g["leaf" if j % 3 else "leaf2"], q, rng.uniform(0.045, 0.085), M=A)
+            if j % 4 == 0:
+                ball(g["mustard" if j % 8 else "cream"], (q[0], q[1] - 0.07, q[2] + 0.05), 0.034, M=A)
+    Bd = A @ Matrix.Translation((2.45, -1.05, gr(2.45))) @ Matrix.Rotation(0.35, 4, "Z") @ Matrix.Rotation(-0.16, 4, "X")
+    bx(g["wood"], (0, 0, 0.46), (0.56, 0.04, 0.92), M=Bd)
+    bx(g["slot"], (0, -0.025, 0.50), (0.46, 0.01, 0.74), M=Bd)
+    for j, w_ in enumerate((0.30, 0.22, 0.34, 0.18, 0.28)):
+        bx(g["cream"], (0.02 * (j % 2), -0.032, 0.78 - 0.12 * j), (w_, 0.004, 0.035 if j else 0.06), M=Bd)
+    Tb = A @ Matrix.Translation((-0.62, -0.52, gr(-0.62)))
+    cy(g["iron"], (0, 0, 0.36), 0.026, 0.72, 10, M=Tb)
+    cy(g["iron"], (0, 0, 0.02), 0.17, 0.03, 18, M=Tb)
+    cy(g["cream"], (0, 0, 0.73), 0.29, 0.03, 26, M=Tb)
+    cy(g["coral"], (0.08, -0.05, 0.79), 0.04, 0.09, 16, 0.05, M=Tb)
+    for sx in (-0.52, 0.52):
+        for a_ in (-0.14, 0.14):
+            for b_ in (-0.14, 0.14):
+                tube(g["iron"], (sx + a_, b_, 0), (sx + a_, b_, 0.44), 0.014, M=Tb)
+        cy(g["shop"], (sx, 0, 0.455), 0.18, 0.035, 20, M=Tb)
+        tube(g["iron"], (sx + 0.15 * (1 if sx > 0 else -1), -0.14, 0.44), (sx + 0.19 * (1 if sx > 0 else -1), -0.14, 0.86), 0.014, M=Tb)
+        tube(g["iron"], (sx + 0.15 * (1 if sx > 0 else -1), 0.14, 0.44), (sx + 0.19 * (1 if sx > 0 else -1), 0.14, 0.86), 0.014, M=Tb)
+        bx(g["shop"], (sx + 0.185 * (1 if sx > 0 else -1), 0, 0.80), (0.025, 0.34, 0.14), M=Tb)
     # trees, lamps, a hydrant, a letter box, cars on both kerbs, the cable car
     for x, y, h in ((4.0, 10.2, 4.4), (-4.05, 9.6, 4.1), (4.05, 20.5, 4.6), (-4.05, 22.5, 4.4), (4.05, 33, 4.4), (-4.05, 37, 4.6), (4.05, 49, 4.4), (-4.05, 54, 4.4)):
         tree(g, x, y, h, rng)
@@ -509,11 +602,12 @@ def street(time="noon"):
     cy(g["steel"], (hx, hy - 0.15, 0.54), 0.085, 0.12, 12, rot=(math.pi / 2, 0, 0))
     for x, y, d, c, wg in ((-2.55, 9.3, 90, "c_green", False), (2.62, 13.0, -90, "c_yel", True), (2.62, 18.6, -90, "c_red", False), (-2.6, 16.8, 90, "c_yel", False), (-2.6, 26, 90, "c_red", True), (2.62, 27.5, -90, "c_green", False), (-2.6, 35, 90, "c_green", False), (2.6, 38, -90, "c_yel", False), (-2.6, 46, 90, "c_yel", False)):
         sedan(g, lie(x, y, d, 0.03), c, wg)
-    cable_car(g, lie(0.0, 27.0, 0, 0.0))
+    car = S.Groups()  # (the cable car, a thing of its own: it comes up the hill, and the camera goes through it. iplaces.py drives it)
+    cable_car(car, Matrix())
     for x, y in ((-6.0, 80), (4, 82), (16, 81)):  # piers at the water
         bx(g["wood"], (x, y + 8, WATER + 1.2), (5, 20, 0.4))
 
-    fr = Matrix.Translation((0.17, -0.92, 0.02)) @ Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(7), 4, "X")
+    fr = Matrix.Translation((0.17, -0.92, 0.056)) @ Matrix.Rotation(math.radians(-20), 4, "Z") @ Matrix.Rotation(math.radians(3), 4, "X")
     ph = S.Groups()  # (the phone in the road, a thing of its own: in the evening it rings, and hops)
     bx(ph["phone"], (0, 0, 0.02), (0.30, 0.60, 0.035))
     bx(ph["screen"], (0, 0, 0.040), (0.27, 0.55, 0.006))
@@ -541,13 +635,27 @@ def street(time="noon"):
         x, y = rng.uniform(-3.4, 3.4), rng.uniform(-3.2, 2.6)
         bx(g["leaf2" if i % 3 else "mustard"], (x, y, 0.02), (0.07, 0.045, 0.004), (rng.uniform(-0.3, 0.3), rng.uniform(-0.3, 0.3), rng.uniform(0, 6)))
 
-    bev = dict(trim=0.012, stone=0.02, pane=0.0, lit=0.0, blind=0.0, paint=0.0, steel=0.0, slot=0.0, leaf=0.0, leaf2=0.0, beam=0.0, tail=0.0, globe=0.0, bark=0.0, gold=0.006, chrome=0.004, **{"cream-cloth": 0.0, "coral-cloth": 0.0})
+    bev = dict(cafe=0.0, trim=0.012, stone=0.02, pane=0.0, lit=0.0, blind=0.0, paint=0.0, steel=0.0, slot=0.0, leaf=0.0, leaf2=0.0, beam=0.0, tail=0.0, globe=0.0, bark=0.0, gold=0.006, chrome=0.004, **{"cream-cloth": 0.0, "coral-cloth": 0.0})
     for k in ("c_green", "c_yel", "c_red"):
         bev[k] = 0.03
-    out = g.flush("st", M, bevel=bev, no_shadow=("lit", "globe", "beam", "tail", "paint"))
+    out = g.flush("st", M, bevel=bev, no_shadow=("lit", "cafe", "globe", "beam", "tail", "paint"))
     for k in ("leaf", "leaf2", "tyre", "globe"):
         if k in out:
             out[k].data.shade_smooth()
+    tram = bpy.data.objects.new("tram", None)
+    bpy.context.scene.collection.objects.link(tram)
+    tram.location, tram.rotation_euler = (0.0, 27.0, gz(27.0)), (math.atan(-0.185), 0, 0)
+    ride = list(car.flush("tr", M, bevel={k: bev.get(k, 0.008) for k in car}, no_shadow=("globe", "beam")).values())
+    for y in (-0.93, 2.97):
+        w_ = kit.text((0, 0, 0), "$99 A DAY" if time == "gold" else "FREE TODAY", M["door"], 0.165, rot=(math.pi / 2, 0, 0), font_path="C:/Windows/Fonts/arialbd.ttf", extrude=0.004)
+        w_.location = (0, y, 2.435)
+        ride.append(w_)
+    for y in (-2.0, 1.1):
+        ride.append(S.lamp_light((0, y, 2.30), "#FFD9A0", 26 + 60 * t["lamps"], f"tram-lamp{y}", 0.35, False))
+    for o in ride:
+        o.parent = tram
+        if o.type == "MESH":
+            o["moves"] = 1
     hop = bpy.data.objects.new("phone", None)
     bpy.context.scene.collection.objects.link(hop)
     hop.matrix_world = fr

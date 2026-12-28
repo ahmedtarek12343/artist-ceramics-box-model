@@ -28,7 +28,7 @@ def job(s, c):
     k = max(1, (b - a) // 2) if STILL else 1  # (--still: the first frame, the middle and the last)
     n = 2 if STILL else b - a
     hold = None if STILL or "hold" not in c else (c["hold"][0] - a, c["hold"][1])  # (frame, how many more frames that drawing stays)
-    sub = None if STILL or FAST or "shutter" not in s else [SUB, s["shutter"]]  # (a shot with its own shutter: its limbs blur as well)
+    sub = None if STILL or FAST or s.get("shutter", 0) < 0.6 else [SUB, s["shutter"]]  # (a fight's shutter: the limbs blur as well)
     return dict(id=c["id"], passes=("color", "matte", "dark") if s.get("lamps") == c["part"] else ("color", "matte"), sub=sub[0] if sub else 1, hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph, **(dict(sub=sub) if sub else {})))
 
 if __name__ == "__main__":

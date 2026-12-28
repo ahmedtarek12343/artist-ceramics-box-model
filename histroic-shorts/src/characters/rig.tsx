@@ -30,7 +30,7 @@ export const idle = (name: string, frame: number, fps: number): Idle => {
   let bt = 0.6 + random(`blink0-${name}`) * 1.5;
   for (let n = 0; n < 60 && bt <= t + 0.2; n++) {
     const f = frame - Math.round(bt * fps);
-    if (f >= 0 && f < 4) blink = [0.5, 1, 1, 0.5][f];
+    if (f >= 0 && f < 4) blink = [0.5, 1, 1, 0.5][Math.floor(f)]; // (a fight is drawn between the frames too)
     bt += 2 + random(`blink-${name}-${n}`) * 3;
   }
   // weight shifts: a new small head tilt every 3-6 s, eased with a calm spring
