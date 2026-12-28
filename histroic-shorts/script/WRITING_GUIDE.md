@@ -438,3 +438,16 @@ Injustice, Green Lantern and the rest. Not "who would win", not power rankings, 
 comic panels; this channel draws and animates the whole thing. So pick stories that have a strange picture at
 their centre (a hero with six arms, a planet that is a Green Lantern) and a famous name the viewer already knows,
 and check every fact against the comic before pitching.
+
+---
+
+16. NO "HONESTLY", AND SOME FUN IN IT
+
+(The channel owner, December 28, 2026: "it feels slop bro also the honestly at the end always like sound ai keep in ur
+rules we need it humane and natural also a little bit.fun or brainrot to add the creative element".)
+
+- Never "honestly", "to be honest", "let's be real", "not gonna lie" as a run-up to an opinion. Say the opinion.
+- Before a script is shown, search it for those words and for a last line that starts with "and honestly".
+- One silly detail said with a straight face every two or three lines, and one or two properly absurd pictures in the
+  whole thing. The joke comes from the story and can be drawn; it is never a comment on top of it.
+- The last line is short, the kind of thing a friend mutters at the end.

@@ -1,0 +1,92 @@
+{
+  "title": "The Superhero With a Free Trial",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "A superhero caught this guy falling off a roof,",
+      "scene": "Already falling past windows; a huge round man in a tangerine suit has him by one ankle."
+    },
+    {
+      "speaker": "narrator",
+      "id": "plan",
+      "text": "then held him there till he picked a plan.",
+      "scene": "Upside down, one foot off the pavement, a menu with three plans is held up to his face."
+    },
+    {
+      "speaker": "narrator",
+      "id": "name",
+      "text": "That's Dennis Plus, and his cape is a receipt.",
+      "scene": "He turns; the cape is till paper and it is still printing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "free",
+      "text": "First rescue's free, so the whole city signed up,",
+      "scene": "A queue round the block, everybody pressing the same big button."
+    },
+    {
+      "speaker": "narrator",
+      "id": "terms",
+      "text": "and nobody read the terms, because who does.",
+      "scene": "The terms unroll down a staircase and knock a man over."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bus",
+      "text": "Now there's a bus hanging off the bridge,",
+      "scene": "The bus tips, everybody inside slides to the front."
+    },
+    {
+      "speaker": "narrator",
+      "id": "basic",
+      "text": "and basic only covers the front half.",
+      "scene": "He tears the bus in two like bread and carries off the front; the back half's driverless passengers stare."
+    },
+    {
+      "speaker": "narrator",
+      "id": "gran",
+      "text": "Grandma's on premium, so she gets a smoothie.",
+      "scene": "She is lowered in an armchair, straw in her mouth."
+    },
+    {
+      "speaker": "narrator",
+      "id": "meteor",
+      "text": "Then a meteor shows up, so he goes to punch it,",
+      "scene": "The sky goes orange; he crouches, pushes off, the receipt streams behind him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "trial",
+      "text": "and halfway there his free trial runs out,",
+      "scene": "He stops dead in the air; his belt beeps; the suit's lights go out one by one."
+    },
+    {
+      "speaker": "narrator",
+      "id": "rent",
+      "text": "because he's been renting his powers too.",
+      "scene": "He pats his pockets, looks down."
+    },
+    {
+      "speaker": "narrator",
+      "id": "fall",
+      "text": "Now he's falling, and the guy from the roof",
+      "scene": "The same windows go past as in the first shot; the same guy looks up."
+    },
+    {
+      "speaker": "narrator",
+      "id": "reader",
+      "text": "is under him with a card reader.",
+      "scene": "He holds it up at arm's length and waits."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I'd charge him double.",
+      "scene": "Dennis lands on one ankle in the guy's hand, one foot off the pavement: the first picture, swapped."
+    }
+  ]
+}

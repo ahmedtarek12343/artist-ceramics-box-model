@@ -91,6 +91,10 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
   bait at the end is corny and obbious bait to comment". So the last line never asks the viewer for anything, in any
   wording: no "tell me", "give me the name", "let's hear it". It is the narrator's own honest thought, left there for a fan
   to disagree with ("I keep trying to think of who's supposed to beat him, and honestly, I've got nobody").
+- Never "honestly", and never slop (the owner, December 28, 2026, on the Superior Iron Man script): "it feels slop bro also the honestly at the end always like sound ai keep in ur rules
+  we need it humane and natural also a little bit.fun or brainrot to add the creative element". So: no "honestly", "to be honest", "let's be real" or any other word that announces an opinion:
+  just say the opinion. A script is not a row of facts with "then" between them: it has jokes of its own that come out of the story (a small silly detail said with a straight face, one or two
+  properly absurd pictures), and each one is something we can draw. Slang and memes only when they fit the scene, never sprinkled on.
 - Clean wording (the owner, same day): "revise the script for any words or anyuthing that may limit the vidoe reach". So no
   graphic description of a death or an injury, spoken or shown (bones, necks, blood), "finished him" or "didn't make it"
   instead of "killed", and no children in danger or in the title. YouTube's pages limit graphic violence, spoken too; none
