@@ -23,6 +23,8 @@ the rules back". So every new Short is measured against `out/spidervariants-full
 5. **The camera moves in every shot**, closer, round and levelling at once: the table "The camera positions to keep" in `camera-and-transitions.md`.
 6. **Motion blur in every shot** (`shutter` 0.4; 0.7 in a fight or a throw, drawn six times a frame).
 7. Hands keyed as places, walks with planted feet, contact on the spot, `--clash` on every frame ("How a card moves" in the hero-cards skill).
+8. **The hero everybody knows is in the very first picture, and still there at 0.8 s.** Both are looked at as small as a stamp, beside the first frame of the paper bag, before a preview goes out and again before a full render. If he is not, the owner hears it in one line
+   first, even after "full render". (Superior Iron Man opens on a phone and a stranger; Iron Man drops in at 1.3 s. Of its first 150 people 31.5% stayed: the last section of `lessons.md`.)
 
 ## Which guide to read first
 

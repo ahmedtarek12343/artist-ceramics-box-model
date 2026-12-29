@@ -1110,3 +1110,24 @@ a person marked in their captions, and those come out of the mouth of somebody w
 - **Best of all it is in the voice itself**: `[laughs]`, `[starts laughing]`, `[sighs]`, `[whispers]`, `[shouting]` in the ElevenLabs text, or a real laugh in the owner's reading.
 
 The first script written this way: `script/spidermansuperman.json` (words to record: `spidermansuperman-elevenlabs.txt`). Its first picture: `out/nextlook/spidermansuperman-v1.png`, made with `scripts/next_look.py` (two of our cards over one of our sets, on the processor, so it can be drawn while a film renders).
+
+## Superior Iron Man's first half hour: 31.5% stayed, and there is no Iron Man in its first picture (the owner's Studio, December 29, 2026, 21:05: "Damn")
+
+Up since December 29, 20:34 Egypt time (`l5FCjwkK0C4`). After 31 minutes: 46 engaged views, 31.5% stayed, 68.5% swiped away, so it was shown to about 150 people (public page: 136 views at 21:08, 144 at 21:11, 4 likes). With so few the true number is somewhere between 25 and 39%: low, and not decided.
+
+| Short | the first picture | stayed | measured after |
+|---|---|---|---|
+| paper bag | Spider-Man swinging with the bag on his head, alone in the picture | 84 to 86% | 11 to 17 hours |
+| Spider-Man variants | Peter holding a Spider-Man who turns to dust | 84.2% | 1 day |
+| Doom | Thanos about to hit Doom, both big | 80.6% | 2 days |
+| Hal | Hal flying past, big | 73.3% | 17 hours |
+| Pompeii | the Flash with two children under a falling roof | 65.4% | 1 day |
+| six arms | Spider-Man small in a dark night picture | 31.8% | 1 day |
+| **Superior Iron Man** | **a phone, then a stranger in an orange shirt; Iron Man drops in at 1.3 s and stands there at 1.6 s, small** | **31.5%** | **31 minutes** |
+
+- **What it looks like:** the voice says "Iron Man" and the picture shows somebody nobody knows. The two that lost most are the two where a stranger to the channel does not see a hero at once. A lead, not proof: seven films, measured at different ages.
+- **It was known before the render.** "Frame 0 is the hero everybody knows, big" ("How the big ones start") was written the same day; the preview was older than the rule, and only a helmet on the phone was offered. The owner was not told plainly that the opening broke the rule. Now it is number 8 on the list at the top of `CLAUDE.md`.
+- **It says little about the end.** Six arms had 290 views and 31.8% after its whole first day and stands at 26.7K. "Stayed" and views do not go together on this channel (84% with 112K and with 26.5K, 80.6% with 9.8K, 31.8% with 26.7K). Of the 19 comic Shorts before this one 17 are at 9.8K or more, two at 2.7K.
+- **Never delete it and post it again, not with a new opening either.** Todd Sherman, YouTube's product lead for Shorts, advises against deleting and uploading again: their systems can take it for spam (August 2023, https://www.socialmediatoday.com/news/youtube-advice-for-shorts-creators-hashtags-algorithm/691835/). He also calls the first few hundred or thousand views exploratory, the feed looking for who it is for
+  (https://www.searchenginejournal.com/youtube-explains-how-shorts-algorithm-works/494953/). What was learned goes into the next opening.
+- To look at on December 31 in the evening: the same page again, and "Reach" (how often it was shown).
