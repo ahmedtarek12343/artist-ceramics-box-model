@@ -1031,7 +1031,7 @@ first pictures of every one were looked at: 17 hero Shorts (30K to 4.6M), 14 fro
 | paper bag | 0.3 s | none | 3 | 8.1 | 6.0 | 0.72 |
 
 So the owner's eye is right: "every 2 scenes something is happening" is 0.5 per picture, and Superior Iron Man is over it. Zooms, joins and cutting are not what we lack. (In the hero Shorts and in ours there are two to three pushes in for every pull out.) What was weak is frame 0:
-- **Thor vs the Sentry began when it was over**: Sentry already on the floor, Thor small and still. 12K. The paper bag (Spider-Man swinging in, 112K) and Superman vs the Sentry (two beams meeting, 49K) began in it.
+- **Thor vs the Sentry began when it was over**: Sentry already on the floor, Thor small and still (12K so far, but only half a day old: count it again after December 31). The paper bag (Spider-Man swinging in, 112K) and Superman vs the Sentry (two beams meeting, 49K) began in it.
 - **Superior Iron Man begins on a phone with a stranger's face**: nobody can see that it is about Iron Man, and he is first seen, small, after 1.4 s.
 
 **The test for frame 0:** make it as small as a stamp (108 x 192) and show it alone. WHO is it, and WHAT mad thing is happening to him? Both answers must be in the picture.
