@@ -46,4 +46,4 @@ Files in `out/superiorironman/thumb/`, each as .png and as a small -upload.jpg:
 - B, `superior-thumb-B-tony`: Superior Iron Man's face with the sly smile (frame 248, a little closer, no captions). Our pick: people search for him, and A does not show him. The same picture is in the film at 0:08 (with the caption TONY STARK), for picking a frame on the phone.
 
 ## Final picks
-- not picked yet
+- December 29, 2026, 20:10, the owner: "Yes, posting it". It goes up that evening as it is: the voice and District Four stay. At 20:11 it was not on the public page yet; the link, the title and the thumbnail they used belong here when it is.
