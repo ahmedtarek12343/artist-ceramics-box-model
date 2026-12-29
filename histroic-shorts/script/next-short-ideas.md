@@ -1,4 +1,35 @@
-# Why Doctor Doom Has Tony Stark's Face (December 29, 2026): script in `doomface.json`, waiting for the owner's yes and recording
+# Three ideas, each by its first picture (December 29, 2026, afternoon): waiting for the owner's pick
+
+After "I don't like it" (the script below) and "We have to start exactly on the story, exactly on the biggest part". All three happened in a real comic. No script before one is picked. Shorts of this month, at least a day old, one search page each:
+
+| idea | what people type | how many | middle | over 100K |
+|---|---|---|---|---|
+| **1. Spider-Man beat up Superman** (our pick) | superman vs spiderman who wins | 16 | 13K | one (360K, a GTA clip) |
+| | when spider-man fought superman comic | 13 | 4.2K | one |
+| 2. The black suit leaves Spider-Man for the Hulk | what if venom bonded with | 9 | 18K | two (123K in two days) |
+| | the same with the Hulk and Thor | 14 | 13K | two |
+| 3. Spider-Man against a man made of fire, over a pizza | spider-man vs firelord | 10 in all | nobody tells it | none |
+| | spider-man beats herald of galactus | 13 | 2.9K | one (Hulk against Galactus, 1.7M) |
+
+Honest: none of these is as hot as Doctor Doom this week. For them: Spider-Man never did less than 25K for us (five of five), our best one ever is the same shape as 1 and 3 ("why did Spider-Man once ...", the paper bag, 112K), and nobody on those pages tells 1 or 3.
+
+**1. Spider-Man beat up Superman.** First picture: Spider-Man's fist on Superman's jaw, both heads big, high over New York, the camera going in hard; Superman comes flying at us, goes through a wall, and we go through it with him.
+The story (Superman vs. the Amazing Spider-Man, January 1976, the first time the two companies put their heroes in one story): Lex Luthor, dressed up as Superman, makes Lois Lane and Mary Jane vanish in front of everybody. Spider-Man goes for Superman. From a roof Luthor and Doctor Octopus shoot Spider-Man with a red-sun ray, so for
+a few minutes he can really hurt him: one swipe drops Superman out of the sky, a kick with both feet puts him into a building, the next one takes him off a roof with a piece of the wall. Superman gets angry and swings, and stops his fist an inch from Spider-Man's face, because he would never get up again; the wind alone throws Spider-Man
+through a museum, in at one window and out at the other. He comes back even angrier, jumps on him, and bounces off: the ray has worn off. He hits and hits, Superman does not move, and his hands feel broken. Then they talk, shake hands, and that hurts too; he hides the hand behind his back.
+Why it is our pick: a fight from frame 0 with two people everybody knows, it is true, the joke is in the story already, and the sore hand at the end is the fist of frame 0. Both are drawn (`spidey`, `super2`), so it is the quickest. New: Luthor in the Superman suit, Doctor Octopus; the sky over Columbus Circle, the roof, the museum.
+Checked on the page itself: spiderfan.org/review/comics/marvel_dc_crossover_one_shots/superman.html; the red-sun ray also on the book's Goodreads page (7532901). The issue itself was not read.
+
+**2. The black suit leaves Spider-Man for the Hulk, then takes Thor.** First picture: the suit tears itself off Spider-Man and goes over the Hulk's face, both big. A comic What If (volume 2, number 4, October 1989): nobody can get it off him; it jumps to the Hulk while Doctor Strange is sending him away, and leaves Peter an old man
+of about eighty, because it used up his years; at Mount Rushmore it takes Thor; Black Bolt opens his mouth, and the mountain is gone and Thor is free. Say "what if" in the words. Peter's end in clean words.
+Two pages agree: spiderfan.org/review/comics/what_if_v2/004.html, blogofgeekery.blogspot.com (November 2010). New drawings: the black suit on Spider-Man, on the Hulk and on Thor, old Peter, Black Bolt. The best numbers of the three, and twice the drawing of number 1.
+
+**3. Spider-Man against a man made of fire, over a pizza.** First picture: a burning man flies straight THROUGH a moving subway train with Spider-Man on its front, and the camera goes through the train behind him.
+The story (Amazing Spider-Man 269 and 270, 1985): Firelord, who used to do the Silver Surfer's job for Galactus, wants a pizza. It is breakfast time and the ovens are cold, so he heats them with his eyes until they melt. Spider-Man tries a train, a building that is blown up on top of him, a gas station: nothing. With nowhere left to run
+he just starts hitting, and does not stop until Captain America puts a hand on his shoulder: he won a while ago. One job, every try fails, the last one holds: the shape of the building Shorts the owner likes, and the most to build (oven, train, building, gas station). `cap2` is drawn; Firelord is new.
+Checked on the pages: nickperon.com (Amazing Spider-Man 269, 270), spiderfan.org/review/comics/spiderman_amazing/270.html. "The Silver Surfer's job": both were heralds of Galactus.
+
+# Why Doctor Doom Has Tony Stark's Face (December 29, 2026): script in `doomface.json`. TURNED DOWN the same afternoon ("I don't like it"): do not pitch it again
 
 Part two of the Superior Iron Man film, and what became of the pitch "Superior Iron Man gives Doctor Doom a new face": the face he gets is Tony's own. 103 words, about 31 seconds; what each line shows is in the file; the words to record are in `doomface-elevenlabs.txt`.
 

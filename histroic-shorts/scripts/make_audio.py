@@ -300,10 +300,10 @@ drone = sum(np.sin(2 * np.pi * f * t_all + i) for i, f in enumerate((36.7, 73.4,
 music += (lp(drone, 300) * (0.6 + 0.4 * np.interp(t_all, np.linspace(0, t_all[-1], 12), rng.random(12))) * np.minimum(1, t_all / .4))[:, None] * PLAN.get("drone", .06)
 # a recorded track instead of the notes above, cut to the story: PLAN["score"] = (file in public/audio/<id>/, [(a moment of the
 # film, the moment of the track that falls on it, from, to (film seconds), [(film seconds, dB), ...], fade in, fade out), ...]),
-# or a list of such pairs when the story needs more than one track
+# or a list of such pairs when the story needs more than one track; PLAN["score_af"] = an ffmpeg filter for it
 if PLAN.get("score"): music = np.zeros((N, 2))
 for f_, parts in [PLAN["score"]] if isinstance(PLAN.get("score"), tuple) else PLAN.get("score") or []:
-    trk = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{AUDIO}/{f_}", "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
+    trk = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{AUDIO}/{f_}", "-af", PLAN.get("score_af", "anull"), "-ar", str(SR), "-ac", "2", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).reshape(-1, 2).astype(float)
     for film, track, a, b, env, fi, fo in parts:
         i = int((a + track - film) * SR); y = trk[i:i + int((b - a) * SR)].copy(); assert i >= 0 and len(y), (film, track)
         u = a + np.arange(len(y)) / SR

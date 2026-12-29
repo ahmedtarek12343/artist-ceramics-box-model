@@ -498,6 +498,12 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - "why am i not hitting at all ... do I just need more videos or more patience" (the owner, the same day, with @storyarcadetv). Neither: the small channels that hit, two of them 2D Shorts channels like ours and younger than us, kept their drawings and changed the QUESTION to what everybody asked that week, then made
   the next part the next day. Copies of a hit get nothing. So every pitch comes with the MIDDLE of this month's search page for it, in two wordings (`found()` in `scripts/count_channels.js`), never with the best one: under 5K somebody already has it, over 20K there is room. People who watch our Shorts don't go over to
   the long videos: no new whole-life film before its title passes that test. How: "They did not draw better, they asked something else" at the end of `lessons.md`.
+- "look and understand how the scenes start ... Like every 2 scenes something is happening ... We have to start exactly on the story, exactly on the biggest part ... study them, all of them" (the owner, December 29, 2026). 48 Shorts were measured. So: frame 0 is ONE picture with the hero everybody knows big in it and the craziest
+  thing already happening to him (as small as a stamp it still says who and what); it stays 1.5 to 2.5 s while the camera pushes in hard or goes through something, with the whole first sentence over it, and only then the cut on the words begins. After that at least every second picture has an event of its own: a fast zoom onto the one
+  thing the line names (their example: the USB stick), a thing that comes through the screen (the cable car), a join. A fight never opens when it is already over (Thor vs the Sentry did). Count it with `histroic-shorts/scripts/study_starts.js`. How: "How the big ones start" at the end of `lessons.md` and the last section of
+  `camera-and-transitions.md`.
+- "I don't like it" (the owner, the same day, on the script about Doctor Doom having Tony Stark's face), after both Batman vs Iron Man scripts. Our reading of every yes and no: they want a TRUE crazy story or fight from the comics between heroes everybody knows, cool first, funny second (paper bag, the three variants, Thor vs the Sentry,
+  Superior Iron Man), not a joke we made up around them. So ideas come three at a time, each told by its FIRST PICTURE, with the count beside it, and no script is written before one is picked.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.
@@ -513,6 +519,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 - Effects are built from recorded parts with earshot (as in the St Kilda Short), never computed tones or noise, and no hum
   or buzz is ever held under a scene (the owner, December 19, 2026, on Hal: "so slop", "so annoying"). See `lessons.md`.
 - No square waves, bare high tones or bright noise bursts. Music changes with the story.
+- Music is ONE track with a groove that runs through the film (the owner on Superior Iron Man preview v2, December 29, 2026, where I had cut 17 short pieces out of a horror track: "not fitting at all ... there is no music. There's something, the music doesn't match with the video"). Cut only on its own bar lines, three to five times,
+  the last bar leading into frame 0; it has the hero's character; about 15 dB under the voice and still heard over 300 Hz, because a phone plays no bass. Two or three named tracks are sent on the whole film, since we cannot hear: the owner picks. "Black Vortex" was turned down twice: never again. How: "Music: one groove" at the end of
+  `lessons.md`.
 - Processing never changes the length of a spoken line.
 - No pauses in the voice, ever (the owner, December 28, 2026, on Thor vs the Sentry v3, where I had put 0.65 s in at the catch and 1.2 s at the cliff to make room for the
   fight): "We can't have pauses in the voice bro my voice pauses it needs to be smooth with me always talking a pause can cause a swipe". So: nothing longer than 0.08 s

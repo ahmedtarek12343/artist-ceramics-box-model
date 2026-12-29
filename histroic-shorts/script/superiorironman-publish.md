@@ -20,13 +20,13 @@ The app, the bill, Daredevil getting his sight back and the backup of the old To
 
 Fan-made animation. Iron Man, Daredevil and Pepper Potts belong to Marvel.
 
-"Black Vortex" Kevin MacLeod (incompetech.com)
+"District Four" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0
 https://creativecommons.org/licenses/by/4.0/
 
 #superiorironman #ironman #marvel
 ```
-The music credit must stay as long as the film uses that track. The recorded sounds need no credit.
+The music credit must stay as long as the film uses that track (if the owner takes another one: "Basic Implosion" or "Aces High", same maker, same licence, only the name changes). The recorded sounds need no credit.
 
 ## Pinned comment
 ```

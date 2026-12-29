@@ -584,6 +584,7 @@ clip. Like it's some playful music. Like we should make it something more seriou
   three named candidates to pick from when it matters.
 - The music was 13 dB under the voice while the voice spoke. That is too close. Twenty dB under (`music_db=-17` with
   the mixer's own ducking) is the level now; `make_audio.py` prints it ("during speech vs voice: music").
+- **Black Vortex is out for good.** It came back as the music of Superior Iron Man and was turned down a second time ("not fitting at all", December 29, 2026). See "Music: one groove" at the end of this page.
 - For this film: Unholy Knight (Kevin MacLeod, incompetech.com, CC BY 4.0): a quiet low bed for 27 seconds, then one
   big entry, which is laid on the hand on Thanos's chest and again on the sun.
 
@@ -999,5 +1000,64 @@ plainer than ours. Their hits took off at once: most comments under the first bi
 9. The name is what people type; the twist is ours. They explain, we act it out.
 10. The best gap is one the film left open, that every big Short asks and none of them answers: answer it, with a straight face. "Why does Doctor Doom have Tony Stark's face?": 618K, 317K and 116K all say the film never explains it and stop there; in ours he forgot to cancel a free trial, and that one silly answer also
     explains his mask, the thousands of Tonys he got rid of and the last scene of the film (`script/doomface.json`). One answer for everything is what makes it a theory and not just a joke.
+    **The owner did not like that script** ("I don't like it", the same afternoon), like the other joke what-ifs (Batman vs Iron Man twice, the Spider-Man snap). The gap may still be a good place to look; the free-trial joke is dropped. What they do like: "How the big ones start", last part.
 
 The next film by these rules: top of `script/next-short-ideas.md`.
+
+## How the big ones start (the owner, December 29, 2026)
+
+"Just look and understand how the scenes start ... like the animation of the tram going through the screen, the camera keeping movement, the zoom in when you said he inserted the plastic chip. These are the things that matter. Like every 2 scenes something is happening ... We have to start exactly on the story, exactly on the biggest part.
+We have to start on it so people would pause and watch ... see how they start with the zooms, the like starting at the craziest part ... study them, all of them". So 48 Shorts were measured, ten pictures a second over their first 30 seconds (`scripts/study_starts.js`, in the browser pane, nothing downloaded), and the
+first pictures of every one were looked at: 17 hero Shorts (30K to 4.6M), 14 from the channels whose 3D the owner likes, ours, and the other references.
+
+**What they have and we don't: the first picture**
+
+1. **In frame 0 the craziest thing is already happening, in one big simple picture, and the hero everybody knows is big in it.** The Hulk falls into Galactus's open mouth (`yn4sKtghQ6E`), Galactus stands behind the Earth (`J0gvHmedZVM`), the black suit crawls over the Sentry's face (`fL6RlDtt9sk`), Iron Man holds a Peter who is
+   turning to dust (`nKqQGU6k-V8`, 4.6M), Tony's face fills the screen (`ZFOYvEVzR4Y`); in the building channels a bus hangs in the air over the gap (`vg13G_cCLeI`), a saw throws sparks out of the road (`Qnj9fmrHQYo`), a ship scrapes along the ice (`jj32su5sFaQ`).
+2. **It stays up longer than ours**: middle 1.7 s in the hero Shorts, with a push in of a quarter or more (Galactus 192%, the Earth 85%, the road 131%). Superior Iron Man cuts after half a second and shows seven pictures in the first three seconds; theirs show two or three. (Doctor Canon is the exception: six to nine quick cards in three seconds, hardly any camera, and still 628K to 986K.)
+3. **Many go THROUGH something in the first two or three seconds**: into the mouth, down the hole, through a ship's window, a portal, a phone's screen. It is the owner's cable car, only right at the start.
+4. **The first sentence is the whole mad deed**, finished, in 6 to 12 words, over that one picture ("he" and what he did).
+
+**What we already do as much as they do, or more**
+
+| in the first 30 s | first picture | its push | pictures in 3 s | after that, new pictures in 10 s | fast zooms and joins in 10 s | per picture |
+|---|---|---|---|---|---|---|
+| 17 hero Shorts, middle | 1.7 s | 25% | 3 | 6.7 | 2.7 | 0.38 |
+| 14 building Shorts, middle | 1.1 s | 16% | 2 | 4.4 | 4.3 | 1.00 |
+| **Superior Iron Man** | 0.5 s | 22% | 7 | 12.7 | 8.5 | 0.62 |
+| Spider-Man variants | 0.8 s | 9% | 4 | 12.9 | 5.9 | 0.45 |
+| Thor vs the Sentry | 1.4 s | 7% | 3 | 12.1 | 4.5 | 0.38 |
+| Superman vs the Sentry | 3.8 s | 13% | 1 | 6.1 | 2.1 | 0.36 |
+| paper bag | 0.3 s | none | 3 | 8.1 | 6.0 | 0.72 |
+
+So the owner's eye is right: "every 2 scenes something is happening" is 0.5 per picture, and Superior Iron Man is over it. Zooms, joins and cutting are not what we lack. (In the hero Shorts and in ours there are two to three pushes in for every pull out.) What was weak is frame 0:
+- **Thor vs the Sentry began when it was over**: Sentry already on the floor, Thor small and still. 12K. The paper bag (Spider-Man swinging in, 112K) and Superman vs the Sentry (two beams meeting, 49K) began in it.
+- **Superior Iron Man begins on a phone with a stranger's face**: nobody can see that it is about Iron Man, and he is first seen, small, after 1.4 s.
+
+**The test for frame 0:** make it as small as a stamp (108 x 192) and show it alone. WHO is it, and WHAT mad thing is happening to him? Both answers must be in the picture.
+Then: that one picture for 1.5 to 2.5 s, pushing in hard or going through something, with the whole first sentence over it; then the cut on the words begins. The frame is also the thumbnail.
+
+**How sure this is:** it is what hits look like, not why they hit. Slow ones hit too (`eViBPUDVXRk`, 3M, pulls out). 80% and more stay on our last two, so the start is no longer what holds the views down: the subject is ("Good videos nobody was looking for"). A better first frame gets some of the other 20%.
+
+**What the owner likes, from every yes and no so far (our reading):** a TRUE crazy story or fight from the comics, between heroes everybody knows, cool first and funny second (paper bag, the three variants, Thor vs the Sentry, Superior Iron Man). Turned down: jokes we made up around them. So ideas are pitched three at a time, each by its
+FIRST PICTURE, with the count beside it, and no script is written before one is picked. The three waiting now: top of `script/next-short-ideas.md`.
+
+## Music: one groove, and a phone has to play it (the owner on Superior Iron Man preview v2, December 29, 2026)
+
+"the superior Iron Man music is not fitting at all. Like I saw in the preview that there is no music. There's something, the music doesn't match with the video ... you have to find suitable music and suitable sound effects to add. The sound effects are good, the transitions are good, the pacing is good."
+
+What was wrong, measured:
+- It was 17 short pieces of one dark horror track, each cut to a moment of the story. No beat and no tune lasted long enough to be music.
+- Most of what was left was bass. In what a phone can play (over 300 Hz) it lay 22 dB under the voice and could be heard in 13% of the places. 13 dB under was "the music gets over my voice" (Doom v3); 18 to 22 is "there is no music".
+- The track had been turned down before, on another film, and this page said so. **Read the music notes here before choosing a track.**
+
+So, from now on:
+1. **One track with a groove that runs through the whole film.** It is cut only on its own bar lines, three to five times, where the story turns, and its last bar leads into frame 0.
+2. **The music has the hero's character**, not the genre's. Superior Iron Man is smug and dangerous: swagger and a heavy beat, never horror.
+3. **About 15 dB under the voice while someone speaks, and about 17 dB under over 300 Hz too.** Bass is turned down so the loudness goes where a phone plays it (`score_af` in `make_audio.py`: high-pass 70 Hz, a low shelf of -7 dB at 260 Hz, a little treble). In the voice's own range it stays 6 dB under, except between two words.
+4. **The beat is measured in the track itself** (the attacks, within a few milliseconds), never taken from the tempo on its page: the first grids were 70 to 120 ms early, and one was half a bar off.
+5. **Two or three named tracks go out, each on the whole film**, because we cannot hear them. The owner picks by ear.
+6. The music in the big ones is not louder than ours (seven of them measured), so louder is not the answer. Music people can follow is.
+
+The three made for Superior Iron Man (Kevin MacLeod, incompetech.com, CC BY 4.0; `MUSIC=<name>` in front of `scripts/make_audio.py --video superiorironman`): `district` = "District Four" (bass, guitar, organ, 176 beats a minute; our pick: the whole band comes in on frame 0, the tune comes in as the app lights the city, the finger snap drops
+it to the bare groove), `implosion` = "Basic Implosion" (dark hip-hop, 95), `aces` = "Aces High" (organ and bass with Las Vegas swagger, 102). Which one the owner took: `STATUS.md`.

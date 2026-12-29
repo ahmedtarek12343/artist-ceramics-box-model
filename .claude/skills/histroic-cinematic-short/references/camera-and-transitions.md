@@ -433,3 +433,15 @@ hard cuts on a word or a blow. The kinds, all in `blender/ironman/ishots.py`:
 - **Between two people** (`between`): the camera flies between the two friends who are talking, to the one they are talking about. Their cards go past the lens out of focus. A card is flat: keep the camera square to it until it has gone by.
 - **The last frame is the first one**, and only the hour is different (a thumb on YES, at night, at noon).
 - Film every join frame by frame first (`bash scripts/iron_frames.sh out/<film>/st 40 8 3 87,88,89,90,91,92`): a join is judged on the three frames each side of the cut.
+
+## The first picture, and something at least every second picture (the owner, December 29, 2026)
+
+"the animation of the tram going through the screen, the camera keeping movement, the zoom in when you said he inserted the plastic chip ... Like every 2 scenes something is happening ... camera zooms in, camera zooms out, tram moves in, transition ... These are the things that make you continue the video. And also the start is
+really important". Counted on 48 Shorts; the table and what it does not prove: "How the big ones start" at the end of `lessons.md`.
+
+- **The first picture is one take of 1.5 to 2.5 s**: the hero big, the craziest thing already happening to him, the camera a quarter closer or more by its end, or going into something (a mouth, a hole in the road, a window, a train, a phone's screen). Only then does the cut on the words begin. Seven pictures in the first three seconds
+  (Superior Iron Man) is two to three times what the hero Shorts that hit show; only Doctor Canon's quick cards have as many.
+- **From then on at least every second picture has an event of its own**: a fast zoom onto the one thing the line names, a zoom out that shows how big it got, a thing that comes through the screen, or a join. Fast zooms and joins divided by pictures: Superior Iron Man 0.62, variants 0.45, Thor vs the Sentry 0.38. Under 0.5 something is
+  added. Not a bigger shake: something the story does.
+- **The two the owner named, to copy from** (`blender/ironman/ishots.py`): the cable car (`fly` into it, `out` of it) and the USB stick (`l6`: the stick alone, big, 0.92 to 0.74 m high in the frame at 30 mm, turning from the left to the front, a small shake and one spark on the frame it goes in, 0.6 s).
+- **The check on a preview:** open it in the browser pane, run `scripts/study_starts.js` on it (`study(['this'])`, `shots('this')`), and look at frame 0 as small as a stamp: who is it, and what mad thing is happening to him?

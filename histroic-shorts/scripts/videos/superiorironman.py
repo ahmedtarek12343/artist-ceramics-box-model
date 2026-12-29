@@ -18,9 +18,8 @@ def audio(C, FPS):
     """Recorded sounds only: the effects are parts of public-domain recordings (earshot, script/superiorironman-sfx.json), the people are real people without words
     (assets/sfx-library, script/superiorironman-lib.json, cut by scripts/lib_sfx.py and never re-pitched). Each one is on the frame its thing happens in the picture (the beats
     of blender/ironman/ishots.py, by way of src/data/superiorironman.rock.json), and no two are alike. No hum, no computed tone, nothing held under a scene.
-    Music for the preview: "Black Vortex", Kevin MacLeod, incompetech.com, CC BY 4.0. Its big hit is frame 0; it thins out when the bill comes, drives under the armour, drops
-    for the light off his palm and comes back when the city lights up, is loudest in the fight, falls away when the stick is caught, runs down with the old suit, and its last
-    second is the one before the hit, so the end runs into the start. It never stops in the middle (the owner heard that as the video stopping)."""
+    Music: one groove that runs through (MUSIC below), Kevin MacLeod, incompetech.com, CC BY 4.0. It is cut only on its own bar lines where the story turns, thins out at the finger snap, and its last
+    bar leads into frame 0. It never stops in the middle (the owner heard that as the video stopping). Why, and the level: "Music: one groove" in lessons.md."""
     import json, os
     b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "data", "superiorironman.rock.json")))["b"]
     s = lambda f: f / FPS
@@ -58,25 +57,17 @@ def audio(C, FPS):
         ("nick_laughs", b["slump"] + 30, .45, .2), ("dez_gasps", b["hush"] + 2, .45, -.2), ("sleeve", b["tug"], .4, -.1), ("jaw_again", b["jaw"], .5, .1), ("thumb_down", b["press"], .45, 0),
     ]
     S = {k: s(v) for k, v in b.items() if not isinstance(v, list)}
-    end, bill, who, turned, app, tap, dare, pep, doom = (s(C[k]) for k in ("out", "bill", "who", "turned", "app", "abs", "daredevil", "pepper", "doomsday"))
-    m = "black-vortex.mp3"
-    score = [(m, [
-        (0.0, 99.30, 0, bill - .02, [(0, 1)], .01, .08),
-        (S["price"], 114.0, bill - .04, who - .02, [(bill, 7)], .05, .05),
-        (who, 51.0, who - .03, turned - .4, [(who, 1), (S["flower"], -3)], .03, .1),
-        (S["evil"], 44.0, turned - .5, S["soft"] - .02, [(turned, 0), (S["wave"], -2)], .1, .1),
-        (S["soft"], 129.0, S["soft"] - .1, app + .02, [(0, 3)], .15, .1),
-        (S["lit"], 99.30, app - .05, S["lit"] - .01, [(app, 11), (S["lit"] - .2, 13)], .05, .02),
-        (S["lit"], 99.30, S["lit"] - .02, tap + .05, [(0, 0), (tap - .4, -1)], .01, .1),
-        (tap, 135.0, tap - .05, dare - .02, [(0, 1)], .06, .05),
-        (S["floor"], 110.0, dare - .04, S["catch"] - .01, [(0, -1), (S["catch"] - .35, 1)], .03, .03),
-        (S["catch"], 112.0, S["catch"] - .02, S["yank"] - .02, [(0, 5)], .02, .05),
-        (S["yank"], 100.0, S["yank"] - .04, S["touch"] - .02, [(0, 0)], .02, .06),
-        (S["touch"], 129.0, S["touch"] - .06, S["click"] - .01, [(0, 3)], .06, .02),
-        (S["click"], 118.0, S["click"] - .02, pep + .1, [(0, 6)], .02, .1),
-        (S["lever"], 56.0, pep, S["dead"] + .02, [(pep, -5), (S["lever"], 1), (S["stop"], -2)], .1, .1),
-        (S["dead"], 95.2, S["dead"] - .05, doom + .1, [(0, 8)], .05, .2),
-        (doom, 17.0, doom - .1, end - .95, [(doom, 1), (S["turns"], 3)], .2, .15),
-        (end, 99.30, end - 1.05, end, [(end - 1.05, 9), (end - .2, 12)], .12, .01),
-    ])]
-    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-14, drone=0, fx_lowpass=9500, fx_peak=.44, fx_duck=.35, beds=[], wind=lambda t: 0.0, fire=False)
+    end, click = s(C["out"]), S["click"]
+    # The music (the owner, December 29, 2026, on 17 short cuts of one horror track: "the music is not fitting at all ... it doesn't match with the video"): ONE groove with a tune, a bar's first beat on
+    # frame 0, cut only where the track itself starts a bar. Daredevil's finger snap cuts the full band off; the last bar of the film is the one that leads into frame 0 in the track itself. A track is
+    # (file, seconds a bar, where bar 0 starts in the file, dB, [(film second, bar of the track that starts there), ...]); a part runs until the next one starts.
+    aces, impl, dist = 240 / 102, 240 / 95, 240 / 176
+    MUSIC = {
+        "district": ("district-four.mp3", dist, .027, -11.5, [(0, 128), (10 * dist, 104), (click, 80 - (end - 2 * dist - click) / dist), (end - 2 * dist, 126)]),
+        "implosion": ("basic-implosion.mp3", impl, .022, -12, [(0, 0), (4 * impl, 32), (6 * impl, 16), (click, 48 - (end - click) / impl)]),
+        "aces": ("aces-high.mp3", aces, .021, -12, [(0, 0), (2 * aces, 4), (4 * aces, 20), (6 * aces, 16), (click, 32 - (end - 4 * aces - click) / aces), (end - 4 * aces, 56)]),
+    }
+    f_, bar, first, loud, parts = MUSIC[os.environ.get("MUSIC", "district")]
+    cut = lambda t: t - .006 if t else 0  # a hair before the beat, so the whole attack is on the new side
+    score = [(f_, [(t, first + n * bar - (0 if t else .004), cut(t), cut(u) + .004 if u < end else end, [(0, 0)], .004, .008) for (t, n), (u, _) in zip(parts, parts[1:] + [(end, 0)])])]
+    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=loud, score_af="highpass=f=70,lowshelf=f=260:g=-7:width_type=q:width=0.6,highshelf=f=5000:g=2", drone=0, fx_lowpass=9500, fx_peak=.44, fx_duck=.35, beds=[], wind=lambda t: 0.0, fire=False)
