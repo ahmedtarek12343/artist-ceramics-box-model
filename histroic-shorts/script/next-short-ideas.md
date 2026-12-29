@@ -1,3 +1,13 @@
+# Five Spider-Man stories in a row (offered to the owner on December 29, 2026, at night; nothing is built before a yes)
+
+Why: all seven of our Shorts with Spider-Man or Superman in the title passed 26K, three of the other twelve did ("Idk if it's our idea or presentation", end of `lessons.md`). Same look as now, sets and cards used again, counted after the fifth.
+
+1. **He punches Superman off a roof** (1976): script and first picture ready, below.
+2. **He punches the Hulk into space** (Amazing Spider-Man #328, 1990, with the powers of Captain Universe): not checked yet, one source only. `hulk2` is drawn.
+3. **The black suit leaves him for the Hulk, then takes Thor** (What If, volume 2, number 4, 1989): below. `hulk2` and `thor2` are drawn.
+4. **A man made of fire wants a pizza** (Amazing Spider-Man #269 and #270, 1985): below. `cap2` is drawn.
+5. **He gives up his marriage for Aunt May** (Amazing Spider-Man #545, 2007): not checked further. `peter` and `may` are drawn.
+
 # Three ideas, each by its first picture (December 29, 2026, afternoon): waiting for the owner's pick
 
 **Number 1 has a script and a first picture since the evening** (asked "What's the next video" and for scripts that don't sound like AI): `spidermansuperman.json`, `spidermansuperman-elevenlabs.txt`, `out/nextlook/spidermansuperman-v1.png` (`spidermansuperman-look.json` draws it again). Nothing is built before a yes. New drawings: Luthor in the Superman suit, Mary Jane, Doctor Octopus.

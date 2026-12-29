@@ -1131,3 +1131,21 @@ Up since December 29, 20:34 Egypt time (`l5FCjwkK0C4`). After 31 minutes: 46 eng
 - **Never delete it and post it again, not with a new opening either.** Todd Sherman, YouTube's product lead for Shorts, advises against deleting and uploading again: their systems can take it for spam (August 2023, https://www.socialmediatoday.com/news/youtube-advice-for-shorts-creators-hashtags-algorithm/691835/). He also calls the first few hundred or thousand views exploratory, the feed looking for who it is for
   (https://www.searchenginejournal.com/youtube-explains-how-shorts-algorithm-works/494953/). What was learned goes into the next opening.
 - To look at on December 31 in the evening: the same page again, and "Reach" (how often it was shown).
+
+## "Idk if it's our idea or presentation": the idea, and first of all whose name is in the title (the owner, December 29, 2026, night)
+
+"I dont get it anymore what to do to make it succeed I am tired if this". Public pages at 21:53, the 19 comic Shorts before Superior Iron Man:
+
+| | how many | lowest | middle | best | over 26K |
+|---|---|---|---|---|---|
+| **Spider-Man or Superman in the title** | 7 | 26.5K | 28.4K | 112K | **7 of 7** |
+| everybody else | 12 | 2.8K | 16.3K | 99K (the witches) | 3 of 12 |
+
+- **The plainest pair:** six arms and Pompeii went up three days apart, both in 3D. Of the six arms' first day 31.8% stayed, and it has 26.8K. Of Pompeii 65.4% stayed, twice as many, and it has 2.8K. The one with Spider-Man got almost ten times the views although more people swiped it away.
+- **Better pictures did not bring more views:** the 14 until December 17 have a middle of 28.3K, the five since then, which look far better, 15.3K. What changed is who they are about. The look stays as it is now; the hours go into the next story.
+- **Of the presentation one thing counts for the start: the first picture** (who is it, seen at once). After that ours hold: 84% stayed on the variants and watched 35 of 50 seconds.
+- **Questions about the new film are no way out by themselves.** This month's search pages that night (hour-old ones included, so a little low): "what happens to spider-man in secret wars" middle 2.6K, "how does doctor doom lose secret wars" 2K, "who survives secret wars comic" 1.3K, "avengers doomsday ending explained" 18K; a few giants (5.1M, 2.5M, 2M, 1.7M)
+  and hundreds of small ones. Everybody is on it.
+- **How sure:** the split was made after seeing the numbers, and seven is not many. The next five are the test.
+
+**The plan offered to the owner:** five Spider-Man stories in a row, each a real comic, each opening on the mad thing with him big in it, in the look we have; counted after the fifth, never after half an hour. The five are at the top of `script/next-short-ideas.md`. Two of our 19 came near or over 100K, so five good tries are a fair chance and no promise.
