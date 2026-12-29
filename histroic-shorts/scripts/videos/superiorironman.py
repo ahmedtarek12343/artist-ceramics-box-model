@@ -30,7 +30,7 @@ def audio(C, FPS):
         ("thumb_yes", 0, .5, 0), ("walt_gasps", 2, .5, 0), ("jaw_snap", b["snap"], .6, .05), ("tony_lands", b["land"] - 1, .65, .25), ("tony_heh", b["land"] + 7, .45, .25),
         ("walt_laughs", b["pops"] - 3, .5, -.1), ("crowd_ooh", b["pops"] + 4, .5, .1), ("car_bell", ram - 17, .5, 0), ("car_rolls", ram - 30, .5, 0),
         # the bill
-        ("buzz_a", b["buzz"], .5, -.2), ("buzz_b", b["buzz"] + 6, .35, .35), ("crowd_groans", b["buzz"] + 9, .45, .1), ("buzz_road", b["price"] + 9, .4, 0), ("till", b["price"] - 5, .5, .1),
+        ("buzz_a", b["buzz"], .5, -.2), ("buzz_b", b["buzz"] + 12, .35, .35), ("crowd_groans", b["buzz"] + 9, .45, .1), ("buzz_road", b["price"] + 4, .4, 0), ("till", b["price"] - 5, .5, .1),
         ("jaw_slides", b["melt"], .5, 0), ("walt_ugh", b["melt"] + 4, .5, 0), ("jaw_caught", b["melt"] + 8, .5, 0), ("wax_a", b["melt"] + 15, .3, .05), ("wax_b", b["melt"] + 24, .25, -.08), ("palm_out", b["palm"] - 3, .45, .35),
         # the armour, from the boots up
         ("boot_down", b["up"] + 2, .5, 0), ("lamp_1", b["lamps"] - 4, .35, -.2), ("lamp_2", b["lamps"] + 3, .35, .2), ("lamp_3", b["lamps"] + 10, .4, 0),
@@ -52,7 +52,7 @@ def audio(C, FPS):
         # the workshop
         ("lever_sticks", b["lever"] - 10, .45, -.1), ("pep_heaves", b["lever"] - 5, .5, -.1), ("lever_goes", b["lever"] + 3, .6, 0), ("lever_sparks", b["lever"] + 5, .35, .15), ("hoop_runs", b["lever"] + 8, .35, .2),
         ("eyes_on", b["eyes"], .45, 0), ("suit_sits_up", b["eyes"] + 3, .45, .05), ("hello_a", b["hi"] + 6, .4, .1), ("hello_b", b["hi"] + 11, .4, .1), ("pep_gasps", b["hi"] + 17, .5, -.15),
-        ("chrome_step_a", b["usb"] - 1, .4, .35), ("chrome_step_b", b["stop"] - 1, .4, .2), ("usb_out", b["wrong"] - 17, .35, .1), ("usb_wrong", b["wrong"], .55, 0), ("usb_in", b["plug"] - 1, .6, 0),
+        ("chrome_step_a", b["usb"] - 1, .28, .35), ("chrome_step_b", b["stop"] - 1, .28, .2), ("usb_out", b["wrong"] - 17, .35, .1), ("usb_wrong", b["wrong"], .55, 0), ("usb_in", b["plug"] - 1, .6, 0),
         ("runs_down", b["dead"] - 3, .5, 0), ("suit_slumps", b["slump"] + 5, .5, 0),
         # the last night
         ("nick_laughs", b["slump"] + 30, .45, .2), ("dez_gasps", b["hush"] + 2, .45, -.2), ("sleeve", b["tug"], .4, -.1), ("jaw_again", b["jaw"], .5, .1), ("thumb_down", b["press"], .45, 0),

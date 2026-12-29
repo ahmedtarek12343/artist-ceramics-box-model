@@ -3021,7 +3021,8 @@ const folk = (f: HeroFace, o: FolkOpt): Def => ({
       const [a, b] = q.H([[-0.045 + 0.05 * i, -0.028]])[0];
       return c.detail(ellipse(a, b + 0.015 - 0.34 * u * u, 0.018, 0.02 + 0.05 * u, 16), mixHex(f.skin, "#FFFFFF", 0.12), `fk-dr${i}`, 0.004);
     });
-    return [...drops, ...plain, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
+    const mouth = m < 0.2 ? plain : plain.filter((n) => String((n as React.ReactElement)?.key) !== "h-teethl"); // (the lower teeth stretched into a white fang)
+    return [...drops, ...mouth, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
   },
 });
 /** A stomach that hangs over the belt, grown out of the shirt (no line across its top); `k` 1 full, 0 gone; `w` how wide it starts. */

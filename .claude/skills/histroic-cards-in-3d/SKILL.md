@@ -221,6 +221,19 @@ What the filmed frames taught (the stills did not show it):
   them: small stones are the commonest hit of the whole check, and nobody sees them until a boot has a corner of rock in it.
 - What is left after the fixes and may stay: grass round a boot, and one or two points on a single frame of a jolt.
 
+- **Flicker is looked for with the movement taken off** (Superior Iron Man, December 29, 2026; the owner: "make sure you fix all phases and or flickering"). Our camera never stands still, so `flicker_check.py` only names the whips.
+  `python scripts/blink_check.py out/<film>/v1/fr out/<film>/v1/blink out/<film>/shots.json` moves the frame before and the frame after onto each frame and rings what is there for one frame only; it saves before / this / after for the three
+  worst of every shot. Open those pictures: a hand, a spark or a whip is fine, a letter or an eye that breaks up is not. (`shots.json`: a list of `{"n", "a", "b"}` made from the film's shot list.)
+- **Letters on a thing that moves.** PAY, on the phone in the street, broke up from frame to frame, for two reasons that looked like one: it was in the phone's own shiny black, which mirrored the evening sky in patches, and the phone shook faster than the
+  film's frames, so the blur ate the thin letters on every other one. So: letters are matte ink or give off light, dark ones on a lit button are heavy (`ariblk`), and a thing that has to be read never shakes: it hops, five frames or more a hop, each lower
+  than the last (`hops` in `iplaces.py`), with no camera shake on top.
+- **A thing that lies on the ground is measured there**: rays straight down from its corners, on every frame it hops or rolls. The phone in the road is 4 mm over the asphalt at its lowest; below 0 it is in it.
+- **A whole face, or none.** Nobody's face is cut by the side of the picture while he only stands there (Tony at the edge while Daredevil landed; Nick beside the friend who sees Tony): the shot starts wide enough for both, then pushes onto the one it is
+  about (`path` with `zoom` in `ishots.py`: d3, e3).
+- **A framing that changed needs its cards drawn again.** Only the piece of a card the camera sees is drawn: a wider shot showed legs that ended in the air. `cut.py` now stops and names the card (`CARD ... was drawn for another framing`).
+- **The caption lies at 0.72 to 0.77 of the height.** What the line is about ends above 0.70: the button that says PAY, the phone somebody taps, a chin. Judge it on frames of the finished film, not on the ones without captions: four shots of forty-two
+  were only wrong there.
+
 ## A man on his back, bolts and copies (Thor vs the Sentry, December 28, 2026)
 
 - **A lying card is filmed from his FEET side** (`az` 55 to 128, `el` 34 to 50): his face is then upright in the picture, with the thing on his chest and his

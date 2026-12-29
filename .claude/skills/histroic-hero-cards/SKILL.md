@@ -391,6 +391,8 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
   thing (a flower's stem, a handle, a stick, a lever) is wrapped by a closed hand (`Grip`).
 - **What he held at the end of one shot he still holds in the next.** Grandpa's phone was gone after a cut. Look at the last cell of a shot beside the first of the next one.
 - **Feet point where he looks**: `feet()` in `Hero.tsx` turns the toes with `turn` and `headTurn`, for everybody.
+- **A tap on a phone is seen from the side**: the finger goes up first, then the hand comes in beside the phone and only the fingertip goes behind its edge (`near` in `gran`). Behind the phone the whole hand was gone; from above, the finger pointed
+  past it. Two shots of one man get two lists of keys, split at the cut: a hand angle that runs across a cut folds the wrist back for a frame.
 - **A child has a small face in a normal head** (`mia`): only the eyes a bit rounder.
 - **A hand behind the back is a mistake**, never a pose. An arm whose hand would land behind the body is bent out in front of it (`crosses` in `Figure.tsx`, for everybody).
 - **`handR` / `handL` is where the fingers point**: 0 hangs, 90 is straight out, 180 straight up. Left out of one key and not of the next, it runs through 0: a goodbye wave with a limp hand.

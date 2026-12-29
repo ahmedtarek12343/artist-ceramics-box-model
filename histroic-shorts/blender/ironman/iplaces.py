@@ -82,9 +82,12 @@ def street(time):
     if time == "gold":  # the phone rings: it hops on the asphalt, and hops again when the price lands
         o = bpy.data.objects["phone"]
         z0, r0, c = o.location.z, o.rotation_euler.z, C["day"]
-        up = lambda f: sum(0.035 * abs(math.sin((f - a) * 1.7)) * math.exp(-(f - a) * k) for a, k in ((b.buzz, 0.10), (b.price + 5, 0.22)) if f >= a)
+        # hops one can follow, each lower than the last: a shake faster than the film's frames smeared every other one, and the letters came and went
+        hops = [(b.buzz, 7, 0.045), (b.buzz + 7, 5, 0.022), (b.buzz + 12, 7, 0.036), (b.buzz + 19, 4, 0.012), (b.price + 4, 7, 0.034), (b.price + 11, 5, 0.012)]
+        up = lambda f: max([0.0] + [h * math.sin(math.pi * (f - a) / n) for a, n, h in hops if a <= f <= a + n])
+        side = lambda f: sum(0.05 * (-1) ** i * (h / 0.045) * (0.5 - 0.5 * math.cos(math.pi * min(1.0, max(0.0, (f - a) / n)))) for i, (a, n, h) in enumerate(hops))  # (and turns a little in the air, every time the other way)
         keys(o, "location", [(f, z0 + up(f)) for f in range(b.buzz - 2, c + 2)], index=2)
-        keys(o, "rotation_euler", [(f, r0 + 1.6 * up(f) * math.sin(f * 2.3)) for f in range(b.buzz - 2, c + 2)], index=2)
+        keys(o, "rotation_euler", [(f, r0 + side(f)) for f in range(b.buzz - 2, c + 2)], index=2)
     return T
 
 

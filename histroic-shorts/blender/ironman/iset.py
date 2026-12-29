@@ -446,7 +446,7 @@ def street(time="noon"):
         steel=P("i-steel", "#9A948F", 0.5, 0.75, noise=0.3, scale=5), slot=P("i-slot", "#1E1B22", 0.9, noise=0.1),
         hyd=dress.worn("i-hyd", "#E9A83A", "#F8D88A", 0.4, coat=0.4, scuff=0.5),
         c_green=P("i-cgreen", "#2F7D63", 0.25, 0.35, noise=0.06, bump=0.0, coat=0.8), c_yel=P("i-cyel", "#E9B23C", 0.28, 0.1, noise=0.06, bump=0.0, coat=0.8), c_red=P("i-cred", "#B8403C", 0.25, 0.3, noise=0.06, bump=0.0, coat=0.8),
-        phone=P("i-phone", "#1E1A22", 0.25, 0.4, noise=0.05, bump=0.0, coat=0.6), screen=mats.glow("i-screen", "#FF7A5C", 1.15) if time != "gold" else mats.glow("i-screen", "#B4122E", 0.55), face=mats.glow("i-face", "#FFE9C8", 1.5), btn=mats.glow("i-btn", "#FFD24A", 1.8),
+        phone=P("i-phone", "#1E1A22", 0.25, 0.4, noise=0.05, bump=0.0, coat=0.6), ink=P("i-ink", "#2A141E", 0.95, 0.0, noise=0.0, bump=0.0), screen=mats.glow("i-screen", "#FF7A5C", 1.15) if time != "gold" else mats.glow("i-screen", "#B4122E", 0.55), face=mats.glow("i-face", "#FFE9C8", 1.5), btn=mats.glow("i-btn", "#FFD24A", 1.8),
         globe=mats.glow("i-globe", "#FFE2A8", 0.7 + 9 * t["lamps"]),
         lit=S.interior("i-lit", "#FFC47A", "#6A4A38", t["win"]) if t["win"] else P("i-lit", "#54707C", 0.08, noise=0.1, bump=0.0, coat=0.4),
         **{"cream-cloth": dress.cloth("i-ccloth", "#F6E6C6"), "coral-cloth": dress.cloth("i-rcloth", "#E0604E")},
@@ -659,10 +659,10 @@ def street(time="noon"):
     hop = bpy.data.objects.new("phone", None)
     bpy.context.scene.collection.objects.link(hop)
     hop.matrix_world = fr
-    bill = [("$99.99", 0.088, 0.02, "face"), ("A DAY", 0.052, -0.075, "face"), ("your new face", 0.030, 0.135, "face"), ("PAY", 0.052, -0.203, "phone")]
+    bill = [("$99.99", 0.088, 0.02, "face"), ("A DAY", 0.052, -0.075, "face"), ("your new face", 0.037, 0.142, "face"), ("PAY", 0.060, -0.203, "ink")]
     things = list(ph.flush("ph", M, bevel=dict(phone=0.012), no_shadow=("screen", "face", "btn")).values())
-    for body, size, v, k in bill if time == "gold" else (("FREE", 0.085, -0.19, "phone"), ("a new you", 0.05, 0.215, "face")):
-        w_ = kit.text((0, 0, 0), body, M[k], size, rot=(0, 0, 0), font_path="C:/Windows/Fonts/arialbd.ttf", extrude=0.002)
+    for body, size, v, k in bill if time == "gold" else (("FREE", 0.085, -0.19, "ink"), ("a new you", 0.05, 0.215, "face")):
+        w_ = kit.text((0, 0, 0), body, M[k], size, rot=(0, 0, 0), font_path="C:/Windows/Fonts/" + ("ariblk.ttf" if k == "ink" else "arialbd.ttf"), extrude=0.002)  # (dark letters on a button that gives off light: heavy ones, or the blur eats them)
         w_.location, w_.rotation_euler = (0, v, 0.0485), (0, 0, 0)
         things.append(w_)
     for o in things:

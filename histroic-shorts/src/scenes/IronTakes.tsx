@@ -295,11 +295,14 @@ const gran = (F: number): Part => {
   const holds = (p: PP): PP => handAt(w, p, "armL", [0.02, -0.42]);
   const G = spot(w, holds(base), 0, 1, "armL", "tip"); // the phone in his left hand
   const taps = (p: PP, to: Pt): PP => holds(onto({ who: w, x: 0, face: 1 }, holds(p), "armR", to, 0));
-  const far = taps(base, [0.5, 1.9]);
-  const near = taps({ ...base, head: 6, lean: 6 }, [G[0] + 0.12, G[1] + 0.17]);
+  const far = taps({ ...base, handR: -195 }, [0.5, 1.9]);
+  const near = taps({ ...base, head: 6, lean: 6, handR: -86 }, [G[0] + 0.28, G[1] + 0.19]); // (from the side: the hand is seen, only the fingertip goes in behind the phone)
+  const off = taps({ ...base, head: 5, lean: 5, handR: -84 }, [G[0] + 0.315, G[1] + 0.2]); // (further out the arm is drawn behind the jacket)
   const A = b.abs;
-  const pose = poseKey(w, F, [
-    [b.poke - 14, far], [b.poke - 3, taps(base, [G[0] + 0.34, G[1] + 0.3]), "lin"], [b.poke + 1, near, "snap"], [A - 10, near],
+  const pose = poseKey(w, F, F < R.cuts.p2[0] ? [
+    [b.poke - 14, far], [b.poke - 4, taps({ ...base, handR: -130 }, [G[0] + 0.56, G[1] + 0.5]), "lin"], [b.poke + 1, near, "snap"], [b.poke + 5, near], [b.poke + 9, off, "out"],
+  ] : [
+    [R.cuts.p2[0], H(w, { turn: 0, head: 5, lean: 4, fingR: OPEN, fingL: FIST }, [0.44, -0.4], [-0.44, -0.4])],
     [A - 7, H(w, { turn: 4, head: 2, lean: 2, fingR: OPEN, fingL: FIST }, [0.5, -0.32], [-0.5, -0.34]), "out"], // (the phone stays in his left hand: it was gone after the cut)
     [A - 1, H(w, { turn: 2, head: 8, lean: 5, fingR: OPEN, fingL: FIST }, [0.42, -0.46], [-0.42, -0.46])],
     [A + 3, H(w, { turn: 0, head: -10, lean: -9, fingR: OPEN, fingL: FIST }, [0.62, -0.2], [-0.62, -0.18]), "snap"],

@@ -43,6 +43,9 @@ def put_card(s, c, Tset):
     if not os.path.exists(d + "/range.json"):
         print("NO CARD", c["id"])
         return None
+    drawn, need = json.load(open(d + "/range.json")).get("win"), SL.window(s, c, 0)  # (only what the camera sees is drawn: a wider framing needs its cards again, or their legs end in the air)
+    if drawn and need and not CLASH and any(k * (n - o) > 0.1 for k, n, o in zip((-1, -1, 1, 1), need[0], drawn)):
+        raise SystemExit(f"CARD {c['id']} was drawn for another framing: SHOTS={SL.__name__} python scripts/spider_cut_takes.py {c['id']} (then its relief)")
     x, y, z, fa = SL.card_pose(s, c)
     at = Vector((x, y, z + 0.02))
     to, kw = at + Vector((math.cos(fa), math.sin(fa), 0)), dict(frame0=s["a"], own=Tset.get("own", "#2A3350"), name=c["id"])
