@@ -1,0 +1,76 @@
+{
+  "title": "Why Spider-Man Once Punched Superman Off a Roof",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "quietDb": -33,
+  "characterVoiceFx": false,
+  "source": "Superman vs. the Amazing Spider-Man, January 1976, read on https://spiderfan.org/review/comics/marvel_dc_crossover_one_shots/superman.html (the review tells the fight blow by blow; the issue itself was not read)",
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Spider-Man just punched Superman off a roof!",
+      "scene": "Frame 0 (out/nextlook/spidermansuperman-v1.png): the fist is on Superman's jaw, both faces big, high over New York, the city already rushing away behind them. Hard push in on the fist; on 'Superman' his head goes back, on 'roof' he leaves over the edge and takes a piece of the wall with him. One picture, about two seconds, no cut."
+    },
+    {
+      "speaker": "narrator",
+      "id": "overrated",
+      "text": "And he's up there like, this guy's so overrated.",
+      "scene": "Spider-Man alone on the edge, low camera turning round him. He looks down after him, looks at his own fist, shrugs."
+    },
+    {
+      "speaker": "narrator",
+      "id": "vanish",
+      "text": "He thinks Superman made Mary Jane vanish.",
+      "scene": "What he saw: a hall full of people, Superman's eyes light up, and where Mary Jane stood there is only her handbag, falling. Fast zoom onto the bag as it lands."
+    },
+    {
+      "speaker": "narrator",
+      "id": "notme",
+      "text": "Superman goes, that wasn't me, and gets two feet in the jaw.",
+      "scene": "Superman comes up over the edge with both hands open, already talking. Two red boots come in from the side. He goes backwards into the building opposite and the wall takes the shape of him."
+    },
+    {
+      "speaker": "narrator",
+      "id": "luthor",
+      "text": "And it wasn't him! It's Lex Luthor in a Superman costume,",
+      "scene": "The camera flies across the street to the next roof: a second Superman, arms folded, very pleased. He pulls the face off: bald, green eyes, Luthor. Doctor Octopus is holding the machine."
+    },
+    {
+      "speaker": "narrator",
+      "id": "ray",
+      "text": "with a ray that's making Spidey hit like a garbage truck.",
+      "scene": "Into the barrel, down the red beam and out at Spider-Man's back: his fist lights up red. He leans on a chimney and the chimney leaves."
+    },
+    {
+      "speaker": "narrator",
+      "id": "nose",
+      "text": "So Superman swings, remembers he's Superman, and stops at Spidey's nose,",
+      "scene": "Superman comes in fist first and fills the picture. On the second 'Superman' everything stops dead: one fist, one nose, an inch between them. Both of them look at it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "wind",
+      "text": "and just the wind throws him through a museum.",
+      "scene": "Then the wind of it arrives. The mask is pressed flat and he is gone: across the street, in at one window, through a statue, out at the other. The camera goes through both windows with him, one take."
+    },
+    {
+      "speaker": "narrator",
+      "id": "donk",
+      "text": "Then the ray wears off, so his next punch goes, donk.",
+      "scene": "He comes back in one long swing with three somersaults and puts everything into the S. On 'donk' the red light in his fist goes out. Nothing else in the picture moves."
+    },
+    {
+      "speaker": "narrator",
+      "id": "done",
+      "text": "Superman's like, you done?",
+      "scene": "Superman, arms hanging, one eyebrow up, waiting. Spider-Man is still punching, smaller and smaller ones."
+    },
+    {
+      "speaker": "narrator",
+      "id": "wins",
+      "text": "Five more minutes of that ray and I think Spidey wins.",
+      "scene": "Superman holds out his hand. They shake, the lenses go huge, and he hides the hand behind his back and nods as if nothing happened. On 'ray' the red light comes on again on the roof behind them; his fist starts to glow, he looks at it, he looks at Superman, he swings: that is frame 0."
+    }
+  ]
+}

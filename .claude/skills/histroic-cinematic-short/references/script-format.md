@@ -82,6 +82,18 @@ humane we split the script into 2 or 3 seconds scene each for engagement and pri
   it. If a scene has only new words to offer, merge it into its neighbour or give it something to do.
 - The check before the script is shown: no line over twelve words, none under five unless the next one is long.
 
+## One scene, and they talk (the owner, December 29, 2026)
+
+"The script sounds AI", "they look like they were made by a person", "how they drift between the stories". What 53 Shorts of others say, and what we do about it ("It feels AI" at the end of `lessons.md`):
+
+- **One scene, blow by blow**, in one place or on one chase: who does what to whom, what he expected, what comes back. Every line is caused by the line before ("so", "but", "then"). Not a life in thirty seconds, not eight places.
+- **At least two lines are said by the people in it**, in the narrator's mouth ("Superman goes, that wasn't me"), three to six words, in character, each with a face and a gesture to draw. What they say is ours and stands for what really happens there; a line that is in the comic is told in our words. The owner is told which is which.
+- **One comparison with a thing from the street** (it hits like a garbage truck), and it can be drawn.
+- **A picture can carry a joke alone.** If the picture shows it, the words leave it out (the sore hand after the handshake).
+- **The first line is shouted**, and the notes for the voice say so.
+- About 100 words. `script/spidermansuperman.json` is the pattern, with `spidermansuperman-elevenlabs.txt`.
+- When the recording comes: measure how far it goes up and down before anything is timed to it, and tell the owner the number (12 is what the big channels have, under 10 is flat).
+
 ## What to send the owner
 
 1. The script in one copyable block.

@@ -1,5 +1,7 @@
 # Three ideas, each by its first picture (December 29, 2026, afternoon): waiting for the owner's pick
 
+**Number 1 has a script and a first picture since the evening** (asked "What's the next video" and for scripts that don't sound like AI): `spidermansuperman.json`, `spidermansuperman-elevenlabs.txt`, `out/nextlook/spidermansuperman-v1.png` (`spidermansuperman-look.json` draws it again). Nothing is built before a yes. New drawings: Luthor in the Superman suit, Mary Jane, Doctor Octopus.
+
 After "I don't like it" (the script below) and "We have to start exactly on the story, exactly on the biggest part". All three happened in a real comic. No script before one is picked. Shorts of this month, at least a day old, one search page each:
 
 | idea | what people type | how many | middle | over 100K |

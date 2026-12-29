@@ -451,3 +451,16 @@ rules we need it humane and natural also a little bit.fun or brainrot to add the
 - One silly detail said with a straight face every two or three lines, and one or two properly absurd pictures in the
   whole thing. The joke comes from the story and can be drawn; it is never a comment on top of it.
 - The last line is short, the kind of thing a friend mutters at the end.
+
+---
+
+17. ONE SCENE, AND THEY TALK
+
+(The channel owner, December 29, 2026: "The script sounds AI", "they look like they were made by a person", "the loud
+voice at the start", "how they drift between the stories".)
+
+- One scene told blow by blow, never a summary of somebody's life. Each line happens because of the line before it.
+- The heroes say things. At least two short lines, in character, that we can act out.
+- One thing compared with something from the street.
+- The first line is shouted.
+- The narrator is a fan with his own opinion, and the last line is it.

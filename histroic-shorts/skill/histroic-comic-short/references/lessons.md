@@ -472,16 +472,16 @@ Hal's numbers: 5.2K views, 73.3% stayed to watch and 26.7% swiped away (the best
 
 On Pompeii preview v1, in their words, and what each one means from now on:
 - "my voice is so emotionless and it doesn't match with the video". The clone copies the TONE of its reference clip, not
-  only the voice. The first reference moved 5.7 semitones and so did every line; the owner's own recordings for the Shorts
+  only the voice. (Corrected December 29: the older recordings named here are NOT the owner reading, see "It feels AI" at the end of this page.) The first reference moved 5.7 semitones and so did every line; the recordings for the older Shorts
   move 10 to 16. So the reference is one of those (`REFS` in `scripts/qwen_vo.py`; "race" gave 14.2), one reference for the
   whole film, two takes a line, and `qwen_pick.py` takes the liveliest one that says the words. Measure it before building:
   under 10 semitones is flat. Their own recording of the lines still beats it.
 - Same day: "i will use eleven labs with emotions and stuff and cloned my voice". So the voice now comes from them, made in
   ElevenLabs (Eleven v4, or v3: same tags). With every script send `script/<id>-elevenlabs.txt` too: the script word for word
   with one emotion tag a line, a second one where the line turns, capitals on the one word that matters, no break tags. The
-  clip to clone from is four of their lively Shorts recordings joined (`out/voice/my-voice-lively-for-elevenlabs.mp3`).
+  clip `out/voice/my-voice-lively-for-elevenlabs.mp3` is not to be used: it is four recordings of the Brady J voice joined, not the owner (found December 29).
   They also want a free track that fits: name real ones with the credit line, and a timed prompt for ElevenLabs' music.
-- Their first ElevenLabs take moves 7.8 semitones (their own recordings 11 to 16). They were told the number and said "Keep this take":
+- Their first take with their own copied voice moves 7.8 semitones (the older Shorts 11 to 16). They were told the number and said "Keep this take":
   report the measurement once, then their ear decides.
 - A recorded track is cut to the story, never laid under it: find its own big moments (the theme coming in, the stabs, the last
   chord) and put each one on a beat of the film (`score` in `scripts/videos/pompeii.py`: a film moment, the track moment that falls
@@ -817,7 +817,7 @@ library that sounds natural and fit the emotion of the scene".
   from 32.3 s to 28.8 s, and the action kept its time by starting before its words and running on under the next line (the beats in `blender/bridge/bshots.py`).
 - Words are aligned on the untouched recording and moved through the same cuts as the sound: aligned on the tightened voice they were up to 7 frames off.
 - The music stopping dead at the catch was part of the same hole. It drops low there now, and never to nothing in the middle of a Short.
-- **Reactions** (`assets/sfx-library/`, sources and licences in `sources.json`; the cuts in `script/thorsentry-lib.json`; `python scripts/lib_sfx.py <video>`): one for every face that does something big, in
+- **Reactions: this way of doing them was turned down on December 29 ("so AI and so still"); what replaces it is "The gasps and grunts" at the end of this page.** (`assets/sfx-library/`, sources and licences in `sources.json`; the cuts in `script/thorsentry-lib.json`; `python scripts/lib_sfx.py <video>`): one for every face that does something big, in
   the shot where we see that face. A man pushing, a pleased low chuckle, a punch breathed out, a gasp, an "oof", a tickled laugh, a hopeful little laugh. Never two at once, never the same take twice close
   together, 5 ms in and a short fade, no pitch change. Each man keeps his own few recordings, so he sounds like one man.
 - **Big hits**: a real recording (close thunder, concrete breaking, debris, a heavy stone, high-voltage sparks) on top, with its tail cut to a third of a second to 0.8 s, and the old layer under it turned
@@ -1061,3 +1061,52 @@ So, from now on:
 
 The three made for Superior Iron Man (Kevin MacLeod, incompetech.com, CC BY 4.0; `MUSIC=<name>` in front of `scripts/make_audio.py --video superiorironman`): `district` = "District Four" (bass, guitar, organ, 176 beats a minute; our pick: the whole band comes in on frame 0, the tune comes in as the app lights the city, the finger snap drops
 it to the bare groove), `implosion` = "Basic Implosion" (dark hip-hop, 95), `aces` = "Aces High" (organ and bass with Las Vegas swagger, 102). Which one the owner took: `STATUS.md`.
+
+## "It feels AI, it feels slop": what the others say, and whose voice we have (the owner, December 29, 2026)
+
+"when I look at our videos, I feel like it's different from the others that it feels like AI. It feels slop ... they look like they were made by a person. Like the loud voice at the start ... the storytelling, the scripts, how they drift between the stories ... maybe when I just tell a story or something with
+a voice that it's steady or that is something that is not happening, there are no visual changes a lot. The script sounds AI ... and also the sound effects of the people, the gasp and stuff. It's not good. It sounds so AI and so still."
+
+Read and measured the same evening: the words of 53 Shorts of other channels, and how the voice moves in the first 30 to 45 s of 50 of them (`scripts/study_voice.js`; 25 have over a million views, 35 are about heroes), and every voice file of ours measured the same way.
+
+**1. The voice changed on December 20, and that is the biggest thing.** Nobody had noticed, this page neither: it called the older ones "the owner's own recordings". Hal's file is, bit for bit, an ElevenLabs file named "Brady J - Engaging E-Learning Tutor". The files of the paper bag, the Flash race, Superman against the Sentry,
+Batman, "who might not survive", the six arms and the first ones sound like the same voice (compared by the shape of the sound, no file name to prove it; the witches and "are the Avengers already doomed" are a little off from it, perhaps another voice). Since Pompeii it is "Ahmed mine", ElevenLabs' instant copy of the owner's voice, always at Stability 50.
+
+| | how far it goes up and down, middle (semitones) | words a second |
+|---|---|---|
+| the other channels, 50 Shorts | 12.1 (over a million views 12.1, under 12.0) | 3.2 |
+| ours until Hal: Brady J, 14 films (two of them perhaps another voice) | 12.3 (10.3 to 16.0) | 3.2 |
+| ours since Pompeii: the copy, 6 films | **8.5** (7.7 to 9.7; Superior Iron Man 8.1) | 3.6 |
+
+So the liveliest film with the copy is flatter than the flattest one before it, and "a voice that's steady" is exactly that. Views went the same way: eleven Shorts from December 2 to 19, middle 29.5K, lowest 15.3K; the four since, middle 12K, best 26.5K. **Not proof**: the subjects got weaker and the films longer in the same week, and
+among the 50 the big ones do not sound livelier than the small ones. So the voice is the biggest thing we found that makes ours sound like AI (we measured it, nobody here can hear it); the subject is still what brings the views.
+
+What to do, the owner chooses by ear:
+- **The next one with Brady J again**, made the way the paper bag was. Quickest, and known to move.
+- **Or the owner reads it, on a phone, like telling a friend** (shouts the first line, laughs where it is funny), and ElevenLabs' **Voice Changer** puts any voice on it, theirs or Brady J: it keeps the timing, the ups and downs, the breaths and the laughs of the reading, and has a slider for the accent (https://elevenlabs.io/docs/eleven-creative/playground/voice-changer).
+- **Or the copy made again from a lively reading.** Which clip the one we have was made from isn't written down anywhere; their page says a monotone sample gives monotone speech. A minute or two of the owner telling a story, loud and laughing, one style all the way through.
+- The copy we have, with text only, as a last way, and then Stability about 30 instead of 50 (their page: lower is livelier and less even; make a few and pick; https://elevenlabs.io/docs/eleven-creative/playground/text-to-speech), three takes, all sent.
+- **A finished film can change its voice without a new render**: `public/audio/<id>/vo.wav` into the Voice Changer, Melody 100% (the new voice's ups and downs), Cadence 0% (our timing), and only the sound is mixed again.
+- Every recording is measured the day it comes and the number is told in the same message: `python scripts/voice_range.py take1.mp3 take2.mp3 ...` (raw files, before anything is timed; checked on 19 films: within about one semitone of the word-by-word measure). Under 10 semitones is flat, the others have 12. (I had this rule since December 20 and did not say it for Superior Iron Man: 8.1.)
+
+**2. In about half of theirs somebody in the story says something** (24 of 50, counted from the captions: the driver taps the post with his boot and says what his truck weighs; the captain throws him out of his tent). In our last three films nobody says one word: the narrator reports. A line somebody says is also an acting job, a face and a joke.
+
+**3. They tell one scene; we sum up a life.** Who grabs whom, where, what he expected, what he says back; one place, and every move has an answer. Superior Iron Man has eight places in 33 s. The clearest case: the biggest hero one we read (6.1M, Comic Vault, `TBpivNGAd0Y`) is the same Spider-Man made of spiders as in our variants film,
+told as one fight from the first blow to the last. That is also how they "drift": there is no jump, each picture is what the one before caused.
+
+**4. Things everybody has touched**: a truck that folds like a can, an iceberg, a bus, a loaf of bread. And the narrator is a fan with a mouth of his own: the ones who open with their own opinion get 5 to 8 likes per 100 (Dan Exclaims, Comics Unlocked, Tyrecordslol), the middle of all 50 is 1.8, ours 1.0 to 1.2 (a lead: some of theirs are one to three years old).
+
+**5. The loud start**: 18 of 48 begin two semitones or more over their own middle, ten of them a lot (up to ten semitones). Not a must (the biggest of all, 21.8M, begins low), but the owner likes it and it is free: the first line is shouted.
+
+**6. They breathe.** 41 of the 50 stop at least once in the first half minute, about once in eight seconds. Ours never, since December 28 ("we can't have pauses in the voice"). The owner's rule stands until they change it; they were told.
+
+**What it is not:** the length of the sentences. I thought so at first; the middle is 10.6 words, over a million 12.6, Superior Iron Man 11.7. Ours of 18 in Thor and the variants were long, but that is not the difference.
+
+**The gasps and grunts.** Superior Iron Man had 24 of them. Most were under half a second, the shortest bit of a recording that fitted between two words, and three had the wrong feeling by their own page: the beautiful street gasped "in surprise and alarm", grandpa's laugh was "an evil old man laughing". Only four of the 50 have any sound of
+a person marked in their captions, and those come out of the mouth of somebody who is speaking. So:
+- **Six in a film at most, and each one whole**: from its own start to its own end, two thirds of a second to two seconds, never cut inside. No room for a whole one: none.
+- **The words on its page name the feeling**, and it is the feeling of the picture. `says` in `assets/sfx-library/sources.json` keeps them.
+- Only for a face that is big in the picture at that moment. Never one for every blow.
+- **Best of all it is in the voice itself**: `[laughs]`, `[starts laughing]`, `[sighs]`, `[whispers]`, `[shouting]` in the ElevenLabs text, or a real laugh in the owner's reading.
+
+The first script written this way: `script/spidermansuperman.json` (words to record: `spidermansuperman-elevenlabs.txt`). Its first picture: `out/nextlook/spidermansuperman-v1.png`, made with `scripts/next_look.py` (two of our cards over one of our sets, on the processor, so it can be drawn while a film renders).

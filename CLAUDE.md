@@ -128,6 +128,9 @@ the tomb of ..., which is a real place"), and "he'd" in the last line. Never a s
 - A hero at a real event (the owner, December 19, 2026): an event everybody knows ("i prefer a better known event"),
   older or light, never a recent tragedy. The twist: his own power makes the new problem. The last line loops into the
   first. See the end of `lessons.md`, which also says how their AI voice is made.
+- Never "feels like AI" (the owner, December 29, 2026: "I feel like it's different from the others that it feels like AI ... they look like they were made by a person. Like the loud voice at the start ... how they drift between the stories ... a voice that it's steady"). 50 Shorts were measured. So every script is ONE scene told blow by blow,
+  each picture caused by the one before; at least two lines are SAID by the heroes themselves; one comparison with a thing from the street; the first line is shouted; the narrator has an opinion of his own. And the voice: until Hal it was ElevenLabs' "Brady J" (it goes up and down 12 semitones, like the big channels), since
+  Pompeii the copy of the owner's voice (8.5). Every recording is measured the day it comes and the number is told: under 10 is flat. How, and the ways to a livelier one: "It feels AI" at the end of `lessons.md`; the pattern: `script/spidermansuperman.json`.
 - Facts are checked against sources before the script is shown. Anything unconfirmed is flagged. Rumours are
   labelled. Never the word "god"; ask before other loaded words. No gore.
 - Run the guide's section 12 checks on the draft before showing it.
@@ -294,8 +297,8 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   the Flash walking". So: frame 0 is inside the danger and the first line says whose fault it is. The camera LANDS, holds
   one thing happening, and whips along the place to the next (`Whip` in `pcommon.py`; see "Land, hold, whip"), never one
   long drift and never nailed to a walking man. Debris is big, hits something and somebody ducks. Nobody stands in a
-  runner's lane. Turns go the short way round. The AI voice is cloned from a LIVELY recording of theirs and measured (over
-  10 semitones) before anything is timed to it. Men's tunics are straight and end at the knee. Roofs are closed all round.
+  runner's lane. Turns go the short way round. The voice is measured (over
+  10 semitones) before anything is timed to it, and the number is told to the owner. Men's tunics are straight and end at the knee. Roofs are closed all round.
 - On Pompeii preview v2 (December 20, 2026): "i like it", but "in 0:22 there are black boxes or stripes" and "hook could be
   faster a bit so people stay". So: no thin black wires, rails or bars across a picture, no side of a street left black, no black
   car windows. The first big event of a hook lands by a second and a half. Time comes out of pauses, never out of a word.
@@ -512,9 +515,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
 
 - No whooshes. Quiet effects. Every sound has a source on screen.
 - People react out loud (the owner, December 28, 2026: "from now on we use human interactions for the laughs and grins and stuff if we need to add them as an sfx u can use audio
-  library that sounds natural and fit the emotion of the scene"; this ends the old "no laughter"). So: a chuckle on a grin, a grunt on a blow, a gasp on a fright, on the frame the
-  face does it: a real recording of a person, never re-pitched or synthesized, one take per moment, under the voice. Ours are in `histroic-shorts/assets/sfx-library/` (CC0, with
-  sources); look there first, then Freesound, CC0 only. Never a crowd laugh track. How: "People you can hear" in `lessons.md`.
+  library that sounds natural and fit the emotion of the scene"), but few and whole (December 29, on the 24 clipped ones in Superior Iron Man: "the gasp and stuff. It's not good. It sounds so AI and so still"). So: six in a film at most, each one
+  complete (two thirds of a second or longer, never cut inside), the feeling its own page names is the feeling of the picture, and only for a face that is big at that moment. Best of all the laugh is in the voice itself. Real recordings, CC0, never re-pitched: ours are in
+  `histroic-shorts/assets/sfx-library/`, then Freesound. Never a crowd laugh track. How: "The gasps and grunts" at the end of `lessons.md`.
 - One quiet sound per visible thing; do not repeat the same effect over and over.
 - Effects are built from recorded parts with earshot (as in the St Kilda Short), never computed tones or noise, and no hum
   or buzz is ever held under a scene (the owner, December 19, 2026, on Hal: "so slop", "so annoying"). See `lessons.md`.

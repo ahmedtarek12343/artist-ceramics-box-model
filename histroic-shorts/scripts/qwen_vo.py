@@ -11,7 +11,7 @@ from qwen_tts import Qwen3TTSModel
 vid, takes = sys.argv[1], int(sys.argv[2]) if len(sys.argv) > 2 else 2
 only = sys.argv[3].split(",") if len(sys.argv) > 3 else None
 MODEL = "C:/Users/ahmed/models/qwen-tts/Qwen3-TTS-12Hz-0.6B-Base"
-REFS = {  # the owner's recordings: file, from, to (s), what is said there
+REFS = {  # file, from, to (s), what is said there. NOT the owner's voice except "clip": arms, race, batman and hal are ElevenLabs' library voice "Brady J" (found December 29, 2026). Don't copy them.
     "clip": ("out/voice/ref.wav", 0, 99, "Do that and you get your own country, a castle and an army of robots that all have your face. It's one short word, and it takes you more than fifty years of "
              "comics to say it. By morning you're still alive and he isn't. The hard part was one word, and the one time you said it, you got your face back."),
     "arms": ("script/arms-vo.mp3", 0, 14.1, "The cure for Spider-Man's six arms tried to kill him first. Peter drank a formula to lose his powers for Gwen, but grew four more arms. So he hid at Dr. Connors' beach house, even though Connors turns into a lizard under stress."),
