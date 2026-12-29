@@ -1,0 +1,81 @@
+{
+  "title": "Batman vs Iron Man With a Year of Prep Time",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "quietDb": -33,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Batman versus Iron Man, and Batman's dinosaur just ate Iron Man.",
+      "scene": "The Batcave, blue and wet, a waterfall. Frame 0: the steel jaws of a robot T. rex shut on Iron Man, only his top half out, both palms firing; Batman stands on its neck with the reins in his fist. It shakes him left and right like a towel; the beam from his chest cuts a stalactite that drops past us; it slams him through a parked car. On 'ate' it throws him up, opens, swallows: the plates of the neck bulge one after another. Batman dusts off his gloves."
+    },
+    {
+      "speaker": "narrator",
+      "id": "prep",
+      "text": "Let's say they both got a year of prep time,",
+      "scene": "Everything stops. Two calm pictures, same pose, same spot: Batman at a wall of red string, in the middle a photo of Tony with a moustache drawn on it; Tony under a lamp with a suit in pieces and a bat for a target. The last page of the same calendar comes off."
+    },
+    {
+      "speaker": "narrator",
+      "id": "hulkbuster",
+      "text": "so Tony saw that coming and brought the Hulkbuster.",
+      "scene": "Light leaks out between the dinosaur's teeth. Batman, still up there, stops smiling. The snout bulges and a red fist as big as a car comes out through the nose; the head flies off, turns over us and lands on the floor with its jaws up (it stays there, the end needs it). The Hulkbuster climbs out of the neck with a spring on its shoulder."
+    },
+    {
+      "speaker": "narrator",
+      "id": "floor",
+      "text": "Batman saw that coming, so the floor's electric.",
+      "scene": "Batman hangs from the roof on his line, one finger on a switch. Click. Blue arcs run from plate to plate to the Hulkbuster's feet; it dances, its plates fly off like popcorn, and Iron Man is spat out of the chest."
+    },
+    {
+      "speaker": "narrator",
+      "id": "skates",
+      "text": "Tony saw that coming, so he's had roller skates since the sixties,",
+      "scene": "Falling at the live floor, soles at us: four little wheels pop out of each boot. He lands on one foot, arms out, and glides through the sparks like a figure skater. On 'sixties' the same pose in the same spot, but an old print: the fat golden suit skating down a highway with two traffic cops behind him (that happened, 1963). Then the cave again."
+    },
+    {
+      "speaker": "narrator",
+      "id": "shark",
+      "text": "and he brought a shark.",
+      "scene": "He spins on the skates, something long and grey in both hands by the tail, once, twice, and lets go. The shark comes straight at us, all teeth, as surprised as anybody."
+    },
+    {
+      "speaker": "narrator",
+      "id": "spray",
+      "text": "But Batman's got shark spray, so now the shark wants Tony.",
+      "scene": "Batman takes a can off his belt without looking, shakes it, psst. The shark stops a hand from his nose, sneezes, and slowly turns its head. Tony's grin goes. He skates backwards, faster and faster; it gets him by the seat of the suit."
+    },
+    {
+      "speaker": "narrator",
+      "id": "suits",
+      "text": "He calls in every suit he's ever built,",
+      "scene": "Shark still hanging on behind, he shouts into his wrist. The waterfall lights up from the back and they come through it, ten, thirty, a hundred, and land in rows on the stairs, the rocks and the headless dinosaur. One of them has a nose (it did, 1974). All the palms light at once: the cave goes from blue to gold, with Batman alone in the middle. He swallows."
+    },
+    {
+      "speaker": "narrator",
+      "id": "alfred",
+      "text": "but nobody saw Alfred coming.",
+      "scene": "At the top of the stairs somebody switches on an ordinary yellow light. Everything stops. Alfred, dressing gown, hair flat on one side, a cup of tea. A hundred helmets turn. So does the shark. Batman slides the spray can under his cape."
+    },
+    {
+      "speaker": "narrator",
+      "id": "pill",
+      "text": "That butler once took a pill and beat up Superman,",
+      "scene": "His face does not move. On the wall behind him a framed photo: Superman with an ice pack on his nose, Alfred next to him, not smiling. He drops a small green pill in the tea, stirs twice, drinks."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tea",
+      "text": "so he puts down his tea, and Tony's back in the dinosaur.",
+      "scene": "Cup on saucer, as close as we can get: clink. Then one take: he pulls off one white glove, one slap, and Iron Man goes backwards down the stairs through every suit he owns; they go over in a wave round the whole cave; he lands in the jaws on the floor. Snap."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I still say Tony wins this on Alfred's night off.",
+      "scene": "Alfred puts the glove back on and points at the stairs; Batman goes to bed, cape dragging. The yellow light goes out, blue again. We push in on the jaws: a red hand between the teeth, one finger up. The dinosaur's eye comes on: frame 0."
+    }
+  ]
+}

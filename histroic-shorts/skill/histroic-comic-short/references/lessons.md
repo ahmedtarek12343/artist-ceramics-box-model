@@ -875,3 +875,31 @@ self-defence because he cannot use the suit (Tom Brevoort's blog on #125, Februa
 
 **Ours on December 29, 8 in the morning:** the Spider-Man variants 26.2K (4.5K the morning before), 1.1 likes per 100, 3 comments; Thor vs the Sentry 6.6K after 15 hours, 1.4 likes per 100, 3 comments; 369 subscribers. Both are watched and neither is
 argued about yet.
+
+## "Calm and boring, nothing unique": the second Batman vs Iron Man script (the owner, December 29, 2026)
+
+"I still feel like the script is bad tbh like it's not like those that I see on yt and it feels kinda calm and boring like there is nothing unique". So the words of the big ones were read second by second the same morning (public pages, YouTube search, a
+sample; the comments themselves do not open without signing in):
+
+| Short | length | views | likes per 100 | comments per 1,000 | what it does |
+|---|---|---|---|---|---|
+| "Would You Rather Be Chased By Batman or Iron Man" (`KJWNt2YYkVs`, 7 weeks) | 76 s | 1.6M | **5.1** | 1.2 | two people topping each other: "I'd hack it", "I'd freeze your molecules", each line bigger |
+| "Iron Man vs Absolute Batman Villains" (`u_eaVSbTUEA`, a year) | 72 s | 4.3M | 4.3 | 0.5 | a silly sketch, every threat gets a stupidly bigger answer |
+| "Batman prep time too goated" (`Hkl1RGKaQiM`, 4 months) | 16 s | 14.4M | 2.1 | 0.1 | a film clip |
+| "Batman With Prep Time Is Undefeated?" (`DXmjKCVLONg`, 7 months) | 38 s | 1.25M | 1.9 | 3.2 | an argument: "what about Iron Man with prep time?" |
+| "Iron Man vs Batman... FOR THE LAST TIME" (`wxHW0UyvOqU`, 3 months) | 62 s | 118K | 4.1 | **8.9** | "give both prep time, who wins?" |
+| "Alfred humiliates Superman" (`3QvIMty9Kuk`, 8 months) | 150 s | 7.8M | 2.6 | 0.4 | comic pages |
+| "What If Galactus Swallowed Hulk, Deadpool & Wolverine?" (`yn4sKtghQ6E`, 2 days) | 26 s | 231K | 0.4 | 0.03 | weird things happen: views, but nobody likes it or argues |
+
+What was wrong with ours beside them: its loudest moment was over by second four, one of the two just stood there, and the middle explained things (a comic from 1979, a password, boxing lessons). So, for a fight we make up:
+
+- **Both act, in turn, and every line tops the one before.** A's move, B's bigger answer. Only the very last topper is small (after a hundred suits, an old man with a cup of tea).
+- **One running line** comes back ("saw that coming") and is turned round once at the end ("nobody saw Alfred coming"). It carries the story, so nothing has to be explained.
+- **A fact is a joke inside a move** ("so he's had roller skates since the sixties"), never a line of its own. Every silly thing they pull out is real; the list with the years goes in the pinned comment.
+- **Weird alone brings views and nothing else** (the Galactus row). Put the argument people are already having inside it: here, prep time.
+- **It can be a series**, the thing the count says we lack: any two heroes, a year of prep time, everything they pull out is real.
+
+The script: `script/batmanironman2.json` (111 words, about 32 s; what each line shows is in it). Checked on the pages themselves: the robot T. rex comes from Batman #35, 1946 (DC's own site); Iron Man skates down a highway with traffic police behind him in Tales of
+Suspense #45, 1963 (Marvel Fandom; ComicBook.com on Iron Man #20 agrees that the skates are from the sixties); the shark spray is from the 1966 film, and on his belt in the TV series after it (Batman Fandom, which also gives a comic from 1958); Alfred takes the pill
+and breaks Superman's nose IN THE BATCAVE in Injustice: Gods Among Us, Year One (Injustice Fandom, comicbasics.com; the issue number differs between sources, so never say one). For the picture only: one suit in the crowd has a nose (it got one in Iron Man #68, 1974, and it was gone by #85).
+Left out because a small Short had them two days before (`9ma-u4JkVfA`): the giant penny, a magnet, sleeping gas, an empty suit, Tony hiding in the cave. The year of prep time, the electric floor, the shark and the slap are ours.

@@ -1,4 +1,13 @@
-# The next fight (December 29, 2026): Batman vs Iron Man, script in `batmanironman.json`
+# Batman vs Iron Man, second try (December 29, 2026): script in `batmanironman2.json`, waiting for the owner's yes
+
+The first script was turned down ("calm and boring ... nothing unique"; why, and the count behind this one, at the end of `lessons.md`). Three ideas, all in the Batcave, each opened on its hook:
+
+1. **A year of prep time (our pick).** "Batman versus Iron Man, and Batman's dinosaur just ate Iron Man." Each sees the other's move coming, every answer is bigger, every silly gadget is real, and nobody sees Alfred coming.
+   The best moment: Alfred puts down his tea, and Iron Man flies through every suit he ever built into a robot dinosaur's mouth. If it does well: a series, any two heroes with a year of prep time.
+2. **Wrong suits.** "Batman versus Iron Man, and Batman's stuck inside the Iron Man suit." Tony has the belt and no idea what is in which pouch. Shorts about the two swapping places or villains did 212K and 462K.
+3. **The robot.** "Batman versus Iron Man, and the one winning is a robot Batman built to beat up Batman." It is real: Failsafe, built by his own backup mind (Batman, 2022; found on DC's and GamesRadar's pages, read the issue before a script).
+
+# The first try, turned down the same day (December 29, 2026): `batmanironman.json`
 
 The owner: "next one can be batman v iron-man or do ur research find what could get views and make a very strong flawless hook". The count is in `lessons.md`, "How a fight opens". What else was looked at the same morning (YouTube search, Shorts of this week or month):
 
