@@ -1,22 +1,34 @@
-# Superior Iron Man gives Doctor Doom a new face (December 29, 2026): the pitch, waiting for the owner's yes; there is no script yet
+# Why Doctor Doom Has Tony Stark's Face (December 29, 2026): script in `doomface.json`, waiting for the owner's yes and recording
 
-Part two of the Superior Iron Man film. Why: "They did not draw better, they asked something else" at the end of `lessons.md`. Shorts of this month, at least a day old, one search page each:
+Part two of the Superior Iron Man film, and what became of the pitch "Superior Iron Man gives Doctor Doom a new face": the face he gets is Tony's own. 103 words, about 31 seconds; what each line shows is in the file; the words to record are in `doomface-elevenlabs.txt`.
+
+Why this one: the question everybody asks after Doomsday, and the film does not answer it. Shorts of this month, at least a day old, one search page each:
 
 | what people type | how many | middle | over 100K |
 |---|---|---|---|
-| **Superior Iron Man vs God Emperor Doom** | 16 | 50K | five, best 570K (and a fan-made "Superior Iron Man Enters Castle Doom!": 2.4M in four days) |
+| **why does Doctor Doom have Tony Stark's face** | 12 | 31K | four, best 618K (other wording, "why does Doom look like Iron Man": 14, middle 11K, two) |
+| **Superior Iron Man vs God Emperor Doom** (the same two people) | 16 | 50K | five, best 570K (and a fan-made "Superior Iron Man Enters Castle Doom!": 2.4M in four days) |
 | Spider-Man snapping instead of Tony (our script below, the film after this one) | 13 | 39K | two, best 3.4M |
 | Superior Iron Man and the Tony at the end of Doomsday (the film going out now) | 12 | 30K | three |
 | who is Superior Iron Man | 10 | 3K | one |
 | Batman vs Iron Man | nobody this month | | so it goes last |
 
-**The idea.** Both of them and a blow at frame 0, something like "Superior Iron Man versus God Emperor Doom, and Doom's losing to a free trial" (a first try, not a script). Doom throws the sky at him; Tony taps his app once and fixes the one thing Doom never got back: his face. The mask comes off. He's gorgeous. He
-can't walk past a mirror, he has every statue done again, the war is off. Then the bill comes, and the man who owns the whole planet has never paid for anything in his life. "Free trial" is the running line, from part one. Each one's own strength turns on him.
-**Nobody has it:** 28 results for "superior iron man fixes doctor doom's face", and not one does it.
-**From the comics:** in Secret Wars (2015) Doom builds a whole world and still has the ruined face under the mask (Comic Book Herald on #3), and at the end it is Reed who gives him his face back (marvel.com, "Secret Wars and Battleworld Explained"); in #9 he takes the mask off on his balcony and laughs
-(mightyavengers.net). The app, the free trial and the hundred dollars a day are in Superior Iron Man. The two of them meeting is ours, so it is told as a "let's say".
-**Still open before a script:** why he never fixed it himself (one review says he couldn't: read it in the issue), who wins, the last line.
-**Cards:** `sim` is locked and ready. New: Doctor Doom in white in the rich drawing, a mask that comes off, the ruined face (kept in the dark, never gory) and the perfect one. The Spider-Man film needs the same Doom, so the work counts twice. Place: his throne hall.
+**The risk:** 13 of the 25 on the first page were less than a day old. Everybody is on it now, so this one has to go up soon.
+
+**What the big versions say** (their captions, read the same day): 618K (`jw_CCsFPbOE`), 317K (`2-jZf62Bqio`), 116K (`n-qi_HqZlRs`). All three say the film never explains it, go through "a disguise? a variant?" and stop at the question; the third one is annoyed that the film ignores it. **Ours does the other thing: it
+answers, with a straight face**, and the one silly answer also explains the mask, the thousands of Tonys and the last scene. We found nobody with it (three searches of 25 and one on the web).
+**The telling:** he has a secret, covers it up and gets caught by the one thing he forgot. "Forgot" is the word that comes back (the trial, then the moon). The last line runs into the first: "so I'm telling everybody" / "Doctor Doom has Tony Stark's face because ...". The moon with the face on it is already in the
+window in frame 0, out of focus, for the second time round.
+
+**Checked on the pages themselves:** the film never says why (9to5marvel.com, December 16 and 23; LADbible as quoted there; GamesRadar reads it as a variant of Tony, Marvel's Feige says Secret Wars will give story reasons). Thor breaks the mask and sees Tony's face, Doom says he has buried thousands of Starks, and the last
+scene is a Tony opening his eyes in a pod on Doom's new planet (9to5marvel.com, gamesradar.com). In the comic he rules that planet and still cannot heal his own face (reviews of Secret Wars #3 on spidermancrawlspace.com and of the series on bookriot.com; the issue itself was not read), and Reed does it at the end
+(marvel.com). The app: a month free, then $99 a day (thelegalgeeks.com on Superior Iron Man).
+**Ours, not from a comic:** that the app gave him the face, the moon, the curtain, the trapdoor, the queue. So it says "let's say".
+**What fans will say** (we never ask): the film shows him with that face BEFORE his accident, in a flashback; he is a variant; it was only to get the actor back.
+**It spoils Doomsday** (the face, the last scene): say so in the description.
+**Cards:** `sim` and `ironclassic` are locked and ready, so are the phone and its big screen. New: only Doctor Doom in white in the rich drawing (mask on, Tony's face under it; the ruined face is never seen, the mirror cracks instead), and other clothes for the queue (suit and tie, bathrobe, tuxedo) on Tony's head. Places: the
+throne hall, the bed at three in the morning, the balcony under the moon, the pod. Nothing from the film: our own pod, no writing on it, our own Tony, never the actor.
+**Careful:** the second half of the Spider-Man snap script has the same picture (the mask comes off, Tony's face, Tony hits it). Change that before the snap is built.
 
 # What If Spider-Man Snapped Instead of Tony? (December 29, 2026): script in `spidermansnap.json`, waiting for the owner's yes and recording
 

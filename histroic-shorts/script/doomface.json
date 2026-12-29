@@ -1,0 +1,75 @@
+{
+  "title": "Why Doctor Doom Has Tony Stark's Face",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "quietDb": -33,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Doctor Doom has Tony Stark's face",
+      "scene": "Doom's throne hall at night, tall windows, a huge low moon behind them, out of focus (it already has the face on it: people see that the second time round). Frame 0, already moving: a chrome fist on the iron mask, the plate bent round the knuckles, Superior Iron Man big on the left, Doom in white on the right with his hood blown back. The camera rushes in. The mask comes off, turns over once and flies past us. On 'Tony Stark's face' there it is on Doom's shoulders, caught, eyes wide, and an arm's length away the same face on Tony. Both lift the same eyebrow."
+    },
+    {
+      "speaker": "narrator",
+      "id": "trial",
+      "text": "because he forgot to cancel a free trial.",
+      "scene": "Three more blows before second four, each its own picture: Doom's two hands throw green light and Tony goes through a pillar; he comes back out of the dust on one knee with the jets lit; he slaps a phone onto Doom's forehead like a parking ticket. On 'free trial' the camera swings round to its screen: one red number, going up. Doom looks up at it cross-eyed."
+    },
+    {
+      "speaker": "narrator",
+      "id": "planet",
+      "text": "Let's say he owns the planet and still can't fix his face,",
+      "scene": "Everything stops. The same hall, calm, weeks earlier. Doom with the mask on, on a throne that stands on top of a globe; he switches the sun off with a cord like a bedside lamp. He walks up to a mirror as tall as a house, looks left and right, lifts the mask by a finger's width: the mirror cracks from top to bottom. He lowers it again, very slowly. (What is under it is never seen, so nothing ugly is on screen.)"
+    },
+    {
+      "speaker": "narrator",
+      "id": "app",
+      "text": "so he downloads Superior Iron Man's app,",
+      "scene": "The last piece of the mirror is a phone (same shape, same place). Three in the morning, a bed as big as a ship, Doom under the blanket with the mask on and a night cap over the hood, lit blue from below. On the screen Superior Iron Man holds out a hand and winks. Doom's steel finger is too fat for the button: it hits the wrong one twice."
+    },
+    {
+      "speaker": "narrator",
+      "id": "free",
+      "text": "and the only free face is Tony's.",
+      "scene": "The screen fills the picture: a wall of perfect faces, every one behind a padlock, and in the corner one without: Tony, chin up. Doom rattles a padlock with two fingers. Sighs. Tap. The chrome runs up his neck and over the mask like water and drops off again; the face is there, and last of all, pop, the goatee."
+    },
+    {
+      "speaker": "narrator",
+      "id": "moon",
+      "text": "He loves it so much he puts it on the moon.",
+      "scene": "Three pictures, each bigger. The cracked mirror: he turns his head left, right, and kisses his own reflection. A window: two armies going at it below, he leans out with a finger on his lips, and both stop. The balcony: he lifts one hand and turns it like a knob, and the moon grinds round until its other side looks at us, goatee, smirk and all. It lights the whole country. The camera goes back and back until he is a dot under his own face."
+    },
+    {
+      "speaker": "narrator",
+      "id": "bill",
+      "text": "Then the trial ends, and it's a hundred bucks a day,",
+      "scene": "The round moon is the round alarm on the phone (same place, same size). Bzz. $99.99. Bzz. Again. His smile stays, one eye twitches. Behind him a mountain of gold up to the ceiling. He looks at the bill, at the gold, at the bill, and slowly pulls a curtain in front of the gold."
+    },
+    {
+      "speaker": "narrator",
+      "id": "mask",
+      "text": "so he puts the mask back on and acts normal.",
+      "scene": "Three knocks on the door. The mask goes on upside down, he turns it round, runs, sits, crosses his legs, stiff as a board. A Tony in a suit and tie comes in with the bill, walks once round the throne and looks into the eyeholes from a hand away. The two eyes behind the iron slide off to the left."
+    },
+    {
+      "speaker": "narrator",
+      "id": "tonys",
+      "text": "Thousands of Tonys come for the money, so he gets a trapdoor,",
+      "scene": "One take, along a red carpet with a cross on it. A Tony stops on the cross, Doom lifts one finger, the floor opens, gone; next. Tony in a bathrobe, Tony in a tuxedo, the old red and gold one with his helmet under his arm. The camera runs back along the queue, out of the door, down the mountain, to the horizon; everybody holds the same bill, and on the wall a counter says 4,812."
+    },
+    {
+      "speaker": "narrator",
+      "id": "missed",
+      "text": "but he misses one, and he forgot about the moon.",
+      "scene": "The last one in the queue looks up: a light falls out of the sky. A crater, steam, our own round pod with no writing on it. In the dark two blue eyes open. Superior Iron Man sits up, stretches, and looks at his phone: one customer hasn't paid. Then at the round window: the moon, with his own face on it. He looks at the moon, the moon looks at him, and he gets the same smile."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "The movie never explains it, so I'm telling everybody.",
+      "scene": "The doors fly open and the whole queue steps aside. He walks up the carpet and stops on the cross. One finger: the floor opens, and he just stays there, boots lit, over the hole. The finger again. And again. The chrome hand shuts, one finger after another, goes back, and the camera is already on its way in to the mask: frame 0."
+    }
+  ]
+}

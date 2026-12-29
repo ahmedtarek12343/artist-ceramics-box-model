@@ -977,6 +977,7 @@ Our normal comic Short has 26K, the same as Doctor Canon's other stories. What w
 | "Why It Sucks To Be Spider-Man" (long) | 14 | 1.1K | none; only @WallaceAnimation lives on that title (2.4M with Green Lantern) |
 | **Superior Iron Man vs God Emperor Doom** | 16 | **50K** | five, best 570K |
 | What if Spider-Man snapped instead of Tony (our script) | 13 | 39K | two, best 3.4M |
+| Why does Doctor Doom have Tony Stark's face (our next script) | 12 | 31K | four, best 618K |
 
 So a rule for every pitch: **look at the MIDDLE of the search page, never at the best one.** Type the title the way a viewer would, this month, `found()` in `scripts/count_channels.js`. Under 5K with one giant on top: somebody already has it, leave it. Over 20K: people want more of it than there is.
 One page is a small sample (other words for the Doom fight bring its 50K down to 14K over 31 Shorts, still with six over 100K), so try two wordings.
@@ -996,5 +997,7 @@ plainer than ours. Their hits took off at once: most comments under the first bi
 7. What everybody will ask after a big film is known before it opens: the comic it comes from, the hero its last scene is about. That Short is ready on the day.
 8. A hit gets its next part at once: the same first words, a number, the same people, so it is quick to make.
 9. The name is what people type; the twist is ours. They explain, we act it out.
+10. The best gap is one the film left open, that every big Short asks and none of them answers: answer it, with a straight face. "Why does Doctor Doom have Tony Stark's face?": 618K, 317K and 116K all say the film never explains it and stop there; in ours he forgot to cancel a free trial, and that one silly answer also
+    explains his mask, the thousands of Tonys he got rid of and the last scene of the film (`script/doomface.json`). One answer for everything is what makes it a theory and not just a joke.
 
 The next film by these rules: top of `script/next-short-ideas.md`.
