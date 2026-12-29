@@ -829,7 +829,7 @@ const chrome = (F: number): Part => {
 const Usb: React.FC<{ F: number }> = ({ F }) => {
   const Y = 0.69;
   const w = b.wrong;
-  const x = key(F, [[w - 6, 0.36], [w, 0.085, "in"], [w + 2, 0.115], [w + 3, 0.09], [b.flip, 0.3, "out"], [b.plug - 5, 0.3], [b.plug, -0.055, "in"], [b.plug + 2, -0.045]]); // where the tip of its plug is
+  const x = key(F, [[w - 6, 0.36], [w, 0.02, "in"], [w + 2, 0.06], [w + 3, 0.022], [b.flip, 0.3, "out"], [b.plug - 5, 0.3], [b.plug, -0.055, "in"], [b.plug + 2, -0.045]]); // where the tip of its plug is
   const over = key(F, [[b.flip - 2, -1], [b.flip + 4, 1]]);
   const hum = F >= b.plug ? 0.004 * noise(F * 2, 1) : 0;
   const s = (p: Pt[]): Pt[] => p.map(([u, v]) => [x + u + hum, Y + v] as Pt);

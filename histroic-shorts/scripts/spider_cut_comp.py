@@ -41,6 +41,13 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     works=((-0.014, 0.008, 0.012), (0.034, 0.016, -0.024)),
 )
 VIG = dict(noon=0.35, gold=0.7)  # (how much of the dark corners a set gets: by day hardly any)
+GR = [(np.float32(TONE[n]), VIG.get(n, 1.0)) for n in SET]
+for _s in SL.SHOTS:
+    if _s.get("grade_to"):  # (a join inside a thing: by the cut the grade is the next place's)
+        _t, _n = _s["grade_to"]
+        for _i in range(_n):
+            _k, (_a, _u), (_b, _v) = (_i + 1) / _n, GR[_s["b"] - _n + _i], (np.float32(TONE[_t]), VIG.get(_t, 1.0))
+            GR[_s["b"] - _n + _i] = (_a + (_b - _a) * _k, _u + (_v - _u) * _k)
 _V = {}
 LIFT = np.zeros(len(SET), np.float32)  # a shot filmed with the lamps out: opened up here, or the drawing sinks into the black on a phone
 for _s in SL.SHOTS:
@@ -58,14 +65,14 @@ def grade(img, f):
     a = a + 0.62 * (a * a * (3 - 2 * a) - a)
     lum = a.mean(2, keepdims=True)
     a = lum + (a - lum) * 1.08
-    sh, li = TONE[SET[f]]
-    a = a + (1 - lum) ** 2 * np.float32(sh) + lum ** 2 * np.float32(li)
+    (sh, li), vig = GR[f]
+    a = a + (1 - lum) ** 2 * sh + lum ** 2 * li
     if img.size not in _V:
         y, x = np.mgrid[0:img.height, 0:img.width].astype(np.float32)
         r = np.hypot((x / img.width - 0.5) * 1.5, (y / img.height - 0.46) * 2) / 1.25
         _V[img.size] = (1 - 0.42 * np.clip(r, 0, 1.2) ** 2.4)[..., None]
     n = np.random.default_rng(f).standard_normal((img.height, img.width, 1)).astype(np.float32)
-    a = a * (1 - VIG.get(SET[f], 1.0) * (1 - _V[img.size])) + n * 0.013 * (1 - 0.6 * lum)
+    a = a * (1 - vig * (1 - _V[img.size])) + n * 0.013 * (1 - 0.6 * lum)
     return Image.fromarray((np.clip(a, 0, 1) * 255).astype(np.uint8))
 
 

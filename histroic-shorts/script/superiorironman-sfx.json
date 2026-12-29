@@ -241,22 +241,49 @@
    "name": "jaw_caught",
    "recipe": {
     "name": "jaw_caught",
-    "says": "both hands catch it",
+    "says": "and hangs down on his tie",
     "layers": [
      {
       "sound": "hit/slap",
-      "pitch": -3,
-      "lowpass": 3500
+      "pitch": -6,
+      "lowpass": 2600
      },
      {
-      "sound": "cloth/rustle",
-      "gain": -9,
-      "at": 0.03,
+      "sound": "water/plop",
+      "gain": -8,
+      "pitch": -7,
+      "at": 0.02,
       "cut": [
        0,
-       0.3
+       0.35
       ],
-      "fade_out": 0.1
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "wax_a",
+   "recipe": {
+    "name": "wax_a",
+    "says": "wax running off his chin",
+    "layers": [
+     {
+      "sound": "drip/bloop",
+      "pitch": -3
+     }
+    ]
+   }
+  },
+  {
+   "name": "wax_b",
+   "recipe": {
+    "name": "wax_b",
+    "says": "and one more",
+    "layers": [
+     {
+      "sound": "drip/plink",
+      "pitch": -1
      }
     ]
    }

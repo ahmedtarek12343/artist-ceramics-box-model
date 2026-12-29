@@ -3019,7 +3019,7 @@ const folk = (f: HeroFace, o: FolkOpt): Def => ({
     const drops = m < 0.7 ? [] : [0, 1, 2].map((i) => { // wax running off his chin
       const u = (x.f * 0.055 + i * 0.37) % 1;
       const [a, b] = q.H([[-0.045 + 0.05 * i, -0.028]])[0];
-      return c.detail(ellipse(a, b + 0.015 - 0.34 * u * u, 0.017, 0.017 + 0.03 * u, 14), f.skin, `fk-dr${i}`, 0.01);
+      return c.detail(ellipse(a, b + 0.015 - 0.34 * u * u, 0.018, 0.02 + 0.05 * u, 16), mixHex(f.skin, "#FFFFFF", 0.12), `fk-dr${i}`, 0.004);
     });
     return [...drops, ...plain, ...shine, ...((after ? o.hairAfter : o.hair)?.(q, x) ?? [])];
   },

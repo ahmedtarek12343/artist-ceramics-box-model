@@ -31,7 +31,7 @@ def audio(C, FPS):
         ("walt_laughs", b["pops"] - 3, .5, -.1), ("crowd_ooh", b["pops"] + 4, .5, .1), ("car_bell", ram - 17, .5, 0), ("car_rolls", ram - 30, .5, 0),
         # the bill
         ("buzz_a", b["buzz"], .5, -.2), ("buzz_b", b["buzz"] + 6, .35, .35), ("crowd_groans", b["buzz"] + 9, .45, .1), ("buzz_road", b["price"] + 9, .4, 0), ("till", b["price"] - 5, .5, .1),
-        ("jaw_slides", b["melt"], .5, 0), ("walt_ugh", b["melt"] + 4, .5, 0), ("jaw_caught", b["melt"] + 10, .45, 0), ("palm_out", b["palm"] - 3, .45, .35),
+        ("jaw_slides", b["melt"], .5, 0), ("walt_ugh", b["melt"] + 4, .5, 0), ("jaw_caught", b["melt"] + 8, .5, 0), ("wax_a", b["melt"] + 15, .3, .05), ("wax_b", b["melt"] + 24, .25, -.08), ("palm_out", b["palm"] - 3, .45, .35),
         # the armour, from the boots up
         ("boot_down", b["up"] + 2, .5, 0), ("lamp_1", b["lamps"] - 4, .35, -.2), ("lamp_2", b["lamps"] + 3, .35, .2), ("lamp_3", b["lamps"] + 10, .4, 0),
         ("mask_pours", b["pour"] - 4, .5, 0), ("tony_chuckles", b["smirk"] + 4, .55, 0), ("flower_up", b["flower"] + 2, .4, -.25), ("petals", b["wilt"] - 4, .45, -.1),

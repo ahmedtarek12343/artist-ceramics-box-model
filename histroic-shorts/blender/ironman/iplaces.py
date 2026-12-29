@@ -332,8 +332,8 @@ def running(name, col, k):
     q = node("ShaderNodeSeparateXYZ", ((0, node("ShaderNodeUVMap").outputs[0]),))
     h, t = node("ShaderNodeValue").outputs[0], node("ShaderNodeValue").outputs[0]
     a = F("MULTIPLY", F("MULTIPLY", ramp(F("SUBTRACT", h, q.outputs[0]), 0.0, 0.05), ramp(F("SUBTRACT", q.outputs[0], t), 0.0, 0.35)), F("POWER", ramp(F("ABSOLUTE", F("SUBTRACT", q.outputs[1], 0.5)), 0.5, 0.0), 1.6))
-    e = node("ShaderNodeEmission", (("Color", kit.hexc(col)), ("Strength", F("MULTIPLY", a, k))))
-    L.new(node("ShaderNodeAddShader", ((0, e.outputs[0]), (1, node("ShaderNodeBsdfTransparent").outputs[0]))).outputs[0], node("ShaderNodeOutputMaterial").inputs[0])
+    e = node("ShaderNodeEmission", (("Color", kit.hexc(col)), ("Strength", k)))  # (it covers what is behind it: added to a red sky, gold is salmon)
+    L.new(node("ShaderNodeMixShader", ((0, a), (1, node("ShaderNodeBsdfTransparent").outputs[0]), (2, e.outputs[0]))).outputs[0], node("ShaderNodeOutputMaterial").inputs[0])
     return m, h, t
 
 
@@ -446,7 +446,7 @@ def field():
         e.scale = (s,) * 3
         e.keyframe_insert("scale", frame=f)
     # ... and round one finger. He is not looking.
-    m, head, tail = running("f-part", "#FFAE2E", 1.5)  # (4.2 was cream, not gold)
+    m, head, tail = running("f-part", "#FFB21E", 1.9)  # (4.2 was cream, not gold)
     bm = bmesh.new()
     uv = bm.loops.layers.uv.new("UVMap")
     fx, fz = SL.FINGER
