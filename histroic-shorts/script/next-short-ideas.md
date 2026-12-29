@@ -1,3 +1,16 @@
+# After the count of December 29, 2026: a question people already have in their heads (waits for the owner's yes)
+
+Why: "Good videos nobody was looking for" at the end of `lessons.md`. Our advice is to make this one next and Batman vs Iron Man after it.
+
+**What If Spider-Man Snapped Instead of Tony?** A scene everybody has seen, one thing changed, and Spider-Man, who has never done less than 25K for us (five of five). The same question did 318K in six days this month (`LlqM-RtUxYc`), 379K (`xTV5H46EBkY`), 370K (`d-jee-j-BlQ`), 84K and 36K:
+wanted again and again, so the telling has to be ours.
+- First line: "Spider-Man had the gauntlet in his hands in Endgame, so what if he'd just put it on?" (He does have it: Black Panther throws it up and he catches it on a web, then Captain Marvel takes it from him. From quote pages: check it against the film before the script.)
+- Last line, our own view: "I think he'd live through it, and Tony would ground him till he's forty."
+- Never "kid" or a child in danger, no death shown. About 90 words for 30 seconds.
+- `peter` and `ironclassic` exist; new are Thanos, the gauntlet and the battlefield at dusk.
+
+Batman vs Iron Man passes the same question (two heroes everybody knows, one silly picture); before it is recorded it goes from 111 words down to about 95.
+
 # Batman vs Iron Man, second try (December 29, 2026): script in `batmanironman2.json`, waiting for the owner's yes
 
 The first script was turned down ("calm and boring ... nothing unique"; why, and the count behind this one, at the end of `lessons.md`). Three ideas, all in the Batcave, each opened on its hook:

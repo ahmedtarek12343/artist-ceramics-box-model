@@ -4,7 +4,10 @@ Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the
 
 **December 29, 2026, morning**
 
-1. **Thor vs the Sentry**: FINISHED and uploaded by the owner on December 28, 5:29 PM as "Thor Beats the Sentry easily" (`LG27ZTzxHIw`). "Don't do anything for Sentry it's uploaded just learn from it": nothing more to do on it.
+0. **"Why am I not getting views?"** Answered: the subject, not the voice, the cut or the look ("Good videos nobody was looking for" at the end of `lessons.md`). Two things wait for the owner: may Superior Iron Man be rendered BEFORE their Hal film (Iron Man is what people watch this week; no answer
+   yet means Hal first), and is the next script the film moment on top of `script/next-short-ideas.md` (our advice) or Batman vs Iron Man. Two days after December 29, 0:29: write down Thor's numbers and ask for its Studio page.
+
+1. **Thor vs the Sentry**: FINISHED and uploaded by the owner on December 29 at 0:29 at night (Egypt, the owner's clock; Git Bash calls it "EST") as "Thor Beats the Sentry easily" (`LG27ZTzxHIw`). "Don't do anything for Sentry it's uploaded just learn from it": nothing more to do on it.
    Files: `out/thorsentry-full-v1.mp4`, `script/thorsentry-publish.md`.
 2. **Superior Iron Man** (in progress): preview v2 is approved with no notes, and the owner said "Full render" (December 29, about 9 in the morning). The cut is v2 exactly as it is: change nothing in it.
    - **The full render is queued, not running yet.** Their Hal Jordan film (another chat, `VideoHub/films/hal-jordan-pov`) has the graphics card, with about 11,200 frames to go at 9:15 (9 to 14 hours). One render at a time, so ours waits for it by itself:

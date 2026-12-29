@@ -491,6 +491,10 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   frame 0. How: "How a fight opens" at the end of `lessons.md`; `script/batmanironman2.json` is the pattern.
 - On the first Batman vs Iron Man script (the owner, the same day): "not like those that I see on yt and it feels kinda calm and boring like there is nothing unique". So in a made-up fight both of them act in turn and every line tops the one before; nobody stands
   and watches, nothing is explained, a fact is a joke inside a move, and one running line comes back and is turned round at the end. How: "Calm and boring, nothing unique" at the end of `lessons.md`.
+- "why am I not getting views even tho last 2 vids have 80%+ stayed to watch ... is it the voice or pacing or the content" (the owner, December 29, 2026). The count of ours and of nine small channels says: the SUBJECT, not the look, the cut, the length, the likes or (as far as we can tell) the voice.
+  So the first question about any idea is: is this already in people's heads this week? Two shapes pass: a moment from a film they have all seen with one thing changed ("What If ..."), or a hero everybody knows (Spider-Man, Iron Man, Batman, Superman) doing one thing so silly they have to know why
+  ("Why ... Once ..."). Neither: it is not pitched, however good the story. The title asks and never tells the end. The next script has about 90 words for 30 seconds: we talk faster than everyone who blew up (a lead, count it). How: "Good videos nobody was looking for" at the end of `lessons.md`; count with
+  `histroic-shorts/scripts/count_channels.js`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

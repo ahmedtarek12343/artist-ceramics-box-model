@@ -773,9 +773,9 @@ to 253K), one had nothing to compare (Insanity Interactions, 573K since) and two
 | ours, comic Shorts | how many | uploads a day | middle views | middle length | likes per 100 |
 |---|---|---|---|---|---|
 | to December 17 | 13 | 0.9 (all Shorts) | 28.4K (2.8K to 112K) | 31 s | 1.1 |
-| since December 18 | 4 | 0.4 | 7.1K (2.8K to 15.3K; the last is a day and a half old, 4.5K and still going) | 42 s | 2.5 |
+| since December 18 | 4 | 0.4 | 7.1K (2.8K to 15.3K; the last is about a day old, 4.5K and still going) | 42 s | 2.5 |
 
-- **Fewer tries.** A few Shorts make most of the views, for everybody: Top Tiered goes from 57K to 4.6M inside two weeks with the same format. We went from one a day to one every
+- **Fewer tries** (corrected December 29: YouTube's own FAQ says the pace is no signal; more uploads are only more chances). A few Shorts make most of the views, for everybody: Top Tiered goes from 57K to 4.6M inside two weeks with the same format. We went from one a day to one every
   two and a half days while each took longer to make.
 - **No format.** Top Tiered is only ever "What If ...", Insanity Interactions only "Why He ... (one insane thing)", almost one a day or more. Before that second format Insanity
   Interactions posted other people's clips at 17K to 35K. We did history, GTA, explainers, tales, what-ifs, fights and rankings in five weeks.
@@ -838,7 +838,7 @@ Up since December 27, 5:35 PM. The owner sent the page with "u can use that to l
 - **Nearly twice the seconds of any other Short of ours but Pompeii, in the longest one we made this month.** What it had that the others had not: a new picture every second or so cut on the words, all three heroes in the first nine
   seconds, tales instead of explanation, famous characters. So that cut is the format: every Short gets it (Thor vs the Sentry: 29 shots in 28.8 s).
 - **It was still speeding up after a day** (flat for the first half, then steeper every hour). A slow first day says nothing: never delete, re-upload or judge one before two days are over.
-- **The weak spot is likes and shares**, not watching: 1.2 likes per 100 and 3 shares, against Doom's 2.7. People watched to the end and had nothing to argue about. A fight with a winner and one
+- **The weak spot is likes and shares** (corrected December 29: it is the subject; the small channels' breakouts have no more likes than this one, see the last section), not watching: 1.2 likes per 100 and 3 shares, against Doom's 2.7. People watched to the end and had nothing to argue about. A fight with a winner and one
   good reason for the loser is the test of that: compare Thor vs the Sentry's likes and comments with this.
 - Not there yet: the retention curve (Studio says up to two days), where the viewers came from, subscribers gained. Ask for those two pages after December 29.
 
@@ -847,7 +847,7 @@ Up since December 27, 5:35 PM. The owner sent the page with "u can use that to l
 "look the thor one good but compare hook with this one ... this is for later fights the intro is strong on the one I sent immediately starts with fight then break ... so people stay ... make a very strong flawless hook". The one
 they sent is our own "Could the Sentry Beat Superman?" (`OOpvjxjAWfc`). Frame by frame:
 
-| | Sentry vs Superman (24 s, 49.7K views) | Thor vs the Sentry (29 s, 6.6K in its first 15 hours) |
+| | Sentry vs Superman (24 s, 49.7K views) | Thor vs the Sentry (29 s, 6.6K in its first seven and a half hours) |
 |---|---|---|
 | frame 0 | both already at it, beam against beam | it is over: one man lies under a hammer |
 | first words | both names, "Superman versus the Sentry" | a claim, "Thor beats the Sentry by leaving his hammer on the guy's chest" |
@@ -873,13 +873,13 @@ this month's Marvel film did 179K in six days (4.9 likes per 100). Our script: `
 Checked on the pages themselves: Justin Hammer takes over Tony's armour from far away four times, Iron Man #118, #120, #123 and #124 (1979; Nick Peron's notes on #124), and in #125 Tony asks Captain America for a crash course in
 self-defence because he cannot use the suit (Tom Brevoort's blog on #125, February 15, 2026). Batman's plans against each of his friends are JLA #43 to #46, "Tower of Babel". Not confirmed: that Hammer is a billionaire, so the script says "somebody". The password, the socks and "select all" are ours.
 
-**Ours on December 29, 8 in the morning:** the Spider-Man variants 26.2K (4.5K the morning before), 1.1 likes per 100, 3 comments; Thor vs the Sentry 6.6K after 15 hours, 1.4 likes per 100, 3 comments; 369 subscribers. Both are watched and neither is
+**Ours on December 29, 8 in the morning:** the Spider-Man variants 26.2K (4.5K the morning before), 1.1 likes per 100, 3 comments; Thor vs the Sentry 6.6K after seven and a half hours (it went up at 0:29 at night, the owner's time), 1.4 likes per 100, 3 comments; 369 subscribers. Both are watched and neither is
 argued about yet.
 
 ## "Calm and boring, nothing unique": the second Batman vs Iron Man script (the owner, December 29, 2026)
 
 "I still feel like the script is bad tbh like it's not like those that I see on yt and it feels kinda calm and boring like there is nothing unique". So the words of the big ones were read second by second the same morning (public pages, YouTube search, a
-sample; the comments themselves do not open without signing in):
+sample; the comments do open without signing in, with `comments()` in `scripts/count_channels.js`):
 
 | Short | length | views | likes per 100 | comments per 1,000 | what it does |
 |---|---|---|---|---|---|
@@ -903,3 +903,47 @@ The script: `script/batmanironman2.json` (111 words, about 32 s; what each line 
 Suspense #45, 1963 (Marvel Fandom; ComicBook.com on Iron Man #20 agrees that the skates are from the sixties); the shark spray is from the 1966 film, and on his belt in the TV series after it (Batman Fandom, which also gives a comic from 1958); Alfred takes the pill
 and breaks Superman's nose IN THE BATCAVE in Injustice: Gods Among Us, Year One (Injustice Fandom, comicbasics.com; the issue number differs between sources, so never say one). For the picture only: one suit in the crowd has a nose (it got one in Iron Man #68, 1974, and it was gone by #85).
 Left out because a small Short had them two days before (`9ma-u4JkVfA`): the giant penny, a magnet, sleeping gas, an empty suit, Tony hiding in the cave. The year of prep time, the electric floor, the shark and the slap are ours.
+
+## Good videos nobody was looking for: 80% stay and the views stop at 26K (the owner, December 29, 2026)
+
+"I wish to get thousands of views something I am doing is wrong ... why am I not getting views even tho last 2 vids have 80%+ stayed to watch what is the mistake is it the voice or pacing or the content ... also the hero's with these models and these styles aren't
+used a lot so what's my fault here". Read the same morning: all 30 of our Shorts, 133 Shorts of nine small or new channels in our corner, 124 comments under ours, and YouTube's two help pages. A sample, and the small channels were found THROUGH their hits: this says
+what blew up, not how often it happens.
+
+**The answer: the subject.** "Stayed to watch" is only the first thing YouTube looks at (do they choose it, do they stick around, did they enjoy it: https://support.google.com/youtube/answer/11914225), and next to those it names topic interest: how many people in the
+world watch that topic at all. It publishes no target for "stayed". Ours: 84 to 86% stayed on the paper bag (112K), 84% on the variants (26K), 80.6% on Doom (9.8K). The first video is not better held than the second, more people wanted it.
+
+| our comic Shorts, by who they are about | how many | middle views | |
+|---|---|---|---|
+| Spider-Man, Superman, Batman, or the Avengers film that was coming | 12 | 29K | eleven of the twelve have 25K or more; the one below is Thor's gold lightning, 9.8K |
+| anybody else (Doom on his own, Sentry against Doom, Green Lantern, the Flash) | 6 | 12.6K | the best one has 22.9K |
+
+Thor vs the Sentry is not in it, it is ten hours old. The rows were made after seeing the numbers: a strong hint, not proof. The slump the owner felt is three videos in a row from the second row, right after the film came out (Green Lantern, Pompeii, Doom: December 19 to 24).
+
+**Same channel, same voice, same look, another subject:**
+
+| channel (subscribers) | its other videos | the ones on a film everybody has just seen |
+|---|---|---|
+| @odd-storiessx (5.4K, two weeks old) | nine "What If You ...": middle 5.3K, best 10K | eight: middle 52K, best 1.09M ("What If Iron Man Woke Up in 2008 After Endgame?") |
+| @rift3danimations (837) | thirteen anime fights: middle 2.3K, best 29K | three: 36K, 41K and 2.28M ("What If Sentry Saved Both Earths In Doomsday") |
+| @MarvelJunkieHQ (1.2K) | twenty-four, news and lore: middle 5.8K, best 83K | six: middle 33K, best 213K |
+
+Nine Shorts on those small channels passed 200K. Eight of the nine start from a Marvel film people have seen and change ONE thing or answer what it left open; the ninth is Galactus swallowing Deadpool and Wolverine. Our own two biggest are the same kind: "who are the three witches"
+was what everybody asked after the trailer (99K, 78 comments), and the paper bag is a hero everybody knows with one picture so silly they have to know why (112K).
+
+**What it is not:**
+- **The look.** Six of the eight breakouts we could see are flat 2D cartoon heroes, simpler than ours. So the style is not rare, does not hold us back, and is no reason to click by itself.
+- **The voice**, as far as it can be told without ears: 124 comments on 22 of our videos and not one about the voice, the speed or the sound, and people watched 35 of 50 seconds of the variants. Not ruled out: the ElevenLabs voice came in the same week as the weaker subjects.
+- **The cut** (70% of a 50 s Short watched), **the length** (the nine: 16 to 134 s, seven of them 50 s or longer), **the likes** (theirs 0.4 to 2.7 per 100, middle 1.6; our last two 1.1 and 1.4), a hidden block (every Short is open everywhere, checked).
+- **Our normal video:** middle 26K, against 2.6K to 8K on seven of the nine channels (the other two 32K and 36K). What we lack is the one that explodes.
+
+**A lead: we talk faster than they do.** The four breakouts with captions run at 2.4 to 2.7 words a second. Ours ran at 3.2 until December 17 and at 3.7 since; over fourteen of ours slower talk goes with more views (rank link -0.69), but the paper bag has 3.5 and the subjects changed in the same
+week. The owner felt it on Superior Iron Man ("some parts I can't follow"). So the next script has about 90 words for 30 seconds, still without a pause, and then we count.
+
+**Before an idea is pitched, from now on:**
+1. Is this question already in people's heads this week? Two shapes pass: a moment from a film they have all seen with ONE thing changed ("What If ..."), or a hero everybody knows doing one thing so silly they have to know why ("Why ... Once ..."). Neither: not pitched, however good the story is.
+2. The title asks, it never tells the end ("Thor Beats the Sentry easily" does).
+3. When one hits, its next part goes up the day after: the 1.09M one was followed by parts 2 and 3 on the next two days, 272K and 95K.
+4. Nothing is judged before two days: the variants had about 5K after 24 hours and 26K after 38.
+
+How it was counted: `scripts/count_channels.js` (any channel's Shorts, and the comments, no sign-in). The owner's clock is Egypt (UTC+2) and Git Bash labels it "EST": the older notes had Thor's age twice too high.
