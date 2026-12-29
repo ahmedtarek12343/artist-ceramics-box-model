@@ -607,9 +607,9 @@ const bored = (F: number): Part => {
   return { id: "bored", el: <Actor who={w} F={F} x={0.2} pose={live(pose, F, 3, 0.7)} {...faces(F, [[0, { mood: "neutral", gaze: [1, -1.4], brow: 0.2 }], [b.fall + 4, { mood: "neutral", expr: "suspicious", gaze: [-1.2, 1.4], brow: 0.8 }], [b.fall + 11, { mood: "neutral", expr: "disgust", gaze: [1, -1.4], brow: -0.2 }], [g + 2, { mood: "neutral", expr: "suspicious", gaze: [-1.5, 0], brow: 0.8 }]])} hold={0} glow={0.5} /> };
 };
 /** Daredevil's stick when nobody he knows is holding it (the same drawing as the one in his hand, Hero.tsx). */
-const Stick: React.FC<{ c: Pt; deg: number }> = ({ c, deg }) => {
+const Stick: React.FC<{ c: Pt; deg: number; k?: number }> = ({ c, deg, k = 1 }) => {
   const a = (deg * Math.PI) / 180;
-  const bar = (l: number, w: number, dx = 0, dy = 0): Pt[] => ([[-l, -w], [l, -w], [l, w], [-l, w]] as Pt[]).map(([p, q]) => [c[0] + dx + p * Math.cos(a) - q * Math.sin(a), c[1] + dy + p * Math.sin(a) + q * Math.cos(a)]);
+  const bar = (l: number, w: number, dx = 0, dy = 0): Pt[] => ([[-l, -w], [l, -w], [l, w], [-l, w]] as Pt[]).map(([p, q]) => [c[0] + dx + k * (p * Math.cos(a) - q * Math.sin(a)), c[1] + dy + k * (p * Math.sin(a) + q * Math.cos(a))]);
   return (
     <>
       <Poly k="st" pts={bar(0.34, 0.021)} fill="#D8DCE8" ink={0.02} z={0.5} />
@@ -633,7 +633,8 @@ const duel = (F: number): Part => {
   const drag = key(F, [[y - 1, 0], [y + 3, 1, "out"], [y + 9, 1.05]]); // the stick is torn out of his hands, and he comes after it
   const pull = F > c && F < y ? 0.03 * noise(F * 0.9, 2) * Math.min(1, (F - c) / 6) : 0;
   const give = F >= c ? bump(F, c + 1, 1, 9) : 0;
-  const end: Pt = F < y ? [E[0] + 0.02 * give + pull, E[1] - 0.05 * give + 0.4 * pull] : key<Pt>(F, [[y, E], [y + 2, [0.2, 2.8], "in"], [y + 4, [0.44, 3.02], "out"], [y + 9, [0.4, 2.9]]]); // Tony's fist: up, and over his shoulder
+  const fist = (f: number): Pt => key<Pt>(f, [[y, E], [y + 2, [0.26, 2.84], "in"], [y + 4, [0.14, 3.02], "out"], [y + 9, [0.18, 2.9]]]); // Tony's: up, and a flick over the other man's head
+  const end: Pt = F < y ? [E[0] + 0.02 * give + pull, E[1] - 0.05 * give + 0.4 * pull] : fist(F);
   let up = 0;
   let dd: PP;
   let hold = 70;
@@ -716,15 +717,17 @@ const duel = (F: number): Part => {
   }
   const d3 = F >= R.cuts.d3[0] && F < R.cuts.d3[1];
   const d4 = F >= R.cuts.d4[0];
-  // in Tony's fist by its end; then let go, and over his shoulder end over end
+  // in Tony's fist by its end; then let go, end over end, over the head of the man it belongs to
   const go = y + 3;
   const inFist = (f: number): { c: Pt; deg: number } => {
-    const h: Pt = key<Pt>(f, [[y, E], [y + 2, [0.2, 2.8], "in"], [y + 4, [0.44, 3.02], "out"]]);
-    const deg = key(f, [[y, 16], [y + 2, 58, "in"], [go, 116]]);
+    const h = fist(f);
+    const deg = key(f, [[y, 16], [go, 104, "lin"]]); // (its free end drops past his hands, not across his face)
     return { c: [h[0] - 0.3 * Math.cos((deg * Math.PI) / 180), h[1] - 0.3 * Math.sin((deg * Math.PI) / 180)], deg };
   };
   const at0 = inFist(go);
-  const stick = F <= go ? inFist(F) : { c: [at0.c[0] + 0.3 * (F - go), at0.c[1] + 0.24 * (F - go) - 0.03 * (F - go) ** 2] as Pt, deg: at0.deg - 52 * (F - go) };
+  // (a thin thing that turns and flies is wiped out by its own blur: it gets a third of the shutter, and the empty sky behind it)
+  const n = Math.floor(F) + 0.35 * (F - Math.floor(F)) - go;
+  const stick = F <= go ? { ...inFist(F), k: 1 } : { c: [at0.c[0] - 0.2 * n, at0.c[1] + 0.42 * n - 0.02 * n * n] as Pt, deg: at0.deg - 27 * n, k: 1 + 0.06 * n };
   const clear = d3 ? key(F, [[t + 4, 0], [v - 2, 0.38], [v + 2, 1]]) : key(F, [[q + 1, 1], [q + 5, 2, "back"]]); // (1: he sees; 2: he sees what it costs)
   const ddFace = faces(F, [
     [0, { mood: "angry", expr: "shout", brow: -1 }], [c - 8, { mood: "angry", expr: "grit", brow: -1 }], [c - 4, { mood: "angry", expr: "shout", brow: -1 }], [c, { mood: "wide", expr: "ooh", brow: 1 }], [c + 5, { mood: "angry", expr: "grit", brow: -0.8 }], [c + 10, { mood: "wide", expr: "pain", brow: 0.6 }], [y, { mood: "wide", expr: "ooh", brow: 1 }],
@@ -741,7 +744,7 @@ const duel = (F: number): Part => {
     el: (
       <>
         <Actor who={D} F={F} x={x} y={up} pose={F < R.cuts.d2[1] ? dd : live(dd, F, 4)} {...ddFace} blink={d3 ? bump(F, v - 2, 2, 3) : 0} glow={0} item={F < y} hold={F < R.cuts.d2[1] ? hold : clear} />
-        {F >= y && F < R.cuts.d2[1] + 1 ? <Stick c={stick.c} deg={stick.deg} /> : null}
+        {F >= y && F < R.cuts.d2[1] + 1 ? <Stick c={stick.c} deg={stick.deg} k={stick.k} /> : null}
         <Actor who={T} F={F} x={tx} z={d4 ? -0.34 : 0.32} face={-1} pose={d4 || F < c ? live(tony, F, 9, 0.5) : tony} {...tyFace} hold={0} glow={0.5 + 0.2 * bump(F, c, 1, 8)} />
         {spark && !LAMPS.off && (d4 || F >= t - 1) ? <Flare at={[spark[0] + 0.02, spark[1], 0.8]} size={d4 ? 0.34 * (1 - (F - q) / 6) : 0.42 + 0.3 * bump(F, t + 2, 3, 8) + 0.03 * Math.sin(F * 1.3)} color="#9AD8FF" power={1.7} k={0.9} /> : null}
       </>

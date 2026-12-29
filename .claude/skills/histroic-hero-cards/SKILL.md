@@ -363,6 +363,9 @@ What was wrong, found on a sheet of every third frame, and what fixes it (`Bridg
 - **Eyes that light up** are `eyeLamps` (a white almond with a gold rim and its light on the face), not `eyeBurn` (long streaks that look like whiskers
   on a turned head). They catch fire in his own close-up, right after the blow he caught, never already lit. `lamps="sen"` on a shot draws the card a
   second time with them out, and the difference is real light in Blender (`cards.py`): painted white alone goes grey in a dark set.
+- **A thin thing that is thrown is wiped out by its own blur** (Superior Iron Man, December 29, 2026: Daredevil's stick was gone one frame after it was let go, twice, and the sheet of the take showed it fine). A stick or a card that turns and
+  flies gets a third of the shutter (`Math.floor(F) + 0.35 * (F - Math.floor(F))` as its time), 25 to 30 degrees a frame at most, a path through EMPTY sky (never in front of a sign or a face), and it leaves the picture before the cut.
+  A throw is judged on the filmed frames, one by one, never on the sheet.
 - **The rim light only sits where a card is solid**, or a blurred limb gets a halo of white specks (`cards.py`, the edge times the alpha to the 8th).
 - A glow is not in the card's mask any more (`CineStage` matte): it used to be cut out as a dark box round the head.
 - **A fall is seen whole** (the owner on preview v2: "he slowed down before falling and frame later he is on the edge and holding to get up like it looks weird"). His slide eased out before the edge and a cut skipped the

@@ -46,7 +46,7 @@ def audio(C, FPS):
         # the fight
         ("cape_falls", b["fall"], .45, -.2), ("dd_lands", b["floor"] - 1, .65, -.2), ("dd_lands_oof", b["floor"], .4, -.2),
         ("dd_comes_down", b["catch"] - 3, .5, -.1), ("stick_caught", b["catch"], .7, .05),
-        ("heels", b["catch"] + 5, .4, -.25), ("dd_pulls", b["catch"] + 4, .5, -.15), ("stick_goes", b["yank"] - 4, .5, .1), ("dd_gasps", b["yank"] + 2, .5, -.1), ("stick_lands", b["yank"] + 18, .35, .6),
+        ("heels", b["catch"] + 5, .4, -.25), ("dd_pulls", b["catch"] + 4, .5, -.15), ("stick_goes", b["yank"] - 4, .5, .1), ("dd_gasps", b["yank"] + 2, .5, -.1), ("stick_lands", b["yank"] + 25, .35, -.6),
         ("two_fingers", b["touch"] - 1, .5, 0), ("dd_oh", b["touch"] + 5, .5, -.1), ("sight_in", b["clear"] - 3, .4, 0), ("dd_laughs", b["clear"] + 8, .55, 0),
         ("no_watch", b["click"] - 11, .45, .1), ("snap_off", b["click"], .7, .2), ("city_off", b["click"] + 2, .5, 0), ("eyes_cost", b["click"] + 5, .55, -.1), ("dd_groans", b["click"] + 13, .5, -.15),
         # the workshop

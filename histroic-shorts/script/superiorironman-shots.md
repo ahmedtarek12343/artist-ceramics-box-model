@@ -29,13 +29,11 @@
 | 15 | on San Francisco. | it lands in the city: windows light up block by block | light | n3 | night |
 | 16 | One tap | STREET. grandpa on his stoop, cardigan, slippers; one finger, very slowly, on the phone | | x2 | noon |
 | 17 | and your grandpa has abs. | the buttons ping off one by one, he looks down, looks at us, thrilled; the neighbour drops his shopping | buttons, oranges | e2, then a snap | noon |
-| 18 | Daredevil | ROOF. he drops off the water tank, stick first | | l1 | night |
-| 19 | comes to stop him, | Tony catches the stick in one hand without looking; Daredevil's mouth: oh | sparks | v3: ONE take | night |
-| 20 | so Tony gives him | two fingers on the forehead, light under them | light | c3 | night |
-| 21 | his sight back. | the red lenses clear: his own hands, then the whole city comes into focus; he laughs | | f3, then n3 | night |
-| 22 | Yeah, that was | Tony looks at a watch he is not wearing | | t4 | night |
-| 23 | a free trial too. | he snaps his fingers, the city goes out block by block, Daredevil feels for the wall | | q3 | night, lamps out |
-| 24 | (same words) | on his stoop grandpa's stomach drops back out; he pulls the cardigan shut | | i4 | night |
+| 18 | Daredevil comes | ROOF. he drops off the water tank and lands; Tony is bored | grit | l1 | night |
+| 19 | to stop him, | one strike with the stick, caught in one hand while Tony looks at his nails; Daredevil pulls with all he has; it is taken off him and tossed over his own head | sparks | v3: ONE take | night |
+| 20 | so Tony gives him his sight back. | two fingers on the forehead, light runs over his face, the lenses clear: his hands, the city, a laugh; no cut | light | c3 into f3 | night |
+| 21 | Yeah, that was a free trial too. | both side by side; Tony looks at a watch he is not wearing, snaps his fingers; the city goes dark and each of Daredevil's lenses shows a "$" | | t4, then q3 | night, lamps out |
+| 22 to 24 | | (preview v1 had these as pictures of their own, and grandpa's stomach dropping back out: seven pictures in five seconds, too fast to follow; the owner, December 29, 2026) | | | |
 | 25 | Then Pepper boots up | LAB. she throws the lever with both arms, hair flies up | sparks, dust | r1 | lab |
 | 26 | a backup of the nice Tony, | the old red and gold suit sits up, its eyes light, it waves; she covers her mouth | | m3 | lab |
 | 27 | and Tony deletes himself | the chrome one walks in past her; the two face each other, the nice one still waving | | v2 | lab |
