@@ -1,3 +1,23 @@
+# Superior Iron Man gives Doctor Doom a new face (December 29, 2026): the pitch, waiting for the owner's yes; there is no script yet
+
+Part two of the Superior Iron Man film. Why: "They did not draw better, they asked something else" at the end of `lessons.md`. Shorts of this month, at least a day old, one search page each:
+
+| what people type | how many | middle | over 100K |
+|---|---|---|---|
+| **Superior Iron Man vs God Emperor Doom** | 16 | 50K | five, best 570K (and a fan-made "Superior Iron Man Enters Castle Doom!": 2.4M in four days) |
+| Spider-Man snapping instead of Tony (our script below, the film after this one) | 13 | 39K | two, best 3.4M |
+| Superior Iron Man and the Tony at the end of Doomsday (the film going out now) | 12 | 30K | three |
+| who is Superior Iron Man | 10 | 3K | one |
+| Batman vs Iron Man | nobody this month | | so it goes last |
+
+**The idea.** Both of them and a blow at frame 0, something like "Superior Iron Man versus God Emperor Doom, and Doom's losing to a free trial" (a first try, not a script). Doom throws the sky at him; Tony taps his app once and fixes the one thing Doom never got back: his face. The mask comes off. He's gorgeous. He
+can't walk past a mirror, he has every statue done again, the war is off. Then the bill comes, and the man who owns the whole planet has never paid for anything in his life. "Free trial" is the running line, from part one. Each one's own strength turns on him.
+**Nobody has it:** 28 results for "superior iron man fixes doctor doom's face", and not one does it.
+**From the comics:** in Secret Wars (2015) Doom builds a whole world and still has the ruined face under the mask (Comic Book Herald on #3), and at the end it is Reed who gives him his face back (marvel.com, "Secret Wars and Battleworld Explained"); in #9 he takes the mask off on his balcony and laughs
+(mightyavengers.net). The app, the free trial and the hundred dollars a day are in Superior Iron Man. The two of them meeting is ours, so it is told as a "let's say".
+**Still open before a script:** why he never fixed it himself (one review says he couldn't: read it in the issue), who wins, the last line.
+**Cards:** `sim` is locked and ready. New: Doctor Doom in white in the rich drawing, a mask that comes off, the ruined face (kept in the dark, never gory) and the perfect one. The Spider-Man film needs the same Doom, so the work counts twice. Place: his throne hall.
+
 # What If Spider-Man Snapped Instead of Tony? (December 29, 2026): script in `spidermansnap.json`, waiting for the owner's yes and recording
 
 The owner: "So what's our next one". Why this one: "Good videos nobody was looking for" at the end of `lessons.md`. A scene everybody has seen with one thing changed, and Spider-Man, who has never done less than 25K for us (five of five). 99 words, about 31 seconds; what each line

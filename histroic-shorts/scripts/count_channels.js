@@ -2,6 +2,9 @@
 // Open any youtube.com page in the browser pane, paste this whole file into the JavaScript tool, then in the next calls:
 //   window.__n.text || window.__n.left            the table when it is ready, else how many videos are still to read (1 to 2 s each)
 //   (await comments('fNDhPxaqsS0')).join('\n')    the first 20 or so comments of a Short, as text
+//   found()                                       on a search page (/results?search_query=...): all it shows and the MIDDLE of it (uploads younger than a day don't count). This month: &sp=EgQIBBAJ Shorts, &sp=EgQIBBAB videos
+//   await chan('@ioralab', ['shorts', 'videos'])  what a channel has, from its own lists, and when it opened
+//   Slowly: after about ten quick calls YouTube stops answering ("Failed to fetch"). Wait, then open the pages one by one. Never work around a captcha.
 //   await words()                                 what a Short says: open the Short itself first, then paste (captions needed; for our own reading, never copy them)
 // Change the channels on the last line first. Ages use the upload time WITH its zone: the owner is in Egypt (UTC+2), and Git Bash prints that as "EST".
 const page = (u) => fetch(u, { credentials: 'omit' }).then((r) => r.text());
@@ -53,4 +56,28 @@ window.words = async () => { // YouTube empties its own list of loaded files, so
   const w = (await fetch(u).then((r) => r.json())).events.flatMap((e) => (e.segs || []).flatMap((s) => (s.utf8 || '').trim().split(/\s+/).filter(Boolean).map((x) => [(e.tStartMs + (s.tOffsetMs || 0)) / 1000, x])));
   return `${w.length} words, ${(w.length / (w[w.length - 1][0] - w[0][0] + 0.3)).toFixed(2)} a second: ${w.map((x) => x[1]).join(' ')}`;
 };
-location.pathname.startsWith('/shorts/') || count(['@HeroicStandard'], 20); 'started';
+const walk = (x, on) => { // every video or Short in YouTube's page data, once each: on(id, text)
+  if (!x || typeof x !== 'object') return;
+  const s = x.shortsLockupViewModel, v = x.videoRenderer, l = x.lockupViewModel;
+  if (s) return on((JSON.stringify(s).match(/"videoId":"([\w-]{11})"/) || [])[1], (s.accessibilityText || '').replace(' - play Short', ''));
+  if (v) return on(v.videoId, [v.viewCountText?.simpleText, v.publishedTimeText?.simpleText, v.lengthText?.simpleText, v.title?.runs?.map((r) => r.text).join(''), v.ownerText?.runs?.[0]?.text].join(' | '));
+  if (l) return on(l.contentId, [...[...JSON.stringify(l).matchAll(/"text":\{"content":"([^"]+)"/g)].map((m) => m[1]), l.metadata?.lockupMetadataViewModel?.title?.content].join(' | '));
+  for (const k in x) walk(x[k], on);
+};
+const views = (t) => { const m = t.match(/([\d.,]+)( thousand| million|K|M)? views?/); return m ? parseFloat(m[1].replace(/,/g, '')) * ({ ' thousand': 1e3, K: 1e3, ' million': 1e6, M: 1e6 }[m[2]] || 1) : 0; };
+window.found = () => {
+  const all = {}; walk(ytInitialData, (id, t) => (all[id] = t));
+  const r = Object.entries(all).map(([id, t]) => [views(t), t, id]).sort((a, b) => b[0] - a[0]);
+  const old = r.filter((x) => !/(hour|minute|second)s? ago/.test(x[1])).map((x) => x[0]);
+  return `${r.length} found; ${old.length} at least a day old: middle ${middle(old)}, over 100K ${old.filter((v) => v >= 1e5).length}\n` + r.map((x) => x.join(' | ')).join('\n');
+};
+window.chan = async (h, tabs = ['shorts']) => {
+  const a = await page(`/${h}/about`), g = (re) => (a.match(re) || [])[1] || '?', all = {};
+  for (const tab of tabs) {
+    await new Promise((r) => setTimeout(r, 900));
+    const t = (json(await page(`/${h}/${tab}`), 'ytInitialData = ').contents?.twoColumnBrowseResultsRenderer?.tabs || []).find((x) => x.tabRenderer?.selected)?.tabRenderer;
+    if (t && new RegExp(tab, 'i').test(t.title || '')) walk(t.content, (id, s) => (all[id] = s)); // a channel without that tab answers with its home page
+  }
+  return `${h}: ${g(/"subscriberCountText":"([^"]+)"/)}, ${g(/"videoCountText":"([^"]+)"/)}, ${g(/"viewCountText":"([^"]+)"/)}, ${g(/"joinedDateText":\{"content":"([^"]+)"/)}\n` + Object.entries(all).map(([id, s]) => `${s} | ${id}`).join('\n');
+};
+/^\/(shorts\/|results)/.test(location.pathname) || count(['@HeroicStandard'], 20); 'started';

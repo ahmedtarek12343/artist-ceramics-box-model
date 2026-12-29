@@ -495,6 +495,9 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   So the first question about any idea is: is this already in people's heads this week? Two shapes pass: a moment from a film they have all seen with one thing changed ("What If ..."), or a hero everybody knows (Spider-Man, Iron Man, Batman, Superman) doing one thing so silly they have to know why
   ("Why ... Once ..."). Neither: it is not pitched, however good the story. The title asks and never tells the end. The next script has about 90 words for 30 seconds: we talk faster than everyone who blew up (a lead, count it). How: "Good videos nobody was looking for" at the end of `lessons.md`; count with
   `histroic-shorts/scripts/count_channels.js`.
+- "why am i not hitting at all ... do I just need more videos or more patience" (the owner, the same day, with @storyarcadetv). Neither: the small channels that hit, two of them 2D Shorts channels like ours and younger than us, kept their drawings and changed the QUESTION to what everybody asked that week, then made
+  the next part the next day. Copies of a hit get nothing. So every pitch comes with the MIDDLE of this month's search page for it, in two wordings (`found()` in `scripts/count_channels.js`), never with the best one: under 5K somebody already has it, over 20K there is room. People who watch our Shorts don't go over to
+  the long videos: no new whole-life film before its title passes that test. How: "They did not draw better, they asked something else" at the end of `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

@@ -949,3 +949,52 @@ week. The owner felt it on Superior Iron Man ("some parts I can't follow"). So t
    who pays for it (`script/spidermansnap.json`). Their words are only for reading, never copied.
 
 How it was counted: `scripts/count_channels.js` (any channel's Shorts, and the comments, no sign-in). The owner's clock is Egypt (UTC+2) and Git Bash labels it "EST": the older notes had Thor's age twice too high.
+
+## They did not draw better, they asked something else (the owner, December 29, 2026)
+
+"https://youtube.com/@storyarcadetv ... idk how this got views ... why am i not hitting at all ... see channel like us with our style find out how and why ... do I just need more videos or more patience I don't know anything anymore". Public pages, read the same day. The winners were
+found by searching for winners: this says what a hit looks like, not how often one happens.
+
+**Neither more videos nor more patience. The same person, with the same drawings, asks something else, and it takes off within days:**
+
+| channel | before | after |
+|---|---|---|
+| **@ioralab**, Shorts, flat little 2D figures much simpler than ours, opened eight days after us; 7.4M views, 5.3K subscribers | its first 16, "who would win" and film physics: 3K to 13K, middle 4K | "What is Battleworld in Avengers Doomsday?", put up the night the film opened: 1.18M. Then a numbered series on the comic behind the NEXT film: 20 Shorts in 11 days, 19 over 60K, middle 186K |
+| **@doctor_canon**, Shorts, 2D cartoon heroes with ink lines, the closest to ours, opened December 5; 60 videos, 4.9M views, 2.2K subscribers | 18 on other Marvel stories: middle 28K, one over 100K | 29 on Doctor Doom and Secret Wars: middle 54K, eight over 100K, best 986K |
+| @ComicCasefile-u4t, long, opened December 23, 567 subscribers | four: 785 to 10K | "All 41 Kingdoms of Battleworld Explained": 260K in a day |
+| @stray7_7, long, drawn close to ours | six: 698 to 1.7K | "What If Spider-Man Was Your Dad?" and four more of it: 100K to 374K, five of five |
+| @BecomeThemTV, long, opened a day before us | twelve "Your Life as ...": 198 to 2.8K | "You Raised Godzilla. Years Later, He Came Back.": 112K, then 146K and 101K |
+
+Our normal comic Short has 26K, the same as Doctor Canon's other stories. What we lack is the run on the one thing everybody asks that week, and the speed for it: they put up one or two a day, one of ours takes days.
+
+**A copy of a hit gets nothing.** Shorts at least a day old, from one search page each:
+
+| the story | how many | middle | over 100K |
+|---|---|---|---|
+| Miles Morales and the old burger (Secret Wars) | 18 | 1.1K | the first big one, 986K |
+| every cop on Battleworld is Thor | 22 | 1.1K | one, 202K, from the channel with the running series |
+| "Your Life as Venom" (long) | 20 | under 2K | two, 143K and 133K |
+| "Why It Sucks To Be Spider-Man" (long) | 14 | 1.1K | none; only @WallaceAnimation lives on that title (2.4M with Green Lantern) |
+| **Superior Iron Man vs God Emperor Doom** | 16 | **50K** | five, best 570K |
+| What if Spider-Man snapped instead of Tony (our script) | 13 | 39K | two, best 3.4M |
+
+So a rule for every pitch: **look at the MIDDLE of the search page, never at the best one.** Type the title the way a viewer would, this month, `found()` in `scripts/count_channels.js`. Under 5K with one giant on top: somebody already has it, leave it. Over 20K: people want more of it than there is.
+One page is a small sample (other words for the Doom fight bring its 50K down to 14K over 31 Shorts, still with six over 100K), so try two wordings.
+
+**Long videos are other people.** Doctor Canon's Shorts have 4.9M views and its four long ones 223 to 842. Ours: 942, 116 and 77. YouTube says itself that going from a channel's Shorts to its long videos is not common (https://support.google.com/youtube/answer/16559651?hl=en), so those numbers say
+nothing about how good ours are. A long one hits by the same rule: @ioralab's "MCU Recap Before Avengers Doomsday in 5 Minutes" 1M, its "Thor's Lightning Is the Wrong Weapon Against Doctor Doom" 2.9K. They bring 2.5 to 3.5 subscribers per 1,000 views, Shorts 0.4 to 0.7 (ours 0.6). So: the Green
+Lantern film is finished, and no new "whole life of a hero" is started before its title passes the test above. More on long ones, and a checklist for their first 30 seconds: `C:/heroic-studio/what-works-study.md` (the other chat, the same day).
+
+**Story Arcade, since they asked:** 11.1K subscribers, 4.4M views, 20 long videos since November 8. Nineteen have one title, "Your Life as [the biggest names]: [a question]"; middle 116K, best Godzilla with 1.35M. Whoever likes one has eighteen more to watch. The one time they left the format: 1.6K. The drawing is
+plainer than ours. Their hits took off at once: most comments under the first big ones are from the first weeks. The same shape elsewhere: @borninlore (October 27, 19 videos, 23.4M: "What If You Were Born as Ghost?" 8.8M), its sister @bornincanon (3 videos, 1.5M), @newparentseveryday (opened two days before us,
+43 times "What If X Was Your Dad?", 1.9M; its middle one still has only 8K).
+
+**How fast we talk matters less than we thought this morning:** @ioralab runs at 3.2 and 3.7 words a second, Doctor Canon at 2.8. About 3 stays, because the owner could not follow 3.7.
+
+**Added to the five rules above:**
+6. The middle of the search page (two wordings) stands next to every idea we pitch.
+7. What everybody will ask after a big film is known before it opens: the comic it comes from, the hero its last scene is about. That Short is ready on the day.
+8. A hit gets its next part at once: the same first words, a number, the same people, so it is quick to make.
+9. The name is what people type; the twist is ours. They explain, we act it out.
+
+The next film by these rules: top of `script/next-short-ideas.md`.
