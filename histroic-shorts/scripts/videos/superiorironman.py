@@ -44,11 +44,11 @@ def audio(C, FPS):
         ("poke", b["poke"], .6, 0), ("button_a", b["abs"], .5, -.1), ("button_b", b["abs"] + 3, .45, .3), ("button_c", b["abs"] + 6, .45, -.3), ("gran_laughs", b["abs"] + 16, .55, -.05),
         ("lupe_gasps", b["drop"] - 4, .5, .3), ("bag_drops", b["drop"] + 1, .5, .3),
         # the fight
-        ("cape_falls", b["fall"], .45, -.2), ("dd_lands", b["floor"] - 1, .65, -.2), ("dd_lands_oof", b["floor"], .4, -.2), ("stick_misses", b["swing"] - 3, .5, 0), ("dd_swings", b["swing"] - 2, .5, -.1),
-        ("dd_kicks", b["kick"] - 2, .45, -.1), ("kick_blocked", b["kick"] - 2, .7, .05), ("dd_comes_down", b["catch"] - 3, .5, -.1), ("stick_caught", b["catch"], .7, .05),
+        ("cape_falls", b["fall"], .45, -.2), ("dd_lands", b["floor"] - 1, .65, -.2), ("dd_lands_oof", b["floor"], .4, -.2),
+        ("dd_comes_down", b["catch"] - 3, .5, -.1), ("stick_caught", b["catch"], .7, .05),
         ("heels", b["catch"] + 5, .4, -.25), ("dd_pulls", b["catch"] + 4, .5, -.15), ("stick_goes", b["yank"] - 4, .5, .1), ("dd_gasps", b["yank"] + 2, .5, -.1), ("stick_lands", b["yank"] + 18, .35, .6),
         ("two_fingers", b["touch"] - 1, .5, 0), ("dd_oh", b["touch"] + 5, .5, -.1), ("sight_in", b["clear"] - 3, .4, 0), ("dd_laughs", b["clear"] + 8, .55, 0),
-        ("no_watch", b["watch"] + 4, .45, .1), ("snap_off", b["click"], .7, .2), ("city_off", b["click"] + 2, .5, 0), ("dd_groans", b["click"] + 5, .5, -.15), ("belly_back", b["belly"], .55, 0), ("gran_groans", b["belly"] + 3, .5, 0),
+        ("no_watch", b["click"] - 11, .45, .1), ("snap_off", b["click"], .7, .2), ("city_off", b["click"] + 2, .5, 0), ("eyes_cost", b["click"] + 5, .55, -.1), ("dd_groans", b["click"] + 13, .5, -.15),
         # the workshop
         ("lever_sticks", b["lever"] - 10, .45, -.1), ("pep_heaves", b["lever"] - 5, .5, -.1), ("lever_goes", b["lever"] + 3, .6, 0), ("lever_sparks", b["lever"] + 5, .35, .15), ("hoop_runs", b["lever"] + 8, .35, .2),
         ("eyes_on", b["eyes"], .45, 0), ("suit_sits_up", b["eyes"] + 3, .45, .05), ("hello_a", b["hi"] + 6, .4, .1), ("hello_b", b["hi"] + 11, .4, .1), ("pep_gasps", b["hi"] + 17, .5, -.15),
@@ -69,7 +69,7 @@ def audio(C, FPS):
         (S["lit"], 99.30, app - .05, S["lit"] - .01, [(app, 11), (S["lit"] - .2, 13)], .05, .02),
         (S["lit"], 99.30, S["lit"] - .02, tap + .05, [(0, 0), (tap - .4, -1)], .01, .1),
         (tap, 135.0, tap - .05, dare - .02, [(0, 1)], .06, .05),
-        (S["floor"], 110.0, dare - .04, S["catch"] - .01, [(0, -1), (S["swing"], 1)], .03, .03),
+        (S["floor"], 110.0, dare - .04, S["catch"] - .01, [(0, -1), (S["catch"] - .35, 1)], .03, .03),
         (S["catch"], 112.0, S["catch"] - .02, S["yank"] - .02, [(0, 5)], .02, .05),
         (S["yank"], 100.0, S["yank"] - .04, S["touch"] - .02, [(0, 0)], .02, .06),
         (S["touch"], 129.0, S["touch"] - .06, S["click"] - .01, [(0, 3)], .06, .02),

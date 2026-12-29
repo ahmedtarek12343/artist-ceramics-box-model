@@ -1,3 +1,17 @@
+# The next fight (December 29, 2026): Batman vs Iron Man, script in `batmanironman.json`
+
+The owner: "next one can be batman v iron-man or do ur research find what could get views and make a very strong flawless hook". The count is in `lessons.md`, "How a fight opens". What else was looked at the same morning (YouTube search, Shorts of this week or month):
+
+| subject | the best ones | for us |
+|---|---|---|
+| **Batman vs Iron Man** | 326K in 8 days (4.2 likes per 100), 10M, 4.3M and 4.2M over the last year and a half | **the pick**: a name people always look for, Iron Man is everywhere this week, and his card exists |
+| Batman in this month's Marvel film | 179K in 6 days (4.9 likes per 100), 36K in 13 hours | the same people; a second Batman one if the first does well |
+| Doom against Superman | 76K in 4 days (3.6 likes per 100) | both cards exist; Doom needs the rich drawing |
+| Hulk vs Wolverine | 89K in 6 days, 86K in 4 | no Wolverine card yet |
+| Deadpool and Wolverine | 223K in a day (the Galactus one), 221K in a day | funny by nature, two new cards |
+
+The runner-up for the hook, kept because it is good: "Batman beats Iron Man by putting him on airplane mode."
+
 # The next Short: four ideas (December 26, 2026); the owner on the mountain script (`script/mountain.json`): "Yea I think these things work"
 
 The owner: "make character actual interact with 3D things and have the video be engaging so people stay we can plan next one bro I want a great

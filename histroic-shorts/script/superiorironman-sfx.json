@@ -1138,6 +1138,46 @@
    }
   },
   {
+   "name": "eyes_cost",
+   "recipe": {
+    "name": "eyes_cost",
+    "says": "the trial is over: a coin drops and an old parking meter's flag turns up in his eyes",
+    "layers": [
+     {
+      "sound": "coin/cup",
+      "pitch": -1,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.25
+     },
+     {
+      "sound": "ratchet/wrench",
+      "pitch": 2,
+      "cut": [
+       0.15,
+       0.42
+      ],
+      "fade_in": 0.01,
+      "fade_out": 0.06,
+      "gain": -6
+     },
+     {
+      "sound": "switch/industrial",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2,
+      "at": 0.2,
+      "gain": -7
+     }
+    ]
+   }
+  },
+  {
    "name": "belly_back",
    "recipe": {
     "name": "belly_back",

@@ -2752,12 +2752,20 @@ const ddHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   );
   const m = spMood(x);
   const clear = x.item ? 0 : Math.max(0, Math.min(1, x.hold ?? 0)); // (with no stick in his hand, `hold` is how clear his lenses are)
+  const cost = x.item ? 0 : Math.max(0, (x.hold ?? 0) - 1); // (... and over 1 the trial is over: each lens goes dark and shows what the next look costs)
   const br = m === "angry" ? -0.012 : m === "sad" ? 0.008 : m === "wide" ? 0.014 : 0;
   const op = m === "wide" ? 1.24 : x.expr === "pain" ? 0.4 : 1;
   for (const s of [-1, 1]) {
     const E: Pt[] = [[0.03, 0.244], [0.05, 0.272 + br], [0.1, 0.292], [0.146, 0.292 - br], [0.138, 0.256], [0.1, 0.234], [0.06, 0.23]].map(([a, b]) => [a, 0.256 + (b - 0.256) * op] as Pt);
     const q = s > 0 ? E : mirX(E);
-    if (clear > 0.02) {
+    if (cost > 0.02) {
+      const k = 0.35 + 0.65 * cost;
+      const g = (p: Pt[]): Pt[] => H(p.map(([a, b]) => [s * 0.09 + a * 0.05 * k, 0.262 + b * 0.062 * k] as Pt)); // ($, never mirrored)
+      const S: Pt[] = [[0.88, 0.62], [0.5, 0.9], [-0.05, 1], [-0.62, 0.86], [-0.92, 0.52], [-0.62, 0.18], [0, 0], [0.62, -0.18], [0.92, -0.52], [0.62, -0.86], [0.05, -1], [-0.5, -0.9], [-0.88, -0.62]];
+      const bar: Pt[] = [[0, 1.42], [0, 0], [0, -1.42]];
+      const gold = LAMPS.off ? "#000000" : "#FFD23E";
+      out.push(c.detail(H(q), "#2A060E", `dd-ey${s}`, 0.012, 1), ln(c, g(bar), 0.046 * k, `dd-$bo${s}`, "#2A060E"), ln(c, g(S), 0.056 * k, `dd-$so${s}`, "#2A060E"), ln(c, g(bar), 0.02 * k, `dd-$b${s}`, gold), ln(c, g(S), 0.03 * k, `dd-$s${s}`, gold));
+    } else if (clear > 0.02) {
       // his sight comes back: the red goes out of the lens and there is an eye behind it (his gaze moves it)
       const g = x.L.gaze ?? [0, 0];
       const e = H([[s * 0.088 + g[0] * 0.012, 0.262 + g[1] * 0.01]])[0];

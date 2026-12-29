@@ -1,0 +1,81 @@
+{
+  "title": "Batman vs Iron Man: Stop Hitting Yourself",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "quietDb": -33,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "Batman versus Iron Man, and Iron Man keeps punching himself in the face,",
+      "scene": "A cave with a waterfall. Frame 0: Iron Man in the air, boots burning, his fist a hand's width from Batman's nose; Batman does not blink. On 'versus' the fist stops dead and shakes; it turns round and lands on its owner (clang), then the other one, then left, right, left with the camera going round him; on 'face' the big one knocks him clean across the cave into a giant coin, which rings."
+    },
+    {
+      "speaker": "narrator",
+      "id": "cape",
+      "text": "while Batman just stands there with a controller under his cape.",
+      "scene": "Calm. Slow push at Batman, cape shut like a curtain, something twitching behind it at belly height; behind him, out of focus, Iron Man slaps himself in time with it. The cape parts on 'controller': two thumbs on a game pad, dead serious."
+    },
+    {
+      "speaker": "narrator",
+      "id": "friends",
+      "text": "He keeps one for every friend he's got.",
+      "scene": "He opens the cape wide, like a man selling watches in the street: rows of little pads on the lining, each in the colours of somebody you know. Iron Man, in a headlock by his own arm, sees them too."
+    },
+    {
+      "speaker": "narrator",
+      "id": "comics",
+      "text": "Somebody did this to Tony in the comics back in nineteen seventy-nine,",
+      "scene": "Batman's big screen: an old printed page comes alive in dots and flat colour: Iron Man at a party, his arm lifts by itself, he grabs it with the other hand; a man in an armchair far away with a dial. We go into the screen and come out of it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "password",
+      "text": "and he still hasn't changed the password.",
+      "scene": "One gloved finger on a keyboard, slowly: I A M I R O N M A N. Green light. Tony's mask flips up behind him: his face when he reads it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "out",
+      "text": "So Tony climbs out, and now it's Batman and Iron Man",
+      "scene": "The suit opens like a cupboard and Tony falls out of it; it shuts behind him, walks round him and stops beside Batman. Same stance, same folded arms."
+    },
+    {
+      "speaker": "narrator",
+      "id": "socks",
+      "text": "against one guy in his socks.",
+      "scene": "From the wet floor up: odd socks, gym shorts, a vest with a round lamp in the chest; he swallows and puts his fists up anyway."
+    },
+    {
+      "speaker": "narrator",
+      "id": "cap",
+      "text": "He took fighting lessons from Captain America once,",
+      "scene": "A gym, one swing of the lamp long: Captain America moves Tony's elbow up with one finger; Tony hits the pad and shakes his hand."
+    },
+    {
+      "speaker": "narrator",
+      "id": "nine",
+      "text": "so he lasts a whole nine seconds.",
+      "scene": "One take. He ducks the empty suit's first punch and grins, lands one on Batman's jaw, breaks nothing but his own hand; the suit picks him up by the vest and hangs him on a stalactite."
+    },
+    {
+      "speaker": "narrator",
+      "id": "whistle",
+      "text": "But then he whistles, and thirty more suits show up,",
+      "scene": "Hanging there, two fingers in his mouth. The waterfall bursts: suit after suit comes through it, every size and colour, and they land all round Batman, one after another, floor shaking. Tony folds his arms, upside down."
+    },
+    {
+      "speaker": "narrator",
+      "id": "all",
+      "text": "so Batman presses select all.",
+      "scene": "He looks at them, looks at the pad, finds a button he has never used. One click. Thirty right hands come up; thirty suits punch themselves in the face at once. One gigantic clang; the bats leave."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "My money's on Batman, right up until those batteries die.",
+      "scene": "Batman walks out between rows of suits slapping themselves; Tony counts on his fingers. A small red light on the pad blinks. It goes out on 'die'. Quiet; thirty heads turn. Batman shakes the pad; the first fist comes at his nose: frame 0."
+    }
+  ]
+}

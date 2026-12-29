@@ -335,6 +335,16 @@ cut on the words stays, and a blow is the one thing that is never cut on:
 - **Then the two who are left**, one second: he turns to her, she lets her breath go. That is what the fight was for.
 - **The voice makes room.** If the line is over before the fight is, a second of quiet goes in after it (`scripts/spider_v5_voice.py`).
 
+### A line that has to be understood is one picture (the owner on Superior Iron Man preview v1, December 29, 2026)
+
+"the video is good ... but it's fast a bit like there r some parts I can't follow well", "when u said it was a free trial it went by fast", "it's just the scenes with it are fast", and in the end: "For 0:18 to 0:22 needs to be slower a bit that's
+it". Not the voice, not the hook, not the rest. Measured on that stretch: 7 pictures and 10 separate actions in 5 seconds, and the one the joke needs (his eyes going blank) was on for 0.4 s, tiny, in a wide picture.
+
+- Where a line sets something up or lands a joke: one picture, one action, 0.9 to 1.5 s. (Five seconds: four pictures.) The rest of the film keeps its second or less.
+- What goes is the extra: the second blow, the second joke on the same line (grandpa's belly). The voice is never slowed or padded for it.
+- The joke is the biggest thing in the picture, stays up for about a second, and works with the sound off: the free trial is over, so each of his lenses shows a price.
+- Before a preview goes out, stop on every joke and every turn of the story: can it be read at phone size, and for how long?
+
 ## The camera positions to keep (the owner, December 28, 2026: "Yes, save the camera position. Look at how the camera keeps moving")
 
 They sent the finished Spider-Man variants film again (49 s, 84% stayed) as the one to start from. These are its 56 cameras, read out of

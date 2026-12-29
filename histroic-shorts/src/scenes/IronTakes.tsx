@@ -478,16 +478,6 @@ const kid = (F: number): Part => {
     ),
   };
 };
-const gran2 = (F: number): Part => {
-  const w: HeroWho = "gramps";
-  const t = b.belly;
-  const pose = poseKey(w, F, [
-    [t - 4, H(w, { turn: 2, lean: -5, head: -4, fingR: FIST, fingL: FIST }, [0.4, 0.42], [-0.4, 0.42])],
-    [t + 2, H(w, { turn: 0, lean: 6, head: 12, fingR: OPEN, fingL: FIST }, [0.52, -0.2], [-0.52, -0.2]), "out"], [t + 9, H(w, { turn: 0, lean: 4, head: 15, fingR: OPEN, fingL: FIST }, [0.42, -0.42], [-0.42, -0.42])],
-  ]);
-  return { id: "gran2", el: <><Actor who={w} F={F} x={0} pose={live(pose, F, 3)} {...faces(F, [[0, { mood: "smirk", expr: "laugh", gaze: [0, 0], brow: 0.8 }], [t, { mood: "wide", expr: "ooh", gaze: [0, -1.5], brow: 1 }], [t + 6, { mood: "sad", expr: "scared", gaze: [0, 0], brow: 1 }]])} hold={F >= t ? 0 : 1} sq={0.09 * bump(F, t + 1, 1, 6) - 0.05 * bump(F, t + 5, 2, 5)} /><Held who={w} J={heroJoints(w, live(pose, F, 3)).armL} deg={key(F, [[t - 2, -10], [t + 6, 14]])} side={-1} k="g2-ph" /></> };
-};
-
 // ------------------------------------------------------------------ the field
 const evilAt = (F: number, t: number, soft: number, tr: { hurt: Track[0][1]; bad: Track[0][1]; worse: Track[0][1]; well: Track[0][1]; after: Track[0][1] }) =>
   faces(F, [[0, tr.hurt], [t, tr.bad], [t + 13, tr.worse], [soft, { mood: "wide", expr: "ooh", gaze: [0, 0.4], brow: 1 }], [soft + 8, tr.well], [soft + 20, tr.after]]);
@@ -628,59 +618,48 @@ const Stick: React.FC<{ c: Pt; deg: number }> = ({ c, deg }) => {
     </>
   );
 };
-/** One take: the stick comes over, one hand has it, and he has not looked. Then two fingers on the forehead; and, later, a snap of them. */
+/** The fight and the free trial. He leaps, the stick comes down, one hand has it and its owner has not looked up from his nails; it is taken away; two fingers on the forehead, and there it
+ *  all is, in the same picture; then the two of them side by side: time is up, a snap of the fingers, and each lens shows what the next look costs. One thing at a time (the owner,
+ *  December 29, 2026: "0:18 to 0:22 needs to be slower a bit"). */
 const duel = (F: number): Part => {
   const D: HeroWho = "daredevil";
   const T: HeroWho = "sim";
-  const s = b.swing;
   const c = b.catch;
-  const t = b.touch;
-  const k = b.kick;
   const y = b.yank;
+  const t = b.touch;
+  const v = b.clear;
+  const q = b.click;
   const E: Pt = [0.2, 2.36]; // where the stick is caught
   const drag = key(F, [[y - 1, 0], [y + 3, 1, "out"], [y + 9, 1.05]]); // the stick is torn out of his hands, and he comes after it
   const pull = F > c && F < y ? 0.03 * noise(F * 0.9, 2) * Math.min(1, (F - c) / 6) : 0;
   const give = F >= c ? bump(F, c + 1, 1, 9) : 0;
   const end: Pt = F < y ? [E[0] + 0.02 * give + pull, E[1] - 0.05 * give + 0.4 * pull] : key<Pt>(F, [[y, E], [y + 2, [0.2, 2.8], "in"], [y + 4, [0.44, 3.02], "out"], [y + 9, [0.4, 2.9]]]); // Tony's fist: up, and over his shoulder
-  const jolt = 0.07 * bump(F, k, 1, 7); // what the kick moves him
-  // his forearm, up in front of his face: what the kick lands on
-  const guard: PP = H(T, { turn: 28, headTurn: -16, lean: -1, head: 4, fingR: FIST, fingL: HOLD }, [0.4, 0.36], [-0.2, -0.7]);
-  const GJ = heroJoints(T, guard).armR;
-  const block: Pt = [TX + jolt - (GJ.el[0] * 0.35 + GJ.ha[0] * 0.65), GJ.el[1] * 0.35 + GJ.ha[1] * 0.65];
   let up = 0;
   let dd: PP;
   let hold = 70;
   let x = DDx;
+  let tx = TX;
   let tony: PP;
-  const calm: PP = H(T, { turn: 26, lean: -2, head: 3, fingR: HOLD }, [0.18, -0.68], [-0.2, -0.7]);
-  let touchAt: Pt | null = null;
+  let spark: Pt | null = null; // where the light under his fingers is
   if (F < R.cuts.d2[1]) {
+    const a = R.cuts.d2[0];
     const fight: PP = { ...S0, turn: 32, fingR: FIST, fingL: FIST };
     const back = put(D, { ...fight, lean: -8, head: -4, legR: [30, 6], legL: [-26, -30] }, [-0.04, 2.84], [-0.5, 1.62]);
-    const past = put(D, { ...fight, lean: 24, head: -12, legR: [36, -2], legL: [-34, -22] }, [0.98, 1.72], [-0.6, 1.9]); // the stick has gone by his nose
-    // the kick: the thigh is turned until the shin lies on the forearm
-    const kickAt = (a: number): PP => put(D, { ...fight, lean: -27, head: 20, legR: [a, a - 6], legL: [-7, -4], turn: 36 }, [0.04, 2.52], [-0.95, 1.86]);
-    let th = 90;
-    for (let i = 0; i < 24; i++) th += (block[1] - heroJoints(D, kickAt(th)).legR.ankle[1]) * 14;
-    const kick = kickAt(th);
-    const KA = heroJoints(D, kick).legR.ankle;
-    const chamber = put(D, { ...fight, lean: -14, head: 8, legR: [84, -30], legL: [-9, -6], turn: 16 }, [0.4, 2.16], [-0.66, 1.86]);
-    const high = put(D, { ...fight, lean: -15, head: -2, legR: [34, -34], legL: [-6, -46] }, [-0.02, 2.92], [-0.3, 2.86]); // both hands over his head, off the ground
+    const coil = put(D, { ...fight, ...squat(0.2, 0.32, -0.28), lean: -5, head: -6 }, [-0.16, 2.6], [-0.42, 1.5]); // down before he goes up
+    const high = put(D, { ...fight, lean: -19, head: -2, legR: [34, -34], legL: [-6, -46] }, [-0.02, 2.92], [-0.3, 2.86]); // both hands over his head, off the ground
     const hit = stickTo({ ...put(D, { ...fight, lean: 15, head: -3, legR: [29, 3], legL: [-26, -10] }, undefined, [-0.62, 1.55]) }, [end[0] - DDx, end[1]], 16);
-    x = key(F, [[s - 6, DDx - 0.62], [s + 1, DDx + 0.02, "out"], [k - 5, DDx + 0.06], [k, block[0] - KA[0], "in"], [k + 2, block[0] - KA[0]], [k + 6, DDx - 0.26, "out"], [c, DDx, "in"], [c + 40, DDx]]) + 0.34 * drag;
+    x = key(F, [[c - 7, DDx - 0.17], [c, DDx, "lin"], [c + 40, DDx]]) + 0.34 * drag;
     up = 0.3 * bump(F, c - 3, 4, 3);
-    dd = F <= c
-      ? poseKey(D, F, [[s - 6, back], [s - 2, { ...back, lean: -14 }], [s + 2, past, "in"], [k - 4, chamber, "lin"], [k, kick, "in"], [k + 2, kick], [k + 5, high, "out"], [c - 3, { ...high, lean: -19 }], [c, hit.pose, "in"]])
-      : hit.pose;
-    hold = F < c ? key(F, [[s - 2, 96], [s + 2, 40, "in"], [k, 60], [k + 5, 100], [c - 3, 104], [c, hit.hold, "in"]]) : hit.hold;
-    // both hands on it, heels in, pulling with all he has
+    dd = F <= c ? poseKey(D, F, [[a - 1, back], [c - 8, coil], [c - 3, high, "out"], [c, hit.pose, "in"]]) : hit.pose;
+    hold = F < c ? key(F, [[a, 96], [c - 3, 104], [c, hit.hold, "in"]]) : hit.hold;
+    // both hands on it, heels in, one long pull with all he has
     if (F > c + 3 && F < y) {
-      const q = Math.min(1, (F - c - 3) / 4);
-      const heave = bump(F, c + 8, 2, 3) + bump(F, c + 12, 2, 3);
+      const w = Math.min(1, (F - c - 3) / 4);
+      const heave = bump(F, c + 10, 4, 6);
       const u: Pt = [Math.cos(0.28), Math.sin(0.28)];
       const grip: Pt = [end[0] - x - 0.6 * u[0], end[1] - 0.6 * u[1]];
       const l0 = heroJoints(D, dd).armL.ha;
-      dd = put(D, { ...dd, lean: 15 - 26 * q - 5 * heave, head: -3 + 6 * q + 7 * heave, legR: [29 + 9 * q, 3 + 17 * q], legL: [-26 + 12 * q, -10 - 32 * q] }, undefined, [l0[0] + (grip[0] - 0.1 - l0[0]) * q, l0[1] + (grip[1] - 0.06 - l0[1]) * q - 0.5 * Math.sin(Math.PI * q)]);
+      dd = put(D, { ...dd, lean: 15 - 26 * w - 5 * heave, head: -3 + 6 * w + 7 * heave, legR: [29 + 9 * w, 3 + 17 * w], legL: [-26 + 12 * w, -10 - 32 * w] }, undefined, [l0[0] + (grip[0] - 0.1 - l0[0]) * w, l0[1] + (grip[1] - 0.06 - l0[1]) * w - 0.5 * Math.sin(Math.PI * w)]);
     }
     if (F > c && F < y) {
       const again = stickTo(dd, [end[0] - x, end[1]], 16);
@@ -689,31 +668,54 @@ const duel = (F: number): Part => {
     }
     // ... and it is gone, and he falls after it with his hands open
     if (F >= y) dd = poseKey(D, F, [[y - 1, put(D, { ...fight, lean: -4, head: 2, legR: [36, 18], legL: [-14, -40] }, [0.6, 2.2], [0.2, 1.98])], [y + 3, put(D, { ...fight, lean: 22, head: -20, legR: [38, -2], legL: [-32, -26], fingR: OPEN, fingL: OPEN }, [0.92, 2.34], [0.62, 1.66]), "out"], [y + 9, put(D, { ...fight, lean: 17, head: -8, legR: [36, 0], legL: [-30, -22], fingR: OPEN, fingL: OPEN }, [0.8, 1.72], [0.42, 1.4])]]);
-    // one hand is enough: he looks at the nails of the other
-    const nails = key(F, [[c + 3, 0], [c + 8, 1], [y - 4, 1], [y, 0, "in"]]);
-    const idle = handAt(T, { ...calm, headTurn: -20 - 14 * nails + 22 * drag, head: 4 + 5 * nails - 5 * drag, lean: -2 - 5 * drag, fingR: F < c + 1 || F > y + 3 ? OPEN : FIST, fingL: nails > 0.3 ? OPEN : HOLD }, "armL", [-0.2 - 0.17 * nails, -0.7 + 0.45 * nails]);
-    const got = onto({ who: T, x: TX, face: -1 }, idle, "armR", end, 0.1);
-    const away = H(T, { ...S0, turn: 22, headTurn: -8, lean: -23, head: -12, fingR: OPEN, fingL: OPEN }, [0.16, -0.66], [-0.3, -0.62]);
-    tony = F >= c ? got : poseKey(T, F, [[s - 4, { ...calm, headTurn: -12, head: 9 }], [s + 1, away, "out"], [s + 3, away], [k - 1, guard, "out"], [k + 1, { ...guard, lean: -4 }], [k + 3, guard], [c - 3, H(T, { ...calm, turn: 27, headTurn: -18, head: 6, fingR: OPEN }, [0.37, 0.2], [-0.2, -0.7])], [c, got, "out"]]);
+    // one hand is enough: he never stops looking at the nails of the other
+    const nails = key(F, [[y - 4, 1], [y, 0, "in"]]);
+    const idle = handAt(T, { ...H(T, { turn: 26, fingR: HOLD }, [0.18, -0.68], [-0.2, -0.7]), headTurn: -20 - 14 * nails + 22 * drag, head: 4 + 5 * nails - 5 * drag, lean: -2 - 5 * drag, fingL: nails > 0.3 ? OPEN : HOLD }, "armL", [-0.2 - 0.17 * nails, -0.7 + 0.45 * nails]);
+    const got: PP = { ...onto({ who: T, x: TX, face: -1 }, idle, "armR", end, 0.1), fingR: F < c + 1 || F > y + 3 ? OPEN : FIST };
+    tony = F >= c ? got : poseKey(T, F, [[c - 7, idle], [c, got, "out"]]);
   } else if (F < R.cuts.d3[1]) {
-    const shiver = F > t ? 0.016 * noise(F * 1.9, 3) * Math.min(1, (F - t) / 4) : 0;
-    const lift = key(F, [[t - 1, 0], [t + 5, 1, "back"]]); // his hands come up by themselves
-    const dazed: PP = H(D, { turn: 28, lean: key(F, [[t - 6, 14], [t - 1, 5], [t + 3, -4, "out"], [t + 20, 0]]), head: key(F, [[t - 6, 6], [t - 1, 2], [t + 3, -8, "out"], [t + 20, -3]]) + 40 * shiver, fingR: OPEN, fingL: OPEN }, [0.3 + 0.12 * lift + shiver, -0.5 + 0.36 * lift - shiver], [-0.34 - 0.08 * lift - shiver, -0.46 + 0.4 * lift + shiver]);
-    dd = dazed;
-    const J = heroJoints(D, { ...dazed, lean: 1, head: 0 });
+    const dazed = (f: number): PP => {
+      const shiver = f > t ? 0.016 * noise(f * 1.9, 3) * Math.min(1, (f - t) / 4) : 0;
+      const lift = key(f, [[t - 1, 0], [t + 5, 1, "back"]]); // his hands come up by themselves
+      return H(D, { turn: 28, lean: key(f, [[t - 6, 14], [t - 1, 5], [t + 3, -4, "out"], [t + 20, 0]]), head: key(f, [[t - 6, 6], [t - 1, 2], [t + 3, -8, "out"], [t + 20, -3]]) + 40 * shiver, fingR: OPEN, fingL: OPEN }, [0.3 + 0.12 * lift + shiver, -0.5 + 0.36 * lift - shiver], [-0.34 - 0.08 * lift - shiver, -0.46 + 0.4 * lift + shiver]);
+    };
+    // the light goes: his own hands first, then everything there is behind them
+    dd = F <= v - 2 ? dazed(F) : poseKey(D, F, [[v - 2, dazed(v - 2)], [v + 5, H(D, { turn: 12, lean: 2, head: 10, fingR: OPEN, fingL: OPEN }, [0.31, -0.14], [-0.31, -0.13])], [v + 10, H(D, { turn: 9, headTurn: -8, lean: 1, head: 8, fingR: OPEN, fingL: OPEN }, [0.3, -0.16], [-0.32, -0.02])], [v + 17, H(D, { turn: 16, headTurn: 6, lean: -6, head: -9, fingR: OPEN, fingL: OPEN }, [0.4, 0.06], [-0.42, 0.08]), "back"]]);
+    const J = heroJoints(D, { ...dazed(t), lean: 1, head: 0 });
     const brow = J.head(0.075, 0.41);
-    touchAt = [x + brow[0], brow[1]];
-    const TX3 = 0.5;
-    const far = onto({ who: T, x: TX3, face: -1 }, { ...S0, turn: 30, lean: 2, head: 2, fingR: TWO }, "armR", [touchAt[0] + 0.4, touchAt[1] - 0.12], 0.17);
-    const on = onto({ who: T, x: TX3, face: -1 }, { ...S0, turn: 32, lean: 6, head: 3, fingR: TWO }, "armR", touchAt, 0.17);
-    tony = poseKey(T, F, [[t - 8, far], [t, on, "in"], [t + 40, on]]);
+    const at: Pt = [x + brow[0], brow[1]];
+    if (F < v - 1) spark = at;
+    tx = 0.5;
+    const far = onto({ who: T, x: tx, face: -1 }, { ...S0, turn: 30, lean: 2, head: 2, fingR: TWO }, "armR", [at[0] + 0.4, at[1] - 0.12], 0.17);
+    const on = onto({ who: T, x: tx, face: -1 }, { ...S0, turn: 32, lean: 6, head: 3, fingR: TWO }, "armR", at, 0.17);
+    tony = poseKey(T, F, [[t - 8, far], [t, on, "in"], [v - 3, on], [v + 3, far], [v + 13, H(T, { turn: 24, lean: -2, head: 2 }, [0.2, -0.6], [-0.2, -0.7])]]);
   } else {
-    const q = b.click;
-    x = DDx;
-    dd = poseKey(D, F, [[q - 4, H(D, { turn: 22, lean: -4, head: -5, fingR: OPEN, fingL: OPEN }, [0.42, -0.06], [-0.42, -0.1])], [q + 3, H(D, { turn: 10, lean: -7, head: -3, fingR: OPEN, fingL: OPEN }, [0.4, -0.2], [-0.5, 0.0]), "out"], [q + 12, H(D, { turn: -12, headTurn: -16, lean: 5, head: 5, fingR: OPEN, fingL: OPEN }, [0.3, -0.26], [-0.74, 0.02])]]);
-    tony = poseKey(T, F, [[q - 5, H(T, { turn: 24, lean: -2, head: 0, fingR: { c: 0.5, s: 0, p: 1, t: 0 } }, [0.36, 0.3], [-0.2, -0.7])], [q, H(T, { turn: 24, lean: -2, head: -3, fingR: { c: 1, s: 0, p: 0.2, t: 1 } }, [0.38, 0.22], [-0.2, -0.7]), "snap"], [q + 12, H(T, { turn: 20, lean: -3, head: -4, fingR: HOLD }, [0.3, -0.2], [-0.2, -0.7])]]);
+    const a = R.cuts.d4[0];
+    x = -0.55;
+    tx = 0.5;
+    const wave = F > q + 11 ? 0.1 * Math.sin((F - q - 11) * 0.62) : 0; // a hand in front of eyes that see nothing
+    dd = poseKey(D, F, [
+      [a - 1, H(D, { turn: 14, headTurn: 0, lean: -5, head: -8, fingR: OPEN, fingL: OPEN }, [0.22, -0.52], [-0.38, 0.06])],
+      [a + 7, H(D, { turn: 6, headTurn: -18, lean: 1, head: 6, fingR: OPEN, fingL: OPEN }, [0.2, -0.56], [-0.36, 0.14])],
+      [q - 1, H(D, { turn: 6, headTurn: -16, lean: 0, head: 3, fingR: OPEN, fingL: OPEN }, [0.2, -0.56], [-0.4, 0.2])],
+      [q + 3, H(D, { turn: 12, headTurn: 4, lean: -7, head: -7, fingR: OPEN, fingL: OPEN }, [0.26, -0.42], [-0.44, 0.02]), "out"],
+      [q + 11, H(D, { turn: 8, headTurn: 0, lean: 1, head: 3, fingR: OPEN, fingL: OPEN, handL: -176 }, [0.22, -0.52], [-0.17, 0.3])],
+      [q + 40, H(D, { turn: 8, headTurn: 0, lean: 3, head: 7, fingR: OPEN, fingL: OPEN, handL: -176 }, [0.22, -0.52], [-0.17, 0.3])],
+    ]);
+    if (wave) dd = onto({ who: D, x }, dd, "armL", [spot(D, dd, x, 1, "armL", "ha")[0] + wave, spot(D, dd, x, 1, "armL", "ha")[1]], 0);
+    const tap = F > a + 5 && F < q - 7 ? 0.022 * noise(F * 1.4, 3) : 0;
+    tony = poseKey(T, F, [
+      [a - 1, H(T, { turn: 20, lean: 1, head: 7, headTurn: 4, fingR: FIST, handR: 172 }, [0.27, 0.13], [-0.2, -0.7])], // the time, on a watch he is not wearing
+      [q - 8, H(T, { turn: 20, lean: 2, head: 9, headTurn: 6, fingR: FIST, handR: 172 }, [0.27 + tap, 0.16 + tap], [-0.2, -0.7])],
+      [q - 3, H(T, { turn: 26, lean: 7, head: 2, fingR: { c: 0.5, s: 0, p: 1, t: 0 }, handR: 176 }, [0.27, 0.36], [-0.2, -0.7])],
+      [q, H(T, { turn: 26, lean: 7, head: 0, fingR: { c: 1, s: 0, p: 0.2, t: 1 }, handR: 176 }, [0.29, 0.29], [-0.2, -0.7]), "snap"],
+      [q + 9, H(T, { turn: 26, lean: 6, head: -2, fingR: { c: 1, s: 0, p: 0.2, t: 1 }, handR: 176 }, [0.29, 0.29], [-0.2, -0.7])],
+      [q + 26, H(T, { turn: 24, lean: 2, head: -5, fingR: OPEN, handR: 176 }, [0.3, 0.2], [-0.2, -0.7])],
+    ]);
+    if (F >= q - 0.5 && F < q + 5) spark = [tx - (heroJoints(T, tony).armR.tip[0] - 0.02), heroJoints(T, tony).armR.tip[1] + 0.05];
   }
   const d3 = F >= R.cuts.d3[0] && F < R.cuts.d3[1];
+  const d4 = F >= R.cuts.d4[0];
   // in Tony's fist by its end; then let go, and over his shoulder end over end
   const go = y + 3;
   const inFist = (f: number): { c: Pt; deg: number } => {
@@ -723,38 +725,28 @@ const duel = (F: number): Part => {
   };
   const at0 = inFist(go);
   const stick = F <= go ? inFist(F) : { c: [at0.c[0] + 0.3 * (F - go), at0.c[1] + 0.24 * (F - go) - 0.03 * (F - go) ** 2] as Pt, deg: at0.deg - 52 * (F - go) };
-  const late = F >= R.cuts.d4[0];
-  const clear = d3 ? key(F, [[t + 4, 0], [t + 22, 0.5]]) : key(F, [[b.click + 1, 1], [b.click + 4, 0]]);
-  const ddFace = faces(F, [[0, { mood: "angry", expr: "shout", brow: -1 }], [s + 3, { mood: "angry", expr: "grit", brow: -1 }], [k - 2, { mood: "angry", expr: "shout", brow: -1 }], [k + 1, { mood: "wide", expr: "pain", brow: 0.5 }], [k + 5, { mood: "angry", expr: "shout", brow: -1 }], [c, { mood: "wide", expr: "ooh", brow: 1 }], [c + 4, { mood: "angry", expr: "grit", brow: -0.8 }], [c + 10, { mood: "wide", expr: "pain", brow: 0.6 }], [y, { mood: "wide", expr: "ooh", brow: 1 }], [R.cuts.d3[0], { mood: "angry", expr: "grit", brow: -0.5 }], [t, { mood: "wide", expr: "ooh", brow: 1 }], [t + 12, { mood: "wide", expr: "scared", brow: 1 }], [R.cuts.d4[0], { mood: "wide", expr: "laugh", gaze: [0.6, 0.6], brow: 0.8 }], [b.click + 2, { mood: "wide", expr: "scared", brow: 1 }]]);
-  const tyFace = faces(F, [[0, { mood: "neutral", gaze: [-1.2, -0.6], brow: 0.2 }], [s, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.5], brow: 0.8 }], [k - 2, { mood: "smirk", gaze: [-1.2, -0.2], brow: 0.2 }], [c - 3, { mood: "neutral", gaze: [-1.2, -0.5], brow: 0.1 }], [c + 1, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.1], brow: 0.7 }], [c + 5, { mood: "smirk", gaze: [-1.1, -1.3], brow: 0.8 }], [c + 9, { mood: "smirk", expr: "ooh", gaze: [-1.1, -1.3], brow: 0.4 }], [y - 2, { mood: "smirk", expr: "grin", gaze: [1.3, 0], brow: 0.5 }], [R.cuts.d3[0], { mood: "smirk", gaze: [1.2, 0.2], brow: 0.3 }], [t + 6, { mood: "smirk", expr: "grin", gaze: [1.2, 0.2], brow: 0.9 }], [R.cuts.d4[0], { mood: "neutral", expr: "suspicious", gaze: [1.2, 0], brow: 0.6 }], [b.click + 3, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }]]);
+  const clear = d3 ? key(F, [[t + 4, 0], [v - 2, 0.38], [v + 2, 1]]) : key(F, [[q + 1, 1], [q + 5, 2, "back"]]); // (1: he sees; 2: he sees what it costs)
+  const ddFace = faces(F, [
+    [0, { mood: "angry", expr: "shout", brow: -1 }], [c - 8, { mood: "angry", expr: "grit", brow: -1 }], [c - 4, { mood: "angry", expr: "shout", brow: -1 }], [c, { mood: "wide", expr: "ooh", brow: 1 }], [c + 5, { mood: "angry", expr: "grit", brow: -0.8 }], [c + 10, { mood: "wide", expr: "pain", brow: 0.6 }], [y, { mood: "wide", expr: "ooh", brow: 1 }],
+    [R.cuts.d3[0], { mood: "angry", expr: "grit", brow: -0.5 }], [t, { mood: "wide", expr: "ooh", brow: 1 }], [t + 8, { mood: "wide", expr: "scared", brow: 1 }], [v - 1, { mood: "wide", expr: "ooh", gaze: [0.5, -1.4], brow: 1 }], [v + 6, { mood: "wide", expr: "happy", gaze: [-0.9, -0.4], brow: 1 }], [v + 13, { mood: "wide", expr: "laugh", gaze: [0.5, 0.8], brow: 1 }],
+    [R.cuts.d4[0], { mood: "wide", expr: "laugh", gaze: [-0.6, 0.8], brow: 1 }], [R.cuts.d4[0] + 6, { mood: "wide", expr: "laugh", gaze: [-1.2, 0.3], brow: 0.8 }], [q + 1, { mood: "wide", expr: "ooh", brow: 1 }], [q + 10, { mood: "wide", expr: "scared", brow: 1 }],
+  ]);
+  const tyFace = faces(F, [
+    [0, { mood: "neutral", gaze: [-1.1, -1.3], brow: 0.5 }], [c + 5, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.1], brow: 0.8 }], [y - 2, { mood: "smirk", expr: "grin", gaze: [1.3, 0], brow: 0.5 }],
+    [R.cuts.d3[0], { mood: "smirk", gaze: [1.2, 0.2], brow: 0.3 }], [t + 6, { mood: "smirk", expr: "grin", gaze: [1.2, 0.2], brow: 0.9 }],
+    [R.cuts.d4[0] - 5, { mood: "neutral", expr: "ooh", gaze: [1.3, -0.5], brow: 0.8 }], [q - 8, { mood: "smirk", gaze: [1.3, 0.1], brow: 0.4 }], [q + 5, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.9 }],
+  ]);
   return {
     id: "duel",
     el: (
       <>
-        <Actor who={D} F={F} x={x} y={up} pose={F < R.cuts.d2[1] ? dd : live(dd, F, 4)} {...ddFace} blink={0} glow={0} item={F < y} hold={F < R.cuts.d2[1] ? hold : clear} />
+        <Actor who={D} F={F} x={x} y={up} pose={F < R.cuts.d2[1] ? dd : live(dd, F, 4)} {...ddFace} blink={d3 ? bump(F, v - 2, 2, 3) : 0} glow={0} item={F < y} hold={F < R.cuts.d2[1] ? hold : clear} />
         {F >= y && F < R.cuts.d2[1] + 1 ? <Stick c={stick.c} deg={stick.deg} /> : null}
-        <Actor who={T} F={F} x={d3 ? 0.5 : TX + jolt} z={0.32} face={-1} pose={d3 || (F >= c && !late) ? tony : live(tony, F, 9, 0.5)} {...tyFace} hold={0} glow={0.5 + 0.2 * bump(F, k, 1, 6) + 0.2 * bump(F, c, 1, 8)} />
-        {!LAMPS.off && F >= k - 0.5 && F < k + 5 ? <Flare at={[block[0], block[1], 0.8]} size={0.5 * (1 - (F - k) / 6)} color="#BFE4FF" power={1.7} k={0.9} /> : null}
-        {touchAt && !LAMPS.off && F >= t - 1 ? <Flare at={[touchAt[0] + 0.02, touchAt[1], 0.8]} size={0.42 + 0.3 * bump(F, t + 2, 3, 8) + 0.03 * Math.sin(F * 1.3)} color="#9AD8FF" power={1.7} k={0.9} /> : null}
+        <Actor who={T} F={F} x={tx} z={d4 ? -0.34 : 0.32} face={-1} pose={d4 || F < c ? live(tony, F, 9, 0.5) : tony} {...tyFace} hold={0} glow={0.5 + 0.2 * bump(F, c, 1, 8)} />
+        {spark && !LAMPS.off && (d4 || F >= t - 1) ? <Flare at={[spark[0] + 0.02, spark[1], 0.8]} size={d4 ? 0.34 * (1 - (F - q) / 6) : 0.42 + 0.3 * bump(F, t + 2, 3, 8) + 0.03 * Math.sin(F * 1.3)} color="#9AD8FF" power={1.7} k={0.9} /> : null}
       </>
     ),
   };
-};
-/** The red goes out of the lenses, and there it all is. */
-const sees = (F: number): Part => {
-  const w: HeroWho = "daredevil";
-  const t = b.clear;
-  const pose = poseKey(w, F, [[t - 6, H(w, { turn: 14, lean: -2, head: 4, fingR: OPEN, fingL: OPEN }, [0.3, -0.3], [-0.3, -0.3])], [t + 1, H(w, { turn: 10, lean: 2, head: 11, fingR: OPEN, fingL: OPEN }, [0.31, -0.14], [-0.31, -0.15])], [t + 6, H(w, { turn: 8, lean: 2, head: 9, fingR: OPEN, fingL: OPEN }, [0.3, -0.1], [-0.31, -0.11])], [t + 13, H(w, { turn: 16, lean: -6, head: -9, fingR: OPEN, fingL: OPEN }, [0.42, 0.08], [-0.42, 0.05]), "back"]]);
-  return { id: "sees", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 4)} {...faces(F, [[0, { mood: "wide", expr: "ooh", gaze: [0, 0], brow: 1 }], [t - 1, { mood: "wide", expr: "ooh", gaze: [0.6, -1.4], brow: 1 }], [t + 7, { mood: "wide", expr: "laugh", gaze: [0.4, 0.9], brow: 1 }]])} blink={bump(F, t - 2, 2, 3)} glow={0} item={false} hold={key(F, [[t - 7, 0.35], [t + 1, 1]])} /> };
-};
-/** He looks at a watch he is not wearing. */
-const watch = (F: number): Part => {
-  const w: HeroWho = "sim";
-  const t = b.watch;
-  const wrist: Pt = [0.36, -0.14];
-  const tap = F > t + 4 && F < t + 11 ? noise(F * 1.4, 3) : 0;
-  const pose = poseKey(w, F, [[t - 8, H(w, { turn: 16, lean: -2, head: 0, fingR: FIST }, [0.24, -0.62], [-0.2, -0.7])], [t, H(w, { turn: 14, lean: 0, head: 11, fingR: FIST, handR: 150 }, wrist, [-0.2, -0.7]), "back"], [t + 7, H(w, { turn: 14, lean: -2, head: 5, fingR: FIST, handR: 150 }, [0.38 + 0.03 * tap, 0.12 + 0.03 * tap], [-0.2, -0.7])], [t + 11, H(w, { turn: 14, lean: 1, head: 13, fingR: FIST, handR: 150 }, [0.36, -0.12], [-0.2, -0.7])], [t + 15, H(w, { turn: 10, headTurn: -8, lean: -3, head: -3, fingR: FIST, handR: 150 }, [0.38, -0.18], [-0.34, -0.5])]]);
-  return { id: "watch", el: <Actor who={w} F={F} x={0} pose={live(pose, F, 5, 0.5)} {...faces(F, [[0, { mood: "neutral", gaze: [-1.2, 0], brow: 0.4 }], [t - 2, { mood: "neutral", expr: "ooh", gaze: [1.1, -1], brow: 0.8 }], [t + 7, { mood: "smirk", expr: "suspicious", gaze: [1.1, -1], brow: 0.5 }], [t + 13, { mood: "smirk", expr: "grin", gaze: [-0.6, 0], brow: 0.9, talk: 0.3 }]])} hold={0} glow={0.5} /> };
 };
 
 // ------------------------------------------------------------------ Pepper's workshop
@@ -951,9 +943,9 @@ const crowd = (F: number): Part[] => [
 ];
 export const IRON_TAKES: Record<string, (F: number) => Part[]> = {
   noon: (F) => [walt(F), tonyNoon(F), ...crowd(F), gran(F), lupe2(F), thumbNoon(F)],
-  gold: (F) => [waltGold(F), buzzed("lupe", "lupe", F, 0, 1, 1), buzzed("dez", "dez", F, 3, 2, -1), buzzed("mia", "mia", F, 2, 3, 1), buzzed("nick", "nick", F, 4, 4, 1), buzzed("gramps", "gran", F, 6, 5, -1), palmIn(F), tonyGold(F), kid(F), gran2(F)],
+  gold: (F) => [waltGold(F), buzzed("lupe", "lupe", F, 0, 1, 1), buzzed("dez", "dez", F, 3, 2, -1), buzzed("mia", "mia", F, 2, 3, 1), buzzed("nick", "nick", F, 4, 4, 1), buzzed("gramps", "gran", F, 6, 5, -1), palmIn(F), tonyGold(F), kid(F)],
   field: (F) => [capt(F), thor(F), ddField(F), optout(F)],
-  roof: (F) => [tipping(F), falls(F), bored(F), duel(F), sees(F), watch(F)],
+  roof: (F) => [tipping(F), falls(F), bored(F), duel(F)],
   works: (F) => [pepper(F), nice(F), chrome(F), { id: "usb", el: <Usb F={F} /> }],
   night: (F) => [twoFriends(F), lampTony(F), thumbNight(F)],
 };

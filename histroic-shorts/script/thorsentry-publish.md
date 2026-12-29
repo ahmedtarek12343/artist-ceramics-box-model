@@ -39,4 +39,4 @@ The Sentry was winning that whole fight, by the way. If the hammer ever decides 
 The owner, December 29, 2026: "thumbnail title desc catchy thumb first frame good acc": the first frame is already the picture, so A and B are that frame, sharper and closer.
 
 ## Final picks
-- not picked yet
+- Up since December 28, 2026, 5:29 PM, as "Thor Beats the Sentry easily" (`LG27ZTzxHIw`; read from the public page). After 15 hours: 6.6K views, 92 likes, 3 comments.

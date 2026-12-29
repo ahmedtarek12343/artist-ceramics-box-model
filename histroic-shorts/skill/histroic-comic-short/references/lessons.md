@@ -841,3 +841,37 @@ Up since December 27, 5:35 PM. The owner sent the page with "u can use that to l
 - **The weak spot is likes and shares**, not watching: 1.2 likes per 100 and 3 shares, against Doom's 2.7. People watched to the end and had nothing to argue about. A fight with a winner and one
   good reason for the loser is the test of that: compare Thor vs the Sentry's likes and comments with this.
 - Not there yet: the retention curve (Studio says up to two days), where the viewers came from, subscribers gained. Ask for those two pages after December 29.
+
+## How a fight opens, and weird things that just happen (the owner, December 29, 2026)
+
+"look the thor one good but compare hook with this one ... this is for later fights the intro is strong on the one I sent immediately starts with fight then break ... so people stay ... make a very strong flawless hook". The one
+they sent is our own "Could the Sentry Beat Superman?" (`OOpvjxjAWfc`). Frame by frame:
+
+| | Sentry vs Superman (24 s, 49.7K views) | Thor vs the Sentry (29 s, 6.6K in its first 15 hours) |
+|---|---|---|
+| frame 0 | both already at it, beam against beam | it is over: one man lies under a hammer |
+| first words | both names, "Superman versus the Sentry" | a claim, "Thor beats the Sentry by leaving his hammer on the guy's chest" |
+| blows | 0, 1.0, 1.6, 2.3 and 3.6 s | the first one after 4 s |
+| the break | 4.4 s: everything stops, then one reason for each side in turn | none |
+
+**So every fight from now on opens like this:** frame 0 is a blow with both of them in the picture; the first words are both names; the same sentence says the craziest thing; three or four blows before second four, each its own picture;
+then everything stops and one calm picture shows why. Later: one reason for each side, somebody wins on screen, and the last line leaves the loser a good reason and falls into frame 0.
+
+"also this was the funny thing that I mean look same weird things just happen and they get views and engagement" was `BC0CErbZ9AU` (@TheSuperSaint07, 16 s, 850K in 19 days). It is behind YouTube's age check, so it was not watched; its
+brother "What If Galactus Swallowed Hulk, Deadpool & Wolverine?" (`yn4sKtghQ6E`, 26 s, 223K in a day) was. Film clips with a voice over them, so only the shape of the telling is worth taking:
+
+- One silly thing you can SEE and one question inside three seconds (three heroes swallowed, only one gets out).
+- Each hero does the thing he is best at and it backfires on him (Hulk gets angry, grows, and now he is stuck in the throat).
+- Something odd every second, joined by "but" and "so", said with a straight face. No explaining and no lore.
+- The last line falls back into the first picture.
+
+One of our own kind, drawn and narrated: "Ironman vs Batman" (`CjCnMp2_8VI`, ShortStory+, 111 s, 326K in 8 days, 4.2 likes per 100, about a thousand comments). A beam is being ducked at frame 0, the first gadget is out by one second, every
+sentence is one move and the thing that beats it, one of them clearly wins. Its place is an empty cream wall: that is where we are better.
+
+**Batman vs Iron Man, counted December 29** (YouTube search, Shorts): of the 25 it shows, 21 have over 40K, the middle one 141K, the best 10M. This month: the best 326K, most of the rest under 2K, so the name alone does nothing. Batman dropped into
+this month's Marvel film did 179K in six days (4.9 likes per 100). Our script: `script/batmanironman.json`. Iron Man keeps punching himself in the face, and Batman has a game controller under his cape.
+Checked on the pages themselves: Justin Hammer takes over Tony's armour from far away four times, Iron Man #118, #120, #123 and #124 (1979; Nick Peron's notes on #124), and in #125 Tony asks Captain America for a crash course in
+self-defence because he cannot use the suit (Tom Brevoort's blog on #125, February 15, 2026). Batman's plans against each of his friends are JLA #43 to #46, "Tower of Babel". Not confirmed: that Hammer is a billionaire, so the script says "somebody". The password, the socks and "select all" are ours.
+
+**Ours on December 29, 8 in the morning:** the Spider-Man variants 26.2K (4.5K the morning before), 1.1 likes per 100, 3 comments; Thor vs the Sentry 6.6K after 15 hours, 1.4 likes per 100, 3 comments; 369 subscribers. Both are watched and neither is
+argued about yet.
