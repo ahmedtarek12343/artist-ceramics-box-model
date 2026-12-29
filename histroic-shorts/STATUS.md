@@ -5,7 +5,7 @@ Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the
 **December 29, 2026, morning**
 
 0. **"Why am I not getting views?"** Answered: the subject, not the voice, the cut or the look ("Good videos nobody was looking for" at the end of `lessons.md`). Two things wait for the owner: may Superior Iron Man be rendered BEFORE their Hal film (Iron Man is what people watch this week; no answer
-   yet means Hal first), and is the next script the film moment on top of `script/next-short-ideas.md` (our advice) or Batman vs Iron Man. Two days after December 29, 0:29: write down Thor's numbers and ask for its Studio page.
+   yet means Hal first), and their yes and recording for the new script (item 3). Two days after December 29, 0:29: write down Thor's numbers and ask for its Studio page.
 
 1. **Thor vs the Sentry**: FINISHED and uploaded by the owner on December 29 at 0:29 at night (Egypt, the owner's clock; Git Bash calls it "EST") as "Thor Beats the Sentry easily" (`LG27ZTzxHIw`). "Don't do anything for Sentry it's uploaded just learn from it": nothing more to do on it.
    Files: `out/thorsentry-full-v1.mp4`, `script/thorsentry-publish.md`.
@@ -26,8 +26,9 @@ Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the
      `SHOTS=ishots python scripts/spider_cut_comp.py <root> <out.mp4> --sheet <root>/sheet.jpg`. Flicker: `python scripts/blink_check.py <frames> <out> out/superiorironman/shots.json`, then open the pictures it saves.
    - Music is a stand-in ("Black Vortex", Kevin MacLeod, CC BY 4.0). A new track is a download: ask first.
    - A copy of every preview lies in VideoHub (`Documents/VideoHub/films/superior-iron-man`); `hub_notes` with that folder reads their notes.
-3. **Next film: Batman vs Iron Man** (the owner: "next one can be batman v iron-man or do ur research find what could get views and make a very strong flawless hook"). The first script (`script/batmanironman.json`) was turned down: "calm and boring ... nothing unique". The new one is
-   `script/batmanironman2.json` (a year of prep time; what each line shows is in it), the words to record `script/batmanironman2-elevenlabs.txt`, two other ideas in `script/next-short-ideas.md`, the count behind it at the end of `lessons.md`. **Waiting for their yes and their recording.**
-   After that: rich cards for Batman (`batman2`; the old `batman` card is a plain one) and Alfred, the Hulkbuster, the robot dinosaur and the shark as models, sheets first, then the Batcave. `ironclassic` exists and is locked.
+3. **Next film: What If Spider-Man Snapped Instead of Tony?** (the owner, December 29: "So what's our next one"). Script `script/spidermansnap.json` (99 words; what each line shows is in it), the words to record `script/spidermansnap-elevenlabs.txt`, why this one, what was checked and which
+   characters are new: top of `script/next-short-ideas.md`. **Waiting for their yes and their recording.** Then: sheets for Thanos, Doctor Doom, Mysterio and May first, then the sets.
+   After it: **Batman vs Iron Man** (`script/batmanironman2.json`, a year of prep time, words in `script/batmanironman2-elevenlabs.txt`; the first script, `batmanironman.json`, was turned down as "calm and boring ... nothing unique"). Cut it from 111 to about 95 words before it is recorded. Needs rich
+   cards for Batman (`batman2`; the old `batman` is a plain one) and Alfred, the Hulkbuster, the robot dinosaur and the shark as models, then the Batcave.
 4. **What the owner asked us to learn from**: their Spider-Man film (`C:/Users/ahmed/Downloads/yCkBBJrDQNKc5wpNeNGYcw.mp4`), Segment Zero, `b6GnuQfItbc`, `Qnj9fmrHQYo` ("The camera positions to keep" in `camera-and-transitions.md`, "Our two films beside the references"
    and "A bright street" in `premium-bible.md`); and on December 29 the opening of our own Sentry vs Superman (`OOpvjxjAWfc`) and "weird things just happen" (`BC0CErbZ9AU`): "How a fight opens" at the end of `lessons.md`.

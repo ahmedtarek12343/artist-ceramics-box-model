@@ -2,6 +2,7 @@
 // Open any youtube.com page in the browser pane, paste this whole file into the JavaScript tool, then in the next calls:
 //   window.__n.text || window.__n.left            the table when it is ready, else how many videos are still to read (1 to 2 s each)
 //   (await comments('fNDhPxaqsS0')).join('\n')    the first 20 or so comments of a Short, as text
+//   await words()                                 what a Short says: open the Short itself first, then paste (captions needed; for our own reading, never copy them)
 // Change the channels on the last line first. Ages use the upload time WITH its zone: the owner is in Egypt (UTC+2), and Git Bash prints that as "EST".
 const page = (u) => fetch(u, { credentials: 'omit' }).then((r) => r.text());
 const json = (h, key) => { // the {...} after key, cut by counting braces
@@ -42,4 +43,14 @@ window.comments = async (id) => {
   }
   return [];
 };
-count(['@HeroicStandard'], 20); 'started';
+window.words = async () => { // YouTube empties its own list of loaded files, so the captions are caught as they load
+  const P = () => document.querySelector('#shorts-player') || document.querySelector('#movie_player'), wait = (ms) => new Promise((r) => setTimeout(r, ms)); let u;
+  new PerformanceObserver((l) => l.getEntries().forEach((e) => { if (e.name.includes('/api/timedtext')) u = e.name; })).observe({ type: 'resource', buffered: true });
+  for (let i = 0; i < 20 && !P()?.mute; i++) await wait(300);
+  const p = P(); p.mute(); p.playVideo();
+  for (let i = 0; i < 20 && !u; i++) { p.loadModule('captions'); await wait(500); try { p.setOption('captions', 'track', { languageCode: 'en' }); } catch (e) { /* not loaded yet */ } }
+  p.pauseVideo(); if (!u) return 'no captions';
+  const w = (await fetch(u).then((r) => r.json())).events.flatMap((e) => (e.segs || []).flatMap((s) => (s.utf8 || '').trim().split(/\s+/).filter(Boolean).map((x) => [(e.tStartMs + (s.tOffsetMs || 0)) / 1000, x])));
+  return `${w.length} words, ${(w.length / (w[w.length - 1][0] - w[0][0] + 0.3)).toFixed(2)} a second: ${w.map((x) => x[1]).join(' ')}`;
+};
+location.pathname.startsWith('/shorts/') || count(['@HeroicStandard'], 20); 'started';

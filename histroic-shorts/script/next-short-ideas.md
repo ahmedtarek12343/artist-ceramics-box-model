@@ -1,15 +1,19 @@
-# After the count of December 29, 2026: a question people already have in their heads (waits for the owner's yes)
+# What If Spider-Man Snapped Instead of Tony? (December 29, 2026): script in `spidermansnap.json`, waiting for the owner's yes and recording
 
-Why: "Good videos nobody was looking for" at the end of `lessons.md`. Our advice is to make this one next and Batman vs Iron Man after it.
+The owner: "So what's our next one". Why this one: "Good videos nobody was looking for" at the end of `lessons.md`. A scene everybody has seen with one thing changed, and Spider-Man, who has never done less than 25K for us (five of five). 99 words, about 31 seconds; what each line
+shows is in the file; the words to record are in `spidermansnap-elevenlabs.txt`. Batman vs Iron Man comes after it, cut from 111 words to about 95 first.
 
-**What If Spider-Man Snapped Instead of Tony?** A scene everybody has seen, one thing changed, and Spider-Man, who has never done less than 25K for us (five of five). The same question did 318K in six days this month (`LlqM-RtUxYc`), 379K (`xTV5H46EBkY`), 370K (`d-jee-j-BlQ`), 84K and 36K:
-wanted again and again, so the telling has to be ours.
-- First line: "Spider-Man had the gauntlet in his hands in Endgame, so what if he'd just put it on?" (He does have it: Black Panther throws it up and he catches it on a web, then Captain Marvel takes it from him. From quote pages: check it against the film before the script.)
-- Last line, our own view: "I think he'd live through it, and Tony would ground him till he's forty."
-- Never "kid" or a child in danger, no death shown. About 90 words for 30 seconds.
-- `peter` and `ironclassic` exist; new are Thanos, the gauntlet and the battlefield at dusk.
+**What the big versions say** (their captions, read the same day): 319K in seven days (`LlqM-RtUxYc`), 370K (`d-jee-j-BlQ`), 84K (`69JfAX0L2Pg`): in all three Peter does not make it, and in the first two Tony turns bad over it. 379K (`xTV5H46EBkY`): a sketch, Peter keeps adding wishes.
+**Ours does the other thing:** he lives, and it costs Doctor Doom the win. We found nobody who joins the two. A small one has half of our end (`qNK13_sHcLE`, 18.9K: with the real Tony next to him Thor just swings); in ours Tony hits his own face.
+**The telling:** one snap, then every "so" knocks over the next film like a domino: Endgame, Far From Home, No Way Home, Doomsday. Each change of place is a shape both pictures share (Tony's lens, Mysterio's bowl, May's lamp). Peter's arm is in plaster up to where the glove was, from the
+snap to the last frame, and nobody mentions it.
 
-Batman vs Iron Man passes the same question (two heroes everybody knows, one silly picture); before it is recorded it goes from 111 words down to about 95.
+**Checked** (Wikipedia's plots and the MCU wiki, not the films themselves): Black Panther gives Spider-Man the gauntlet and he gives it to Captain Marvel; the gauntlet changes size to fit whoever wears it, so the words never say it is the Hulk's size, only the picture plays with it; the
+warehouse that comes down on him and May's burnt turkey meatloaf (Homecoming); Tony's glasses, which Mysterio needed, and Mysterio telling everybody who Spider-Man is (Far From Home); the spell that follows and May (No Way Home); Thor has Doom beaten, takes the mask off, sees Tony's face and
+hesitates, and that is how Doom wins (Doomsday). That last one is a spoiler: tell the owner, and say it in the description.
+**What fans can argue with** (we never ask): would he live through it when the Hulk's arm didn't; Doom says he has already buried thousands of Tonys; was it Tony's moment.
+**Cards:** `spidey`, `peter`, `thor2` and `ironclassic` (locked) exist. New, sheets first: Thanos, Doctor Doom in the rich drawing with a mask that comes off, Mysterio, May in today's clothes (`may` is the one from the thirties). Models: the gauntlet, the falling roof. Places: the battlefield at
+dusk, the warehouse, a street corner, May's kitchen, Doom's hall.
 
 # Batman vs Iron Man, second try (December 29, 2026): script in `batmanironman2.json`, waiting for the owner's yes
 

@@ -945,5 +945,7 @@ week. The owner felt it on Superior Iron Man ("some parts I can't follow"). So t
 2. The title asks, it never tells the end ("Thor Beats the Sentry easily" does).
 3. When one hits, its next part goes up the day after: the 1.09M one was followed by parts 2 and 3 on the next two days, 272K and 95K.
 4. Nothing is judged before two days: the variants had about 5K after 24 hours and 26K after 38.
+5. Read what the big versions SAY before writing ours (open the Short, `await words()` from `scripts/count_channels.js`), write down what they all do, and do the other thing. The Spider-Man snap: in three of the four big ones Peter is gone at the end, so in ours he lives and it is Doctor Doom
+   who pays for it (`script/spidermansnap.json`). Their words are only for reading, never copied.
 
 How it was counted: `scripts/count_channels.js` (any channel's Shorts, and the comments, no sign-in). The owner's clock is Egypt (UTC+2) and Git Bash labels it "EST": the older notes had Thor's age twice too high.

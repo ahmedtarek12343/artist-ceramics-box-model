@@ -1,0 +1,69 @@
+{
+  "title": "What If Spider-Man Snapped Instead of Tony?",
+  "tempo": 1.0,
+  "maxPause": 0.08,
+  "quietDb": -33,
+  "characterVoiceFx": false,
+  "lines": [
+    {
+      "speaker": "narrator",
+      "id": "hook",
+      "text": "If Spider-Man snaps instead of Tony, Doctor Doom loses.",
+      "scene": "A battlefield at dusk, orange smoke, broken ground. Frame 0, already moving: Spider-Man big in the middle with the gauntlet on, six lights racing up his arm; Thanos, twice his size, one step away with his fist coming. The camera rushes in between the two. On 'snaps' the fingers close and a ring of dust jumps off the ground. On 'Doctor Doom' a green night: the steel mask fills the picture, eyes lit. On 'loses' something hits him from outside the frame and the mask spins off straight at us (it hides his face, and we do not see who hit him: that is the end)."
+    },
+    {
+      "speaker": "narrator",
+      "id": "had",
+      "text": "He had the gauntlet in Endgame, so let's say he puts it on.",
+      "scene": "A moment earlier. He runs at us with the gauntlet under one arm like a football; aliens dive at him from both sides and hit each other; he jumps the last one and slides in behind a rock. Looks at the glove, over the rock at Thanos, at the glove. On 'puts it on' his arm goes in, and in, up to the armpit (the Hulk wore it last) and the big fingers flop down and clang on the ground. Then the plates close up one after another until it fits him: it really does take the size of whoever wears it."
+    },
+    {
+      "speaker": "narrator",
+      "id": "dust",
+      "text": "He snaps, Thanos is dust,",
+      "scene": "From the side, close. Thanos comes over the rock fist first. Snap. The fist stops a finger's width from the mask and comes apart from the knuckles back, up the arm, to a face that has just understood. The wind takes him. Spider-Man still has his head turned away and one lens squeezed shut; it opens; he pokes the place where the fist was."
+    },
+    {
+      "speaker": "narrator",
+      "id": "building",
+      "text": "and Spider-Man's fine, he's had a building dropped on him before.",
+      "scene": "Thumb up at us, the other arm smoking, and he tips over backwards stiff as a board. The dust he drops into is the dust of a warehouse roof coming down on him (same cloud, same spot): slabs, beams, one last brick on top. Quiet. The pile breathes once, goes up, and he stands under it with the whole roof on one hand, looking at his wrist like somebody who is late."
+    },
+    {
+      "speaker": "narrator",
+      "id": "dominoes",
+      "text": "So Tony's alive, so Mysterio's just a guy wearing a fishbowl,",
+      "scene": "The slab going up is Tony's face plate going up (same place, same size). He pats his chest, both arms, grins, and puts on his glasses: the ones Mysterio needed. The camera goes into the left lens and comes out of the glass bowl on Mysterio's head: a street corner, arms spread, cape blowing because there is a fan at his feet, green smoke from a machine that coughs and stops. There is a goldfish in the bowl with him. A lady walks her dog past and only the dog looks. Tony crosses the front of the picture with the glasses on; Mysterio's hand goes after them and closes on nothing."
+    },
+    {
+      "speaker": "narrator",
+      "id": "meatloaf",
+      "text": "so Aunt May's alive, so Tony has to eat her burnt meatloaf.",
+      "scene": "The round bowl is the round lamp over May's kitchen table. She turns from the oven, proud, smoke behind her, and puts a black brick down in front of us; it rings like metal. Tony in half his armour, the fork bends on the crust; he bites, it crunches, he smiles with wet eyes and nods. She turns round for more and the slice goes into his helmet under the table. Next to him Peter, arm in plaster up to the armpit where the glove was, signed by the Hulk in green, slowly shakes his head: don't."
+    },
+    {
+      "speaker": "narrator",
+      "id": "mask",
+      "text": "Then Thor rips off Doctor Doom's mask, and it's Tony's face,",
+      "scene": "The smoke over the meatloaf turns green and cold: Doom's hall at night, rain on tall windows. The two are locked together, lightning runs down the hammer, Doom's knee goes down. Thor gets his fingers under the mask and tears it off; it flies past us and rings on the stone. The light swings round, and there is Tony's face, scarred and smiling, in the same place in the picture where Tony was chewing a moment ago."
+    },
+    {
+      "speaker": "narrator",
+      "id": "freeze",
+      "text": "so he freezes, but the real Tony's right behind him,",
+      "scene": "Thor with the hammer over his head and his mouth open, everything in him stopped but the cape. Low in the frame Doom's hand opens and fills with green light. Then over Thor's shoulder, soft and then sharp, Tony leans in, looks the other one up and down, and lifts his glasses to be sure."
+    },
+    {
+      "speaker": "narrator",
+      "id": "punch",
+      "text": "and Tony Stark punches Tony Stark in the face.",
+      "scene": "One take, no cut on the blow. He hands Thor the glasses without looking, the glove shuts round his fist finger by finger, the jet at his elbow lights, one real step, and he hits him: the same face at both ends of the arm, one grinning, one not any more. Doom goes back through his own throne and out of the window, cape last, and the green light goes out with him. The hall turns warm."
+    },
+    {
+      "speaker": "narrator",
+      "id": "end",
+      "text": "I love Tony, but the wrong guy snapped.",
+      "scene": "Tony shakes out his hand and feels his own jaw to see if it is still there. Thor is still holding the glasses. Spider-Man comes in from the side with the plaster arm, looks at his good hand, lifts it and snaps his fingers. The camera is already going in on them, and on the click they are the gauntlet's fingers: frame 0."
+    }
+  ]
+}
