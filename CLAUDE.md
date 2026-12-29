@@ -147,7 +147,7 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   only when they say so. Never send a one-shot test as if it were the video.
 
 - A placeholder voice only when they ask for one.
-- Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly.
+- Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly. The owner is usually on a phone, and over Remote Control a file above 30 MB does not arrive: send a `-phone.mp4` (H.264 in two passes, 7 Mbit/s, sound copied: 33 s is 30 MB) and say where the big one is.
 - Never hard-code a frame number for a story beat: take it from a cue, so a new recording re-times the video.
 - Do not call something done from reading the code. Look at rendered frames, and report what is still wrong.
 - You cannot hear audio or watch playback. Say so every time a preview goes out.

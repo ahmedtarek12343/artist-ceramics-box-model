@@ -1,6 +1,6 @@
 # Superior Iron Man: title, description, thumbnail (full render, December 29, 2026)
 
-The film: `out/superiorironman-full-v1.mp4` (1080x1920, 33.2 s, the 207 MB master) and `out/superiorironman-full-v1-phone.mp4` (the same film, 57 MB, 13.5 Mbit/s: the one sent to the owner, good enough to upload). Not in git.
+The film: `out/superiorironman-full-v1.mp4` (1080x1920, 33.2 s, the 207 MB master) `...-full-v1-upload.mp4` (57 MB, 13.5 Mbit/s: the best one to upload from the PC) and `...-full-v1-phone.mp4` (30 MB, 7 Mbit/s: the one that reached the owner's phone; looks the same beside the master). Not in git.
 
 ## Title options
 - Superior Iron Man Better Not Be Doomsday's Tony Stark
