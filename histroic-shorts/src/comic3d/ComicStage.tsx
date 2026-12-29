@@ -13,6 +13,8 @@ export type CameraShot = {
   fov?: number;
   /** Dutch angle in degrees. */
   roll?: number;
+  /** Only this piece of the picture is drawn, as large as the canvas (fullWidth, fullHeight, x, y, width, height, in any one unit): CineStage. */
+  crop?: [number, number, number, number, number, number];
 };
 
 const CameraRig: React.FC<{ shot: CameraShot }> = ({ shot }) => {

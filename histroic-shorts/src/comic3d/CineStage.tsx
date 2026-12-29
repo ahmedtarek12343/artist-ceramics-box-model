@@ -24,6 +24,7 @@ const Rig: React.FC<{ shot: CameraShot }> = ({ shot }) => {
     camera.fov = s.fov ?? 40;
     camera.near = NEAR;
     camera.far = FAR;
+    if (s.crop) camera.setViewOffset(...s.crop);
     camera.updateProjectionMatrix();
   }, -1);
   return null;

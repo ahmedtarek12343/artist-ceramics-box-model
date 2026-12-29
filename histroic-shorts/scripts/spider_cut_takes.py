@@ -1,6 +1,8 @@
 """The cards of preview v3, shot by shot (blender/spider/shotlist.py): only the piece of a take the shot's camera sees, only its frames,
 at the size the shot shows it, so a close-up is as sharp as a wide.
-   python scripts/spider_cut_takes.py [--w 540] [--still] [shot or shot-part ...]        (run from histroic-shorts/)
+   python scripts/spider_cut_takes.py [--w 540] [--still] [--tight <folder>] [shot or shot-part ...]        (run from histroic-shorts/)
+--tight: the same cards drawn before (the preview's, moved aside): only where the person is in them is drawn, so the pixels go into him and
+not into the air round him. For the full render: without it 40 of 61 cards of Superior Iron Man were too small for a 1080 wide picture.
 Written to out/spider/cut/<shot>-<part>/ (--still: out/spider/cutst/, three frames of each shot: near its start, its middle, its end).
 What is there already is skipped unless it is named."""
 import importlib, json, os, shutil, subprocess, sys
@@ -12,15 +14,22 @@ SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another fi
 A = sys.argv[1:]
 STILL, FAST, SUB = "--still" in A, "--fast" in A, 6  # (--fast: no blur of the limbs, for a test)
 W = int(A[A.index("--w") + 1]) if "--w" in A else 540
-names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] != "--w")]
+TIGHT = A[A.index("--tight") + 1] if "--tight" in A else None
+names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] not in ("--w", "--tight"))]
 ROOT = f"out/{getattr(SL, 'FILM', 'spider')}/cut" + ("st" if STILL else "")
-MAXPX = 2400
+MAXPX = 3200 if TIGHT else 2400
 
 def job(s, c):
     w = SL.window(s, c, 0.3 if STILL else 0.07)  # (stills: room to move the camera without drawing again)
     if not w:
         return None
     (x0, y0, x1, y1), wide = w
+    view, m = None, f"{TIGHT}/{c['id']}/meta.json"
+    if TIGHT and os.path.exists(m):
+        m, view = json.load(open(m)), [x0, y0, x1, y1]  # (the camera stays that of the whole piece: the same picture, cropped)
+        u = m["px_per_m"] * SL.U
+        x0, x1 = max(x0, -m["x0"] / u - 0.1), min(x1, (m["w"] - m["x0"]) / u + 0.1)
+        y0, y1 = max(y0, (m["ground"] - m["h"]) / u - 0.1), min(y1, m["ground"] / u + 0.1)
     ppu = min(W * 1.12 * SL.U / wide, MAXPX / max(x1 - x0, y1 - y0))
     pw, ph = 2 * round((x1 - x0) * ppu / 2), 2 * round((y1 - y0) * ppu / 2)
     win = [(x0 + x1) / 2, (y0 + y1) / 2, y1 - y0]
@@ -29,7 +38,7 @@ def job(s, c):
     n = 2 if STILL else b - a
     hold = None if STILL or "hold" not in c else (c["hold"][0] - a, c["hold"][1])  # (frame, how many more frames that drawing stays)
     sub = None if STILL or FAST or s.get("shutter", 0) < 0.6 else [SUB, s["shutter"]]  # (a fight's shutter: the limbs blur as well)
-    return dict(id=c["id"], seen=[round(v, 4) for v in w[0]], passes=("color", "matte", "dark") if s.get("lamps") == c["part"] else ("color", "matte"), sub=sub[0] if sub else 1, hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph, **(dict(sub=sub) if sub else {})))
+    return dict(id=c["id"], seen=[round(v, 4) for v in w[0]], passes=("color", "matte", "dark") if s.get("lamps") == c["part"] else ("color", "matte"), sub=sub[0] if sub else 1, hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph, **(dict(sub=sub) if sub else {}), **(dict(view=view) if view else {})))
 
 if __name__ == "__main__":
     J = []

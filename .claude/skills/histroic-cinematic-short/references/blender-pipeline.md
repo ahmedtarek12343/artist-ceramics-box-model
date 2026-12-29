@@ -292,6 +292,16 @@ frame by frame (all there, none black, none equal to the one before), and the fu
 `bash scripts/full_render.sh <cut script> <root> <frames> <sets>`, which waits for room, throws those frames away and
 goes on at the first missing one. Ask the owner to let one film render at a time: it is faster for all of them.
 
+Superior Iron Man (December 29, 2026): check how sharp the cards will be BEFORE the full render. A card is drawn at most 2400 pixels
+large, and that size went to the whole piece of the street the camera sees during the shot, mostly air: in a film whose cameras push
+in from wide to a face, 40 of 61 cards had less than 0.8 of the pixels the picture has (Thor's film: 10 of 40). So full-size cards are
+drawn with `--w 1080 --tight <folder of the preview's cards>`: the preview says where the person is, only that is drawn (up to 3200
+pixels), with the same camera, so it is the same picture to the pixel with three to four times the detail, and a third less to draw.
+`card_relief.py <card> 0.8 <the preview's card>` keeps the roundness the owner liked: it is measured in pixels, and without the third
+word it gets thinner as the card gets larger. Steps, in order: `scripts/iron_full.sh` (copy it for the next film).
+Drawing the cards counts as a render too: five browser tabs held 1.7 of the card's 4 GB and took the other chat's film from 4.2 to 6.7 s
+a frame. So it waits its turn as well. `GL=swangle` in front draws a card on the processor, slowly: enough to try one while another film renders.
+
 ## The Hal Jordan Short (started December 17, 2026)
 
 The owner picked the Hal Jordan story ("Emerald Twilight") and asked for a test with a stand-in voice

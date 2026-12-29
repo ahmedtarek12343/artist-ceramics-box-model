@@ -1144,19 +1144,22 @@ const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intr
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
 /** `win`: [middle x, middle y, how high, pixels a card unit]: only that piece of the sheet, drawn as big as a shot needs it
  *  (scripts/spider_cut_takes.py); `w`, `h`: its size in pixels (spiderTakeSize gives the composition the same). */
-export type SpiderTakeProps = { pass?: "color" | "matte" | "dark"; take?: string; part?: string; f0?: number; step?: number; win?: [number, number, number]; w?: number; h?: number; sub?: [number, number] };
+export type SpiderTakeProps = { pass?: "color" | "matte" | "dark"; take?: string; part?: string; f0?: number; step?: number; win?: [number, number, number]; w?: number; h?: number; sub?: [number, number]; view?: [number, number, number, number] };
 export const spiderTakeSize = ({ props }: { props: SpiderTakeProps }) => (props.w && props.h ? { width: props.w, height: props.h } : {});
-export const SpiderTake: React.FC<SpiderTakeProps> = ({ pass, take = "probe", part, f0 = 0, step = 1, win, sub }) => {
+export const SpiderTake: React.FC<SpiderTakeProps> = ({ pass, take = "probe", part, f0 = 0, step = 1, win, w = 1, h = 1, sub, view }) => {
   // `sub` [n, shutter]: every film frame is drawn n times over the time the shutter is open (scripts/card_cut.py averages them), so an arm blurs too
   const i = useCurrentFrame();
   LAMPS.off = pass === "dark";
   const F = sub ? f0 + Math.floor(i / sub[0]) + ((i % sub[0]) / sub[0]) * sub[1] : f0 + i * step;
   const fov = 12;
-  const [cx, cy, span] = win ?? [0, L.centerY, L.span];
+  // `view` [x0, y0, x1, y1]: the camera is the one that sees all of it, and only `win` of its picture is drawn, larger (spider_cut_takes.py --tight)
+  const [cx, cy, span] = view ? [(view[0] + view[2]) / 2, (view[1] + view[3]) / 2, view[3] - view[1]] : win ?? [0, L.centerY, L.span];
+  const wide = win ? (win[2] * w) / h : 0;
+  const crop: [number, number, number, number, number, number] | undefined = view && win ? [view[2] - view[0], span, win[0] - wide / 2 - view[0], view[3] - win[1] - win[2] / 2, wide, win[2]] : undefined;
   const dist0 = span / 2 / Math.tan((fov * Math.PI) / 360);
   const parts = TAKES[take](F).filter((p) => !part || p.id === part);
   return (
-    <CineStage camera={{ position: [cx, cy, dist0], lookAt: [cx, cy, 0], fov }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#59627A" })}>
+    <CineStage camera={{ position: [cx, cy, dist0], lookAt: [cx, cy, 0], fov, crop }} {...(pass ? { sky: "#000000", exposure: 1, bloom: 0, vignette: 0, grain: 0, matte: pass === "matte" } : { sky: "#59627A" })}>
       <hemisphereLight args={["#FFFFFF", "#B8B0C0", 1.3]} />
       <directionalLight position={[-4, 8, 9]} intensity={2.2} color="#FFF4E0" />
       {parts.map((p) => (

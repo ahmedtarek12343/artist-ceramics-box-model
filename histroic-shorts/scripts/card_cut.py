@@ -19,8 +19,8 @@ ROUND = 0.7  # how far the balloon stands out: 1 is a half circle in section, 0 
 cols, mats = sorted(glob.glob(os.path.join(d, "color", "*.png"))), sorted(glob.glob(os.path.join(d, "matte", "*.png")))
 assert cols and len(cols) == len(mats), (len(cols), len(mats))
 SUB = int(sys.argv[3]) if len(sys.argv) > 3 else 1  # (so many drawings are one frame: averaged, each as see-through as its own mask)
-raw = [np.asarray(Image.open(p).convert("L")) for p in mats]
-M = raw if SUB == 1 else [np.mean(raw[i:i + SUB], axis=0).round().astype(np.uint8) for i in range(0, len(raw), SUB)]
+mask = lambda i: np.asarray(Image.open(mats[i]).convert("L"))  # (read when needed: all masks of a fight at once are gigabytes)
+M = [mask(i) if SUB == 1 else np.mean([mask(n) for n in range(i, i + SUB)], axis=0).round().astype(np.uint8) for i in range(0, len(mats), SUB)]
 H, W = M[0].shape
 any_ = np.max(M, axis=0) > 100
 if WIN and not any_.any():  # (nobody in this shot's piece of the take)
@@ -37,7 +37,7 @@ def picture(i, of=cols):
     pics = [Image.open(p).convert("RGB").crop((x0, y0, x1, y1)) for p in of[i * SUB:(i + 1) * SUB]]
     if SUB == 1:
         return pics[0]
-    k = [r[y0:y1, x0:x1, None].astype(np.float32) for r in raw[i * SUB:(i + 1) * SUB]]
+    k = [r[y0:y1, x0:x1, None].astype(np.float32) for r in map(mask, range(i * SUB, (i + 1) * SUB))]
     return Image.fromarray((sum(np.asarray(p, np.float32) * a for p, a in zip(pics, k)) / np.maximum(sum(k), 1)).round().astype(np.uint8))
 
 
