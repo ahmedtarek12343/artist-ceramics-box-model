@@ -359,7 +359,7 @@ def main():
     world.eevee(SPP, SCALE)
     ee = sc.eevee
     kit.tryset(ee, "motion_blur_max", 160)
-    kit.tryset(ee, "motion_blur_steps", STEPS)
+    kit.tryset(ee, "motion_blur_steps", max(STEPS, getattr(SL, "BLUR", 0)))  # (a film may ask for more copies)
     sc.render.use_motion_blur, sc.render.motion_blur_shutter, sc.render.motion_blur_position = not STILL, SHUTTER, "START"
     if SET == "lab":
         film.lab()["extra"]()

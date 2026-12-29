@@ -291,6 +291,7 @@ SAVING: one copy of the frame before, then black frames, then it dies. So a rend
 frame by frame (all there, none black, none equal to the one before), and the full render is run with
 `bash scripts/full_render.sh <cut script> <root> <frames> <sets>`, which waits for room, throws those frames away and
 goes on at the first missing one. Ask the owner to let one film render at a time: it is faster for all of them.
+Superior Iron Man (December 29, 2026): 8 blur copies instead of 4 (`BLUR = 8` in the film's shot list, read by `cut.py`). At full size 4 show as steps on a fast edge (Thor's helmet wings, flying bits), and 8 took no longer: 5 to 7 s a frame, 2.3 GB of the graphics card.
 
 Superior Iron Man (December 29, 2026): check how sharp the cards will be BEFORE the full render. A card is drawn at most 2400 pixels
 large, and that size went to the whole piece of the street the camera sees during the shot, mostly air: in a film whose cameras push

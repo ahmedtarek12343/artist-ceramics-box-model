@@ -10,6 +10,7 @@ from shotlist import *  # noqa: F401,F403
 from shotlist import U, glide, smooth, two
 
 FILM, SETMOD = "superiorironman", "iplaces"
+BLUR = 8  # copies of the picture in one frame's motion blur: with 4 the steps show at full size, and 8 take no longer
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "..", "..", "src", "data")
 C = c = json.load(open(os.path.join(DATA, "superiorironman.timeline.json"), encoding="utf-8"))["cues"]
