@@ -193,7 +193,7 @@ def rings(name, at, a, z, n=4, col="#CFE0FF", up=False, reach=7.5):
     facing the camera: pale rings on white snow cannot be seen, against a night sky they can."""
     for i in range(n):
         m, k = dset.aura(f"b-ring-{name}{i}", col, 1.0, 1.2)
-        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.06 if up else 0.045, major_segments=72, minor_segments=10, location=at, rotation=(math.pi / 2 if up else 0.0, 0.0, 0.0))
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.03 if up else 0.045, major_segments=72, minor_segments=10, location=at, rotation=(math.pi / 2 if up else 0.0, 0.0, 0.0))
         o = bpy.context.object
         o.name, o.visible_shadow = f"b-ring-{name}{i}", False
         o.data.materials.append(m)
@@ -203,7 +203,7 @@ def rings(name, at, a, z, n=4, col="#CFE0FF", up=False, reach=7.5):
             r = (0.36 if up else 0.3) + reach * (1 - (1 - min(t, 1.0)) ** 2) if f >= f0 else 0.0
             o.scale = (r, r, 1.0 + 2.0 * min(t, 1.0))
             o.keyframe_insert("scale", frame=f)
-            k.default_value = 0.0 if f < f0 else 3.2 * max(0.0, 1 - t) ** 1.5
+            k.default_value = 0.0 if f < f0 else (1.5 if up else 3.2) * max(0.0, 1 - t) ** 1.5
             k.keyframe_insert("default_value", frame=f)
 
 

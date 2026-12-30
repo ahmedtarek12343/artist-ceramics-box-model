@@ -87,11 +87,15 @@ const Twinkle: React.FC<{ at: Pt; r: number; k: string }> = ({ at, r, k }) =>
   r <= 0.01 ? null : <Poly pts={Array.from({ length: 16 }, (_, i): Pt => { const a = (i / 16) * 2 * Math.PI, q = i % 4 === 0 ? r : i % 2 === 0 ? r * 0.3 : r * 0.1; return [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q]; })} fill="#FFFFFF" ink={0} z={0.9} k={k} />;
 /** The Surfer's board under somebody's feet, turned with him. */
 const Board: React.FC<{ c: Card; k: string }> = ({ c, k }) => {
+  // (a long pointed leaf seen a little from above, his boots in the middle of it: as a 9 cm slab seen from the side it was one pale line that nobody saw)
   const q = (p: Pt[]) => p.map((v) => place({ ...c, face: 1 }, v));
+  const side = (s: number, dy: number): Pt[] => Array.from({ length: 13 }, (_, i) => [-1.7 + (3.5 * i) / 12, dy + s * 0.19 * Math.pow(Math.sin((Math.PI * i) / 12), 0.7)] as Pt);
+  const leaf = (dy: number): Pt[] => [...side(1, dy), ...side(-1, dy).reverse().slice(1, -1)];
   return (
     <>
-      <Poly pts={q([[-1.6, -0.02], [-1.2, 0.05], [1.3, 0.05], [1.78, -0.02], [1.3, -0.1], [-1.2, -0.1]])} fill="#8FA3C8" ink={0.014} z={-0.03} k={`${k}u`} />
-      <Poly pts={q([[-1.5, 0.0], [-1.2, 0.05], [1.3, 0.05], [1.66, 0.0], [1.3, -0.03], [-1.2, -0.03]])} fill="#E9EEF8" ink={0} z={-0.028} k={`${k}t`} />
+      <Poly pts={q(leaf(-0.09))} fill="#6F84AE" ink={0.016} z={-0.032} k={`${k}u`} />
+      <Poly pts={q(leaf(-0.02))} fill="#DDE6F6" ink={0.012} z={-0.03} k={`${k}t`} />
+      <Poly pts={q([[-1.1, 0.04], [1.2, 0.04], [1.26, 0.0], [-1.16, 0.0]])} fill="#FFFFFF" ink={0} z={-0.028} k={`${k}s`} />
     </>
   );
 };
@@ -153,8 +157,8 @@ const doomH2 = (F: number): Card => {
   const f: PP = { turn: 24, lean: -3, legR: [16, 4], legL: [-12, -6], fingL: FIST };
   const pose = poseKey(D, F, [
     [a - 2, H(D, { ...f, head: -4, fingR: OPENW, handR: 150 }, [0.52, 0.36], [-0.42, -0.48])],
-    [a + 5, H(D, { ...f, head: 14, headTurn: -16, fingR: rip, handR: -20 }, [0.4, -0.12], [-0.38, -0.56]), "out"],
-    [t3 + 2, H(D, { ...f, head: 15, headTurn: -16, fingR: rip, handR: -20 }, [0.4, -0.1], [-0.38, -0.56])],
+    [a + 5, H(D, { ...f, head: 14, headTurn: -16, fingR: rip, handR: 165 }, [0.4, -0.12], [-0.38, -0.56]), "out"],
+    [t3 + 2, H(D, { ...f, head: 15, headTurn: -16, fingR: rip, handR: 165 }, [0.4, -0.1], [-0.38, -0.56])],
     [t3 + 7, H(D, { ...f, lean: 2, head: 2, fingR: OPEN }, [0.4, -0.3], [-0.38, -0.56]), "back"],
   ]);
   return { w: D, face: -1, pose, tr: [[0, { mood: "neutral", gaze: [0.9, -0.7], brow: 0 }], [t3 + 3, { mood: "angry", expr: "suspicious", gaze: [1.2, 0.1], brow: -0.4 }]], glow: 0.7, live: 0.5, wind: 0.5, k: 4 };
@@ -837,7 +841,7 @@ const surferS2 = (F: number): Card => {
   const a = CUTS.s2[0];
   const w: HeroWho = F < a + 8 ? "surfer1" : F < a + 18 ? "surfer2" : "surfer3";
   const dn = key(F, [[a - 2, 0], [a + 22, 1, "io"]]);
-  const pose = H(w, { ...squat(0.1 + 0.34 * dn, 0.14, -0.06), turn: 0, lean: 2 * dn, head: 6 + 26 * dn, fingR: FLAT, fingL: FLAT, handR: 178, handL: -178 }, [0.32, -0.04 - 0.3 * dn], [-0.32, -0.1 - 0.34 * dn]);
+  const pose = H(w, { ...squat(0.1 + 0.34 * dn, 0.14, -0.06), turn: 0, lean: 2 * dn, head: 6 + 26 * dn, fingR: FLAT, fingL: FLAT, handR: 178 - 110 * dn, handL: -178 + 110 * dn }, [0.32, -0.04 - 0.3 * dn], [-0.32, -0.1 - 0.34 * dn]);
   return { w, pose, tr: [[0, { mood: "sad", expr: "pain", brow: 0.8 }]], shut: key(F, [[a + 16, 0], [a + 22, 1]]), live: 0, k: 9 };
 };
 /** Both hands up into what comes out of the tube: it is his now. */
