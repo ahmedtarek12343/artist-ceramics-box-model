@@ -134,7 +134,7 @@ def card_pose(s, c):
     base = c.get("base", s.get("base", -90))
     az = two(s.get("az", 0))
     t = math.radians(c.get("turn", s.get("turn", 1.0)) * (az[0] + az[1]) / 2)
-    lx, ly = s.get("pivot", s["look"])[:2]
+    lx, ly = c.get("pivot", s.get("pivot", s["look"]))[:2]
     dx, dy = c["at"][0] - lx, c["at"][1] - ly
     return lx + dx * math.cos(t) - dy * math.sin(t), ly + dx * math.sin(t) + dy * math.cos(t), c.get("z", s.get("z", 0.0)), math.radians(base) + t
 

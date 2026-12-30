@@ -13,6 +13,7 @@ import L from "../data/spidertake.layout.json";
 import T from "../data/spidervariants.timeline.json";
 import { MOUNTAIN_TAKES } from "./MountainTakes";
 import { BRIDGE_TAKES } from "./BridgeTakes";
+import { DOOM_TAKES } from "./DoomTakes";
 import { IRON_TAKES } from "./IronTakes";
 
 // The card takes of the Spider-Man variants Short (the Scarlet Spider, Spider-Man Noir, Spider-Man 2099), for the Blender sets
@@ -1139,7 +1140,7 @@ const acting = (F: number): Part[] => {
   ];
 };
 
-const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale, ...MOUNTAIN_TAKES, ...BRIDGE_TAKES, ...IRON_TAKES };
+const TAKES: Record<string, (F: number) => Part[]> = { acting, probe, hook, intro, noir, idol: idolTake, vulture: vultureTake, lab: labTake, rig: rigTake, clones, finale, ...MOUNTAIN_TAKES, ...BRIDGE_TAKES, ...IRON_TAKES, ...DOOM_TAKES };
 
 /** `f0`, `step`: draw film frame f0 + n * step as frame n (a quick sheet of a take: scripts/take_sheet.py). */
 /** `win`: [middle x, middle y, how high, pixels a card unit]: only that piece of the sheet, drawn as big as a shot needs it

@@ -10,6 +10,7 @@ import os
 import random
 import sys
 
+import bmesh
 import bpy
 from mathutils import Matrix, Vector
 
@@ -22,9 +23,9 @@ from film import cards, keys, kit, mats, sets, world
 sys.path.insert(0, os.path.join(HERE, "..", "mountain"))
 sys.path.insert(0, os.path.join(HERE, "..", "bridge"))
 sys.path.insert(0, os.path.join(HERE, "..", "ironman"))
+sys.path.insert(0, os.path.join(HERE, "..", "doomspidey"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots, and the module its sets are in)
-if hasattr(SL, "SETMOD"):
-    importlib.import_module(SL.SETMOD)
+FX = getattr(importlib.import_module(SL.SETMOD), "fx", None) if hasattr(SL, "SETMOD") else None  # (a film's own lights and lines for a shot)
 
 A = sys.argv[sys.argv.index("--") + 1:]
 STILL = "--still" in A
@@ -124,22 +125,51 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
     chunk=(46, 0.065, 1.0, 0.034, 0.0085, 32, [("b-c1", "#8A7464", 0.5), ("b-c2", "#5A4C46", 0.4), ("b-c3", "#B09070", 0.7)]),
     boulder=(70, 0.20, 1.0, 0.17, 0.018, 40, [("b-m1", "#80604A", 0.8), ("b-m2", "#4E3B30", 0.6), ("b-m3", "#A88868", 0.9)]),
     snow=(240, 0.17, 0.7, 0.10, 0.007, 40, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),
+    flake=(60, 0.05, 0.9, 0.016, 0.0042, 30, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (powder, what a boot kicks up)
+    lump=(90, 0.11, 0.9, 0.055, 0.0075, 34, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (a snowman)
+    ball=(46, 0.06, 0.8, 0.022, 0.0055, 26, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (a snowball on somebody's head)
+    gspark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-y1", "#8CFF5A", 9.0), ("b-y2", "#2BE04A", 7.0), ("b-y3", "#F4FFE6", 11.0)]),
+    soot=(160, 0.05, 0.8, 0.012, 0.002, 36, [("b-q1", "#2A2630", 0.3), ("b-q2", "#4A4450", 0.4), ("b-q3", "#1A1620", 0.2), ("b-q4", "#6A6068", 0.5), ("b-s2", "#FF6A2A", 7.0)]),
+    corn=(12, 0.024, 1.3, 0.011, 0.0065, 26, [("b-k1", "#FFF3C8", 1.1), ("b-k2", "#F5D67A", 1.0)]),
     steam=(120, 0.06, 0.5, 0.006, 0.004, 24, [("b-t1", "#C6FF4A", 3.0), ("b-t2", "#E8F2EA", 1.2), ("b-t3", "#7CE04A", 2.0)]),
 )
+
+
+CLOD = ("lump", "ball", "flake", "corn")  # (these are lumps, lit by the place; everything else is a shard that glows a little)
+
+
+def clod(name, col):
+    m = bpy.data.materials.get(name)
+    if not m:
+        m = bpy.data.materials.new(name)
+        m.use_nodes = True
+        p = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        p.inputs["Base Color"].default_value, p.inputs["Roughness"].default_value = kit.hexc(col), 0.8
+        p.inputs["Emission Color"].default_value, p.inputs["Emission Strength"].default_value = kit.hexc(col), 0.12
+    return m
 
 
 def burst(f0, at, kind, s, made):
     """Pieces thrown out of a blow, a landing, a break: each flies its own arc and lies down or goes out."""
     n, v, up, size, g, life, cols = BURST[kind]
     R = random.Random(f"{f0}{kind}")
-    ms = [bits_mat(*c) for c in cols]
+    ms = [clod(c[0] + "-clod", c[1]) for c in cols] if kind in CLOD else [bits_mat(*c) for c in cols]
     toward = Vector(SL.cam_at(s, f0)[0]) - Vector(at)
     toward.z = 0
     toward = toward.normalized() if toward.length > 0.01 else Vector((0, -1, 0))
     for i in range(n):
         k = size * R.uniform(0.35, 1.3)
         me = bpy.data.meshes.new("bit")
-        me.from_pydata([(-k, 0, -k * 0.6), (k * 0.9, 0.2 * k, -k * 0.4), (k * 0.2, -0.3 * k, k), (0, k * 0.7, 0)], [], [(0, 1, 2), (0, 2, 3), (1, 3, 2), (0, 3, 1)])
+        if kind in CLOD:
+            bm = bmesh.new()
+            bmesh.ops.create_icosphere(bm, subdivisions=2 if k > 0.02 else 1, radius=k)
+            for q in bm.verts:
+                q.co *= R.uniform(0.86, 1.1)
+            bm.to_mesh(me)
+            bm.free()
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+        else:
+            me.from_pydata([(-k, 0, -k * 0.6), (k * 0.9, 0.2 * k, -k * 0.4), (k * 0.2, -0.3 * k, k), (0, k * 0.7, 0)], [], [(0, 1, 2), (0, 2, 3), (1, 3, 2), (0, 3, 1)])
         me.materials.append(ms[i % len(ms)])
         o = bpy.data.objects.new("bit", me)
         bpy.context.scene.collection.objects.link(o)
@@ -154,7 +184,7 @@ def burst(f0, at, kind, s, made):
         for f in range(f0 - 1, min(s["b"] + 1, f0 + life) + 1):
             t = max(0, f - f0)
             q = p + vel * t + Vector((0, 0, -0.5 * g * t * t))
-            fl = s.get("z", 0.0) + 0.02 if kind != "spark" else -9
+            fl = s.get("z", 0.0) + 0.02 if kind not in ("spark", "gspark") else -9
             if q.z < fl:
                 q.z = fl
             o.location, o.rotation_euler = q, spin * t
@@ -208,7 +238,7 @@ def crates(f0, x0, y0, s, made):
             o.keyframe_insert("rotation_euler", frame=f)
 
 
-def specks(s, made, n, box, size, vel, mat_, seed, tall=1.0, near=0.35):
+def specks(s, made, n, box, size, vel, mat_, seed, tall=1.0, near=0.35, sides=4):
     """Rain, ash or dust in the air: one mesh of little upright quads that face the camera, moving as one (vel, metres a frame)."""
     R = random.Random(seed)
     a, b = s["a"], s["b"]
@@ -221,14 +251,17 @@ def specks(s, made, n, box, size, vel, mat_, seed, tall=1.0, near=0.35):
     W_, Dp, Hh = box
     v, fc = [], []
     drop = Vector(vel) * (b - a + 2)
+    way = [Vector(SL.cam_at(s, f)[0]) for f in range(a, b, 4)] if "cam" in s else []  # (a camera that goes places: none right in front of it anywhere on its way)
     for i in range(n):
         dep = near + (Dp - near) * R.random() ** 1.3
         c = p + fw * dep + rt * R.uniform(-W_, W_) * (0.25 + dep / Dp) + Vector((0, 0, R.uniform(-1.2, Hh))) - drop * R.random()
+        if any((c - q).length < 0.8 for q in way):
+            continue
         k = size * R.uniform(0.5, 1.4)
         w, h = rt * k, Vector((0, 0, k * tall)) + Vector(vel) * 0.0
         j = len(v)
-        v += [c - w - h, c + w - h, c + w + h, c - w + h]
-        fc.append((j, j + 1, j + 2, j + 3))
+        v += [c - w - h, c + w - h, c + w + h, c - w + h] if sides == 4 else [c + w * math.cos(2 * math.pi * q / sides) + h * math.sin(2 * math.pi * q / sides) for q in range(sides)]
+        fc.append(tuple(range(j, j + sides)))
     me = bpy.data.meshes.new("specks")
     me.from_pydata([tuple(x) for x in v], [], fc)
     me.materials.append(mat_)
@@ -389,6 +422,8 @@ def main():
         cs = [o for o in (put_card(s, c, Tset) for c in s["cards"]) if o]
         for f0, at, kind in s.get("burst", ()):
             burst(f0, at, kind, s, made)
+        if FX and s.get("fx"):
+            FX(s)
         crate = []
         if "crates" in s:
             crates(*s["crates"], s, crate)
@@ -403,6 +438,8 @@ def main():
             if Tset.get("rain"):
                 rain(s, made, 420)
             specks(s, made, 170, (1.8, 6.0, 3.0), 0.0030, (0.004, 0.0, -0.006), bits_mat("mote", Tset["mote"], 1.0, 0.5), s["n"], tall=1.0, near=1.3)
+            if Tset.get("flakes"):  # (it snows)
+                specks(s, made, int(300 * Tset["flakes"]), (2.6, 8.0, 3.2), 0.0085, (0.004, 0.0, -0.022), bits_mat("flake", "#FFFFFF", 1.0, 0.9), s["n"] + "f", tall=1.0, near=1.0, sides=9)
         elif SET == "street":
             rain(s, made)
             key_light(s, "#FFC890", 40, -1, made=made)

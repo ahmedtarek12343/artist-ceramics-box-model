@@ -13,7 +13,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2";
+export type HeroWho = "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2" | "reed3" | "sue2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -3247,7 +3247,7 @@ const doomHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     const big = 1 + 0.1 * (md === "wide" || e === "scared" || e === "shout" ? 1 : 0) + 0.04 * x.L.browLift;
     const cx = s * 0.09 + 0.013 * x.L.gaze[0];
     const cy = 0.256 + 0.009 * x.L.gaze[1];
-    const open = 1 - 0.96 * x.L.blink;
+    const open = 1; // (he never blinks: in a shot of a second it reads as his lights going out)
     const eye = (k: number): Pt[] => {
       const a = (an * Math.PI) / 180;
       const ry = 0.034 * big * k;
@@ -3518,7 +3518,7 @@ const ftHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   if (h <= 0.02) return [...cap(), ln(c, c.H([[-0.13, 0.02], [-0.07, -0.022], [0, -0.034], [0.07, -0.022], [0.13, 0.02]]), 0.02, "ft-hem", FT.rd)];
   const tuft = (a: number, w: number, d: number, i: number) => c.detail(c.H([[a - w, lo + 0.05], [a - w * 0.7, lo - d * 0.5], [a + w * 0.3, lo - d], [a + w * 0.5, lo - d * 0.4], [a + w, lo + 0.05]]), i % 2 ? FT_FACE.hairColor! : "#FFD968", `ft-tuft${i}`, 0.008, 1);
   return [
-    ...drawHeroFront(c, { ...heroFace({ ...FT_FACE, hair: "none" }, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }),
+    ...cut(drawHeroFront(c, { ...heroFace({ ...FT_FACE, hair: "none" }, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }), /^h-rim/), // (the thin rim light on the far cheek grows into a white strip when he looks over his shoulder)
     ...(h > 0.55 ? [tuft(-0.1, 0.05, 0.03, 0), tuft(-0.02, 0.055, 0.05, 1), tuft(0.07, 0.05, 0.034, 2), tuft(0.135, 0.035, 0.05, 3)] : []),
     ...cap(),
     // the rolled edge of the mask
@@ -3565,7 +3565,19 @@ const lick = (c: FigureCtx, a: Pt, b: Pt, r0: number, r1: number, f: number, see
   });
   return c.detail([...side(1), ...side(-1).reverse()], col, key, 0, 1); // (fire has no ink)
 };
-const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2"> = {
+const SUE_FACE: HeroFace = { ...PEPPER_FACE, skin: "#F8D4BA", iris: "#3A86D8", brow: "#B07A2A", hairColor: "#F4C64E", hairLite: "#FFEBA6", hairDark: "#B8782A" };
+const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "reed3" | "sue2"> = {
+  // Reed and Sue beside them: the same suit, and no number on it.
+  reed3: { ...MOUNTAIN_CAST.reed2, over: (c, x) => cut(MOUNTAIN_CAST.reed2.over!(c, x), /^r2-(disc|4)/) },
+  sue2: {
+    ...MOUNTAIN_CAST.reed2,
+    h: 0.93,
+    arms: [12, 12],
+    look: { ...MOUNTAIN_CAST.reed2.look, build: 0.76, skin: SUE_FACE.skin, hair: SUE_FACE.skin },
+    under: (c, x) => maneBack(c, SUE_FACE.hairColor, SUE_FACE.hairDark!, x.L.sway, x.wind, x.f),
+    over: (c, x) => cut(MOUNTAIN_CAST.reed2.over!(c, x), /^r2-(disc|4)/),
+    top: (c, x) => (isSide(c) ? [] : cut(ladyFace(c, x, { ...SUE_FACE, rich: true }, "#C8485A", "#F4F4FA"), x.mood === "angry" ? /h-cheekup|h-bag/ : /h-cheekup|h-bag|h-frown/)),
+  },
   // The Thing: stone all over, a heavy brow, blue trunks (no number on him).
   thing2: {
     h: 1.12,
@@ -5760,7 +5772,7 @@ const LEG_W = 0.66;
 const STILL: Life = { blink: 0, gaze: [0, 0], browLift: 0, tilt: 0, breath: 1, sway: 0, pulse: 0.5 } as Life;
 
 /** An arm drawn in front of the body covers its own glove, bracer and light: those parts of the costume are drawn again on top of it. */
-const worn = (p: Pose) => (n: React.ReactNode) => React.isValidElement(n) && ((!!p.armRFront && /armR$/.test(String(n.key))) || (!!p.armLFront && /armL$/.test(String(n.key))));
+const worn = (p: FigureCtx["front"]) => (n: React.ReactNode) => React.isValidElement(n) && ((p.armR && /armR$/.test(String(n.key))) || (p.armL && /armL$/.test(String(n.key))));
 
 /** Any member of the cast, standing at the origin, facing the camera. */
 /** Which way his feet point: a little out, and round with his body and a bit with his head, so nobody looks one way and stands another. (A pose that names its toes keeps them.) */
@@ -5808,7 +5820,7 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
       over={Y.over ? (c) => Y.over!(c, x) : undefined}
       top={Y.top ? (c) => Y.top!(c, x) : undefined}
       far={prof?.far ? (c) => prof.far!(c, x) : undefined}
-      last={prof?.last ? (c) => prof.last!(c, x) : !prof && D.look.rich && Y.over && (p.armRFront || p.armLFront) ? (c) => Y.over!(c, x).filter(worn(p)) : undefined}
+      last={prof?.last ? (c) => prof.last!(c, x) : !prof && D.look.rich && Y.over ? (c) => (c.front.armR || c.front.armL ? Y.over!(c, x).filter(worn(c.front)) : null) : undefined}
     />
   );
 };

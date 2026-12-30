@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "mountain"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "bridge"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "ironman"))
+sys.path.insert(0, os.path.join(K.ROOT, "blender", "doomspidey"))
 SL = importlib.import_module(os.environ.get("SHOTS", "shotlist"))  # (another film: its own list of shots)
 FILM = getattr(SL, "FILM", "spidervariants")
 
@@ -39,8 +40,15 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     field=((0.008, -0.012, 0.030), (0.036, 0.010, -0.022)),
     hotel=((0.002, -0.012, 0.036), (0.032, 0.006, -0.014)),
     works=((-0.014, 0.008, 0.012), (0.034, 0.016, -0.024)),
+    # Spider-Man vs Doctor Doom: a blue snowy night with amber lamps, a clean cold morning, one warm lamp at home, a violet factory
+    snow=((-0.010, -0.004, 0.036), (0.032, 0.012, -0.022)),
+    day=((-0.010, 0.000, 0.028), (0.026, 0.012, -0.016)),
+    shop=((-0.008, -0.006, 0.036), (0.032, 0.012, -0.022)),
+    home=((-0.004, -0.008, 0.032), (0.036, 0.014, -0.026)),
+    lair=((-0.004, -0.010, 0.034), (0.030, 0.014, -0.020)),
+    roofs=((-0.010, -0.004, 0.036), (0.030, 0.012, -0.018)),
 )
-VIG = dict(noon=0.35, gold=0.7)  # (how much of the dark corners a set gets: by day hardly any)
+VIG = dict(noon=0.35, gold=0.7, day=0.4)  # (how much of the dark corners a set gets: by day hardly any)
 GR = [(np.float32(TONE[n]), VIG.get(n, 1.0)) for n in SET]
 for _s in SL.SHOTS:
     if _s.get("grade_to"):  # (a join inside a thing: by the cut the grade is the next place's)

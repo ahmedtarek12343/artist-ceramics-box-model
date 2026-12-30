@@ -13,7 +13,7 @@ B = dict(
     on=c["tv"] + 1, point=c["surrender"] + 2, aside=c["or_"], back=c["finished"] + 6,                  # the screens come on, the finger, he steps aside, out through the glass
     stop=c["couchw"] + 2, drop=c["watching"] + 4, chest=c["kidnapped"] + 1, click=c["second"], fall=c["leaving"] - 8, grab=c["leaving"] + 16,
     dive=c["chimney"] - 8, out=c["chimney"] + 9, tada=c["santaw"], turn=c["goes"] - 8, wave=c["get"] - 4,
-    tip=c["laser"] + 4, sweep=c["fingers"], jump=c["dodges"] + 4, lever=c["drops"] - 3, plates=c["drops"], web=c["floorw"] + 4, swing=c["swings"] - 4, kick=c["blind"] - 4,
+    tip=c["laser"] + 4, sweep=c["fingers"], jump=c["dodges"] + 4, lever=c["drops"] - 3, plates=c["drops"], web=c["floorw"] + 4, swing=c["swings"] - 4, kick=c["swings"] + 6,
     palm=c["blinds"], beam=c["now"] + 3, door=c["four"], torch=c["fantastic"] + 6, off=c["show"] + 4, count=c["show"] + 8, go=c["doomw"] + 6,
     proud=c["everybody"], sigh=c["did"] + 4, far=c["end"], won=c["won"], last=N)
 b = type("B", (), B)

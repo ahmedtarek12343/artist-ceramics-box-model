@@ -235,6 +235,8 @@ export type FigureCtx = {
   edge: (t: number) => [number, number];
   /** The arms drawn BEHIND the body in this pose: what a costume draws over an arm (cuffs, a glove's edge) is left out for them. */
   behind: { armR: boolean; armL: boolean };
+  /** The arms drawn IN FRONT of the body in this pose, asked for or because they cross it: they cover what the costume drew over them. */
+  front: { armR: boolean; armL: boolean };
 };
 
 // body lengths (the figure is about 2.75 tall at scale 1)
@@ -505,7 +507,7 @@ export const Figure: React.FC<FigureProps> = ({ pose, look = LOOKS.flash, positi
   };
   const frontR = side || (pose.armRFront ?? crosses(S.armR));
   const frontL = !side && (pose.armLFront ?? crosses(S.armL));
-  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge, behind: { armR: !frontR && pose.armRFront === false, armL: !frontL && pose.armLFront === false } };
+  const ctx: FigureCtx = { S, H, shape, detail, stroke, dark, lite, edge, behind: { armR: !frontR && pose.armRFront === false, armL: !frontL && pose.armLFront === false }, front: { armR: frontR, armL: frontL } };
   const underNodes = under ? under(ctx) : null;
   const isHero = look.kind !== "civ";
   const cowl = tone(isHero ? look.torso : look.skin);

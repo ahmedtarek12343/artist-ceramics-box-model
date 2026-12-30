@@ -6,6 +6,7 @@
 #   roofs:     the factory's roofs under snow, its chimney, the town far off
 # Snow, amber lamps, blue night. Red is Spider-Man's and green is Doom's: neither is painted on a set.
 # A look still: blender -b --factory-startup -P blender/doomspidey/dlook.py -- <set> <out.png> [scale] [samples] [view]
+import json
 import math
 import os
 import sys
@@ -13,7 +14,7 @@ import sys
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Euler, Matrix, Vector, noise
+from mathutils import Euler, Matrix, Quaternion, Vector, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE] + [os.path.join(HERE, "..", d) for d in ("ironman", "spider", "doom", "looktest", "lib")]
@@ -175,20 +176,47 @@ def _unit(name, m, seg=20, kind="rod"):
         bmesh.ops.create_cone(bm, cap_ends=False, segments=seg, radius1=1, radius2=1, depth=1, matrix=Matrix.Translation((0, 0, 0.5)))
     else:
         bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
+        if kind == "drop":  # (a flame: round at the top, a point at the bottom)
+            for v in bm.verts:
+                k = 1.0 if v.co.z > 0.35 else max(0.0, (v.co.z + 1) / 1.35) ** 0.75
+                v.co.x, v.co.y = v.co.x * k, v.co.y * k
     o = W.obj(name, bm, m, smooth=True)
     o.visible_shadow = False
     o.rotation_mode = "QUATERNION"
     return o
 
 
-def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True):
-    """A beam from frame a to z. path(f) -> (from, to). A hot heart as thick as a finger, a body round it, a wide glow; a lamp where it leaves the hand and one where it
-    lands, so that both people and the place take its colour. It shoots out (grow frames), it breathes, and it goes out from the hand on (fade frames)."""
+def _helix(name, m, turns=5, wire=0.10, phase=0.0, n=150):
+    """A thread wound round a rod of radius 1 and length 1: turned a little every frame it runs along a beam."""
+    bm = bmesh.new()
+    rings = []
+    for i in range(n + 1):
+        t = i / n
+        a = 2 * math.pi * turns * t + phase
+        c_ = Vector((math.cos(a), math.sin(a), t))
+        u = Vector((math.cos(a), math.sin(a), 0))
+        rings.append([bm.verts.new(c_ + u * (wire * math.cos(q)) + Vector((0, 0, 0.010 * math.sin(q)))) for q in (0, math.pi / 2, math.pi, 1.5 * math.pi)])
+    for r0, r1 in zip(rings, rings[1:]):
+        for k in range(4):
+            bm.faces.new((r0[k], r0[(k + 1) % 4], r1[(k + 1) % 4], r1[k]))
+    o = W.obj(name, bm, m, smooth=True)
+    o.visible_shadow = False
+    o.rotation_mode = "QUATERNION"
+    return o
+
+
+def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True, wind=True):
+    """A beam from frame a to z. path(f) -> (from, to). A hot heart, a body with threads of light wound round it and bright slugs running down it, a wide glow with no edge; a lamp
+    where it leaves the hand and one where it lands, so that both people and the place take its colour. It shoots out (grow frames), it breathes, and it goes out from the hand on."""
     hot = mats.glow("b-hot-" + name, col[0], 16.0)
-    body, _ = aura("b-body-" + name, col[1], 5.0, 1.3)
-    wide, _ = aura("b-wide-" + name, col[2], 1.15, 2.6)
-    O = [(_unit(f"b-{name}-0", hot), 1.0), (_unit(f"b-{name}-1", body), 2.5), (_unit(f"b-{name}-2", wide), 8.0)]
-    E = [(_unit(f"b-{name}-3", body, kind="ball"), 3.0, 0), (_unit(f"b-{name}-4", wide, kind="ball"), 7.5, 0), (_unit(f"b-{name}-5", body, kind="ball"), 4.2, 1), (_unit(f"b-{name}-6", wide, kind="ball"), 11.0, 1), (_unit(f"b-{name}-7", hot, kind="ball"), 1.7, 1)]
+    lit = mats.glow("b-lit-" + name, col[1], 6.0)
+    body, _ = aura("b-body-" + name, col[1], 4.2, 1.5)
+    wide, _ = aura("b-wide-" + name, col[2], 1.0, 5.5)
+    halo, _ = aura("b-halo-" + name, col[1], 2.4, 5.0)
+    O = [(_unit(f"b-{name}-0", hot), 0.62), (_unit(f"b-{name}-1", body), 2.1), (_unit(f"b-{name}-2", wide), 9.0)]
+    H = [(_helix(f"b-{name}-h{i}", lit, turns=t, wire=w, phase=ph), k, v) for i, (t, w, ph, k, v) in enumerate(((4, 0.13, 0.0, 1.45, 1.15), (6, 0.09, 2.1, 1.85, -0.8)))] if wind else []
+    E = [(_unit(f"b-{name}-3", body, kind="ball"), 2.4, 0), (_unit(f"b-{name}-4", halo, kind="ball"), 7.0, 0), (_unit(f"b-{name}-5", body, kind="ball"), 3.4, 1), (_unit(f"b-{name}-6", halo, kind="ball"), 9.5, 1), (_unit(f"b-{name}-7", hot, kind="ball"), 1.35, 1)]
+    G = [_unit(f"b-{name}-s{i}", hot, kind="ball") for i in range(3)] if wind else []
     Ls = [W.light("POINT", (0, 0, 0), (0, 0, -1), col[1], 0.0, 0.10, f"b-{name}-L{i}", False) for i in (0, 1)] if lights else []
     for f in range(a - 1, z + fade + 2):
         p, q = (Vector(v) for v in path(min(max(f, a), z)))
@@ -204,10 +232,21 @@ def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10
             o.location, o.rotation_quaternion, o.scale = p + d * s, rot, (rr, rr, ln * (t - s)) if on else (0, 0, 0)
             for pth in ("location", "rotation_quaternion", "scale"):
                 o.keyframe_insert(pth, frame=f)
+        for o, k, v in H:
+            rr = r * k * (1 + 1.4 * wob * math.sin(f * 1.7 + k)) * (1 - 0.7 * gone)
+            o.location, o.rotation_quaternion, o.scale = p + d * s, rot @ Quaternion((0, 0, 1), -f * v), (rr, rr, ln * (t - s)) if on else (0, 0, 0)
+            for pth in ("location", "rotation_quaternion", "scale"):
+                o.keyframe_insert(pth, frame=f)
+        for i, o in enumerate(G):
+            u = ((f * 0.29 / max(0.5, ln) + i / 3) % 1.0)
+            o.location, o.rotation_quaternion = p + d * u, rot
+            o.scale = (r * 1.15, r * 1.15, r * 3.4) if on and 0.06 < u < 0.92 and s < u < t else (0, 0, 0)
+            for pth in ("location", "rotation_quaternion", "scale"):
+                o.keyframe_insert(pth, frame=f)
         for i, (o, k, end) in enumerate(E):
             live = on and (gone == 0 if end == 0 else go >= 1.0)
-            rr = r * k * (1 + 1.3 * wob * math.sin(f * 1.9 + i * 1.7)) if live else 0.0
-            o.location, o.scale = (q - d.normalized() * r if end else p), (rr,) * 3
+            rr = r * k * (1 + 1.6 * wob * math.sin(f * 1.9 + i * 1.7)) if live else 0.0
+            o.location, o.scale = (q - d.normalized() * r * 0.6 if end else p), (rr,) * 3
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
         for i, l in enumerate(Ls):
@@ -222,7 +261,7 @@ def spark_ball(name, at_, a, z, r, col, watts, hot=True):
     pos = at_ if callable(at_) else lambda f: at_
     size = r if callable(r) else lambda f: r
     O = [(_unit(f"b-{name}-0", mats.glow("b-hot-" + name, col[0], 14.0), kind="ball"), 0.30)] if hot else []
-    O += [(_unit(f"b-{name}-1", aura("b-body-" + name, col[1], 3.2, 1.4)[0], kind="ball"), 0.8), (_unit(f"b-{name}-2", aura("b-wide-" + name, col[2], 0.9, 2.4)[0], kind="ball"), 2.4)]
+    O += [(_unit(f"b-{name}-1", aura("b-body-" + name, col[1], 3.2, 1.4)[0], kind="ball"), 0.8), (_unit(f"b-{name}-2", aura("b-wide-" + name, col[2], 1.5, 5.0)[0], kind="ball"), 2.4)]
     l = W.light("POINT", (0, 0, 0), (0, 0, -1), col[1], 0.0, 0.08, f"b-{name}-L", False)
     for f in range(a - 1, z + 2):
         on = a <= f <= z
@@ -949,7 +988,7 @@ def hazard(name):
 
 def hot_plate(name, base, col, pts, at_=(0, 0, 0), size=0.35):
     """Steel that begins to glow round one place (object coordinates) when something burns it. pts: [(frame, strength)]."""
-    m = dress.worn(name, base, "#A8B4C8", 0.42, 0.75, scuff=0.6, dirt="#1A1A24")
+    m = dress.worn(name, base, "#A8B4C8", 0.42, 0.75, scuff=0.25, dirt="#3A4258")
     Nn, L, node, F, ramp, mix = dress._n(m)
     p = Nn["Principled BSDF"]
     v = node("ShaderNodeVectorMath", ((0, node("ShaderNodeTexCoord").outputs["Object"]), (1, tuple(at_))), operation="DISTANCE").outputs["Value"]
@@ -1034,7 +1073,7 @@ def lair():
             bx(q["iron"], (-sx * TW / 2, j, -0.09), (TW - 0.06, 0.10, 0.08))
         o = group(f"plate{sx}", q.flush(f"pl{sx}", dict(M, plate=dress.worn(f"l-plate{sx}", "#6A7288", "#B4C0D4", 0.42, 0.7, scuff=0.7, dirt="#20212E"))).values(), (TX + sx * TW, TY, 0.0))
         a_ = [(0, 0.0), (b.plates, 0.0)] + [(b.plates + i, 1.52 * min(1.0, (i / 7) ** 2) + (0.16 * math.exp(-0.25 * (i - 7)) * math.sin((i - 7) * 0.9) if i > 7 else 0)) for i in range(1, 30)]
-        keys(o, "rotation_euler", [(f, sx * v) for f, v in a_ + [(N, 1.52)]], index=1)
+        keys(o, "rotation_euler", [(f, -sx * v) for f, v in a_ + [(N, 1.52)]], index=1)
     pit = W.light("AREA", (TX, TY, -3.2), (TX, TY, 2.0), "#FF8A34", 0.0, 1.3, "pit", False)
     keys(pit.data, "energy", [(b.plates - 1, 0.0), (b.plates + 5, 300.0), (N, 300.0)])
     # ---- the walls: brick, piers, tall windows with an arch, the moon and the snow behind them
@@ -1114,8 +1153,11 @@ def lair():
     bx(g["steel"], (hx, hy - 0.20, 2.12), (2 * ow + 1.55, 0.46, 0.07))
     bx(g["dark"], (hx, hy + 0.98, 1.0), (2 * ow + 0.1, 0.06, 2.0))
     bx(g["steel"], (hx, hy - 0.55, 0.03), (2 * ow + 1.5, 0.95, 0.06))
-    for i in range(30):
-        ball(g["ember" if i % 3 else "dark"], (hx + rng.uniform(-0.6, 0.6), hy + rng.uniform(0.35, 0.8), 0.06 + rng.uniform(0, 0.08)), rng.uniform(0.04, 0.10), sub=1)
+    M.update(coal1=mats.glow("l-coal1", "#D42800", 0.55), coal2=mats.glow("l-coal2", "#FF5A08", 1.0))
+    for k in ("coal1", "coal2"):  # (they give light, they do not take it: lit by the fire they were pink balls)
+        next(n for n in M[k].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = kit.hexc("#160402")
+    for i in range(44):
+        lumps(g[("coal1", "dark", "coal2", "dark", "coal1")[i % 5]], [(hx + rng.uniform(-0.6, 0.6), hy + rng.uniform(0.32, 0.8), 0.06 + rng.uniform(0, 0.09), rng.uniform(0.045, 0.095))], seed=i)
     for i in range(7):
         tube(g["iron"], (hx - 0.6 + 0.2 * i, hy + 0.30, 0.10), (hx - 0.6 + 0.2 * i, hy + 0.80, 0.10), 0.018, 6)
     for i, (x, z) in enumerate(((-0.95, 2.30), (0.10, 2.27), (0.82, 2.28))):  # on the mantel: a clock, a jar, a helmet stand
@@ -1237,17 +1279,19 @@ def lair():
     kit.tryset(gl, "surface_render_method", "BLENDED")
     Nn, L, node, F, ramp, mix = dress._n(gl)
     pb = Nn["Principled BSDF"]
-    pb.inputs["Base Color"].default_value, pb.inputs["Roughness"].default_value = kit.hexc("#CFE6FF"), 0.06
+    pb.inputs["Roughness"].default_value = 0.06
     pb.inputs["Emission Color"].default_value = kit.hexc("#BFE0FF")
     q = node("ShaderNodeSeparateXYZ", ((0, node("ShaderNodeTexCoord").outputs["Object"]),))
     nz = node("ShaderNodeTexNoise", (("Vector", node("ShaderNodeTexCoord").outputs["Object"]), ("Scale", 2.2), ("Detail", 4.0))).outputs["Fac"]
     fog = node("ShaderNodeValue").outputs[0]  # (his breath: from the fight on nobody can see in)
-    keys(fog, "default_value", [(C["get"] - 6, 0.0), (C["get"] + 22, 0.35), (C["laser"], 0.92), (N, 0.92)])
+    keys(fog, "default_value", [(C["get"] - 6, 0.0), (C["get"] + 22, 0.35), (C["laser"], 0.86), (N, 0.86)])
+    L.new(mix(fog, kit.hexc("#CFE6FF"), kit.hexc("#4A5C94")), pb.inputs["Base Color"])
     edge = F("POWER", node("ShaderNodeLayerWeight").outputs["Facing"], 3.0)
     L.new(F("MINIMUM", 1.0, F("ADD", F("ADD", 0.04, F("MULTIPLY", edge, 0.55)), F("MULTIPLY", fog, ramp(nz, 0.25, 0.6, 0.75, 1.0)))), pb.inputs["Alpha"])
-    L.new(F("ADD", F("MULTIPLY", edge, 0.35), F("MULTIPLY", fog, 0.10)), pb.inputs["Emission Strength"])
+    L.new(F("ADD", F("MULTIPLY", edge, 0.35), F("MULTIPLY", fog, 0.02)), pb.inputs["Emission Strength"])
     W.obj("b-tube-glass", bm, gl, smooth=True).visible_shadow = False
-    S.lamp_light((ux, uy - 0.1, 2.35), "#FFE2B8", 32, "tube-lamp", 0.25, False)
+    tl = S.lamp_light((ux, uy - 0.1, 2.35), "#FFE2B8", 32, "tube-lamp", 0.25, False)
+    keys(tl.data, "energy", [(C["get"], 32.0), (C["laser"], 5.0), (N, 5.0)])
     # ---- the doors: steel, ribbed. They hold, they bulge, they fly
     dx, dy = DOOR
     for sx in (-1, 1):
@@ -1277,10 +1321,32 @@ def lair():
         bx(g["steel"], (dx + sx * 1.40, dy + 0.05, 1.6), (0.20, 0.5, 3.3))
     bx(g["steel"], (dx, dy + 0.05, 3.20), (3.0, 0.5, 0.24))
     bx(g["sky"], (dx, 16, 4), (26, 0.1, 14))
+    M.update(far1=P("l-far1", "#26327A", 0.9, noise=0.3), far2=P("l-far2", "#1C2562", 0.9, noise=0.3), farw=mats.glow("l-farw", "#FFC66E", 1.5))
+    for i, (x, w_, h_, roof_) in enumerate(((-3.6, 2.6, 2.7, 1), (-1.5, 1.7, 3.6, 0), (0.35, 2.1, 2.3, 1), (2.2, 1.9, 3.1, 0), (4.4, 2.8, 2.5, 1))):
+        k_ = "far1" if i % 2 else "far2"
+        bx(g[k_], (dx + x, 14.6 - 0.4 * (i % 2), h_ / 2), (w_, 1.2, h_))
+        if roof_:  # (a saw-tooth roof)
+            for j in range(3):
+                bx(g[k_], (dx + x + (j - 1) * w_ / 3, 14.6 - 0.4 * (i % 2), h_), (w_ / 3 * 0.98, 1.2, w_ / 3 * 0.8), (0, math.radians(45), 0))
+        else:
+            cy(g[k_], (dx + x + 0.4, 14.7, h_ + 1.2), 0.17, 2.6, 16, 0.13)
+        pillow(g["snow"], (dx + x, 14.6 - 0.4 * (i % 2) - 0.1, h_ + (0.22 if roof_ else 0.0)), (w_ + 0.1, 1.2, 0.16), i, None, (10, 4), edge=0.15)
+        for j in range(int(w_ / 0.42)):
+            for l_ in range(int(h_ / 0.8)):
+                if rng.random() < 0.55:
+                    bx(g["farw"], (dx + x - w_ / 2 + 0.3 + 0.42 * j, 13.98 - 0.4 * (i % 2), 0.7 + 0.72 * l_), (0.2, 0.02, 0.3))
+    for i in range(9):  # a fence, bent in the middle where they came through
+        x = dx - 3.4 + 0.85 * i
+        if abs(x - dx) > 0.9:
+            bx(g["iron"], (x, 11.6, 0.75), (0.06, 0.06, 1.5))
+            for z in (0.45, 0.95, 1.4):
+                bx(g["iron"], (x + 0.42, 11.6, z), (0.85, 0.025, 0.025))
+            pillow(g["snow"], (x, 11.6, 1.5), (0.13, 0.13, 0.08), i, None, (5, 5), edge=0.05)
     sheet("yard", np.arange(dx - 7, dx + 7.1, 0.35), np.arange(6.7, 16.1, 0.35), lambda x, y: 0.10 * noise.noise(Vector((x * 0.5, y * 0.5, 2))) - 0.05, M["snow"])
     hl = W.light("SPOT", (dx + 0.2, 13.5, 2.4), (dx - 0.4, 2.0, 0.9), "#DCE8FF", 0.0, 0.5, "headlight", True)
     hl.data.spot_size, hl.data.spot_blend = math.radians(46), 0.5
-    keys(hl.data, "energy", [(b.door - 1, 0.0), (b.door + 1, 5200.0), (N, 5200.0)])
+    keys(hl.data, "energy", [(b.door - 1, 0.0), (b.door + 1, 1500.0), (N, 1500.0)])
+    hl.data.specular_factor = 0.0  # (a white pool on the wet floor otherwise)
     # lamps that hang: iron shades, a warm bulb
     for i, (x, y, z) in enumerate(((-1.45, 1.9, 3.35), (2.95, 1.6, 3.5), (-3.9, 3.9, 3.2), (4.6, 3.6, 3.6))):
         tube(g["iron"], (x, y, z + 0.2), (x, y, 5.6), 0.016, 8)
@@ -1306,8 +1372,7 @@ def lair():
         tube(k["steel"], (0, 0, 1.15), (0.44 * math.cos(a), 0.44 * math.sin(a), 0.02), 0.022, 10)
     cam_ = group("tvcam", k.flush("tc", M, bevel=dict(shell=0.02, lens=0.0, red_on=0.0, dial=0.0)).values(), (0.05, -1.05, 0.0))
     for q in cam_.children_recursive:
-        step_(q, "hide_render", [(-5, True), (C["howout"], False), (b.wave - 6, True)])
-    effects()
+        step_(q, "hide_render", [(-5, True), (C["howout"], False), (C["how"] + 1, True)])
     # ---- the light: the moon from behind for the edges, the lamps, the fire
     W.light("AREA", (0.4, 5.6, 4.4), (0, 0, 1.0), "#7E9CFF", 420, 2.2, "back", False).data.specular_factor = 0.3
     W.light("AREA", (-4.0, -3.6, 3.2), (-0.4, 0, 1.2), "#FFC08A", 120, 3.0, "key", False).data.specular_factor = 0.2
@@ -1322,8 +1387,160 @@ def lair():
                 keys=(("#FFC890", 24, -1), ("#7084FF", 14, 1.3, 0.4)), mote="#FFD9A8", flakes=0.0)
 
 
-def effects():
-    """The lights of the fight (filled in by dshots' places)."""
+# ------------------------------------------------------------------ the lights and lines of one shot: cut.py calls fx(s) when its cards stand there, and what it makes goes with the shot
+HOOK = Vector((0.42, 0.10, 3.55))
+MEET = Vector((0.20, 1.44, 1.45))
+MARKS = {}
+
+
+def mark(s, who, name):
+    """A drawn place of a card (scripts/doom_marks.mjs) in the set: f -> Vector, a finger's width in front of the card."""
+    import dshots as D
+    if not MARKS:
+        MARKS.update(json.load(open(os.path.join(D.DATA, "spidermandoom.marks.json"))))
+    c = next(k for k in s["cards"] if k["part"] == who)
+    x, y, z, fa = D.card_pose(s, c)
+    M = MARKS[name]
+
+    def at_(f):
+        X, Y = M["pts"][min(max(int(round(f)) - M["a"], 0), len(M["pts"]) - 1)]
+        m = (*c["mv"](f), 0)[:3]
+        return Vector((x + m[0] - math.sin(fa) * X * D.U + math.cos(fa) * 0.04, y + m[1] + math.cos(fa) * X * D.U + math.sin(fa) * 0.04, z + m[2] + 0.02 + Y * D.U))
+    return at_
+
+
+FAN = (15.0, 7.0, 0.0, -7.0, 25.0)  # how far apart five beams from five fingers go (degrees); the thumb's is the highest
+PASS = (0.40, 0.72, 1.02, 1.98, 2.24)  # ... and how high they are where he leaps through them
+
+
+def aim_(s, e):
+    """An end of a beam: a mark ("who", "name"), "HOOK", a place, a function of the frame, or dict(aim=...)."""
+    if callable(e):
+        return e
+    if e == "HOOK":
+        return lambda f: HOOK
+    if isinstance(e, dict):
+        k, i = e["aim"], e.get("i", 0)
+        if k == "g2":  # as the finger points, swept down over the man who bends away under them
+            t, sh = mark(s, "doom", f"g2t{i}"), mark(s, "doom", "g2s")
+            tip = mark(s, "doom", "g2t1")
+
+            def far(f):
+                p, a = t(f), tip(f) - sh(f)
+                w = math.atan2(a.z, a.x) + math.radians(FAN[i])
+                return Vector((3.7, p.y + 0.24, max(0.02, p.z + (3.7 - p.x) * math.tan(w))))
+            return far
+        if k == "g3a":
+            return lambda f: Vector((-1.10, 0.48, 1.45 + 0.03 * (i - 2)))
+        if k == "g3b":
+            p = Vector((-1.10, 0.48, 1.45 + 0.03 * (i - 2)))
+            g = (PASS[i] - p.z) / (0.62 - p.x)
+            far = min(3.3, p.x - (p.z - 0.02) / g) if g < 0 else 3.3
+            return lambda f: Vector((far, 0.56, p.z + g * (far - p.x) + (0.02 * math.sin(f * 1.7 + i) if far == 3.3 else 0.0)))
+        if k == "plate":
+            m = mark(s, "spidey", "n3s")
+            return lambda f: m(f) + PLATE_N * 0.075 + PLATE_D + Vector((0, 0, 0.12))
+        if k == "meet":
+            return lambda f: MEET + Vector((0.05 * math.sin(f * 1.1), 0, 0.02 * math.sin(f * 1.7)))
+        if k == "sky":  # a place in the PICTURE: (frame, how far from its left, from its top, how many metres away)
+            import dshots as D
+
+            def out(f):
+                (u, v, d), ks = e["keys"][-1][1:], e["keys"]
+                for (a, *p), (q, *w) in zip(ks, ks[1:]):
+                    if f <= q:
+                        t = max(0.0, (f - a) / (q - a))
+                        u, v = (m + (n - m) * t for m, n in zip(p[:2], w[:2]))
+                        d = 1 / (1 / p[2] + (1 / w[2] - 1 / p[2]) * t)  # (it comes at one speed on the screen)
+                        break
+                P, l, lens, roll = D.cam_at(s, f)
+                r, up, fw = (Vector(n) for n in D.basis(P, l, roll))
+                h = 12.0 / lens  # half the picture's height, one metre away
+                return Vector(P) + (fw + r * ((u - 0.5) * 2 * h * 9 / 16) + up * ((0.5 - v) * 2 * h)) * d
+            return out
+        raise KeyError(k)
+    if isinstance(e[0], str):
+        return mark(s, *e)
+    return lambda f: Vector(e)
+
+
+PLATE_N = Vector((-math.cos(math.radians(38)), -math.sin(math.radians(38)), 0.0))  # which way the sheet of steel looks
+PLATE_D = Vector((-0.05, -0.05, -0.36))  # (he holds it near its top edge and looks over it)
+
+
+def line(name, frm, to, a, z, r=0.007, col="#F2F6FF", k=1.5, grow=3, drop=0):
+    """A web: it shoots out of the hand, and it is taut."""
+    o = _unit("b-web-" + name, mats.glow("b-web-" + name, col, k), seg=8)
+    for f in range(a - 1, z + 2):
+        p, q = frm(f), to(f)
+        d = q - p
+        t = min(1.0, max(0.0, (f - a + 1) / grow))
+        o.location, o.rotation_quaternion = p, d.to_track_quat("Z", "Y")
+        o.scale = (r, r, d.length * t) if a <= f <= z - drop else (0, 0, 0)
+        for pth in ("location", "rotation_quaternion", "scale"):
+            o.keyframe_insert(pth, frame=f)
+
+
+def flames(name, feet, a, z, r=0.026, ln=0.42, watts=7):
+    """What he flies on: a hot tongue of green under each boot, always moving, and its light on what is below him."""
+    hot, body = mats.glow("b-jh-" + name, DOOM[0], 9.0), aura("b-jb-" + name, DOOM[1], 3.0, 1.5)[0]
+    wide = aura("b-jw-" + name, DOOM[2], 1.1, 5.0)[0]
+    O = [(_unit(f"b-{name}-{i}{j}", m, kind="drop" if j < 2 else "ball"), i, w, h) for i in range(len(feet)) for j, (m, w, h) in enumerate(((hot, 0.42, 0.34), (body, 1.15, 0.80), (wide, 3.6, 1.3)))]
+    l = W.light("POINT", (0, 0, 0), (0, 0, -1), DOOM[1], 0.0, 0.12, f"b-{name}-L", False)
+    for f in range(a - 1, z + 2):
+        P = [q(f) for q in feet]
+        on = a - 1 <= f <= z
+        for o, i, w, h in O:
+            fl = 1 + 0.16 * math.sin(f * 2.9 + i * 2) + 0.10 * math.sin(f * 5.3 + i)
+            hh = ln * h * fl / 2
+            o.location, o.scale = P[i] + Vector((0.012 * math.sin(f * 1.9 + i), 0.0, -hh * 0.92)), (r * w * (2 - fl), r * w * (2 - fl), hh) if on else (0, 0, 0)
+            o.keyframe_insert("location", frame=f)
+            o.keyframe_insert("scale", frame=f)
+        l.location, l.data.energy = sum(P, Vector()) / len(P) + Vector((0, -0.12, -0.35)), watts * (1 + 0.18 * math.sin(f * 2.3)) if on else 0.0
+        l.keyframe_insert("location", frame=f)
+        l.data.keyframe_insert("energy", frame=f)
+
+
+def fx(s):
+    for e in s.get("fx", ()):
+        k, a, z, name = e["kind"], e["a"], e["z"], e.get("name", s["n"])
+        if k == "beam":
+            p, q = aim_(s, e["frm"]), aim_(s, e["to"])
+            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights") if n in e})
+        elif k == "ball":
+            spark_ball(name, aim_(s, e["at"]), a, z, e["r"], e.get("col", DOOM), e["watts"])
+        elif k == "web":
+            line(name, aim_(s, e["frm"]), aim_(s, e["to"]), a, z, **{n: e[n] for n in ("r", "grow", "drop") if n in e})
+        elif k == "jets":
+            flames(s["n"] + "-j", [mark(s, e["who"], s["n"] + g) for g in ("legR", "legL")], a, z, e["r"], e["ln"])
+        elif k == "trail":  # far away: a green line on the sky behind him
+            c = next(q for q in s["cards"] if q["part"] == e["who"])
+            at_ = lambda f, c=c: Vector(c["at"][:2] + (c["z"],)) + Vector(c["mv"](f)) + Vector((0, 0.2, 0.7))
+            beam(name + "-t", lambda f: (at_(f), at_(f - 9)), a, z, r=0.07, watts=0, grow=1, lights=False, wob=0.2)
+        elif k in ("flood", "glow"):  # a light from somewhere the picture does not show
+            l = W.light("AREA", e["at"], (s["look"][0], s["look"][1], s["look"][2]), DOOM[1], 1.0, 0.7, f"b-{name}", False)
+            n = z - a
+            for f, v in ((a - 1, 420), (a + 2, 420), (a + 7, 190), (z + 1, 90)) if k == "flood" else ((a - 1, 0), (a, 0), (a + n - 2, 420), (z + 1, 700)):
+                l.data.energy = v
+                l.data.keyframe_insert("energy", frame=f)
+        elif k == "plate":
+            m = mark(s, e["who"], e["mark"])
+            bm = bmesh.new()
+            bx(bm, (0, 0, 0), (0.80, 0.045, 1.05))
+            for u in range(7):
+                for w_ in (-1, 1):
+                    ball(bm, (w_ * 0.36, -0.026, -0.46 + u * 0.153), 0.017)
+            for u in (-0.21, 0.0, 0.21):
+                for w_ in (-1, 1):
+                    ball(bm, (u, -0.026, w_ * 0.48), 0.017)
+            o = W.obj("b-plate", bm, hot_plate("b-hot-steel", "#5E6880", DOOM[1], [(a, 0.0), (b.beam + 1, 0.0), (b.beam + 5, 3.0), (z, 11.0)], (0, -0.03, 0.10), 0.36), smooth=False)
+            for f in range(a - 1, z + 2):
+                j = 0.006 * math.sin(f * 2.9) if f > b.beam else 0.0
+                o.location, o.rotation_euler = m(f) + PLATE_D + Vector((0, 0, 0.02 + j)), (0, math.radians(3.0 + 40 * j), math.atan2(PLATE_N.y, PLATE_N.x) + math.pi / 2)
+                o.keyframe_insert("location", frame=f)
+                o.keyframe_insert("rotation_euler", frame=f)
+        elif k != "cut":
+            raise KeyError(k)
 
 
 # ------------------------------------------------------------------ over the roofs
@@ -1436,7 +1653,7 @@ def roofs():
     W.light("SUN", Vector(MOON), (0, 0, 0), "#A9BEFF", 2.6, 0.03, "back", True)
     W.light("AREA", (-3.8, -4.4, 4.4), (0, 0, 1.8), "#FFC08A", 210, 3.2, "key", False).data.specular_factor = 0.2
     W.light("AREA", (4.4, -4.2, 3.0), (0, 0, 1.8), "#6F88FF", 170, 3.6, "fill", False).data.specular_factor = 0.2
-    dress.photo_sky(HDR, *t["sky"], turn=30, k=t["sky_k"], light=t["light"], sun=Vector(t["sun"]).normalized(), glow=t["glow"], glow_k=t["glow_k"], lift=1.6)
+    dress.photo_sky(HDR, *t["sky"], turn=30, k=t["sky_k"], light=t["light"], sun=Vector(MOON).normalized(), glow=t["glow"], glow_k=t["glow_k"], lift=1.6)
     return dict(cam=((-0.6, -4.2, 3.4), (0.0, 0.4, 2.3), 20), stand=(0, 0, 0), focus=(0, 0, 2.4), rim=dict(light="back", k=0.8, width=0.006), own="#3E4A96", fstop=4.0,
                 keys=(("#FFC896", 22, -1), ("#7A92FF", 16, 1.3, 0.4)), mote="#FFFFFF", flakes=0.8)
 
