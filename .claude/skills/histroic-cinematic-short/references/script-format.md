@@ -94,6 +94,18 @@ humane we split the script into 2 or 3 seconds scene each for engagement and pri
 - About 100 words. `script/spidermansuperman.json` is the pattern, with `spidermansuperman-elevenlabs.txt`.
 - When the recording comes: measure how far it goes up and down before anything is timed to it, and tell the owner the number (12 is what the big channels have, under 10 is flat).
 
+## Plain sentences, never a punchline on every line (the owner, December 30, 2026)
+
+"It's sounds slop the script" (the first script of "Which Spider-Man Could Beat Doctor Doom?"). Each of its lines ended on a clever comparison ("like a stolen bike", "only has one volume", "for a living"). That is what slop is in a script: not wrong facts, but every line trying to be quotable.
+
+- **Most lines are plain**: who does what, and what happens then. Read `script/spidervsdoom.json` beside `script/spidervsdoom.v1.json`.
+- **One comparison in a whole script at most.** Count the lines that end on a joke or a "like a ..." before it is shown: more than two, rewrite.
+- **The joke is in what they do**, said straight (Doom gets the suit off him by yelling his own name), and it is a picture.
+- **In a versus film a feat comes up because of the fight** ("so Spidey goes cosmic. Last time, one punch put the Hulk in orbit"), joined by "but" and "so"; never a row of facts.
+- **The second line says what the film is about** in the plainest words ("it depends which Spider-Man").
+- **Whole sentences**, no half sentences for effect.
+- What the big versus Shorts sound like (read December 30): one person arguing out loud, or two voices trading feats. None of them is witty line by line.
+
 ## What to send the owner
 
 1. The script in one copyable block.

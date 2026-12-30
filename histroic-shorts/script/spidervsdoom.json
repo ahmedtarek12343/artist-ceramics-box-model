@@ -1,29 +1,101 @@
 {
-  "title": "Which Spider-Man Could Beat Doctor Doom?",
-  "tempo": 1.0,
-  "maxPause": 0.08,
-  "quietDb": -33,
-  "characterVoiceFx": false,
-  "why": "The owner, December 30, 2026, on the film about the wrong Spider-Man: 'this ain't build like our superman v Sentry [which] made the argument about them actually fighting and saying how it could go and display each other's feats ... show if spiderman has black suit or any variant of stronger spiderman'. So: names, four seconds of fight, everything stops, one feat for each side in turn (each Spider-Man stronger than the one before, each time Doom has an answer), back into the fight, and nobody says who.",
-  "source": "Firelord: Amazing Spider-Man 269, 270 (1985; nickperon.com, spiderfan.org). Silver Surfer: Fantastic Four 57 (1966; nickperon.com, mycomicscollection.com; the board is in the title of Marvel's own article). The suit swings about with sleeping Peter in it, and loud sound gets it off: Amazing Spider-Man 258 (1984; nickperon.com). One punch, the Hulk in orbit: Amazing Spider-Man 328 (1990; comicbook.com, Essential Exploits, marvel.com). Galactus: Secret Wars 10 (1985; comicsarcheology.com, spiderfan.org, Wikipedia). Doom goes for Cosmic Spider-Man's power and the machine blows up: Spectacular Spider-Man 160, Web of Spider-Man 61 (1990; nickperon.com, comicsarcheology.com)",
-  "lines": [
-    { "speaker": "narrator", "id": "hook", "text": "Spider-Man versus Doctor Doom, and Spidey's gonna need a better suit!",
-      "scene": "Frame 0: Spider-Man's fist lands on Doom's force field, both faces big, the field lights up green round the knuckles. It throws him back; he catches two webs, comes again with both feet and the field breaks like glass; Doom has him by the chest and fires. On 'suit' he lies in the snow and looks at the smoking hole in his suit. Then everything stops, the snow too." },
-    { "speaker": "narrator", "id": "firelord", "text": "Sure, regular Spidey beat up a guy who worked for Galactus,",
-      "scene": "Into his lens: a street by day, a man of fire over him; three punches and the fire goes out like a match. On 'Galactus' the camera tilts up: a huge face in the clouds looks down at his man." },
-    { "speaker": "narrator", "id": "surfer", "text": "but Doom mugged the Silver Surfer and rode his board around like a stolen bike.",
-      "scene": "Into Doom's eye: his machine pulls the light out of the Surfer. Then Doom on the board over the roofs, cape flying, arms out, a wobble, straight at the camera and over it." },
-    { "speaker": "narrator", "id": "black", "text": "So give Spidey the black suit. Knock him out, and the suit keeps swinging.",
-      "scene": "The street again. Black runs up over the red and the white eyes open. Doom's blast puts him out, his head hangs, and the suit stands him up by itself and hits Doom with a sleeping man's arms." },
-    { "speaker": "narrator", "id": "loud", "text": "But it hates loud noise, and Doom only has one volume: \"I AM DOOM!\"",
-      "scene": "The suit flinches. Doom breathes in, right into the camera, and shouts: rings through the snow, windows go, the suit is blown off him like wet paint." },
-    { "speaker": "narrator", "id": "cosmic", "text": "So Spidey goes, \"Fine.\" Cosmic Spider-Man. One punch, and the Hulk was in space.",
-      "scene": "Deadpan, hands on his hips. Stars run over him from the chest, his feet leave the ground. One uppercut, and the Hulk floats past the Earth and does not get it." },
-    { "speaker": "narrator", "id": "living", "text": "But Doom steals cosmic powers for a living. He even robbed Galactus.",
-      "scene": "Space: Galactus's face fills the sky, purple light pours out of him into one small man with a cape and both hands up." },
-    { "speaker": "narrator", "id": "face", "text": "Then he tried robbing this Spider-Man, and it blew up in his face.",
-      "scene": "Doom's machine again, this time full of stars. He pulls the lever, very pleased. Bang. He stands there black with soot, the cape smokes." },
-    { "speaker": "narrator", "id": "end", "text": "So who wins? It's not even close.",
-      "scene": "The street. Cosmic Spider-Man and Doom full of stolen light run at each other; the fists meet, and the light of it is the light on the force field in frame 0." }
-  ]
+ "title": "Which Spider-Man Could Beat Doctor Doom?",
+ "tempo": 1.0,
+ "maxPause": 0.08,
+ "quietDb": -33,
+ "characterVoiceFx": false,
+ "why": "The owner, December 30, 2026, on the film about the wrong Spider-Man: 'this ain't build like our superman v Sentry [which] made the argument about them actually fighting and saying how it could go and display each other's feats ... show if spiderman has black suit or any variant of stronger spiderman'. So: names, four seconds of fight, everything stops, one feat for each side in turn (each Spider-Man stronger than the one before, each time Doom has an answer), back into the fight, and nobody says who. Version 3, the same day: 'It's sounds slop the script also try making it without VO first'. Version 1 (spidervsdoom.v1.json) had a punchline on the end of every line and half sentences; version 2 (spidervsdoom.v2.json) was the first try at telling it as one fight. Now: plain sentences like our Superman vs the Sentry, one fight told as it happens, a feat comes up because of what is happening in it, every beat joined by but or so, and the first line says what the film is about: it depends which Spider-Man.",
+ "source": "Firelord: Amazing Spider-Man 269, 270 (1985; nickperon.com, spiderfan.org). Silver Surfer: Fantastic Four 57 (1966; nickperon.com, mycomicscollection.com; the board is in the title of Marvel's own article). The suit swings about with sleeping Peter in it, and loud sound gets it off: Amazing Spider-Man 258 (1984; nickperon.com). One punch, the Hulk in orbit: Amazing Spider-Man 328 (1990; comicbook.com, Essential Exploits, marvel.com). Galactus: Secret Wars 10 (1985; comicsarcheology.com, spiderfan.org, Wikipedia). Doom goes for Cosmic Spider-Man's power and the machine blows up: Spectacular Spider-Man 160, Web of Spider-Man 61 (1990; nickperon.com, comicsarcheology.com)",
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "Spider-Man versus Doctor Doom!",
+   "scene": "Frame 0: his fist is on Doom's force field, both faces big. The field throws his arm back, he hits again with the other fist, then with both; Doom looks at his own glove."
+  },
+  {
+   "speaker": "narrator",
+   "id": "unfair",
+   "text": "Sounds unfair, but it depends which Spider-Man.",
+   "scene": "Doom opens one hand and the beam carries him down the street into a parked car. He hangs there with his legs in the air. Then the calm picture: three Spider-Men side by side, the red one, the black one, the one made of stars."
+  },
+  {
+   "speaker": "narrator",
+   "id": "regular",
+   "text": "Regular Spidey beat up a guy who worked for Galactus,",
+   "scene": "Daylight: a man of fire swings a burning staff, Spidey ducks and gives him three, and he goes out like a match. On 'Galactus' an enormous face looks down between the clouds."
+  },
+  {
+   "speaker": "narrator",
+   "id": "field",
+   "text": "but he can't get through Doom's force field.",
+   "scene": "Night again: he hammers on the field with both fists until he leans on it, out of breath. Doom flicks one finger and the field throws him off."
+  },
+  {
+   "speaker": "narrator",
+   "id": "black",
+   "text": "So he puts on the black suit.",
+   "scene": "Black runs up over the red and two white eyes open. One punch and the field breaks like glass."
+  },
+  {
+   "speaker": "narrator",
+   "id": "ko",
+   "text": "Doom knocks him out, and the suit gets up without him.",
+   "scene": "Doom's glove puts him down in the snow. Doom walks off; behind his shoulder the suit stands the sleeping man up like a puppet, and hits."
+  },
+  {
+   "speaker": "narrator",
+   "id": "loud",
+   "text": "But that suit hates loud noise,",
+   "scene": "Doom lands in a parked car and its alarm goes off; the black shakes and pulls away from the noise. Doom's eyes go from the car to the suit."
+  },
+  {
+   "speaker": "narrator",
+   "id": "yell",
+   "text": "so Doom just yells his own name. \"DOOM!\"",
+   "scene": "He spreads his arms and yells; rings run out through the snow and the suit is blown off like a wet shirt. Spidey wakes up in the air in the red one."
+  },
+  {
+   "speaker": "narrator",
+   "id": "cosmic",
+   "text": "So Spidey goes cosmic.",
+   "scene": "He looks at his hands; stars run over him, he goes white and dark blue and his feet leave the ground."
+  },
+  {
+   "speaker": "narrator",
+   "id": "hulk",
+   "text": "Last time, one punch put the Hulk in orbit.",
+   "scene": "The Hulk brings two fists down, he gives him one from below. The Hulk goes up through the clouds; then he hangs beside the Earth, upside down, and does not know what happened."
+  },
+  {
+   "speaker": "narrator",
+   "id": "finally",
+   "text": "But Doom's like, \"Finally.\"",
+   "scene": "Doom's mask with the starlight on it, the eyes flare."
+  },
+  {
+   "speaker": "narrator",
+   "id": "stolen",
+   "text": "He's stolen cosmic power before, from the Silver Surfer and from Galactus.",
+   "scene": "His machine: the Silver Surfer in the glass tube goes dull while the light runs down the cables into Doom's gloves; Doom on the surfboard over the roofs, not steady at all; then space, and everything Galactus has runs down into one small man."
+  },
+  {
+   "speaker": "narrator",
+   "id": "except",
+   "text": "Except he tried it on Spider-Man once,",
+   "scene": "Cosmic Spider-Man stands in the glass tube with his hands on his hips and taps the glass. Doom pulls the lever with both hands."
+  },
+  {
+   "speaker": "narrator",
+   "id": "blew",
+   "text": "and the machine blew up in his face.",
+   "scene": "The stars fill the tube, the needle goes past the red, the glass bursts. The smoke clears: Doom stands there black with soot."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "So who wins? It's not even close.",
+   "scene": "Back in the street: everything he stole burning in Doom, all the stars on Spider-Man. They go, and the fists meet: the light of frame 0."
+  }
+ ]
 }

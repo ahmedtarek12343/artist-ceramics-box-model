@@ -1278,3 +1278,23 @@ What makes them argue is left lying there and never explained: **the stronger yo
 Both men are Marvel, and our one fight between the companies got twice the comments. Count this one against it after two days.
 
 **The hero in three suits** is the same body three times, so each has to be told apart as small as a stamp: red and blue; black with one white spider; white with a sky full of stars. And each has a way to move of his own: quick and low; hung up by the suit like a puppet, asleep; calm, hands on his hips.
+
+## "It's sounds slop the script": a punchline on every line (the owner, December 30, 2026, about 11:00)
+
+The first script of "Which Spider-Man Could Beat Doctor Doom?" had every feat right and was sent back in one line: "It's sounds slop the script also try making it without VO first". What was wrong with it, line by line:
+
+| the first version | what is wrong | the third version |
+|---|---|---|
+| "... and Spidey's gonna need a better SUIT!" | the hook makes a joke before anybody knows what the film is | "Spider-Man versus Doctor Doom! Sounds unfair, but it depends which Spider-Man." |
+| "Doom MUGGED the Silver Surfer and rode his board around like a stolen BIKE" | a comparison stuck on a fact | "He's stolen cosmic power before, from the Silver Surfer and from Galactus." |
+| "Doom only has one volume" | a quip about him in place of what he does | "so Doom just yells his own name. "DOOM!"" |
+| "Doom steals cosmic powers for a LIVING" | the same again, and three in a row | "But Doom's like, "Finally."" |
+
+So: **slop in a script is every line trying to be quotable.** One clever line in a film is a joke; eight are a machine. The repair was not better jokes, it was fewer: plain sentences that say who does what, joined by "but" and "so", with the fun left to what the people do (a man who yells his own name at a suit that hates noise needs no comparison).
+
+The versus Shorts that were read for it the same morning (`ML8StTF_7yk` 80K, `6OGwDdnFj2A` 161K, `0HfU13THjAo` 887K, `4GY6wGx8YZs` 31K): one person arguing out loud, or two voices trading feats; a feat is said because the other man just did something; none of them has a punchline a line. Our own Superman vs the Sentry (50K) is written the same plain way.
+
+The checks, before a script is shown: count the lines that end on a joke or a "like a ...": more than two, rewrite. Read it out as if to a friend. The rule is section 18 of `script/WRITING_GUIDE.md`.
+
+**"Try making it without VO first"**: the film is built whole on a planned timing (`python scripts/plan_vo.py <id> <frames a word>` writes the cues from the words), so the owner sees the pictures and the pacing before he records anything; the same cues re-time everything when the voice comes (`scripts/use_vo.py`). A preview without a voice says so in its first line.
+

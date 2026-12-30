@@ -464,3 +464,25 @@ voice at the start", "how they drift between the stories".)
 - One thing compared with something from the street.
 - The first line is shouted.
 - The narrator is a fan with his own opinion, and the last line is it.
+
+
+---
+
+18. PLAIN SENTENCES: NOT A PUNCHLINE ON EVERY LINE
+
+(The channel owner, December 30, 2026, on the first script of "Which Spider-Man Could Beat Doctor Doom?": "It's sounds
+slop the script". Every one of its lines ended on a clever comparison or a punchline: "rode his board around like a stolen
+bike", "Doom only has one volume", "steals cosmic powers for a living".)
+
+- A script that is clever at the end of every line sounds written, and written sounds like AI. Most lines are plain: who
+  does what, and what happens then. "So he puts on the black suit."
+- One comparison in the whole script at most, and none is fine. Before a script is shown, count the lines that end on a
+  joke or a "like a ...": more than two, rewrite.
+- The jokes are what the people DO, and the words only say it straight: Doom gets a suit off a man by yelling his own
+  name. Nothing is added to make it funny.
+- A feat comes up because of what is happening in the fight at that moment ("so Spidey goes cosmic. Last time, one punch
+  put the Hulk in orbit"), never as a list of facts with a joke stuck on each.
+- The second line says what the film is about, in the plainest words there are ("it depends which Spider-Man").
+- Whole sentences. A half sentence for effect ("One punch. Space.") is the trailer voice of section 2.
+- The test: read it out to somebody. If you would be embarrassed to say a line to a friend's face, it goes.
+- The pattern: `script/spidervsdoom.json` (the third version; the first two are kept beside it as `.v1` and `.v2`).

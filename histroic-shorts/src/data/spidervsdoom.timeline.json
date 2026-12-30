@@ -1,14 +1,14 @@
 {
  "fps": 30,
- "duration": 32.333,
+ "duration": 32.9,
  "planned": true,
  "lines": [
   {
    "id": "hook",
    "speaker": "narrator",
-   "text": "Spider-Man versus Doctor Doom, and Spidey's gonna need a better suit!",
+   "text": "Spider-Man versus Doctor Doom!",
    "start": 0.06,
-   "end": 3.75,
+   "end": 1.664,
    "words": [
     {
      "w": "Spider-Man",
@@ -16,478 +16,536 @@
     },
     {
      "w": "versus",
-     "t": 0.606
+     "t": 0.603
     },
     {
      "w": "Doctor",
-     "t": 0.964
+     "t": 0.958
     },
     {
-     "w": "Doom,",
-     "t": 1.321
-    },
-    {
-     "w": "and",
-     "t": 1.674
-    },
-    {
-     "w": "Spidey's",
-     "t": 1.891
-    },
-    {
-     "w": "gonna",
-     "t": 2.343
-    },
-    {
-     "w": "need",
-     "t": 2.653
-    },
-    {
-     "w": "a",
-     "t": 2.917
-    },
-    {
-     "w": "better",
-     "t": 3.039
-    },
-    {
-     "w": "suit!",
-     "t": 3.397
+     "w": "Doom!",
+     "t": 1.313
     }
    ]
   },
   {
-   "id": "firelord",
+   "id": "unfair",
    "speaker": "narrator",
-   "text": "Sure, regular Spidey beat up a guy who worked for Galactus,",
-   "start": 3.79,
-   "end": 6.945,
+   "text": "Sounds unfair, but it depends which Spider-Man.",
+   "start": 1.704,
+   "end": 4.218,
    "words": [
     {
-     "w": "Sure,",
-     "t": 3.79
+     "w": "Sounds",
+     "t": 1.704
     },
     {
-     "w": "regular",
-     "t": 4.136
+     "w": "unfair,",
+     "t": 2.058
+    },
+    {
+     "w": "but",
+     "t": 2.5
+    },
+    {
+     "w": "it",
+     "t": 2.714
+    },
+    {
+     "w": "depends",
+     "t": 2.882
+    },
+    {
+     "w": "which",
+     "t": 3.282
+    },
+    {
+     "w": "Spider-Man.",
+     "t": 3.589
+    }
+   ]
+  },
+  {
+   "id": "regular",
+   "speaker": "narrator",
+   "text": "Regular Spidey beat up a guy who worked for Galactus,",
+   "start": 4.258,
+   "end": 7.092,
+   "words": [
+    {
+     "w": "Regular",
+     "t": 4.258
     },
     {
      "w": "Spidey",
-     "t": 4.532
+     "t": 4.658
     },
     {
      "w": "beat",
-     "t": 4.883
+     "t": 5.012
     },
     {
      "w": "up",
-     "t": 5.141
+     "t": 5.272
     },
     {
      "w": "a",
-     "t": 5.307
+     "t": 5.44
     },
     {
      "w": "guy",
-     "t": 5.427
+     "t": 5.561
     },
     {
      "w": "who",
-     "t": 5.64
+     "t": 5.775
     },
     {
      "w": "worked",
-     "t": 5.852
+     "t": 5.989
     },
     {
      "w": "for",
-     "t": 6.202
+     "t": 6.343
     },
     {
      "w": "Galactus,",
-     "t": 6.414
+     "t": 6.557
     }
    ]
   },
   {
-   "id": "surfer",
+   "id": "field",
    "speaker": "narrator",
-   "text": "but Doom mugged the Silver Surfer and rode his board around like a stolen bike.",
-   "start": 6.985,
-   "end": 11.21,
+   "text": "but he can't get through Doom's force field.",
+   "start": 7.132,
+   "end": 9.485,
    "words": [
     {
      "w": "but",
-     "t": 6.985
+     "t": 7.132
     },
     {
-     "w": "Doom",
-     "t": 7.201
+     "w": "he",
+     "t": 7.345
     },
     {
-     "w": "mugged",
-     "t": 7.464
+     "w": "can't",
+     "t": 7.512
     },
     {
-     "w": "the",
-     "t": 7.821
+     "w": "get",
+     "t": 7.819
     },
     {
-     "w": "Silver",
-     "t": 8.038
+     "w": "through",
+     "t": 8.032
     },
     {
-     "w": "Surfer",
-     "t": 8.395
+     "w": "Doom's",
+     "t": 8.431
     },
     {
-     "w": "and",
-     "t": 8.752
+     "w": "force",
+     "t": 8.784
     },
     {
-     "w": "rode",
-     "t": 8.968
-    },
-    {
-     "w": "his",
-     "t": 9.231
-    },
-    {
-     "w": "board",
-     "t": 9.447
-    },
-    {
-     "w": "around",
-     "t": 9.757
-    },
-    {
-     "w": "like",
-     "t": 10.115
-    },
-    {
-     "w": "a",
-     "t": 10.378
-    },
-    {
-     "w": "stolen",
-     "t": 10.5
-    },
-    {
-     "w": "bike.",
-     "t": 10.857
+     "w": "field.",
+     "t": 9.09
     }
    ]
   },
   {
    "id": "black",
    "speaker": "narrator",
-   "text": "So give Spidey the black suit. Knock him out, and the suit keeps swinging.",
-   "start": 11.25,
-   "end": 15.207,
+   "text": "So he puts on the black suit.",
+   "start": 9.525,
+   "end": 11.076,
    "words": [
     {
      "w": "So",
-     "t": 11.25
+     "t": 9.525
     },
     {
-     "w": "give",
-     "t": 11.415
+     "w": "he",
+     "t": 9.684
     },
     {
-     "w": "Spidey",
-     "t": 11.672
+     "w": "puts",
+     "t": 9.843
+    },
+    {
+     "w": "on",
+     "t": 10.09
     },
     {
      "w": "the",
-     "t": 12.022
+     "t": 10.249
     },
     {
      "w": "black",
-     "t": 12.233
+     "t": 10.453
     },
     {
      "w": "suit.",
-     "t": 12.536
+     "t": 10.744
+    }
+   ]
+  },
+  {
+   "id": "ko",
+   "speaker": "narrator",
+   "text": "Doom knocks him out, and the suit gets up without him.",
+   "start": 11.116,
+   "end": 14.003,
+   "words": [
+    {
+     "w": "Doom",
+     "t": 11.116
     },
     {
-     "w": "Knock",
-     "t": 12.881
+     "w": "knocks",
+     "t": 11.371
     },
     {
      "w": "him",
-     "t": 13.184
+     "t": 11.717
     },
     {
      "w": "out,",
-     "t": 13.396
+     "t": 11.926
     },
     {
      "w": "and",
-     "t": 13.695
+     "t": 12.222
     },
     {
      "w": "the",
-     "t": 13.906
+     "t": 12.432
     },
     {
      "w": "suit",
-     "t": 14.117
+     "t": 12.641
     },
     {
-     "w": "keeps",
-     "t": 14.375
+     "w": "gets",
+     "t": 12.897
     },
     {
-     "w": "swinging.",
-     "t": 14.678
+     "w": "up",
+     "t": 13.152
+    },
+    {
+     "w": "without",
+     "t": 13.316
+    },
+    {
+     "w": "him.",
+     "t": 13.707
     }
    ]
   },
   {
    "id": "loud",
    "speaker": "narrator",
-   "text": "But it hates loud noise, and Doom only has one volume: \"I AM DOOM!\"",
-   "start": 15.247,
-   "end": 18.83,
+   "text": "But that suit hates loud noise,",
+   "start": 14.043,
+   "end": 15.701,
    "words": [
     {
      "w": "But",
-     "t": 15.247
+     "t": 14.043
     },
     {
-     "w": "it",
-     "t": 15.455
+     "w": "that",
+     "t": 14.252
+    },
+    {
+     "w": "suit",
+     "t": 14.507
     },
     {
      "w": "hates",
-     "t": 15.618
+     "t": 14.761
     },
     {
      "w": "loud",
-     "t": 15.917
+     "t": 15.061
     },
     {
      "w": "noise,",
-     "t": 16.171
-    },
+     "t": 15.315
+    }
+   ]
+  },
+  {
+   "id": "yell",
+   "speaker": "narrator",
+   "text": "so Doom just yells his own name. \"DOOM!\"",
+   "start": 15.741,
+   "end": 17.88,
+   "words": [
     {
-     "w": "and",
-     "t": 16.556
+     "w": "so",
+     "t": 15.741
     },
     {
      "w": "Doom",
-     "t": 16.764
+     "t": 15.903
     },
     {
-     "w": "only",
-     "t": 17.018
+     "w": "just",
+     "t": 16.154
     },
     {
-     "w": "has",
-     "t": 17.271
+     "w": "yells",
+     "t": 16.406
     },
     {
-     "w": "one",
-     "t": 17.48
+     "w": "his",
+     "t": 16.703
     },
     {
-     "w": "volume:",
-     "t": 17.688
+     "w": "own",
+     "t": 16.909
     },
     {
-     "w": "\"I",
-     "t": 18.118
+     "w": "name.",
+     "t": 17.116
     },
     {
-     "w": "AM",
-     "t": 18.282
-    },
-    {
-     "w": "DOOM!\"",
-     "t": 18.445
+     "w": "\"DOOM!\"",
+     "t": 17.453
     }
    ]
   },
   {
    "id": "cosmic",
    "speaker": "narrator",
-   "text": "So Spidey goes, \"Fine.\" Cosmic Spider-Man. One punch, and the Hulk was in space.",
-   "start": 18.87,
-   "end": 23.148,
+   "text": "So Spidey goes cosmic.",
+   "start": 17.92,
+   "end": 19.097,
    "words": [
     {
      "w": "So",
-     "t": 18.87
+     "t": 17.92
     },
     {
      "w": "Spidey",
-     "t": 19.034
+     "t": 18.081
     },
     {
-     "w": "goes,",
-     "t": 19.38
+     "w": "goes",
+     "t": 18.421
     },
     {
-     "w": "\"Fine.\"",
-     "t": 19.722
+     "w": "cosmic.",
+     "t": 18.672
+    }
+   ]
+  },
+  {
+   "id": "hulk",
+   "speaker": "narrator",
+   "text": "Last time, one punch put the Hulk in orbit.",
+   "start": 19.137,
+   "end": 21.436,
+   "words": [
+    {
+     "w": "Last",
+     "t": 19.137
     },
     {
-     "w": "Cosmic",
-     "t": 20.154
+     "w": "time,",
+     "t": 19.388
     },
     {
-     "w": "Spider-Man.",
-     "t": 20.501
+     "w": "one",
+     "t": 19.725
     },
     {
-     "w": "One",
-     "t": 21.116
+     "w": "punch",
+     "t": 19.932
     },
     {
-     "w": "punch,",
-     "t": 21.325
-    },
-    {
-     "w": "and",
-     "t": 21.713
+     "w": "put",
+     "t": 20.228
     },
     {
      "w": "the",
-     "t": 21.922
+     "t": 20.435
     },
     {
      "w": "Hulk",
-     "t": 22.132
-    },
-    {
-     "w": "was",
-     "t": 22.387
+     "t": 20.641
     },
     {
      "w": "in",
-     "t": 22.596
+     "t": 20.893
     },
     {
-     "w": "space.",
-     "t": 22.76
+     "w": "orbit.",
+     "t": 21.054
     }
    ]
   },
   {
-   "id": "living",
+   "id": "finally",
    "speaker": "narrator",
-   "text": "But Doom steals cosmic powers for a living. He even robbed Galactus.",
-   "start": 23.188,
-   "end": 26.824,
+   "text": "But Doom's like, \"Finally.\"",
+   "start": 21.476,
+   "end": 22.92,
    "words": [
     {
      "w": "But",
-     "t": 23.188
+     "t": 21.476
     },
     {
-     "w": "Doom",
-     "t": 23.402
+     "w": "Doom's",
+     "t": 21.682
     },
     {
-     "w": "steals",
-     "t": 23.663
+     "w": "like,",
+     "t": 22.023
     },
     {
-     "w": "cosmic",
-     "t": 24.018
-    },
-    {
-     "w": "powers",
-     "t": 24.372
-    },
-    {
-     "w": "for",
-     "t": 24.726
-    },
-    {
-     "w": "a",
-     "t": 24.941
-    },
-    {
-     "w": "living.",
-     "t": 25.062
-    },
-    {
-     "w": "He",
-     "t": 25.505
-    },
-    {
-     "w": "even",
-     "t": 25.673
-    },
-    {
-     "w": "robbed",
-     "t": 25.934
-    },
-    {
-     "w": "Galactus.",
-     "t": 26.288
+     "w": "\"Finally.\"",
+     "t": 22.359
     }
    ]
   },
   {
-   "id": "face",
+   "id": "stolen",
    "speaker": "narrator",
-   "text": "Then he tried robbing this Spider-Man, and it blew up in his face.",
-   "start": 26.864,
-   "end": 30.393,
+   "text": "He's stolen cosmic power before, from the Silver Surfer and from Galactus.",
+   "start": 22.96,
+   "end": 26.917,
    "words": [
     {
-     "w": "Then",
-     "t": 26.864
+     "w": "He's",
+     "t": 22.96
     },
     {
-     "w": "he",
-     "t": 27.122
+     "w": "stolen",
+     "t": 23.224
     },
     {
-     "w": "tried",
-     "t": 27.288
+     "w": "cosmic",
+     "t": 23.582
     },
     {
-     "w": "robbing",
-     "t": 27.592
+     "w": "power",
+     "t": 23.94
     },
     {
-     "w": "this",
-     "t": 27.988
+     "w": "before,",
+     "t": 24.251
     },
     {
-     "w": "Spider-Man,",
-     "t": 28.246
+     "w": "from",
+     "t": 24.698
+    },
+    {
+     "w": "the",
+     "t": 24.962
+    },
+    {
+     "w": "Silver",
+     "t": 25.179
+    },
+    {
+     "w": "Surfer",
+     "t": 25.537
     },
     {
      "w": "and",
-     "t": 28.868
+     "t": 25.895
+    },
+    {
+     "w": "from",
+     "t": 26.112
+    },
+    {
+     "w": "Galactus.",
+     "t": 26.375
+    }
+   ]
+  },
+  {
+   "id": "except",
+   "speaker": "narrator",
+   "text": "Except he tried it on Spider-Man once,",
+   "start": 26.957,
+   "end": 28.989,
+   "words": [
+    {
+     "w": "Except",
+     "t": 26.957
+    },
+    {
+     "w": "he",
+     "t": 27.307
+    },
+    {
+     "w": "tried",
+     "t": 27.473
     },
     {
      "w": "it",
-     "t": 29.08
+     "t": 27.777
+    },
+    {
+     "w": "on",
+     "t": 27.943
+    },
+    {
+     "w": "Spider-Man",
+     "t": 28.109
+    },
+    {
+     "w": "once,",
+     "t": 28.644
+    }
+   ]
+  },
+  {
+   "id": "blew",
+   "speaker": "narrator",
+   "text": "and the machine blew up in his face.",
+   "start": 29.029,
+   "end": 30.954,
+   "words": [
+    {
+     "w": "and",
+     "t": 29.029
+    },
+    {
+     "w": "the",
+     "t": 29.237
+    },
+    {
+     "w": "machine",
+     "t": 29.444
     },
     {
      "w": "blew",
-     "t": 29.246
+     "t": 29.832
     },
     {
      "w": "up",
-     "t": 29.504
+     "t": 30.084
     },
     {
      "w": "in",
-     "t": 29.67
+     "t": 30.246
     },
     {
      "w": "his",
-     "t": 29.836
+     "t": 30.409
     },
     {
      "w": "face.",
-     "t": 30.048
+     "t": 30.616
     }
    ]
   },
@@ -495,92 +553,133 @@
    "id": "end",
    "speaker": "narrator",
    "text": "So who wins? It's not even close.",
-   "start": 30.433,
-   "end": 32.198,
+   "start": 30.994,
+   "end": 32.759,
    "words": [
     {
      "w": "So",
-     "t": 30.433
+     "t": 30.994
     },
     {
      "w": "who",
-     "t": 30.592
+     "t": 31.153
     },
     {
      "w": "wins?",
-     "t": 30.795
+     "t": 31.356
     },
     {
      "w": "It's",
-     "t": 31.126
+     "t": 31.687
     },
     {
      "w": "not",
-     "t": 31.373
+     "t": 31.934
     },
     {
      "w": "even",
-     "t": 31.576
+     "t": 32.137
     },
     {
      "w": "close.",
-     "t": 31.823
+     "t": 32.384
     }
    ]
   }
  ],
  "cues": {
   "hook": 2,
-  "firelord": 114,
-  "surfer": 210,
-  "black": 338,
-  "loud": 457,
-  "cosmic": 566,
-  "living": 696,
-  "face": 806,
-  "end": 913,
+  "unfair": 51,
+  "regular": 128,
+  "field": 214,
+  "black": 286,
+  "ko": 333,
+  "loud": 421,
+  "yell": 472,
+  "cosmic": 538,
+  "hulk": 574,
+  "finally": 644,
+  "stolen": 689,
+  "except": 809,
+  "blew": 871,
+  "end": 930,
   "versus": 18,
   "doctor": 29,
-  "spidey": 57,
-  "better": 91,
-  "suit": 102,
-  "beat": 146,
-  "guy": 163,
-  "galactus": 192,
-  "mugged": 224,
-  "silver": 241,
-  "rode": 269,
-  "around": 293,
-  "stolen": 315,
-  "blackw": 367,
-  "knock": 386,
-  "out_": 402,
-  "keeps": 431,
-  "swinging": 440,
-  "hates": 469,
-  "noise": 485,
-  "only": 511,
-  "iam": 544,
-  "doomw": 553,
-  "fine": 592,
-  "cosmicw": 605,
-  "punch": 640,
-  "hulk": 664,
-  "space": 683,
-  "steals": 710,
-  "forl": 742,
-  "robbed": 778,
-  "galactus2": 789,
-  "tried": 819,
-  "this_": 840,
-  "blew": 877,
-  "facew": 901,
-  "wins": 924,
-  "its": 934,
-  "close": 955,
-  "out": 968
+  "doomw": 39,
+  "unfairw": 62,
+  "depends": 86,
+  "which": 98,
+  "spiderman": 108,
+  "beat": 150,
+  "guy": 167,
+  "worked": 180,
+  "galactus": 197,
+  "cant": 225,
+  "through": 241,
+  "dooms": 253,
+  "force": 264,
+  "puts": 295,
+  "blackw": 314,
+  "suit": 322,
+  "knocks": 341,
+  "outw": 358,
+  "suit2": 379,
+  "gets": 387,
+  "without": 399,
+  "hates": 443,
+  "loudw": 452,
+  "noise": 459,
+  "just": 485,
+  "yells": 492,
+  "own": 507,
+  "name": 513,
+  "shout": 524,
+  "goes": 553,
+  "cosmicw": 560,
+  "time": 582,
+  "punch": 598,
+  "put": 607,
+  "hulkw": 619,
+  "orbit": 632,
+  "like": 661,
+  "fin": 671,
+  "stole": 697,
+  "power": 718,
+  "before": 728,
+  "silver": 755,
+  "surfer": 766,
+  "andfrom": 777,
+  "galactus2": 791,
+  "tried": 824,
+  "onsp": 843,
+  "once": 859,
+  "machine": 883,
+  "blewup": 895,
+  "facew": 918,
+  "wins": 941,
+  "its": 951,
+  "even": 964,
+  "close": 972,
+  "out": 985
  },
  "amp": [
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
+  0.0,
   0.0,
   0.0,
   0.0,

@@ -1,19 +1,84 @@
 # The places of "Which Spider-Man Could Beat Doctor Doom?" (dshots' film stood in the same street: dset.py), and what is new in it: Doom's force field.
 import math
+import random
+import sys
 
 import bmesh
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import dset
 import dress
 import kit
+import mats
 import sets as S
 import world as W
 from dset import DOOM, spark_ball
 from film import keys
 
-S.SETS.update(snow=lambda: dset.street("snow", man_=False), day=lambda: dset.street("day", man_=False))
+def lair():
+    """The hideout of the film before this one, on this film's timing: its lever goes down when ours is pulled, and its floor, its doors and its skylight stay shut."""
+    import dbeats
+    from vbeats import b as vb
+    never = 3000
+    dset.b = type("B", (), dict(dbeats.B, lever=vb.pull, plates=never, go=never, door=never))
+    dset.C = dict(dbeats.C, get=-200, laser=-100, howout=never, how=never, santa=0)
+    dset.N = never + 100
+    return dset.lair()
+
+
+EARTH, RE = (5.2, 19.0, -9.5), 11.0
+
+
+def space():
+    """Over the Earth: stars, the planet below with its air, one sun."""
+    dset.begin()
+    rng = random.Random(4)
+    kit.sky("#1C1648", "#0E0C2C", "#04040C", strength=0.6, clouds=0.5, cloud_lit="#4A3A9C", cloud_dark="#0A0820")
+    bm = bmesh.new()
+    for _ in range(260):
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(0, 1))).normalized() * rng.uniform(170, 300)
+        bmesh.ops.create_icosphere(bm, subdivisions=1, radius=rng.uniform(0.5, 1.1), matrix=Matrix.Translation(d + Vector((0, 10, 0))))
+    W.obj("stars", bm, mats.glow("star", "#DCE4FF", 4.0), smooth=True).visible_shadow = False
+    m = bpy.data.materials.new("earth")
+    m.use_nodes = True
+    Nn, L = m.node_tree.nodes, m.node_tree.links
+    p = next(n for n in Nn if n.type == "BSDF_PRINCIPLED")
+    tc, n1, n2, r1, r2, mx = (Nn.new(k) for k in ("ShaderNodeTexCoord", "ShaderNodeTexNoise", "ShaderNodeTexNoise", "ShaderNodeValToRGB", "ShaderNodeValToRGB", "ShaderNodeMix"))
+    n1.inputs["Scale"].default_value, n1.inputs["Detail"].default_value = 0.22, 6.0
+    n2.inputs["Scale"].default_value, n2.inputs["Detail"].default_value = 0.42, 5.0
+    for n in (n1, n2):
+        L.new(tc.outputs["Object"], n.inputs["Vector"])
+    e = r1.color_ramp.elements
+    e[0].position, e[0].color = 0.0, kit.hexc("#143C8C")
+    e[1].position, e[1].color = 1.0, kit.hexc("#C8B078")
+    for pos, col in ((0.47, "#2A70C0"), (0.50, "#3C8A48"), (0.62, "#5A9A4A"), (0.72, "#B89A5A")):
+        r1.color_ramp.elements.new(pos).color = kit.hexc(col)
+    e = r2.color_ramp.elements
+    e[0].position, e[0].color = 0.52, (0, 0, 0, 1)
+    e[1].position, e[1].color = 0.70, (1, 1, 1, 1)
+    mx.data_type = "RGBA"
+    mx.inputs["B"].default_value = kit.hexc("#E8EEF8")
+    L.new(n1.outputs["Fac"], r1.inputs["Fac"])
+    L.new(n2.outputs["Fac"], r2.inputs["Fac"])
+    L.new(r2.outputs["Color"], mx.inputs["Factor"])
+    L.new(r1.outputs["Color"], mx.inputs["A"])
+    L.new(mx.outputs["Result"], p.inputs["Base Color"])
+    L.new(mx.outputs["Result"], p.inputs["Emission Color"])
+    p.inputs["Emission Strength"].default_value, p.inputs["Roughness"].default_value = 0.10, 0.6
+    for name, r, mat in (("earth", RE, m), ("air", RE * 1.035, dset.aura("air", "#5AA8FF", 1.3, 3.2)[0])):
+        bm = bmesh.new()
+        bmesh.ops.create_uvsphere(bm, u_segments=96, v_segments=48, radius=r)
+        o = W.obj(name, bm, mat, smooth=True)
+        o.location, o.visible_shadow = EARTH, False
+    W.light("SUN", (-8, -6, 9), (0, 6, 0), "#FFF2DC", 4.2, math.radians(2.0), "sun")
+    W.light("SUN", (9, 16, 5), (0, 0, 2), "#8FB0FF", 2.4, math.radians(3.0), "back", False)
+    W.light("AREA", (4.0, -4.5, 3.0), (0, 0, 2.0), "#5F7BFF", 160, 4.0, "fill", False).data.specular_factor = 0.2
+    return dict(cam=((0.0, -6.0, 2.2), (0.0, 0.0, 2.0), 22), stand=(0, 0, 0), focus=(0, 0, 2.0), rim=dict(light="back", k=0.8, width=0.006), own="#2C3A8C", fstop=8.0,
+                keys=(("#FFF0DC", 20, -1), ("#6E8CFF", 14, 1.3, 0.4)), mote="#FFFFFF", flakes=0.0)
+
+
+S.SETS.update(snow=lambda: dset.street("snow", man_=False), day=lambda: dset.street("day", man_=False), lair=lair, space=space)
 
 
 def _plates(R, gap):
@@ -36,7 +101,7 @@ def _plates(R, gap):
     return plate, seam, mid
 
 
-def field(name, at, hits, a, z, col=DOOM, level=1.0):
+def field(name, at, hits, a, z, col=DOOM, level=1.0, gone=None):
     """Doom's force field: a dome of plates of light round `at`, hardly there until something lands on it ([(frame, place)]). There it is white hot, the plates round it are lit one by one, and a ring
     of light runs out over the dome from it. Its edge always shows a little. What is behind it stays seen: light is only ever added."""
     at = Vector(at)
@@ -77,6 +142,8 @@ def field(name, at, hits, a, z, col=DOOM, level=1.0):
             d = (Vector(h) - at).normalized()
             me.attributes.new(f"a{i}", "FLOAT", "FACE").data.foreach_set("value", [math.acos(max(-1, min(1, n.dot(d)))) for n in C_])
         me.attributes.new("rnd", "FLOAT", "FACE").data.foreach_set("value", [rnd.uniform(0.45, 1.05) for _ in C_])
+        if gone is not None:  # (broken: its pieces are the burst)
+            dset.step_(o, "hide_render", [(a - 3, False), (gone, True)])
 
 
 def behind(s, e):
@@ -94,11 +161,70 @@ def behind(s, e):
         o.keyframe_insert("scale", frame=f)
 
 
+MORE = dict(  # (cut.py's bursts: how many, how fast, how much up, size, weight, life, [materials])
+    star=(64, 0.05, 1.1, 0.011, 0.0016, 26, [("b-x1", "#FFFFFF", 12.0), ("b-x2", "#9FC4FF", 9.0), ("b-x3", "#5A7CFF", 8.0)]),
+    black=(46, 0.10, 0.5, 0.06, 0.0035, 30, [("b-k1b", "#22233F", 0.25), ("b-k2b", "#3A3870", 0.4), ("b-k3b", "#8E86E0", 0.8)]))
+LAMPS = ((1.54, 3.60, 0.54), (2.66, 3.60, 0.54))
+
+
+def alarm(a, z, on0):
+    """The car that was hit: both its lamps go on and off, and throw their light on whoever is near."""
+    lit = lambda f: f >= on0 and ((f - on0) // 5) % 2 == 0
+    m = bpy.data.materials.new("b-alarm")
+    m.use_nodes = True
+    Nn, L, node, F, ramp, mix = dress._n(m)
+    Nn.clear()
+    e = node("ShaderNodeEmission", (("Color", kit.hexc("#FFE2A8")),))
+    L.new(e.outputs[0], node("ShaderNodeOutputMaterial").inputs[0])
+    dset.step_(e.inputs["Strength"], "default_value", [(f, 16.0 if lit(f) else 0.4) for f in range(a - 2, z + 3)])
+    for i, p in enumerate(LAMPS):
+        bm = bmesh.new()
+        bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.10, matrix=Matrix.Rotation(math.pi / 2, 4, "X"))
+        o = W.obj(f"b-alarm{i}", bm, m)
+        o.location, o.visible_shadow = (p[0], p[1] - 0.01, p[2]), False
+        l = W.light("POINT", (p[0], p[1] - 0.35, p[2] + 0.1), (0, 0, 0), "#FFD08A", 0.0, 0.12, f"b-alarm-L{i}", i == 0)
+        dset.step_(l.data, "energy", [(f, 260.0 if lit(f) else 0.0) for f in range(a - 2, z + 3)])
+
+
+def rings(name, at, a, z, n=4, col="#CFE0FF"):
+    """What a shout does to the snow: rings that run out over the ground, each wider and fainter than the one before."""
+    for i in range(n):
+        m, k = dset.aura(f"b-ring-{name}{i}", col, 1.0, 1.2)
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.045, major_segments=72, minor_segments=10, location=at)
+        o = bpy.context.object
+        o.name, o.visible_shadow = f"b-ring-{name}{i}", False
+        o.data.materials.append(m)
+        f0 = a + 3 * i
+        for f in range(a - 2, z + 3):
+            t = max(0.0, (f - f0) / 13)
+            r = 0.3 + 7.5 * (1 - (1 - min(t, 1.0)) ** 2) if f >= f0 else 0.0
+            o.scale = (r, r, 1.0 + 2.0 * min(t, 1.0))
+            o.keyframe_insert("scale", frame=f)
+            k.default_value = 0.0 if f < f0 else 3.2 * max(0.0, 1 - t) ** 1.5
+            k.keyframe_insert("default_value", frame=f)
+
+
 def fx(s):
-    mine = [e for e in s.get("fx", ()) if e["kind"] == "field"]
-    halos = [e for e in s.get("fx", ()) if e["kind"] == "back"]
+    M = sys.modules["__main__"]
+    mine = [e for e in s.get("fx", ()) if e["kind"] in ("field", "back", "alarm", "lamp", "bits", "ring")]
     for e in mine:
-        field(e["name"], e["at"], e["hits"], e["a"], e["z"], **{k: e[k] for k in ("col", "level") if k in e})
-    for e in halos:
-        behind(s, e)
-    dset.fx(dict(s, fx=[e for e in s.get("fx", ()) if e not in mine + halos]))
+        k = e["kind"]
+        if k == "field":
+            field(e["name"], e["at"], e["hits"], e["a"], e["z"], **{n: e[n] for n in ("col", "level", "gone") if n in e})
+        elif k == "back":
+            behind(s, e)
+        elif k == "alarm":
+            alarm(e["a"], e["z"], dset.shots().ON)
+        elif k == "lamp":
+            l = W.light("AREA", e["at"], s["look"], e["col"], 0.0, e["r"], f"b-{e['name']}", False)
+            l.data.specular_factor = 0.3
+            for f, v in e["keys"]:
+                l.data.energy = v
+                l.data.keyframe_insert("energy", frame=f)
+        elif k == "bits":
+            M.BURST.update(MORE)
+            f0, at, kind, *r = e["burst"]
+            M.burst(f0, at, kind, s, [], *r)
+        elif k == "ring":
+            rings(e["name"], e["at"], e["a"], e["z"], e.get("n", 4))
+    dset.fx(dict(s, fx=[e for e in s.get("fx", ()) if e not in mine]))
