@@ -65,7 +65,7 @@ const Ooze: React.FC<{ c: Card; F: number; p: number; fill: string; k: string; d
   const arm = (A: typeof J.armR, n: string, z: number): [Pt[], number[], number, number, string, number] => [rv([A.sh, A.el, A.ha, A.tip]), rv([0.078, 0.066, 0.056, 0.05]), down ? 0.3 : 0, down ? 1 : 0.7, n, z];
   const leg = (L: typeof J.legR, n: string, z: number): [Pt[], number[], number, number, string, number] => [rv([L.hip, L.knee, L.ankle, L.toe]), rv([0.115, 0.092, 0.072, 0.06]), down ? 0.45 : 0, down ? 1 : 0.7, n, z];
   const strokes = [leg(J.legL, "ll", 0.3), leg(J.legR, "lr", 0.31), [rv([J.neck, J.chest, J.hip]), rv([0.13, 0.24, 0.18]), down ? 0.15 : 0.5, down ? 0.6 : 0.95, "to", 0.32] as [Pt[], number[], number, number, string, number], arm(J.armL, "al", 0.33), arm(J.armR, "ar", 0.36)];
-  const hd = down ? Math.min(1, p / 0.25) : Math.max(0, (p - 0.8) / 0.2);
+  const hd = down ? 0 : Math.max(0, (p - 0.8) / 0.2); // (down: no disc over the head, it stood round his mask like a second head)
   return (
     <>
       {strokes.flatMap(([pts, r, p0, p1, n, z]) => {
@@ -1032,6 +1032,7 @@ export const MARKS: Record<string, Mark> = {
   s2r: [...span("s2"), palmOf(doomS2, "armR")],
   s2l: [...span("s2"), palmOf(doomS2, "armL")],
   s4r: [...span("s4"), palmOf(doomS4c, "armR")],
+  s4g: [...span("s4"), (f) => { const c = galS4(f); return place(c, heroJoints(c.w, poseOf(c, f)).head(-0.18, 0.42)); }], // the foot of his horn
   w2r: [...span("w2"), palmOf(doomW2, "armR")],
   w2l: [...span("w2"), palmOf(doomW2, "armL")],
 };

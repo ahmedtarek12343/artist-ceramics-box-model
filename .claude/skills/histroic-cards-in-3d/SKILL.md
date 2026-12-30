@@ -338,7 +338,7 @@ that no strip of a card and no reading of the code had shown. All of them are ch
 - **A set from another film brings that film's story with it.** The hideout's tube was fogged and its lamp nearly out, because in the film it was built for the man in it had been in there for a minute (`dset.C["get"]`, `["laser"]`). Read every key in a borrowed set that hangs on a cue.
 - **A lamp that is right behind fogged glass is far too strong behind clear glass**: halve it and look.
 - **A man who walks across the front is as far from the camera as his head needs** (at 1 m his hood was out of the top of the picture).
-- **Two who hover low over a street look as if they stood on the cars behind them.** It is only the view from above; the bob of the bodies says they fly. Not changed, said here so nobody chases it.
+- **Two who hover low over a street look as if they stood on the cars behind them.** They hover 3 m up now (`UP1` in `vshots.py`), a 40 mm lens looks up at them, and on the filmed frames the roofs lie under the picture.
 
 A second round of small frames (22 frames, the shots that had been mended) found five more:
 
@@ -369,3 +369,8 @@ A third round, while the whole film was being filmed (985 frames), found the res
   `SHOTS=vshots bash scripts/film_when_free.sh <root> 50 12 5 <frames the film has> "<sets>"` waits until no other Blender has run for three minutes, films what is missing, and steps aside the moment one starts. The check of what goes through whom
   (`--clash`) and the drawing of cards take no graphics memory: do those meanwhile.
 - **Ask how long the other render will run before waiting for it.** Its folder of logs showed two more parts of two and a half hours each. That is the owner's call, not ours: say it in one line and ask.
+
+**The last round (the evening of December 30):**
+- Rings, waves, anything that repeats: if each one stands where the last stood a few frames before, it blinks. Spread them out in time (six frames) and let them grow evenly; `blink_check.py` went from 17,000 pixels to 1,300.
+- A beam near the camera has no threads wound round it (`wind=False`): they are a scribble. It starts at a drawn place (a mark in `MARKS`, also on a giant's card) and its line is looked at against the eyes on every frame in which a head turns.
+- A caption covers whoever is upside down: his head is where the caption is. Move the camera, not the words.

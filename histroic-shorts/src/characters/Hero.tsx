@@ -610,7 +610,7 @@ const capeRich = (c: FigureCtx, x: X, color: string, wide: number, inner: string
   const out = capeFlow(c, x, color, wide, inner);
   for (const s of [-1, 1]) {
     // two folds a side, from the shoulder down to the hem, and the deep channel between them
-    out.push(ln(c, [sp(s * 0.31, 0.86), P(s * 0.5 * w + sw + wv(3 + s), 0.62), P(s * 0.55 * w + sw + wv(4 + s, 1.3), 0.14)], 0.012, `cr-f1${s}`, s > 0 ? deep : shadeOf(color, 0.45)));
+    out.push(ln(c, [sp(s * 0.31, 0.86), P(s * 0.5 * w + sw + wv(s > 0 ? 0 : 7.4), 0.62), P(s * 0.55 * w + sw * 1.5 + wv(s > 0 ? 0.9 : 6.6, 1.6), 0.14)], 0.012, `cr-f1${s}`, s > 0 ? deep : shadeOf(color, 0.45)));
     out.push(ln(c, [sp(s * 0.33, 0.7), P(s * 0.44 + sw + wv(5 + s), 0.46), P(s * 0.4 + sw + wv(6 + s, 1.2), 0.1)], 0.01, `cr-f2${s}`, s > 0 ? deep : shadeOf(color, 0.45)));
     out.push(c.detail([P(s * 0.34 + sw, 0.42), P(s * 0.4 + sw + wv(5 + s), 0.3), P(s * 0.37 + sw + wv(6 + s, 1.2), 0.07), P(s * 0.3 + sw, 0.09)], deep, `cr-ch${s}`, 0, 2));
   }
@@ -681,9 +681,9 @@ const capeFlow = (c: FigureCtx, x: X, color: string, wide: number, inner: string
     c.shape([sp(-0.34, 0.98), sp(0.34, 0.98), [0.6 * w + sw + wv(0), 0.5], [0.68 * w + sw * 1.5 + wv(0.9, 1.6), 0.07 + wv(2, 0.6)], [0.48 + sw + wv(1.6), 0.0 + wv(2.6, 0.8)], [0.26 + sw, 0.05 + wv(3.3, 0.8)], [bk, 0.0 + wv(4.1, 0.8)], [-0.26 + sw, 0.05 + wv(4.9, 0.8)], [-0.48 + sw + wv(5.6), 0.0 + wv(5.9, 0.8)], [-0.68 * w + sw * 1.5 + wv(6.6, 1.6), 0.07 + wv(7, 0.6)], [-0.6 * w + sw + wv(7.4), 0.5]], color, "cape", { smoothing: 2 }),
     c.detail([sp(0.2, 0.9), [0.58 * w + sw + wv(0), 0.5], [0.66 * w + sw * 1.5 + wv(0.9, 1.6), 0.09 + wv(2, 0.6)], [0.4 + sw + wv(1.6), 0.04], [0.42 + bk, 0.5]], dark, "capesh", 0, 2),
     c.detail([sp(-0.26, 0.3), sp(0.26, 0.3), [0.4 + sw, 0.3], [0.34 + sw, 0.045], [bk, 0.1], [-0.34 + sw, 0.045], [-0.4 + sw, 0.3]], inner, "capein", 0, 2),
-    ln(c, [sp(-0.3, 0.9), [-0.5 * w + sw + wv(7), 0.5], [-0.56 * w + sw + wv(6.2, 1.4), 0.12]], 0.012, "capef1", dark),
+    ln(c, [sp(-0.3, 0.9), [-0.5 * w + sw + wv(7.4), 0.5], [-0.56 * w + sw * 1.5 + wv(6.6, 1.6), 0.12]], 0.012, "capef1", dark),
     ln(c, [sp(-0.33, 0.8), [-0.42 + sw + wv(5.2), 0.42], [-0.4 + sw + wv(5.6, 1.2), 0.1]], 0.009, "capef2", dark),
-    c.detail(brush([sp(-0.335, 0.95), [-0.585 * w + sw + wv(7.4), 0.5], [-0.655 * w + sw * 1.5 + wv(6.6, 1.6), 0.1]], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
+    c.detail(brush([sp(-0.335, 0.95), [-0.575 * w + sw + wv(7.4), 0.5], [-0.62 * w + sw * 1.5 + wv(6.6, 1.6), 0.16]], 0.02), mixHex(color, "#FFFFFF", 0.3), "capehi"),
   ];
 };
 /** The cape in profile, alive: a wave runs down it to the tips, harder in the wind. */

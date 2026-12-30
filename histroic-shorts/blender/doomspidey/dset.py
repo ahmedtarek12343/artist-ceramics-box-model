@@ -1458,7 +1458,8 @@ def mark(s, who, name):
     def at_(f):
         X, Y = M["pts"][min(max(int(round(f)) - M["a"], 0), len(M["pts"]) - 1)]
         m = (*c["mv"](f), 0)[:3]
-        return Vector((x + m[0] - math.sin(fa) * X * D.U + math.cos(fa) * 0.04, y + m[1] + math.cos(fa) * X * D.U + math.sin(fa) * 0.04, z + m[2] + 0.02 + Y * D.U))
+        u = D.U * c.get("big", 1)  # (a giant's card is that much bigger)
+        return Vector((x + m[0] - math.sin(fa) * X * u + math.cos(fa) * 0.04, y + m[1] + math.cos(fa) * X * u + math.sin(fa) * 0.04, z + m[2] + 0.02 + Y * u))
     return at_
 
 
@@ -1559,7 +1560,7 @@ def fx(s):
         k, a, z, name = e["kind"], e["a"], e["z"], e.get("name", s["n"])
         if k == "beam":
             p, q = aim_(s, e["frm"]), aim_(s, e["to"])
-            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights", "off", "heat", "ends") if n in e})
+            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights", "off", "heat", "ends", "wind") if n in e})
         elif k == "ball":
             spark_ball(name, aim_(s, e["at"]), a, z, e["r"], e.get("col", DOOM), e["watts"])
         elif k == "web":

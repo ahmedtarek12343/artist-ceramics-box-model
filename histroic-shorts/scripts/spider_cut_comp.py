@@ -114,7 +114,7 @@ def headline(img, t):
     f, dr = t * 30, ImageDraw.Draw(img)
     for a, z, text, y, size in getattr(SL, "WORDS", ()):
         if a <= f < z:
-            s = max(20, int(size * spring((f - a) / 30)))
+            s = max(20, int(size * (spring((f - a) / 30) if a else 1.0)))  # (words of the first picture are there at once: it is the thumbnail)
             for i, line in enumerate(text.split("\n")):
                 at = (K.W / 2, int(K.H * y) + i * int(size * 1.12))
                 dr.text((at[0], at[1] + 6), line, font=font(s), fill=(0, 0, 0), stroke_width=s // 9, stroke_fill=(0, 0, 0), anchor="mm")

@@ -178,7 +178,7 @@ SHOTS = [
     dict(n="y2", set="snow", a=CUT["y2"], b=CUT["y3"], lamps="doom", cards=[snow("doom", STANDS), snow("black", (0.50, 1.05, 0.0))], look=(1.25, 1.9, 1.30), look1=(1.40, 2.1, 1.36), fh=(3.3, 2.9), lens=18, az=(-14, -6), el=(-8, -5), roll=(8, 2), fx=[alarm(CUT["y2"], CUT["y3"])]),
     dict(n="y3", set="snow", a=CUT["y3"], b=CUT["y4"], lamps="doom", cards=[snow("doom", STANDS)], look=(1.75, 2.55, 1.36), look1=(1.75, 2.55, 1.30), fh=(2.9, 2.3), lens=17, az=(3, -3), el=(-10, -7), roll=(-6, 4),
          shake=[(b.yell + 2, 0.008)], burst=[(b.yell, (1.75, 2.2, 0.1), "flake"), (b.yell + 3, (1.6, 1.4, 0.1), "flake"), (b.yell + 6, (1.9, 0.4, 0.1), "flake"), (b.yell + 3, LAMPS[0], "glass"), (b.yell + 3, LAMPS[1], "glass")],
-         fx=[alarm(CUT["y3"], DARK), dict(kind="ring", name="y3", a=b.yell, z=CUT["y4"] + 2, at=(STANDS[0], STANDS[1] + 0.28, 1.6), n=4, up=True, reach=1.7)]),
+         fx=[alarm(CUT["y3"], DARK), dict(kind="ring", name="y3", a=b.yell, z=CUT["y4"] + 2, at=(STANDS[0] - 0.24, STANDS[1] + 0.28, 1.6), n=3, up=True, reach=1.7)]),
     dict(n="y4", set="snow", a=CUT["y4"], b=CUT["c1"], cards=[snow("spidey", (WAKES[0], WAKES[1], -SKY))], shutter=FIGHT, look=(0.10, 0.9, 1.50), look1=(-0.10, 0.9, 1.70), fh=(2.9, 2.6), lens=19, az=(12, 5), el=(-7, -4), roll=(-9, -3),
          fx=[bits(b.off, (0.2, 0.9, 1.3), "black", 0.5, (-0.11, 0.0, 0.03)), bits(b.off + 3, (0.0, 0.9, 1.5), "black", 0.4, (-0.13, 0.0, 0.02))], burst=[(b.off, (0.3, 0.9, 0.1), "flake")]),
     # ---- cosmic
@@ -187,11 +187,11 @@ SHOTS = [
     dict(n="hk1", set="day", a=CUT["hk1"], b=CUT["hk2"], cards=[day("smash", (0.0, 0.1, -SKY))], shutter=FIGHT, look=(0.10, 0.1, 1.55), look1=(0.22, 0.1, 1.95), fh=(4.0, 3.5), lens=17, az=(-12, -3), el=(-9, -6), roll=(8, 0),
          shake=[(b.upper + 2, 0.010)], burst=[(b.upper, (0.42, 0.0, 1.52), "bolt"), (b.upper, (0.42, 0.0, 1.52), "glint")]),
     dict(n="hk2", set="day", a=CUT["hk2"], b=CUT["hk3"], cards=[day("hulk", upandaway), day("cosmic", (-0.55, 0.1, -SKY))], cam=after_hulk, look=(0.3, 0.1, 4.0), fh=(4.0, 6.0), lens=17, fstop=8.0, shutter=FIGHT, burst=[(CUT["hk2"] + 1, (0.4, 0.1, 0.1), "flake")]),
-    dict(n="hk3", set="space", a=CUT["hk3"], b=CUT["fn1"], cards=[far("hulk", (0.0, 0.0, 2.0 - SKY))], look=(0.0, 0.0, 2.0), look1=(0.15, 0.0, 2.05), fh=(4.3, 3.5), lens=22, az=(-8, -2), el=(4, 2), roll=(-10, -4), fstop=8.0),
+    dict(n="hk3", set="space", a=CUT["hk3"], b=CUT["fn1"], cards=[far("hulk", (0.0, 0.0, 2.0 - SKY))], look=(0.0, 0.0, 2.0), look1=(0.15, 0.0, 1.5), ease="out", fh=(4.3, 3.6), lens=22, az=(-8, -2), el=(4, 2), roll=(-10, -4), fstop=8.0),
     # ---- "Finally."
-    dict(n="fn1", set="snow", a=CUT["fn1"], b=CUT["fn2"], lamps="doom", cards=[snow("doom", (1.30, 1.60, 0.0))], look=(1.30, 1.6, 1.68), look1=(1.30, 1.6, 1.70), fh=(0.98, 0.74), lens=32, az=(-9, -2), el=(-6, -3), roll=(5, 0),
+    dict(n="fn1", set="snow", a=CUT["fn1"], b=CUT["fn2"], lamps="doom", cards=[snow("doom", (1.30, 1.60, 0.0))], look=(1.30, 1.6, 1.68), look1=(1.39, 1.6, 1.70), fh=(0.98, 0.74), lens=32, az=(-9, -2), el=(-6, -3), roll=(5, 0),
          fx=[lamp("fn1", (0.1, 0.4, 2.9), "#9FC4FF", [(CUT["fn1"] - 1, 0.0), (b.flare, 160.0), (CUT["fn2"] + 1, 320.0)])]),
-    dict(n="fn2", set="snow", a=CUT["fn2"], b=CUT["s1"], lamps="doom", cards=[snow("doom", (1.30, 1.60, 0.03))],  # (3 cm up: the hem of his cape swung 2 cm into the snow for three frames, under the picture)
+    dict(n="fn2", set="snow", a=CUT["fn2"], b=CUT["s1"], lamps="doom", cards=[snow("doom", (1.30, 1.60, 0.06))],  # (6 cm up: the hem of his cape swung 2 cm into the snow for three frames, under the picture)
          look=(1.30, 1.6, 1.34), look1=(1.30, 1.6, 1.42), fh=(2.75, 2.3), lens=20, az=(9, 2), el=(-9, -6), roll=(-6, -1),
          fx=[lamp("fn2", (0.1, 0.4, 2.9), "#9FC4FF", [(CUT["fn2"] - 1, 320.0), (CUT["s1"] + 1, 380.0)])]),
     # ---- he has done it before: the Silver Surfer, Galactus
@@ -203,7 +203,7 @@ SHOTS = [
     dict(n="s3", set="roofs", a=CUT["s3"], b=CUT["s4"], cards=[card("vroof", "doom", rides, gloss=G)], shutter=FIGHT, look=(-2.0, -0.5, 3.72), look1=(1.42, -0.5, 4.0), fh=(3.5, 3.1), lens=19, az=(-8, 2), el=(-13, -10), roll=(8, -3), ease="lin", fstop=8.0,
          fx=[back("s3", CUT["s3"], CUT["s4"], lambda f: (rides(f)[0], -0.5, rides(f)[2] + SKY - 0.12), 0.22, 0.8, col=SILVER, hot=False)]),
     dict(n="s4", set="space", a=CUT["s4"], b=CUT["x1"], cards=[far("galactus", (2.6, 30.0, -41.7), big=29), far("doom", (-1.05, 0.0, 2.0 - SKY))], look=(0.1, 0.0, 3.0), look1=(0.0, 0.0, 3.1), fh=(7.2, 6.2), lens=20, az=(-6, -1), el=(-10, -8), roll=(5, 0), fstop=11.0,
-         fx=[beam("s4", CUT["s4"] - 3, CUT["x1"] + 3, (2.0, 28.0, 13.5), ("doom", "s4r"), r=0.16, col=POWER, watts=0, wob=0.07, ends=0.4, off=0.45, lights=False),  # (wob 0.3 and whole ends: the ball in his hand went from a fist to bigger than him and back in three frames)
+         fx=[beam("s4", CUT["s4"] - 3, CUT["x1"] + 3, ("galactus", "s4g"), ("doom", "s4r"), r=0.11, col=POWER, watts=0, wob=0.05, ends=0.4, off=0.45, lights=False, wind=False),  # (from the foot of his horn, never over his eyes; no threads: near the camera they were a scribble)  # (wob 0.3 and whole ends: the ball in his hand went from a fist to bigger than him and back in three frames)
              back("s4", CUT["s4"], CUT["x1"], (-1.05, 0.0, 3.0), grow((CUT["s4"], 0.2), (CUT["x1"], 0.36)), 1.0, col=POWER, hot=False)]),
     # ---- except the once he tried it on Spider-Man
     dict(n="x1", set="lair", a=CUT["x1"], b=CUT["x2"], cards=[lair("cosmic", CLOSED)], look=(1.72, 2.75, 1.30), look1=(1.72, 2.75, 1.42), fh=(2.4, 1.9), lens=24, az=(12, 4), el=(-3, -1), roll=(-6, 0),
@@ -263,5 +263,5 @@ if __name__ == "__main__":
 
 # Words that stay on the picture for a moment (scripts/spider_cut_comp.py draws them, no box under them): the film's question on its first picture, and which of the three Spider-Men this is.
 # A test for the owner to judge: take the list out and they are gone.
-WORDS = [(0, CUT["u1"], "WHICH SPIDER-MAN\nBEATS DOCTOR DOOM?", 0.15, 78),
+WORDS = [(0, CUT["u1"], "WHICH SPIDER-MAN BEATS DOOM?", 0.112, 80),
          (CUT["r1"], CUT["r1"] + 45, "SPIDER-MAN 1 / 3", 0.14, 64), (CUT["b1"], CUT["b1"] + 45, "SPIDER-MAN 2 / 3", 0.14, 64), (CUT["c1"], CUT["c1"] + 45, "SPIDER-MAN 3 / 3", 0.14, 64)]
