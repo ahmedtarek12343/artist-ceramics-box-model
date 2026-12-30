@@ -49,6 +49,7 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     home=((-0.004, -0.008, 0.032), (0.036, 0.014, -0.026)),
     lair=((-0.004, -0.010, 0.034), (0.030, 0.014, -0.020)),
     roofs=((-0.010, -0.004, 0.036), (0.030, 0.012, -0.018)),
+    space=((0.006, -0.010, 0.040), (0.020, 0.014, -0.010)),  # (which Spider-Man could beat him: over the Earth, violet dark and a cold sun)
 )
 VIG = dict(noon=0.35, gold=0.7, day=0.4)  # (how much of the dark corners a set gets: by day hardly any)
 GR = [(np.float32(TONE[n]), VIG.get(n, 1.0)) for n in SET]
@@ -107,7 +108,22 @@ def spring(age):
     return 0.7 + 0.3 * x + 0.34 * x * (1 - x) * (1 if x > 0.2 else x / 0.2)
 
 
+def headline(img, t):
+    """Words that stay on the picture for a stretch (the film's question on its first picture, a counter of its steps): a film's shot list names them as
+    WORDS = [(first frame, last frame, text, height as a share of the picture, size)]. No box under them; they spring up like a caption."""
+    f, dr = t * 30, ImageDraw.Draw(img)
+    for a, z, text, y, size in getattr(SL, "WORDS", ()):
+        if a <= f < z:
+            s = max(20, int(size * spring((f - a) / 30)))
+            for i, line in enumerate(text.split("\n")):
+                at = (K.W / 2, int(K.H * y) + i * int(size * 1.12))
+                dr.text((at[0], at[1] + 6), line, font=font(s), fill=(0, 0, 0), stroke_width=s // 9, stroke_fill=(0, 0, 0), anchor="mm")
+                dr.text(at, line, font=font(s), fill=K.WHITE, stroke_width=s // 11, stroke_fill=(0, 0, 0), anchor="mm")
+    return img
+
+
 def caption(img, t):
+    headline(img, t)
     ch = next((c for c in K.CH if c[0]["t"] <= t < c[-1]["end"]), None)
     if not ch:
         return img

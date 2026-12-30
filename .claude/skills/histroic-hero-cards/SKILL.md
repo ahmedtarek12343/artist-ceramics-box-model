@@ -449,3 +449,12 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **Shoes take their shade from their own suit** (`bootOf(..., sh)`): the shared warm brown looked like mud on white and on blue-black.
 - **Cosmic's sky is on his arms and legs, not on round caps**: white shoulder caps with a dark ring looked like a second pair of eyes.
 - **The black suit has limbs of its own** (`wind` 0 to 1.4 on the card; `Limb` in `VersusTakes.tsx` for one that goes somewhere): they start and end in a point and come out from BEHIND him (a blunt start on his shoulder is a pipe stuck on him), hold him up when he is out cold, and grab. A man who is out cold: head rolled on to his shoulder, eyes shut (`shut: 1`), one arm and both feet hanging; only the arm the suit moves is straight.
+
+## Blows that land before anybody reacts, and poses that are made late (Which Spider-Man Could Beat Doctor Doom?, December 30, 2026)
+
+- **The one who is hit starts ON the frame of the contact and is there two frames later** (`[t + 2, pose, "snap"]`). Keyed on the contact frame with "snap", his pose is already mostly there one frame early: the jaw has gone and the fist that is pinned to it
+  carries the puncher into him. Measure it: `node out/_peek.mjs <card> <card> <from> <to>` prints fist and jaw in metres on every frame; within 5 cm sideways on the contact frame is a hit.
+- **After a blow he stays hit until the next one** (`rec(i)` at the contact + 6, held to the next contact), or he bobs back into the fist.
+- **A pose that uses another takes file is a function, never a constant** (`const DUCK = (): PP => stance(...)`). The takes files import each other; a pose built while the file loads stops the whole bundle with "Cannot access 'handAt' before initialization", and every card of the film is black.
+- **A man who ducks also steps back** (his card moves 0.3 units while he goes down), or his head is still under the other man's forearm.
+- **Something that falls on a head lands on the TOP of it** (`jawOf(card, F, 0, 0.56)` is the top of a hood), the head goes down two frames later, and the thing bounces off to one side, turning.

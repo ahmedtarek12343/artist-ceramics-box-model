@@ -22,7 +22,7 @@ def lair():
     from vbeats import b as vb
     never = 3000
     dset.b = type("B", (), dict(dbeats.B, lever=vb.pull, plates=never, go=never, door=never))
-    dset.C = dict(dbeats.C, get=-200, laser=-100, howout=never, how=never, santa=0)
+    dset.C = dict(dbeats.C, get=never, laser=never + 50, howout=never, how=never, santa=0)  # (get, laser: the tube never fogs up and its lamp stays on, so whoever is in it is seen)
     dset.N = never + 100
     return dset.lair()
 
@@ -188,18 +188,19 @@ def alarm(a, z, on0):
         dset.step_(l.data, "energy", [(f, 260.0 if lit(f) else 0.0) for f in range(a - 2, z + 3)])
 
 
-def rings(name, at, a, z, n=4, col="#CFE0FF"):
-    """What a shout does to the snow: rings that run out over the ground, each wider and fainter than the one before."""
+def rings(name, at, a, z, n=4, col="#CFE0FF", up=False, reach=7.5):
+    """What a shout does: rings that run out from him, each wider and fainter than the one before. Flat on the ground, or (up) standing behind him and
+    facing the camera: pale rings on white snow cannot be seen, against a night sky they can."""
     for i in range(n):
         m, k = dset.aura(f"b-ring-{name}{i}", col, 1.0, 1.2)
-        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.045, major_segments=72, minor_segments=10, location=at)
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.06 if up else 0.045, major_segments=72, minor_segments=10, location=at, rotation=(math.pi / 2 if up else 0.0, 0.0, 0.0))
         o = bpy.context.object
         o.name, o.visible_shadow = f"b-ring-{name}{i}", False
         o.data.materials.append(m)
         f0 = a + 3 * i
         for f in range(a - 2, z + 3):
             t = max(0.0, (f - f0) / 13)
-            r = 0.3 + 7.5 * (1 - (1 - min(t, 1.0)) ** 2) if f >= f0 else 0.0
+            r = (0.36 if up else 0.3) + reach * (1 - (1 - min(t, 1.0)) ** 2) if f >= f0 else 0.0
             o.scale = (r, r, 1.0 + 2.0 * min(t, 1.0))
             o.keyframe_insert("scale", frame=f)
             k.default_value = 0.0 if f < f0 else 3.2 * max(0.0, 1 - t) ** 1.5
@@ -228,5 +229,5 @@ def fx(s):
             f0, at, kind, *r = e["burst"]
             M.burst(f0, at, kind, s, [], *r)
         elif k == "ring":
-            rings(e["name"], e["at"], e["a"], e["z"], e.get("n", 4))
+            rings(e["name"], e["at"], e["a"], e["z"], e.get("n", 4), up=e.get("up", False), reach=e.get("reach", 7.5))
     dset.fx(dict(s, fx=[e for e in s.get("fx", ()) if e not in mine]))

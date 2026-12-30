@@ -102,17 +102,16 @@ const spideyH1 = (F: number): Card => {
   const j = F > 2 && F < 13 ? noise(F * 2.6, 3) : 0;
   const f: PP = { turn: 26, headTurn: 4, hipY: hip(S, 0.8), fingR: FIST, fingL: FIST };
   const pose = poseKey(S, F, [
-    [-6, H(S, { ...f, lean: 4, head: -20, legR: [74, -24], legL: [-14, -72] }, [0.74, 0.2], [-0.62, 0.42])],
-    [0, H(S, { ...f, lean: 6, head: -20, legR: [74, -24], legL: [-14, -72] }, [0.74, 0.2], [-0.62, 0.42])],
-    [4, H(S, { ...f, lean: 15, head: -8, legR: [96, -52], legL: [18, -84] }, [0.5, 0.12], [-0.6, 0.46]), "out"], // all of him arrives behind the fist
-    [12, H(S, { ...f, lean: 10, head: -14, legR: [88, -44], legL: [8, -80] }, [0.66 + 0.012 * j, 0.18], [-0.6, 0.44])], // ... and shoves
-    [19, H(S, { ...f, lean: -8, head: -4, legR: [50, -30], legL: [-6, -40], fingR: OPENW }, [0.62, 0.34], [-0.56, 0.5]), "out"], // it shoves back
+    [-9, H(S, { ...f, lean: 6, head: -20, legR: [74, -24], legL: [-14, -72] }, [0.74, 0.2], [-0.62, 0.42])],
+    [-3, H(S, { ...f, lean: 15, head: -8, legR: [96, -52], legL: [18, -84] }, [0.5, 0.12], [-0.6, 0.46]), "out"], // all of him arrives behind the fist: before the film's first frame, so he is sharp in it
+    [11, H(S, { ...f, lean: 10, head: -14, legR: [88, -44], legL: [8, -80] }, [0.66 + 0.012 * j, 0.18], [-0.6, 0.44])], // ... and shoves
+    [18, H(S, { ...f, lean: -8, head: -4, legR: [50, -30], legL: [-6, -40], fingR: OPENW }, [0.62, 0.34], [-0.56, 0.5]), "out"], // it shoves back
     [26, H(S, { ...f, lean: -4, head: 6, legR: [34, -24], legL: [-10, -30], fingR: OPENW }, [0.5, 0.2], [-0.5, 0.5])],
   ]);
-  const off = key(F, [[12, 0], [19, 1, "out"], [26, 1.5, "lin"]]);
-  const c: Card = { w: S, rot: key(F, [[12, -46], [24, -20, "io"]]), pose, tr: [[0, { mood: "angry", brow: -1 }], [5, { mood: "wide", brow: 1, gaze: [1.2, 0.2] }], [14, { mood: "sad", brow: 0.6, gaze: [1.2, 0.2] }]], live: 0, wind: 0.8, k: 2 };
-  const p = pin(c, joint(c, Math.min(F, 12), "armR", 0.95), [m_(R.hit[0], 0)[0], m_(0, R.hit[1])[1] + SKY]);
-  return { ...p, x: p.x! - 0.6 * off, y: p.y! - 0.5 * off * off };
+  const off = key(F, [[11, 0], [18, 1, "out"], [26, 1.5, "lin"]]);
+  const c: Card = { w: S, rot: key(F, [[11, -46], [24, -20, "io"]]), pose, tr: [[0, { mood: "angry", brow: -1 }], [6, { mood: "wide", brow: 1, gaze: [1.2, 0.2] }], [14, { mood: "sad", brow: 0.6, gaze: [1.2, 0.2] }]], live: 0, wind: 0.8, k: 2 };
+  const p = pin(c, joint(c, Math.min(F, 11), "armR", 0.95), [m_(R.hit[0], 0)[0], m_(0, R.hit[1])[1] + SKY]);
+  return { ...p, x: p.x! - 0.3 * off, y: p.y! - 0.5 * off * off }; // (down more than away: he is still in the picture at its last frame)
 };
 /** He does not even bend his knees: one open hand. It gives a little as the fist lands; then it does not. */
 const doomH1 = (F: number): Card => {
@@ -608,7 +607,7 @@ const flyerZ = (w: HeroWho, F: number, side: 1 | -1): Card => {
   const f: PP = { turn: 26, headTurn: 4, lean: 6, head: -19 + 1.5 * j, hipY: hip(w, 0.8), fingR: FIST, fingL: w === D ? CLAWED : FIST, legR: [70, -20], legL: w === CO ? [-20, -44] : [-14, -70] };
   const c: Card = { w, face: side, rot: side > 0 ? -34 : 24, pose: H(w, f, w === D ? [0.7 + 0.01 * j, -0.2] : [0.72 + 0.01 * j, 0.16], w === D ? [-0.55, 0.3] : [-0.6, -0.1]), tr: [[0, { mood: "angry", expr: w === D ? "shout" : undefined, gaze: [1.3, 0], brow: -1 }]], live: 0, wind: 1, glow: 1, k: 2 };
   const p = pin(c, joint(c, F, "armR", 0.98), [m_(R.meet[0], 0)[0], m_(0, R.meet[1])[1] + SKY]);
-  return { ...p, x: p.x! - side * key(F, [[CUTS.z2[0], 2.13], [m, 0, "in"]]) + (F > m ? 0.015 * noise(F * 2.9, side + 7) : 0) };
+  return { ...p, x: p.x! - side * key(F, [[CUTS.z2[0], 1.3], [m, 0, "in"]]) + (F > m ? 0.015 * noise(F * 2.9, side + 7) : 0) };
 };
 
 // ================================================================== the regular one beat up a guy who worked for Galactus (by day, somewhere else)

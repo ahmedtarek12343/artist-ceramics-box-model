@@ -318,3 +318,24 @@ The owner: "good effects people like effects like the laser in the superman v se
 - **Where will the heads be?** Ten lines of Python with `cam_at` and `basis` say on which pixel a place in the room lands, before anything is drawn. Two people in the air: tip the camera (roll 20 to 25) so that they lie on the picture's diagonal; side by side they are both cut off.
 - **A light that is only there to say "hit" is left out** when sparks already say it: behind Doom's jaw it turned his whole mask green.
 - **First pictures for the owner are filmed at 1080x1920** (`spider_cut_takes.py --fast --w 1080`, `doom_frames.sh <root> 100 32 5`): three frames, five minutes.
+
+## What the first filming of all 39 shots showed (Which Spider-Man Could Beat Doctor Doom?, December 30, 2026)
+
+Every shot was filmed once at a third of the size (two or three frames each, `doom_frames.sh <root> 35 8 2 "<frames>" "<sets>"`, nine minutes for 64 frames) before the whole film was. Thirteen things were wrong
+that no strip of a card and no reading of the code had shown. All of them are checks for the next film:
+
+- **The first frame is sharp.** Whoever arrives in frame 0 has ARRIVED two or three frames before it (his keys start at -9 and -3): with the shutter of a fight a man who is still coming in is a smear, on the one picture that
+  decides whether anybody stays. And he is still in the picture at the shot's last frame: thrown down more than away.
+- **The camera stays with the one who acts.** After the palm blast it ran after the man who was thrown: Doom was a sliver at the edge and the beam crossed an empty street. It now turns to the one who fires and the other is carried out of the picture.
+- **A shake is half as big as it looks in the code, and never on the hit** (0.005 to 0.012 for a blow, 0.018 for an explosion, from the hit's frame + 2). With the long shutter the whole picture is one smear on the frame after every blow, faces too.
+- **No long shutter and no shake on a line that is shouted**: the face is what that picture is.
+- **Whoever moves fast is followed.** Doom on the board crossed a camera that stood still: a green smear. The camera now rides with him (`look` runs along his path, he drifts a quarter of the picture), so he is sharp and the roofs streak. The Hulk sent into the sky had
+  been blurred away to nothing six frames before the cut: the camera looks AT him (`after_hulk`), so he is a sharp shape that gets small.
+- **Nobody comes in from outside the picture into an empty one.** The last shot was an empty street for eight frames. Both are inside it on its first frame; the shot starts wider and pushes in.
+- **Snow, sparks and lumps are thrown BEHIND the man** (a burst at his own depth covers his face for half a second).
+- **Pale light on white snow is not seen.** The rings of the shout lay on the ground: nothing. They now stand upright behind his head, against the night (`rings(..., up=True)`).
+- **One beam for one thing, and its other end is in the picture.** The second beam went to a hand outside the picture, across his face.
+- **A set from another film brings that film's story with it.** The hideout's tube was fogged and its lamp nearly out, because in the film it was built for the man in it had been in there for a minute (`dset.C["get"]`, `["laser"]`). Read every key in a borrowed set that hangs on a cue.
+- **A lamp that is right behind fogged glass is far too strong behind clear glass**: halve it and look.
+- **A man who walks across the front is as far from the camera as his head needs** (at 1 m his hood was out of the top of the picture).
+- **Two who hover low over a street look as if they stood on the cars behind them.** It is only the view from above; the bob of the bodies says they fly. Not changed, said here so nobody chases it.
