@@ -339,3 +339,13 @@ that no strip of a card and no reading of the code had shown. All of them are ch
 - **A lamp that is right behind fogged glass is far too strong behind clear glass**: halve it and look.
 - **A man who walks across the front is as far from the camera as his head needs** (at 1 m his hood was out of the top of the picture).
 - **Two who hover low over a street look as if they stood on the cars behind them.** It is only the view from above; the bob of the bodies says they fly. Not changed, said here so nobody chases it.
+
+A second round of small frames (22 frames, the shots that had been mended) found five more:
+
+- **A glow breaks the 2.7 rule without saying so.** Seven `back(` glows were bigger than their distance behind the man allowed (size 0.55 at 0.8 m), and each lay over a mask as a white haze. Before a film is filmed, one line of arithmetic for every `back(`: metres behind divided by
+  the biggest size it grows to; under 2.7, shrink the glow or move it back.
+- **A card is drawn only inside the window its camera sees** (`range.json`, `win`). Move a card, widen a shot or let a man walk further and part of him is outside what was drawn. The filming script stops that set and names the card ("CARD k2-doom was drawn for another framing"):
+  draw it again, then its relief.
+- **A ring that grows fast is smeared wide by the shutter.** The shout's rings were 6 cm thick and bright: on the frames they were white pipes across the sky. 3 cm, half as bright, and a reach that ends inside the picture (`rings(..., up=True, reach=1.7)`).
+- **A thing seen exactly from the side is a line.** The Surfer's board as a 9 cm slab was one pale stroke under Doom's boots. It is drawn as a long pointed leaf seen a little from above, a dark underside, a light deck and a white stripe along it (`Board` in `VersusTakes.tsx`).
+- **A hand held flat on a thing while the body sinks bends back at the wrist.** `node scripts/take_check.mjs VersusTakes <take> 0 985 0.5` names it as BENT with the frame; the hand's own angle follows the forearm down.

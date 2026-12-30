@@ -335,7 +335,7 @@ def clash(s, cs, crate, step=0.04):
     lo, hi = (np.array([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
     V, F, own, n = [], [], [], 0
     for o in bpy.data.objects:
-        if o.type != "MESH" or o in cs or o in crate or o.get("moves") or o.name.startswith(("b-", "rain", "mote", "crate", "haze", "grass")) or not o.data.polygons or o.hide_render:
+        if o.type != "MESH" or o in cs or o in crate or o.get("moves") or o.name.startswith(("b-", "rain", "mote", "crate", "haze", "grass", "bit")) or not o.data.polygons or o.hide_render:
             continue
         B = np.array([o.matrix_world @ Vector(c) for c in o.bound_box])
         if (B.max(0) < lo - 0.4).any() or (B.min(0) > hi + 0.4).any():
@@ -369,7 +369,7 @@ def clash(s, cs, crate, step=0.04):
             bpy.data.images.remove(im)
             a = a.reshape(h, w, 4)[:, :, 3] > 0.5
             c0, c1, _, c3 = (o.matrix_world @ v.co for v in o.data.vertices)
-            nx, ny = max(2, int((c1 - c0).length / step)), max(2, int((c3 - c0).length / step))
+            nx, ny = (min(320, max(2, int(L / step))) for L in ((c1 - c0).length, (c3 - c0).length))  # (a giant's card is tens of metres: a 4 cm net over it took a quarter of an hour a shot)
             on = lambda i, j: i < nx and j < ny and a[int((j + 0.5) / ny * h), int((i + 0.5) / nx * w)]
             pt = lambda i, j: c0 + (c1 - c0) * ((i + 0.5) / nx) + (c3 - c0) * ((j + 0.5) / ny)
             for i in range(nx):

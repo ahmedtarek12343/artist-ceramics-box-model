@@ -8,6 +8,26 @@ Script `spidervsdoom.json`, words to record `spidervsdoom-elevenlabs.txt`. A rea
 - **Doom robbed Galactus**: Secret Wars #10 (1985), out of his ship. comicsarcheology.com/?p=19760, spiderfan.org.
 - **He tried it on exactly this Spider-Man and the machine blew up**: Spectacular Spider-Man #160, Web of Spider-Man #61. nickperon.com, comicsarcheology.com/?p=24605.
 
+# AFTER IT, while Avengers: Doomsday runs: three Shorts on Doom, each by its first picture (counted December 30, 2026, afternoon): waiting for the owner's pick
+
+The rule: "The film everybody is seeing" in `CLAUDE.md` and the last section of `lessons.md`. Each is a versus film in the shape of the one in progress (fight, facts in turn, never says who), made from cards and sets we have, a day a Short at most. Counts: this month's Shorts, one search page each (`found()`), the middle of those at least a day old. No script before one is picked.
+
+**1. Doctor Doom vs the Sentry (our pick).** "doctor doom vs sentry": **middle 218K, 9 of 14 over 100K**, best 3M: the best page we have ever counted. And our own best fight is a Sentry fight (Superman vs the Sentry, 50K, 92 comments). Cards: `doom2`, `sentry2`; the snow street or the bridge.
+First picture: the Sentry's gold fist is THROUGH the green field that stopped three Spider-Men, and it has stopped a finger from the mask, because Doom has said one sentence to him.
+- They really met: Mighty Avengers #9 to #11 (2008). The Avengers attack Latveria, and Doom, Iron Man and the Sentry fall into Doom's time platform and are thrown into the past, where the Sentry starts to doubt that any of it is real (nickperon.com/mighty-avengers-2000s/mighty-avengers-10, comicsarcheology.com/?p=46077; the issues themselves were not read; no clean one-against-one fight in them).
+- The engine: nobody out-punches a million exploding suns, so Doom does not try. The Sentry's problem is his own head (the Void), and Doom is the one man who would use that. Still to check before a script: each of the Sentry's feats, and what exactly Doom says or does to him in #10 and #11.
+
+**2. Doctor Doom vs Thor.** "doctor doom vs thor": middle 68K, 9 of 18 over 100K, best 5M (their fight is in the film). The wordings with the hammer in them are small (4.6K and 9.4K), so the hammer is what happens, not the title. Cards: `doom2`, `thor2`.
+First picture: both of Doom's steel hands on the handle of Thor's hammer in a crater, pulling with everything he has, and it does not move.
+- True: Fantastic Four #536 and #537 (2006, "The Hammer Falls"). The hammer falls to Earth in Oklahoma, Doom comes for it, gets his hand on it, and cannot lift it; he calls his jet and leaves (nickperon.com/fantastic-four-2000s/fantastic-four-537, earthsmightiestblog.com/?p=153653; the issues were not read).
+
+**3. Superior Iron Man vs Doctor Doom.** "superior iron man vs doctor doom": middle 27K, best 214K; "which tony stark landed on battleworld": middle 24K, best 3M and 517K (the film's last picture is a Tony Stark from another Earth landing in Doom's world: read in a plot summary on December 30, to be read again before it is said). Cards: `sim` (a look the owner likes, locked), `doom2`, Doom in white.
+First picture: Superior Iron Man in silver, landed in front of Doom's throne, holding his phone up to the mask.
+- True and already checked for our own film: the Extremis app with its free trial (Superior Iron Man, 2014/15). Still to check: what Doom has against armour like his.
+
+Not worth making (counted the same afternoon): "can doctor doom lift thor hammer" 4.6K, "doctor doom mjolnir" 9.4K, "doctor doom became iron man" 2.4K.
+**The quickest of all is the parked film below**: it is finished as a preview and answers a title that has 1.9M in one day on the search page ("Why Did Doctor Doom Kidnap Spider-Man?"; the middle of its wordings is 10K to 24K). It needs only the voice.
+
 # PARKED, finished as a preview: "Why Doctor Doom Once Kidnapped the Wrong Spider-Man" (built in the night to December 30)
 
 A comic story, not a versus film: "this ain't build like ... our superman v Sentry". Nothing is thrown away: `out/spidermandoom-preview-v1.mp4` waits, and may be a Short of its own one day if the owner wants it.
