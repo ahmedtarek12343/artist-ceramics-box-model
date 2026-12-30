@@ -126,7 +126,7 @@ def pillow(bm, p, size, seed=0.0, M=None, n=(14, 7), rot=0.0, edge=0.16):
 def lumps(bm, spots, seed=1):
     """Balls and clods of snow, none quite round: (x, y, z, r)."""
     for i, (x, y, z, r) in enumerate(spots):
-        q = bmesh.ops.create_icosphere(bm, subdivisions=3, radius=r)
+        q = bmesh.ops.create_icosphere(bm, subdivisions=5 if r > 0.2 else 3, radius=r)
         for v in q["verts"]:
             v.co = Vector((x, y, z)) + v.co * (1 + 0.10 * noise.noise(v.co * (2.2 / r) + Vector((i * 3.7, seed, 0))))
 
@@ -1412,7 +1412,7 @@ def lair():
 
 # ------------------------------------------------------------------ the lights and lines of one shot: cut.py calls fx(s) when its cards stand there, and what it makes goes with the shot
 HOOK = Vector((0.42, 0.10, 3.55))
-MEET = Vector((0.20, 1.44, 1.45))
+MEET = Vector((0.03, 1.44, 1.45))
 MARKS = {}
 
 
@@ -1488,7 +1488,7 @@ def aim_(s, e):
 
 
 PLATE_N = Vector((-math.cos(math.radians(38)), -math.sin(math.radians(38)), 0.0))  # which way the sheet of steel looks
-PLATE_D = Vector((-0.05, -0.05, -0.36))  # (he holds it near its top edge and looks over it)
+PLATE_D = Vector((-0.05, -0.05, -0.50))  # (he holds it near its top edge and looks over it)
 
 
 def line(name, frm, to, a, z, r=0.007, col="#F2F6FF", k=1.5, grow=3, drop=0):

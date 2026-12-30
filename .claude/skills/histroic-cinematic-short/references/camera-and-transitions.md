@@ -445,3 +445,8 @@ really important". Counted on 48 Shorts; the table and what it does not prove: "
   added. Not a bigger shake: something the story does.
 - **The two the owner named, to copy from** (`blender/ironman/ishots.py`): the cable car (`fly` into it, `out` of it) and the USB stick (`l6`: the stick alone, big, 0.92 to 0.74 m high in the frame at 30 mm, turning from the left to the front, a small shake and one spark on the frame it goes in, 0.6 s).
 - **The check on a preview:** open it in the browser pane, run `scripts/study_starts.js` on it (`study(['this'])`, `shots('this')`), and look at frame 0 as small as a stamp: who is it, and what mad thing is happening to him?
+
+## What he is going to hit is whole in the picture first (Spider-Man vs Doctor Doom, December 30, 2026)
+
+He was thrown through a snowman, and nobody would have known: a cut-off white edge for four frames, then clods out of nowhere. A crash is understood when the thing stands there WHOLE for a third of a second before he reaches it. So the camera leads him: from the moment his heel slips it looks ahead of him, and gets a quarter wider, until the hit;
+then it goes in with him to where he lands (`follow` and `zoom` of `h1` in `blender/doomspidey/dshots.py`). The thing breaks on the frame his back touches it, not when the beat says so: look at the frame before and the frame after.

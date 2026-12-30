@@ -415,3 +415,15 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **Plates are as wide as the limb and curved at the lower edge**, or they stick out like boards. Cloth is matt: `depthPass` parts are filtered out of the tunic and the cape. The tunic is painted down UNDER the belt, because the figure's lower trunk takes the colour of the legs.
 - Still missing: his profile (`isSide` gives him no costume and no head: draw it before he walks or stands side on), his faces and moves sheets, the clash check. The cloth on a raised shoulder looks a little like a barrel.
 - **First pictures with a coloured blow:** `scripts/next_look.py ... --light R G B` lets the light of the blow fall on both men, `--soft` and `--rush` set the blur of the edges and of the place. Weak and tight: a strong green turned Superman yellow.
+
+## Six new cards for one fight (Spider-Man vs Doctor Doom, December 30, 2026)
+
+- **`c.shape` and `c.detail` take their layer when they are CALLED**, not by their place in the list you return: a constant drawn first and put last lies underneath. Draw things in the order they lie.
+- **A line near the edge of a head gets wide when the head turns away** (webs, a mask's rim): thinner toward the edge, or leave it out past `headTurn` 25.
+- **An arm that comes in front of the body keeps its armour** only if every part on it has a key that ends in `armL` / `armR` (`front` in the figure's context says which arm is in front).
+- **The Thing is a wall** (`thing2`): build 1.74, the head small and low between the shoulders (`headScale` 0.76, `headLift` -0.055), hands 1.7. At build 1.36 he was a slim orange man, and a fan sees that first. Plates as wide as the limb: a heavier build needs wider plates too, or a dark stripe shows on both
+  sides of the arm. So: a hero known for his size is looked at beside the others before he is filmed.
+- **Two men in one beam still have to act.** Our first take held both of them in the same pose for 0.8 seconds. Now: it hits him, he digs his heels in and gets his shoulders against it, one heel slips, it has him; the other one leans in twice before the big push. `python scripts/frozen_check.py out/<film>/cut` compares each card with itself
+  six frames later; a row of numbers under 15 percent is somebody who stands frozen.
+- **A stretched arm** (Reed) goes on swinging when it is out: a sine that dies away on the forearm, the head and the shoulders answer it.
+- **Doom never blinks** (metal lids that shut look like a fault), and no face changes exactly on a cut, on a blow or in the middle of a fall.

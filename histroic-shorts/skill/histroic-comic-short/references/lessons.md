@@ -1230,3 +1230,15 @@ The owner's own Iron Man edit (After Effects, 15 s) came out as a normal video, 
 
 - **Thor vs the Sentry is online in 720p.** The file that went up was `thorsentry-full-v1-small.mp4`, the small copy I had sent for looking at it on the phone. So: never again send a copy smaller than 1080x1920 of a finished film, and never put "small" copies next to the real one.
 - **The upload file of a finished film is made at 1440x2560** (the finished 1080x1920 picture enlarged with lanczos): YouTube then keeps a version with three to four times the data. That the bigger version exists is a fact; how many phones pick it is not known. It costs one ffmpeg line.
+
+## Sound and music before there is a voice (Spider-Man vs Doctor Doom, December 30, 2026)
+
+The owner wanted the film built overnight and records in the morning, so it was timed on a planned voice (`python scripts/plan_vo.py <film>`: words, pauses and a silent `vo.wav`). What that taught:
+
+- **The levels come from the voice.** With a silent one the mixer made silence. `make_audio.py` now takes our usual voice's level when it finds none, does not duck, and lifts the music by 8 dB so that it can be judged; with a real voice nothing changes. Say so when it is sent: under the voice the music will be quieter.
+- **Bars are counted back from the last frame.** The last bar before the end is the bar before the one that plays at frame 0, in the track itself: so the end runs into the start like the band never stopped. The thin part (the couch) starts on an eighth, the full band comes back on the line where he decides to go. `MUSIC` in
+  `scripts/videos/spidermandoom.py`. Measured for next time: "Aces High" (102 a minute, bar 0 at 0.021 s) has phrases of four bars from bar 4, is thin from 28 to 38, fullest from 40 to 47 (47 is a big fill), stops its drums at 56 to 58 and repeats from 60; "Basic Implosion" (95, 0.022 s) phrases of eight, the last bar of each
+  drops 6 to 8 dB, thin from 40 to 47. "District Four" was Superior Iron Man's.
+- **Every sound was asked: who makes you, on the screen?** A knuckle on stone and three taps had nobody, and went. No two the same: three electric cracks turned out to be one recording three times.
+- earshot is not on the PATH: `~/.venvs/earshot/Scripts/earshot.exe make --spec script/<film>-sfx.json -o out/<film>/sfx`; whole pieces of real recordings: `python scripts/lib_sfx.py <film>` with `script/<film>-lib.json`.
+- After Effects without its window (the owner's edit): the composition's background is black or empty places come out cream; a composition of one frame cannot be asked for `sourceRectAtTime` (it divides by zero and nothing catches it); scaled keys need the speed of their eases scaled too; "Detail-preserving Upscale" grows from the layer's middle.

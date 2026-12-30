@@ -279,3 +279,23 @@ The drawing, its lines and its colours stay as they are; only what the set's lig
 - Seen on stills only so far. The first moving take must be looked at for shimmer in the relief, frame by frame, before a preview.
 
 **Stills while a film renders:** the card is 4 GB. `CYCLES=1` with `ilook.py` checks a SET on the processor (cards need EEVEE). Before an EEVEE still look at `nvidia-smi`; a YouTube tab in the Browser pane alone held about a gigabyte: close it.
+
+## Beams, screens, snow: light that comes out of a drawn hand (Spider-Man vs Doctor Doom, December 30, 2026)
+
+The owner: "good effects people like effects like the laser in the superman v sentry". All of it is in `blender/doomspidey/` (`dset.py` builds and lights, `dshots.py` films, `dfeed.py` films what is on television) and starts from the beam and the hand.
+
+- **Blender has to know where the drawn hand is.** `node scripts/doom_marks.mjs` writes the place of every fingertip, palm, foot and chest a light needs, frame by frame, into `src/data/spidermandoom.marks.json`; `mark()` and `aim_()` in `dset.py` turn them into places in the
+  set. Run it again after EVERY change of a pose that has a mark, or the beam leaves the old hand.
+- **A beam is five things** (`beam` in `dset.py`): a white-hot heart (0.62 of its radius), a body with no edge (2.1), two threads of light wound round it that run along it, bright slugs that run down it, a wide faint glow (9). A lamp where it leaves the hand and one where it lands,
+  so both men and the place take its colour. It shoots out in three frames, breathes, and goes out from the hand on, so its tail chases the man it threw.
+- **The ball of light on the hand stays smaller than the hand** (1.8 and 4.4 of the radius), and the one on his chest smaller than his chest (7): at 7 and 9.5 the hand was gone and a red suit turned yellow. Light added on red gives yellow; that is the reason, not the lamp.
+- **The beam ends when he leaves the ground.** What follows (the flight, what he hits, the landing) is seen without a glow over his face.
+- **Beams that miss are measured.** Five of them went through his head although he "ducked": they start two frames after he is down, and the distance to his head is computed on every frame. To send one out of the picture give its target as a place in the PICTURE (`aim_` with "sky"), not in the room.
+- **A lamp in front of a screen looks straight out of it.** Turned toward the man on the couch, its plane cut the television in two: one half of the cabinet bright yellow, a straight edge down the middle.
+- **A screen shows a film of the set itself** (`dfeed.py`: Doom's own camera, small, first), so what is on every television is what really happens there, at that second. Film it before anything that shows a screen.
+- **What a man goes through bursts out of its whole shape**: three bursts with a radius, one per ball of the snowman (`burst(..., r, push)` in `cut.py`), small clods and big pieces, carried the way he flies. All from one spot, he had been gone for two frames before any snow flew. His hat goes up,
+  turns over and lies on the stump in the next shot.
+- **Clods are lit by the place** (`CLOD` in `cut.py`), only sparks glow. Snow that falls is `flakes` in the set's own dict. One moon: the bright spot in the sky picture is turned to where our moon hangs, or there are two. Coals have a dark base and little light, or they come out pink.
+- **People who swing or fly are drawn with room under them** (`SKY` in `DoomTakes.tsx` lifts the drawing, the card's `z` brings it back down), or their feet are cut off by the card's edge.
+- **The check for things that go through a card counts what is hidden** unless it asks: `clash()` now leaves out whatever is hidden on the shot's first frame. What may stay: a sole on a painted stripe, a hand on the knob it pulls, a man inside a chimney nobody sees into.
+- **Time**: `BLUR = 8` in the shot list gives eight copies a frame only to fights and to a camera that runs (`shutter`, `cam`, `path`); everything else takes the number on the command line. 5 seconds a frame at half size with 5, 7 to 11 with 8.
