@@ -4,10 +4,15 @@ Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the
 
 **December 30, 2026, night**
 
+**IN PROGRESS: Spider-Man vs Doctor Doom** (the owner, December 30, about 2:20 at night: "Let's try spider man vs doom ... give it a go without VO I will send it when I wake up make it engaging better fights and good effects people like effects like the laser in the superman v sentry"). A yes to the script and the whole film.
+Carry on with it, never start another. The script `script/spidermandoom.json` (110 words, 34.4 s), what they read into the microphone `script/spidermandoom-elevenlabs.txt`, cues `scripts/videos/spidermandoom.py`, timing without a voice `python scripts/plan_vo.py spidermandoom` (silent `vo.wav`).
+The true story: Amazing Spider-Man 5 (1963). Cards in `Hero.tsx`: `doom2`, `spidey2`, `peterspidey2`, `flashspidey` (`hold` 1 = the mask is pushed up), `flasht`, `thing2`, `torch2`, sheets in `out/sheets/`. Sets, shot list: `blender/doomspidey/`, cards' acting `src/scenes/DoomTakes.tsx`.
+When the voice comes: `python scripts/use_vo.py <file> --video spidermandoom`, measure it (`scripts/voice_range.py`), everything re-times itself.
+
 **The next film: a fight, shaped like our own Superman vs the Sentry** (the owner: "we can do something similar"). Studied; the shape (fight for four seconds, stop, one fact each in turn, back in, never say who) is "Study the super v sentry" at the end of `lessons.md`. **Waiting for the owner's pick**: Superman vs Doctor Doom (ours; first picture sent:
 `out/nextlook/supermandoom-v1.png`, drawn again with `script/supermandoom-look.json`), Superman vs Thor, or Spider-Man vs Superman: top of `script/next-short-ideas.md`. No script before the pick. `doom2` is drawn from the front and three-quarter only: profile, two sheets and the clash check come first.
 
-**The owner's own Iron Man edit** (they upload it themselves): title, description, music and files in `script/ironman-edit-publish.md`. The file to upload is `out/ironman-edit/iron-man-edit-BARS.mp4`. Its thumbnail (the game's Tony in Superior Iron Man's silver suit): `out/ironman-edit/`, work files in `thumb-work/`.
+**The owner's own Iron Man edit** (they upload it themselves): title, description, music and files in `script/ironman-edit-publish.md`. The file to upload is `out/ironman-edit/iron-man-edit-BARS.mp4` (1440x2560, black bars). Its thumbnail (the game's Tony in Superior Iron Man's silver suit): `out/ironman-edit/thumbnail-tony-silver-suit-v2.jpg`, work files in `thumb-work/`.
 
 **Thor vs the Sentry is online in 720p**: the small phone copy was the file that went up. Never send a copy under 1080x1920 again; upload files are made at 1440x2560 ("How sharp YouTube shows a Short", end of `lessons.md`).
 

@@ -13,7 +13,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2";
+export type HeroWho = "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -3413,8 +3413,283 @@ const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
   },
 };
 
+// ---- Spider-Man vs Doctor Doom (December 30, 2026): the classic suit as solid as the rest of the new cast, Peter in it with his mask off, and the wrong man:
+// Flash Thompson, in the costume he made himself (`hold` 0 the mask is on .. 1 pushed up on his forehead) and in his own clothes.
+const SP2_MASK: SpMask = { ...SP_MASKS.classic, web: "#3E0716", big: 1.17, rim: 0.03 };
+const cut = (nodes: React.ReactNode[], out: RegExp) => nodes.filter((n) => !out.test(String((n as React.ReactElement)?.key)));
+/** The V cut into the top of a boot: only the cut itself, so the thigh above it keeps its light. */
+const vee = (c: FigureCtx, k: "legL" | "legR", leg: string): React.ReactNode[] => {
+  const G = c.S[k];
+  const L = Math.hypot(G.ankle[0] - G.knee[0], G.ankle[1] - G.knee[1]) || 1;
+  const d: Pt = [(G.ankle[0] - G.knee[0]) / L, (G.ankle[1] - G.knee[1]) / L];
+  const q = (a: number, b: number): Pt => [G.knee[0] + d[0] * a - d[1] * b, G.knee[1] + d[1] * a + d[0] * b];
+  return [c.detail([q(-0.045, -0.07), q(-0.045, 0.074), q(0.0, 0.092), q(0.085, 0), q(0.0, -0.09)], leg, `ve${k}`, 0, 0), ln(c, [q(0.0, -0.094), q(0.085, 0), q(0.0, 0.094)], 0.012, `vel${k}`)];
+};
+const spRich = (c: FigureCtx): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const S = c.S;
+  const sp = S.sp;
+  const W = "#3E0716";
+  const deep = "#6E0B22";
+  return [
+    ...cut(spClassic(c), /^sp-(em|w[ufl])/),
+    ...cut(depthPass(c, SP_BLUE, SP_BLUE, SP_RED, SP_RED, SP_RED, "#1E0830"), /^dp-(neck|hot2|collar|hipsh|delt|elb)/),
+    // the red panel is a form of its own: its far edge falls into shadow, its near edge takes the light, the chest throws a shadow on the stomach
+    c.detail([fp(c, 0.3, 0.66), fp(c, 0.62, 0.66), fp(c, 0.98, 0.79), fp(c, 0.98, 0.86), fp(c, 0.66, 0.74), fp(c, 0.3, 0.7)], deep, "s2-pec", 0, 1),
+    c.detail([fp(c, -0.62, 0.66), fp(c, -0.1, 0.64), fp(c, -0.1, 0.61), fp(c, -0.56, 0.6)], mixHex(SP_RED, deep, 0.6), "s2-pec2", 0, 1),
+    c.detail(brush([fp(c, -0.92, 0.9), fp(c, -0.6, 0.93), fp(c, -0.3, 0.94)], (t) => 0.004 + 0.016 * Math.sin(Math.PI * t)), "#FF9A94", "s2-hot"),
+    c.detail(brush([fp(c, -0.44, 0.56), fp(c, -0.41, 0.42), fp(c, -0.45, 0.28)], (t) => 0.003 + 0.013 * Math.sin(Math.PI * t)), "#FF8A86", "s2-hot2"),
+    // gloves and boots: a cut edge where the red ends on the blue, a hard dark side, a bright streak
+    ...(["legL", "legR"] as const).flatMap((k) => [...vee(c, k, SP_BLUE), edgeStreak(c, S[k].knee, S[k].ankle, 0.1, 0.94, 0.05, 0.036, deep, `s2-sh${k}`), streak(c, S[k].knee, S[k].ankle, 0.26, 0.86, 0.045, 0.016, "#FF8A86", `s2-sl${k}`), ...spWebLimb(c, along(S[k].knee, S[k].ankle, 0.1), S[k].ankle, 0.07, 0.046, `s2-wl${k}`, W, 4)]),
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => [
+      edgeStreak(c, S[k].sh, S[k].el, 0.14, 1, 0.044, 0.034, deep, `s2-ud${k}`),
+      edgeStreak(c, S[k].el, S[k].ha, 0, 0.94, 0.036, 0.028, deep, `s2-fd${k}`),
+      streak(c, S[k].sh, S[k].el, 0.2, 0.84, 0.052, 0.014, "#FF8A86", `s2-ul${k}`),
+      streak(c, S[k].el, S[k].ha, 0.16, 0.84, 0.036, 0.012, "#FF8A86", `s2-fl${k}`),
+      ...spWebLimb(c, S[k].sh, S[k].el, 0.076, 0.056, `s2-wu${k}`, W, 4),
+      ...spWebLimb(c, S[k].el, S[k].ha, 0.058, 0.04, `s2-wf${k}`, W, 4),
+    ]),
+    c.detail(band(c, 0.06, 0.17), SP_RED, "s2-belt", 0.012),
+    c.detail([sp(0.07, 0.165), sp(0.2, 0.165), sp(0.196, 0.065), sp(0.07, 0.065)], deep, "s2-beltsh", 0, 1),
+    ln(c, [sp(-0.19, 0.15), sp(-0.05, 0.152)], 0.011, "s2-belthi", "#FF9A94"),
+    ...spider(c, fp(c, 0, 0.725), 0.155, "#120C16", "s2-em"),
+  ];
+};
+/** His mask: the same web and lenses, with the light and the shadow of the new cast (a cool line down the far edge, a lit brow, a jaw). */
+const spHeadRich = (c: FigureCtx, x: X, m: SpMask = SP2_MASK, neck = SP_RED): React.ReactNode[] => {
+  const all = spHead(c, x, m, neck);
+  const H = c.H;
+  return [
+    ...all.slice(0, 5),
+    c.detail(H([[0.03, 0.03], [0.09, 0.05], [0.13, 0.1], [0.15, 0.17], [0.158, 0.1], [0.15, 0.06], [0.113, 0.018], [0.06, -0.006], [0.0, -0.012]]), m.dk, "s2-jaw", 0, 1),
+    c.detail(brush(H([[0.1, 0.49], [0.155, 0.436], [0.183, 0.34], [0.182, 0.22], [0.168, 0.13]]), (t) => 0.002 + 0.008 * Math.sin(Math.PI * t)), "#FF9CB4", "s2-rim"),
+    c.detail(H([[-0.142, 0.37], [-0.128, 0.42], [-0.09, 0.458], [-0.06, 0.462], [-0.1, 0.42], [-0.122, 0.37]]), "#FFC0BC", "s2-hi", 0, 2),
+    ...all.slice(5),
+    ...([-1, 1] as const).map((s) => c.detail(H(spLens(x, s, m.big * 0.62).map(([a, b]) => [a - 0.012, b + 0.012] as Pt)), "#FFFFFF", `s2-lh${s}`, 0, 1)),
+  ];
+};
+const FT_FACE: HeroFace = { skin: "#F6C49C", iris: "#3E8AD0", brow: "#B27A22", hair: "none", hairColor: "#F2BE3E", hairLite: "#FFEA9A", hairDark: "#B07A1C", jaw: 1.0, cleft: true, curl: false };
+const FT = { r: "#DE4634", rd: "#8C1A2A", b: "#4C7CE4", bd: "#24409C", w: "#4C0E1C" };
+/** The costume Flash made: a red front sewn on a blue sweatshirt and hanging out, the web drawn on with a marker, a zip, a home-made spider, football socks and white trainers. */
+const ftSuit = (c: FigureCtx): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const S = c.S;
+  const sp = S.sp;
+  const m = (pts: Pt[], key: string, w = 0.012) => c.stroke(pts, w, key, FT.w);
+  return [
+    torsoShade(c, FT.b, FT.bd),
+    ...limbLight(c, FT.b, FT.r, FT.r, FT.r),
+    ...cut(depthPass(c, FT.b, FT.b, FT.r, FT.r, FT.r, "#2A0A34"), /^dp-(rim|hot|neck|collar|hipsh|thr|shr|upr|for|delt)/),
+    c.detail([fp(c, -0.66, 0.985), sp(-0.085, 1.045), sp(0.085, 1.045), fp(c, 0.66, 0.985), fp(c, 1.03, 0.9), fp(c, 1.02, 0.72), fp(c, 0.7, 0.58), fp(c, 0.64, 0.3), fp(c, 0.86, 0.04), fp(c, 0.3, -0.06), fp(c, -0.2, -0.02), fp(c, -0.84, -0.08), fp(c, -0.64, 0.3), fp(c, -0.7, 0.58), fp(c, -1.02, 0.72), fp(c, -1.03, 0.9)], FT.r, "ft-front", 0.013, 1),
+    c.detail([fp(c, 0.36, 0.98), fp(c, 0.66, 0.975), fp(c, 1.02, 0.89), fp(c, 1.0, 0.73), fp(c, 0.68, 0.59), fp(c, 0.62, 0.3), fp(c, 0.83, 0.05), fp(c, 0.4, -0.04), fp(c, 0.3, 0.3), fp(c, 0.38, 0.62)], FT.rd, "ft-frontsh", 0, 1),
+    c.detail(brush([fp(c, -0.52, 0.94), fp(c, -0.5, 0.6), fp(c, -0.46, 0.2)], (t) => 0.004 + 0.018 * Math.sin(Math.PI * t)), "#FF9A84", "ft-lit"),
+    ...[-0.62, -0.3, 0.34, 0.66].map((u, i) => m([fp(c, u * 0.7, 0.98), fp(c, u, 0.8), fp(c, u * 0.82, 0.5), fp(c, u * 0.92, 0.06)], `ft-v${i}`)),
+    ...[[0.86, 0.02], [0.52, -0.02], [0.34, 0.03], [0.14, -0.01]].map(([t, q], i) => m([-0.62, -0.46, -0.3, 0, 0.34, 0.5, 0.64].map((u, j) => fp(c, u * (t > 0.7 ? 1.3 : 1), t + (j % 2 ? -0.034 : 0) + q * u)), `ft-h${i}`)),
+    ...spider(c, fp(c, 0.06, 0.69), 0.17, "#17121A", "ft-em"),
+    ln(c, [sp(0, 1.04), sp(0.004, 0.9)], 0.02, "ft-zip", "#D8DCE8"),
+    c.detail([sp(-0.014, 0.905), sp(0.02, 0.905), sp(0.02, 0.85), sp(-0.014, 0.85)], "#F4F6FF", "ft-zipp", 0.007, 0),
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => [
+      edgeStreak(c, S[k].sh, S[k].el, 0.14, 1, 0.044, 0.036, FT.rd, `ft-ud${k}`), edgeStreak(c, S[k].el, S[k].ha, 0, 0.86, 0.034, 0.032, FT.rd, `ft-fd${k}`),
+      ...spWebLimb(c, S[k].sh, S[k].el, 0.074, 0.056, `ft-wu${k}`, FT.w, 2), ...spWebLimb(c, S[k].el, S[k].ha, 0.056, 0.044, `ft-wf${k}`, FT.w, 2),
+      flare(c, S[k].el, S[k].ha, 0.84, 1.0, 0.07, 0.074, mixHex(FT.r, "#FFFFFF", 0.16), `ft-cu${k}`),
+    ]),
+    ...(["legL", "legR"] as const).flatMap((k) => [
+      edgeStreak(c, S[k].knee, S[k].ankle, 0.06, 0.92, 0.046, 0.036, FT.rd, `ft-sd${k}`),
+      flare(c, S[k].knee, S[k].ankle, -0.02, 0.14, 0.096, 0.09, "#F6F6FC", `ft-so${k}`), flare(c, S[k].knee, S[k].ankle, 0.04, 0.085, 0.095, 0.092, FT.b, `ft-sp${k}`),
+      edgeStreak(c, S[k].hip, S[k].knee, 0.12, 0.96, 0.05, 0.044, FT.bd, `ft-td${k}`),
+    ]),
+    ...boots(c, "#F4F4FA"),
+    ...(["legL", "legR"] as const).map((k) => c.detail(seg([S[k].ankle[0], S[k].ankle[1] + 0.075], [S[k].ankle[0], S[k].ankle[1] + 0.035], 0.07, 0.072), FT.r, `ft-st${k}`, 0, 0)),
+  ];
+};
+/** Flash's home-made mask: `h` 0 it is on, 1 it is pushed up and sits on his forehead like a cap, web, lenses and all. */
+const ftHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const h = Math.max(0, Math.min(1, x.hold ?? 0));
+  const lo = lerp(-0.016, 0.345, h);
+  const hi = lerp(0.522, 0.575, h);
+  const q: FigureCtx = { ...c, H: (pts) => c.H(pts.map(([a, b]) => [a * (1 + 0.09 * h) + 0.012 * h, lo + 0.03 * h * a * 4 + ((b + 0.016) * (hi - lo)) / 0.538] as Pt)) };
+  const mask: SpMask = { base: FT.r, dk: FT.rd, lite: "#FF9A84", web: FT.w, rim: 0.026, lens: "#F8FAFF", big: 1.2 };
+  const cap = () => [
+    ...cut(spHeadRich(q, x, mask, FT_FACE.skin), h > 0.02 ? /^(sp-(neck|lens)|s2-(rim|lh))/ : /^(sp-lens|s2-(rim|lh))/),
+    // (one hole came out bigger than the other)
+    ...([-1, 1] as const).map((s) => q.detail(q.H(spLens(x, s, s < 0 ? 1.36 : 1.06).map(([a, b]) => [a, b + (s < 0 ? 0.012 : -0.01)] as Pt)), "#F8FAFF", `ft-lens${s}`, 0.027, 1)),
+  ];
+  if (h <= 0.02) return [...cap(), ln(c, c.H([[-0.13, 0.02], [-0.07, -0.022], [0, -0.034], [0.07, -0.022], [0.13, 0.02]]), 0.02, "ft-hem", FT.rd)];
+  const tuft = (a: number, w: number, d: number, i: number) => c.detail(c.H([[a - w, lo + 0.05], [a - w * 0.7, lo - d * 0.5], [a + w * 0.3, lo - d], [a + w * 0.5, lo - d * 0.4], [a + w, lo + 0.05]]), i % 2 ? FT_FACE.hairColor! : "#FFD968", `ft-tuft${i}`, 0.008, 1);
+  return [
+    ...drawHeroFront(c, { ...heroFace({ ...FT_FACE, hair: "none" }, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }),
+    ...(h > 0.55 ? [tuft(-0.1, 0.05, 0.03, 0), tuft(-0.02, 0.055, 0.05, 1), tuft(0.07, 0.05, 0.034, 2), tuft(0.135, 0.035, 0.05, 3)] : []),
+    ...cap(),
+    // the rolled edge of the mask
+    ln(q, q.H([[-0.176, 0.0], [-0.1, -0.02], [0, -0.028], [0.1, -0.02], [0.176, 0.0]]), 0.034, "ft-roll", FT.rd),
+    ln(q, q.H([[-0.17, 0.008], [-0.1, -0.01], [0, -0.018], [0.08, -0.012]]), 0.013, "ft-rollhi", "#FF9A84"),
+  ];
+};
+const TH = { o: "#EE8A34", l: "#FFB765", d: "#B4561C", k: "#5E240E" };
+/** A field of rock: `at(u, v)` is a place on the body (u 0..1 from the lit side to the far one, v 0..1 downwards); every stone is a little off, and the cracks between them are the dark colour under it. */
+const rocks = (c: FigureCtx, at: (u: number, v: number) => Pt, cols: number, rows: number, seed: number, key: string, gap = 0.1): React.ReactNode[] => {
+  const h = (i: number, j: number, k: number) => { const v = Math.sin((seed + 1) * 12.9898 + i * 78.233 + j * 37.719 + k * 11.31) * 43758.5453; return v - Math.floor(v) - 0.5; };
+  const node = (i: number, j: number): [number, number] => [(i + (i > 0 && i < cols ? 0.62 * h(i, j, 0) : 0)) / cols, (j + (j > 0 && j < rows ? 0.62 * h(i, j, 1) : 0)) / rows];
+  const out: React.ReactNode[] = [];
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const Q = [node(i, j), node(i + 1, j), node(i + 1, j + 1), node(i, j + 1)];
+    const m: [number, number] = [(Q[0][0] + Q[1][0] + Q[2][0] + Q[3][0]) / 4, (Q[0][1] + Q[1][1] + Q[2][1] + Q[3][1]) / 4];
+    const inn = (k: number) => Q.flatMap((a, n) => { const b = Q[(n + 1) % 4]; return [0.24, 0.76].map((t) => { const u = lerp(a[0], b[0], t), v = lerp(a[1], b[1], t); return at(lerp(u, m[0], k), lerp(v, m[1], k)); }); });
+    const lit = m[0] < 0.36 ? TH.l : m[0] < 0.7 ? TH.o : TH.d;
+    out.push(c.detail(inn(gap), lit === TH.l ? "#F59B45" : lit, `${key}${i}_${j}`, 0, 0));
+    const P = inn(gap + 0.06);
+    if (lit !== TH.d) out.push(ln(c, [P[6], P[7], P[0], P[1]], 0.011, `${key}l${i}_${j}`, lit === TH.l ? "#FFD9A0" : TH.l));
+    else out.push(ln(c, [P[2], P[3], P[4], P[5]], 0.01, `${key}l${i}_${j}`, "#7E3410"));
+  }
+  return out;
+};
+const limbAt = (a: Pt, b: Pt, r0: number, r1: number) => (u: number, v: number): Pt => {
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  let n: Pt = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+  if (n[0] > 0) n = [-n[0], -n[1]]; // (u 0 is the lit, left side)
+  const w = (1 - 2 * u) * lerp(r0, r1, v);
+  return [lerp(a[0], b[0], v) + n[0] * w, lerp(a[1], b[1], v) + n[1] * w];
+};
+/** One limb of flame: a strip round it whose edges lick outwards and back with the frame. */
+const lick = (c: FigureCtx, a: Pt, b: Pt, r0: number, r1: number, f: number, seed: number, col: string, key: string, trail: Pt = [0, 0.1]): React.ReactNode => {
+  const n = 9;
+  const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+  const N: Pt = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+  const side = (s: number) => Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const k = (i % 2 ? 1.42 : 0.84) + 0.26 * Math.sin(f * 0.9 + i * 2.3 + seed * 1.7 + s);
+    const r = lerp(r0, r1, t) * k;
+    const e = i % 2 ? 1 : 0;
+    return [lerp(a[0], b[0], t) + N[0] * r * s + trail[0] * e, lerp(a[1], b[1], t) + N[1] * r * s + trail[1] * e] as Pt;
+  });
+  return c.detail([...side(1), ...side(-1).reverse()], col, key, 0, 1); // (fire has no ink)
+};
+const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2"> = {
+  // The Thing: stone all over, a heavy brow, blue trunks (no number on him).
+  thing2: {
+    h: 1.12,
+    arms: [28, 28],
+    mood: "angry",
+    stance: { legR: [15, 0], legL: [-15, 0], toeR: 0.4, toeL: -0.4 },
+    look: { kind: "civ", torso: TH.k, arm: TH.k, fore: TH.k, hand: TH.o, leg: "#2E62B4", shin: TH.k, foot: TH.d, skin: TH.o, hair: TH.o, hairStyle: "bald", build: 1.36, shade: "#4A1408", rich: true, handK: 1.4, ...HEAD_FIT, headScale: 0.86 },
+    over: (c) => {
+      if (isSide(c)) return [];
+      const S = c.S;
+      return [
+        ...rocks(c, (u, v) => fp(c, (2 * u - 1) * 0.98, 0.99 - 0.8 * v), 4, 5, 3, "tg-b"),
+        c.detail(band(c, 0.0, 0.2), "#2E62B4", "tg-tr", 0.012), c.detail(band(c, 0.14, 0.215), "#17305E", "tg-belt", 0.01),
+        ...limbLight(c, "#2E62B4", TH.k, TH.k, TH.k).slice(0, 4),
+        ...(["legL", "legR"] as const).flatMap((k, i) => [edgeStreak(c, S[k].hip, S[k].knee, 0.1, 0.8, 0.05, 0.05, "#17305E", `tg-td${k}`), ...rocks(c, limbAt(along(S[k].hip, S[k].knee, 0.86), S[k].ankle, 0.1, 0.082), 3, 5, 11 + i, `tg-l${k}`)]),
+        ...(["armL", "armR"] as const).flatMap((k, i) => [...rocks(c, limbAt(along(S[k].sh, S[k].el, -0.3), S[k].el, 0.09, 0.084), 3, 5, 21 + i, `tg-u${k}`), ...rocks(c, limbAt(S[k].el, S[k].ha, 0.088, 0.07), 3, 4, 31 + i, `tg-f${k}`)]),
+        ...boots(c, TH.d),
+      ];
+    },
+    top: (c, x) => {
+      if (isSide(c)) return [];
+      const H = c.H;
+      return [
+        ...cut(drawHeroFront(c, { ...heroFace({ skin: TH.o, iris: "#3A9AE8", brow: TH.k, hair: "none", hairColor: TH.o, hairLite: TH.l, jaw: 1.5, curl: false }, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }), /^h-(brow|cheek)/),
+        // the crown and the jaw are stones too; the brow is one heavy ledge
+        ...rocks(c, (u, v) => H([[(2 * u - 1) * lerp(0.1, 0.178, Math.sqrt(v)), lerp(0.5, 0.355, v)]])[0], 4, 2, 41, "tg-h", 0.08),
+        ...rocks(c, (u, v) => H([[-0.176 + 0.055 * u + 0.05 * v, 0.2 - 0.17 * v]])[0], 1, 3, 43, "tg-j"),
+        ...rocks(c, (u, v) => H([[0.12 + 0.055 * u - 0.05 * v, 0.2 - 0.17 * v]])[0], 1, 3, 44, "tg-k"),
+        c.detail(H([[-0.182, 0.345], [-0.11, 0.35], [-0.03, 0.31 - (x.mood === "angry" ? 0.02 : 0)], [0.03, 0.31 - (x.mood === "angry" ? 0.02 : 0)], [0.11, 0.35], [0.182, 0.345], [0.178, 0.3], [0.1, 0.3], [0.03, 0.272], [-0.03, 0.272], [-0.1, 0.3], [-0.178, 0.3]]), TH.o, "tg-brow", 0.013, 0),
+        ln(c, H([[-0.174, 0.338], [-0.11, 0.342], [-0.03, 0.302]]), 0.012, "tg-browl", TH.l),
+        ln(c, H([[0.03, 0.28], [0.1, 0.306], [0.172, 0.306]]), 0.014, "tg-browd", TH.d),
+      ];
+    },
+  },
+  // The Human Torch: a man of fire. The fire goes all the way round him and streams the way he does not fly (`wind`).
+  torch2: {
+    h: 0.97,
+    arms: [20, 20],
+    mood: "smirk",
+    stance: { legR: [8, 0], legL: [-8, 0] },
+    look: { kind: "civ", torso: "#FFC23A", arm: "#FFC23A", fore: "#FFD65A", hand: "#FFE88A", leg: "#FFB22E", shin: "#FFA024", foot: "#FF8A1A", skin: "#FFD65A", hair: "#FFD65A", hairStyle: "bald", build: 0.94, shade: "#E04A10", rich: true, ...HEAD_FIT },
+    under: (c, x) => {
+      const S = c.S;
+      const w = Math.max(0, x.wind);
+      const top = S.sp(0, 1.5);
+      const L: [Pt, Pt, number, number][] = [[top, S.sp(0, 0.0), 0.24, 0.27], [S.armL.sh, S.armL.ha, 0.12, 0.12], [S.armR.sh, S.armR.ha, 0.12, 0.12], [S.legL.hip, S.legL.ankle, 0.14, 0.13], [S.legR.hip, S.legR.ankle, 0.14, 0.13]];
+      return [["#F0440E", 1.55, 0.2], ["#FF7A18", 1.2, 0.12], ["#FFB02A", 0.9, 0.06]].flatMap(([col, k, up], j) => L.map(([a, b, r0, r1], i) => lick(c, a, b, r0 * (k as number), r1 * (k as number), x.f, i * 3 + j, col as string, `to-${j}${i}`, [0, (up as number) * (1 + 1.6 * w)])));
+    },
+    over: (c, x) => {
+      const S = c.S;
+      return [
+        ...limbLight(c, "#FFE27A", "#FFE27A", "#FFF2B0", "#FFF2B0"),
+        c.detail([fp(c, 0.36, 0.95), fp(c, 0.95, 0.85), fp(c, 0.95, 0.3), fp(c, 0.4, 0.1), fp(c, 0.3, 0.5)], "#FF8A1A", "to-sh", 0, 1),
+        c.detail([fp(c, -0.8, 0.86), fp(c, -0.3, 0.9), fp(c, -0.26, 0.6), fp(c, -0.7, 0.55)], "#FFF6C8", "to-hot", 0, 2),
+        ...(["legL", "legR"] as const).map((k, i) => lick(c, along(S[k].hip, S[k].knee, 0.4), S[k].ankle, 0.05, 0.03, x.f, 40 + i, "#FFF0A8", `to-lg${k}`, [0, 0.05])),
+      ];
+    },
+    top: (c, x) => {
+      if (isSide(c)) return [];
+      const H = c.H;
+      const fl = (r: number, col: string, key: string, sd: number) => c.detail(H(Array.from({ length: 15 }, (_, i) => { const a = Math.PI * (-0.12 + (1.24 * i) / 14); const k = r * (i % 2 ? 1.5 + 0.3 * Math.sin(x.f * 0.8 + i * 2 + sd) : 1); return [Math.cos(a) * 0.2 * k, 0.3 + Math.sin(a) * 0.24 * k] as Pt; })), col, key, 0, 1);
+      return [
+        fl(1.3, "#F0440E", "to-h0", 0), fl(1.12, "#FF7A18", "to-h1", 2), fl(0.98, "#FFB02A", "to-h2", 4),
+        ...cut(drawHeroFront(c, { ...heroFace({ skin: "#FFD24E", iris: "#FFFFFF", sclera: "#FFFFFF", brow: "#D8420E", hair: "none", hairColor: "#FFD24E", hairLite: "#FFF2B0", jaw: 0.5, curl: false }, { ...x, glow: 0 }, "#FFFFFF", "#FFFFFF"), rich: true }), /^h-cord/),
+      ];
+    },
+  },
+  spidey2: {
+    h: 0.98,
+    arms: [12, 12],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: SP_BLUE, arm: SP_RED, fore: SP_RED, hand: SP_RED, leg: SP_BLUE, shin: SP_RED, foot: SP_RED, skin: SP_RED, hair: SP_RED, hairStyle: "bald", build: 1.0, shade: "#1E0830", rich: true, ...HEAD_FIT },
+    gc: "#F8FAFF",
+    over: spRich,
+    top: (c, x) => (isSide(c) ? spHeadSide(c, x, SP2_MASK, SP_RED) : spHeadRich(c, x)),
+  },
+  peterspidey2: {
+    h: 0.98,
+    arms: [12, 12],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: SP_BLUE, arm: SP_RED, fore: SP_RED, hand: SP_RED, leg: SP_BLUE, shin: SP_RED, foot: SP_RED, skin: PETER_FACE.skin, hair: PETER_FACE.skin, hairStyle: "bald", build: 1.0, shade: "#1E0830", rich: true, ...HEAD_FIT },
+    over: (c) => (isSide(c) ? [] : [...spRich(c), c.detail([c.S.sp(-0.11, 0.985), c.S.sp(0.11, 0.985), c.S.sp(0.092, 1.075), c.S.sp(-0.092, 1.075)], SP_RED, "s2-collar", 0.011, 1), c.detail([c.S.sp(0.02, 0.99), c.S.sp(0.106, 0.99), c.S.sp(0.09, 1.07), c.S.sp(0.03, 1.07)], "#8C1226", "s2-collarsh", 0, 1)]),
+    top: (c, x) => drawHeroFront(c, { ...heroFace(PETER_FACE, { ...x, glow: 0 }, "#A8DCFF", "#FFFFFF"), rich: true }),
+  },
+  flashspidey: {
+    h: 1.02,
+    arms: [14, 14],
+    stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: FT.b, arm: FT.r, fore: FT.r, hand: FT_FACE.skin, leg: FT.b, shin: FT.r, foot: "#F4F4FA", skin: FT_FACE.skin, hair: FT_FACE.skin, hairStyle: "bald", build: 1.17, shade: "#2A0A34", rich: true, handK: 1.06, ...HEAD_FIT },
+    over: ftSuit,
+    top: ftHead,
+  },
+  flasht: (() => {
+    const JK = "#B4242E";
+    const d = folk(FT_FACE, {
+      top: "#F4ECD8", legs: "#3E5694", shoes: "#F4F4FA", h: 1.05, build: 1.17, headScale: 0.84,
+      hair: (c) => [
+        c.shape(c.H([[-0.166, 0.235], [-0.186, 0.33], [-0.192, 0.42], [-0.214, 0.462], [-0.182, 0.5], [-0.186, 0.548], [-0.13, 0.545], [-0.09, 0.592], [-0.03, 0.572], [0.03, 0.598], [0.075, 0.566], [0.13, 0.566], [0.162, 0.52], [0.188, 0.46], [0.19, 0.36], [0.17, 0.235], [0.16, 0.31], [0.146, 0.372], [0.1, 0.402], [0.05, 0.388], [0.0, 0.42], [-0.05, 0.392], [-0.1, 0.41], [-0.146, 0.368], [-0.16, 0.31]]), FT_FACE.hairColor!, "fl-h", { smoothing: 1 }),
+        c.detail(c.H([[0.075, 0.562], [0.128, 0.562], [0.158, 0.518], [0.185, 0.458], [0.187, 0.36], [0.168, 0.25], [0.158, 0.31], [0.146, 0.37], [0.1, 0.4], [0.112, 0.46], [0.088, 0.51]]), FT_FACE.hairDark!, "fl-hs", 0, 1),
+        c.detail(c.H([[-0.172, 0.27], [-0.187, 0.36], [-0.178, 0.45], [-0.15, 0.43], [-0.15, 0.37], [-0.162, 0.32]]), "#D79C2C", "fl-hf", 0, 1),
+        ...([[[-0.13, 0.42], [-0.15, 0.48], [-0.17, 0.532]], [[-0.07, 0.41], [-0.075, 0.5], [-0.088, 0.575]], [[0.0, 0.43], [0.01, 0.51], [0.026, 0.58]]] as Pt[][]).map((q, i) => c.detail(brush(c.H(q), (t) => 0.003 + 0.012 * Math.sin(Math.PI * t)), FT_FACE.hairLite!, `fl-hl${i}`)),
+        ln(c, c.H([[0.06, 0.41], [0.08, 0.48], [0.115, 0.54]]), 0.009, "fl-hd", "#8A5A12"),
+      ],
+      wear: (c) => [
+        c.detail([c.S.sp(-0.11, 1.02), c.S.sp(0.11, 1.02), c.S.sp(0.11, 0.06), c.S.sp(-0.11, 0.06)], "#FFFFFF", "fl-tee", 0, 0),
+        c.detail([c.S.sp(0.03, 1.02), c.S.sp(0.11, 1.02), c.S.sp(0.11, 0.06), c.S.sp(0.05, 0.06)], "#C9CCE0", "fl-teesh", 0, 0),
+        ...openFront(c, JK, "fl", -0.1, 0.1),
+        // a team jacket: a striped hem and collar, press studs
+        ...[-1, 1].flatMap((s) => [
+          c.detail([c.S.sp(s * 0.115, -0.03), c.S.sp(s * 0.243, -0.015), c.S.sp(s * 0.238, -0.1), c.S.sp(s * 0.13, -0.115)], "#F4ECD8", `fl-hem${s}`, 0.01, 0),
+          ln(c, [c.S.sp(s * 0.12, -0.072), c.S.sp(s * 0.24, -0.056)], 0.018, `fl-hems${s}`, JK),
+          c.detail([c.S.sp(s * 0.07, 1.06), c.S.sp(s * 0.15, 1.0), c.S.sp(s * 0.12, 0.88), c.S.sp(s * 0.075, 0.94)], "#F4ECD8", `fl-col${s}`, 0.01, 0),
+          ln(c, [c.S.sp(s * 0.11, 1.02), c.S.sp(s * 0.1, 0.91)], 0.014, `fl-cols${s}`, JK),
+        ]),
+        ...[0.7, 0.5, 0.3, 0.12].map((t, i) => { const p = c.S.sp(-0.132, t); return c.detail(ellipse(p[0], p[1], 0.014, 0.014, 10), "#F4ECD8", `fl-st${i}`, 0.005); }),
+      ],
+    });
+    return d;
+  })(),
+};
+
 const DEFS: Record<HeroWho, Def> = {
   ...DOOM_CAST,
+  ...SPDOOM_CAST,
   ...NEW_CAST,
   ...MOUNTAIN_CAST,
   ...IRON_CAST,
