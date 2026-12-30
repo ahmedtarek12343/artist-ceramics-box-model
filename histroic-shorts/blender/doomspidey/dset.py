@@ -206,11 +206,12 @@ def _helix(name, m, turns=5, wire=0.10, phase=0.0, n=150):
     return o
 
 
-def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True, wind=True, off=0.0, heat=16.0):
+def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True, wind=True, off=0.0, heat=16.0, ends=1.0):
     """A beam from frame a to z. path(f) -> (from, to). A hot heart, a body with threads of light wound round it and bright slugs running down it, a wide glow with no edge; a lamp
     where it leaves the hand and one where it lands, so that both people and the place take its colour. It shoots out (grow frames), it breathes, and it goes out from the hand on.
     off: how far behind the beam its wide glow stands (in front of a head it is laid over it: a red mask turns orange). heat: 16 burns to white;
-    where two beams meet about 3 keeps each one its colour up to the meeting point."""
+    where two beams meet about 3 keeps each one its colour up to the meeting point. ends: how big the balls of light at its two ends are (a thick beam that comes from far
+    away ends on a man near the camera: at 1 the ball in his hand is bigger than he is, and with a big `wob` it is another size on every frame, which is a flicker)."""
     hot = mats.glow("b-hot-" + name, col[0], heat)
     lit = mats.glow("b-lit-" + name, col[1], 3.2)
     body, _ = aura("b-body-" + name, col[1], 2.3, 1.3)
@@ -248,7 +249,7 @@ def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10
                 o.keyframe_insert(pth, frame=f)
         for i, (o, k, end) in enumerate(E):
             live = on and (gone == 0 if end == 0 else go >= 1.0)
-            rr = r * k * (1 + 1.6 * wob * math.sin(f * 1.9 + i * 1.7)) if live else 0.0
+            rr = r * k * ends * (1 + 1.6 * wob * math.sin(f * 1.9 + i * 1.7)) if live else 0.0
             o.location, o.scale = q - d.normalized() * r * 0.6 if end else p, (rr * (0.72 if off and i == 3 else 1),) * 3
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
@@ -1558,7 +1559,7 @@ def fx(s):
         k, a, z, name = e["kind"], e["a"], e["z"], e.get("name", s["n"])
         if k == "beam":
             p, q = aim_(s, e["frm"]), aim_(s, e["to"])
-            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights", "off", "heat") if n in e})
+            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights", "off", "heat", "ends") if n in e})
         elif k == "ball":
             spark_ball(name, aim_(s, e["at"]), a, z, e["r"], e.get("col", DOOM), e["watts"])
         elif k == "web":

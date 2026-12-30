@@ -349,3 +349,23 @@ A second round of small frames (22 frames, the shots that had been mended) found
 - **A ring that grows fast is smeared wide by the shutter.** The shout's rings were 6 cm thick and bright: on the frames they were white pipes across the sky. 3 cm, half as bright, and a reach that ends inside the picture (`rings(..., up=True, reach=1.7)`).
 - **A thing seen exactly from the side is a line.** The Surfer's board as a 9 cm slab was one pale stroke under Doom's boots. It is drawn as a long pointed leaf seen a little from above, a dark underside, a light deck and a white stripe along it (`Board` in `VersusTakes.tsx`).
 - **A hand held flat on a thing while the body sinks bends back at the wrist.** `node scripts/take_check.mjs VersusTakes <take> 0 985 0.5` names it as BENT with the frame; the hand's own angle follows the forearm down.
+
+A third round, while the whole film was being filmed (985 frames), found the rest. Most of it was found WITHOUT the graphics card:
+
+- **Where a card lands is worked out before it is filmed.** `SHOTS=vshots python scripts/where.py <shot> <frame,frame,...> [key=value ...] [pic=<file.jpg>]` takes the camera's numbers and the drawn card and prints, per frame and card, where the whole
+  drawing and its head lie in percent of the picture; `key=value` tries other shot numbers (`look=(...) fh=(...) lens=40 ease='in_'`), and `pic=` saves the frames as "paper": the drawn cards where they land, on grey. A sheet of the first, middle and last
+  frame of all 39 shots as paper takes a minute and found seven shots with a face cut by the picture's edge or hidden, which had cost an hour of filming to see one at a time.
+- **A push-in is looked at on its LAST frame.** Three shots pushed in until a mask, a hand or two heads were out of the picture in their last five to nine frames. Where people move apart, the camera goes in on the contact and out again with them
+  (`zoom=[(first, 1.0), (contact, 0.9), (last, 1.2)]`), never in to the end.
+- **The camera waits for the thing to happen, then goes in** (`ease="in_"`). With a push from the shot's first frame the man who is about to be flicked away had slid out of the left edge nine frames before the finger touched the field.
+- **Over a shoulder, the near man's head and hand stay off the far man's face.** The near one stands further aside (his head may leave the picture; 25 cm was 21% of the picture's width) and his hand reaches for the chest: at shoulder height it lay
+  exactly over the mask of the man who was about to shout.
+- **The first picture: everybody is held still over frames 0 and 1,** and a reaction never starts with "snap" on frame 0: it smears the face the first frame and the thumbnail need. The hero stays in the first shot as long as his name is said: the shove
+  that sends him out belongs in its last four to six frames.
+- **`blink_check.py` on every shot, never a sheet of every third frame.** A glow that looked like "pulsing" on a sheet was a flicker: 40,000 of 230,000 pixels blinking on one frame. Cause: a thick beam (`r=0.16`) with `wob=0.3` has balls of light at its
+  ends that are another size on every frame, and they are sized for the far end, so the one in the near man's hand is bigger than he is: `beam(..., wob=0.07, ends=0.4)`. What the check also names and is no flicker: clouds in a fast climb, a wipe by a cape, stars that twinkle.
+- **One graphics-heavy program at a time on this card (4 GB).** Measure per program first (PowerShell `Get-Counter '\GPU Process Memory(*)\Dedicated Usage'`): the snow street takes 1.6 GB. Beside another chat's full render (1.5 to 2.3 GB) ours filmed for an
+  hour, then died with `VmaAllocator_T::BindImageMemory` after lines of "Shadow buffer full" with garbage numbers (the frames after the first such line are filmed again), and the other render ran four times slower all that time, so nothing was won.
+  `SHOTS=vshots bash scripts/film_when_free.sh <root> 50 12 5 <frames the film has> "<sets>"` waits until no other Blender has run for three minutes, films what is missing, and steps aside the moment one starts. The check of what goes through whom
+  (`--clash`) and the drawing of cards take no graphics memory: do those meanwhile.
+- **Ask how long the other render will run before waiting for it.** Its folder of logs showed two more parts of two and a half hours each. That is the owner's call, not ours: say it in one line and ask.
