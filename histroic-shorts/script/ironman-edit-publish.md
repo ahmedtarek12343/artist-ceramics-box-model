@@ -25,7 +25,8 @@ Fan edit, not official. Iron Man belongs to Marvel.
 A credit is fair but gives no permission. One edit is fine; many of them would count against earning money later.
 
 **Files** (all in `out/ironman-edit/`, not in git):
-- `iron-man-edit-BARS.mp4`: the one to upload. Rendered from their After Effects project at full size, black bars above and below, the text lower.
+- `iron-man-edit-BARS.mp4`: the one to upload. Rendered from their After Effects project at full size (1440x2560, 24 pictures a second, 15.2 s, 28 MB), black bars above and below, the text lower.
+- `thumbnail-tony-silver-suit-v2.jpg`: the thumbnail (the game's Tony in Superior Iron Man's silver suit). In the YouTube Studio app: the Short, Edit, Edit thumbnail.
 - `iron-man-edit-SHORT.mp4`: the first upright file, cut out of the wide export. Not good: soft, the text under YouTube's buttons.
 - `edit-wide-original.mp4`: their wide export, which YouTube took for a normal video.
 - `project/`: copies of the two After Effects projects Media Encoder had left in the temp folder. The project itself was called "Untitled": this may be the only copy.

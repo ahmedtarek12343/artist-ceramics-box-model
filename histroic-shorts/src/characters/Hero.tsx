@@ -3537,10 +3537,10 @@ const rocks = (c: FigureCtx, at: (u: number, v: number) => Pt, cols: number, row
     const m: [number, number] = [(Q[0][0] + Q[1][0] + Q[2][0] + Q[3][0]) / 4, (Q[0][1] + Q[1][1] + Q[2][1] + Q[3][1]) / 4];
     const inn = (k: number) => Q.flatMap((a, n) => { const b = Q[(n + 1) % 4]; return [0.24, 0.76].map((t) => { const u = lerp(a[0], b[0], t), v = lerp(a[1], b[1], t); return at(lerp(u, m[0], k), lerp(v, m[1], k)); }); });
     const lit = m[0] < 0.36 ? TH.l : m[0] < 0.7 ? TH.o : TH.d;
-    out.push(c.detail(inn(gap), lit === TH.l ? "#F59B45" : lit, `${key}${i}_${j}`, 0, 0));
+    out.push(c.detail(inn(gap), lit === TH.l ? "#F59B45" : lit, `${i}_${j}${key}`, 0, 0));
     const P = inn(gap + 0.06);
-    if (lit !== TH.d) out.push(ln(c, [P[6], P[7], P[0], P[1]], 0.011, `${key}l${i}_${j}`, lit === TH.l ? "#FFD9A0" : TH.l));
-    else out.push(ln(c, [P[2], P[3], P[4], P[5]], 0.01, `${key}l${i}_${j}`, "#7E3410"));
+    if (lit !== TH.d) out.push(ln(c, [P[6], P[7], P[0], P[1]], 0.011, `l${i}_${j}${key}`, lit === TH.l ? "#FFD9A0" : TH.l));
+    else out.push(ln(c, [P[2], P[3], P[4], P[5]], 0.01, `l${i}_${j}${key}`, "#7E3410"));
   }
   return out;
 };
@@ -3575,7 +3575,10 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
     arms: [12, 12],
     look: { ...MOUNTAIN_CAST.reed2.look, build: 0.76, skin: SUE_FACE.skin, hair: SUE_FACE.skin },
     under: (c, x) => maneBack(c, SUE_FACE.hairColor, SUE_FACE.hairDark!, x.L.sway, x.wind, x.f),
-    over: (c, x) => cut(MOUNTAIN_CAST.reed2.over!(c, x), /^r2-(disc|4)/),
+    over: (c, x) => [ // (his suit without a man's chest and stomach drawn on it)
+      ...cut(MOUNTAIN_CAST.reed2.over!(c, x), /^(r2-(disc|4)|ph-(stern|ab|ser|pec))/),
+      ...(isSide(c) ? [] : [c.detail([fp(c, -0.7, 0.64), fp(c, -0.36, 0.575), fp(c, 0, 0.605), fp(c, 0.36, 0.575), fp(c, 0.7, 0.64), fp(c, 0.36, 0.55), fp(c, 0, 0.585), fp(c, -0.36, 0.55)], "#3567AE", "su-fold", 0, 1)]),
+    ],
     top: (c, x) => (isSide(c) ? [] : cut(ladyFace(c, x, { ...SUE_FACE, rich: true }, "#C8485A", "#F4F4FA"), x.mood === "angry" ? /h-cheekup|h-bag/ : /h-cheekup|h-bag|h-frown/)),
   },
   // The Thing: stone all over, a heavy brow, blue trunks (no number on him).
@@ -3606,9 +3609,13 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
         ...rocks(c, (u, v) => H([[(2 * u - 1) * lerp(0.1, 0.178, Math.sqrt(v)), lerp(0.5, 0.355, v)]])[0], 4, 2, 41, "tg-h", 0.08),
         ...rocks(c, (u, v) => H([[-0.176 + 0.055 * u + 0.05 * v, 0.2 - 0.17 * v]])[0], 1, 3, 43, "tg-j"),
         ...rocks(c, (u, v) => H([[0.12 + 0.055 * u - 0.05 * v, 0.2 - 0.17 * v]])[0], 1, 3, 44, "tg-k"),
-        c.detail(H([[-0.182, 0.345], [-0.11, 0.35], [-0.03, 0.31 - (x.mood === "angry" ? 0.02 : 0)], [0.03, 0.31 - (x.mood === "angry" ? 0.02 : 0)], [0.11, 0.35], [0.182, 0.345], [0.178, 0.3], [0.1, 0.3], [0.03, 0.272], [-0.03, 0.272], [-0.1, 0.3], [-0.178, 0.3]]), TH.o, "tg-brow", 0.013, 0),
-        ln(c, H([[-0.174, 0.338], [-0.11, 0.342], [-0.03, 0.302]]), 0.012, "tg-browl", TH.l),
-        ln(c, H([[0.03, 0.28], [0.1, 0.306], [0.172, 0.306]]), 0.014, "tg-browd", TH.d),
+        // two ledges that meet over the nose, each with its own shadow under it (one band all the way across was a headband)
+        ...([-1, 1] as const).flatMap((s) => {
+          const d = x.mood === "angry" ? 0.022 : 0;
+          const L = (y: number): [number, number][] => [[s * 0.168, 0.326 + y], [s * 0.128, 0.36 + y], [s * 0.062, 0.348 - 0.5 * d + y], [s * 0.012, 0.312 - d + y], [s * 0.014, 0.272 - d + y], [s * 0.062, 0.29 - 0.5 * d + y], [s * 0.12, 0.302 + y], [s * 0.162, 0.292 + y]];
+          return [c.detail(H(L(-0.018)), TH.k, `tg-brk${s}`, 0, 0), c.detail(H(L(0)), s < 0 ? "#F59B45" : TH.o, `tg-br${s}`, 0.005, 0), ln(c, H([[s * 0.15, 0.332], [s * 0.118, 0.35], [s * 0.064, 0.338 - 0.5 * d]]), 0.011, `tg-brl${s}`, s < 0 ? "#FFD9A0" : TH.l)];
+        }),
+        ...rocks(c, (u, v) => H([[(2 * u - 1) * lerp(0.1, 0.15, v), lerp(-0.035, -0.2, v)]])[0], 3, 2, 47, "tg-nk", 0.07),
       ];
     },
   },
@@ -3623,7 +3630,7 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
       const S = c.S;
       const w = Math.max(0, x.wind);
       const top = S.sp(0, 1.5);
-      const L: [Pt, Pt, number, number][] = [[top, S.sp(0, 0.0), 0.24, 0.27], [S.armL.sh, S.armL.ha, 0.12, 0.12], [S.armR.sh, S.armR.ha, 0.12, 0.12], [S.legL.hip, S.legL.ankle, 0.14, 0.13], [S.legR.hip, S.legR.ankle, 0.14, 0.13]];
+      const L: [Pt, Pt, number, number][] = [[along(S.legL.hip, S.legR.hip, 0.5), along(S.legL.knee, S.legR.knee, 0.5), 0.2, 0.17], [top, S.sp(0, -0.12), 0.24, 0.27], [S.armL.sh, S.armL.ha, 0.12, 0.12], [S.armR.sh, S.armR.ha, 0.12, 0.12], [S.legL.hip, S.legL.ankle, 0.14, 0.13], [S.legR.hip, S.legR.ankle, 0.14, 0.13]];
       return [["#F0440E", 1.55, 0.2], ["#FF7A18", 1.2, 0.12], ["#FFB02A", 0.9, 0.06]].flatMap(([col, k, up], j) => L.map(([a, b, r0, r1], i) => lick(c, a, b, r0 * (k as number), r1 * (k as number), x.f, i * 3 + j, col as string, `to-${j}${i}`, [0, (up as number) * (1 + 1.6 * w)])));
     },
     over: (c, x) => {

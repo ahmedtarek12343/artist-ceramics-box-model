@@ -1,3 +1,7 @@
+# PICKED: Spider-Man vs Doctor Doom (the owner, December 30, 2026, at night: "Let's try spider man vs doom")
+
+Script `spidermandoom.json`, built that night; counts, title, what is true and what is ours: `spidermandoom-publish.md`. Both men are Marvel, and our Marvel against DC got about twice the comments, so here the arguing has to come from the last line ("Doom ran first, so I say Spider-Man won"). The three below wait.
+
 # Three fights, each by its first picture (December 30, 2026, night): waiting for the owner's pick
 
 "The one we made with Sentry and Superman got 50,000 views ... And it got 92 comments, so we can do something similar." The shape (fight, break it down, let them argue) and the counts: "Study the super v sentry" at the end of `lessons.md`. No script before one is picked.

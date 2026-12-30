@@ -47,7 +47,7 @@ def audio(C, FPS):
         ("lever_over", b["lever"] - 5, .6, -.2), ("floor_opens", b["plates"], .65, 0), ("web_up", b["web"], .5, .15), ("kick_iron", b["kick"] - 2, .85, -.1), ("doom_crates", cut_["n1"] - 2, .55, -.25),
         ("palm_lights", b["palm"] - 5, .5, 0), ("blind", cut_["n2"], .65, 0), ("plate_up", C["now"] + 1, .45, .2), ("beam_on_steel", b["beam"], .75, 0), ("arc_plate", b["beam"] + 11, .4, .1),
         # the Four
-        ("doors_in", b["door"] - 2, .85, .1), ("door_lies", b["door"] + 8, .5, -.1), ("rock_step", b["door"] + 11, .4, .1), ("fire_meets", b["torch"] + 1, .7, .1), ("doom_goes", b["go"], .65, -.1), ("skylight", b["go"] + 13, .6, .1),
+        ("doors_in", b["door"] - 2, .85, .1), ("door_lies", b["door"] + 8, .4, -.1), ("rock_step", b["door"] + 11, .3, .1), ("fire_meets", b["torch"] + 1, .7, .1), ("doom_goes", b["go"], .65, -.1), ("skylight", b["go"] + 13, .6, .1),
         # who says he did it, and who did
         ("friends_cheer", C["brag"] + 4, .4, 0), ("peter_sighs", b["sigh"] - 7, .5, 0), ("far_flame", C["end"] + 1, .35, .35), ("hands_hips", C["say"] + 6, .35, 0), ("green_comes", C["out"] - 11, .55, -.4),
     ]
