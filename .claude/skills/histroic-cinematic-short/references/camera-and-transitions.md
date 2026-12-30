@@ -450,3 +450,8 @@ really important". Counted on 48 Shorts; the table and what it does not prove: "
 
 He was thrown through a snowman, and nobody would have known: a cut-off white edge for four frames, then clods out of nowhere. A crash is understood when the thing stands there WHOLE for a third of a second before he reaches it. So the camera leads him: from the moment his heel slips it looks ahead of him, and gets a quarter wider, until the hit;
 then it goes in with him to where he lands (`follow` and `zoom` of `h1` in `blender/doomspidey/dshots.py`). The thing breaks on the frame his back touches it, not when the beat says so: look at the frame before and the frame after.
+
+- **The one who gets hit stands in the picture from the first frame.** The kick on the web was a smear: the camera ran along with Spider-Man and Doom came into the picture on the hit itself. Now both are in one framing, Doom whole on the left, Spider-Man swings in from the right, and the camera CLOSES IN on the hit (3.3 m times 1.5 to 1.05)
+  instead of running with the one who swings (`p3`). The camera runs along with a man who is thrown, never with a man who arrives.
+- **The first half second goes in on the two faces.** With the men at a third of the height our opening was small beside the paper bag's and the three variants' (we put the first frames of four films side by side, 90 pixels wide). So before anything flies the camera pushes in by a quarter in eleven frames (1.14 to 0.88), onto both heads with the
+  beam between them, and opens again to lead him to the snowman. The check: the first five pictures of the new film above those of the films that held people, as small as stamps.

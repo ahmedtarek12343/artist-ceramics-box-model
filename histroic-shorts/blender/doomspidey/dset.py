@@ -152,7 +152,7 @@ def group(name, objs, at_=(0, 0, 0)):
 
 
 # ------------------------------------------------------------------ Doom's light: a beam that leaves his hand, lights the place, and burns where it lands
-DOOM = ("#F4FFE6", "#8CFF5A", "#2BE04A")  # heart, body, glow
+DOOM = ("#F4FFE6", "#3CFF1C", "#16D838")  # heart, body, glow
 
 
 def aura(name, col, k, power=2.4):
@@ -205,14 +205,16 @@ def _helix(name, m, turns=5, wire=0.10, phase=0.0, n=150):
     return o
 
 
-def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True, wind=True):
+def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10, lights=True, wind=True, off=0.0, heat=16.0):
     """A beam from frame a to z. path(f) -> (from, to). A hot heart, a body with threads of light wound round it and bright slugs running down it, a wide glow with no edge; a lamp
-    where it leaves the hand and one where it lands, so that both people and the place take its colour. It shoots out (grow frames), it breathes, and it goes out from the hand on."""
-    hot = mats.glow("b-hot-" + name, col[0], 16.0)
-    lit = mats.glow("b-lit-" + name, col[1], 6.0)
-    body, _ = aura("b-body-" + name, col[1], 4.2, 1.5)
+    where it leaves the hand and one where it lands, so that both people and the place take its colour. It shoots out (grow frames), it breathes, and it goes out from the hand on.
+    off: how far behind the beam its wide glow stands (in front of a head it is laid over it: a red mask turns orange). heat: 16 burns to white;
+    where two beams meet about 3 keeps each one its colour up to the meeting point."""
+    hot = mats.glow("b-hot-" + name, col[0], heat)
+    lit = mats.glow("b-lit-" + name, col[1], 3.2)
+    body, _ = aura("b-body-" + name, col[1], 2.3, 1.3)
     wide, _ = aura("b-wide-" + name, col[2], 1.0, 5.5)
-    halo, _ = aura("b-halo-" + name, col[1], 2.4, 5.0)
+    halo, _ = aura("b-halo-" + name, col[1], 1.1, 5.0)
     O = [(_unit(f"b-{name}-0", hot), 0.62), (_unit(f"b-{name}-1", body), 2.1), (_unit(f"b-{name}-2", wide), 9.0)]
     H = [(_helix(f"b-{name}-h{i}", lit, turns=t, wire=w, phase=ph), k, v) for i, (t, w, ph, k, v) in enumerate(((4, 0.13, 0.0, 1.45, 1.15), (6, 0.09, 2.1, 1.85, -0.8)))] if wind else []
     E = [(_unit(f"b-{name}-3", body, kind="ball"), 1.8, 0), (_unit(f"b-{name}-4", halo, kind="ball"), 4.4, 0), (_unit(f"b-{name}-5", body, kind="ball"), 3.4, 1), (_unit(f"b-{name}-6", halo, kind="ball"), 7.0, 1), (_unit(f"b-{name}-7", hot, kind="ball"), 1.35, 1)]
@@ -229,7 +231,7 @@ def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10
         on = f >= a and s < t
         for i, (o, k) in enumerate(O):
             rr = r * k * (1 + wob * math.sin(f * 2.3 + i * 2) + 0.6 * wob * math.sin(f * 5.1 + i)) * (1 - 0.7 * gone)
-            o.location, o.rotation_quaternion, o.scale = p + d * s, rot, (rr, rr, ln * (t - s)) if on else (0, 0, 0)
+            o.location, o.rotation_quaternion, o.scale = p + d * s + Vector((0, off if i == 2 else 0, 0)), rot, (rr, rr, ln * (t - s)) if on else (0, 0, 0)
             for pth in ("location", "rotation_quaternion", "scale"):
                 o.keyframe_insert(pth, frame=f)
         for o, k, v in H:
@@ -246,7 +248,7 @@ def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10
         for i, (o, k, end) in enumerate(E):
             live = on and (gone == 0 if end == 0 else go >= 1.0)
             rr = r * k * (1 + 1.6 * wob * math.sin(f * 1.9 + i * 1.7)) if live else 0.0
-            o.location, o.scale = (q - d.normalized() * r * 0.6 if end else p), (rr,) * 3
+            o.location, o.scale = q - d.normalized() * r * 0.6 if end else p, (rr * (0.72 if off and i == 3 else 1),) * 3
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("scale", frame=f)
         for i, l in enumerate(Ls):
@@ -261,7 +263,7 @@ def spark_ball(name, at_, a, z, r, col, watts, hot=True):
     pos = at_ if callable(at_) else lambda f: at_
     size = r if callable(r) else lambda f: r
     O = [(_unit(f"b-{name}-0", mats.glow("b-hot-" + name, col[0], 14.0), kind="ball"), 0.30)] if hot else []
-    O += [(_unit(f"b-{name}-1", aura("b-body-" + name, col[1], 3.2, 1.4)[0], kind="ball"), 0.8), (_unit(f"b-{name}-2", aura("b-wide-" + name, col[2], 1.5, 5.0)[0], kind="ball"), 2.4)]
+    O += [(_unit(f"b-{name}-1", aura("b-body-" + name, col[1], 1.4, 1.4)[0], kind="ball"), 0.8), (_unit(f"b-{name}-2", aura("b-wide-" + name, col[2], 1.5, 5.0)[0], kind="ball"), 2.4)]
     l = W.light("POINT", (0, 0, 0), (0, 0, -1), col[1], 0.0, 0.08, f"b-{name}-L", False)
     for f in range(a - 1, z + 2):
         on = a <= f <= z
@@ -1009,6 +1011,31 @@ def hazard(name):
     return m
 
 
+def bed(hx, hy, rng):
+    """The fire he comes down into: rough black lumps, hot underneath and in their cracks, on a bed of embers. (Smooth glowing balls were oranges.)"""
+    m = P("l-coal", "#120E0F", 0.95, noise=0.5, scale=22)
+    Nn, L, node, F, ramp, mix = dress._n(m)
+    p = Nn["Principled BSDF"]
+    pos = node("ShaderNodeNewGeometry").outputs["Position"]
+    z = node("ShaderNodeSeparateXYZ", ((0, pos),)).outputs[2]
+    v = node("ShaderNodeTexVoronoi", (("Vector", pos), ("Scale", 17.0)), feature="DISTANCE_TO_EDGE").outputs[0]
+    low, crack = ramp(z, 0.155, 0.075), F("MULTIPLY", ramp(v, 0.055, 0.0), ramp(z, 0.25, 0.10))
+    p.inputs["Emission Color"].default_value = kit.hexc("#FF4A08")
+    L.new(F("ADD", F("MULTIPLY", F("POWER", low, 1.5), 1.6), F("MULTIPLY", crack, 2.2)), p.inputs["Emission Strength"])
+    bm = bmesh.new()
+    for i in range(84):
+        r = rng.uniform(0.045, 0.090)
+        q = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=r)
+        s_, e = Vector([rng.uniform(0.7, 1.25) for _ in range(3)]), Euler([rng.uniform(0, 6.3) for _ in range(3)]).to_matrix()
+        c = Vector((hx + rng.uniform(-0.62, 0.62), hy + rng.uniform(0.27, 0.82), 0.065 + rng.uniform(0, 0.10)))
+        for vv in q["verts"]:
+            vv.co = c + e @ Vector([a * b_ for a, b_ in zip(vv.co, s_)]) * (1 + 0.42 * noise.noise(vv.co * (1.5 / r) + Vector((i * 3.7, 5, 0))))
+    W.obj("l-coals", bm, m, smooth=False)
+    bm = bmesh.new()
+    bx(bm, (hx, hy + 0.62, 0.05), (1.16, 0.34, 0.04))
+    W.obj("l-embers", bm, mats.glow("l-ember", "#FF3A00", 1.3), smooth=False)
+
+
 def hot_plate(name, base, col, pts, at_=(0, 0, 0), size=0.35):
     """Steel that begins to glow round one place (object coordinates) when something burns it. pts: [(frame, strength)]."""
     m = dress.worn(name, base, "#A8B4C8", 0.42, 0.75, scuff=0.25, dirt="#3A4258")
@@ -1176,11 +1203,7 @@ def lair():
     bx(g["steel"], (hx, hy - 0.20, 2.12), (2 * ow + 1.55, 0.46, 0.07))
     bx(g["dark"], (hx, hy + 0.98, 1.0), (2 * ow + 0.1, 0.06, 2.0))
     bx(g["steel"], (hx, hy - 0.55, 0.03), (2 * ow + 1.5, 0.95, 0.06))
-    M.update(coal1=mats.glow("l-coal1", "#D42800", 0.55), coal2=mats.glow("l-coal2", "#FF5A08", 1.0))
-    for k in ("coal1", "coal2"):  # (they give light, they do not take it: lit by the fire they were pink balls)
-        next(n for n in M[k].node_tree.nodes if n.type == "BSDF_PRINCIPLED").inputs["Base Color"].default_value = kit.hexc("#160402")
-    for i in range(44):
-        lumps(g[("coal1", "dark", "coal2", "dark", "coal1")[i % 5]], [(hx + rng.uniform(-0.6, 0.6), hy + rng.uniform(0.32, 0.8), 0.06 + rng.uniform(0, 0.09), rng.uniform(0.045, 0.095))], seed=i)
+    bed(hx, hy, rng)
     for i in range(7):
         tube(g["iron"], (hx - 0.6 + 0.2 * i, hy + 0.30, 0.10), (hx - 0.6 + 0.2 * i, hy + 0.80, 0.10), 0.018, 6)
     for i, (x, z) in enumerate(((-0.95, 2.30), (0.10, 2.27), (0.82, 2.28))):  # on the mantel: a clock, a jar, a helmet stand
@@ -1529,7 +1552,7 @@ def fx(s):
         k, a, z, name = e["kind"], e["a"], e["z"], e.get("name", s["n"])
         if k == "beam":
             p, q = aim_(s, e["frm"]), aim_(s, e["to"])
-            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights") if n in e})
+            beam(name, lambda f, p=p, q=q: (p(f), q(f)), a, z, **{n: e[n] for n in ("r", "col", "watts", "grow", "fade", "wob", "lights", "off", "heat") if n in e})
         elif k == "ball":
             spark_ball(name, aim_(s, e["at"]), a, z, e["r"], e.get("col", DOOM), e["watts"])
         elif k == "web":

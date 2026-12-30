@@ -50,9 +50,9 @@ above = lambda f: (-0.02 + 0.02 * math.sin(f * 0.2), 1.05, keyed([(b.boo + 1, 2.
 
 
 def follow(f):
-    # ahead of him from the moment his heel goes, so the snowman stands in the picture for half a second before he reaches it
+    # in onto the two faces and the beam between them while he holds it; then ahead of him from the moment his heel goes, so the snowman stands in the picture before he reaches it
     q = b.smash
-    return hold([(0, (-0.06, 0.0, 1.50)), (GO - 14, (0.02, 0.0, 1.47)), (GO - 8, (0.24, 0.0, 1.44)), (GO - 3, (0.62, 0.0, 1.39)), (GO + 2, (0.98, 0.02, 1.31)), (q, (1.27, 0.05, 1.18)), (q + 4, (1.64, 0.08, 1.04)), (b.land, (2.06, 0.1, 0.89)), (46, (2.40, 0.12, 0.78))])(f)
+    return hold([(0, (-0.08, 0.0, 1.52)), (GO - 16, (-0.15, 0.0, 1.80)), (GO - 8, (0.20, 0.0, 1.55)), (GO - 3, (0.62, 0.0, 1.39)), (GO + 2, (0.98, 0.02, 1.31)), (q, (1.27, 0.05, 1.18)), (q + 4, (1.64, 0.08, 1.04)), (b.land, (2.06, 0.1, 0.89)), (46, (2.40, 0.12, 0.78))])(f)
 
 
 # ------------------------------------------------------------------ what his own camera films, and the way in and out of a screen
@@ -189,7 +189,7 @@ home = lambda part, at, **k: card("dhome", part, at, gloss=CL, **k)
 roof = lambda part, at, **k: card("droof", part, at, gloss=CL, **k)
 CROWD = dict(lupe=(-0.70, 0.55, 0.0), dez=(0.74, 0.62, 0.0), mia=(0.52, -0.12, 0.0))
 WATCH = dict(lupe=(-0.72, -0.62, 0.0), dez=(0.84, -0.30, 0.0), walt=(0.66, -1.35, 0.0))
-FIRE = ("#FFF6D8", "#FFB03A", "#FF5A14")
+FIRE = ("#FFB040", "#FF7A0C", "#FF4408")
 beam = lambda name, a, z, frm, to, **k: dict(kind="beam", name=name, a=a, z=z, frm=frm, to=to, **k)
 ball = lambda name, a, z, at, r, **k: dict(kind="ball", name=name, a=a, z=z, at=at, r=r, **k)
 jets = lambda who, a, z, r=0.026, ln=0.42: dict(kind="jets", who=who, a=a, z=z, r=r, ln=ln)
@@ -197,9 +197,9 @@ grow = lambda *ks: (lambda f: keyed(list(ks), f))
 
 SHOTS = [
     # ---- the hook: a beam, through a snowman, and the mask comes off
-    dict(n="h1", set="snow", a=0, b=CUT["h2"], lamps="doom", cards=[snow("doom", air), snow("fake", flung)], shutter=FIGHT, path=follow, look=(0, 0, 1.4), fh=3.05, zoom=[(0, 1.14), (GO - 14, 1.08), (GO - 2, 1.26), (b.smash + 1, 1.20), (46, 0.78)], lens=17, az=(-13, -1), el=(-9, -3), roll=(8, -2), ease="io",
+    dict(n="h1", set="snow", a=0, b=CUT["h2"], lamps="doom", cards=[snow("doom", air), snow("fake", flung)], shutter=FIGHT, path=follow, look=(0, 0, 1.4), fh=3.05, zoom=[(0, 1.14), (GO - 16, 0.88), (GO - 2, 1.26), (b.smash + 1, 1.20), (46, 0.78)], lens=17, az=(-13, -1), el=(-9, -3), roll=(8, -2), ease="io",
          shake=[(b.smash, 0.020), (b.land, 0.012)], burst=[(1, (0.12, 0.0, 1.08), "gspark"), (9, (0.22, 0.0, 1.06), "gspark"), (17, (0.30, 0.0, 1.04), "gspark"), (3, (0.36, 0.0, 0.05), "flake"), (10, (0.46, 0.0, 0.05), "flake"), (GO - 6, (0.54, 0.0, 0.05), "flake"), (GO, (0.48, 0.0, 1.02), "gspark"), *[(b.smash, (1.78, 0.34, z), k, r, (0.07, 0.0, 0.01)) for z, r in ((0.40, 0.36), (0.93, 0.26), (1.36, 0.18)) for k in ("lump", "clump")], (b.smash, (1.72, 0.20, 1.1), "flake", 0.3, (0.05, 0, 0)), (b.land, (2.5, 0.05, 0.06), "flake")],
-         fx=[beam("h1", -4, GO + 3, ("doom", "h1p"), ("fake", "h1c"), r=0.042, watts=70), jets("doom", 0, CUT["h2"])]),
+         fx=[beam("h1", -4, GO + 3, ("doom", "h1p"), ("fake", "h1c"), r=0.042, watts=70, off=0.45), jets("doom", 0, CUT["h2"])]),
     dict(n="h2", set="snow", a=CUT["h2"], b=CUT["h3"], lamps="doom", cards=[snow("fake", SEAT), snow("doom", comes)], look=(2.50, 0.12, 0.76), look1=(2.51, 0.12, 0.82), fh=(1.95, 1.42), lens=22, az=(12, 3), el=(1, -4), roll=(-7, -1), shake=[(b.land + 21, 0.010)], burst=[(b.land + 21, (1.72, 2.3, 0.05), "flake")], fx=[jets("doom", CUT["h2"], b.land + 20)]),
     dict(n="h3", set="snow", a=CUT["h3"], b=c["flash"], cards=[snow("fake", SEAT), snow("doom", comes)], look=(2.53, 0.12, 0.90), look1=(2.55, 0.12, 0.94), fh=(1.36, 0.94), lens=26, az=(-8, 1), el=(-4, -1), roll=(6, 0), snap=[(b.lift + 2, 1.08, 4)]),
     # ---- who that is
@@ -245,7 +245,7 @@ SHOTS = [
     # ---- the Fantastic Four
     dict(n="u1", set="lair", a=c["four"] + 1, b=CUT["u2"], cards=[lair("thing", steps_in)], look=(4.70, 5.6, 1.35), look1=(4.60, 5.1, 1.42), fh=(3.7, 2.35), lens=18, az=(-14, -5), el=(-7, -8), roll=(8, 0), shutter=0.55, shake=[(b.door + 1, 0.024), (b.door + 11, 0.012)], burst=[(b.door + 1, (4.9, 5.9, 1.4), "chunk"), (b.door + 1, (4.9, 5.7, 0.3), "flake")]),
     dict(n="u2", set="lair", a=CUT["u2"], b=c["show"] + 1, cards=[lair("doom", MAN), lair("torch", flies_in)], shutter=FIGHT, look=(0.03, 1.46, 1.34), look1=(0.02, 1.46, 1.38), fh=(4.05, 3.75), lens=17, az=(-12, 1), el=(-6, -4), roll=(-7, 1), ease="lin", lamps="doom", shake=[(b.torch + 5, 0.018)], burst=[(b.torch + 5, (0.03, 1.3, 1.45), "gspark"), (b.torch + 5, (0.03, 1.3, 1.45), "spark"), (b.torch + 11, (0.03, 1.3, 1.45), "spark")],
-         fx=[beam("u2", CUT["u2"] - 4, c["show"] + 3, ("doom", "u2p"), dict(aim="meet"), r=0.055, watts=150), beam("u2f", b.torch + 2, c["show"] + 3, ("torch", "u2h"), dict(aim="meet"), r=0.060, col=FIRE, watts=120, wob=0.2), ball("u2m", b.torch + 5, c["show"] + 3, dict(aim="meet"), grow((b.torch + 5, 0.08), (b.torch + 9, 0.22, "out"), (N, 0.27)), col=("#FFFFFF", "#FFF0B0", "#FFC04A"), watts=260)]),
+         fx=[beam("u2", CUT["u2"] - 4, c["show"] + 3, ("doom", "u2p"), dict(aim="meet"), r=0.050, col=("#7CFF4A", "#3CFF1C", "#16D838"), heat=3.0, watts=150), beam("u2f", b.torch + 2, c["show"] + 3, ("torch", "u2h"), dict(aim="meet"), r=0.054, col=FIRE, heat=3.0, watts=120, wob=0.2), ball("u2m", b.torch + 5, c["show"] + 3, dict(aim="meet"), grow((b.torch + 5, 0.06), (b.torch + 9, 0.15, "out"), (N, 0.18)), col=("#FFFFFF", "#FFC23A", "#FF8A2A"), watts=260)]),
     dict(n="u3", set="lair", a=c["show"] + 1, b=c["doomw"] + 1, cards=[lair(k, v) for k, v in FOUR.items()], look=(4.20, 4.7, 1.42), look1=(4.24, 4.7, 1.42), fh=(3.45, 2.95), lens=17, az=(12, 2), el=(-10, -8), roll=(-6, 0)),
     dict(n="u4", set="lair", a=c["doomw"] + 1, b=c["brag"] + 1, cards=[lair("doom", leaves), lair("spidey", BOY)], cam=up_after, look=(-0.3, 1.5, 2.0), fh=(2.0, 3.6), lens=18, fstop=5.6, shutter=FIGHT, lamps="doom", shake=[(b.go + 1, 0.016)], burst=[(b.go + 1, (-0.36, 1.4, 0.05), "gspark"), (b.go + 13, (0.4, 1.55, 6.6), "glass"), (b.go + 13, (0.6, 1.6, 6.6), "lump")], fx=[jets("doom", b.go, c["brag"] + 1, 0.075, 1.5)]),
     # ---- who says he did it, and who did

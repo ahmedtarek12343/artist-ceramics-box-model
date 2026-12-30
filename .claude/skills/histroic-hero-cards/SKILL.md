@@ -427,3 +427,5 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
   six frames later; a row of numbers under 15 percent is somebody who stands frozen.
 - **A stretched arm** (Reed) goes on swinging when it is out: a sine that dies away on the forearm, the head and the shoulders answer it.
 - **Doom never blinks** (metal lids that shut look like a fault), and no face changes exactly on a cut, on a blow or in the middle of a fall.
+- **The walk row of the moves sheet is where a new card breaks**: an arm in front of the body without its plates, a gap in the fire at the hips, a man's stomach lines on a woman's suit. None of the three was visible in the standing poses. Look at that row first, for every new card.
+- **The whole cast on two pictures for the phone**: `python scripts/cast_sheet.py out/<film>/cast spidey2="Spider-Man" doom2="Doctor Doom" ...` cuts eight faces and eight moves a person out of the sheets, one row each. Eighteen separate sheets are not looked at on a phone.
