@@ -2,11 +2,13 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
-**December 30, 2026, night**
+**December 30, 2026, morning**
 
 **IN PROGRESS: Spider-Man vs Doctor Doom** (the owner, December 30, about 2:20 at night: "Let's try spider man vs doom ... give it a go without VO I will send it when I wake up make it engaging better fights and good effects people like effects like the laser in the superman v sentry"). A yes to the script and the whole film.
 Carry on with it, never start another. The story is true: Amazing Spider-Man 5 (1963), Doom kidnaps the wrong Spider-Man. Script `script/spidermandoom.json` (110 words, 34.4 s), what they read into the microphone `script/spidermandoom-elevenlabs.txt`.
-- **Built in that night**: 38 shots (median 0.87 s), six sets, nine people, 56 sounds, two music tracks, everything timed on cues. First preview: `out/spidermandoom-preview-v1.mp4` (540x960, no voice, "Aces High"; the other track is `MUSIC=implosion`). Nobody has heard or watched it.
+- **Built in that night**: 38 shots (median 0.87 s), six sets, nine people, 56 sounds, two music tracks, everything timed on cues. First preview: `out/spidermandoom-preview-v1.mp4` (filmed at 540x960, no voice, music "Aces High") and the same picture with the other track, `...-v1-implosion.mp4`. Its frames: `out/spidermandoom/v1/fr` (older ones in `fr-old` to `fr-old5`). Nobody has heard or watched it. **It waits for the owner: their notes, the voice, and which music.**
+- **Looked at before it went out**: every frame of every shot, the captions on every close-up, what goes through whom, blinks and flicker, wrists, shapes. The nine people on two pictures: `out/spidermandoom/cast-faces.jpg`, `cast-moves.jpg` (`scripts/cast_sheet.py`).
+- **Still weak, for the next round**: Spider-Man comes into the kick as three or four frames of blur; the Torch's legs are cut by the right edge in the fire duel; the television camera covers a good third of the first frame of `o1`; the flash that blinds him is one held pose. Title, description, pinned comment: `script/spidermandoom-publish.md`.
 - **When the voice comes**: `python scripts/use_vo.py <file> --video spidermandoom`, measure it (`python scripts/voice_range.py <file>`: over 10 semitones is good; tell them the number, never bend it), then `cues` and beats re-time themselves (`cd blender/doomspidey && PYTHONPATH="../spider;." python dshots.py` writes beats and cuts and lists every shot), `node scripts/doom_marks.mjs`, draw the cards again, film again.
 - **Where things are**: people `src/characters/Hero.tsx` (`doom2`, `spidey2`, `peterspidey2`, `flashspidey` with `hold` 1 = the mask is pushed up, `flasht`, `thing2`, `torch2`, `reed3`, `sue2`), sheets `out/sheets/<who>-faces.jpg` and `-moves.jpg`; acting `src/scenes/DoomTakes.tsx`; beats `blender/doomspidey/dbeats.py`, shots and cameras `dshots.py`,
   sets and effects `dset.py`, what is on television `dfeed.py`; sounds `script/spidermandoom-sfx.json`, `script/spidermandoom-lib.json`, music and sound plan `scripts/videos/spidermandoom.py`.

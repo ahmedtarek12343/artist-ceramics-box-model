@@ -1359,7 +1359,8 @@ def lair():
                 q_ = max(0.0, 1 - abs(t_ + 7) / 3)
                 o.location, o.rotation_euler = P0 + Vector((0, -0.10 * q_, 0)), (0.04 * q_, 0, 0)
             else:
-                o.location = P0 + Vector((sx * (0.10 * t_ if t_ < 14 else 1.4 + 0.02 * (t_ - 14)), -0.27 * min(t_, 13), max(0.0, 0.16 * t_ - 0.0125 * t_ * t_)))
+                up = 0.36 * t_ * (1 - t_ / 20) if sx < 0 else 0.16 * t_ - 0.0125 * t_ * t_  # (the left one goes up over the camera: straight at it, it blacked out a frame)
+                o.location = P0 + Vector((sx * (0.10 * t_ if t_ < 14 else 1.4 + 0.02 * (t_ - 14)), -0.27 * min(t_, 13), max(0.0, up)))
                 o.rotation_euler = (1.62 * min(1.0, t_ / 13) ** 1.2, 0, -sx * 0.10 * min(t_, 13))
             o.keyframe_insert("location", frame=f)
             o.keyframe_insert("rotation_euler", frame=f)

@@ -95,7 +95,15 @@ const fit = (who: HeroWho, pose: PP): PP => {
 export const poseKey = (who: HeroWho, F: number, keys: Key<PP>[]): PP =>
   F <= keys[0][0]
     ? fit(who, keys[0][1])
-    : key<PP>(F, keys, (a, b, t) => {
+    : key<PP>(F, keys, (a0, b0, t) => {
+        // A wrist turns from where the hand IS (along its forearm, when no key has said yet) and the short way round: it snapped in one frame, and 196 to -168 was a full circle.
+        const a = { ...a0 }, b = { ...b0 };
+        for (const [h, k] of [["handR", "armR"], ["handL", "armL"]] as const) {
+          const x = a[h] ?? a[k]?.[1], y = b[h];
+          if (x !== undefined && y !== undefined) [a[h], b[h]] = [x, y + 360 * Math.round((x - y) / 360)];
+        }
+        // A finger that points folds back in: a FIST does not name `p`, so the index stayed out for the rest of the take.
+        for (const f of ["fingR", "fingL"] as const) if (a[f] && b[f] && (a[f]!.p || b[f]!.p)) [a[f], b[f]] = [{ p: 0, ...a[f] }, { p: 0, ...b[f] }];
         const end = mixAny(a, b, 1) as PP;
         for (const k of ["armR", "armL"] as const) if (b[k] && !b[`${k}K`]) end[`${k}K`] = [1, 1];
         const m = mixAny(a, end, t) as PP;

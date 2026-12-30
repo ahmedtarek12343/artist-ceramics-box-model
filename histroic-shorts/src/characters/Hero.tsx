@@ -3510,10 +3510,12 @@ const ftHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   const hi = lerp(0.522, 0.575, h);
   const q: FigureCtx = { ...c, H: (pts) => c.H(pts.map(([a, b]) => [a * (1 + 0.09 * h) + 0.012 * h, lo + 0.03 * h * a * 4 + ((b + 0.016) * (hi - lo)) / 0.538] as Pt)) };
   const mask: SpMask = { base: FT.r, dk: FT.rd, lite: "#FF9A84", web: FT.w, rim: 0.026, lens: "#F8FAFF", big: 1.2 };
+  // (off his face the mask is a piece of cloth: its eyes stay open and do not blink with his)
+  const lx: X = h <= 0.02 ? x : { ...x, ...(h > 0.5 ? { mood: "wide" as const, expr: undefined } : {}), L: { ...x.L, blink: 0 } };
   const cap = () => [
-    ...cut(spHeadRich(q, x, mask, FT_FACE.skin), h > 0.02 ? /^(sp-(neck|lens)|s2-(rim|lh))/ : /^(sp-lens|s2-(rim|lh))/),
+    ...cut(spHeadRich(q, lx, mask, FT_FACE.skin), h > 0.02 ? /^(sp-(neck|lens)|s2-(rim|lh))/ : /^(sp-lens|s2-(rim|lh))/),
     // (one hole came out bigger than the other)
-    ...([-1, 1] as const).map((s) => q.detail(q.H(spLens(x, s, s < 0 ? 1.36 : 1.06).map(([a, b]) => [a, b + (s < 0 ? 0.012 : -0.01)] as Pt)), "#F8FAFF", `ft-lens${s}`, 0.027, 1)),
+    ...([-1, 1] as const).map((s) => q.detail(q.H(spLens(lx, s, s < 0 ? 1.36 : 1.06).map(([a, b]) => [a, b + (s < 0 ? 0.012 : -0.01)] as Pt)), "#F8FAFF", `ft-lens${s}`, 0.027, 1)),
   ];
   if (h <= 0.02) return [...cap(), ln(c, c.H([[-0.13, 0.02], [-0.07, -0.022], [0, -0.034], [0.07, -0.022], [0.13, 0.02]]), 0.02, "ft-hem", FT.rd)];
   const tuft = (a: number, w: number, d: number, i: number) => c.detail(c.H([[a - w, lo + 0.05], [a - w * 0.7, lo - d * 0.5], [a + w * 0.3, lo - d], [a + w * 0.5, lo - d * 0.4], [a + w, lo + 0.05]]), i % 2 ? FT_FACE.hairColor! : "#FFD968", `ft-tuft${i}`, 0.008, 1);
@@ -5796,9 +5798,9 @@ export const Hero: React.FC<HeroProps> = ({ who, position = [0, 0, 0], scale = 1
   const armL = aL ?? D.arms?.[0] ?? 8;
   const armR = aR ?? D.arms?.[1] ?? 8;
   const L0 = frame === undefined ? STILL : life(name, frame, fps);
-  // acting on top of the idle life: a gaze target (mirrored with the card), extra blinks, brow lifts
+  // acting on top of the idle life: a gaze target (mirrored with the card), extra blinks (eyes gone wide never blink by themselves), brow lifts
   const gz: [number, number] | null = gaze ? [Math.max(-2, Math.min(2, gaze[0] * facing + 0.12 * L0.gaze[0])), Math.max(-2.5, Math.min(2.5, gaze[1] + 0.1 * L0.gaze[1]))] : null;
-  const L: Life = { ...L0, gaze: gz ?? L0.gaze, blink: Math.max(L0.blink, blink ?? 0), browLift: (gz ? gz[1] * 0.25 : L0.browLift) + (brow ?? 0) };
+  const L: Life = { ...L0, gaze: gz ?? L0.gaze, blink: Math.max(mood === "wide" ? 0 : L0.blink, blink ?? 0), browLift: (gz ? gz[1] * 0.25 : L0.browLift) + (brow ?? 0) };
   const x: X = { L, glow, gc: glowColor ?? D.gc ?? "#FFFFFF", item, mood: mood ?? D.mood ?? "neutral", wind, wings, expr, talk, f: frame ?? 0, hold, flip: facing };
   // seen in profile the character wears the side cut of the costume
   const prof = (pose?.view ?? 0) > 0.5 && D.side ? D.side : null;

@@ -173,6 +173,17 @@ const fakeH1 = (F: number): Card => {
   }
   return { w, face: -1, pose, tr: [[0, { mood: "wide", expr: "scared", brow: 1 }], [GO - 18, { mood: "angry", expr: "grit", brow: -0.8 }], [GO - 8, { mood: "wide", expr: "scared", brow: 1 }], [GO, { mood: "wide", expr: "ooh", brow: 1 }], [b.land, { mood: "angry", expr: "pain", brow: 0 }]], live: 0, hold: 0, wind: 0.4, sq: 0.06 * bump(F, b.land + 1, 1, 5) };
 };
+/** His hand on the edge of the home-made mask, and it goes where the edge goes (`hold` as in Hero.tsx; `on` 0..1: from wherever the pose has the hand to the mask). */
+const onRim = (w: HeroWho, pose: PP, hold: number, on: number): PP => {
+  if (on <= 0) return pose;
+  const J = heroJoints(w, pose);
+  const g = J.head(0.225 + 0.02 * hold, 0.16 + 0.23 * hold);
+  const to: Pt = [g[0] + 0.075 * J.h, g[1] - 0.05 * J.h];
+  const p = { ...pose, handR: 180 + ((pose.handR ?? 180) - 180) * (1 - on) + 34 * on, armRFront: on > 0.6 };
+  delete p.armR;
+  delete p.armRK;
+  return put(w, p, [J.armR.ha[0] + (to[0] - J.armR.ha[0]) * on, J.armR.ha[1] + (to[1] - J.armR.ha[1]) * on]);
+};
 /** In the snow: stunned; his hand finds the mask; up it goes, and he is somebody else. */
 const SIT: PP = { turn: 6, legR: [138, 28], legL: [-72, -62], thighK: 0.8, hipY: 0.13 };
 const fakeSit = (F: number): Card => {
@@ -190,8 +201,9 @@ const fakeSit = (F: number): Card => {
     [b.look - 2, H(w, { ...SIT, lean: -2, head: -3, fingR: HOLD, fingL: OPEN, handR: 200 }, [0.27, 0.54], [-0.4, -0.66])],
     [b.look + 4, H(w, { ...SIT, headTurn: -24, lean: 4, head: 2, fingR: HOLD, fingL: OPEN, handR: 200 }, [0.28, 0.5], [-0.38, -0.62]), "out"],
   ]);
+  const hold = key(F, [[l - 1, 0], [l + 5, 1, "out"]]);
   return {
-    w, pose: { ...pose, lean: (pose.lean ?? 0) + 4 * daze, head: (pose.head ?? 0) + 11 * daze }, hold: key(F, [[l - 1, 0], [l + 5, 1, "out"]]),
+    w, pose: onRim(w, { ...pose, lean: (pose.lean ?? 0) + 4 * daze, head: (pose.head ?? 0) + 11 * daze }, hold, key(F, [[l - 9, 0], [l - 2, 1]])), hold,
     tr: [[0, { mood: "wide", brow: 1 }], [a + 12, { mood: "angry", brow: 0.2 }], [l - 6, { mood: "wide", brow: 0.8 }], [l + 1, { mood: "sad", expr: "pain", brow: 0.4 }], [l + 6, { mood: "wide", expr: "ooh", gaze: [0.1, 0], brow: 1 }], [b.look - 4, { mood: "wide", expr: "scared", gaze: [-0.6, 0.2], brow: 1 }], [b.look + 2, { mood: "wide", expr: "scared", gaze: [-1.5, 0.5], brow: 1 }]], k: 5,
   };
 };
@@ -227,7 +239,8 @@ const fakeBoo = (F: number): Card => {
     [fr + 3, H(w, { turn: 30, lean: 3, head: -2, legR: [18, 4], legL: [-16, -8], fingR: OPEN, fingL: OPEN, handR: 164, handL: 196 }, [0.5, 0.12], [-0.3, 0.42])],
     [fr + 11, H(w, { turn: 18, headTurn: -34, lean: 2, head: -4, legR: [12, -4], legL: [-10, 2], fingR: OPEN, fingL: OPEN, handR: 168, handL: -168 }, [0.42, 0.0], [-0.4, 0.06])],
   ]);
-  return { w, pose: { ...pose, lean: (pose.lean ?? 0) + 0.8 * shiver, legR: [(pose.legR?.[0] ?? 0) + 2 * shiver, (pose.legR?.[1] ?? 0) - 3 * shiver] }, hold: key(F, [[d - 1, 1], [d + 6, 0]]), tr: [[0, { mood: "smirk", expr: "grin", gaze: [0.7, 0], brow: 0.5 }], [d + 6, { mood: "angry", brow: -0.7 }], [o - 1, { mood: "wide", brow: 1 }], [o + 4, { mood: "angry", brow: -0.4 }], [fr, { mood: "wide", brow: 1 }]], k: 4 };
+  const hold = key(F, [[d - 1, 1], [d + 6, 0]]);
+  return { w, pose: onRim(w, { ...pose, lean: (pose.lean ?? 0) + 0.8 * shiver, legR: [(pose.legR?.[0] ?? 0) + 2 * shiver, (pose.legR?.[1] ?? 0) - 3 * shiver] }, hold, key(F, [[d + 6, 1], [d + 12, 0]])), hold, tr: [[0, { mood: "smirk", expr: "grin", gaze: [0.7, 0], brow: 0.5 }], [d + 6, { mood: "angry", brow: -0.7 }], [o - 1, { mood: "wide", brow: 1 }], [o + 4, { mood: "angry", brow: -0.4 }], [fr, { mood: "wide", brow: 1 }]], k: 4 };
 };
 /** ... and he comes down out of the top of the picture behind him. */
 const doomF4 = (F: number): Card => {
@@ -380,7 +393,7 @@ const fakeWave = (F: number): React.ReactNode => {
     [v + 30, H(w, { turn: 0, lean: 4, head: -7, fingR: OPENW, fingL: HOLD, handR: 180 }, [0.42, 0.44], [-0.18, -0.68])],
   ]);
   const on = F > v ? s : 0;
-  return show(F, { w, pose: { ...handAt(w, pose, "armR", F > v ? [0.42 + 0.1 * on, 0.44 - 0.02 * Math.abs(on)] : [0.42, 0.44]), ...(F <= v ? pose : {}), handR: 180 - 16 * on, head: (pose.head ?? 0) + 3 * on }, hold: 0, tr: [[0, { mood: "smirk", brow: 0.4 }], [v, { mood: "wide", brow: 1 }]], k: 9, live: 0.5 });
+  return show(F, { w, pose: { ...handAt(w, pose, "armR", F > v ? [0.42 + 0.1 * on, 0.44 - 0.02 * Math.abs(on)] : [0.42, 0.44]), ...(F <= v ? pose : { handR: 180 - 16 * on }), head: (pose.head ?? 0) + 3 * on }, hold: 0, tr: [[0, { mood: "smirk", brow: 0.4 }], [v, { mood: "wide", brow: 1 }]], k: 9, live: 0.5 });
 };
 
 // ================================================================== at home
@@ -404,9 +417,9 @@ const peterHome = (F: number): Card => {
       [dr, s({ lean: 4, head: -3, fingR: { c: 0.7, s: 0.1, t: 0.6 }, handR: 150 }, [0.35, -0.24])],
       [dr + 2, s({ lean: 4, head: -3, fingR: OPEN, handR: 140 }, [0.36, -0.24])],
       [ch - 2, s({ lean: 3, head: 2, headTurn: 4, fingR: OPEN }, [0.34, -0.34])],
-      [ch + 5, s({ lean: 6, head: 21, headTurn: -8, fingR: OPEN }, [0.4, -0.4]), "out"], // the spider on his own chest
-      [ch + 9, s({ lean: 6, head: 20, headTurn: -8, fingR: OPEN }, [0.4, -0.4])],
-      [ch + 14, s({ lean: -3, head: -3, headTurn: 8, fingR: OPEN }, [0.46, -0.3]), "back"], // and on the television
+      [ch + 5, s({ lean: 6, head: 21, headTurn: -8, fingR: OPEN }, [0.4, -0.4]), "io"], // the spider on his own chest
+      [ch + 8, s({ lean: 6, head: 20, headTurn: -8, fingR: OPEN }, [0.4, -0.4])],
+      [ch + 16, s({ lean: -3, head: -3, headTurn: 8, fingR: OPEN }, [0.46, -0.3]), "io"], // and on the television: the head comes up on a curve, it was a snap
     ])
     : poseKey(w, F, [
       [CUTS.l1[0] - 1, s({ lean: -2, head: 0, headTurn: 6 }, [0.4, -0.38])],
@@ -425,7 +438,7 @@ const peterHome = (F: number): Card => {
     w, face: -1, pose, talk: Math.max(chew, open), shut: F > cl + 12 && F < fa - 5 ? key(F, [[cl + 12, 0], [cl + 16, 1], [fa - 9, 1], [fa - 5, 0]]) : F > CUTS.l2[1] - 8 ? 0.5 : 0,
     tr: [
       [0, { mood: "smirk", gaze: [0.9, -0.1], brow: 0.3 }], [st - 21, { mood: "smirk", expr: "ooh", gaze: [0.3, 1.2], brow: 0.8 }], [st - 10, { mood: "smirk", expr: "happy", gaze: [0.9, -0.2], brow: 0.3 }], [st, { mood: "wide", gaze: [1.3, -0.3], brow: 0.8 }], [st + 9, { mood: "wide", expr: "ooh", gaze: [1.4, -0.3], brow: 1 }],
-      [ch + 3, { mood: "neutral", expr: "suspicious", gaze: [0.1, -1.5], brow: 0.4 }], [ch + 11, { mood: "wide", expr: "suspicious", gaze: [1.4, -0.2], brow: 0.9 }], [cl - 3, { mood: "neutral", gaze: [1.4, -0.3], brow: -0.3 }], [cl + 6, { mood: "smirk", expr: "happy", gaze: [0, 0], brow: 0.6 }],
+      [ch + 3, { mood: "neutral", expr: "suspicious", gaze: [0.1, -1.5], brow: 0.4 }], [ch + 10, { mood: "wide", gaze: [1.4, -0.2], brow: 1 }], [cl - 3, { mood: "neutral", gaze: [1.4, -0.3], brow: -0.3 }], [cl + 6, { mood: "smirk", expr: "happy", gaze: [0, 0], brow: 0.6 }],
       [fa - 5, { mood: "smirk", gaze: [1.3, -0.3], brow: 0.4 }], [fa + 2, { mood: "neutral", gaze: [1.3, -0.4], brow: 0.1 }], [fa + 9, { mood: "neutral", expr: "disgust", gaze: [0.2, 1.5], brow: -0.2 }], [fa + 16, { mood: "sad", expr: "disgust", gaze: [0, -0.9], brow: -0.3 }],
     ], k: 4, live: 0.7,
   };
@@ -526,7 +539,7 @@ const swing1El = (F: number) => {
   return show(F, c, null, F < a + 18 ? <Poly pts={cap(e, top, 0.016, 0.012)} fill="#F4F8FF" ink={0.006} z={-0.05} k="wb" /> : null);
 };
 const Sooty: React.FC<{ c: Card; F: number; k: string; n?: number }> = ({ c, F, k, n = 1 }) => (
-  <Blots c={c} F={F} k={k} fill="#6E1420" ink={0} on={([[-0.11, 0.42, 0.075], [0.11, 0.1, 0.045], [0.02, 0.5, 0.06]] as [number, number, number][]).slice(0, Math.round(3 * n))} body={[[-0.15, 0.1, 0.06], [0.05, -0.3, 0.055]]} />
+  <Blots c={c} F={F} k={k} fill="#6E1420" ink={0} on={([[-0.05, 0.4, 0.05], [0.09, 0.1, 0.04], [0.02, 0.47, 0.045]] as [number, number, number][]).slice(0, Math.round(3 * n))} body={[[-0.15, 0.1, 0.06], [0.05, -0.3, 0.055]]} />
 );
 const santa = (F: number): Card => {
   const w = S;
@@ -864,12 +877,14 @@ const flashR1 = (F: number): Card => {
   const a = CUTS.r1[0];
   const p = b.proud;
   const sp = say(F, a, c_.did);
+  const hips = (q: PP) => put(w, { ...q, fingR: FIST, fingL: FIST, handR: -30, handL: 30 }, [0.37, 1.46], [-0.37, 1.46]);
   const pose = poseKey(w, F, [
     [a - 2, H(w, { turn: 14, lean: -2, head: -2, fingR: FIST, fingL: FIST }, [0.5, 0.1], [-0.4, -0.3])],
     [a + 7, H(w, { turn: 26, lean: 13, head: -4, legR: [26, 6], legL: [-20, -10], fingR: FIST, fingL: FIST }, [0.84, 0.04], [-0.44, -0.3]), "snap"], // the punch he never threw
     [a + 12, H(w, { turn: 24, lean: 9, head: -4, legR: [24, 6], legL: [-20, -10], fingR: FIST, fingL: FIST }, [0.78, 0.04], [-0.44, -0.3])],
-    [p + 2, H(w, { turn: 4, lean: -7, head: -8, fingR: THUMB, fingL: FIST, handR: 176 }, [0.4, -0.06], [-0.36, -0.42]), "back"], // me
-    [CUTS.r1[1], H(w, { turn: 2, lean: -5, head: -9, fingR: THUMB, fingL: FIST, handR: 176 }, [0.4, -0.08], [-0.36, -0.42])],
+    [p + 4, hips({ turn: 4, lean: -7, head: -7, legR: [12, 2], legL: [-12, -2] }), "io"], // the hero of the story: Spider-Man stands like this at the end
+    [p + 10, hips({ turn: 4, lean: -5, head: -4, legR: [12, 2], legL: [-12, -2] })],
+    [CUTS.r1[1], hips({ turn: 2, lean: -9, head: -14, legR: [12, 2], legL: [-12, -2] })], // and the chin goes up
   ]);
   return { w, pose: { ...pose, head: (pose.head ?? 0) + 3 * sp.beat }, talk: F < p + 9 ? sp.open : 0, tr: [[0, { mood: "smirk", expr: "shout", gaze: [0.4, 0], brow: 0.5 }], [p, { mood: "smirk", expr: "grin", gaze: [0, 0], brow: 0.8 }]], k: 3 };
 };
