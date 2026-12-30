@@ -1330,3 +1330,27 @@ So, while a film everybody sees is running:
 - Count first as always (`found()`, two wordings), and say what is a lead: this is one channel, 49 Shorts and three search pages on one day. That its hit came from the day and not from luck cannot be shown.
 
 The first of them is the film in progress, "Which Spider-Man Could Beat Doctor Doom?": its last part (Doom once tried to take Spider-Man's power, and the machine blew up in his face) is the comics' own answer to "why is Doom afraid of Spider-Man".
+
+### A second channel on the same film: "his shorts are buns and he still gets views" (the owner, the same afternoon, with @mationman082)
+
+Counted December 30 with `count()`: 2.03K subscribers, 13 videos, 3,871,744 views. **All 12 Shorts are from the last eight days (December 22 to 29), one or two a day, and every one is about Avengers: Doomsday.** Before that the channel had nothing to show.
+
+| | views | length | comments |
+|---|---|---|---|
+| December 22, its first: "What if only Tobey's Spider-Man Survived the Incursion" | 2.7K | 75 s | 4 |
+| December 22 to 24, five more ("What if Thanos uses Time stone to kill Doom", "Why did Loki lose to Dr Doom") | 34K to 208K | 61 to 128 s | 16 to 101 |
+| December 25: "(Doomsday Spoilers) Why Did Thor Have to Die in Doomsday !?" | **2.93M** | 57 s | 586 |
+| December 28: "Why Loki Let Doom Win (Doomsday Spoilers ?!)" | 852K in 38 hours | 61 s | 257 |
+| December 29: "(Doomsday Spoilers) Why is Spider-Man the only one hero Doom could not erase ?!" | 84K in 15 hours | 78 s | 25 |
+| all twelve | middle 48.5K, three over 100K | 57 to 128 s | 1.6 to 3.3 likes per 100 |
+
+Its pictures are plainer than ours: flat round-headed figures that hardly move, one picture for several seconds. So once more it is not the drawing. What it does, read off two Shorts (captions and four stills each):
+
+1. **The title and the first words ask "why" about ONE moment of the film that everybody in the cinema saw** (Thor's end, Loki losing), with "Doomsday Spoilers" in the title. Nobody has to be told why it matters.
+2. **The answer is a thing from the comics, told as a theory of what comes next** (the four steps that make Thor the Rune King), and each step is tied to a scene the viewer remembers. That is what people argue about under it: 586 comments, nearly all their own theories.
+3. **A headline in big letters on the picture from frame 0** ("DOOM KILLED THE WRONG GOD"), and **a counter on the screen** ("RITUAL 02 / 04"): whoever saw step two waits for step four.
+4. About three words a second, 57 to 128 s: twice as long as ours. Each ends on a short question ("Is Doom cooked?"), and the channel's own first comment is another one. (Our rule since December 21 is no question to the viewer; this is told to the owner as what the channel does, the rule is theirs.)
+5. One or two a day, from the fourth day after the film opened.
+
+For us: the same as above, and two things to take over at once: **the question people have about the film goes into the title AND on to the first picture as words**, and **an answer in steps is counted on the screen**. Still a lead: two channels now, 61 Shorts, one film.
+
