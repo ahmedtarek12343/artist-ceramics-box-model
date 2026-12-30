@@ -127,6 +127,7 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
     snow=(240, 0.17, 0.7, 0.10, 0.007, 40, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),
     flake=(60, 0.05, 0.9, 0.016, 0.0042, 30, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (powder, what a boot kicks up)
     lump=(90, 0.11, 0.9, 0.055, 0.0075, 34, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (a snowman)
+    clump=(16, 0.075, 0.8, 0.125, 0.0075, 40, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (its big pieces)
     ball=(46, 0.06, 0.8, 0.022, 0.0055, 26, [("b-n1", "#FFFFFF", 1.0), ("b-n2", "#DCE8FA", 0.95)]),  # (a snowball on somebody's head)
     gspark=(80, 0.085, 0.5, 0.0075, 0.005, 18, [("b-y1", "#8CFF5A", 9.0), ("b-y2", "#2BE04A", 7.0), ("b-y3", "#F4FFE6", 11.0)]),
     soot=(160, 0.05, 0.8, 0.012, 0.002, 36, [("b-q1", "#2A2630", 0.3), ("b-q2", "#4A4450", 0.4), ("b-q3", "#1A1620", 0.2), ("b-q4", "#6A6068", 0.5), ("b-s2", "#FF6A2A", 7.0)]),
@@ -135,7 +136,7 @@ BURST = dict(  # how many, how fast (m a frame), how much up, size, weight, life
 )
 
 
-CLOD = ("lump", "ball", "flake", "corn")  # (these are lumps, lit by the place; everything else is a shard that glows a little)
+CLOD = ("lump", "clump", "ball", "flake", "corn")  # (these are lumps, lit by the place; everything else is a shard that glows a little)
 
 
 def clod(name, col):
@@ -149,10 +150,10 @@ def clod(name, col):
     return m
 
 
-def burst(f0, at, kind, s, made):
-    """Pieces thrown out of a blow, a landing, a break: each flies its own arc and lies down or goes out."""
+def burst(f0, at, kind, s, made, r=0.0, push=(0, 0, 0)):
+    """Pieces thrown out of a blow, a landing, a break: each flies its own arc and lies down or goes out. They start at one spot, or all through a ball of radius r (what was standing there); push: the way they are carried."""
     n, v, up, size, g, life, cols = BURST[kind]
-    R = random.Random(f"{f0}{kind}")
+    R = random.Random(f"{f0}{kind}{at if r else ''}")
     ms = [clod(c[0] + "-clod", c[1]) for c in cols] if kind in CLOD else [bits_mat(*c) for c in cols]
     toward = Vector(SL.cam_at(s, f0)[0]) - Vector(at)
     toward.z = 0
@@ -179,8 +180,9 @@ def burst(f0, at, kind, s, made):
         vel = (Vector((math.cos(a), math.sin(a), 0)) + toward * R.uniform(-0.5, 0.6)) * v * R.uniform(0.25, 1.0) + Vector((0, 0, v * up * R.uniform(0.3, 1.2)))
         if not up:
             vel = (Vector((math.cos(a), 0, math.sin(a))) + toward * R.uniform(0, 0.4)) * v * R.uniform(0.3, 1.0)
+        vel += Vector(push) * R.uniform(0.4, 1.2)
         spin = Vector((R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5), R.uniform(-0.5, 0.5)))
-        p = Vector(at)
+        p = Vector(at) + (Vector((R.gauss(0, 1), R.gauss(0, 1), R.gauss(0, 1))).normalized() * r * R.random() ** (1 / 3) if r else Vector())
         for f in range(f0 - 1, min(s["b"] + 1, f0 + life) + 1):
             t = max(0, f - f0)
             q = p + vel * t + Vector((0, 0, -0.5 * g * t * t))
@@ -328,6 +330,7 @@ def clash(s, cs, crate, step=0.04):
     import numpy as np
     from mathutils.bvhtree import BVHTree
     sc, bad = bpy.context.scene, {}
+    sc.frame_set(s["a"])  # (what is hidden is not there)
     P = [o.matrix_world @ Vector(c) for o in cs for c in o.bound_box]
     lo, hi = (np.array([f(p[i] for p in P) for i in range(3)]) for f in (min, max))
     V, F, own, n = [], [], [], 0
@@ -352,7 +355,7 @@ def clash(s, cs, crate, step=0.04):
     tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True) if V else None
     for f in range(s["a"], s["b"]):
         sc.frame_set(f)
-        boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.get("moves")]
+        boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.get("moves") and not o.hide_render]
         for o in crate:
             if o.type == "MESH":
                 q = [o.matrix_world @ Vector(c) for c in o.bound_box]
@@ -392,7 +395,6 @@ def main():
     world.eevee(SPP, SCALE)
     ee = sc.eevee
     kit.tryset(ee, "motion_blur_max", 160)
-    kit.tryset(ee, "motion_blur_steps", max(STEPS, getattr(SL, "BLUR", 0)))  # (a film may ask for more copies)
     sc.render.use_motion_blur, sc.render.motion_blur_shutter, sc.render.motion_blur_position = not STILL, SHUTTER, "START"
     if SET == "lab":
         film.lab()["extra"]()
@@ -405,6 +407,7 @@ def main():
         if PICK and not any(a <= f < b for f in PICK):
             continue
         sc.render.motion_blur_shutter = s.get("shutter", SHUTTER)
+        kit.tryset(ee, "motion_blur_steps", max(STEPS, getattr(SL, "BLUR", 0)) if s.get("shutter", 0) > SHUTTER or "cam" in s or "path" in s else STEPS)  # (a film may ask for more copies where something is fast)
         go = a  # (a run that was stopped goes on at the first frame that is not there)
         if not STILL and not ONLY and not CLASH and not PICK:
             go = next((f for f in range(a, b) if not os.path.exists(os.path.join(OUT, "fr", f"{f:04d}.png"))), b)
@@ -420,8 +423,8 @@ def main():
         sc.camera = cam
         aim(s, cam)
         cs = [o for o in (put_card(s, c, Tset) for c in s["cards"]) if o]
-        for f0, at, kind in s.get("burst", ()):
-            burst(f0, at, kind, s, made)
+        for f0, at, kind, *r in s.get("burst", ()):
+            burst(f0, at, kind, s, made, *r)
         if FX and s.get("fx"):
             FX(s)
         crate = []

@@ -312,9 +312,13 @@ for f_, parts in [PLAN["score"]] if isinstance(PLAN.get("score"), tuple) else PL
 music = music + 0.12 * np.stack([fftconvolve(music[:, c], ir[:, c])[:N] for c in range(2)], 1)
 
 # ------------------------------------------------------------------ levels: everything relative to the voice; duck under speech
-vm = np.abs(voice).mean(1); e = lp(vm, 6, 1); gate = e > np.percentile(e[e > 0], 40) * .5
-vref = np.sqrt(np.mean(voice[gate] ** 2)); vpk = np.abs(voice).max()
-speech = np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
+vm = np.abs(voice).mean(1); e = lp(vm, 6, 1)
+if vm.any():
+    gate = e > np.percentile(e[e > 0], 40) * .5
+    vref = np.sqrt(np.mean(voice[gate] ** 2)); vpk = np.abs(voice).max()
+    speech = np.clip(lp(np.clip(e / np.percentile(e[gate], 50), 0, 1), 3, 1), 0, 1)
+else:  # a preview made before the recording has come (scripts/plan_vo.py writes a silent voice): the levels of a usual one, nobody to make room for, and the music 8 dB up so it can be judged
+    gate, vref, vpk, speech = np.ones(N, bool), .064, .64, np.zeros(N); PLAN["music_db"] = PLAN.get("music_db", -15) + 8
 def level(x, db): return x if not x.any() else x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
 music = level(music, PLAN.get("music_db", -15)) * (1 - .45 * speech)[:, None]
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]

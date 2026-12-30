@@ -131,7 +131,8 @@ const doomH1 = (F: number): Card => {
   const j = 0.012 * noise(F * 1.6, 2);
   const base: PP = { turn: 30, headTurn: 0, lean: 13, head: 9, legR: [34, -30], legL: [2, -44], fingR: OPENW, fingL: CLAW };
   const pose = poseKey(D, F, [
-    [-6, H(D, { ...base, lean: 8 }, [0.5, -0.46], [-0.46, 0.02])], [0, H(D, base, [0.56 + j, -0.48 + j], [-0.5, 0.08])], [GO - 4, H(D, { ...base, lean: 10, head: 12 }, [0.53 + j, -0.5 - j], [-0.5, 0.02])],
+    [-6, H(D, { ...base, lean: 8 }, [0.5, -0.46], [-0.46, 0.02])], [0, H(D, base, [0.56 + j, -0.48 + j], [-0.5, 0.08])], [7, H(D, { ...base, lean: 8, head: 13, legR: [30, -34], legL: [4, -40] }, [0.52 + j, -0.48 - j], [-0.48, -0.04])],
+    [GO - 13, H(D, { ...base, lean: 20, head: 5, legR: [26, -40], legL: [-8, -54] }, [0.65 + j, -0.42 + j], [-0.56, 0.2])], [GO - 4, H(D, { ...base, lean: 8, head: 13 }, [0.5 + j, -0.5 - j], [-0.48, -0.06])],
     [GO + 1, H(D, { ...base, lean: 25, head: 2, legR: [22, -46], legL: [-16, -62] }, [0.68, -0.38], [-0.56, 0.24]), "snap"], [GO + 6, H(D, { ...base, lean: 22, head: 3, legR: [24, -40], legL: [-12, -56] }, [0.66, -0.36], [-0.56, 0.2])],
     [b.land + 4, H(D, { ...base, lean: 6, head: 12, legR: [22, -18], legL: [-6, -28], fingR: OPEN }, [0.46, -0.2], [-0.42, -0.34])],
   ]);
@@ -144,8 +145,16 @@ const fakeH1 = (F: number): Card => {
   const f: PP = { turn: 28, fingR: OPENW, fingL: OPENW };
   const hit = (q: number): PP => H(w, { ...f, lean: -21 - 8 * q + 2.2 * n, head: -8 - 6 * q - 2.5 * n, legR: [46 + 8 * q, -14 - 4 * q], legL: [6 + 6 * q, -50 - 8 * q], hipY: undefined }, [0.58 + 0.03 * n, 0.16 + 0.12 * q - 0.05 * n], [-0.64 - 0.02 * n, 0.2 + 0.14 * q + 0.05 * n]);
   const hz = key(F, [[GO, 0.8], [b.smash - 1, 1.2, "out"], [b.smash + 3, 1.02], [b.land, 0.13, "in"], [b.land + 2, 0.24, "out"], [b.land + 5, 0.13, "in"]]);
+  const held = (p: PP, r: Pt, l: Pt): PP => H(w, { ...f, hipY: undefined, ...p, lean: (p.lean ?? 0) + 2.2 * n, head: (p.head ?? 0) - 2.5 * n }, [r[0] + 0.03 * n, r[1] - 0.05 * n], [l[0] - 0.02 * n, l[1] + 0.05 * n]);
   let pose: PP;
-  if (F < GO) pose = hit(key(F, [[-6, 0], [8, 0.5], [GO, 1]]));
+  if (F < GO) pose = poseKey(w, F, [
+    [-6, held({ lean: -15, head: -6, legR: [46, -14], legL: [6, -50] }, [0.58, 0.1], [-0.64, 0.12])],
+    [1, held({ lean: -25, head: -14, legR: [50, -16], legL: [9, -54] }, [0.6, 0.3], [-0.64, 0.36]), "out"], // it hits
+    [GO - 17, held({ lean: -4, head: 9, legR: [58, -4], legL: [0, -64] }, [0.74, -0.04], [-0.5, -0.32])], // heels in, chin down, shoulders against it
+    [GO - 12, held({ lean: -7, head: 6, legR: [57, -6], legL: [2, -62] }, [0.72, 0.08], [-0.58, -0.14])],
+    [GO - 7, held({ lean: -28, head: -16, legR: [70, 18], legL: [9, -56] }, [0.52, 0.5], [-0.66, 0.04]), "out"], // one heel goes
+    [GO, hit(1)],
+  ]);
   else {
     const J = heroJoints(w, hit(1)).legR.hip[1]; // (his hips where the push leaves them, then along their own curve)
     const y0 = J / heroHeight(w);
@@ -162,7 +171,7 @@ const fakeH1 = (F: number): Card => {
       hipY: F < GO + 0.01 ? y0 : at,
     };
   }
-  return { w, face: -1, pose, tr: [[0, { mood: "wide", expr: "shout", brow: 1 }], [GO, { mood: "wide", expr: "ooh", brow: 1 }], [b.land, { mood: "angry", expr: "pain", brow: 0 }]], live: 0, hold: 0, wind: 0.4, sq: 0.06 * bump(F, b.land + 1, 1, 5) };
+  return { w, face: -1, pose, tr: [[0, { mood: "wide", expr: "scared", brow: 1 }], [GO - 18, { mood: "angry", expr: "grit", brow: -0.8 }], [GO - 8, { mood: "wide", expr: "scared", brow: 1 }], [GO, { mood: "wide", expr: "ooh", brow: 1 }], [b.land, { mood: "angry", expr: "pain", brow: 0 }]], live: 0, hold: 0, wind: 0.4, sq: 0.06 * bump(F, b.land + 1, 1, 5) };
 };
 /** In the snow: stunned; his hand finds the mask; up it goes, and he is somebody else. */
 const SIT: PP = { turn: 6, legR: [138, 28], legL: [-72, -62], thighK: 0.8, hipY: 0.13 };
@@ -797,7 +806,7 @@ const doomU2 = (F: number): Card => {
 const four: Record<string, (F: number) => React.ReactNode> = {
   thing: (F) => {
     const a = CUTS.u3[0];
-    const pose = poseKey("thing2", F, [[a - 3, H("thing2", { turn: -14, lean: 0, head: 3, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.42, -0.36], [-0.44, -0.34])], [a + 5, H("thing2", { turn: -14, lean: 3, head: 5, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.44, -0.2], [-0.46, -0.16]), "back"], [a + 14, H("thing2", { turn: -14, lean: -3, head: -2, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.44, -0.34], [-0.46, -0.3])]]);
+    const pose = poseKey("thing2", F, [[a - 3, H("thing2", { turn: -14, lean: 0, head: 3, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.42, -0.36], [-0.44, -0.34])], [a + 5, H("thing2", { turn: -14, lean: 3, head: 5, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.44, -0.2], [-0.46, -0.16]), "back"], [a + 14, H("thing2", { turn: -14, lean: -3, head: -2, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.44, -0.34], [-0.46, -0.3])], [a + 22, H("thing2", { turn: -14, lean: 2, head: 4, legR: [14, 3], legL: [-14, -3], fingR: FIST, fingL: FIST }, [0.45, -0.24], [-0.47, -0.2])]]);
     return show(F, { w: "thing2", pose, tr: [[0, { mood: "angry", expr: "grin", gaze: [-1.2, 0], brow: -0.7 }], [a + 12, { mood: "angry", expr: "suspicious", gaze: [-1.2, 0.2], brow: 0.3 }]], k: 1 });
   },
   reed: (F) => {
@@ -805,13 +814,14 @@ const four: Record<string, (F: number) => React.ReactNode> = {
     const w: HeroWho = "reed3";
     const s = key(F, [[a + 1, 0], [a + 9, 1, "back"]]);
     const base = poseKey(w, F, [[a - 3, H(w, { turn: -18, lean: 0, head: 0, fingL: HOLD }, [0.16, -0.7], [-0.3, -0.5])], [a + 9, H(w, { turn: -20, lean: -3, head: 1, fingL: POINT }, [0.18, -0.68], [-0.8, 0.02])]]);
-    const pose: PP = s > 0.02 ? { ...base, armL: [-94, -88], armLK: [1 + 0.75 * s, 1 + 0.85 * s] } : base; // (he can)
+    const q = F > a + 9 ? Math.exp((a + 9 - F) / 10) * Math.sin((F - a - 9) * 0.85) : 0; // (rubber: it goes on swinging when it is out)
+    const pose: PP = s > 0.02 ? { ...base, armL: [-94 + 6 * q, -88 - 10 * q], armLK: [1 + 0.75 * s, 1 + 0.85 * s + 0.12 * q], head: (base.head ?? 0) + 3 * q, lean: (base.lean ?? 0) - 2 * q } : base; // (he can)
     return show(F, { w, pose: F < a + 5 ? base : pose, tr: [[0, { mood: "neutral", gaze: [-1.3, 0], brow: 0 }], [a + 4, { mood: "angry", expr: "suspicious", gaze: [-1.3, 0], brow: -0.4 }]], k: 6, live: F < a + 5 ? 1 : 0 });
   },
   sue: (F) => {
     const a = CUTS.u3[0];
     const w: HeroWho = "sue2";
-    const pose = poseKey(w, F, [[a - 3, H(w, { turn: -16, lean: 0, head: 2 }, [0.26, -0.5], [-0.2, -0.66])], [a + 11, H(w, { turn: -18, lean: 0, head: -3, fingL: OPENW, fingR: HOLD, handL: -176 }, [0.26, -0.48], [-0.44, 0.1]), "back"]]);
+    const pose = poseKey(w, F, [[a - 3, H(w, { turn: -16, lean: 0, head: 2 }, [0.26, -0.5], [-0.2, -0.66])], [a + 11, H(w, { turn: -18, lean: 0, head: -3, fingL: OPENW, fingR: HOLD, handL: -176 }, [0.26, -0.48], [-0.44, 0.1]), "back"], [a + 22, H(w, { turn: -13, lean: 3, head: 4, fingL: OPENW, fingR: HOLD, handL: -170 }, [0.3, -0.46], [-0.5, 0.0])]]);
     return show(F, { w, pose, tr: [[0, { mood: "neutral", gaze: [-1.3, 0], brow: 0.2 }], [a + 8, { mood: "smirk", gaze: [-1.3, 0], brow: -0.2 }]], k: 8, wind: 0.25 });
   },
   torch: (F) => {
@@ -904,7 +914,8 @@ const winner = (F: number): Card => {
     [r + 11, H(w, { turn: 28, lean: 1, head: -12, legR: [14, 3], legL: [-12, -6], fingR: POINT, handR: 130 }, [0.66, 0.44], [-0.22, -0.6])],
     [e - 4, H(w, { turn: 10, lean: -1, head: 0, legR: [12, 2], legL: [-12, -2], fingR: OPEN }, [0.42, -0.3], [-0.3, -0.5])],
     [e + 6, hips({ ...S0, turn: 4, lean: -4, head: -6, legR: [13, 2], legL: [-13, -2] }), "back"], // the winner
-    [n - 12, hips({ ...S0, turn: 4, lean: -4, head: -4, legR: [13, 2], legL: [-13, -2] })],
+    [e + 11, hips({ ...S0, turn: 8, lean: -9, head: -15, legR: [13, 2], legL: [-13, -2] })], // chest out, chin up
+    [n - 13, hips({ ...S0, turn: 0, headTurn: 8, lean: -1, head: 5, legR: [13, 2], legL: [-13, -2] })], // and a nod: yes, him
     [n - 6, hips({ ...S0, turn: -12, headTurn: -14, lean: -5, head: -16, legR: [13, 2], legL: [-13, -2] })], // there is something green up there
   ]);
   return { w, pose, tr: [[0, { mood: "wide", brow: 0.6 }], [r - 2, { mood: "smirk", brow: 0.9 }], [e - 9, { mood: "smirk", brow: 0.7 }], [n - 9, { mood: "wide", brow: 1 }]], k: 5, live: 0.6, wind: 0.2 };

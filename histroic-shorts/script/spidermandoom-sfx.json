@@ -1,0 +1,1624 @@
+{
+ "sounds": [
+  {
+   "name": "beam_hook",
+   "recipe": {
+    "name": "beam_hook",
+    "says": "a beam let go into a man: a hot burst and what it burns",
+    "layers": [
+     {
+      "sound": "explosion/near",
+      "pitch": -3,
+      "cut": [
+       0,
+       0.8
+      ],
+      "lowpass": 3200,
+      "fade_out": 0.3
+     },
+     {
+      "sound": "fire/whoosh",
+      "pitch": 3,
+      "at": 0.02,
+      "gain": -3,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "pan/sizzle",
+      "pitch": -2,
+      "at": 0.05,
+      "gain": -9,
+      "cut": [
+       0,
+       1.05
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "snowman_goes",
+   "recipe": {
+    "name": "snowman_goes",
+    "says": "a man goes through a snowman",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "pitch": -1,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/snow",
+      "pitch": -7,
+      "at": 0.01,
+      "gain": -2
+     },
+     {
+      "sound": "step/snow",
+      "pitch": -4,
+      "at": 0.07,
+      "gain": -4,
+      "seed": 1
+     },
+     {
+      "sound": "break/rock",
+      "pitch": 3,
+      "at": 0.01,
+      "gain": -10,
+      "lowpass": 2600,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "flash_down",
+   "recipe": {
+    "name": "flash_down",
+    "says": "he sits down hard in deep snow",
+    "layers": [
+     {
+      "sound": "land/dirt",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/snow",
+      "pitch": -5,
+      "at": 0.02,
+      "gain": -3,
+      "seed": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "doom_boots",
+   "recipe": {
+    "name": "doom_boots",
+    "says": "iron boots set down in the snow",
+    "layers": [
+     {
+      "sound": "step/metal",
+      "pitch": -7,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/snow",
+      "pitch": -3,
+      "at": 0.01,
+      "gain": -3,
+      "seed": 3
+     },
+     {
+      "sound": "land/heavy",
+      "pitch": -4,
+      "gain": -8,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "mask_peels",
+   "recipe": {
+    "name": "mask_peels",
+    "says": "a tight mask pulled up over a nose",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -4,
+      "cut": [
+       0,
+       0.34
+      ],
+      "fade_in": 0.03,
+      "fade_out": 0.08,
+      "lowpass": 4200
+     },
+     {
+      "sound": "cloth/rustle",
+      "pitch": 2,
+      "at": 0.03,
+      "gain": -4,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "sleeve_throws",
+   "recipe": {
+    "name": "sleeve_throws",
+    "says": "a jacket sleeve, thrown out",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.28
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "snowball",
+   "recipe": {
+    "name": "snowball",
+    "says": "a snowball on the side of a head",
+    "layers": [
+     {
+      "sound": "step/snow",
+      "pitch": 1,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": -6,
+      "gain": -5,
+      "lowpass": 2600
+     },
+     {
+      "sound": "step/snow",
+      "pitch": 5,
+      "at": 0.05,
+      "gain": -9,
+      "seed": 4,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "books_fall",
+   "recipe": {
+    "name": "books_fall",
+    "says": "two school books dropped",
+    "layers": [
+     {
+      "sound": "book/place",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "thump/book",
+      "at": 0.13,
+      "gain": -3,
+      "pitch": -1
+     }
+    ]
+   }
+  },
+  {
+   "name": "mask_down",
+   "recipe": {
+    "name": "mask_down",
+    "says": "the mask snapped down",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": 6,
+      "cut": [
+       0,
+       0.18
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": 3,
+      "at": 0.05,
+      "gain": -9,
+      "lowpass": 3500
+     }
+    ]
+   }
+  },
+  {
+   "name": "doom_behind",
+   "recipe": {
+    "name": "doom_behind",
+    "says": "somebody heavy comes down behind him on two flames",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.8
+      ],
+      "lowpass": 2600,
+      "fade_out": 0.35
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": -7,
+      "gain": -7,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "screens_on",
+   "recipe": {
+    "name": "screens_on",
+    "says": "a wall of old televisions switched on",
+    "layers": [
+     {
+      "sound": "switch/industrial",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "switch/heater",
+      "pitch": -5,
+      "at": 0.05,
+      "gain": -4,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "crackle/vinyl",
+      "pitch": 4,
+      "at": 0.05,
+      "gain": -7,
+      "cut": [
+       0,
+       0.55
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "gauntlet",
+   "recipe": {
+    "name": "gauntlet",
+    "says": "an iron finger pointed",
+    "layers": [
+     {
+      "sound": "lock/latch",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "chain/rattle",
+      "pitch": 5,
+      "gain": -14,
+      "cut": [
+       0,
+       0.22
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "cape_aside",
+   "recipe": {
+    "name": "cape_aside",
+    "says": "a heavy cape goes aside",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": -5,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.2,
+      "lowpass": 3200
+     }
+    ]
+   }
+  },
+  {
+   "name": "pound_a",
+   "recipe": {
+    "name": "pound_a",
+    "says": "fists on thick glass",
+    "layers": [
+     {
+      "sound": "glass/knock",
+      "pitch": -8,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15,
+      "lowpass": 1800
+     }
+    ]
+   }
+  },
+  {
+   "name": "pound_b",
+   "recipe": {
+    "name": "pound_b",
+    "says": "fists on thick glass",
+    "layers": [
+     {
+      "sound": "glass/knock",
+      "pitch": -10,
+      "seed": 1,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15,
+      "lowpass": 1800
+     }
+    ]
+   }
+  },
+  {
+   "name": "pound_c",
+   "recipe": {
+    "name": "pound_c",
+    "says": "fists on thick glass",
+    "layers": [
+     {
+      "sound": "glass/knock",
+      "pitch": -7,
+      "seed": 2,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15,
+      "lowpass": 1800
+     }
+    ]
+   }
+  },
+  {
+   "name": "munch_a",
+   "recipe": {
+    "name": "munch_a",
+    "says": "popcorn, chewed",
+    "layers": [
+     {
+      "sound": "apple/bite",
+      "pitch": 4,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.08,
+      "lowpass": 5000
+     }
+    ]
+   }
+  },
+  {
+   "name": "munch_b",
+   "recipe": {
+    "name": "munch_b",
+    "says": "popcorn, chewed",
+    "layers": [
+     {
+      "sound": "apple/bite",
+      "pitch": 6,
+      "seed": 1,
+      "cut": [
+       0,
+       0.22
+      ],
+      "fade_out": 0.08,
+      "lowpass": 5000
+     }
+    ]
+   }
+  },
+  {
+   "name": "chest_pat",
+   "recipe": {
+    "name": "chest_pat",
+    "says": "he pats the spider on his own chest",
+    "layers": [
+     {
+      "sound": "clap/hands",
+      "pitch": -9,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08,
+      "lowpass": 1500
+     },
+     {
+      "sound": "cloth/rustle",
+      "pitch": 1,
+      "gain": -10,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_switch",
+   "recipe": {
+    "name": "web_switch",
+    "says": "a line of web shot at a switch",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -1,
+      "lowpass": 5200
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 7,
+      "at": 0.02,
+      "gain": -9,
+      "cut": [
+       0,
+       0.15
+      ],
+      "fade_out": 0.05
+     }
+    ]
+   }
+  },
+  {
+   "name": "screen_off",
+   "recipe": {
+    "name": "screen_off",
+    "says": "an old television goes off",
+    "layers": [
+     {
+      "sound": "switch/wall",
+      "pitch": -4,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "switch/industrial",
+      "pitch": -6,
+      "at": 0.02,
+      "gain": -4,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "mask_grabbed",
+   "recipe": {
+    "name": "mask_grabbed",
+    "says": "a mask snatched off a cushion",
+    "layers": [
+     {
+      "sound": "leather/grab",
+      "pitch": 2,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "cloth/flag",
+      "pitch": 5,
+      "at": 0.06,
+      "gain": -5,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "suit_flaps",
+   "recipe": {
+    "name": "suit_flaps",
+    "says": "tight cloth in the wind",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": 2,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.25,
+      "lowpass": 3600
+     }
+    ]
+   }
+  },
+  {
+   "name": "rim_snow",
+   "recipe": {
+    "name": "rim_snow",
+    "says": "snow knocked off a chimney's edge",
+    "layers": [
+     {
+      "sound": "step/snow",
+      "pitch": -6,
+      "seed": 5
+     },
+     {
+      "sound": "step/snow",
+      "pitch": -9,
+      "at": 0.09,
+      "gain": -3,
+      "seed": 6
+     }
+    ]
+   }
+  },
+  {
+   "name": "hearth_lands",
+   "recipe": {
+    "name": "hearth_lands",
+    "says": "two feet into the coals of a cold fire",
+    "layers": [
+     {
+      "sound": "land/heavy",
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/gravel",
+      "pitch": -5,
+      "at": 0.01,
+      "gain": -2
+     },
+     {
+      "sound": "break/rock",
+      "pitch": 6,
+      "at": 0.04,
+      "gain": -10,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.25,
+      "lowpass": 3800
+     }
+    ]
+   }
+  },
+  {
+   "name": "feet_tada",
+   "recipe": {
+    "name": "feet_tada",
+    "says": "a hop out onto stone",
+    "layers": [
+     {
+      "sound": "step/concrete",
+      "pitch": -2
+     },
+     {
+      "sound": "step/concrete",
+      "pitch": 0,
+      "at": 0.045,
+      "gain": -3,
+      "seed": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "doom_turns",
+   "recipe": {
+    "name": "doom_turns",
+    "says": "a cape and an iron suit turned round",
+    "layers": [
+     {
+      "sound": "cloth/flag",
+      "pitch": -7,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.2,
+      "lowpass": 2800
+     },
+     {
+      "sound": "step/metal",
+      "pitch": -3,
+      "at": 0.08,
+      "gain": -10,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "tip_1",
+   "recipe": {
+    "name": "tip_1",
+    "says": "a fingertip lights",
+    "layers": [
+     {
+      "sound": "match/strike",
+      "pitch": 5,
+      "seed": 0,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 2,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "tip_2",
+   "recipe": {
+    "name": "tip_2",
+    "says": "a fingertip lights",
+    "layers": [
+     {
+      "sound": "match/strike",
+      "pitch": 6,
+      "seed": 1,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 3,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "tip_3",
+   "recipe": {
+    "name": "tip_3",
+    "says": "a fingertip lights",
+    "layers": [
+     {
+      "sound": "match/strike",
+      "pitch": 7,
+      "seed": 2,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 4,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "tip_4",
+   "recipe": {
+    "name": "tip_4",
+    "says": "a fingertip lights",
+    "layers": [
+     {
+      "sound": "match/strike",
+      "pitch": 8,
+      "seed": 3,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 5,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "tip_5",
+   "recipe": {
+    "name": "tip_5",
+    "says": "a fingertip lights",
+    "layers": [
+     {
+      "sound": "match/strike",
+      "pitch": 9,
+      "seed": 4,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.08
+     },
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 6,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.12
+     }
+    ]
+   }
+  },
+  {
+   "name": "five_beams",
+   "recipe": {
+    "name": "five_beams",
+    "says": "five thin beams at once",
+    "layers": [
+     {
+      "sound": "explosion/small",
+      "pitch": 4,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.2,
+      "lowpass": 6000
+     },
+     {
+      "sound": "fire/whoosh",
+      "pitch": 7,
+      "at": 0.0,
+      "gain": -3,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "water/sizzle",
+      "pitch": 2,
+      "at": 0.03,
+      "gain": -9,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "beams_again",
+   "recipe": {
+    "name": "beams_again",
+    "says": "... and again, all round him",
+    "layers": [
+     {
+      "sound": "explosion/small",
+      "pitch": 1,
+      "seed": 1,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.25,
+      "lowpass": 5000
+     },
+     {
+      "sound": "thunder/crack",
+      "pitch": 4,
+      "gain": -7,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.25,
+      "lowpass": 4500
+     },
+     {
+      "sound": "water/sizzle",
+      "pitch": -2,
+      "seed": 1,
+      "at": 0.05,
+      "gain": -9,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "wall_burns",
+   "recipe": {
+    "name": "wall_burns",
+    "says": "what they leave in the wall",
+    "layers": [
+     {
+      "sound": "pan/sizzle",
+      "pitch": 3,
+      "cut": [
+       0,
+       0.55
+      ],
+      "fade_out": 0.35,
+      "lowpass": 7000
+     },
+     {
+      "sound": "break/rock",
+      "pitch": 7,
+      "gain": -10,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "lever_over",
+   "recipe": {
+    "name": "lever_over",
+    "says": "a long iron lever thrown over",
+    "layers": [
+     {
+      "sound": "ratchet/wrench",
+      "pitch": -5,
+      "cut": [
+       0,
+       0.22
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "switch/industrial",
+      "pitch": -8,
+      "at": 0.12,
+      "gain": 1,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "metal/drop",
+      "pitch": -7,
+      "at": 0.13,
+      "gain": -10,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "floor_opens",
+   "recipe": {
+    "name": "floor_opens",
+    "says": "two steel plates drop open and hit the sides",
+    "layers": [
+     {
+      "sound": "gate/metal",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.25
+     },
+     {
+      "sound": "metal/drop",
+      "pitch": -9,
+      "at": 0.16,
+      "gain": -2,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.35
+     },
+     {
+      "sound": "door/slam",
+      "pitch": -5,
+      "at": 0.17,
+      "gain": -3,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_up",
+   "recipe": {
+    "name": "web_up",
+    "says": "a line of web shot at a hook, and it holds",
+    "layers": [
+     {
+      "sound": "bow/shot",
+      "pitch": -4,
+      "lowpass": 5000
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 5,
+      "at": 0.02,
+      "gain": -9,
+      "cut": [
+       0,
+       0.16
+      ],
+      "fade_out": 0.06
+     },
+     {
+      "sound": "chain/rattle",
+      "pitch": -2,
+      "at": 0.12,
+      "gain": -8,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "kick_iron",
+   "recipe": {
+    "name": "kick_iron",
+    "says": "both feet into an iron chest",
+    "layers": [
+     {
+      "sound": "hit/metal",
+      "pitch": -6,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.35
+     },
+     {
+      "sound": "punch/body",
+      "pitch": -2,
+      "gain": 1
+     },
+     {
+      "sound": "step/metal",
+      "pitch": -10,
+      "gain": -3,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -4,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "doom_crates",
+   "recipe": {
+    "name": "doom_crates",
+    "says": "an iron man goes through wooden crates",
+    "layers": [
+     {
+      "sound": "break/crate",
+      "pitch": -3,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.35
+     },
+     {
+      "sound": "land/heavy",
+      "pitch": -3,
+      "gain": -3,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "step/metal",
+      "pitch": -6,
+      "at": 0.05,
+      "gain": -6,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "palm_lights",
+   "recipe": {
+    "name": "palm_lights",
+    "says": "a light catches in the whole of a hand",
+    "layers": [
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": -5,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "fire/whoosh",
+      "pitch": 0,
+      "at": 0.1,
+      "gain": -4,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "blind",
+   "recipe": {
+    "name": "blind",
+    "says": "the light goes off in his face",
+    "layers": [
+     {
+      "sound": "explosion/small",
+      "pitch": -2,
+      "seed": 2,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "thunder/crack",
+      "pitch": 2,
+      "seed": 1,
+      "gain": -6,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.25,
+      "lowpass": 5000
+     }
+    ]
+   }
+  },
+  {
+   "name": "plate_up",
+   "recipe": {
+    "name": "plate_up",
+    "says": "a sheet of steel heaved up off the floor",
+    "layers": [
+     {
+      "sound": "metal/drop",
+      "pitch": -5,
+      "seed": 1,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "floor/creak",
+      "pitch": -4,
+      "gain": -10,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "beam_on_steel",
+   "recipe": {
+    "name": "beam_on_steel",
+    "says": "a beam held off with a steel sheet",
+    "layers": [
+     {
+      "sound": "hit/metal",
+      "pitch": -10,
+      "seed": 1,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     },
+     {
+      "sound": "explosion/near",
+      "pitch": -1,
+      "gain": -3,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.35,
+      "lowpass": 3600
+     },
+     {
+      "sound": "pan/sizzle",
+      "pitch": 0,
+      "at": 0.05,
+      "gain": -6,
+      "cut": [
+       0,
+       0.95
+      ],
+      "fade_out": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "name": "doors_in",
+   "recipe": {
+    "name": "doors_in",
+    "says": "two steel doors knocked off a wall",
+    "layers": [
+     {
+      "sound": "car_door/slam",
+      "pitch": -8,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "gate/metal",
+      "pitch": -9,
+      "gain": -2,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.35
+     },
+     {
+      "sound": "explosion/small",
+      "pitch": -6,
+      "gain": -4,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.35,
+      "lowpass": 3000
+     },
+     {
+      "sound": "bass_drum/orchestral",
+      "gain": -5,
+      "seed": 1,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "door_lies",
+   "recipe": {
+    "name": "door_lies",
+    "says": "one of them lands on the floor",
+    "layers": [
+     {
+      "sound": "metal/drop",
+      "pitch": -11,
+      "seed": 2,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     },
+     {
+      "sound": "land/heavy",
+      "pitch": -5,
+      "gain": -3,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "rock_step",
+   "recipe": {
+    "name": "rock_step",
+    "says": "a man of stone puts a foot down",
+    "layers": [
+     {
+      "sound": "step/stone",
+      "pitch": -9,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "break/rock",
+      "pitch": -4,
+      "gain": -7,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15,
+      "lowpass": 3000
+     }
+    ]
+   }
+  },
+  {
+   "name": "fire_meets",
+   "recipe": {
+    "name": "fire_meets",
+    "says": "fire thrown into a beam",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "pitch": -3,
+      "cut": [
+       0,
+       1.0
+      ],
+      "fade_out": 0.3
+     },
+     {
+      "sound": "explosion/near",
+      "pitch": 1,
+      "at": 0.13,
+      "gain": -2,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.35,
+      "lowpass": 4200
+     },
+     {
+      "sound": "water/sizzle",
+      "pitch": -4,
+      "at": 0.15,
+      "gain": -8,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "doom_goes",
+   "recipe": {
+    "name": "doom_goes",
+    "says": "he leaves straight up",
+    "layers": [
+     {
+      "sound": "rocket/launch",
+      "pitch": 3,
+      "cut": [
+       0,
+       1.2
+      ],
+      "fade_out": 0.5,
+      "lowpass": 5000
+     },
+     {
+      "sound": "explosion/near",
+      "pitch": -5,
+      "gain": -5,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.3,
+      "lowpass": 2200
+     }
+    ]
+   }
+  },
+  {
+   "name": "skylight",
+   "recipe": {
+    "name": "skylight",
+    "says": "a glass roof, from below",
+    "layers": [
+     {
+      "sound": "break/glass",
+      "pitch": -2,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.4
+     },
+     {
+      "sound": "break/glass",
+      "pitch": 2,
+      "seed": 1,
+      "at": 0.16,
+      "gain": -7,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "name": "snow_steps",
+   "recipe": {
+    "name": "snow_steps",
+    "says": "he steps up to the edge in the snow",
+    "layers": [
+     {
+      "sound": "step/snow",
+      "pitch": -1,
+      "seed": 7
+     }
+    ]
+   }
+  },
+  {
+   "name": "far_flame",
+   "recipe": {
+    "name": "far_flame",
+    "says": "far away, a small flame over the city",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "pitch": -9,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_in": 0.08,
+      "fade_out": 0.4,
+      "lowpass": 900
+     }
+    ]
+   }
+  },
+  {
+   "name": "hands_hips",
+   "recipe": {
+    "name": "hands_hips",
+    "says": "two fists put on two hips",
+    "layers": [
+     {
+      "sound": "clap/hands",
+      "pitch": -11,
+      "cut": [
+       0,
+       0.16
+      ],
+      "fade_out": 0.06,
+      "lowpass": 1300
+     },
+     {
+      "sound": "cloth/rustle",
+      "gain": -8,
+      "cut": [
+       0,
+       0.18
+      ],
+      "fade_out": 0.08
+     }
+    ]
+   }
+  },
+  {
+   "name": "green_comes",
+   "recipe": {
+    "name": "green_comes",
+    "says": "something burning comes nearer, fast",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "pitch": -2,
+      "seed": 1,
+      "reverse": true,
+      "cut": [
+       0,
+       0.6
+      ]
+     },
+     {
+      "sound": "water/sizzle",
+      "pitch": 1,
+      "seed": 2,
+      "gain": -10,
+      "at": 0.1,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_in": 0.3
+     }
+    ]
+   }
+  }
+ ]
+}

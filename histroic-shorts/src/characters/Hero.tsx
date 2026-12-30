@@ -3584,7 +3584,7 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
     arms: [28, 28],
     mood: "angry",
     stance: { legR: [15, 0], legL: [-15, 0], toeR: 0.4, toeL: -0.4 },
-    look: { kind: "civ", torso: TH.k, arm: TH.k, fore: TH.k, hand: TH.o, leg: "#2E62B4", shin: TH.k, foot: TH.d, skin: TH.o, hair: TH.o, hairStyle: "bald", build: 1.36, shade: "#4A1408", rich: true, handK: 1.4, ...HEAD_FIT, headScale: 0.86 },
+    look: { kind: "civ", torso: TH.k, arm: TH.k, fore: TH.k, hand: TH.o, leg: "#2E62B4", shin: TH.k, foot: TH.d, skin: TH.o, hair: TH.o, hairStyle: "bald", build: 1.74, shade: "#4A1408", rich: true, handK: 1.7, ...HEAD_FIT, headScale: 0.76, headLift: -0.055 },
     over: (c) => {
       if (isSide(c)) return [];
       const S = c.S;
@@ -3592,8 +3592,8 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
         ...rocks(c, (u, v) => fp(c, (2 * u - 1) * 0.98, 0.99 - 0.8 * v), 4, 5, 3, "tg-b"),
         c.detail(band(c, 0.0, 0.2), "#2E62B4", "tg-tr", 0.012), c.detail(band(c, 0.14, 0.215), "#17305E", "tg-belt", 0.01),
         ...limbLight(c, "#2E62B4", TH.k, TH.k, TH.k).slice(0, 4),
-        ...(["legL", "legR"] as const).flatMap((k, i) => [edgeStreak(c, S[k].hip, S[k].knee, 0.1, 0.8, 0.05, 0.05, "#17305E", `tg-td${k}`), ...rocks(c, limbAt(along(S[k].hip, S[k].knee, 0.86), S[k].ankle, 0.1, 0.082), 3, 5, 11 + i, `tg-l${k}`)]),
-        ...(["armL", "armR"] as const).flatMap((k, i) => [...rocks(c, limbAt(along(S[k].sh, S[k].el, -0.3), S[k].el, 0.09, 0.084), 3, 5, 21 + i, `tg-u${k}`), ...rocks(c, limbAt(S[k].el, S[k].ha, 0.088, 0.07), 3, 4, 31 + i, `tg-f${k}`)]),
+        ...(["legL", "legR"] as const).flatMap((k, i) => [edgeStreak(c, S[k].hip, S[k].knee, 0.1, 0.8, 0.05, 0.05, "#17305E", `tg-td${k}`), ...rocks(c, limbAt(along(S[k].hip, S[k].knee, 0.86), S[k].ankle, 0.152, 0.1), 3, 5, 11 + i, `tg-l${k}`)]),
+        ...(["armL", "armR"] as const).flatMap((k, i) => [...rocks(c, limbAt(along(S[k].sh, S[k].el, -0.3), S[k].el, 0.17, 0.12), 3, 5, 21 + i, `tg-u${k}`), ...rocks(c, limbAt(S[k].el, S[k].ha, 0.124, 0.095), 3, 4, 31 + i, `tg-f${k}`)]),
         ...boots(c, TH.d),
       ];
     },

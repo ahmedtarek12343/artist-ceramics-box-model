@@ -1,0 +1,14 @@
+{
+ "about": "Whole reactions from recordings in assets/sfx-library (all CC0), cut by scripts/lib_sfx.py. name: [recording, from, to]. Few and whole, from the breath before it to its own end, only for a face that is big at that moment, and the feeling its page names.",
+ "reactions": {
+  "flash_laughs": [720133, 0.48, 1.76],
+  "peter_groans": [818593, 1.56, 2.7],
+  "peter_sighs": [818593, 6.22, 7.7]
+ },
+ "effects": {
+  "friends_cheer": [752709, 0.02, 2.3],
+  "arc_hook": [403252, 0.72, 1.35],
+  "arc_five": [403252, 1.62, 2.2],
+  "arc_plate": [403252, 2.2, 2.9]
+ }
+}

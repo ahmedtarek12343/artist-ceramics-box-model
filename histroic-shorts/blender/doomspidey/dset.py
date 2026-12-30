@@ -215,7 +215,7 @@ def beam(name, path, a, z, r=0.05, col=DOOM, watts=260, grow=3, fade=2, wob=0.10
     halo, _ = aura("b-halo-" + name, col[1], 2.4, 5.0)
     O = [(_unit(f"b-{name}-0", hot), 0.62), (_unit(f"b-{name}-1", body), 2.1), (_unit(f"b-{name}-2", wide), 9.0)]
     H = [(_helix(f"b-{name}-h{i}", lit, turns=t, wire=w, phase=ph), k, v) for i, (t, w, ph, k, v) in enumerate(((4, 0.13, 0.0, 1.45, 1.15), (6, 0.09, 2.1, 1.85, -0.8)))] if wind else []
-    E = [(_unit(f"b-{name}-3", body, kind="ball"), 2.4, 0), (_unit(f"b-{name}-4", halo, kind="ball"), 7.0, 0), (_unit(f"b-{name}-5", body, kind="ball"), 3.4, 1), (_unit(f"b-{name}-6", halo, kind="ball"), 9.5, 1), (_unit(f"b-{name}-7", hot, kind="ball"), 1.35, 1)]
+    E = [(_unit(f"b-{name}-3", body, kind="ball"), 1.8, 0), (_unit(f"b-{name}-4", halo, kind="ball"), 4.4, 0), (_unit(f"b-{name}-5", body, kind="ball"), 3.4, 1), (_unit(f"b-{name}-6", halo, kind="ball"), 7.0, 1), (_unit(f"b-{name}-7", hot, kind="ball"), 1.35, 1)]
     G = [_unit(f"b-{name}-s{i}", hot, kind="ball") for i in range(3)] if wind else []
     Ls = [W.light("POINT", (0, 0, 0), (0, 0, -1), col[1], 0.0, 0.10, f"b-{name}-L{i}", False) for i in (0, 1)] if lights else []
     for f in range(a - 1, z + fade + 2):
@@ -352,8 +352,30 @@ def snowman(k=1.0):
     for o in man.children_recursive:
         if o.type == "MESH":
             o.data.shade_smooth() if "coal" not in o.name else None
+    left = S.Groups()  # what is left of him when somebody has gone through: a stump, clods
+    lumps(left["ball"], [(0.02, 0.27, 0.08, 0.31), (0.34, 0.36, 0.05, 0.17), (-0.36, 0.30, 0.05, 0.20), (-0.62, 0.62, 0.04, 0.12), (0.62, 0.56, 0.05, 0.14), (-0.30, -0.62, 0.03, 0.10), (0.05, -0.74, 0.03, 0.13), (-0.72, -0.44, 0.03, 0.09), (0.95, 0.30, 0.04, 0.11)], 9)
+    rest = group("snowrest", left.flush("smr", M, bevel={q: 0.0 for q in left}).values())
+    for o in rest.children_recursive:
+        o.data.shade_smooth()
+    rest.parent = man
     man.scale = (k,) * 3
-    return man, top
+    return man, top, rest
+
+
+def smashed(man, top, rest, f0, cut, back):
+    """He is hit on frame f0: gone at once (the bursts are his snow), his hat goes up and turns over; from the cut on it lies on his stump. On `back` he stands as he stood."""
+    hat, gone = top.children_recursive, rest.children_recursive
+    for q in man.children_recursive:
+        if q not in hat and q not in (top, rest):
+            on = [(-5, True), (cut, False), (back, True)] if q in gone else [(-5, False), (f0, True), (back, False)]
+            step_(q, "hide_render", on)
+    home = top.location.copy()
+    air = lambda t: (home + Vector((0.036 * t, -0.022 * t, 0.075 * t - 0.0039 * t * t)), (0.16 * t, 0.23 * t, 0.1 * t))
+    lie = (Vector((0.03, 0.24, 0.375)), (0.30, 0.42, 0.6))
+    for f, (at, r) in [(-5, (home, (0, 0, 0))), (f0, (home, (0, 0, 0)))] + [(f, air(f - f0)) for f in range(f0 + 1, cut)] + [(cut - 0.05, air(cut - f0 - 0.05)), (cut, lie), (back - 0.05, lie), (back, (home, (0, 0, 0)))]:
+        top.location, top.rotation_euler = at, r
+        top.keyframe_insert("location", frame=f)
+        top.keyframe_insert("rotation_euler", frame=f)
 
 
 def bare_tree(g, x, y, h, rng, z=0.0, bulbs=()):
@@ -570,12 +592,13 @@ def street(time="snow"):
         out[k].data.shade_smooth()
     run = group("train", train.flush("tr", M, bevel={k: 0.0 for k in train}, no_shadow=("lit",)).values())
     keys(run, "location", [(-2, 38.0), (N + 2, 38.0 - 0.10 * (N + 4))], index=0)
-    man, hat = snowman()
+    man, hat, rest = snowman()
     man.location, man.rotation_euler = (1.78, 0.34, 0.0), (0, 0, -0.32)
     if time == "snow":  # he goes through it; it stands again in what happened before
-        step_(man, "hide_render", [(-5, False)])
-        for q in [man] + man.children_recursive:
-            step_(q, "hide_render", [(-5, False), (b.smash, True), (C["flash"], False)])
+        smashed(man, hat, rest, b.smash, C["spider"], C["flash"])
+    else:
+        for q in rest.children_recursive:
+            q.hide_render = True
     town(M, t, rng)
     # the light
     sun = Vector(t["sun"]).normalized()
@@ -954,9 +977,9 @@ def home():
     W.light("AREA", (-2.6, -3.2, 2.2), (0.3, 0.3, 1.0), "#6E8CFF", 55, 3.0, "fill", False)
     e, sw, sh_ = HOME_EYE
     n_ = (Matrix.Rotation(math.radians(TV_DEG), 4, "Z") @ Vector((0, -1, 0)))
-    l = W.light("AREA", e + n_ * 0.12, Vector((0.42, 0.3, 1.0)), "#9CFF7A", 40, 0.7, "tv-light", False)
+    l = W.light("AREA", e + n_ * 0.12, e + n_ * 3, "#9CFF7A", 40, 0.7, "tv-light", False)  # (straight out of the screen: turned toward him it lit half the cabinet)
     for f in range(C["tv"], N + 1):
-        l.data.energy = 0.0 if f >= b.click + 2 else 40 + 14 * math.sin(f * 0.9) * math.sin(f * 0.37)
+        l.data.energy = 0.0 if f >= b.click + 2 else 44 + 15 * math.sin(f * 0.9) * math.sin(f * 0.37)
         if f < b.click + 6 or f == N:
             l.data.keyframe_insert("energy", frame=f)
     kit.sky("#1A2150", "#141A44", "#0E1238", 0.35)

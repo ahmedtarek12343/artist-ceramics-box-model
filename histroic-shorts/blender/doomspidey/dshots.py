@@ -37,11 +37,11 @@ GO = b.smash - 6  # the beam wins
 
 
 def air(f):  # Doom over the street, on two flames
-    return (keyed([(0, -0.80), (GO, -0.70), (b.smash + 10, 0.35), (N, 0.35)], f), 0.62, keyed([(0, 1.12), (GO, 1.18, "lin"), (b.smash + 8, 1.42), (N, 1.42)], f) + 0.02 * math.sin(f * 0.35))
+    return (keyed([(0, -0.80), (GO - 12, -0.72), (GO, -0.52, "in"), (b.smash + 10, 0.35), (N, 0.35)], f), 0.62, keyed([(0, 1.12), (GO, 1.18, "lin"), (b.smash + 8, 1.42), (N, 1.42)], f) + 0.02 * math.sin(f * 0.35))
 
 
 def flung(f):  # held by it, pushed back through the snow, thrown through the snowman (how high: in the take)
-    return keyed([(0, 0.12), (GO, 0.30, "lin"), (b.land, SEAT[0], "lin"), (N, SEAT[0])], f), 0.12, 0.0
+    return keyed([(0, 0.10), (8, 0.22, "out"), (GO - 12, 0.26), (GO, 0.46, "in"), (b.land, SEAT[0], "lin"), (N, SEAT[0])], f), 0.12, 0.0  # (he holds it for a moment, then a heel goes)
 
 
 comes = lambda f: (keyed([(47, 1.45), (62, 1.72), (N, 1.72)], f), 2.45, keyed([(46, 1.7), (61, 0.0, "in"), (N, 0.0)], f))  # ... and down behind him
@@ -50,8 +50,9 @@ above = lambda f: (-0.02 + 0.02 * math.sin(f * 0.2), 1.05, keyed([(b.boo + 1, 2.
 
 
 def follow(f):
+    # ahead of him from the moment his heel goes, so the snowman stands in the picture for half a second before he reaches it
     q = b.smash
-    return hold([(0, (-0.06, 0.0, 1.50)), (12, (0.0, 0.0, 1.46)), (GO, (0.10, 0.0, 1.42)), (q, (1.02, 0.05, 1.16)), (b.land, (2.02, 0.1, 0.88)), (46, (2.40, 0.12, 0.78))])(f)
+    return hold([(0, (-0.06, 0.0, 1.50)), (GO - 14, (0.02, 0.0, 1.47)), (GO - 8, (0.24, 0.0, 1.44)), (GO - 3, (0.62, 0.0, 1.39)), (GO + 2, (0.98, 0.02, 1.31)), (q, (1.27, 0.05, 1.18)), (q + 4, (1.64, 0.08, 1.04)), (b.land, (2.06, 0.1, 0.89)), (46, (2.40, 0.12, 0.78))])(f)
 
 
 # ------------------------------------------------------------------ what his own camera films, and the way in and out of a screen
@@ -169,7 +170,7 @@ FOUR = dict(thing=(4.28, 5.05, 0.0), reed=(3.70, 4.40, 0.0), sue=(4.86, 4.36, 0.
 
 def leaves(f):  # straight up through the skylight
     g = b.go
-    return keyed([(g, MAN[0] + 0.42), (g + 14, 0.32), (N, 0.4)], f), 1.50, keyed([(g + 1, 0.0), (g + 10, 2.6, "in"), (g + 25, 13.0, "lin"), (N, 13.0)], f)
+    return keyed([(g, MAN[0] + 0.42), (g + 12, 0.66), (N, 0.70)], f), 1.50, keyed([(g + 1, 0.0), (g + 10, 2.6, "in"), (g + 25, 13.0, "lin"), (N, 13.0)], f)
 
 
 def up_after(f):
@@ -196,9 +197,9 @@ grow = lambda *ks: (lambda f: keyed(list(ks), f))
 
 SHOTS = [
     # ---- the hook: a beam, through a snowman, and the mask comes off
-    dict(n="h1", set="snow", a=0, b=CUT["h2"], lamps="doom", cards=[snow("doom", air), snow("fake", flung)], shutter=FIGHT, path=follow, look=(0, 0, 1.4), fh=3.05, zoom=[(0, 1.14), (14, 1.06), (GO, 1.04), (b.smash + 1, 1.04), (46, 0.78)], lens=17, az=(-13, -1), el=(-9, -3), roll=(8, -2), ease="io",
-         shake=[(b.smash, 0.020), (b.land, 0.012)], burst=[(1, (0.12, 0.0, 1.08), "gspark"), (9, (0.17, 0.0, 1.06), "gspark"), (17, (0.24, 0.0, 1.04), "gspark"), (5, (0.26, 0.0, 0.05), "flake"), (15, (0.34, 0.0, 0.05), "flake"), (GO, (0.32, 0.0, 1.02), "gspark"), (b.smash, (1.72, 0.30, 0.95), "lump"), (b.smash, (1.72, 0.20, 1.1), "flake"), (b.land, (2.5, 0.05, 0.06), "flake")],
-         fx=[beam("h1", -4, b.smash + 1, ("doom", "h1p"), ("fake", "h1c"), r=0.042, watts=70), jets("doom", 0, CUT["h2"])]),
+    dict(n="h1", set="snow", a=0, b=CUT["h2"], lamps="doom", cards=[snow("doom", air), snow("fake", flung)], shutter=FIGHT, path=follow, look=(0, 0, 1.4), fh=3.05, zoom=[(0, 1.14), (GO - 14, 1.08), (GO - 2, 1.26), (b.smash + 1, 1.20), (46, 0.78)], lens=17, az=(-13, -1), el=(-9, -3), roll=(8, -2), ease="io",
+         shake=[(b.smash, 0.020), (b.land, 0.012)], burst=[(1, (0.12, 0.0, 1.08), "gspark"), (9, (0.22, 0.0, 1.06), "gspark"), (17, (0.30, 0.0, 1.04), "gspark"), (3, (0.36, 0.0, 0.05), "flake"), (10, (0.46, 0.0, 0.05), "flake"), (GO - 6, (0.54, 0.0, 0.05), "flake"), (GO, (0.48, 0.0, 1.02), "gspark"), *[(b.smash, (1.78, 0.34, z), k, r, (0.07, 0.0, 0.01)) for z, r in ((0.40, 0.36), (0.93, 0.26), (1.36, 0.18)) for k in ("lump", "clump")], (b.smash, (1.72, 0.20, 1.1), "flake", 0.3, (0.05, 0, 0)), (b.land, (2.5, 0.05, 0.06), "flake")],
+         fx=[beam("h1", -4, GO + 3, ("doom", "h1p"), ("fake", "h1c"), r=0.042, watts=70), jets("doom", 0, CUT["h2"])]),
     dict(n="h2", set="snow", a=CUT["h2"], b=CUT["h3"], lamps="doom", cards=[snow("fake", SEAT), snow("doom", comes)], look=(2.50, 0.12, 0.76), look1=(2.51, 0.12, 0.82), fh=(1.95, 1.42), lens=22, az=(12, 3), el=(1, -4), roll=(-7, -1), shake=[(b.land + 21, 0.010)], burst=[(b.land + 21, (1.72, 2.3, 0.05), "flake")], fx=[jets("doom", CUT["h2"], b.land + 20)]),
     dict(n="h3", set="snow", a=CUT["h3"], b=c["flash"], cards=[snow("fake", SEAT), snow("doom", comes)], look=(2.53, 0.12, 0.90), look1=(2.55, 0.12, 0.94), fh=(1.36, 0.94), lens=26, az=(-8, 1), el=(-4, -1), roll=(6, 0), snap=[(b.lift + 2, 1.08, 4)]),
     # ---- who that is
