@@ -149,7 +149,7 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   only when they say so. Never send a one-shot test as if it were the video.
 
 - A placeholder voice only when they ask for one.
-- Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly. The owner is usually on a phone, and over Remote Control a file above 30 MB does not arrive: send a `-phone.mp4` (H.264 in two passes, 7 Mbit/s, sound copied: 33 s is 30 MB) and say where the big one is.
+- Keep every version; never overwrite or delete one. `out/` is not in git, so send files directly. The owner is usually on a phone, and over Remote Control a file above 30 MB does not arrive: send a `-phone.mp4` (H.264 in two passes, 7 Mbit/s, sound copied: 33 s is 30 MB) and say where the big one is. That copy is never smaller than 1080x1920: Thor vs the Sentry went up in 720p because a small one was lying there. The file for uploading is made at 1440x2560 (YouTube then keeps three to four times the data: end of `lessons.md`).
 - Never hard-code a frame number for a story beat: take it from a cue, so a new recording re-times the video.
 - Do not call something done from reading the code. Look at rendered frames, and report what is still wrong.
 - You cannot hear audio or watch playback. Say so every time a preview goes out.
@@ -455,7 +455,7 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   The count behind it: "What gets comments" in `lessons.md`.
   December 27, 2026: "We don't need something that happened we can make claims or just animate fights and people decide". So a fight may be our own,
   between any two heroes: true powers, never told as if a comic did it, a winner shown, and one good reason for the loser. This beats "a real fight from
-  the comics" above. See "Fights we make up ourselves" in `lessons.md`.
+  the comics" above. See "Fights we make up ourselves" in `lessons.md`. (December 30: the winner is no longer said; see "Fight, break it down, let them argue" below.)
 - On the mountain Short while it was built (the owner, December 27, 2026): "make the models better ... more animations and the motion blur movement
   like u did in this one", "hulk has no feet", "make their hand close oin the weapons", "focus on sfx to not sound like slop please and the sounds
   in general they are so important". So: a weapon is in a closed hand, bare feet have toes, a man under a weight is a lunge that deepens (feet apart
@@ -510,6 +510,11 @@ notes, and a full render only when they say so. Then thumbnail, title, descripti
   `camera-and-transitions.md`.
 - "I don't like it" (the owner, the same day, on the script about Doctor Doom having Tony Stark's face), after both Batman vs Iron Man scripts. Our reading of every yes and no: they want a TRUE crazy story or fight from the comics between heroes everybody knows, cool first, funny second (paper bag, the three variants, Thor vs the Sentry,
   Superior Iron Man), not a joke we made up around them. So ideas come three at a time, each told by its FIRST PICTURE, with the count beside it, and no script is written before one is picked.
+- Fight, break it down, let them argue (the owner, December 30, 2026, on our own Superman vs the Sentry, 50K views and 92 comments with simple pictures): "we just have to start at the fight because so people don't leave ... Then we break it down, then leave the argument to them so that they can argue in the comments". So a fight Short is: both names,
+  Marvel AGAINST DC; frame 0 is a blow and the fight runs about four seconds; it stops; one short true fact for each side in turn, each acted in its own picture, each man's strength being the other man's problem; back into the fight; and the last line is sure of itself and never says who ("it's not even close"). No question to the viewer.
+  This beats "a winner shown" of December 27. On top comes everything that film lacked: big faces that act, steps, blur, contact you can see, a moving camera, a lit set. How, and the counts: '"Study the super v sentry we did before, it worked"' at the end of `lessons.md`.
+- The owner's own edits (the same night, on an upright file I had cut out of their wide export: "bro u sent it wrong we need black bars so text can be read also can u make its quality better"). So: look for the project first and render that at its own size, never stretch an export; text lies between 12 and 80% of the height, black bars above and below if need be.
+  How: "An edit that YouTube takes for a video" at the end of `lessons.md`.
 - From the owner's second kit ("rick-style-short", December 2026) we take ONLY the 3D world methods, the character
   animation and the facial-expression methods (written into `acting.md` and `blender-pipeline.md`). Our 2D cards,
   look, stories, transitions, sound and rules stay ours. Its Poly Haven downloads still need the owner's yes.

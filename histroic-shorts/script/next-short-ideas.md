@@ -1,3 +1,19 @@
+# Three fights, each by its first picture (December 30, 2026, night): waiting for the owner's pick
+
+"The one we made with Sentry and Superman got 50,000 views ... And it got 92 comments, so we can do something similar." The shape (fight, break it down, let them argue) and the counts: "Study the super v sentry" at the end of `lessons.md`. No script before one is picked.
+
+**1. Superman vs Doctor Doom (our pick).** First picture, drawn: `out/nextlook/supermandoom-v1.png`, Doom's steel fist full of kryptonite under Superman's chin, on a terrace of Doom's castle (`supermandoom-look.json` draws it again). Search page "superman vs god emperor doom": middle 26K, best 662K, 257K, 94K, 81K in four days.
+- **They really met:** "Superman and Spider-Man" (Marvel Treasury Edition #28, July 1981, made by Marvel and DC together). Superman walks into Doom's embassy in New York; Doom tells him to his face that he means to rule the world, and hits him with kryptonite; Superman rolls himself into the lead out of the walls and gets rid of it, and has to leave, because
+  Doom has diplomatic immunity. At the end the plan fails, his rocket boots give out, and he RUNS through Manhattan in full armour and cape with Superman behind him, and is inside the embassy seconds before he is caught. Four pages agree (Wikipedia "Superman and Spider-Man", https://bookriot.com/crossing-the-streams-superman-and-spider-man/,
+  https://comicsarcheology.com/?p=14777, https://sorcerersskull.blogspot.com/2022/04/wednesday-comics-marvel-treasury.html); the issue itself was not read. **The punch in the castle is ours**, not from the comic.
+- **The engine:** the stronger Superman is, the more there is for Doom to steal. For the facts, one for each side in turn: Superman's two problems are kryptonite and magic (no protection from it, rather than a special weakness: pages differ, word it carefully); Doom is a sorcerer; he took the Silver Surfer's power (Fantastic Four #57 to #60) and the Beyonder's
+  (Secret Wars #10, 1985). NOT opened yet: the pages for the last three. Not confirmed, do not use: Superman sneezing a solar system away.
+- Possible first line: both names, then "they've really fought, and one of them ran". Possible title: "Could Doctor Doom Beat Superman?".
+- Drawn: `super2`; `doom2` is new (front and three-quarter only: his profile, the two sheets and the clash check are still to do).
+
+**2. Superman vs Thor.** First picture (words only): the hammer comes down on Superman's crossed arms, both faces big. Middle 4K, one 109K in two days. Both are drawn (`super2`, `thor2`). They fought in JLA/Avengers (2003) and Superman held the hammer there: from memory, NOT checked.
+**3. Spider-Man vs Superman.** Script and first picture are ready (below), the quickest. Middle 4.9K; both names in it are the ones that never did under 26K for us.
+
 # Five Spider-Man stories in a row (offered to the owner on December 29, 2026, at night; nothing is built before a yes)
 
 Why: all seven of our Shorts with Spider-Man or Superman in the title passed 26K, three of the other twelve did ("Idk if it's our idea or presentation", end of `lessons.md`). Same look as now, sets and cards used again, counted after the fifth.

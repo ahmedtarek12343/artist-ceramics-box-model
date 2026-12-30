@@ -13,7 +13,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic";
+export type HeroWho = "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -3218,7 +3218,203 @@ function gramHair(c: FigureCtx): React.ReactNode[] {
   ];
 }
 
+// Doctor Doom, drawn again for the next fight (December 30, 2026): banded steel, a belted green tunic, a hood and cape held by two gold discs.
+// The mask never moves, so he acts with the light in its eye slots ("i want them to glow", the owner on the 3D Doom), his head and his hands.
+const DOOM = { g: "#2F9E4D", gd: "#1B6836", gp: "#0A3319", gl: "#7FE08C", s: "#B2BBD3", sd: "#6E789A", sp: "#363D5E", sl: "#F6F8FF", au: "#F2B632", ad: "#A8701E", al: "#FFEDB0", le: "#7A4E28", ld: "#46290F" };
+const doomHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const H = c.H;
+  const both = (f: (s: 1 | -1, m: (q: Pt[]) => Pt[]) => React.ReactNode[]) => ([-1, 1] as const).flatMap((s) => f(s, s > 0 ? (q) => q : mirX));
+  const P: Pt[] = [[0, 0.5], [0.09, 0.488], [0.15, 0.43], [0.176, 0.33], [0.17, 0.2], [0.15, 0.1], [0.112, 0.02], [0.058, -0.03], [0, -0.042]];
+  const out: React.ReactNode[] = [
+    c.shape(H([...P, ...mirX(P).slice(1, -1)]), DOOM.s, "dm-mask", { smoothing: 1 }),
+    // steel in hard planes: the far side dark, darker still at its edge, the near brow and cheek catching the light
+    c.detail(H([[0.05, 0.494], [0.15, 0.43], [0.174, 0.33], [0.168, 0.2], [0.148, 0.1], [0.11, 0.022], [0.05, -0.03], [0.074, 0.05], [0.09, 0.14], [0.112, 0.22], [0.116, 0.34], [0.09, 0.43]]), DOOM.sd, "dm-far", 0, 1),
+    c.detail(H([[0.12, 0.46], [0.15, 0.43], [0.174, 0.33], [0.168, 0.2], [0.148, 0.1], [0.112, 0.024], [0.134, 0.11], [0.15, 0.2], [0.154, 0.33]]), DOOM.sp, "dm-deep", 0, 1),
+    c.detail(H([[-0.142, 0.216], [-0.13, 0.12], [-0.096, 0.036], [-0.07, 0.01], [-0.094, 0.082], [-0.112, 0.15], [-0.118, 0.212]]), DOOM.sl, "dm-cheekhi", 0, 1),
+    // the hood's shadow on the forehead, a lit strip under it
+    c.detail(H([[-0.17, 0.35], [-0.13, 0.45], [-0.06, 0.505], [0, 0.515], [0.06, 0.505], [0.13, 0.45], [0.17, 0.35], [0.146, 0.38], [0.108, 0.42], [0.05, 0.452], [0, 0.46], [-0.05, 0.452], [-0.108, 0.42], [-0.146, 0.38]]), DOOM.sp, "dm-hoodsh", 0, 1),
+    c.detail(H([[-0.128, 0.376], [-0.092, 0.414], [-0.04, 0.438], [-0.02, 0.418], [-0.07, 0.392], [-0.104, 0.36]]), DOOM.sl, "dm-browhi", 0, 1),
+    ln(c, H([[0, 0.456], [0, 0.34]]), 0.008, "dm-seam", DOOM.sp),
+  ];
+  out.push(...both((s, m) => [ln(c, H(m([[0.14, 0.214], [0.112, 0.15], [0.096, 0.07], [0.086, 0.006]])), 0.009, `dm-jaw${s}`, DOOM.sp)]));
+  // the slots, and the light in them: the lids cut it, so it can glare, squint, widen and shut
+  const e = x.expr;
+  const md = spMood(x);
+  const col = "#A6FF4E";
+  out.push(...both((s, m) => {
+    // [how far the upper lid is up, how far the lower one is down, how much the upper one slants to the nose]
+    const [up, lo, an] = e === "happy" || e === "laugh" || e === "grin" ? [1, 0.02, 8] : e === "pain" ? [0.2, 0.36, -16] : e === "scared" ? [1.2, 1.2, -12] : e === "ooh" ? [1.1, 1.1, 0] : e === "suspicious" ? (s > 0 ? [0.16, 0.28, 6] : [0.5, 0.7, 10]) : e === "disgust" ? [0.2, 0.44, 15] : e === "shout" ? [0.62, 1.2, 24] : md === "angry" ? [0.36, 0.9, 25] : md === "sad" ? [0.34, 0.9, -20] : md === "wide" ? [1.2, 1.2, 0] : md === "smirk" ? (s > 0 ? [0.3, 0.4, 14] : [0.62, 0.6, 12]) : [0.36, 0.85, 17];
+    const big = 1 + 0.1 * (md === "wide" || e === "scared" || e === "shout" ? 1 : 0) + 0.04 * x.L.browLift;
+    const cx = s * 0.09 + 0.013 * x.L.gaze[0];
+    const cy = 0.256 + 0.009 * x.L.gaze[1];
+    const open = 1 - 0.96 * x.L.blink;
+    const eye = (k: number): Pt[] => {
+      const a = (an * Math.PI) / 180;
+      const ry = 0.034 * big * k;
+      const q = clipHalf(ellipse(cx, cy, 0.05 * big * k, ry, 22), [cx, cy - ry * lo + ry * (up + lo) * open], [s * Math.sin(a), -Math.cos(a)]);
+      return clipHalf(q, [cx, cy - ry * lo], [0, 1]);
+    };
+    const S: Pt[] = [[0.024, 0.226], [0.026, 0.28], [0.072, 0.302], [0.146, 0.318], [0.154, 0.264], [0.126, 0.22], [0.066, 0.208]];
+    const n = [c.detail(H(m(S)), "#07060F", `dm-slot${s}`, 0.013, 0)];
+    for (const [i, [k, f]] of ([[1, "#3E8A1E"], [0.86, col], [0.5, "#F6FFE0"]] as [number, string][]).entries()) {
+      const q = eye(k);
+      if (q.length > 2 && open > 0.12) n.push(c.detail(H(q), LAMPS.off ? "#000000" : f, `dm-eye${s}${i}`, 0, 0));
+    }
+    const at = H([[cx, cy]])[0];
+    if (!LAMPS.off && open > 0.3) n.push(<Flare key={`dm-ef${s}`} at={[at[0], at[1], 0.5]} size={0.2 + 0.24 * Math.max(0, x.glow)} color={col} power={1.2} k={0.2 + 0.4 * Math.max(0, x.glow)} />);
+    // the ridge over the slot
+    n.push(c.detail(H(m([[0, 0.288], [0.024, 0.27], [0.074, 0.3], [0.15, 0.322], [0.172, 0.35], [0.148, 0.368], [0.074, 0.35], [0.022, 0.316], [0, 0.328]])), s < 0 ? DOOM.s : DOOM.sd, `dm-ridge${s}`, 0.011, 0));
+    if (s < 0) n.push(ln(c, H([[-0.146, 0.356], [-0.074, 0.337], [-0.026, 0.306]]), 0.009, "dm-ridgehi", DOOM.sl));
+    return n;
+  }));
+  // the nose, one lit plane and one dark; the mouth slot and its bars
+  out.push(
+    c.detail(H([[-0.014, 0.304], [0.014, 0.304], [0.02, 0.24], [0.037, 0.166], [0, 0.146], [-0.037, 0.166], [-0.02, 0.24]]), DOOM.s, "dm-nose", 0.011, 0),
+    c.detail(H([[0.002, 0.302], [0.014, 0.302], [0.02, 0.24], [0.035, 0.167], [0.002, 0.149]]), DOOM.sd, "dm-nosesh"),
+    ln(c, H([[-0.008, 0.29], [-0.012, 0.24], [-0.02, 0.176]]), 0.009, "dm-nosehi", DOOM.sl),
+    c.detail(H([[-0.082, 0.112], [0.082, 0.112], [0.074, 0.05], [0.04, 0.036], [-0.04, 0.036], [-0.074, 0.05]]), "#0B0A14", "dm-mouth", 0.013, 0),
+    ...[-0.054, -0.027, 0, 0.027, 0.054].map((u) => ln(c, H([[u, 0.11], [u * 0.95, 0.04]]), 0.011, `dm-bar${u}`, u < 0.02 ? DOOM.s : DOOM.sd)),
+  );
+  for (const [i, [u, v]] of ([[0.118, 0.4], [0.05, 0.43], [0.142, 0.17], [0.118, 0.07], [0.038, -0.004]] as Pt[]).entries())
+    out.push(...both((s) => { const p = H([[s * u, v]])[0]; return [c.detail(ellipse(p[0], p[1], 0.0095, 0.0095, 10), s < 0 ? DOOM.sd : DOOM.sp, `dm-rv${i}${s}`, 0.004), c.detail(ellipse(p[0] - 0.003, p[1] + 0.003, 0.0035, 0.0035, 8), DOOM.sl, `dm-rh${i}${s}`)]; }));
+  // the hood's rim comes over the edges of the mask and runs down to the shoulders
+  const O: Pt[] = [[0.236, -0.16], [0.25, -0.02], [0.254, 0.14], [0.26, 0.3], [0.236, 0.462], [0.15, 0.592], [0, 0.654]];
+  const I: Pt[] = [[0.104, -0.13], [0.132, -0.02], [0.156, 0.1], [0.172, 0.22], [0.172, 0.34], [0.136, 0.446], [0.068, 0.502], [0, 0.518]];
+  out.push(
+    c.shape(H([...O, ...mirX(O).slice(1), ...mirX([...I].reverse()), ...[...I].reverse().slice(1)]), DOOM.g, "dm-hood", { smoothing: 1 }),
+    c.detail(H([[0.03, 0.638], [0.15, 0.586], [0.232, 0.46], [0.256, 0.3], [0.25, 0.14], [0.246, -0.02], [0.232, -0.154], [0.19, -0.146], [0.2, 0.0], [0.206, 0.16], [0.214, 0.3], [0.186, 0.44], [0.116, 0.54]]), DOOM.gd, "dm-hoodfar", 0, 1),
+    c.detail(H([[-0.206, 0.44], [-0.15, 0.546], [-0.05, 0.618], [-0.08, 0.576], [-0.146, 0.5], [-0.186, 0.41]]), DOOM.gl, "dm-hoodhi", 0, 2),
+    ln(c, H([[0.104, -0.13], [0.132, -0.02], [0.156, 0.1], [0.172, 0.22], [0.172, 0.34], [0.136, 0.446], [0.068, 0.502], [0, 0.518], [-0.068, 0.502], [-0.136, 0.446], [-0.172, 0.34], [-0.172, 0.22], [-0.156, 0.1], [-0.132, -0.02], [-0.104, -0.13]]), 0.017, "dm-hoodink"),
+    ln(c, H([[-0.12, -0.12], [-0.15, -0.01], [-0.174, 0.11], [-0.19, 0.22], [-0.19, 0.346], [-0.152, 0.458], [-0.076, 0.52], [0, 0.538], [0.076, 0.52], [0.152, 0.458], [0.19, 0.346]]), 0.01, "dm-hoodrim", DOOM.gd),
+    ln(c, H([[-0.226, 0.3], [-0.222, 0.14], [-0.2, -0.04]]), 0.009, "dm-hoodf1", DOOM.gd),
+    ln(c, H([[-0.02, 0.63], [-0.012, 0.58], [0, 0.54]]), 0.009, "dm-hoodf2", DOOM.gd),
+  );
+  return out;
+};
+/** A steel limb: plates that overlap, each with a dark line, a lit lip and a dark far side. (`limb` ends the keys: see `worn`.) */
+const plates = (c: FigureCtx, a: Pt, b: Pt, ts: number[], r: number, key: string, limb: string): React.ReactNode[] =>
+  ts.flatMap((t, i) => {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const d: Pt = [(b[0] - a[0]) / L, (b[1] - a[1]) / L];
+    const o = along(a, b, t);
+    const q = (u: number, v: number): Pt => [o[0] + d[0] * v * L - d[1] * u * r, o[1] + d[1] * v * L + d[0] * u * r]; // u across (-1..1), v down the limb
+    return [
+      c.detail([q(-1, 0), q(-0.5, 0.03), q(0, 0.04), q(0.5, 0.03), q(1, 0), q(1, 0.12), q(0.5, 0.155), q(0, 0.168), q(-0.5, 0.155), q(-1, 0.12)], DOOM.s, `${key}p${i}${limb}`, 0.01, 1),
+      edgeStreak(c, along(a, b, t + 0.03), along(a, b, t + 0.135), 0, 1, r * 0.62, r * 0.42, DOOM.sd, `${key}d${i}${limb}`),
+      streak(c, along(a, b, t + 0.036), along(a, b, t + 0.13), 0, 1, r * 0.5, 0.017, DOOM.sl, `${key}h${i}${limb}`),
+    ];
+  });
+const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
+  doom2: {
+    h: 1.09,
+    arms: [15, 15],
+    stance: { legR: [9, 1], legL: [-9, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: DOOM.g, arm: DOOM.s, fore: DOOM.s, hand: "#97A1BE", leg: DOOM.s, shin: DOOM.s, foot: "#97A1BE", skin: DOOM.s, hair: DOOM.s, hairStyle: "bald", build: 1.16, shade: "#1A2348", rich: true, fine: true, ...HEAD_FIT, handK: 1.12 },
+    gc: "#A6FF4E",
+    under: (c, x) => [
+      ...capeRich(c, x, "#25803F", 1.14, DOOM.gp),
+      c.shape(c.H([[-0.24, -0.14], [-0.25, 0.2], [-0.22, 0.46], [-0.12, 0.6], [0, 0.63], [0.12, 0.6], [0.22, 0.46], [0.25, 0.2], [0.24, -0.14], [0, -0.17]]), DOOM.gp, "dm-hoodin", { smoothing: 1 }),
+    ],
+    over: (c) => {
+      if (isSide(c)) return [];
+      const S = c.S;
+      const sp = S.sp;
+      // the skirt of the tunic hangs from the belt and is carried by the thighs
+      const hem = (k: "legL" | "legR", t: number, off: number): Pt => {
+        const [a, b] = [S[k].hip, S[k].knee];
+        const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        const p = along(a, b, t);
+        return [p[0] - ((b[1] - a[1]) / L) * off, p[1] + ((b[0] - a[0]) / L) * off];
+      };
+      const out: React.ReactNode[] = [
+        // the tunic down to the belt, its far side in shadow, one lit fold on the near side
+        c.detail([fp(c, -0.985, 0.5), fp(c, 0.985, 0.5), fp(c, 0.985, 0.3), sp(0.186, 0.17), sp(-0.186, 0.17), fp(c, -0.985, 0.3)], DOOM.g, "dm-waist"),
+        c.detail([fp(c, 0.4, 0.95), fp(c, 0.96, 0.88), fp(c, 0.985, 0.6), fp(c, 0.985, 0.3), sp(0.186, 0.17), fp(c, 0.4, 0.2), fp(c, 0.28, 0.42), fp(c, 0.34, 0.66)], DOOM.gd, "dm-tfar", 0, 1),
+        c.detail(brush([fp(c, -0.84, 0.8), fp(c, -0.74, 0.62), fp(c, -0.68, 0.42), fp(c, -0.74, 0.25)], (t) => 0.004 + 0.015 * Math.sin(Math.PI * t)), DOOM.gl, "dm-tlit"),
+        ...limbLight(c, DOOM.s, DOOM.s, DOOM.s, DOOM.s),
+        ...depthPass(c, DOOM.g, DOOM.s, DOOM.s, DOOM.s, DOOM.s, "#141C40").filter((n) => !/^dp-(rim|hot|seam|collar|hipsh|core)/.test(String((n as React.ReactElement)?.key))), // (the tunic is cloth)
+        c.detail([fp(c, 0.96, 0.86), fp(c, 0.985, 0.6), fp(c, 0.985, 0.3), sp(0.186, 0.17), fp(c, 0.8, 0.2), fp(c, 0.7, 0.42), fp(c, 0.78, 0.66)], DOOM.gp, "dm-tdeep", 0, 1),
+      ];
+      for (const k of ["legL", "legR"] as const) {
+        const L = S[k];
+        out.push(...plates(c, L.hip, L.knee, [0.6, 0.74], 0.101, "dm-th", k), ...plates(c, L.knee, L.ankle, [0.16, 0.31], 0.079, "dm-sh", k));
+        out.push(flare(c, L.knee, L.ankle, 0.5, 0.94, 0.098, 0.086, "#97A1BE", `dm-bt${k}`), edgeStreak(c, L.knee, L.ankle, 0.52, 0.93, 0.056, 0.036, DOOM.sd, `dm-bts${k}`), streak(c, L.knee, L.ankle, 0.54, 0.9, 0.05, 0.016, DOOM.sl, `dm-bth${k}`));
+        out.push(c.detail(ellipse(L.knee[0], L.knee[1] + 0.006, 0.092, 0.1, 16), DOOM.s, `dm-kn${k}`, 0.012), c.detail(ellipse(L.knee[0] + 0.024, L.knee[1] - 0.012, 0.06, 0.07, 14), DOOM.sd, `dm-kns${k}`), c.detail(ellipse(L.knee[0] - 0.036, L.knee[1] + 0.044, 0.024, 0.016, 10), DOOM.sl, `dm-knh${k}`));
+      }
+      out.push(...boots(c, "#97A1BE"));
+      const mid = (u: Pt, v: Pt, d: number): Pt => [(u[0] + v[0]) / 2, (u[1] + v[1]) / 2 + d];
+      out.push(
+        c.shape([sp(-0.195, 0.19), sp(0.195, 0.19), hem("legR", 0.12, 0.16), hem("legR", 0.6, 0.176), hem("legR", 0.64, 0.05), hem("legR", 0.56, -0.07), mid(hem("legR", 0.5, -0.1), hem("legL", 0.5, 0.1), 0.02), hem("legL", 0.56, 0.07), hem("legL", 0.64, -0.05), hem("legL", 0.6, -0.176), hem("legL", 0.12, -0.16)], DOOM.g, "dm-skirt", { smoothing: 1 }),
+        c.detail([sp(0.09, 0.18), sp(0.193, 0.18), hem("legR", 0.12, 0.154), hem("legR", 0.59, 0.168), hem("legR", 0.625, 0.07), hem("legR", 0.3, 0.05)], DOOM.gd, "dm-skirtsh", 0, 1),
+        c.detail([sp(-0.03, 0.12), sp(0.035, 0.12), hem("legR", 0.5, -0.07), mid(hem("legR", 0.5, -0.1), hem("legL", 0.5, 0.1), 0.03), hem("legL", 0.52, 0.09)], DOOM.gd, "dm-skirtmid", 0, 1),
+        ln(c, [sp(-0.12, 0.1), hem("legL", 0.3, -0.05), hem("legL", 0.6, -0.04)], 0.012, "dm-sf1", DOOM.gd),
+        ln(c, [sp(0.12, 0.1), hem("legR", 0.3, 0.02), hem("legR", 0.6, 0.02)], 0.012, "dm-sf2", DOOM.gp),
+        c.detail(brush([sp(-0.176, 0.13), hem("legL", 0.2, -0.126), hem("legL", 0.52, -0.142)], (t) => 0.005 + 0.016 * Math.sin(Math.PI * t)), DOOM.gl, "dm-skhi"),
+        // cloth folds: pulled up to the two discs, gathered at the belt
+        ln(c, [fp(c, -0.5, 0.86), fp(c, -0.3, 0.7), fp(c, -0.34, 0.5)], 0.012, "dm-f1", DOOM.gd),
+        ln(c, [fp(c, 0.42, 0.86), fp(c, 0.22, 0.68), fp(c, 0.26, 0.46)], 0.013, "dm-f2", DOOM.gd),
+        ln(c, [fp(c, -0.04, 0.76), fp(c, -0.08, 0.56), fp(c, -0.02, 0.34)], 0.01, "dm-f3", DOOM.gd),
+        ln(c, [fp(c, -0.6, 0.27), fp(c, -0.5, 0.4)], 0.011, "dm-f4", DOOM.gd),
+        ln(c, [fp(c, 0.5, 0.27), fp(c, 0.42, 0.42)], 0.012, "dm-f5", DOOM.gp),
+        // the belt
+        c.detail([sp(-0.205, 0.215), sp(0.205, 0.215), sp(0.2, 0.085), sp(-0.2, 0.085)], DOOM.le, "dm-belt", 0.012, 1),
+        c.detail([sp(0.09, 0.21), sp(0.202, 0.21), sp(0.197, 0.09), sp(0.09, 0.09)], DOOM.ld, "dm-beltsh", 0, 1),
+        ln(c, [sp(-0.194, 0.2), sp(-0.06, 0.205)], 0.009, "dm-belthi", "#C08A52"),
+        ...[-0.15, -0.105, 0.105, 0.15].map((u) => { const p = sp(u, 0.15); return c.detail(ellipse(p[0], p[1], 0.014, 0.014, 10), u < 0 ? DOOM.au : DOOM.ad, `dm-st${u}`, 0.005); }),
+      );
+      const b = sp(0, 0.15);
+      out.push(c.detail(ellipse(b[0], b[1], 0.076, 0.074, 18), DOOM.au, "dm-bk", 0.012), c.detail(ellipse(b[0] + 0.007, b[1] - 0.007, 0.05, 0.048, 16), DOOM.ad, "dm-bk2", 0.005), c.detail(ellipse(b[0] + 0.004, b[1] - 0.004, 0.024, 0.024, 12), DOOM.au, "dm-bk3"), c.detail(ellipse(b[0] - 0.036, b[1] + 0.036, 0.014, 0.01, 8), "#FFFFFF", "dm-bkhi"));
+      for (const k of (["armL", "armR"] as const).filter((a) => !c.behind[a])) {
+        const A = S[k];
+        out.push(...plates(c, A.sh, A.el, [0.42, 0.6, 0.78], 0.08, "dm-ua", k));
+        // the gauntlet: a flared cuff with a lit lip, then two plates down to the wrist
+        out.push(flare(c, A.el, A.ha, 0.12, 0.96, 0.1, 0.068, "#97A1BE", `dm-ga${k}`), edgeStreak(c, A.el, A.ha, 0.14, 0.94, 0.054, 0.036, DOOM.sd, `dm-gs${k}`), streak(c, A.el, A.ha, 0.2, 0.88, 0.046, 0.016, DOOM.sl, `dm-gh${k}`));
+        out.push(...plates(c, A.el, A.ha, [0.1], 0.102, "dm-gl", k));
+        for (const t of [0.5, 0.74]) out.push(c.stroke(seg(along(A.el, A.ha, t), along(A.el, A.ha, t + 0.01), 0.112 - 0.05 * t).filter((_, j) => j === 0 || j === 3), 0.009, `dm-gb${t}${k}`, DOOM.sp));
+        out.push(c.detail(ellipse(A.el[0], A.el[1], 0.078, 0.078, 16), DOOM.s, `dm-el${k}`, 0.011), c.detail(ellipse(A.el[0] + 0.02, A.el[1] - 0.014, 0.05, 0.05, 14), DOOM.sd, `dm-els${k}`), c.detail(ellipse(A.el[0] - 0.028, A.el[1] + 0.03, 0.018, 0.013, 8), DOOM.sl, `dm-elh${k}`));
+      }
+      // the cape lies over both shoulders and ends round the joint, so it stays put whatever the arm does
+      for (const k of (["armL", "armR"] as const).filter((a) => !c.behind[a])) {
+        const s = k === "armR" ? 1 : -1;
+        const A = S[k].sh;
+        const d = [S[k].el[0] - A[0], S[k].el[1] - A[1]];
+        const g = 0.5 * Math.atan2(d[1] * 0.2 * s + d[0], d[0] * 0.2 * s - d[1]); // the cloth is pushed up with the arm, half as far as it goes
+        const q = (u: number, v: number): Pt => [A[0] + s * u, A[1] + v];
+        const qa = (u: number, v: number): Pt => [A[0] + s * u * Math.cos(g) - v * Math.sin(g), A[1] + s * u * Math.sin(g) + v * Math.cos(g)];
+        const col = s < 0 ? "#2A8F46" : DOOM.gd;
+        const fold = s < 0 ? DOOM.gd : DOOM.gp;
+        out.push(
+          c.detail(ellipse(A[0], A[1], 0.135, 0.135, 18), col, `dm-capb${k}`), // (the round end of the arm never shows under the cloth)
+          c.detail([q(-0.12, 0.07), q(-0.02, 0.134), qa(0.1, 0.106), qa(0.172, 0.0), qa(0.178, -0.12), qa(0.08, -0.158), q(-0.03, -0.13), q(-0.12, -0.04)], col, `dm-cap${k}`, 0, 1),
+          ln(c, [q(-0.06, 0.112), q(-0.02, 0.134), qa(0.1, 0.106), qa(0.172, 0.0), qa(0.178, -0.12), qa(0.08, -0.158), q(-0.03, -0.13)], 0.017, `dm-cai${k}`),
+          c.detail([sp(s * 0.07, 1.05), q(-0.02, 0.13), q(0.02, 0.02), q(-0.02, -0.12), sp(s * 0.17, 0.82), sp(s * 0.1, 0.93)], col, `dm-ml${s}`, 0, 1),
+          ln(c, [sp(s * 0.07, 1.05), q(-0.02, 0.134)], 0.016, `dm-mli${s}`),
+          ln(c, [q(-0.02, -0.13), sp(s * 0.17, 0.82), sp(s * 0.1, 0.93)], 0.013, `dm-mlj${s}`),
+          ln(c, [q(-0.02, 0.11), qa(0.05, 0.03), qa(0.1, -0.13)], 0.012, `dm-mf${k}`, fold),
+          ln(c, [q(-0.08, 0.06), q(-0.03, -0.02), qa(0.01, -0.13)], 0.01, `dm-mg${k}`, fold),
+          c.detail(brush([q(0.0, 0.116), qa(0.1, 0.08), qa(0.152, -0.01)], (t) => 0.004 + 0.015 * Math.sin(Math.PI * t)), s < 0 ? DOOM.gl : DOOM.g, `dm-mhi${k}`),
+        );
+      }
+      return out;
+    },
+    top: (c, x) => {
+      if (isSide(c)) return [];
+      const sp = c.S.sp;
+      const out: React.ReactNode[] = [];
+      out.push(c.shape(c.H([[-0.12, 0.02], [0.12, 0.02], [0.15, -0.12], [0.08, -0.2], [0, -0.22], [-0.08, -0.2], [-0.15, -0.12]]), DOOM.gp, "dm-throat", { smoothing: 1 }));
+      out.push(...doomHead(c, x));
+      out.push(ln(c, [sp(-0.15, 0.9), sp(-0.06, 0.835), sp(0.06, 0.835), sp(0.15, 0.9)], 0.02, "dm-chain", DOOM.ad), ln(c, [sp(-0.14, 0.904), sp(-0.06, 0.842), sp(0.03, 0.838)], 0.009, "dm-chainhi", DOOM.al));
+      for (const s of [-1, 1]) {
+        const p = sp(s * 0.17, 0.925);
+        out.push(c.detail(ellipse(p[0], p[1], 0.062, 0.062, 18), DOOM.au, `dm-dc${s}`, 0.012), c.detail(ellipse(p[0] + 0.006, p[1] - 0.006, 0.04, 0.04, 16), DOOM.ad, `dm-dd${s}`, 0.005), c.detail(ellipse(p[0] + 0.002, p[1] - 0.002, 0.018, 0.018, 12), DOOM.al, `dm-de${s}`), c.detail(ellipse(p[0] - 0.03, p[1] + 0.03, 0.012, 0.009, 8), "#FFFFFF", `dm-dh${s}`));
+      }
+      return out;
+    },
+  },
+};
+
 const DEFS: Record<HeroWho, Def> = {
+  ...DOOM_CAST,
   ...NEW_CAST,
   ...MOUNTAIN_CAST,
   ...IRON_CAST,

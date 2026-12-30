@@ -406,3 +406,12 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **The fight they can follow** (`duel`, 42 frames, one camera): he swings and MISSES because the other leans away without hurry, his kick lands on a forearm, he comes down with the stick in both hands and ONE hand catches it, he pulls with all he
   has while the other looks at his nails, and the stick is torn out of his hands, upwards. Miss, block, catch, tug, loss: five links, each with its own frame to read, and each one says the same thing about who is stronger.
   The camera stays wide enough for the one who leans away AND the one who is thrown back, and pushes in only on the block and the catch.
+
+## Doctor Doom (`doom2`) and what he taught (December 30, 2026)
+
+- A new Doom beside `super2`, `sentry2` and `thor2`: hard steel planes, a barred mouth, green light in black slots, armour in overlapping plates, a belted green tunic, a cape over both shoulders. The old `doom` stays as it was for the old films.
+- **A mask acts with the light in its slots**: a slanted upper lid cuts it for every mood (round lights read as surprised), the ridge over the eyes frowns with it.
+- **What lies on an arm has a key that ends in `armL` or `armR`.** `worn()` draws only those again when the arm comes in front of the body; without the ending the arm loses its armour there.
+- **Plates are as wide as the limb and curved at the lower edge**, or they stick out like boards. Cloth is matt: `depthPass` parts are filtered out of the tunic and the cape. The tunic is painted down UNDER the belt, because the figure's lower trunk takes the colour of the legs.
+- Still missing: his profile (`isSide` gives him no costume and no head: draw it before he walks or stands side on), his faces and moves sheets, the clash check. The cloth on a raised shoulder looks a little like a barrel.
+- **First pictures with a coloured blow:** `scripts/next_look.py ... --light R G B` lets the light of the blow fall on both men, `--soft` and `--rush` set the blur of the edges and of the place. Weak and tight: a strong green turned Superman yellow.

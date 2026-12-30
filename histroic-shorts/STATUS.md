@@ -2,6 +2,15 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**December 30, 2026, night**
+
+**The next film: a fight, shaped like our own Superman vs the Sentry** (the owner: "we can do something similar"). Studied; the shape (fight for four seconds, stop, one fact each in turn, back in, never say who) is "Study the super v sentry" at the end of `lessons.md`. **Waiting for the owner's pick**: Superman vs Doctor Doom (ours; first picture sent:
+`out/nextlook/supermandoom-v1.png`, drawn again with `script/supermandoom-look.json`), Superman vs Thor, or Spider-Man vs Superman: top of `script/next-short-ideas.md`. No script before the pick. `doom2` is drawn from the front and three-quarter only: profile, two sheets and the clash check come first.
+
+**The owner's own Iron Man edit** (they upload it themselves): title, description, music and files in `script/ironman-edit-publish.md`. The file to upload is `out/ironman-edit/iron-man-edit-BARS.mp4`. Its thumbnail (the game's Tony in Superior Iron Man's silver suit): `out/ironman-edit/`, work files in `thumb-work/`.
+
+**Thor vs the Sentry is online in 720p**: the small phone copy was the file that went up. Never send a copy under 1080x1920 again; upload files are made at 1440x2560 ("How sharp YouTube shows a Short", end of `lessons.md`).
+
 **December 29, 2026, evening**
 
 **Our videos "feel AI" (the owner that evening): the answer and the rules are "It feels AI" at the end of `lessons.md`.** In short: the voice changed on December 20 from ElevenLabs' "Brady J" (goes up and down 12 semitones, like the big channels) to the copy of the owner's voice (8.5, flat); nobody in our films says a word; we sum up lives instead of telling

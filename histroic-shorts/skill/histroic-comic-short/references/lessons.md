@@ -1149,3 +1149,84 @@ Up since December 29, 20:34 Egypt time (`l5FCjwkK0C4`). After 31 minutes: 46 eng
 - **How sure:** the split was made after seeing the numbers, and seven is not many. The next five are the test.
 
 **The plan offered to the owner:** five Spider-Man stories in a row, each a real comic, each opening on the mad thing with him big in it, in the look we have; counted after the fifth, never after half an hour. The five are at the top of `script/next-short-ideas.md`. Two of our 19 came near or over 100K, so five good tries are a fair chance and no promise.
+
+## "Study the super v sentry we did before, it worked": fight, break it down, let them argue (the owner, December 30, 2026, night)
+
+"it opened on fight ... then broke it down, and it didn't even use like good 3D or good lighting ... It was just basic and didn't have our animation sheet, and the fights weren't even that good ... we just have to start at the fight because so people don't leave ... Then we break it down, then leave the argument to them so that they can
+argue in the comments". "Could the Sentry Beat Superman?" (`OOpvjxjAWfc`, December 7): 24 s, 72 words, 50.4K views, 621 likes, 92 comments. Gone through shot by shot, 88 of the comments read.
+
+**How it is built:**
+
+| seconds | what happens |
+|---|---|
+| 0 to 4.3 | the fight, one wide side view: beams locked at frame 0, a burst at 1.0, Superman's punch 1.6, the Sentry's kick 2.3, both fly in, the fists meet at 3.7 on "lose" |
+| 4.3 | everything stops |
+| 4.3 to 21.7 | six facts in turn, 6 to 10 words and one picture each: a million exploding suns (S), stronger from just one (Superman), held up the Earth for five days (Superman, DAY 1 to 5), beat Ares (S), blown apart and back together (S), the Void inside him (S) |
+| 21.7 to 24.4 | back into the fight: "So who wins? Honestly... it's not even close", **and never says who**; falls into frame 0 |
+
+**What people argue about under it:**
+1. **Marvel fans against DC fans.** Under Thor vs the Sentry, both Marvel, there are no two camps, only people looking for a way out ("the floor would just break").
+2. **They throw the film's own facts at each other**, above all one sun against a million: the Sentry's power would FEED Superman. The film never says so; viewers found it themselves and had to tell everybody.
+3. **Everybody fills in who "not even close" means**, both ways.
+4. They bring other versions and other names (the Void, Cosmic Armor, Superboy Prime, Knull, Goku, "Thor beats both").
+
+**Comments per 1,000 views, our fights and claims (December 30, about 2:00):**
+
+| | views | likes per 100 | comments | per 1,000 |
+|---|---|---|---|---|
+| Nobody Could Stop Doom (no fight, a claim) | 9.8K | 2.7 | 26 | 2.7 |
+| **Superman vs the Sentry (DC against Marvel)** | **50.4K** | 1.2 | **92** | **1.8** |
+| Thor vs the Sentry (after a day) | 18.3K | 0.9 | 17 | 0.9 |
+| Sentry vs Doom | 16.1K | | 12 | 0.7 |
+| Flash vs Superman | 30.0K | 2.5 | 21 | 0.7 |
+
+The only fight of ours BETWEEN the two companies got two to two and a half times the comments of the three inside one. One film: a strong hint, no proof.
+
+**So the shape of our next fights:**
+1. **Both names, Marvel against DC**, in the title and in the first words.
+2. **Frame 0 is the fight, and about four seconds of it** (three or four blows, "How a fight opens" above).
+3. **It stops. One short true fact for each side in turn**, 6 to 10 words, its own picture, easy to repeat in a comment.
+4. **Each man's strength is the other man's problem** (a million suns against somebody who eats sunlight). Left lying there for the viewer to find, never explained.
+5. **Back into the fight. The last line is sure of itself and never says who.** No question to the viewer, no "honestly". This replaces "somebody wins on screen" of December 27: that came from two films of other channels (5.1 and 5.3 comments per 1,000), this from our own viewers. If the next one does worse, look at this point first.
+
+**What was weak in it, and what we do now:** small men and one camera (big faces, a camera that moves in every shot); faces that do not act (two sheets for everybody first); starbursts over the contact (the blow is seen landing, then the light); no steps, no blur (planted feet, `shutter` 0.7, six drawings a frame); they stand still during
+the facts (each fact is ACTED, somebody does something in it); flat light (a lit set); a caption cut off at 2.0 s and a white line in a wipe at 7.3 s.
+
+**Which fight: this month's Shorts, one search page each, at least a day old (December 30, about 2:10):**
+
+| what people type | middle | over 100K |
+|---|---|---|
+| **superman vs god emperor doom** | **26K** (13 films) | two; with both names 662K, 257K, 94K, 81K in four days, 71K |
+| superman vs doctor doom | 601K, but only 5 films, two of them another fight | |
+| sentry vs superman who wins | 10K | two (332K) |
+| superman vs thanos / vs avengers doomsday | 10K | three each |
+| flash vs quicksilver | 10K | one |
+| superman vs spiderman who wins | 4.9K | two, neither is that pair |
+| superman vs iron man | 4.3K | |
+| superman vs thor who wins | 4K | one (109K in two days) |
+| batman vs iron man | 3.5K | one |
+| superman vs hulk who wins | 1.4K | none |
+
+So **Superman vs Doctor Doom** was pitched, with its first picture. The story behind it and what is checked: top of `script/next-short-ideas.md`.
+
+## An edit that YouTube takes for a video, and "bro u sent it wrong" (December 30, 2026, night)
+
+The owner's own Iron Man edit (After Effects, 15 s) came out as a normal video, not a Short. The project was right, 1080x1920; **Media Encoder's preset had squeezed it into a 1920x1080 picture with black at the sides**, a third of the pixels.
+- **I cut the middle out of the export and sent that: twice wrong.** It was soft (608 pixels stretched to 1080), and its text sat at the very top edge, under YouTube's own buttons. They had to tell me: "we need black bars so text can be read also can u make its quality better".
+- **So: look for the project before touching an export.** Media Encoder leaves a copy in `%TEMP%/Untitled Project_AME/*.aep`. A copy of it was opened with `AfterFX.com -noui -r <script.jsx>` and rendered with `aerender -comp ... -RStemplate "Best Settings" -OMtemplate "Lossless"`: full size, their own effects, nothing guessed.
+- **Text in a Short lies between 12 and 80% of the height.** Black bars of 240 px above and below (a 3:4 picture in the middle) put a banner there without losing a word. Look at the finished file with the app's buttons in mind before sending it.
+- **Next time they export:** in Media Encoder "Match Source", so that it stays 1080x1920. YouTube makes Shorts only of upright or square files.
+- **A song's name:** the title of a re-upload is not the artist. "IMITADORA FUNK (Slowed)" is by wither and zhyar, the edit's file came from somebody else's channel. A credit is fair and gives no permission: a claim is no strike, the song's owner may take the ad money; "blocked" means use the sound from the app's own list instead.
+
+**How sharp YouTube shows a Short (read out of the pages' own player data, December 30, 2026):**
+
+| Short | uploaded as | best picture YouTube offers | how much data (vp9) |
+|---|---|---|---|
+| `jj32su5sFaQ` (the owner's reference for "make it look like it") | 2160x3840 | 2160p | 25.2 Mbit/s, its 1440p 11.1 |
+| `yn4sKtghQ6E` (Galactus) | 1440x2560 | 1440p | 8.8 |
+| Superior Iron Man | 1080x1920 | 1080p | 2.6 |
+| Superman vs the Sentry | 1080x1920 | 1080p | 2.0 |
+| **Thor vs the Sentry** | **720x1280** | **720p** | **1.5** |
+
+- **Thor vs the Sentry is online in 720p.** The file that went up was `thorsentry-full-v1-small.mp4`, the small copy I had sent for looking at it on the phone. So: never again send a copy smaller than 1080x1920 of a finished film, and never put "small" copies next to the real one.
+- **The upload file of a finished film is made at 1440x2560** (the finished 1080x1920 picture enlarged with lanczos): YouTube then keeps a version with three to four times the data. That the bigger version exists is a fact; how many phones pick it is not known. It costs one ffmpeg line.
