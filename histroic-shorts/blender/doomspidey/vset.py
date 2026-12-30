@@ -176,7 +176,9 @@ def alarm(a, z, on0):
     Nn.clear()
     e = node("ShaderNodeEmission", (("Color", kit.hexc("#FFE2A8")),))
     L.new(e.outputs[0], node("ShaderNodeOutputMaterial").inputs[0])
-    dset.step_(e.inputs["Strength"], "default_value", [(f, 16.0 if lit(f) else 0.4) for f in range(a - 2, z + 3)])
+    for f in range(a - 2, z + 3):  # (a socket has no action of its own to make stepped: a key on every frame does it)
+        e.inputs["Strength"].default_value = 16.0 if lit(f) else 0.4
+        e.inputs["Strength"].keyframe_insert("default_value", frame=f)
     for i, p in enumerate(LAMPS):
         bm = bmesh.new()
         bmesh.ops.create_circle(bm, cap_ends=True, segments=24, radius=0.10, matrix=Matrix.Rotation(math.pi / 2, 4, "X"))
