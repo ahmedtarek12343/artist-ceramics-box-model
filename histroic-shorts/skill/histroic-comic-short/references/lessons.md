@@ -1354,3 +1354,13 @@ Its pictures are plainer than ours: flat round-headed figures that hardly move, 
 
 For us: the same as above, and two things to take over at once: **the question people have about the film goes into the title AND on to the first picture as words**, and **an answer in steps is counted on the screen**. Still a lead: two channels now, 61 Shorts, one film.
 
+
+### A third channel on the same film, this time an edit channel: "it got so many likes in few minutes, do we do that or what" (the owner, December 30, 2026, evening, with @JMEditsHQ)
+
+Counted December 30, 20:10 Egypt time: 7.24K subscribers, 20 videos, 15.9M views, opened October 3, 2026. The Short they sent (`SI0XL6kqVSw`, Andrew Garfield in Secret Wars): 4,034 views, 198 likes, 9 comments after an hour and a half.
+- **Three Shorts in October: 7.6K to 12K views. Seventeen since December 19, the day after Doomsday opened, one or two a day: the 15 that are at least 20 hours old have 926K in the middle, seven of them over a million.** The same jump at the same moment as the two channels above.
+- **What it is:** 14 to 25 s of film, interview and game clips and other people's comic panels, square with black bars, on loud music. No voice. Nothing is drawn by them.
+- **How it is built** (two looked at, a frame every half second): two halves with ONE caption each, and the switch falls on the music. "Why Did Andrew Garfield Grow His Hair?" over a calm clip for ten seconds, a white flash, then "Andrew In Secret Wars:" over a new panel about every half second. "Stark Industries:", then "Stark Solutions:". The title is a claim or an A against B.
+- **Many likes in the first minutes prove little:** 4 to 5 likes per 100 views on its Shorts of the last day, 1.2 to 2.7 on those over half a million. The first viewers like more. Superior Iron Man of ours, 23.6 hours old: 30,371 views, 0.7 likes per 100. So likes are really our weak spot.
+- **Why we don't make them from clips:** YouTube's own monetisation page names "clips of moments from your favorite show edited together with little or no narrative" as reused content, and says it judges the channel as a whole. The owner wants to be paid. And we use no film footage.
+- **What we can take:** the same two halves with pictures WE drew: a finished film's own frames, 12 to 16 s, no voice, one caption a half, the switch on the beat ("Regular Spider-Man:" / "Cosmic Spider-Man:"). Not tested; a second, cheap Short out of a film that exists, never instead of one.
