@@ -13,7 +13,7 @@ import { raise } from "./Witch";
 // The whole Doomsday cast on ONE rig (the same drawn figure as the witches), so every character has the same
 // proportions, the same line and the same shaded face. A character is a look, plus costume layers.
 
-export type HeroWho = "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2" | "reed3" | "sue2";
+export type HeroWho = "black2" | "cosmic2" | "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "walt" | "gramps" | "lupe" | "mia" | "dez" | "nick" | "doom" | "thor" | "sam" | "steve" | "cyclops" | "gambit" | "mystique" | "magneto" | "reed" | "sue" | "johnny" | "thing" | "yelena" | "bucky" | "guardian" | "sentinel" | "superman" | "sentry" | "ares" | "hulk" | "banner" | "bob" | "purpleman" | "wonderman" | "namor" | "kid" | "shang" | "cap" | "steveciv" | "loki" | "magneto2" | "xavier" | "son" | "lokigod" | "batman" | "joker" | "bruce" | "bruceold" | "doctor" | "guestA" | "guestB" | "guestC" | "guestD" | "guestE" | "guestF" | "spidey" | "scarlet" | "noir" | "s2099" | "benspidey" | "peterspidey" | "peter" | "peternoir" | "may" | "vulture" | "goblin" | "miguel" | "miguel2" | "stone" | "delgato" | "symbiote" | "bagman" | "spiderarmor" | "cosmic" | "kite" | "vell" | "gus" | "flash" | "connors" | "lizard" | "morbius" | "sentry2" | "cap2" | "thor2" | "super2" | "hulk2" | "reed2" | "sim" | "daredevil" | "pepper" | "ironclassic" | "doom2" | "reed3" | "sue2";
 
 export type HeroProps = {
   who: HeroWho;
@@ -155,7 +155,7 @@ const footUp = (c: FigureCtx, k: "legL" | "legR", d: Pt): Pt => {
   return [v[0] / l, v[1] / l];
 };
 /** A real boot on one leg: a shaft up the shin, a foot with a dark sole and a lit toe cap. It follows the leg, so a lifted or kicking leg keeps its boot. */
-const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string): React.ReactNode[] => {
+const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string, sh = shadeOf(color, 0.35)): React.ReactNode[] => {
   const Lg = c.S[k];
   const s = k === "legR" ? 1 : -1;
   const [ax, ay] = Lg.ankle;
@@ -190,7 +190,7 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
       c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
       c.shape([r(-heel, 0.03), r(0.07, 0.034), r(toe * 0.72, 0.004), r(toe, -0.036 - dip), r(toe - 0.004, -0.078 - dip), r(-heel + 0.006, -0.078), r(-heel - 0.01, -0.03)], color, `boot${k}`, { smoothing: 1 }),
       c.detail([r(-heel, 0.03), r(0.07, 0.034), r(toe * 0.72, 0.004), r(toe, -0.036 - dip), r(toe - 0.004, -0.078 - dip), r(-heel + 0.006, -0.078), r(-heel - 0.01, -0.03)], color, `booto${k}`, 0.012, 1),
-      c.detail([r(0.02, 0.028), r(0.07, 0.032), r(toe * 0.72, 0.002), r(toe - 0.006, -0.038 - dip), r(toe * 0.5, -0.05), r(0.03, -0.01)], shadeOf(color, 0.35), `bootsh${k}`, 0, 1),
+      c.detail([r(0.02, 0.028), r(0.07, 0.032), r(toe * 0.72, 0.002), r(toe - 0.006, -0.038 - dip), r(toe * 0.5, -0.05), r(0.03, -0.01)], sh, `bootsh${k}`, 0, 1),
       c.detail([r(-heel - 0.004, -0.054), r(toe, -0.052 - dip), r(toe - 0.004, -0.082 - dip), r(-heel + 0.006, -0.082)], "#1A1420", `sole${k}`, 0, 1),
       c.detail(ellipse(r(toe * 0.62, -0.022 - dip * 0.5)[0], r(toe * 0.62, -0.022 - dip * 0.5)[1], 0.03 * (0.5 + 0.5 * m), 0.011, 8), mixHex(color, "#FFFFFF", 0.45), `toe${k}`),
       // the crease where the foot bends, and the seam round the ankle
@@ -207,7 +207,7 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
     const front: React.ReactNode[] = [
       c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
       c.shape([r(-0.072, 0.03), r(0.072, 0.03), r(0.086, -0.015), r(0.08, -0.055), r(0.045, -0.078), r(-0.045, -0.078), r(-0.08, -0.055), r(-0.086, -0.015)], color, `boot${k}`, { smoothing: 1 }),
-      c.detail([r(0.02, 0.025), r(0.072, 0.028), r(0.086, -0.015), r(0.078, -0.052), r(0.04, -0.07), r(0.03, -0.02)], shadeOf(color, 0.35), `bootsh${k}`, 0, 1),
+      c.detail([r(0.02, 0.025), r(0.072, 0.028), r(0.086, -0.015), r(0.078, -0.052), r(0.04, -0.07), r(0.03, -0.02)], sh, `bootsh${k}`, 0, 1),
       c.detail([r(-0.078, -0.058), r(0.078, -0.058), r(0.045, -0.084), r(-0.045, -0.084)], "#1A1420", `sole${k}`, 0, 1),
       c.detail(ellipse(r(-0.028, -0.03)[0], r(-0.028, -0.03)[1], 0.022, 0.012, 8), mixHex(color, "#FFFFFF", 0.45), `toe${k}`),
     ];
@@ -217,7 +217,7 @@ const bootOf = (c: FigureCtx, k: "legL" | "legR", color: string, cuff?: string):
   const out: React.ReactNode[] = [
     c.shape(seg(up(-0.03), up(0.17), 0.068, 0.086), color, `boots${k}`, { smoothing: 1 }),
     c.shape([q(-0.085, 0.03), q(0.075, 0.035), q(0.165, 0.0), q(0.215, -0.04), q(0.212, -0.075), q(-0.09, -0.075), q(-0.1, -0.03)], color, `boot${k}`, { smoothing: 1 }),
-    c.detail([q(0.02, 0.03), q(0.075, 0.035), q(0.165, 0.0), q(0.205, -0.04), q(0.06, -0.045), q(0.03, 0.0)], shadeOf(color, 0.35), `bootsh${k}`, 0, 1),
+    c.detail([q(0.02, 0.03), q(0.075, 0.035), q(0.165, 0.0), q(0.205, -0.04), q(0.06, -0.045), q(0.03, 0.0)], sh, `bootsh${k}`, 0, 1),
     c.detail([q(-0.095, -0.047), q(0.214, -0.047), q(0.212, -0.075), q(-0.09, -0.075)], "#1A1420", `sole${k}`),
     c.stroke([q(0.09, 0.0), q(0.165, -0.02)], 0.012, `toe${k}`, mixHex(color, "#FFFFFF", 0.5)),
   ];
@@ -242,9 +242,9 @@ const hemOf = (c: FigureCtx, k: "legL" | "legR", color: string): React.ReactNode
   ];
 };
 /** Boots on the legs this layer covers: both from the front, the near leg in side view (the far one goes in the `far` layer). `hem` puts the trousers over them. */
-const boots = (c: FigureCtx, color: string, cuff?: string, hem?: string): React.ReactNode[] => {
+const boots = (c: FigureCtx, color: string, cuff?: string, hem?: string, sh?: string): React.ReactNode[] => {
   const legs: ("legL" | "legR")[] = isSide(c) ? ["legR"] : ["legL", "legR"];
-  return legs.flatMap((k) => [...bootOf(c, k, color, hem ? undefined : cuff), ...(hem ? hemOf(c, k, hem) : [])]);
+  return legs.flatMap((k) => [...bootOf(c, k, color, hem ? undefined : cuff, sh), ...(hem ? hemOf(c, k, hem) : [])]);
 };
 const cuffOf = (c: FigureCtx, k: "armL" | "armR", color: string): React.ReactNode => {
   const A = c.S[k];
@@ -1698,12 +1698,12 @@ const tendril = (root: Pt, deg: number, len: number, w: number, f: number, seed:
   for (let i = 0; i <= n; i++) {
     const t = i / n;
     const a = (deg * Math.PI) / 180 + Math.sin(f * 0.24 + seed * 1.7 + t * 4.4) * 0.75 * t + Math.sin(f * 0.11 + seed) * 0.2;
-    const r = w * (1 - t) ** 0.8 + 0.006;
+    const r = w * (1 - t) ** 0.8 + 0.006 * (1 - t);
     Lp.push([p[0] - Math.sin(a) * r, p[1] + Math.cos(a) * r]);
     Rp.push([p[0] + Math.sin(a) * r, p[1] - Math.cos(a) * r]);
     p = [p[0] + (Math.cos(a) * len) / n, p[1] + (Math.sin(a) * len) / n];
   }
-  return [...Lp, p, ...Rp.reverse()];
+  return [...Lp, ...Rp.reverse().slice(1)]; // (it ends in a point)
 };
 /** The black suit, front view: the big white spider across the chest, white patches on the backs of the hands. */
 const spBlack = (c: FigureCtx): React.ReactNode[] => {
@@ -3468,6 +3468,144 @@ const spHeadRich = (c: FigureCtx, x: X, m: SpMask = SP2_MASK, neck = SP_RED): Re
     ...([-1, 1] as const).map((s) => c.detail(H(spLens(x, s, m.big * 0.62).map(([a, b]) => [a - 0.012, b + 0.012] as Pt)), "#FFFFFF", `s2-lh${s}`, 0, 1)),
   ];
 };
+/** The black suit in the new look (December 30, 2026): wet black that shows its form by a violet light on the near side and a cold one on the far side, the white spider
+ * wrapped round the chest, white backs of the hands. `wind` 0..1.4 is how awake the suit is: eight tendrils grow out of it. */
+const BK2 = { base: "#2E3054", dk: "#0E0E1E", lit: "#5C58A0", hot: "#B9B6F4", rim: "#8CB2FF", white: "#F4F6FF", wsh: "#A6AEDC" };
+const BK2_MASK: SpMask = { base: BK2.base, dk: BK2.dk, lite: "#5A5596", web: null, rim: 0, lens: BK2.white, big: 1.34 };
+const blackRich = (c: FigureCtx): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const S = c.S;
+  const B = BK2;
+  const legs: [number, number][][] = [[[0.1, 0.8], [0.3, 0.93], [0.62, 0.985], [1.0, 0.93]], [[0.14, 0.76], [0.44, 0.86], [0.74, 0.82], [1.02, 0.7]], [[0.16, 0.68], [0.5, 0.67], [0.78, 0.54], [1.02, 0.36]], [[0.12, 0.6], [0.4, 0.5], [0.56, 0.32], [0.72, 0.1]]];
+  const wide = (t: number) => lerp(0.05, 0.012, t ** 0.75);
+  return [
+    // the form: a near side with a violet light on it, a far side that falls away, a cold edge
+    c.detail([fp(c, 0.42, 0.97), fp(c, 0.98, 0.9), fp(c, 0.99, 0.6), fp(c, 0.98, 0.1), fp(c, 0.5, 0.1), fp(c, 0.56, 0.4), fp(c, 0.66, 0.66)], B.dk, "b2-core", 0, 2),
+    c.detail([fp(c, -0.93, 0.86), fp(c, -0.6, 0.93), fp(c, -0.36, 0.86), fp(c, -0.6, 0.74), fp(c, -0.9, 0.72)], B.lit, "b2-lit", 0, 2),
+    c.detail([fp(c, -0.96, 0.6), fp(c, -0.62, 0.57), fp(c, -0.6, 0.3), fp(c, -0.9, 0.16)], B.lit, "b2-lit2", 0, 2),
+    ...boots(c, B.base, undefined, undefined, B.dk),
+    c.detail(brush([fp(c, -0.9, 0.9), fp(c, -0.64, 0.955), fp(c, -0.38, 0.955)], (t) => 0.004 + 0.015 * Math.sin(Math.PI * t)), B.hot, "b2-hot"),
+    c.detail(brush([fp(c, -0.9, 0.76), fp(c, -0.84, 0.6), fp(c, -0.76, 0.42)], (t) => 0.003 + 0.013 * Math.sin(Math.PI * t)), B.hot, "b2-hot2"),
+    ln(c, [fp(c, 0.95, 0.86), fp(c, 0.96, 0.7), fp(c, 0.93, 0.5), fp(c, 0.93, 0.2)], 0.013, "b2-rim", B.rim),
+    ...[-1, 1].flatMap((s) => [
+      c.detail([fp(c, s * 0.95, 0.75), fp(c, s * 0.62, 0.637), fp(c, s * 0.22, 0.617), fp(c, s * 0.03, 0.662), fp(c, s * 0.03, 0.632), fp(c, s * 0.22, 0.572), fp(c, s * 0.62, 0.588)], B.dk, `b2-pec${s}`, 0, 1),
+      ...[0.47, 0.36, 0.26].map((t, i) => ln(c, [fp(c, s * 0.48, t + 0.014), fp(c, s * 0.26, t), fp(c, s * 0.04, t + 0.008)], 0.009, `b2-ab${i}${s}`, B.dk)),
+      ...(s < 0 ? [0.47, 0.36, 0.26].map((t, i) => ln(c, [fp(c, s * 0.44, t - 0.004), fp(c, s * 0.26, t - 0.018), fp(c, s * 0.08, t - 0.01)], 0.006, `b2-al${i}`, B.lit)) : []),
+    ]),
+    ...(["legL", "legR"] as const).flatMap((k) => {
+      const G = S[k];
+      return [
+        edgeStreak(c, G.hip, G.knee, 0.1, 0.96, 0.05, 0.05, B.dk, `b2-td${k}`), edgeStreak(c, G.knee, G.ankle, 0.04, 0.96, 0.034, 0.042, B.dk, `b2-sd${k}`),
+        edgeStreak(c, G.hip, G.knee, 0.18, 0.88, 0.085, 0.011, B.rim, `b2-tr${k}`), edgeStreak(c, G.knee, G.ankle, 0.16, 0.9, 0.05, 0.01, B.rim, `b2-sr${k}`),
+        streak(c, G.hip, G.knee, 0.14, 0.92, 0.058, 0.052, B.lit, `b2-tl${k}`), streak(c, G.knee, G.ankle, 0.1, 0.92, 0.03, 0.04, B.lit, `b2-sl${k}`),
+        streak(c, G.hip, G.knee, 0.3, 0.7, 0.078, 0.012, B.hot, `b2-th${k}`), streak(c, G.knee, G.ankle, 0.24, 0.66, 0.044, 0.01, B.hot, `b2-sh${k}`),
+        ln(c, [[G.knee[0] - 0.052, G.knee[1] - 0.03], [G.knee[0], G.knee[1] - 0.052], [G.knee[0] + 0.05, G.knee[1] - 0.03]], 0.008, `b2-kn${k}`, B.dk),
+      ];
+    }),
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => {
+      const A = S[k];
+      const m = (t: number, w = 0): Pt => { const L = Math.hypot(A.tip[0] - A.ha[0], A.tip[1] - A.ha[1]) || 1; return [A.ha[0] + (A.tip[0] - A.ha[0]) * t - ((A.tip[1] - A.ha[1]) / L) * w, A.ha[1] + (A.tip[1] - A.ha[1]) * t + ((A.tip[0] - A.ha[0]) / L) * w]; };
+      return [
+        edgeStreak(c, A.sh, A.el, 0.1, 1, 0.038, 0.04, B.dk, `b2-ud${k}`), edgeStreak(c, A.el, A.ha, 0, 0.94, 0.03, 0.034, B.dk, `b2-fd${k}`),
+        edgeStreak(c, A.sh, A.el, 0.14, 0.88, 0.066, 0.01, B.rim, `b2-ur${k}`), edgeStreak(c, A.el, A.ha, 0.1, 0.86, 0.046, 0.009, B.rim, `b2-fr${k}`),
+        streak(c, A.sh, A.el, 0.06, 0.92, 0.04, 0.044, B.lit, `b2-ul${k}`), streak(c, A.el, A.ha, 0.08, 0.92, 0.026, 0.034, B.lit, `b2-fl${k}`),
+        streak(c, A.sh, A.el, 0.2, 0.66, 0.054, 0.011, B.hot, `b2-uh${k}`), streak(c, A.el, A.ha, 0.2, 0.7, 0.036, 0.009, B.hot, `b2-fh${k}`),
+        c.detail([m(0.02, 0.026), m(0.42, 0.036), m(0.7, 0.024), m(0.7, -0.024), m(0.42, -0.036), m(0.02, -0.026)], B.white, `b2-ha${k}`, 0, 1),
+      ];
+    }),
+    // the spider: a long body down the chest, four legs a side that run round the ribs; its far half lies in the shade
+    ...[-1, 1].flatMap((s) => legs.map((lg, i) => c.detail(brush(lg.map(([u, t]) => fp(c, s * u, t)), wide), s > 0 ? B.wsh : B.white, `b2-leg${i}${s}`))),
+    c.detail([fp(c, 0, 0.93), fp(c, 0.12, 0.9), fp(c, 0.15, 0.85), fp(c, 0.24, 0.79), fp(c, 0.2, 0.72), fp(c, 0.3, 0.63), fp(c, 0.26, 0.5), fp(c, 0.12, 0.37), fp(c, 0, 0.3), fp(c, -0.12, 0.37), fp(c, -0.26, 0.5), fp(c, -0.3, 0.63), fp(c, -0.2, 0.72), fp(c, -0.24, 0.79), fp(c, -0.15, 0.85), fp(c, -0.12, 0.9)], B.white, "b2-body", 0, 1),
+    c.detail([fp(c, 0.03, 0.925), fp(c, 0.12, 0.9), fp(c, 0.15, 0.85), fp(c, 0.24, 0.79), fp(c, 0.2, 0.72), fp(c, 0.3, 0.63), fp(c, 0.26, 0.5), fp(c, 0.12, 0.37), fp(c, 0, 0.3), fp(c, 0.12, 0.5), fp(c, 0.14, 0.63), fp(c, 0.07, 0.72), fp(c, 0.1, 0.79), fp(c, 0.06, 0.86)], B.wsh, "b2-bodysh", 0, 1),
+  ];
+};
+/** The cold light down the far side of a mask, above the eye and below it (what is drawn after the lenses lies on top of them). */
+const rimPast = (c: FigureCtx, color: string, key: string): React.ReactNode[] => [
+  c.detail(brush(c.H([[0.085, 0.497], [0.135, 0.462], [0.168, 0.412], [0.178, 0.385]]), (t) => 0.002 + 0.01 * Math.sin(Math.PI * t)), color, `${key}a`),
+  c.detail(brush(c.H([[0.184, 0.185], [0.172, 0.125], [0.15, 0.072]]), (t) => 0.002 + 0.008 * Math.sin(Math.PI * t)), color, `${key}b`),
+];
+/** His head in the black suit: no web, two torn white eyes, the light on the brow and down the far cheek. */
+const blackHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const all = spHead(c, x, x.expr === "scared" ? { ...BK2_MASK, big: 1.2 } : BK2_MASK, BK2.base); // (wide open they stay inside his head)
+  const H = c.H;
+  return [
+    ...all.slice(0, 5),
+    c.detail(H([[0.03, 0.03], [0.09, 0.05], [0.13, 0.1], [0.15, 0.17], [0.158, 0.1], [0.15, 0.06], [0.113, 0.018], [0.06, -0.006], [0.0, -0.012]]), BK2.dk, "b2-jaw", 0, 1),
+    ...rimPast(c, BK2.rim, "b2-hrim"),
+    c.detail(H([[-0.145, 0.37], [-0.13, 0.425], [-0.09, 0.466], [-0.05, 0.474], [-0.098, 0.424], [-0.122, 0.37]]), BK2.hot, "b2-hhi", 0, 2),
+    c.detail(brush(H([[-0.15, 0.17], [-0.128, 0.09], [-0.09, 0.04]]), (t) => 0.002 + 0.009 * Math.sin(Math.PI * t)), BK2.lit, "b2-hlo"),
+    ...all.slice(5),
+  ];
+};
+/** Cosmic Spider-Man in the new look: white over the head, shoulders, gloves and boots, a piece of the night sky between them with a nebula in it, stars that breathe. */
+const CS2 = { sky: "#1A1C66", deep: "#0A0A34", neb: "#4A35B8", neb2: "#2C6BD8", rim: "#8CC4FF", white: "#F4F6FF", wsh: "#A9B4E6", wdk: "#6F7CC4", web: "#8E9AD6", star: "#F2FAFF", gold: "#FFE7A0" };
+const CS2_MASK: SpMask = { base: CS2.white, dk: CS2.wsh, lite: "#FFFFFF", web: CS2.web, rim: 0.03, lens: "#9FE4FF", big: 1.17 };
+const cosmicRich = (c: FigureCtx, x: X): React.ReactNode[] => {
+  if (isSide(c)) return [];
+  const S = c.S;
+  const sp = S.sp;
+  const K = CS2;
+  const yoke: Pt[] = [fp(c, -1.06, 1.0), sp(-0.12, 1.06), sp(-0.075, 1.07), sp(0.075, 1.07), sp(0.12, 1.06), fp(c, 1.06, 1.0), fp(c, 1.04, 0.93), fp(c, 1.02, 0.72), fp(c, 0.62, 0.66), fp(c, 0.3, 0.6), fp(c, 0, 0.5), fp(c, -0.3, 0.6), fp(c, -0.62, 0.66), fp(c, -1.02, 0.72), fp(c, -1.02, 0.93)];
+  const stars: [number, number, number][] = [[-0.66, 0.5, 1], [0.6, 0.48, 0.8], [0.3, 0.42, 0.55], [-0.34, 0.38, 0.6], [0.02, 0.33, 1.25], [0.66, 0.26, 0.6], [-0.7, 0.22, 0.75], [-0.26, 0.15, 0.9], [0.38, 0.12, 0.75], [0.76, 0.08, 0.5], [-0.62, 0.05, 0.6]];
+  return [
+    // the sky: a nebula across the stomach, the far side falls into the dark, a cold edge
+    c.detail([fp(c, -1.0, 0.62), fp(c, -0.2, 0.5), fp(c, 0.5, 0.52), fp(c, 0.2, 0.36), fp(c, -0.5, 0.26), fp(c, -1.0, 0.3)], K.neb, "c2-neb", 0, 2),
+    c.detail([fp(c, -1.0, 0.5), fp(c, -0.5, 0.45), fp(c, 0.0, 0.43), fp(c, -0.4, 0.34), fp(c, -1.0, 0.36)], K.neb2, "c2-neb2", 0, 2),
+    c.detail([fp(c, 0.62, 0.66), fp(c, 1.0, 0.72), fp(c, 0.99, 0.1), fp(c, 0.56, 0.1), fp(c, 0.66, 0.36)], K.deep, "c2-core", 0, 2),
+    ln(c, [fp(c, 0.955, 0.68), fp(c, 0.93, 0.5), fp(c, 0.93, 0.2)], 0.013, "c2-rim", K.rim),
+    c.detail(brush([fp(c, -0.9, 0.62), fp(c, -0.8, 0.42), fp(c, -0.84, 0.22)], (t) => 0.003 + 0.013 * Math.sin(Math.PI * t)), K.rim, "c2-lit"),
+    ...[-1, 1].flatMap((s) => [0.43, 0.32, 0.22].map((t, i) => ln(c, [fp(c, s * 0.48, t + 0.014), fp(c, s * 0.26, t), fp(c, s * 0.04, t + 0.008)], 0.008, `c2-ab${i}${s}`, K.deep))),
+    ...boots(c, K.white, undefined, undefined, K.wsh),
+    // the white: a yoke with a point down the breastbone, shaded like a chest
+    c.detail(yoke, K.white, "c2-yoke", 0.013, 1),
+    c.detail([fp(c, 0.34, 1.0), fp(c, 0.5, 1.0), fp(c, 1.02, 0.93), fp(c, 1.02, 0.72), fp(c, 0.62, 0.66), fp(c, 0.3, 0.6), fp(c, 0.36, 0.7), fp(c, 0.56, 0.8)], K.wsh, "c2-yokesh", 0, 1),
+    c.detail([fp(c, 0.8, 0.94), fp(c, 1.02, 0.9), fp(c, 1.02, 0.72), fp(c, 0.72, 0.68), fp(c, 0.84, 0.8)], K.wdk, "c2-yokesh2", 0, 1),
+    c.detail([fp(c, -0.96, 0.75), fp(c, -0.62, 0.69), fp(c, -0.3, 0.64), fp(c, -0.04, 0.55), fp(c, -0.04, 0.52), fp(c, -0.3, 0.605), fp(c, -0.62, 0.665), fp(c, -0.96, 0.725)], K.wsh, "c2-pec", 0, 1),
+    ...[-0.66, -0.33, 0, 0.33, 0.66].map((k, i) => c.stroke([0.99, 0.88, 0.76, 0.66 - 0.12 * (1 - Math.abs(k))].map((t) => fp(c, k * (t > 0.95 ? 0.6 : 1), t)), SP_WEB_W, `c2-ws${i}`, K.web)),
+    ...[0.91, 0.8, 0.7].flatMap((t, i) => {
+      const w = [0.97, 0.97, 0.7][i];
+      const row: Pt[] = [];
+      for (let j = -3; j <= 3; j++) { row.push(fp(c, (j / 3) * w, t)); if (j < 3) row.push(fp(c, ((j + 0.5) / 3) * w, t - 0.026)); }
+      return [c.stroke(row.slice(0, 8), SP_WEB_W * 1.3, `c2-wa${i}`, K.web), c.stroke(row.slice(5), SP_WEB_W * 1.3, `c2-wb${i}`, K.web)];
+    }),
+    ...(["legL", "legR"] as const).flatMap((k) => {
+      const G = S[k];
+      return [
+        c.detail(seg(along(G.hip, G.knee, 0.74), G.knee, 0.086, 0.084), K.sky, `c2-kp${k}`, 0, 0),
+        streak(c, G.hip, G.knee, 0.14, 0.92, 0.03, 0.075, K.neb, `c2-tn${k}`), streak(c, G.hip, G.knee, 0.3, 0.74, 0.05, 0.03, K.neb2, `c2-tn2${k}`),
+        edgeStreak(c, G.hip, G.knee, 0.1, 0.96, 0.056, 0.042, K.deep, `c2-td${k}`), edgeStreak(c, G.hip, G.knee, 0.18, 0.88, 0.085, 0.011, K.rim, `c2-tr${k}`),
+        ...limbStars(c, G.hip, G.knee, x.f, `c2-ls${k}`, 3),
+        ...vee(c, k, K.sky), edgeStreak(c, G.knee, G.ankle, 0.1, 0.94, 0.044, 0.04, K.wsh, `c2-sd${k}`), edgeStreak(c, G.knee, G.ankle, 0.16, 0.9, 0.058, 0.014, K.wdk, `c2-sdd${k}`),
+        ...spWebLimb(c, along(G.knee, G.ankle, 0.1), G.ankle, 0.07, 0.046, `c2-wl${k}`, K.web, 4),
+      ];
+    }),
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => {
+      const A = S[k];
+      return [
+        edgeStreak(c, A.sh, A.el, -0.08, 0.5, 0.05, 0.05, K.wsh, `c2-capsh${k}`), edgeStreak(c, A.sh, A.el, -0.02, 0.5, 0.074, 0.018, K.wdk, `c2-capsd${k}`), ...spWebLimb(c, along(A.sh, A.el, -0.1), along(A.sh, A.el, 0.44), 0.08, 0.08, `c2-wc${k}`, K.web, 2),
+        flare(c, A.sh, A.el, 0.42, 1.0, 0.079, 0.066, K.sky, `c2-slv${k}`), streak(c, A.sh, A.el, 0.46, 0.96, 0.02, 0.05, K.neb, `c2-un${k}`), edgeStreak(c, A.sh, A.el, 0.44, 1, 0.042, 0.034, K.deep, `c2-ud${k}`), edgeStreak(c, A.sh, A.el, 0.48, 0.94, 0.06, 0.01, K.rim, `c2-ur${k}`),
+        ...limbStars(c, along(A.sh, A.el, 0.44), A.el, x.f, `c2-as${k}`, 2),
+        flare(c, A.el, A.ha, 0.02, 0.13, 0.078, 0.072, K.white, `c2-cuff${k}`), edgeStreak(c, A.el, A.ha, 0.06, 0.94, 0.034, 0.034, K.wsh, `c2-fd${k}`), edgeStreak(c, A.el, A.ha, 0.14, 0.88, 0.046, 0.012, K.wdk, `c2-fdd${k}`),
+        ...spWebLimb(c, along(A.el, A.ha, 0.12), A.ha, 0.058, 0.04, `c2-wf${k}`, K.web, 3),
+      ];
+    }),
+    ...stars.map(([u, t, r], i) => spStar(c, fp(c, u, t), 0.026 * r, x.f, i, `c2-st${i}`)),
+    ...spider(c, fp(c, 0, 0.765), 0.12, K.deep, "c2-em"),
+  ];
+};
+const cosmicHead = (c: FigureCtx, x: X): React.ReactNode[] => {
+  const all = spHead(c, x, CS2_MASK, CS2.white);
+  const H = c.H;
+  return [
+    all[0],
+    c.detail(H([[-0.05, 0.02], [0.0, 0.0], [0.088, 0.04], [0.096, -HEAD_FIT.headLift], [0.07, -HEAD_FIT.headLift - 0.03], [0.02, -HEAD_FIT.headLift - 0.038]]), CS2.wsh, "c2-necksh", 0, 1),
+    ...all.slice(2, 5),
+    c.detail(H([[0.03, 0.03], [0.09, 0.05], [0.13, 0.1], [0.15, 0.17], [0.158, 0.1], [0.15, 0.06], [0.113, 0.018], [0.06, -0.006], [0.0, -0.012]]), CS2.wdk, "c2-jaw", 0, 1),
+    ...rimPast(c, CS2.rim, "c2-hrim"),
+    ...all.slice(5),
+    ...([-1, 1] as const).map((s) => c.detail(H(spLens(x, s, CS2_MASK.big * 0.62).map(([a, b]) => [a - 0.012, b + 0.012] as Pt)), "#FFFFFF", `c2-lh${s}`, 0, 1)),
+  ];
+};
 const FT_FACE: HeroFace = { skin: "#F6C49C", iris: "#3E8AD0", brow: "#B27A22", hair: "none", hairColor: "#F2BE3E", hairLite: "#FFEA9A", hairDark: "#B07A1C", jaw: 1.0, cleft: true, curl: false };
 const FT = { r: "#DE4634", rd: "#8C1A2A", b: "#4C7CE4", bd: "#24409C", w: "#4C0E1C" };
 /** The costume Flash made: a red front sewn on a blue sweatshirt and hanging out, the web drawn on with a marker, a zip, a home-made spider, football socks and white trainers. */
@@ -3568,7 +3706,7 @@ const lick = (c: FigureCtx, a: Pt, b: Pt, r0: number, r1: number, f: number, see
   return c.detail([...side(1), ...side(-1).reverse()], col, key, 0, 1); // (fire has no ink)
 };
 const SUE_FACE: HeroFace = { ...PEPPER_FACE, skin: "#F8D4BA", iris: "#3A86D8", brow: "#B07A2A", hairColor: "#F4C64E", hairLite: "#FFEBA6", hairDark: "#B8782A" };
-const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "reed3" | "sue2"> = {
+const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "black2" | "cosmic2" | "spidey2" | "peterspidey2" | "flashspidey" | "flasht" | "thing2" | "torch2" | "reed3" | "sue2"> = {
   // Reed and Sue beside them: the same suit, and no number on it.
   reed3: { ...MOUNTAIN_CAST.reed2, over: (c, x) => cut(MOUNTAIN_CAST.reed2.over!(c, x), /^r2-(disc|4)/) },
   sue2: {
@@ -3662,6 +3800,34 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "spidey2" | "peterspidey2" | "flas
     gc: "#F8FAFF",
     over: spRich,
     top: (c, x) => (isSide(c) ? spHeadSide(c, x, SP2_MASK, SP_RED) : spHeadRich(c, x)),
+  },
+  black2: {
+    h: 0.99,
+    arms: [12, 12],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: BK2.base, arm: BK2.base, fore: BK2.base, hand: BK2.base, leg: BK2.base, shin: BK2.base, foot: BK2.base, skin: BK2.base, hair: BK2.base, hairStyle: "bald", build: 1.06, shade: "#07070F", rich: true, ...HEAD_FIT },
+    gc: "#F8FAFF",
+    under: (c, x) => {
+      const k = Math.max(0, Math.min(1.4, x.wind));
+      if (k < 0.03) return [];
+      const sp = c.S.sp;
+      const roots: [Pt, number, number, number][] = [[sp(-0.26, 0.9), 152, 0.75, 1], [sp(0.26, 0.9), 28, 0.8, 2], [sp(-0.2, 0.55), 188, 0.62, 3], [sp(0.2, 0.55), -8, 0.66, 4], [sp(-0.14, 1.0), 112, 0.7, 5], [sp(0.14, 1.0), 66, 0.72, 6], [sp(-0.17, 0.12), 215, 0.55, 7], [sp(0.17, 0.12), -35, 0.58, 8]];
+      return roots.flatMap(([p, deg, len, sd]) => {
+        const T = tendril(p, deg, len * k, 0.06 * Math.min(1, k * 2), x.f, sd);
+        return [c.shape(T, BK2.base, `b2-t${sd}`, { smoothing: 1 }), c.detail(brush(T.slice(1, 7), (t) => 0.003 + 0.008 * Math.sin(Math.PI * t)), BK2.lit, `b2-tl${sd}`)];
+      });
+    },
+    over: blackRich,
+    top: (c, x) => (isSide(c) ? spHeadSide(c, x, BK2_MASK, BK2.base) : blackHead(c, x)),
+  },
+  cosmic2: {
+    h: 1.0,
+    arms: [12, 12],
+    stance: { legR: [8, 1], legL: [-8, -1], toeR: 0.45, toeL: -0.45 },
+    look: { kind: "civ", torso: CS2.sky, arm: CS2.white, fore: CS2.white, hand: CS2.white, leg: CS2.sky, shin: CS2.white, foot: CS2.white, skin: CS2.white, hair: CS2.white, hairStyle: "bald", build: 1.05, shade: "#1C1E5C", rich: true, ...HEAD_FIT },
+    gc: "#9FE0FF",
+    over: cosmicRich,
+    top: (c, x) => (isSide(c) ? spHeadSide(c, x, CS2_MASK, CS2.white) : cosmicHead(c, x)),
   },
   peterspidey2: {
     h: 0.98,

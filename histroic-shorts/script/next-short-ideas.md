@@ -1,5 +1,16 @@
-# PICKED: Spider-Man vs Doctor Doom (the owner, December 30, 2026, at night: "Let's try spider man vs doom")
+# IN PROGRESS: "Which Spider-Man Could Beat Doctor Doom?" (the owner, December 30, 2026, morning: "display each other's feats ... show if spiderman has black suit or any variant of stringer spiderman")
 
+Script `spidervsdoom.json`, words to record `spidervsdoom-elevenlabs.txt`. A real versus film: Spider-Man, then the black suit, then Cosmic Spider-Man, against Doom, feats of both in turn. Why, the ladder and the counts: '"This ain't build like our superman v Sentry"' at the end of `lessons.md`. Where each feat comes from:
+- **He beat Firelord**, who used to work for Galactus: Amazing Spider-Man #269 and #270 (1985). nickperon.com, spiderfan.org. One summary doubts that it was a clean knockout: "beat up" is what we say.
+- **Doom took the Silver Surfer's power** (Fantastic Four #57, 1966) **and rode his board** (#58): nickperon.com/fantastic-four-1960s/fantastic-four-58; Marvel has an article about the board.
+- **The black suit goes out with a sleeping man in it**, and noise gets it off: Amazing Spider-Man #258 (1984). That it would go on hitting in a fight is our own step from that. NOT confirmed, never say: that it made him stronger, that its webs never run out.
+- **One punch and the grey Hulk is in orbit**: Amazing Spider-Man #328 (January 1990); he fetched him back. The white suit with the stars comes one issue later (#329).
+- **Doom robbed Galactus**: Secret Wars #10 (1985), out of his ship. comicsarcheology.com/?p=19760, spiderfan.org.
+- **He tried it on exactly this Spider-Man and the machine blew up**: Spectacular Spider-Man #160, Web of Spider-Man #61. nickperon.com, comicsarcheology.com/?p=24605.
+
+# PARKED, finished as a preview: "Why Doctor Doom Once Kidnapped the Wrong Spider-Man" (built in the night to December 30)
+
+A comic story, not a versus film: "this ain't build like ... our superman v Sentry". Nothing is thrown away: `out/spidermandoom-preview-v1.mp4` waits, and may be a Short of its own one day if the owner wants it.
 Script `spidermandoom.json`, built that night; counts, title, what is true and what is ours: `spidermandoom-publish.md`. Both men are Marvel, and our Marvel against DC got about twice the comments, so here the arguing has to come from the last line ("Doom ran first, so I say Spider-Man won"). The three below wait.
 
 # Three fights, each by its first picture (December 30, 2026, night): waiting for the owner's pick

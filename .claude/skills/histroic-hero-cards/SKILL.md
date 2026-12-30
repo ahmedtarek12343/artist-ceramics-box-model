@@ -440,3 +440,12 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **A finger that points folds back in** (mended in `poseKey`, for every film): a `FIST` does not name `p`, so after a `POINT` the index stayed out for the rest of the take and looked like a red thorn on his hip. Look at both hands of every held pose, big.
 - **A mask that is off the face is cloth**: its eyes stay open and do not blink or squint with the man under it (`ftHead`).
 - **Arms that come down from a punch take nine frames on `"io"`**, not five on `"back"`: with `"back"` nearly the whole way is done in two frames.
+
+## One man in three suits: the black suit and Cosmic Spider-Man (`black2`, `cosmic2`, December 30, 2026)
+
+- **Same body as `spidey2`, told apart as small as a stamp**: red and blue; black with one white spider that goes round the ribs; a white mask and chest over a body full of stars. The marks on the chest are big and few: the first white spider had thin legs and read as ribs.
+- **Black is not black**: a dark blue-violet base (`#22233F`), broad soft lights in violet, one cold rim. On a night street a real black is a hole.
+- **A rim of light stops at the eye** (`rimPast`): what is drawn after the lenses lies on top of them, and one cold line ran straight across the right eye of both masks.
+- **Shoes take their shade from their own suit** (`bootOf(..., sh)`): the shared warm brown looked like mud on white and on blue-black.
+- **Cosmic's sky is on his arms and legs, not on round caps**: white shoulder caps with a dark ring looked like a second pair of eyes.
+- **The black suit has limbs of its own** (`wind` 0 to 1.4 on the card; `Limb` in `VersusTakes.tsx` for one that goes somewhere): they start and end in a point and come out from BEHIND him (a blunt start on his shoulder is a pipe stuck on him), hold him up when he is out cold, and grab. A man who is out cold: head rolled on to his shoulder, eyes shut (`shut: 1`), one arm and both feet hanging; only the arm the suit moves is straight.

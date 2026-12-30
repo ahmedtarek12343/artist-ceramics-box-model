@@ -6,6 +6,7 @@
 #   roofs:     the factory's roofs under snow, its chimney, the town far off
 # Snow, amber lamps, blue night. Red is Spider-Man's and green is Doom's: neither is painted on a set.
 # A look still: blender -b --factory-startup -P blender/doomspidey/dlook.py -- <set> <out.png> [scale] [samples] [view]
+import importlib
 import json
 import math
 import os
@@ -516,7 +517,7 @@ def el_train(g, y, z, n=5):
     return c
 
 
-def street(time="snow"):
+def street(time="snow", man_=True):
     begin()
     t = TIMES[time]
     rng = np.random.default_rng(1963)
@@ -596,7 +597,10 @@ def street(time="snow"):
     keys(run, "location", [(-2, 38.0), (N + 2, 38.0 - 0.10 * (N + 4))], index=0)
     man, hat, rest = snowman()
     man.location, man.rotation_euler = (1.78, 0.34, 0.0), (0, 0, -0.32)
-    if time == "snow":  # he goes through it; it stands again in what happened before
+    if not man_:
+        for q in [man] + list(man.children_recursive):
+            q.hide_render = True
+    elif time == "snow":  # he goes through it; it stands again in what happened before
         smashed(man, hat, rest, b.smash, C["spider"], C["flash"])
     else:
         for q in rest.children_recursive:
@@ -1438,13 +1442,14 @@ def lair():
 HOOK = Vector((0.42, 0.10, 3.55))
 MEET = Vector((0.03, 1.44, 1.45))
 MARKS = {}
+shots = lambda: importlib.import_module(os.environ.get("SHOTS", "dshots"))  # (the film that is asking: the versus film stands in the same places)
 
 
 def mark(s, who, name):
     """A drawn place of a card (scripts/doom_marks.mjs) in the set: f -> Vector, a finger's width in front of the card."""
-    import dshots as D
+    D = shots()
     if not MARKS:
-        MARKS.update(json.load(open(os.path.join(D.DATA, "spidermandoom.marks.json"))))
+        MARKS.update(json.load(open(os.path.join(D.DATA, f"{D.FILM}.marks.json"))))
     c = next(k for k in s["cards"] if k["part"] == who)
     x, y, z, fa = D.card_pose(s, c)
     M = MARKS[name]
@@ -1490,7 +1495,7 @@ def aim_(s, e):
         if k == "meet":
             return lambda f: MEET + Vector((0.05 * math.sin(f * 1.1), 0, 0.02 * math.sin(f * 1.7)))
         if k == "sky":  # a place in the PICTURE: (frame, how far from its left, from its top, how many metres away)
-            import dshots as D
+            D = shots()
 
             def out(f):
                 (u, v, d), ks = e["keys"][-1][1:], e["keys"]

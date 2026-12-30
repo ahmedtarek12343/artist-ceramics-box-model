@@ -21,7 +21,9 @@ C = K.T["cues"]
 K.C = dict(C, end=C["out"])  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
 K.CH = K.chunks()
 K.MIX = os.path.join(K.ROOT, "public", "audio", FILM, "mix.wav")
-SET = [s["set"] for s in SL.SHOTS for _ in range(s["a"], s["b"])]
+SET = [SL.SHOTS[0]["set"]] * SL.SHOTS[-1]["b"]  # (a film that is not finished yet has gaps between its shots)
+for s in SL.SHOTS:
+    SET[s["a"]:s["b"]] = [s["set"]] * (s["b"] - s["a"])
 TONE = dict(  # what the shadows lean to, what the lights lean to
     roof=((-0.004, -0.010, 0.034), (0.034, 0.008, -0.022)),
     street=((-0.022, 0.002, 0.036), (0.040, 0.016, -0.030)),

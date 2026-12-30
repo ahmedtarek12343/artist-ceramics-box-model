@@ -994,3 +994,6 @@ export const MARKS: Record<string, Mark> = {
   u2p: [...span("u2"), (f) => both(doomU2(f), f)],
   u2h: [...span("u2"), (f) => both(torchU2(f), f)],
 };
+// (for the next film of these two)
+export { Blots, both, cap, chest, CLAW, H, hip, joint, live, m_, onRim, OPENW, oval, place, Poly, poseOf, rbox, rot, round, S0, show, SKY, THUMB, tips, TWO };
+export type { Card, Mark };

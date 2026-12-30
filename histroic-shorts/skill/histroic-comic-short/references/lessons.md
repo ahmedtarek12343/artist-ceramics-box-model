@@ -1242,3 +1242,39 @@ The owner wanted the film built overnight and records in the morning, so it was 
 - **Every sound was asked: who makes you, on the screen?** A knuckle on stone and three taps had nobody, and went. No two the same: three electric cracks turned out to be one recording three times.
 - earshot is not on the PATH: `~/.venvs/earshot/Scripts/earshot.exe make --spec script/<film>-sfx.json -o out/<film>/sfx`; whole pieces of real recordings: `python scripts/lib_sfx.py <film>` with `script/<film>-lib.json`.
 - After Effects without its window (the owner's edit): the composition's background is black or empty places come out cream; a composition of one frame cannot be asked for `sourceRectAtTime` (it divides by zero and nothing catches it); scaled keys need the speed of their eases scaled too; "Detail-preserving Upscale" grows from the layer's middle.
+
+## "This ain't build like our superman v Sentry": a story with a fight in it is not a versus film (the owner, December 30, 2026, morning)
+
+"our superman v Sentry made the argument about them actually fighting and saying how it could go and display each other's feats like we could do the same here and show if spiderman has black suit or any variant of stringer spiderman". They said it about the finished preview of "Why Doctor Doom Once Kidnapped the Wrong Spider-Man": 38 shots, built in
+one night, with fights in it, and still the wrong kind. I had told them it was built like Superman vs the Sentry. It was not:
+
+| | the story film (parked) | a versus film |
+|---|---|---|
+| what holds it together | what happened next | who would win |
+| the words | he did this, then that | how it could go: he has this, but the other one has that |
+| the facts | one comic | the best feat of each man from anywhere, in turn, one line each |
+| what the viewer does | listens | takes a side at every line |
+| the end | a joke, and our own view | back into the fight, sure of itself, never says who |
+
+**A versus film between unequal men is a ladder** (`script/spidervsdoom.json`, 111 words, 32 s). The weaker one loses the first four seconds, and then comes back stronger each time, and the other man has an answer to each form:
+1. They fight; he is beaten ("Spidey's gonna need a better suit").
+2. The best feat of his plain self, and the best one of the other man (he beat up a herald of Galactus; Doom robbed the Silver Surfer).
+3. A stronger form, what it can do, and its known weakness (the black suit goes on fighting when he is out cold; it can't stand noise, and Doom only shouts).
+4. The strongest form, its biggest feat, and the other man's best answer (one punch, the Hulk was in space; Doom steals cosmic powers for a living, even Galactus's).
+5. One last fact that turns it round again (he tried it on exactly this one, and it blew up). Back into the fight. Nobody says who.
+
+What makes them argue is left lying there and never explained: **the stronger you make Spider-Man, the more there is for Doom to steal**. Every feat is looked up on a page before it is said; the order, the spoken lines and the fight itself are ours, and the owner is told which is which.
+
+**The count that chose the title** (YouTube search, Shorts of this month, December 30, about 10:00; most of what is found are film edits, so a direction and no proof):
+
+| what people type | found | middle | |
+|---|---|---|---|
+| spider-man vs doctor doom | 20 | **99.6K** | ten over 100K, the best 10.9M in three weeks: the strongest page counted this month |
+| which spider-man could beat doctor doom | 12 | 31K | the best 944K; "Why Doctor Doom Was Afraid of Spider-Man ..." 290K in two days |
+| black suit spider-man vs doctor doom | | 10K | three over 100K |
+| cosmic spider-man vs | | 2.9K | few know him: he gets a line, not the title |
+| could spider-man beat doctor doom | | 1.5K | |
+
+Both men are Marvel, and our one fight between the companies got twice the comments. Count this one against it after two days.
+
+**The hero in three suits** is the same body three times, so each has to be told apart as small as a stamp: red and blue; black with one white spider; white with a sky full of stars. And each has a way to move of his own: quick and low; hung up by the suit like a puppet, asleep; calm, hands on his hips.
