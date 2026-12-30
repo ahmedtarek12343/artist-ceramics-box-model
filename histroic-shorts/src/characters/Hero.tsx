@@ -3896,7 +3896,7 @@ const surferDef = (d: number): Def => {
         // chrome: a hard white streak on what faces the light, the sky's blue down the far side
         c.detail(brush([fp(c, -0.9, 0.9), fp(c, -0.62, 0.955), fp(c, -0.34, 0.95)], (t) => 0.004 + 0.017 * Math.sin(Math.PI * t)), lite, "sv-hot"),
         c.detail(brush([fp(c, -0.88, 0.74), fp(c, -0.82, 0.56), fp(c, -0.74, 0.36)], (t) => 0.003 + 0.014 * Math.sin(Math.PI * t)), lite, "sv-hot2"),
-        c.detail([fp(c, -0.62, 0.84), fp(c, -0.2, 0.86), fp(c, -0.16, 0.7), fp(c, -0.58, 0.68)], lite, "sv-pec", 0, 2),
+        c.detail(brush([fp(c, -0.66, 0.8), fp(c, -0.42, 0.84), fp(c, -0.2, 0.82)], (t) => 0.003 + 0.012 * Math.sin(Math.PI * t)), lite, "sv-pec"),
         ln(c, [fp(c, 0.95, 0.86), fp(c, 0.96, 0.66), fp(c, 0.93, 0.46), fp(c, 0.93, 0.18)], 0.013, "sv-rim", rim),
         ...(["legL", "legR"] as const).flatMap((k) => [streak(c, S[k].hip, S[k].knee, 0.3, 0.72, 0.074, 0.013, lite, `sv-th${k}`), edgeStreak(c, S[k].hip, S[k].knee, 0.16, 0.9, 0.086, 0.011, rim, `sv-tr${k}`), edgeStreak(c, S[k].knee, S[k].ankle, 0.16, 0.9, 0.052, 0.01, rim, `sv-sr${k}`)]),
         ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => [streak(c, S[k].sh, S[k].el, 0.2, 0.68, 0.052, 0.011, lite, `sv-uh${k}`), edgeStreak(c, S[k].sh, S[k].el, 0.14, 0.88, 0.066, 0.01, rim, `sv-ur${k}`), edgeStreak(c, S[k].el, S[k].ha, 0.1, 0.86, 0.046, 0.009, rim, `sv-fr${k}`)]),
@@ -3927,7 +3927,7 @@ const galDef = (air: number): Def => {
     over: (c) => {
       if (isSide(c)) return [];
       return [
-        torsoShade(c, BL, PDD), ...limbLight(c, PL, PL, PL, PL),
+        torsoShade(c, BL, PDD), ...limbLight(c, PL, PL, PL, PL), ...boots(c, P, PL, undefined, PDD),
         // the collar: two slabs over the shoulders that meet in a point on the chest
         ...[-1, 1].flatMap((s) => [
           c.detail([fp(c, s * 1.12, 1.02), fp(c, s * 0.12, 1.05), fp(c, 0, 0.62), fp(c, s * 0.5, 0.74), fp(c, s * 1.08, 0.8)], s < 0 ? PL : P, `ga-col${s}`, 0.013, 1),

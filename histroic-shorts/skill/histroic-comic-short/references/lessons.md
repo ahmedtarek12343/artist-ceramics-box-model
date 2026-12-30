@@ -1298,3 +1298,35 @@ The checks, before a script is shown: count the lines that end on a joke or a "l
 
 **"Try making it without VO first"**: the film is built whole on a planned timing (`python scripts/plan_vo.py <id> <frames a word>` writes the cues from the words), so the owner sees the pictures and the pacing before he records anything; the same cues re-time everything when the voice comes (`scripts/use_vo.py`). A preview without a voice says so in its first line.
 
+## "We can make some like it with our own style": the film everybody is seeing, the same day, every day (the owner, December 30, 2026, afternoon, with @blockverselore)
+
+The owner: "Check thud as well we can make some like it with our own style ... I wish for a way to get views bri I want people to like and stay I want them to be invested in ten channel I wanna get monetised", and a little later "How can we be unique enough bro to make goof shorts and pull view and likes I feel hopeless".
+
+The channel (counted on December 30 with `scripts/count_channels.js`, its Shorts measured with `scripts/study_starts.js`): 508 subscribers, 54 videos, 1,661,731 views. Block figures like a building game's, in bright lit sets. Every Short is about Avengers: Doomsday (in the cinemas since December 18, 2026) or Doctor Doom.
+
+| When | Shorts | Views | What |
+|---|---|---|---|
+| December 9 to 13 | 19, three to six a day (07:00, 10:00, 13:00, 16:00), 50 to 160 s | 98 to 13.5K, **middle 455**, 15 of 19 under 1K | "Who Can Actually Beat Doctor Doom?", "How Victor Became Doctor Doom": lore before the film |
+| December 18, the day the film came out | 1, 52 s | **858K**, 385 comments | "Ant-Man Didn't Die in Doomsday": the question people left the cinema with, answered the way they hope (the comments: "Don't give me hope man") |
+| the twelve days since | 27, two to five a day, 23 to 65 s | 2.3K to 89K, **middle 24K** (the ones a few hours old left out) | "How Secret Wars Will End" 89K, "Which Tony Stark Just Landed on Battleworld" 47K, and a series told as "I": "The Avengers Put Me on Trial" |
+
+How its Shorts are made (four measured): the first cut at 0.7 to 2.8 s, 16 to 25 pictures in 30 s, **the middle shot 1.4 to 1.5 s (ours: 0.8)**, the camera moves in 78 to 100% of the shots, one word of caption at a time in the lower middle, the first picture is the place and the person the title names. So it is not better drawn than ours, not faster cut and not more unique. What it did:
+
+1. **Its subject is the film everybody is seeing this month.** The same block figures got 455 views a Short a week earlier.
+2. **The hit is the one question people walked out with, on the day itself.** It was there on the day because it posts every day.
+3. **One hit lifted everything after it fifty times** (455 to 24K in the middle): YouTube now knows whom to show the channel to.
+
+This month's search pages for Shorts (December 30, `found()`): "avengers doomsday" middle 51.6K, 7 of 20 over 100K. "doctor doom": the 7 that are a day old have 781K in the middle ("Why Did Doctor Doom Kidnap Spider-Man?" 1.9M in one day, "Why was Doctor Doom crying during his fight with Thor?" 1.1M in two). **"spider-man vs doctor doom": middle 100.7K, 11 of 20 over 100K** ("Why Doctor Doom Was Afraid of Spider-Man in Avengers: Doomsday" 291K in three days, "3 Reasons Doctor Doom Fears Spider-Man More Than Any Avenger" 487K).
+
+What happens in the film (Wikipedia's plot, read December 30, for our own facts; never told as ours without checking again): Doom, a sorcerer whose face is Tony Stark's, pulled the "World Heart" out of Loki and ends the multiverse because his wife and son died when Steve Rogers came to his world. Scott Lang and Cyclops give their lives, Thor gets the Odinforce and is finished off when he takes the mask off and sees the face. Doom catches the heroes, builds a new world and rules it as "God Emperor", served by the Fantastic Four; Rogers fights as a gladiator. In the last picture a Tony Stark from another Earth crash-lands there. A Peter Parker of another Earth is in the opening.
+
+Ours beside theirs: 383 subscribers from 623,236 views (0.61 for every thousand views), theirs 508 from 1.66 million (0.31). **People who see ours subscribe twice as often**; what we lack is people seeing them. Neither channel is near being paid (1,000 subscribers and ten million Shorts views in 90 days: "what it takes to get paid" above).
+
+So, while a film everybody sees is running:
+
+- **Every Short is about it or its villain**: a question people ask after seeing it (the search page's own titles say which), answered with a TRUE thing from the comics and played out by our cards. That is ours: the others talk over film clips or block figures. Never the film's pictures, never a claim about the film that was not read in a summary that day.
+- **A day a Short, at most.** From people and sets we already have (Doom in green and in white, Spider-Man in three suits, Thor, the Sentry, both Iron Men, the Hulk, the Surfer, Galactus, the Fantastic Four; the street in snow and by day, the hideout, space, the rooftops), 20 to 30 s, ten to fifteen pictures. Speed beats polish in such weeks: the wave is gone in a month.
+- **A series**, so that one hit carries the next ones: the same first words or the same last line.
+- Count first as always (`found()`, two wordings), and say what is a lead: this is one channel, 49 Shorts and three search pages on one day. That its hit came from the day and not from luck cannot be shown.
+
+The first of them is the film in progress, "Which Spider-Man Could Beat Doctor Doom?": its last part (Doom once tried to take Spider-Man's power, and the machine blew up in his face) is the comics' own answer to "why is Doom afraid of Spider-Man".
