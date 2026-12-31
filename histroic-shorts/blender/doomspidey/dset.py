@@ -613,7 +613,7 @@ def street(time="snow", man_=True):
     W.light("AREA", (-3.4, -4.6, 3.4), (0, 0, 1.2), t["key"], t["key_w"], 3.0, "key", False).data.specular_factor = 0.2
     W.light("AREA", (5.0, -4.6, 2.6), (0, 0, 1.2), t["fill"], t["fill_w"], 4.2, "fill", False).data.specular_factor = 0.2
     W.light("AREA", (0.6, 4.6, 3.6), (0, 0, 1.2), "#FFB86A" if t["lamps"] else "#FFF0D2", 340, 2.0, "back", False).data.specular_factor = 0.1
-    dress.photo_sky(HDR, *t["sky"], turn=30, k=t["sky_k"], light=t["light"], sun=sun, glow=t["glow"], glow_k=t["glow_k"], lift=1.6)
+    dress.photo_sky(HDR, *t["sky"], turn=30, k=t["sky_k"], light=t["light"], sun=sun, glow=t["glow"], glow_k=t["glow_k"], lift=1.6, top=t.get("sky_top", 1.1), lit_k=t.get("sky_lit", 1.0))
     if t["lamps"]:
         kit.haze((0, 24, 4.5), (15, 46, 9), t["haze"], 0.010, 0.55)
     return dict(cam=((-0.5, -3.1, 0.95), (0.1, 0.7, 1.45), 20), stand=(0, 0, 0), focus=(0, 0, 1.3), rim=dict(light="back", k=0.75, width=0.006), own="#46549A" if t["lamps"] else "#7C86B4", fstop=3.2, rain=False,

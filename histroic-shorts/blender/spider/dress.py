@@ -434,7 +434,7 @@ def cloth(name, col):
     return m
 
 
-def photo_sky(path, low, mid, high, lit, shade, turn=0.0, k=1.0, light=0.8, sun=None, glow="#FFD9A0", glow_k=0.5, lift=1.0):
+def photo_sky(path, low, mid, high, lit, shade, turn=0.0, k=1.0, light=0.8, sun=None, glow="#FFD9A0", glow_k=0.5, lift=1.0, top=1.1, lit_k=1.0):
     """The shapes of real clouds, off a photographed day sky (white clouds on blue: what has no colour is cloud), in OUR light: a sky from
     `low` at the horizon through `mid` to `high`, clouds from `shade` to `lit`, and a glow where the sun is. The first try, a photographed
     sunset as it was, washed the rooftop out: the colours of a place are kept, only the shapes are borrowed."""
@@ -448,10 +448,10 @@ def photo_sky(path, low, mid, high, lit, shade, turn=0.0, k=1.0, light=0.8, sun=
     im = node("ShaderNodeTexEnvironment", (("Vector", node("ShaderNodeVectorMath", ((0, mp.outputs[0]),), operation="NORMALIZE").outputs[0]),), image=bpy.data.images.load(path, check_existing=True))
     hsv = node("ShaderNodeSeparateColor", ((0, im.outputs["Color"]),), mode="HSV")
     cloud = F("MULTIPLY", ramp(hsv.outputs[1], 0.62, 0.22), ramp(z, 0.0, 0.06))
-    val = ramp(hsv.outputs[2], 0.12, 1.1)
+    val = ramp(hsv.outputs[2], 0.12, top)  # (`top`: how bright a cloud is before it is all `lit`; at 1.1 the ones straight overhead were one flat beige)
     base = mix(ramp(z, 0.02, 0.24), kit.hexc(low), kit.hexc(mid))
     base = mix(ramp(z, 0.2, 0.62), base, kit.hexc(high))
-    c = mix(F("MULTIPLY", cloud, 0.92), base, mix(val, kit.hexc(shade), kit.hexc(lit)))
+    c = mix(F("MULTIPLY", cloud, 0.92), base, mix(val, kit.hexc(shade), tuple(x * lit_k for x in kit.hexc(lit)[:3]) + (1.0,)))
     if sun is not None:
         s = F("MAXIMUM", node("ShaderNodeVectorMath", ((0, d), (1, tuple(sun))), operation="DOT_PRODUCT").outputs["Value"], 0.0)
         c = mix(F("MULTIPLY", F("POWER", s, 9.0), glow_k), c, kit.hexc(glow))

@@ -83,7 +83,7 @@ def space():
 SX, SY = 0.185, 0.118   # one stone, with its joint (25 by 17.5 cm looked like loaves of bread)
 LOOK = dict(
     snow=dict(sun_k=2.3, sun_c="#8EA8FF", light=0.40, win=2.1),
-    day=dict(sky=("#FFD09A", "#86B4EC", "#2A62C8", "#FFE4C0", "#9C8CC4"), sky_k=0.85, light=0.13, sun=(-0.53, 0.68, 0.47), sun_c="#FFB45E", sun_k=42.0, glow="#FFD08A", glow_k=0.45, air="#B4BADC", key="#FFC890", fill="#7C9CFF", haze="#FFD0A4", win=1.6))
+    day=dict(sky=("#FFD09A", "#86B4EC", "#2A62C8", "#FFE4C0", "#9C8CC4"), sky_k=0.85, sky_top=2.3, sky_lit=2.0, light=0.13, sun=(-0.53, 0.68, 0.47), sun_c="#FFB45E", sun_k=42.0, glow="#FFD08A", glow_k=0.45, air="#B4BADC", key="#FFC890", fill="#7C9CFF", haze="#FFD0A4", win=1.6))
 
 
 def paving(x, y):

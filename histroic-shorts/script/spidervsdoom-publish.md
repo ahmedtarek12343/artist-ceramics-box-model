@@ -1,6 +1,6 @@
-# Which Spider-Man Could Beat Doctor Doom?: title, description, thumbnail (first preview, December 30, 2026; the voice is still to come)
+# Which Spider-Man Could Beat Doctor Doom?: title, description, thumbnail (preview v3, January 1, 2027)
 
-First preview: `out/spidervsdoom-preview-v1.mp4` (540x960, 32.8 s, no voice yet, music "Aces High"; the same picture with "Basic Implosion": `...-v1-implosion.mp4`). Not in git.
+Newest preview: `out/spidervsdoom-preview-v3.mp4` (37.6 s, with the voice, music "Basic Implosion"; January 1, 2027). Not in git.
 
 ## Title options
 - Spider-Man vs Doctor Doom: Which Spider-Man Wins?
