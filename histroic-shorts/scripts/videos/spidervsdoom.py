@@ -69,14 +69,15 @@ def audio(C, FPS):
     # "Basic Implosion" has phrases of eight bars, the last bar of each drops, and it is thin from 40 to 47.
     aces, impl = 240 / 102, 240 / 95
     n = round((end - s(C["depends"])) / aces)  # Aces High: the thin bars come in under "it depends which Spider-Man" and the track runs on from there without a cut, through the fullest bars, into the fill
-    m = round((end - s(C["suit2"])) / impl); back = end - m * impl  # Basic Implosion: a whole phrase of eight from "the suit gets up without him" ...
+    back = end - 8 * impl  # Basic Implosion: its last whole phrase of eight, bars 56 to 63, so the film ends on the bar that leads into frame 0 (with this voice it starts on "so Doom just yells") ...
     k = round((back - s(C["depends"])) / impl)  # ... and before it the thin bars, from "it depends"
     MUSIC = {
         "aces": ("../spidermandoom/aces-high.mp3", aces, .021, -12, [(0, 48), (end - n * aces, 48 - n)]),
-        "implosion": ("../spidermandoom/basic-implosion.mp3", impl, .022, -12, [(0, 64), (back - k * impl, 48 - k), (back, 64 - m)]),
+        "implosion": ("../spidermandoom/basic-implosion.mp3", impl, .022, -12, [(0, 64), (back - k * impl, 48 - k), (back, 56)]),
     }
     f_, bar, first, loud, parts = MUSIC[os.environ.get("MUSIC", "implosion")]
     cut = lambda t: t - .006 if t else 0  # a hair before the beat, so the whole attack is on the new side
-    score = [(f_, [(t, first + q * bar - (0 if t else .004), cut(t), cut(u) + .004 if u < end else end, [(0, 0)], .004, .008) for (t, q), (u, _) in zip(parts, parts[1:] + [(end, 0)])])]
+    stop = lambda t, u: cut(t) + int((u - t) / bar * 4 + .1) * bar / 4  # the opening plays whole beats: what is left of one (0.3 s here) is a stop before the thin bars, never a beat cut in half
+    score = [(f_, [(t, first + q * bar - (0 if t else .004), cut(t), (cut(u) + .004 if t or u - stop(t, u) < .06 else stop(t, u)) if u < end else end, [(0, 0)], .004, .008) for (t, q), (u, _) in zip(parts, parts[1:] + [(end, 0)])])]
     return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=loud, score_af="highpass=f=70,lowshelf=f=260:g=-7:width_type=q:width=0.6,highshelf=f=5000:g=2", drone=0, fx_lowpass=9500,
                 fx_peak=.44, fx_duck=.35, beds=[], wind=lambda t: 0.0, fire=False)
