@@ -31,7 +31,7 @@ def audio(C, FPS):
     The car's alarm honks with its lamps and stops dead on the shout. Space has no sound at all.
     Music: one groove from the first frame to the last (Kevin MacLeod, incompetech.com, CC BY 4.0), cut only where the track itself starts a bar. The bars are counted back from the last frame,
     so the film's last bar is the one that leads into the bar at frame 0 in the track itself. The full band on the hook, the thin part where everything stops and the facts come, the band back in
-    as the fight gets worse. MUSIC=aces (the default) or MUSIC=implosion in front of scripts/make_audio.py."""
+    as the fight gets worse. MUSIC=implosion (the default: the owner picked it, December 31, 2026) or MUSIC=aces in front of scripts/make_audio.py."""
     import json, os
     R = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "data", "spidervsdoom.rock.json")))
     b, cut_ = R["b"], {k: v[0] for k, v in R["cuts"].items()}
@@ -75,7 +75,7 @@ def audio(C, FPS):
         "aces": ("../spidermandoom/aces-high.mp3", aces, .021, -12, [(0, 48), (end - n * aces, 48 - n)]),
         "implosion": ("../spidermandoom/basic-implosion.mp3", impl, .022, -12, [(0, 64), (back - k * impl, 48 - k), (back, 64 - m)]),
     }
-    f_, bar, first, loud, parts = MUSIC[os.environ.get("MUSIC", "aces")]
+    f_, bar, first, loud, parts = MUSIC[os.environ.get("MUSIC", "implosion")]
     cut = lambda t: t - .006 if t else 0  # a hair before the beat, so the whole attack is on the new side
     score = [(f_, [(t, first + q * bar - (0 if t else .004), cut(t), cut(u) + .004 if u < end else end, [(0, 0)], .004, .008) for (t, q), (u, _) in zip(parts, parts[1:] + [(end, 0)])])]
     return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=loud, score_af="highpass=f=70,lowshelf=f=260:g=-7:width_type=q:width=0.6,highshelf=f=5000:g=2", drone=0, fx_lowpass=9500,

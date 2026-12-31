@@ -21,13 +21,13 @@ The fight itself is ours.
 
 Fan-made animation. Spider-Man, Doctor Doom, the Hulk, the Silver Surfer and Galactus belong to Marvel.
 
-"Aces High" Kevin MacLeod (incompetech.com)
+"Basic Implosion" Kevin MacLeod (incompetech.com)
 Licensed under Creative Commons: By Attribution 4.0
 https://creativecommons.org/licenses/by/4.0/
 
 #spiderman #doctordoom #marvel
 ```
-The music credit stays as long as the film uses that track (if the owner takes the other one, only the name changes: "Basic Implosion", same maker, same licence). The recorded sounds need no credit.
+The owner picked "Basic Implosion" on December 31, 2026; the credit has to stay in the description. The recorded sounds need no credit.
 
 ## Pinned comment
 ```
