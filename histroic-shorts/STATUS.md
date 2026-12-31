@@ -2,6 +2,15 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**December 31, 2026, 16:40**
+
+**WAITING FOR THE GRAPHICS CARD, starts by itself: version 2 of "Which Spider-Man Could Beat Doctor Doom?" is ready to be filmed.** Every card is drawn and rounded, every shot was filmed as a test and mended, nothing goes through anything (clash check on all shots). The owner's Stiix session ("Cartoon skill setup", `rick-match/stories/11-two-pebbles`) renders until about 18:10; then `film_when_free.sh` films ours into `out/spidervsdoom/v2` (985 frames, 90 to 120 minutes; log `out/spidervsdoom/v2-film.log`).
+- If that script is gone (computer restarted): `SHOTS=vshots bash scripts/film_when_free.sh out/spidervsdoom/v2 50 12 5 985 "snow day lair roofs space" 180`. It goes on where it stopped.
+- **Then**: sheets of all frames, `blink_check.py`, `still_check.py`, `SHOTS=vshots python scripts/spider_cut_comp.py out/spidervsdoom/v2 out/spidervsdoom-preview-v2.mp4 --sheet ...` with `public/audio/spidervsdoom/mix.wav` ("Aces High" lies there; the other: `out/spidervsdoom/mix-v2-implosion.wav`), a `-phone.mp4`, VideoHub, a new edit (`scripts/edit_cut.py`).
+- **Sent to the owner at 16:35**: old and new side by side, `out/spidervsdoom/compare/old-new-1.jpg` and `-2.jpg`.
+- **New sounds** for the new action (11, recorded parts): webs, the beam in the street, the circle, the trap, the column, the stretched arm, two beams.
+- Open with the owner: which music, script v3 yes or no, their voice.
+
 **December 31, 2026, 15:30**
 
 **RUNNING NOW: the same film again as version 2, with better 3D, better fights, richer suits.** The owner sent @OvercoatPictures ("look at how good bruh the 3d looks"), then: "Yes make thr 3d like it make it so much better", "when there r fights u make them so close to each other and it looks bad make the fights better bro with lasers web shooting ... use actual scenes from trailers to learn the shooting webs tye doom magic ... make the suits like have more details and look better the suits of venom ... moving glowing ... doom eyes glow dojt overdo it", "their character move always motion and always smooth movement and their transitions".
