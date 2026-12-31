@@ -175,8 +175,12 @@ const doomH2 = (F: number): Card => {
     [a + 5, H(D, { ...f, head: 14, headTurn: -16, fingR: rip, handR: 165 }, [0.4, -0.12], [-0.38, -0.56]), "out"],
     [t3 + 2, H(D, { ...f, head: 15, headTurn: -16, fingR: rip, handR: 165 }, [0.4, -0.1], [-0.38, -0.56])],
     [t3 + 7, H(D, { ...f, lean: 2, head: 2, fingR: OPEN }, [0.4, -0.3], [-0.38, -0.56]), "back"],
+    [t3 + 12, H(D, { ...f, lean: 0, head: -5, headTurn: -44, fingR: OPEN }, [0.40, -0.34], [-0.40, -0.52]), "io"], // (somebody is hanging on his field: he looks at us about it)
+    [t3 + 17, H(D, { ...f, lean: -1, head: 5, headTurn: -44, fingR: { c: 0.5, s: 0.5, t: 0.5 } }, [0.42, -0.30], [-0.40, -0.50]), "io"],
+    [t3 + 22, H(D, { ...f, lean: 6, head: 4, headTurn: -4, fingR: OPENW, handR: 160 }, [0.60, -0.04], [-0.42, -0.42]), "snap"],
+    [CUTS.u1[0] + 2, H(D, { ...f, lean: 7, head: 4, headTurn: -4, fingR: OPENW, handR: 160 }, [0.62, 0.0], [-0.44, -0.40])],
   ]);
-  return { w: D, face: -1, pose, tr: [[0, { mood: "neutral", gaze: [0.9, -0.7], brow: 0 }], [t3 + 3, { mood: "angry", expr: "suspicious", gaze: [1.2, 0.1], brow: -0.4 }]], glow: 0.7, live: 0.5, wind: 0.5, k: 4 };
+  return { w: D, face: -1, pose, tr: [[0, { mood: "neutral", gaze: [0.9, -0.7], brow: 0 }], [t3 + 3, { mood: "angry", expr: "suspicious", gaze: [1.2, 0.1], brow: -0.4 }], [t3 + 9, { mood: "neutral", gaze: [0.1, 0.1], brow: 0.5 }], [t3 + 20, { mood: "angry", gaze: [1.3, 0.1], brow: -1 }]], glow: 0.7, live: 0.5, wind: 0.5, k: 4 };
 };
 
 // ================================================================== "sounds unfair": one open hand, and he is on his back in the snow
@@ -199,7 +203,7 @@ const spideyU1 = (F: number): Card => {
   const pose = poseKey(S, F, [
     [CUTS.u1[0] - 2, G(S, stance(S, 0.08, 4, -5, [0.5, 0.04], [-0.3, -0.42], { fingR: OPEN }))],
     [p, G(S, stance(S, 0.1, -4, -8, [0.42, 0.0], [-0.34, -0.2]))],
-    [hf, H(S, { ...f, lean: -22, head: -10, legR: [46, -14], legL: [6, -50], hipY: hip(S, 0.76) }, [0.58, 0.18], [-0.62, 0.22]), "snap"],
+    [hf, H(S, { ...f, lean: -7, head: 0, legR: [40, -14], legL: [4, -44], hipY: hip(S, 0.76) }, [0.58, 0.18], [-0.62, 0.22]), "snap"], // (leaning back 22 his head was outside the picture for two frames)
     [hf + 5, H(S, { ...f, lean: 28, head: 18, legR: [74, 40], legL: [56, 16], hipY: hip(S, 0.8) }, [0.74, 0.0], [0.2, -0.32]), "out"],
     [e, H(S, { ...f, lean: 34, head: 24, legR: [88, 60], legL: [70, 40], hipY: hip(S, 0.8) }, [0.78, 0.1], [0.24, -0.1])],
   ]);

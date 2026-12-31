@@ -468,3 +468,11 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **The red suit** has web shooters (a steel band and a nozzle on each wrist: the web leaves from there, `joint(card, F, "armR", 0.12)`), ribs and two muscles on the thigh in a darker and a lighter tone of the blue.
 - **Doom**: his eyes light the steel round them (`glow` over 0.2), the signs in his gauntlets are grey and fill with green over `glow` 0.6: raise it two frames BEFORE he uses the hand. A sewn gold border, a few old scratches.
 - Light on a card is a `<Flare>` under 0.4 m and a brighter line, never a new shape; checked on a dark ground at three frames six apart, once as big as a head and once as small as in the film.
+
+## Both fists (the owner, December 31, 2026: "he punches with on arm")
+
+- A man who hits three times uses both hands: right, left, right, and the trunk comes round behind each (`turn` 26 for the right, 62 for the left with `armLFront: true`: `hitL` in `VersusTakes.tsx`). Three blows, three heights: jaw, ribs, chin from below out of a crouch.
+- The one who is hit answers each one differently: his head goes, he folds over the fist, he leaves the ground. He is pushed back a step each time, or the two heads touch.
+- A left that is aimed high crosses his own chin: aim it at the ribs.
+- Something heavy is held with both hands (`two()`: the left hand is put on the web where the right one is), and he looks round at us once.
+- Whoever stands near the lens while the other one works does something too: Doom turns his head and looks at us about it, then he blasts him.

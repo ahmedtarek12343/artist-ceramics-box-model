@@ -230,6 +230,16 @@ speaking, the city going out on "and the city went with it", not before.
 The timeline has every word's time (`lines[].words[] {w, t}` in seconds), so captions can follow the voice word by
 word. Show one to three words, low-centre (`y` about 0.72), and never over a face. Hide them during a black frame.
 
+### Words that act (the owner, December 31, 2026: "make unique text animations ... I don't want it to be a replica")
+
+`scripts/live_words.py`, used by `spider_cut_comp.py` for every film that has an entry in its `FILMS`. No box, no yellow highlight that jumps along: the word that is said wears a suit, comes in the way its owner would, and does what it means.
+- **Names wear their suit** the whole time: Spider-Man red with web lines, the black suit dripping, cosmic with a sky moving inside, Doom riveted steel with a green edge, the Surfer chrome, Galactus violet and gold, the Hulk green and cracked. Every other word is white once it is said, in the part's colour while it is.
+- **How words come in belongs to the part of the film**: `swing` on a thread (Spider-Man), `rise` out of a puddle (the black suit), `gather` out of stars (cosmic), `stamp` (Doom).
+- **A dozen words in a film act**: BEAT UP is hit, UNFAIR tips over like scales, THROUGH runs into something, FORCE FIELD stands in one, OUT falls over, NOISE shakes in waves, DOOM! fills the picture, ORBIT loses its weight, SILVER SURFER carves in, GALACTUS is too big, BLEW UP does, WINS? is half his and half his. Not every word: the others are quiet so that these are seen.
+- **It must still be read first**: whole within two frames, words that belong together stand together (`chunks`), nothing over a face (flying letters go down and out), the lower edge above 82% of the height.
+- **A word that hits something has a sound of its own**, quiet, from recorded parts (`t_...` in `script/spidervsdoom-sfx.json`); where the picture has a sound on that frame already, none.
+- A new film: an entry in `FILMS` (names, parts, chunks, acts), then a sheet of moments before the frames are filmed: the picture may be any test frame.
+
 ## Land, hold, whip (the owner's second reference, gNAviiNK0y4, and their camera kit; December 20, 2026)
 
 On Pompeii preview v1: "the camera moves are not that good with the transitions. Like, study the camera moves from the

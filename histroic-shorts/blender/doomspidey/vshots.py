@@ -206,7 +206,7 @@ SHOTS = [
     dict(n="u2", set="snow", a=CUT["u2"], b=CUT["u3"], cards=[snow("spidey", skids)], shutter=FIGHT, look=(-1.95, 0.35, 0.62), look1=(-2.45, 0.35, 0.66), fh=(2.5, 1.95), lens=20, az=(14, 6), el=(1, -2), roll=(-8, -2), shake=[(b.slide + 2, 0.009)],
          burst=[(b.slide, (-1.9, 0.3, 0.05), "flake"), (b.slide + 5, (-2.3, 0.3, 0.05), "flake")],
          fx=[bits(b.slide + 2 * i, (-1.9 - 0.16 * i, 0.42, 0.08), "powder", 0.2, (-0.06, 0.0, 0.015)) for i in range(4)]),
-    dict(n="u3", set="snow", a=CUT["u3"], b=CUT["r1"], cards=[snow("spidey", ROW[0] + (0.0,)), snow("black", ROW[1] + (0.0,)), snow("cosmic", ROW[2] + (-SKY,))], path=three, look=(0, 9, 1.3), fh=(1.9, 1.75), lens=24, az=(-7, 7), el=(-4, -4), roll=(3, -3), ease="lin", shutter=0.5, fstop=4.0,
+    dict(n="u3", set="snow", a=CUT["u3"], b=CUT["r1"], cards=[snow("spidey", ROW[0] + (0.0,)), snow("black", ROW[1] + (0.0,)), snow("cosmic", ROW[2] + (-SKY,))], path=three, look=(0, 9, 1.3), fh=(1.9, 1.75), lens=24, az=(9, -6), el=(-4, -4), roll=(3, -3), ease="lin", shutter=0.5, fstop=4.0,
          fx=[back("u3a", CUT["u3"], CUT["r1"], (ROW[0][0], 9.0, 1.3), 0.50, 1.4, col=WARM, hot=False), back("u3b", CUT["u3"], CUT["r1"], (ROW[1][0], 9.0, 1.2), 0.50, 1.4, col=VIOLET, hot=False), back("u3c", CUT["u3"], CUT["r1"], (ROW[2][0], 9.0, 1.5), 0.55, 1.4, col=STAR, hot=False)]),
     # ---- the regular one: he beat up a herald of Galactus
     dict(n="r1", set="day", a=CUT["r1"], b=CUT["r2"], cards=[day("feat", (0.0, 0.1, 0.0))], shutter=FIGHT, look=(0.0, 0.1, 1.14), look1=(0.06, 0.1, 1.08), fh=(3.5, 3.0), lens=18, az=(-13, -5), el=(-7, -4), roll=(7, 1),

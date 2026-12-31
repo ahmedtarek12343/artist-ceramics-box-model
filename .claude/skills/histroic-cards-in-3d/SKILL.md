@@ -406,3 +406,18 @@ All of it is in `blender/doomspidey/vshots.py` ("the fights stand in DEPTH") and
 - **Whoever stands with his arms out for more than half a second needs something that happens** (Doom's circle opening behind him on "Finally.").
 - **Words under a big face**: `text_y=0.777` in the shot puts the captions lower.
 - **A pass that is already running has the old shot list in it**: take frames out only after the set they belong to has started again, or they are filmed with the old one once more. For repairs name only the sets that need it (every empty set costs a minute or two).
+
+## One lamp, cool shadows, full places (the owner, December 31, 2026)
+
+"He punches with one arm ... the environment is bad ... what makes the difference is the lights and the shadows and stuff and the details", "full places ... little jokes". Done in `blender/doomspidey/vdress.py` (props and light), `vset.py` (`LOOK`), `vpics.py` (our signs as pictures), seen beside the old one in `out/spidervsdoom/look-v3.jpg`.
+
+- **One light makes the shadows, everything else is weak.** Our days were flat because the lamps for the faces and the fill were stronger than the sun: 594 W against a sun of 6. Day now: sun 42 from the side and low (`(-0.53, 0.68, 0.47)`, amber), sky light 0.13, fill 7, back 25. Night: one spot from the street lamp's side (5200 W, amber) and a blue fill of 40.
+  Look for it on the ground: under every man lies a shadow you can point at. No shadow means some lamp is washing it out: turn them off one after the other in a copy of `cut.py`.
+- **Steam and haze eat the sun.** A volume in the street took the whole sun away: steam only at night. In the lab the air at 0.009 was a white curtain in front of whoever stood in the tube.
+- **What stands in the sun's way**: a street that is turned (below) can put a house there. A ray from 25 spots round the people towards the sun tells it: 21 or more must be free.
+- **The same street is not behind every shot**: `PLACE = {(degrees, metres): "shots"}` in `vshots.py` turns and slides the whole place under the people (every piece hangs on the empty `place`). After it: `--clash` for those shots, and look at the bottom corners for a car the camera stands over.
+- **A place is full when you can read it**: three depths of things a person would own (washing on a line with a small Spider-Man suit in it, a hot dog cart "DOOM PAYS DOUBLE", LOST: SURFBOARD, VOTE DOOM OR ELSE, a snowman of Doom; in the lab his flags, best worker of the month four times himself, DAYS SINCE THE LAST EXPLOSION 0, THE PLAN). One joke a shot, at the edge, never lit brighter than the people.
+  A sign that matters is whole in the picture: DO NOT PULL was cut off by the bottom edge until it moved up under its lamps.
+- **Little lamps have a colour**: at strength 6 every one was a flat white dot; amber at 2.6 in a brass ring.
+- **Puddles near the feet are black holes**; far ones that mirror a lamp are fine.
+- **A shot that flies through snow** takes more blur copies (`steps=14`), or a flake is a row of dots.
