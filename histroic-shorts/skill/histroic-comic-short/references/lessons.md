@@ -1130,7 +1130,10 @@ Up since December 29, 20:34 Egypt time (`l5FCjwkK0C4`). After 31 minutes: 46 eng
 - **It says little about the end.** Six arms had 290 views and 31.8% after its whole first day and stands at 26.7K. "Stayed" and views do not go together on this channel (84% with 112K and with 26.5K, 80.6% with 9.8K, 31.8% with 26.7K). Of the 19 comic Shorts before this one 17 are at 9.8K or more, two at 2.7K.
 - **Never delete it and post it again, not with a new opening either.** Todd Sherman, YouTube's product lead for Shorts, advises against deleting and uploading again: their systems can take it for spam (August 2023, https://www.socialmediatoday.com/news/youtube-advice-for-shorts-creators-hashtags-algorithm/691835/). He also calls the first few hundred or thousand views exploratory, the feed looking for who it is for
   (https://www.searchenginejournal.com/youtube-explains-how-shorts-algorithm-works/494953/). What was learned goes into the next opening.
-- To look at on December 31 in the evening: the same page again, and "Reach" (how often it was shown).
+- **After two days (counted December 31, 17:35 Egypt time, public pages):** Superior Iron Man 31,377 views, 230 likes, 8 comments after 45 hours; Thor vs the Sentry 23,851 views, 194 likes, 23 comments after 65 hours. So the Short with the worst first half hour (31.5% stayed) is the fifth most watched of our 31, behind the paper bag (112K),
+  the Latverian witches (99K), Sentry vs Superman (51K) and "Who Might Not Survive" (34K), and ahead of the variants film (27K) that kept 84.2%. **"Stayed" after half an hour, from about 150 people, foretold nothing: never judge a Short, or change plans, before two days.** Its title names Iron Man and Doomsday; a lead, not proof.
+- **Weak on both: likes** (0.7 and 0.8 per 100 views; Sentry vs Superman 1.2) and on Iron Man comments (8 on 31K; Thor 23 on 24K, Sentry vs Superman 99 on 52K). The two fights are argued about, the story is not.
+- Still wanted from the owner: the same Studio page again, and "Reach" (how often it was shown).
 
 ## "Idk if it's our idea or presentation": the idea, and first of all whose name is in the title (the owner, December 29, 2026, night)
 

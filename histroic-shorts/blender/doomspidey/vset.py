@@ -227,12 +227,13 @@ def field(name, at, hits, a, z, col=DOOM, level=1.0, gone=None):
 def behind(s, e):
     """A light that stands `back` metres behind a place as the camera sees it: a fist or a face stands dark in front of it, and none of its glow is laid over them. (hot=False: only the glow a man is full of.)"""
     at_, cam = dset.aim_(s, e["at"]), dset.shots().cam_at
-    away = lambda p, q: p + (p - q).normalized() * e["back"]
-    pos, col = lambda f: away(Vector(at_(f)), Vector(cam(s, f)[0])), e.get("col", DOOM)
+    size = e["r"] if callable(e["r"]) else lambda f: e["r"]
+    far = lambda f: e["back"] if e.get("hot", True) else max(e["back"], 2.6 * 1.03 * size(f) + 0.05)  # (the whole shell stays behind him: where its front came through his chest it lay over him on every other frame, a flicker)
+    away = lambda p, q, d: p + (p - q).normalized() * d
+    pos, col = lambda f: away(Vector(at_(f)), Vector(cam(s, f)[0]), far(f)), e.get("col", DOOM)
     if e.get("hot", True):
         return spark_ball(e["name"], pos, e["a"], e["z"], e["r"], col, e["watts"])
     o = dset._unit(f"b-{e['name']}-w", dset.aura("b-w-" + e["name"], col[1], 0.42, 5.0)[0], seg=48, kind="ball")  # (one shell that fades all the way out: with a second one inside it, its edge shows)
-    size = e["r"] if callable(e["r"]) else lambda f: e["r"]
     for f in range(e["a"] - 1, e["z"] + 2):
         o.location, o.scale = pos(f), (2.6 * size(f) * (1 + 0.03 * math.sin(f * 1.7)) if e["a"] <= f <= e["z"] else 0.0,) * 3
         o.keyframe_insert("location", frame=f)

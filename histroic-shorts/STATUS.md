@@ -2,9 +2,12 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**December 31, 2026, 17:40: FILMING since 16:45.** Snow is done (584 frames), then day, lair, roofs, space; done about 18:20, then the script goes round once more for the frames taken out: 110-127 and 936-959 (the glow behind a man came through his chest and flickered: `behind()` in `vset.py`, mended for all) and 671-692 (Doom stood there and nothing happened: now his circles open behind him,
+sound `circle_big`). The frames taken out are in `out/spidervsdoom/v2/old`. Blink check of the snow shots: nothing else. When the last frame is written: one line to the session "Cartoon skill setup", which holds its render for us.
+
 **December 31, 2026, 16:40**
 
-**WAITING FOR THE GRAPHICS CARD, starts by itself: version 2 of "Which Spider-Man Could Beat Doctor Doom?" is ready to be filmed.** Every card is drawn and rounded, every shot was filmed as a test and mended, nothing goes through anything (clash check on all shots). The owner's Stiix session ("Cartoon skill setup", `rick-match/stories/11-two-pebbles`) renders until about 18:10; then `film_when_free.sh` films ours into `out/spidervsdoom/v2` (985 frames, 90 to 120 minutes; log `out/spidervsdoom/v2-film.log`).
+**(It has started, see above.) Version 2 of "Which Spider-Man Could Beat Doctor Doom?" is ready to be filmed.** Every card is drawn and rounded, every shot was filmed as a test and mended, nothing goes through anything (clash check on all shots). The owner's Stiix session ("Cartoon skill setup", `rick-match/stories/11-two-pebbles`) renders until about 18:10; then `film_when_free.sh` films ours into `out/spidervsdoom/v2` (985 frames, 90 to 120 minutes; log `out/spidervsdoom/v2-film.log`).
 - If that script is gone (computer restarted): `SHOTS=vshots bash scripts/film_when_free.sh out/spidervsdoom/v2 50 12 5 985 "snow day lair roofs space" 180`. It goes on where it stopped.
 - **Then**: sheets of all frames, `blink_check.py`, `still_check.py`, `SHOTS=vshots python scripts/spider_cut_comp.py out/spidervsdoom/v2 out/spidervsdoom-preview-v2.mp4 --sheet ...` with `public/audio/spidervsdoom/mix.wav` ("Aces High" lies there; the other: `out/spidervsdoom/mix-v2-implosion.wav`), a `-phone.mp4`, VideoHub, a new edit (`scripts/edit_cut.py`).
 - **Sent to the owner at 16:35**: old and new side by side, `out/spidervsdoom/compare/old-new-1.jpg` and `-2.jpg`.
@@ -74,7 +77,7 @@ one scene; the gasps were clipped bits. Waiting for the owner: which voice from 
 2. **Superior Iron Man**: FINISHED and sent to the owner on December 29 in the evening: `out/superiorironman-full-v1.mp4` (the master; `...-upload.mp4` 57 MB for uploading from the PC; they got `...-phone.mp4`, 30 MB; 997 frames, rendered 17:26 to 19:23, the cut of preview v2 frame for frame, music 1 "District Four", six whole people-sounds instead of 24 clipped ones). Nobody has heard or watched it. When it is up: write the name and the link here and in
    `script/superiorironman-publish.md` (title, description and both thumbnails are there), look at the numbers after two days, not before.
    - **UPLOADED by the owner on December 29 at 20:34** (`l5FCjwkK0C4`, "Superior Iron Man Better Not Be Doomsday's Tony Stark"). After 31 minutes 31.5% stayed, about 150 people ("Damn"); 144 views at 21:11, 586 at 21:53. Our reading: no Iron Man in the first 1.3 seconds. It stays up: never delete it or post it again. The last section of `lessons.md` has the numbers and why.
-   - **December 31, evening:** count it together with Thor (15,973 views at 21:11 on December 29, 21 hours old) and ask for the same Studio page once more, plus "Reach".
+   - **Counted December 31, 17:35:** 31,377 views, 230 likes, 8 comments after 45 hours; Thor 23,851, 194 likes, 23 comments after 65 hours (the last section on it in `lessons.md`). Still to ask for: the same Studio page once more, plus "Reach".
    - The helmet on the phone in the first picture was offered twice and never answered: it stayed as it was.
    - Full-size cards are drawn with `--tight` (only the piece the person is in): the old way 40 of the 61 would have been soft. `out/superiorironman/cut540` are the preview's cards and are needed for it; for another preview, move `cut` aside and put `cut540` back.
    - Previews: `out/superiorironman-preview-v2.mp4` (frames `out/superiorironman/v2/fr`), `out/superiorironman-preview-v1.mp4` (`v1/fr`). In v2 Daredevil's part is four pictures instead of seven (`d1` to `d4`); grandpa's belly gag is out.

@@ -53,7 +53,7 @@ def audio(C, FPS):
         *[(f"honk_{i}", R["on"] + 10 * i - 1, (.36, .36, .26, .24, .22, .22, .24, .24, .26, .28)[i], .4) for i in range(10) if R["on"] + 10 * i + 5 <= R["dark"]],
         ("suit_squirms", cut_["l2"] + 3, .4, -.2), ("shout_wave", b["yell"], .9, 0), ("lamps_burst", R["dark"] - 2, .6, .4), ("suit_off", b["off"] - 2, .5, -.1),
         # cosmic
-        ("cosmic_on", b["stars"] - 5, .5, 0), ("hulk_roars", cut_["hk1"] + 2, .55, .2), ("uppercut", b["upper"], .95, .1), ("twinkle", cut_["hk3"] - 3, .3, .2), ("light_on_doom", b["flare"] - 5, .35, 0),
+        ("cosmic_on", b["stars"] - 5, .5, 0), ("hulk_roars", cut_["hk1"] + 2, .55, .2), ("uppercut", b["upper"], .95, .1), ("twinkle", cut_["hk3"] - 3, .3, .2), ("light_on_doom", b["flare"] - 5, .35, 0), ("circle_big", cut_["fn2"], .45, 0),
         # what he stole before
         ("pound_1", cut_["s1"] + 2, .4, .2), ("pound_2", cut_["s1"] + 7, .42, .2), ("machine_on", C["stole"] + 5, .5, 0), ("drain_surfer", b["drain"] - 19, .5, .1), ("cape_board", b["board"] - 4, .35, 0),
         ("drain_big", b["eaten"] - 16, .6, 0),

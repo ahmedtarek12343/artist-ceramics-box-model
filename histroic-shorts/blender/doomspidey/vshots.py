@@ -252,7 +252,9 @@ SHOTS = [
          fx=[lamp("fn1", (0.1, 0.4, 2.9), "#9FC4FF", [(CUT["fn1"] - 1, 0.0), (b.flare, 160.0), (CUT["fn2"] + 1, 320.0)])]),
     dict(n="fn2", set="snow", a=CUT["fn2"], b=CUT["s1"], lamps="doom", cards=[snow("doom", (1.30, 1.60, 0.06))],  # (6 cm up: the hem of his cape swung 2 cm into the snow for three frames, under the picture)
          look=(1.30, 1.6, 1.34), look1=(1.30, 1.6, 1.42), fh=(2.75, 2.3), lens=20, az=(9, 2), el=(-9, -6), roll=(-6, -1),
-         fx=[lamp("fn2", (0.1, 0.4, 2.9), "#9FC4FF", [(CUT["fn2"] - 1, 320.0), (CUT["s1"] + 1, 380.0)])]),
+         fx=[lamp("fn2", (0.1, 0.4, 2.9), "#9FC4FF", [(CUT["fn2"] - 1, 320.0), (CUT["s1"] + 1, 380.0)]),
+             rune("fn2", CUT["fn2"] + 1, CUT["s1"] + 3, (1.30, 2.20, 1.62), (-0.05, -1.0, -0.08), r=grow((CUT["fn2"], 0.86), (CUT["s1"], 1.04, "out")), fire=CUT["fn2"] + 5, watts=70, turn=4.0, level=0.8),  # ("Finally.": he stood there with his arms out for 22 frames and nothing happened; now his magic opens behind him)
+             rune("fn2g", CUT["fn2"] + 4, CUT["s1"] + 3, (1.30, 1.55, 0.05), (0.0, 0.0, 1.0), r=0.70, watts=40, turn=7.0, level=0.7)]),
     # ---- he has done it before: the Silver Surfer, Galactus
     dict(n="s1", set="lair", a=CUT["s1"], b=CUT["s2"], cards=[lair("surfer", CLOSED)], look=(1.72, 2.75, 1.36), look1=(1.72, 2.75, 1.46), fh=(2.3, 1.7), lens=24, az=(-13, -4), el=(-3, -1), roll=(6, 0),
          fx=[lamp("s1", (TOP[0], TOP[1] - 0.5, TOP[2] + 0.3), "#DCE8FF", [(CUT["s1"] - 1, 0.0), (c["stole"] + 3, 0.0), (c["stole"] + 8, 70.0), (CUT["s2"] + 1, 130.0)], 0.5), bits(c["stole"] + 10, (1.72, 2.6, 1.7), "star", 0.3, (0.0, 0.0, 0.035)), bits(c["power"], (1.72, 2.6, 1.5), "star", 0.3, (0.0, 0.0, 0.035))]),
