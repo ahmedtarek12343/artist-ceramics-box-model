@@ -1083,6 +1083,8 @@ among the 50 the big ones do not sound livelier than the small ones. So the voic
 
 What to do, the owner chooses by ear:
 - **The next one with Brady J again**, made the way the paper bag was. Quickest, and known to move.
+  **Done on December 31, 2026 (Spider-Man vs Doctor Doom): 16.4 semitones in one take**, the liveliest of all ours and over the big channels' 12. Eleven v4, Stability 20, Similarity 90, the script with its directions in brackets (`script/spidervsdoom-elevenlabs.txt`). It talks slower than the copy: 112 words are 37.6 s with the pauses cut
+  (3.0 words a second, the copy 3.4 to 3.5), so 34 seconds of film are about 100 words, and `plan_vo.py` wants 16.3 letters a second for this voice, not 18.7.
 - **Or the owner reads it, on a phone, like telling a friend** (shouts the first line, laughs where it is funny), and ElevenLabs' **Voice Changer** puts any voice on it, theirs or Brady J: it keeps the timing, the ups and downs, the breaths and the laughs of the reading, and has a slider for the accent (https://elevenlabs.io/docs/eleven-creative/playground/voice-changer).
 - **Or the copy made again from a lively reading.** Which clip the one we have was made from isn't written down anywhere; their page says a monotone sample gives monotone speech. A minute or two of the owner telling a story, loud and laughing, one style all the way through.
 - The copy we have, with text only, as a last way, and then Stability about 30 instead of 50 (their page: lower is livelier and less even; make a few and pick; https://elevenlabs.io/docs/eleven-creative/playground/text-to-speech), three takes, all sent.
