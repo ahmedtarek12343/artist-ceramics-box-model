@@ -7,6 +7,7 @@ import importlib, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 import hal_comp as K
+import live_words
 
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "spider"))
 sys.path.insert(0, os.path.join(K.ROOT, "blender", "mountain"))
@@ -122,7 +123,29 @@ def headline(img, t):
     return img
 
 
+LIVE = live_words.FILMS.get(FILM)  # (a film whose words act: scripts/live_words.py)
+if LIVE:
+    K.CH = live_words.regroup(K.CH, LIVE)
+
+
+def lively(img, t):
+    a, f = np.asarray(img, np.float32) / 255, t * 30
+    for p, z, text, y, size in getattr(SL, "WORDS", ()):
+        if p <= f < z:
+            live_words.title(a, LIVE["titles"].get(text, text), int(K.H * y), size if not p else int(size * 1.3), t, (f - p) / 30 if p else -1)
+    ch = next((c for c in K.CH if c[0]["t"] <= t < c[-1]["end"]), None)
+    for c in K.CH:  # (letters that are still flying when the next words are there)
+        if c is not ch and 0 <= t - c[-1]["end"] < LIVE.get("linger", {}).get(c[0]["key"], 0):
+            live_words.line(a, c, int(K.H * 0.745), t, 116, LIVE)
+    if ch:
+        y = next((s["text_y"] for s in SL.SHOTS if "text_y" in s and s["a"] <= int(f + 0.5) < s["b"]), 0.745)
+        live_words.line(a, ch, int(K.H * y), t, 116, LIVE)
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8))
+
+
 def caption(img, t):
+    if LIVE:
+        return lively(img, t)
     headline(img, t)
     ch = next((c for c in K.CH if c[0]["t"] <= t < c[-1]["end"]), None)
     if not ch:

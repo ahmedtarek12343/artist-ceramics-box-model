@@ -46,7 +46,7 @@ def audio(C, FPS):
         ("staff_swings", b["staff"] - 6, .45, .2), ("punch_a", b["beatup"] - 2, .6, .1), ("staff_drops", b["beatup"] + 4, .32, .2), ("punch_b", b["beatup"] + 8, .6, .1), ("punch_c", b["beatup"] + 15, .75, .1),
         ("fire_out", b["gone"] - 3, .4, .2), ("firelord_falls", b["gone"] + 7, .5, .3), ("giant_leans", b["looks"] - 12, .5, 0),
         # the force field
-        *[(f"ham_{i + 1}", b["hammer"] + 6 * i - 1, .42 + .04 * i, .1) for i in range(5)], ("flick", b["flick"], .6, 0),
+        *[(f"ham_{i + 1}", b["hammer"] + 6 * i - 1, .44 + .05 * i, (.22, -.04)[i % 2]) for i in range(5)], ("flick", b["flick"], .6, 0),
         # the black suit
         ("ooze", b["ooze"] - 5, .45, -.2), ("field_breaks", b["smash"], .85, .1), ("trap_shuts", b["catch"] - 5, .55, -.1), ("blast_close", b["blast"] - 1, .8, 0), ("column_up", b["blast"], .5, -.1), ("flat_snow", b["flat"], .6, -.3),
         ("iron_step_a", cut_["k2"] + 6, .4, -.2), ("iron_step_b", cut_["k2"] + 17, .42, 0), ("suit_rises", b["rise"] - 3, .45, -.2), ("suit_stretch", b["swing"] - 5, .45, -.1), ("mask_punch", b["swing"], .85, .1), ("car_crash", b["crash"] - 1, .85, .3),
@@ -62,6 +62,9 @@ def audio(C, FPS):
         ("machine_blows", b["bang"], 1.0, .1), ("doom_lands", b["bang"] + 14, .5, -.2), ("pipe_clank", b["clank"], .6, -.1),
         # and it starts again
         ("two_beams", cut_["z1"] + 7, .6, 0), ("fists_meet", b["meet"], .8, 0),
+        # the words that act (scripts/live_words.py): only where a word hits something, and quiet. The other acting words fall on a sound that is there already (BEAT UP, PUNCH, LOUD NOISE), and in space there is none
+        ("t_plate", C["doomw"] + 1, .4, 0), ("t_tip", C["unfairw"] + 3, .34, .1), ("t_count_1", cut_["r1"] + 1, .3, 0), ("t_count_2", cut_["b1"] + 1, .3, 0), ("t_count_3", cut_["c1"] + 1, .3, 0), ("t_drip", C["blackw"] - 3, .32, 0),
+        ("t_out", C["outw"] + 7, .34, .1), ("t_doom", C["shout"] + 1, .7, 0), ("t_skate", C["silver"] - 2, .32, -.2), ("t_giant", C["galactus2"] + 2, .5, 0), ("t_letters", C["blewup"] + 19, .4, 0), ("t_wins", C["wins"] + 2, .5, 0),
     ]
     end = s(C["out"])
     # A track is (file, seconds a bar, where bar 0 starts in the file, dB, [(film second, the bar of the track that starts there), ...]); a part runs until the next one starts.

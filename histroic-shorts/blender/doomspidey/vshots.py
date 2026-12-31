@@ -98,7 +98,7 @@ rune = lambda name, a, z, at, n, **k: dict(kind="rune", name=name, a=a, z=z, at=
 STUCK = [on_field(DFAR, R_N, 24, -2), on_field(DFAR, R_N, 36, -20)]   # (never in front of his face)
 R_H = 0.64                      # (a little smaller there: the far one must stand clear of it)
 THROWN = [on_field(DNEAR, R_H, -22, 24), on_field(DNEAR, R_H, -14, -8), on_field(DNEAR, R_H, -24, 46)]
-HAM = [on_field(DOOM2, R_W, 62, 12), on_field(DOOM2, R_W, 58, 24), on_field(DOOM2, R_W, 64, 9), on_field(DOOM2, R_W, 58, 26), on_field(DOOM2, R_W, 62, 14)]
+HAM = [on_field(DOOM2, R_W, 62, 12), on_field(DOOM2, R_W, 60, -2), on_field(DOOM2, R_W, 64, 9), on_field(DOOM2, R_W, 60, 0), on_field(DOOM2, R_W, 62, 14)]
 SMASH = on_field(DB, R_N, 50, 30)
 NIGHT = dict(k=1.5, width=0.011)  # (the black suit against a night sky: a wider edge of light, or he is a hole in it)
 CLASH = (0.24, 1.30, 3.55 + UP1)
@@ -198,7 +198,7 @@ SHOTS = [
              dict(kind="web", name="h1", a=-8, z=CUT["h2"], frm=("spidey", "h1w"), to=(-0.75, 0.3, 6.2))]),
     dict(n="h2", set="snow", a=CUT["h2"], b=CUT["u1"], lamps="doom", cards=[snow("spidey", hops), snow("doom", DNEAR)], shutter=FIGHT, look=(0.02, 0.5, 1.38), look1=(0.06, 0.4, 1.46), fh=(3.4, 3.05), lens=18, az=(4, -4), el=(-5, -3), roll=(-8, -3), fstop=5.6,
          shake=[(b.jab + 7 * i + 1, 0.005) for i in range(3)], burst=[(b.jab + 7 * i, THROWN[i], "gspark") for i in range(3)] + [(CUT["h2"] + 2, (-1.05, 2.05, 0.05), "flake"), (b.jab + 9, (-0.62, 2.05, 0.05), "flake"), (b.jab + 13, (-0.95, 2.05, 0.05), "flake")],
-         fx=[shield("h2", CUT["h2"], CUT["u1"], DNEAR, [(b.jab + 7 * i, THROWN[i]) for i in range(3)])] + [web(f"h2{i}", b.jab + 7 * i - 2, (b.jab + 7 * i + 5) if i < 2 else CUT["u1"] + 2, ("spidey", "h2r"), THROWN[i], off_field(DNEAR, THROWN[i]), let=(b.jab + 7 * i + 1) if i < 2 else 999, until=CUT["u1"] + 2, splat=0.36) for i in range(3)]),
+         fx=[shield("h2", CUT["h2"], CUT["u1"], DNEAR, [(b.jab + 7 * i, THROWN[i]) for i in range(3)])] + [web(f"h2{i}", b.jab + 7 * i - 2, (b.jab + 7 * i + 5) if i < 2 else CUT["u1"] + 2, ("spidey", "h2l" if i == 1 else "h2r"), THROWN[i], off_field(DNEAR, THROWN[i]), let=(b.jab + 7 * i + 1) if i < 2 else 999, until=CUT["u1"] + 2, splat=0.36) for i in range(3)]),
     # ---- "sounds unfair": one open hand, and he is on his back in the snow; but which Spider-Man?
     dict(n="u1", set="snow", a=CUT["u1"], b=CUT["u2"], lamps="doom", cards=[snow("doom", (0.80, 2.30, 0.0)), snow("spidey", near_blown)], shutter=FIGHT, look=(0.12, 0.9, 1.34), look1=(0.22, 1.0, 1.42), fh=(3.4, 2.9), lens=18, az=(11, 3), el=(-7, -4), roll=(-9, -2), ease="io",
          shake=[(b.palm + 5, 0.009)], burst=[(b.palm + 4, (-0.16, 0.05, 1.2), "gspark"), (b.palm + 6, (-0.45, 0.1, 0.05), "flake")],
@@ -209,10 +209,10 @@ SHOTS = [
     dict(n="u3", set="snow", a=CUT["u3"], b=CUT["r1"], cards=[snow("spidey", ROW[0] + (0.0,)), snow("black", ROW[1] + (0.0,)), snow("cosmic", ROW[2] + (-SKY,))], path=three, look=(0, 9, 1.3), fh=(1.9, 1.75), lens=24, az=(-7, 7), el=(-4, -4), roll=(3, -3), ease="lin", shutter=0.5, fstop=4.0,
          fx=[back("u3a", CUT["u3"], CUT["r1"], (ROW[0][0], 9.0, 1.3), 0.50, 1.4, col=WARM, hot=False), back("u3b", CUT["u3"], CUT["r1"], (ROW[1][0], 9.0, 1.2), 0.50, 1.4, col=VIOLET, hot=False), back("u3c", CUT["u3"], CUT["r1"], (ROW[2][0], 9.0, 1.5), 0.55, 1.4, col=STAR, hot=False)]),
     # ---- the regular one: he beat up a herald of Galactus
-    dict(n="r1", set="day", a=CUT["r1"], b=CUT["r2"], cards=[day("feat", (0.0, 0.1, 0.0))], shutter=FIGHT, look=(0.0, 0.1, 1.28), look1=(0.06, 0.1, 1.22), fh=(3.5, 3.0), lens=18, az=(-13, -5), el=(-7, -4), roll=(7, 1),
+    dict(n="r1", set="day", a=CUT["r1"], b=CUT["r2"], cards=[day("feat", (0.0, 0.1, 0.0))], shutter=FIGHT, look=(0.0, 0.1, 1.14), look1=(0.06, 0.1, 1.08), fh=(3.5, 3.0), lens=18, az=(-13, -5), el=(-7, -4), roll=(7, 1),
          fx=[back("r1f", CUT["r1"], CUT["r2"], ("feat", "r1s"), 0.34, 0.6, col=FIRE, hot=False)]),
-    dict(n="r2", set="day", a=CUT["r2"], b=CUT["r3"], cards=[day("feat", (0.0, 0.1, 0.0))], shutter=FIGHT, look=(0.16, 0.1, 1.36), look1=(0.42, 0.1, 1.12), fh=(2.9, 2.5), lens=20, az=(11, 3), el=(-5, -2), roll=(-8, -1),
-         shake=[(b.beatup + 2, 0.005), (b.beatup + 10, 0.006), (b.beatup + 18, 0.009)], burst=[(b.beatup, (0.36, 0.0, 1.46), "spark"), (b.beatup + 8, (0.52, 0.0, 1.46), "spark"), (b.beatup + 16, (0.63, 0.0, 1.48), "spark"), (b.gone, (0.75, 0.0, 1.3), "ash", 0.4), (b.gone + 7, (1.2, 0.0, 0.1), "flake")]),
+    dict(n="r2", set="day", a=CUT["r2"], b=CUT["r3"], cards=[day("feat", (0.0, 0.1, 0.0))], shutter=FIGHT, look=(0.18, 0.1, 1.16), look1=(0.42, 0.1, 0.98), fh=(3.0, 2.6), lens=20, az=(11, 3), el=(-5, -2), roll=(-8, -1),
+         shake=[(b.beatup + 2, 0.005), (b.beatup + 10, 0.006), (b.beatup + 18, 0.009)], burst=[(b.beatup, (0.36, 0.0, 1.46), "spark"), (b.beatup + 8, (0.47, 0.0, 1.10), "spark"), (b.beatup + 16, (0.62, 0.0, 1.34), "spark"), (b.gone, (0.75, 0.0, 1.3), "ash", 0.4), (b.gone + 7, (1.2, 0.0, 0.1), "flake")]),
     dict(n="r3", set="day", a=CUT["r3"], b=CUT["f1"], cards=[day("spidey", (-0.25, 0.55, 0.0)), day("fire", (0.85, 1.50, 0.0)), day("galactus", BIG + (-106.0,), big=80)], cam=looks_up, look=(0.2, 6.0, 4.0), fh=(4.0, 4.0), lens=17, fstop=11.0, shutter=0.45, burst=[(CUT["r3"] - 2, (0.85, 1.5, 0.25), "steam"), (b.looks, (0.85, 1.5, 0.25), "steam")]),
     # ---- but not through that field
     dict(n="f1", set="snow", a=CUT["f1"], b=CUT["f2"], lamps="doom", cards=[snow("spidey", SP2), snow("doom", DOOM2)], shutter=FIGHT, look=(-0.02, 0.5, 1.34), look1=(0.0, 0.5, 1.34), fh=(3.45, 3.0), lens=20, az=(-13, -4), el=(-5, -3), roll=(7, 2),
@@ -237,7 +237,7 @@ SHOTS = [
     dict(n="l1", set="snow", a=CUT["l1"], b=CUT["l2"], lamps="doom", cards=[snow("doom", intocar)], shutter=FIGHT, look=(2.02, 3.5, 0.78), look1=(2.10, 3.5, 0.84), fh=(2.7, 2.1), lens=20, az=(-12, -4), el=(-2, -1), roll=(7, 1),
          shake=[(b.crash + 2, 0.009)], burst=[(b.crash, (2.1, 3.7, 0.5), "flake"), (b.crash, (2.1, 4.4, 1.0), "flake")], fx=[bits(b.crash, (2.1, 3.95, 1.0), "powder", 0.35, (0.0, 0.03, 0.03)), bits(b.crash + 2, (2.1, 3.95, 1.05), "powder", 0.45, (0.0, 0.03, 0.02)), alarm(ON, CUT["l2"])]),
     dict(n="l2", set="snow", a=CUT["l2"], b=CUT["y1"], cards=[snow("black", (0.20, 0.80, 0.0))], look=(0.20, 0.8, 1.22), look1=(0.14, 0.8, 1.26), fh=(2.5, 2.15), lens=22, az=(10, 3), el=(-5, -3), roll=(-7, -1), fx=[alarm(CUT["l2"], CUT["y1"])]),
-    dict(n="y1", set="snow", text_y=0.777, a=CUT["y1"], b=CUT["y2"], lamps="doom", cards=[snow("doom", GRILLE)], look=(2.10, 3.42, 0.96), look1=(2.10, 3.42, 0.99), fh=(1.05, 0.84), lens=30, az=(8, -2), el=(-2, 0), roll=(-5, 0), fx=[alarm(CUT["y1"], CUT["y2"])]),
+    dict(n="y1", set="snow", text_y=0.800, a=CUT["y1"], b=CUT["y2"], lamps="doom", cards=[snow("doom", GRILLE)], look=(2.10, 3.42, 0.96), look1=(2.10, 3.42, 0.99), fh=(1.05, 0.84), lens=30, az=(8, -2), el=(-2, 0), roll=(-5, 0), fx=[alarm(CUT["y1"], CUT["y2"])]),
     dict(n="y2", set="snow", a=CUT["y2"], b=CUT["y3"], lamps="doom", cards=[snow("doom", STANDS), snow("black", (0.50, 1.05, 0.0))], look=(1.25, 1.9, 1.30), look1=(1.40, 2.1, 1.36), fh=(3.3, 2.9), lens=18, az=(-14, -6), el=(-8, -5), roll=(8, 2), fx=[alarm(CUT["y2"], CUT["y3"])]),
     dict(n="y3", set="snow", a=CUT["y3"], b=CUT["y4"], lamps="doom", cards=[snow("doom", STANDS)], look=(1.75, 2.55, 1.36), look1=(1.75, 2.55, 1.30), fh=(2.9, 2.3), lens=17, az=(3, -3), el=(-10, -7), roll=(-6, 4),
          shake=[(b.yell + 2, 0.008)], burst=[(b.yell, (1.75, 2.2, 0.1), "flake"), (b.yell + 3, (1.6, 1.4, 0.1), "flake"), (b.yell + 6, (1.9, 0.4, 0.1), "flake"), (b.yell + 3, LAMPS[0], "glass"), (b.yell + 3, LAMPS[1], "glass")],
@@ -247,7 +247,7 @@ SHOTS = [
     # ---- cosmic
     dict(n="c1", set="snow", a=CUT["c1"], b=CUT["hk1"], cards=[snow("spidey", (-0.25, 0.70, -SKY))], look=(-0.25, 0.7, 1.12), look1=(-0.25, 0.7, 1.62), fh=(2.25, 2.0), lens=22, az=(-10, -2), el=(-3, -8), roll=(6, -2),
          fx=[back("c1", b.stars - 3, CUT["hk1"], (-0.25, 0.7, 1.5), grow((b.stars - 3, 0.05), (b.stars + 4, 0.40, "out"), (N, 0.44)), 1.2, col=STAR, hot=False), bits(b.stars, (-0.25, 0.7, 1.7), "star", 0.5), bits(b.stars + 5, (-0.25, 0.7, 1.2), "star", 0.5)]),
-    dict(n="hk1", set="day", a=CUT["hk1"], b=CUT["hk2"], cards=[day("smash", (0.0, 0.1, -SKY))], shutter=FIGHT, look=(0.10, 0.1, 1.55), look1=(0.22, 0.1, 1.95), fh=(4.0, 3.5), lens=17, az=(-12, -3), el=(-9, -6), roll=(8, 0),
+    dict(n="hk1", set="day", a=CUT["hk1"], b=CUT["hk2"], cards=[day("smash", (0.0, 0.1, -SKY))], shutter=FIGHT, look=(0.10, 0.1, 1.42), look1=(0.22, 0.1, 1.86), fh=(4.0, 3.6), lens=17, az=(-12, -3), el=(-9, -6), roll=(8, 0),
          shake=[(b.upper + 2, 0.010)], burst=[(b.upper, (0.42, 0.0, 1.52), "bolt"), (b.upper, (0.42, 0.0, 1.52), "glint")]),
     dict(n="hk2", set="day", a=CUT["hk2"], b=CUT["hk3"], cards=[day("hulk", flung, tilt=lambda f: -math.degrees(faces(f))), day("cosmic", (-0.55, 0.1, -SKY))], cam=after_hulk, look=(0.3, 0.1, 4.0), fh=(4.0, 6.0), lens=17, fstop=8.0, shutter=FIGHT, burst=[(CUT["hk2"] + 1, (0.4, 0.1, 0.1), "flake")],
          fx=[back("hk2", CUT["hk3"] - 5, CUT["hk3"] + 1, lambda f: (upandaway(f)[0] - 1.3, 0.3, upandaway(f)[2] + SKY), grow((CUT["hk3"] - 5, 0.1), (CUT["hk3"] - 2, 1.7, "out"), (CUT["hk3"] + 1, 1.5)), 0.5, col=STAR, hot=False),
@@ -267,7 +267,7 @@ SHOTS = [
     dict(n="s2", set="lair", a=CUT["s2"], b=CUT["s3"], lamps="doom", cards=[lair("doom", TAKES), lair("surfer", CLOSED)], look=(1.02, 2.5, 1.40), look1=(0.92, 2.5, 1.46), fh=(3.3, 3.2), lens=20, az=(11, 3), el=(-6, -3), roll=(-7, -1),  # (pushed in to 2.9 both faces were cut by the edges at the end; and 8 cm further left: his mask touched the left edge)
          fx=[beam("s2r", CUT["s2"] - 3, CUT["s3"] + 3, TOP, ("doom", "s2r"), r=0.030, col=SILVER, watts=70, wob=0.25),
              back("s2", CUT["s2"], CUT["s3"], (TAKES[0], TAKES[1], 1.45), grow((CUT["s2"], 0.10), (CUT["s3"], 0.36)), 1.0, col=SILVER, hot=False)]),
-    dict(n="s3", set="roofs", a=CUT["s3"], b=CUT["s4"], cards=[card("vroof", "doom", rides, gloss=G)], shutter=FIGHT, look=(-2.0, -0.5, 3.72), look1=(1.42, -0.5, 4.0), fh=(3.5, 3.1), lens=19, az=(-8, 2), el=(-13, -10), roll=(8, -3), ease="lin", fstop=8.0,
+    dict(n="s3", set="roofs", a=CUT["s3"], b=CUT["s4"], steps=14, cards=[card("vroof", "doom", rides, gloss=G)], shutter=FIGHT, look=(-2.0, -0.5, 3.72), look1=(1.42, -0.5, 4.0), fh=(3.5, 3.1), lens=19, az=(-8, 2), el=(-13, -10), roll=(8, -3), ease="lin", fstop=8.0,
          fx=[back("s3", CUT["s3"], CUT["s4"], lambda f: (rides(f)[0], -0.5, rides(f)[2] + SKY - 0.12), 0.22, 0.8, col=SILVER, hot=False)]),
     dict(n="s4", set="space", a=CUT["s4"], b=CUT["x1"], cards=[far("galactus", (2.6, 30.0, -41.7), big=29), far("doom", (-1.05, 0.0, 2.0 - SKY))], look=(0.1, 0.0, 3.0), look1=(0.0, 0.0, 3.1), fh=(7.2, 6.2), lens=20, az=(-6, -1), el=(-10, -8), roll=(5, 0), fstop=11.0,
          fx=[beam("s4", CUT["s4"] - 3, CUT["x1"] + 3, ("galactus", "s4g"), ("doom", "s4r"), r=0.11, col=POWER, watts=0, wob=0.05, ends=0.4, off=0.45, lights=False, wind=False),  # (from the foot of his horn, never over his eyes; no threads: near the camera they were a scribble)  # (wob 0.3 and whole ends: the ball in his hand went from a fist to bigger than him and back in three frames)
@@ -277,7 +277,7 @@ SHOTS = [
          fx=[back("x1", CUT["x1"], CUT["x2"], (1.72, 2.75, 1.4), 0.18, 0.5, col=STAR, hot=False)]),
     dict(n="x2", set="lair", a=CUT["x2"], b=CUT["w1"], lamps="doom", cards=[lair("doom", PULL)], look=(-1.70, -0.1, 1.22), look1=(-1.80, -0.1, 1.22), fh=(1.95, 1.80), lens=20, az=(-13, -4), el=(-6, -3), roll=(8, 0), shutter=0.55, shake=[(b.pull + 1, 0.007)]),  # (it ends on the fist round the knob: pushed in further, hand and knob were outside the left edge once it was down)
     dict(n="w1", set="lair", a=CUT["w1"], b=CUT["w2"], cards=[lair("cosmic", CLOSED)], look=(1.72, 2.75, 1.42), look1=(1.72, 2.75, 1.46), fh=(1.95, 1.55), lens=26, az=(-8, 6), el=(-2, -2), roll=(5, -4), ease="io",
-         fx=[lamp("w1", (1.72, 0.7, 2.3), "#BFD4FF", [(CUT["w1"] - 1, 35.0), (b.crack, 130.0), (CUT["w2"] + 1, 430.0)], 0.6, spec=0.0), back("w1", CUT["w1"], CUT["w2"], (1.72, 2.75, 1.4), grow((CUT["w1"], 0.18), (CUT["w2"], 0.40)), 0.5, col=STAR, hot=False), bits(b.crack, (1.72, 2.6, 1.6), "star", 0.3, (0.0, 0.0, 0.04))]),
+         fx=[lamp("w1", (1.72, 0.7, 2.3), "#BFD4FF", [(CUT["w1"] - 1, 18.0), (b.crack, 40.0), (CUT["w2"] - 3, 90.0), (CUT["w2"] + 1, 380.0)], 0.6, spec=0.0), back("w1", CUT["w1"], CUT["w2"], (1.72, 2.75, 1.4), grow((CUT["w1"], 0.18), (CUT["w2"], 0.40)), 0.5, col=STAR, hot=False), bits(b.crack, (1.72, 2.6, 1.6), "star", 0.3, (0.0, 0.0, 0.04))]),
     dict(n="w2", set="lair", a=CUT["w2"], b=CUT["w3"], lamps="doom", cards=[lair("doom", knocked)], shutter=FIGHT, look=(0.62, 2.25, 1.32), look1=(-1.27, 2.0, 0.80), fh=(3.3, 3.5), lens=18, az=(-12, -4), el=(-6, -4), roll=(9, 2),
          shake=[(b.bang + 2, 0.018)], burst=[(b.bang, (1.72, 2.55, 1.4), "glass"), (b.bang, (1.72, 2.55, 1.4), "bolt"), (b.bang, (1.72, 2.55, 0.9), "chunk"), (b.bang + 1, (1.5, 2.4, 1.6), "glass", 0.5, (-0.10, -0.03, 0.02))],
          fx=[beam("w2r", CUT["w2"] - 3, b.bang + 1, TOP, ("doom", "w2r"), r=0.034, col=STAR, watts=90, wob=0.3), beam("w2l", CUT["w2"] - 3, b.bang + 1, (TOP[0] - 0.12, TOP[1] - 0.1, TOP[2] - 0.05), ("doom", "w2l"), r=0.030, col=STAR, watts=0, wob=0.3, lights=False),
@@ -298,6 +298,15 @@ SHOTS = [
 ]
 # the joins: the camera flies out of one place into the next with whoever flies there (degrees to the right, up, frames; both sides of the cut turn the same way, so it is one move)
 JOIN = dict(u1=(-34, 0, 4), r3=(0, 36, 4), f2=(-34, -6, 4), k4=(34, 0, 4), y4=(-26, 0, 3), w3=(0, 34, 4))
+# which side of the street stands behind a shot: (degrees the street turns round them, metres along it), vdress.turn. The same for shots that are one moment in one spot; the car's shots, the row of three and
+# Galactus stay where they were built. (All of it was one view up one street: "the environment is bad".)
+for s in SHOTS:
+    s.setdefault("fx", [])  # (so vset.fx is asked for every shot: it also turns the street back)
+PLACE = {(34, 0): "h1 h2", (-34, 0): "u1 u2 f1 f2", (52, -1): "b1 bk", (-50, -0.8): "k1 k2 k3 k4", (180, 14): "y4 c1", (-40, 0): "fn1 fn2", (26, 0): "r1 r2", (42, 2): "hk1 hk2", (20, 0): "z1 z2"}
+for p, names in PLACE.items():
+    for s in SHOTS:
+        if s["n"] in names.split():
+            s["place"] = p
 for s, n in zip(SHOTS, SHOTS[1:]):
     if s["n"] in JOIN:
         s["swing_out"] = n["swing_in"] = JOIN[s["n"]]
@@ -309,11 +318,13 @@ assert SHOTS[0]["a"] == 0 and SHOTS[-1]["b"] == N
 for s in SHOTS:
     assert 9 <= s["b"] - s["a"] <= 60, ("too short or too long", s["n"], s["b"] - s["a"])
 
-SHEEN = dict(dshots.SHEEN, space=dict(sun=(-0.6, -0.5, 0.45), sun_c="#FFF2DC", sky="#3A4AA0", bounce="#3C6CC8"))
+SHEEN = dict(dshots.SHEEN, space=dict(sun=(-0.6, -0.5, 0.45), sun_c="#FFF2DC", sky="#3A4AA0", bounce="#3C6CC8"), day=dict(dshots.SHEEN["day"], sun=(-0.28, 0.80, 0.50), sun_c="#FFB45E", bounce="#C8A08C"))
 
 
 def put(c, s, folder, at, toward, **kw):
+    import cards
     import icards
+    cards.ROUND_LO, cards.ROUND_HI = 0.30, 1.9  # (a dark side and a lit side: at 0.5 and 1.6 everybody was lit as evenly as a sticker)
     o = icards.card(folder, at, toward, gloss=c.get("gloss", 0.1), **SHEEN[s["set"]], **kw)
     o.scale = [v * c.get("big", 1) for v in o.scale]  # (its own x 0 on the floor is its origin: it grows from there)
     return o

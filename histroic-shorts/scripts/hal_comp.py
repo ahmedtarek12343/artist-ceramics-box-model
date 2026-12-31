@@ -68,7 +68,7 @@ def chunks():
             if cur and (len(cur) == 3 or len(text) > 15 or cur[-1]["w"][-1] in ",."):  # a comma ends a chunk too
                 out.append(cur)
                 cur = []
-            cur.append(dict(w, end=ws[i + 1]["t"] if i + 1 < len(ws) else ln["end"]))
+            cur.append(dict(w, key=(ln["id"], i), end=ws[i + 1]["t"] if i + 1 < len(ws) else ln["end"]))
         out.append(cur)
         out[-1][-1]["end"] = ln["end"] + 0.12
     return out

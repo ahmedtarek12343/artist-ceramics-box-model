@@ -2519,6 +2519,424 @@
      }
     ]
    }
+  },
+  {
+   "name": "t_count_1",
+   "recipe": {
+    "name": "t_count_1",
+    "says": "a rubber stamp: the first Spider-Man",
+    "layers": [
+     {
+      "sound": "stamp/press",
+      "seed": 0,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "book/shut",
+      "seed": 0,
+      "pitch": -3,
+      "gain": -8,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_count_2",
+   "recipe": {
+    "name": "t_count_2",
+    "says": "a rubber stamp: the second",
+    "layers": [
+     {
+      "sound": "stamp/press",
+      "seed": 1,
+      "pitch": -5,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "step/mud",
+      "seed": 8,
+      "pitch": -2,
+      "gain": -7,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_count_3",
+   "recipe": {
+    "name": "t_count_3",
+    "says": "a rubber stamp: the third",
+    "layers": [
+     {
+      "sound": "stamp/press",
+      "seed": 2,
+      "pitch": 1,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "coin/drop",
+      "seed": 1,
+      "pitch": 3,
+      "gain": -14,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_plate",
+   "recipe": {
+    "name": "t_plate",
+    "says": "a small steel plate is stamped on the picture: DOOM",
+    "layers": [
+     {
+      "sound": "anvil/strike",
+      "seed": 0,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.32,
+      "lowpass": 5200,
+      "gain": -3
+     },
+     {
+      "sound": "car_trunk/slam",
+      "seed": 0,
+      "pitch": -2,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.15
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_tip",
+   "recipe": {
+    "name": "t_tip",
+    "says": "the scales tip over",
+    "layers": [
+     {
+      "sound": "swing/creak",
+      "seed": 0,
+      "pitch": 2,
+      "cut": [
+       0,
+       0.38
+      ],
+      "fade_in": 0.03,
+      "fade_out": 0.12
+     },
+     {
+      "sound": "clapperboard/clap",
+      "seed": 1,
+      "pitch": -9,
+      "at": 0.3,
+      "gain": -6,
+      "cut": [
+       0,
+       0.2
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_drip",
+   "recipe": {
+    "name": "t_drip",
+    "says": "something thick lets go of a letter",
+    "layers": [
+     {
+      "sound": "step/mud",
+      "seed": 9,
+      "pitch": -6,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "drip/drop",
+      "seed": 0,
+      "pitch": -9,
+      "at": 0.22,
+      "gain": -3,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_out",
+   "recipe": {
+    "name": "t_out",
+    "says": "a word falls over like a board",
+    "layers": [
+     {
+      "sound": "clapperboard/clap",
+      "seed": 2,
+      "pitch": -10,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12,
+      "lowpass": 3200
+     },
+     {
+      "sound": "step/floorboard",
+      "seed": 2,
+      "pitch": -3,
+      "at": 0.07,
+      "gain": -6,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_doom",
+   "recipe": {
+    "name": "t_doom",
+    "says": "his own name in riveted iron, dropped from high up",
+    "layers": [
+     {
+      "sound": "anvil/strike",
+      "seed": 1,
+      "pitch": -12,
+      "cut": [
+       0,
+       1.1
+      ],
+      "fade_out": 0.7,
+      "lowpass": 4200,
+      "gain": -2
+     },
+     {
+      "sound": "gate/metal",
+      "seed": 1,
+      "pitch": -7,
+      "cut": [
+       0,
+       0.8
+      ],
+      "fade_out": 0.4,
+      "gain": -3
+     },
+     {
+      "sound": "heavy_drop/floor",
+      "seed": 0,
+      "pitch": -5,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_skate",
+   "recipe": {
+    "name": "t_skate",
+    "says": "a board carves in from the side",
+    "layers": [
+     {
+      "sound": "ice_skate/glide",
+      "seed": 0,
+      "pitch": -4,
+      "cut": [
+       0,
+       0.55
+      ],
+      "fade_in": 0.04,
+      "fade_out": 0.25,
+      "lowpass": 5200
+     },
+     {
+      "sound": "water/pour",
+      "seed": 0,
+      "pitch": 3,
+      "gain": -12,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_giant",
+   "recipe": {
+    "name": "t_giant",
+    "says": "a word that weighs as much as a planet",
+    "layers": [
+     {
+      "sound": "heavy_drop/floor",
+      "seed": 1,
+      "pitch": -11,
+      "cut": [
+       0,
+       0.9
+      ],
+      "fade_out": 0.45
+     },
+     {
+      "sound": "break/rock",
+      "seed": 3,
+      "pitch": -9,
+      "gain": -7,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.35
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_letters",
+   "recipe": {
+    "name": "t_letters",
+    "says": "eight iron letters come down all over the workshop",
+    "layers": [
+     {
+      "sound": "metal/drop",
+      "seed": 2,
+      "pitch": 2,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "cutlery/plate",
+      "seed": 0,
+      "pitch": -5,
+      "at": 0.09,
+      "gain": -5,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "metal/drop",
+      "seed": 4,
+      "pitch": -3,
+      "at": 0.21,
+      "gain": -3,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "coin/drop",
+      "seed": 3,
+      "pitch": -7,
+      "at": 0.33,
+      "gain": -5,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.25
+     }
+    ]
+   }
+  },
+  {
+   "name": "t_wins",
+   "recipe": {
+    "name": "t_wins",
+    "says": "one half of a word each, and they slam together",
+    "layers": [
+     {
+      "sound": "shield/block",
+      "seed": 3,
+      "pitch": -5,
+      "cut": [
+       0,
+       0.45
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "clapperboard/clap",
+      "seed": 0,
+      "pitch": -5,
+      "gain": -4,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     },
+     {
+      "sound": "anvil/strike",
+      "seed": 2,
+      "pitch": -3,
+      "gain": -10,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.35,
+      "lowpass": 4500
+     }
+    ]
+   }
   }
  ]
 }

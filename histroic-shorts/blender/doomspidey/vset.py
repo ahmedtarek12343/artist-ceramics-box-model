@@ -12,6 +12,7 @@ import dress
 import kit
 import mats
 import sets as S
+import vdress
 import world as W
 from dset import DOOM, spark_ball
 from film import keys
@@ -24,7 +25,7 @@ def lair():
     dset.b = type("B", (), dict(dbeats.B, lever=vb.pull, plates=never, go=never, door=never))
     dset.C = dict(dbeats.C, get=never, laser=never + 50, howout=never, how=never, santa=0)  # (get, laser: the tube never fogs up and its lamp stays on, so whoever is in it is seen)
     dset.N = never + 100
-    return dset.lair()
+    return vdress.lair(dset.lair())
 
 
 EARTH, RE = (5.2, 19.0, -9.5), 11.0
@@ -79,10 +80,10 @@ def space():
 
 
 # ------------------------------------------------------------------ the same street with a floor (the owner, December 31, 2026, with @OvercoatPictures: "make the 3d like it make it so much better")
-SX, SY = 0.25, 0.175   # one stone, with its joint
+SX, SY = 0.185, 0.118   # one stone, with its joint (25 by 17.5 cm looked like loaves of bread)
 LOOK = dict(
-    snow=dict(sun_k=1.3, key_w=210, fill_w=170, light=0.50, win=3.4),
-    day=dict(sky=("#FFB06A", "#F6B79A", "#5C86CC", "#FFE6C4", "#B08FB4"), sky_k=0.85, light=0.42, sun=(-0.40, 0.86, 0.30), sun_c="#FFB061", sun_k=9.0, glow="#FFC27A", glow_k=0.9, air="#E9B9A0", key="#FFC890", key_w=120, fill="#7C9CFF", fill_w=110, haze="#FFD0A4", win=1.6))
+    snow=dict(sun_k=2.3, sun_c="#8EA8FF", light=0.40, win=2.1),
+    day=dict(sky=("#FFD09A", "#86B4EC", "#2A62C8", "#FFE4C0", "#9C8CC4"), sky_k=0.85, light=0.13, sun=(-0.53, 0.68, 0.47), sun_c="#FFB45E", sun_k=42.0, glow="#FFD08A", glow_k=0.45, air="#B4BADC", key="#FFC890", fill="#7C9CFF", haze="#FFD0A4", win=1.6))
 
 
 def paving(x, y):
@@ -97,7 +98,7 @@ def paving(x, y):
     q = (abs(u) ** 5 + (abs(v) * 0.97) ** 5) ** 0.2
     t = min(1.0, max(0.0, (q - 0.70) / 0.28))
     joint = t * t * (3 - 2 * t)
-    h = -0.012 + 0.012 * (a - 0.5) + 0.007 * (b_ * u + c * v) + 0.010 * (1 - min(1, q) ** 2) - 0.030 * joint
+    h = -0.008 + 0.009 * (a - 0.5) + 0.005 * (b_ * u + c * v) + 0.005 * (1 - min(1, q) ** 2) - 0.022 * joint
     ax = abs(x)
     k = (P3(0.55, 3.1) + 0.45 * P3(1.7, 9.0) + 0.16 * P3(6.0, 2.0)) * 1.5 - 0.62 + 1.9 * max(0.0, (ax - 1.55) / 1.0) + 0.35 * joint
     sn = min(1.0, max(0.0, k / 0.22))
@@ -136,7 +137,7 @@ def street(time):
         bpy.data.objects.remove(bpy.data.objects[n], do_unlink=True)
     m = paved(t)
     ar = lambda a, z, d: [a + d * i for i in range(int(round((z - a) / d)) + 1)]
-    for name, ys, d in (("b-road-near", ar(-5.5, 5.5, 0.02), 0.02), ("b-road-mid", ar(5.5, 46.0, 0.045), 0.05)):
+    for name, ys, d in (("b-road-near", ar(-5.5, 5.5, 0.0145), 0.0145), ("b-road-mid", ar(5.5, 46.0, 0.036), 0.036)):
         xs = ar(-9, -2.8, 0.2)[:-1] + ar(-2.8, 2.8, d) + ar(2.8, 9, 0.2)[1:]
         V = [(x, y) + paving(x, y) for y in ys for x in xs]
         w = len(xs)
@@ -150,12 +151,11 @@ def street(time):
     if not t["lamps"]:  # (the evening sun comes up the street: the far towers do not stand in it)
         for o in bpy.data.objects:
             if o.name.startswith("far"):
-                o.visible_shadow = False
-        T["keys"] = (("#FFB56A", 27, -1), ("#9DB8FF", 9, 1.3, 0.4))  # (whoever the shot is about stands in that same low sun)
-    return T
+                o.visible_shadow = False  # (they are 100 m high)
+    return vdress.street(T, t, bool(t["lamps"]))
 
 
-S.SETS.update(snow=lambda: street("snow"), day=lambda: street("day"), lair=lair, space=space)
+S.SETS.update(snow=lambda: street("snow"), day=lambda: street("day"), lair=lair, space=space, roofs=lambda: vdress.roofs(dset.roofs()))
 
 
 def _plates(R, gap):
@@ -429,6 +429,7 @@ def rune(name, at, n, a, z, r=0.45, col=DOOM, fire=None, watts=45, turn=5.0, lev
 
 def fx(s):
     M = sys.modules["__main__"]
+    vdress.turn(s)
     mine = [e for e in s.get("fx", ()) if e["kind"] in ("field", "back", "alarm", "lamp", "bits", "ring", "thwip", "rune")]
     for e in mine:
         k = e["kind"]

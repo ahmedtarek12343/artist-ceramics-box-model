@@ -408,6 +408,8 @@ def main():
             continue
         sc.render.motion_blur_shutter = s.get("shutter", SHUTTER)
         kit.tryset(ee, "motion_blur_steps", max(STEPS, getattr(SL, "BLUR", 0)) if s.get("shutter", 0) > SHUTTER or "cam" in s or "path" in s else STEPS)  # (a film may ask for more copies where something is fast)
+        if s.get("steps"):  # (a shot that flies through snow: at five copies a flake was a row of dots)
+            kit.tryset(ee, "motion_blur_steps", s["steps"])
         go = a  # (a run that was stopped goes on at the first frame that is not there)
         if not STILL and not ONLY and not CLASH and not PICK:
             go = next((f for f in range(a, b) if not os.path.exists(os.path.join(OUT, "fr", f"{f:04d}.png"))), b)
@@ -425,7 +427,7 @@ def main():
         cs = [o for o in (put_card(s, c, Tset) for c in s["cards"]) if o]
         for f0, at, kind, *r in s.get("burst", ()):
             burst(f0, at, kind, s, made, *r)
-        if FX and s.get("fx"):
+        if FX and "fx" in s:
             FX(s)
         crate = []
         if "crates" in s:
