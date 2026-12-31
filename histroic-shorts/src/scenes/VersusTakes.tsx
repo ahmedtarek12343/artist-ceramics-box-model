@@ -212,21 +212,21 @@ const spideyU1 = (F: number): Card => {
 };
 /** Out of the air on to his back, through the snow with his legs in the air, and up on to his seat: angry now. */
 const spideyU2 = (F: number): Card => {
-  const s = b.slide, up = s + 10, e = CUTS.u3[0] + 2;
+  const s = b.slide, up = s + 8, sat = up + 8, e = CUTS.u3[0] + 2; // (he sits up over eight frames: in five he was gone for one of them)
   const kick = F > s ? Math.sin((F - s) * 1.1) * key(F, [[s, 1], [up, 0.2]]) : 0;
-  const shake = F > up + 4 ? 8 * Math.sin((F - up) * 1.5) * key(F, [[up + 4, 1], [up + 12, 0]]) : 0;
+  const shake = F > up + 4 ? 8 * Math.sin((F - up) * 1.5) * key(F, [[up + 4, 0], [up + 7, 1], [up + 14, 0]]) : 0;
   const f: PP = { turn: 20, fingR: OPENW, fingL: OPENW, hipY: hip(S, 0.2) };
   const p0 = poseKey(S, F, [
     [s - 5, H(S, { ...f, lean: 30, head: 22, legR: [88, 60], legL: [70, 40] }, [0.78, 0.1], [0.24, -0.1])],
     [s, H(S, { ...f, lean: -4, head: -14, legR: [104, 50], legL: [84, 30] }, [0.5, 0.5], [-0.4, 0.5]), "in"],
     [s + 5, H(S, { ...f, lean: -8, head: -6, legR: [96, 70], legL: [76, 44] }, [0.3, 0.66], [-0.5, 0.56])],
     [up, H(S, { ...f, lean: -6, head: 0, legR: [98, 78], legL: [86, 66] }, [0.2, 0.6], [-0.5, 0.5])],
-    [up + 5, H(S, { ...f, lean: 16, head: 8, legR: [98, 80], legL: [84, 62], fingR: OPEN, fingL: OPEN }, [0.34, -0.5], [-0.3, -0.56]), "back"],
+    [sat, H(S, { ...f, lean: 16, head: 8, legR: [98, 80], legL: [84, 62], fingR: OPEN, fingL: OPEN }, [0.34, -0.5], [-0.3, -0.56]), "io"],
     [e, H(S, { ...f, lean: 10, head: -2, headTurn: 8, legR: [98, 80], legL: [84, 62], fingR: FIST, fingL: OPEN }, [0.36, -0.46], [-0.3, -0.56])],
   ]);
   const pose: PP = { ...p0, legR: pair(p0.legR, 10 * kick, 16 * kick), legL: pair(p0.legL, -8 * kick, -12 * kick), headTurn: (p0.headTurn ?? 0) + shake };
   const c: Card = { w: S, y: SKY, pose, tr: [[0, { mood: "wide", brow: 1 }], [s, { mood: "sad", brow: 0.4 }], [up + 2, { mood: "angry", brow: -0.8, gaze: [1.2, 0.2] }]], shut: F >= s && F < s + 4 ? 1 : 0, live: 0, k: 2, sq: 0.07 * bump(F, s + 1, 1, 5) };
-  return spin(c, hipsOf(c, F), key(F, [[s - 5, 60], [s, 88], [up, 86], [up + 5, 4, "back"]]));
+  return spin(c, hipsOf(c, F), key(F, [[s - 5, 60], [s, 88], [up, 86], [sat, 4, "io"]]));
 };
 /** But which Spider-Man? The red one shrugs, the black one shows what he has, the third one does not need to. */
 const redU3 = (F: number): Card => {

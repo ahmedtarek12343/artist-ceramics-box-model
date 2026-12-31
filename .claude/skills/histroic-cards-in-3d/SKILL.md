@@ -421,3 +421,6 @@ All of it is in `blender/doomspidey/vshots.py` ("the fights stand in DEPTH") and
 - **Little lamps have a colour**: at strength 6 every one was a flat white dot; amber at 2.6 in a brass ring.
 - **Puddles near the feet are black holes**; far ones that mirror a lamp are fine.
 - **A shot that flies through snow** takes more blur copies (`steps=14`), or a flake is a row of dots.
+- **Glass somebody stands behind is dark and clear, only its sides shine.** A pale glass at 4% was lit by every lamp and lay over the man and the room as a white curtain; with a near-black base colour, hardly any mirror (0.10) and light at the edges only (`vdress.lair`) the reds and greens came back.
+- **A card that is drawn again is flat** until `scripts/relief_all.sh out/<film>/cut` has rounded it (`film_when_free.sh` does it first). Look for it on Doom's mask: every plate has its own light and shade.
+- **From below, a street lamp is an eyeball** (white globe, black ring): keep it out of a picture of the sky.

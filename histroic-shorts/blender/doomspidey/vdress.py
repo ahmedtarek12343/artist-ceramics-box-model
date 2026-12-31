@@ -439,6 +439,16 @@ def lair(T):
     for m in bpy.data.materials:  # (the air was milk: everybody in the tube stood behind a white curtain)
         if m.name.startswith("haze"):
             next(n for n in m.node_tree.nodes if n.type == "PRINCIPLED_VOLUME").inputs["Density"].default_value = 0.0045
+    nt = bpy.data.materials["l-tube"].node_tree  # (and the glass was white paint thinly spread, lit by every lamp: a second curtain. Now it is dark, clear in front, and only its sides shine)
+    gl = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    for l in list(gl.inputs["Base Color"].links):
+        nt.links.remove(l)
+    gl.inputs["Base Color"].default_value, gl.inputs["Specular IOR Level"].default_value = kit.hexc("#0C1430"), 0.10
+    for n in nt.nodes:
+        if n.type == "MATH" and n.operation == "POWER":
+            n.inputs[1].default_value = 4.0
+        if n.type == "MATH" and n.operation == "MULTIPLY" and abs(n.inputs[1].default_value - 0.35) < 1e-3:
+            n.inputs[1].default_value = 1.1
     T["keys"] = (("#FFBE80", 60, -1.5, 0.75), ("#6A7CFF", 9, 1.35, 0.3))
     T["own"], T["rim"] = "#2E3070", dict(light="back", k=1.0, width=0.009)
     return T

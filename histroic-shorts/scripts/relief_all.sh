@@ -1,0 +1,3 @@
+# Rounds every finished card of a film that has not been rounded yet (card_relief.py): bash scripts/relief_all.sh out/<film>/cut [how many at once]
+# A card that is drawn again loses its .relief mark, so film_when_free.sh runs this first (on December 31, 2026 a whole film was shot with flat cards because it was forgotten).
+for d in "$1"/*/; do [ -f "$d/range.json" ] && [ ! -f "$d/.relief" ] && echo "$d"; done | xargs -r -P "${2:-4}" -I{} bash -c 'case {} in *doom/|*fight/) s=1.25;; *) s=0.8;; esac; python scripts/card_relief.py {} $s > /dev/null 2>&1 && touch {}/.relief && echo "rounded {}" || echo "FAILED {}"'

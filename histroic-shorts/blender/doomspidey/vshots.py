@@ -302,7 +302,7 @@ JOIN = dict(u1=(-34, 0, 4), r3=(0, 36, 4), f2=(-34, -6, 4), k4=(34, 0, 4), y4=(-
 # Galactus stay where they were built. (All of it was one view up one street: "the environment is bad".)
 for s in SHOTS:
     s.setdefault("fx", [])  # (so vset.fx is asked for every shot: it also turns the street back)
-PLACE = {(34, 0): "h1 h2", (-34, 0): "u1 u2 f1 f2", (52, -1): "b1 bk", (-50, -0.8): "k1 k2 k3 k4", (180, 14): "y4 c1", (-40, 0): "fn1 fn2", (26, 0): "r1 r2", (42, 2): "hk1 hk2", (20, 0): "z1 z2"}
+PLACE = {(34, 0): "h1 h2", (-34, 0): "u1 u2 f1 f2", (52, -1): "bk", (52, -3.4): "b1", (-50, -0.8): "k1 k2 k3 k4", (180, 14): "y4 c1", (-40, 0): "fn1 fn2", (26, 0): "r1 r2", (42, 2): "hk1", (42, -0.5): "hk2", (20, 0): "z1 z2"}
 for p, names in PLACE.items():
     for s in SHOTS:
         if s["n"] in names.split():

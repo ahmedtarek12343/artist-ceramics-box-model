@@ -18,6 +18,7 @@ for n in sorted(os.listdir(d), key=lambda n: os.path.getmtime(os.path.join(d, n)
         os.remove(os.path.join(d, n)); print("broken, filmed again:", n)
 EOF
 }
+bash scripts/relief_all.sh "$(dirname "$R")/cut"   # (a card drawn again is flat until this)
 while [ "$(have)" -lt "$N" ]; do
   q=0; while [ $q -lt $Q ]; do [ "$(others)" = 0 ] && q=$((q + 15)) || q=0; sleep 15; done   # (no answer from PowerShell counts as busy)
   b=$(have); echo "card free $(date +%H:%M:%S), $b frames there"
