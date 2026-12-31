@@ -376,7 +376,7 @@ const blackK1 = (F: number): Card => {
   ]);
   const t = key(F, [[bl + 1, 0], [fl, 1, "in"]]);
   const up = key(F, [[ct - 1, 0], [bl - 1, 0.16, "io"], [bl + 3, 1.25, "out"], [fl, 0.2, "in"]]);
-  return { w: BL, x: key(F, [[a - 2, -0.42], [ct - 1, 0, "io"], [bl + 1, 0], [fl, 1.35, "lin"]]), y: SKY + up, rot: 85 * t, pose, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.1] }], [ct, { mood: "wide", brow: 1, gaze: [0.4, -1] }], [bl, { mood: "sad", brow: 0.6 }]], shut: key(F, [[fl - 1, 0], [fl + 1, 1]]), live: 0, wind: key(F, [[bl, 1.3], [fl + 2, 0.15]]), k: 2, sq: 0.06 * bump(F, fl + 1, 1, 5) };
+  return { w: BL, x: key(F, [[a - 2, -0.42], [ct - 1, 0, "io"], [bl + 1, 0], [fl, 1.55, "lin"]]), y: SKY + up, rot: 85 * t, pose, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.1] }], [ct, { mood: "wide", brow: 1, gaze: [0.4, -1] }], [bl, { mood: "sad", brow: 0.6 }]], shut: key(F, [[fl - 1, 0], [fl + 1, 1]]), live: 0, wind: key(F, [[bl, 1.3], [fl + 2, 0.15]]), k: 2, sq: 0.06 * bump(F, fl + 1, 1, 5) };
 };
 /** He writes it on the ground under him with one hand, and lifts the hand. */
 const doomK1 = (F: number): Card => {
@@ -445,17 +445,17 @@ const doomK4 = (F: number): Card => {
     [s + 2, G(D, H(D, { turn: 22, headTurn: -6, lean: -17, head: -27, legR: [34, 8], legL: [4, -22], fingR: OPENW, fingL: OPENW, handR: 60, handL: -150 }, [0.6, -0.42], [-0.62, 0.16])), "snap"],
     [s + 10, H(D, { turn: 22, headTurn: -6, lean: -24, head: -30, legR: [64, 24], legL: [34, -8], hipY: hip(D, 0.92), fingR: OPENW, fingL: OPENW }, [0.66, -0.2], [-0.6, 0.3]), "out"],
   ]);
-  const t = key(F, [[s + 1, 0], [s + 11, 1, "lin"]]);
+  const t = key(F, [[s + 3, 0], [s + 13, 1, "lin"]]); // (the fist is seen in his face for two frames before he goes)
   return { w: D, face: -1, x: R.b2[1] / U + 3.4 * t, y: 0.9 * Math.sin(Math.PI * Math.min(1, t * 0.8)), rot: -34 * Math.min(1, t * 2), pose, tr: [[0, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.2], brow: 0.6 }], [s, { mood: "wide", expr: "ooh", gaze: [1.2, -0.4], brow: 1 }]], glow: 0.7, live: 0, wind: key(F, [[s, 0.6], [s + 2, 1.3]]), k: 5 };
 };
-const K4X = -0.86 / U; // (far out of an arm's reach: the suit's own arm is longer)
+const K4X = -0.76 / U; // (far out of an arm's reach: the suit's own arm is longer)
 /** The fist the suit makes when his arm is too short: out of his glove, across the street, as big as a head by the time it lands. */
 const LongFist: React.FC<{ from: Pt; to: Pt; p: number; F: number }> = ({ from, to, p, F }) => {
   if (p <= 0.02) return null;
   const e: Pt = [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p];
   const n = 7, sag = 0.16 * Math.sin(Math.PI * Math.min(1, p)) + 0.05;
   const L = Array.from({ length: n }, (_, i): Pt => { const t = i / (n - 1); return [from[0] + (e[0] - from[0]) * t, from[1] + (e[1] - from[1]) * t + sag * Math.sin(Math.PI * t) + 0.03 * Math.sin(F * 1.1 + i * 1.7) * Math.sin(Math.PI * t)]; });
-  const a = Math.atan2(e[1] - L[n - 2][1], e[0] - L[n - 2][0]), k = 0.55 + 0.45 * p;
+  const a = Math.atan2(e[1] - L[n - 2][1], e[0] - L[n - 2][0]), k = 0.7 + 0.75 * p;
   const q = (x: number, y: number): Pt => [e[0] + k * (x * Math.cos(a) - y * Math.sin(a)), e[1] + k * (x * Math.sin(a) + y * Math.cos(a))];
   const w = (t: number) => 0.075 + 0.05 * t * t + 0.012 * Math.sin(t * 14 - F * 0.9);
   const off = (d: number): Pt[] => L.map(([x, y], i): Pt => [x - Math.sin(a) * d * w(i / (n - 1)), y + Math.cos(a) * d * w(i / (n - 1))]);
@@ -475,9 +475,8 @@ const blackK4 = (F: number): Card => {
   const a = CUTS.k4[0], s = b.swing;
   const pose = poseKey(BL, F, [
     [a - 2, limp(6, 30, [0.1, -0.76])],
-    [s - 5, limp(2, 32, [0.3, -0.4], { fingR: FIST })], // the suit lifts his arm for him
-    [s - 2, limp(-8, 34, [0.16, -0.26], { fingR: FIST })], // ... and draws it back
-    [s - 1, limp(14, 30, [0.76, 0.2], { fingR: FIST }), "snap"],
+    [s - 6, limp(-8, 34, [0.16, -0.26], { fingR: FIST })], // the suit lifts his arm for him and draws it back
+    [s - 3, limp(14, 30, [0.76, 0.2], { fingR: FIST }), "snap"],
     [s + 3, limp(16, 34, [0.74, 0.2], { fingR: FIST })],
     [s + 12, limp(8, 34, [0.2, -0.7]), "io"],
   ]);
@@ -495,7 +494,7 @@ const fightK4 = (F: number): Node => {
       {show(F, d)}
       {g(x0 - 0.9, 1.35, "l1")}{g(x0 - 0.45, 0.8, "l2", -0.04)}
       {show(F, { ...c, z: 0.6 })}
-      <LongFist F={F} from={joint(c, F, "armR", 0.4)} to={jawOf(doomK4(b.swing), b.swing, 0.36, 0.1)} p={key(F, [[b.swing - 3, 0], [b.swing, 1, "in"], [b.swing + 3, 1.06], [b.swing + 12, 0, "io"]])} />
+      <LongFist F={F} from={joint(c, F, "armR", 0.4)} to={jawOf(doomK4(b.swing), b.swing, 0.36, 0.1)} p={key(F, [[b.swing - 5, 0], [b.swing, 1, "in"], [b.swing + 4, 1.12], [b.swing + 13, 0, "io"]])} />
       <Limb k="arm" F={F} w={0.075} z={1.02} pts={[[bk[0] + 0.1, bk[1] + 0.3], [el[0] - 0.12, el[1] + 0.34], [el[0] + 0.06, el[1] + 0.2], [el[0] + 0.12, el[1] - 0.09], [wrist[0] - 0.08, wrist[1] + 0.13], [wrist[0] + 0.0, wrist[1] - 0.1]]} />
     </>
   );
@@ -617,9 +616,9 @@ const cosmicZ1 = (F: number): Card => {
   const pose = poseKey(CO, F, [
     [a - 2, H(CO, { ...f, lean: 0, head: -2, fingR: OPEN, fingL: FIST }, [0.2, -0.56], [-0.2, -0.58])],
     [a + 5, H(CO, { ...f, lean: -8, head: -4, fingR: CLAWED, fingL: FIST }, [0.34, -0.06], [-0.42, -0.3]), "io"],
-    [a + 7, H(CO, { ...f, lean: 13, head: 0, fingR: OPENW, fingL: FIST, legR: [34, -16], legL: [-14, -30], handR: 120 }, [0.72, 0.30], [-0.56, -0.12]), "snap"],
-    [a + 14, H(CO, { ...f, lean: 7 + j, head: 3 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [30, -20], legL: [-20, -34], handR: 120 }, [0.68 + 0.015 * j, 0.30], [-0.58, 0.0])], // it pushes him back,
-    [e + 2, H(CO, { ...f, lean: 17 + j, head: -4 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [48, -40], legL: [-24, -44], handR: 120 }, [0.72 + 0.015 * j, 0.30], [-0.6, 0.12]), "io"], // and he leans into it
+    [a + 7, H(CO, { ...f, lean: 13, head: 0, fingR: OPENW, fingL: FIST, legR: [34, -16], legL: [-14, -30], handR: 120 }, [0.62, 0.20], [-0.56, -0.12]), "snap"],
+    [a + 14, H(CO, { ...f, lean: 7 + j, head: 3 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [30, -20], legL: [-20, -34], handR: 120 }, [0.56 + 0.015 * j, 0.18], [-0.58, 0.0])], // it pushes him back,
+    [e + 2, H(CO, { ...f, lean: 17 + j, head: -4 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [48, -40], legL: [-24, -44], handR: 120 }, [0.62 + 0.015 * j, 0.20], [-0.6, 0.12]), "io"], // and he leans into it
   ]);
   return { w: CO, x: key(F, [[a + 7, 0], [a + 14, -0.10, "io"], [e + 2, 0.06, "io"]]), y: HOVER + 0.05 * Math.sin(F * 0.3) + 0.012 * j, pose, tr: [[0, { mood: "angry", gaze: [1.2, 0.2], brow: -0.6 }], [a + 9, { mood: "wide", gaze: [1.2, 0.2], brow: 0.4 }], [a + 16, { mood: "angry", gaze: [1.2, 0.2], brow: -1 }]], glow: 1, live: 0, wind: key(F, [[a, 0.6], [a + 8, 1.3]]), k: 2 };
 };

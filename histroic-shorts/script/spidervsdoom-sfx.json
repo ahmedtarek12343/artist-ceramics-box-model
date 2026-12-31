@@ -1996,6 +1996,490 @@
      }
     ]
    }
+  },
+  {
+   "name": "web_a",
+   "recipe": {
+    "name": "web_a",
+    "says": "a web spurts out of a wrist and slaps on a force field",
+    "layers": [
+     {
+      "sound": "spray_can/spray",
+      "pitch": 5,
+      "seed": 0,
+      "cut": [
+       0,
+       0.13
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 7,
+      "seed": 0,
+      "gain": -3,
+      "cut": [
+       0.05,
+       0.19
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": -2,
+      "seed": 5,
+      "at": 0.1,
+      "gain": -3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "glass/knock",
+      "pitch": -6,
+      "seed": 30,
+      "at": 0.1,
+      "gain": -6,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.14,
+      "lowpass": 2600
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_b",
+   "recipe": {
+    "name": "web_b",
+    "says": "a web spurts out of a wrist and slaps on a force field",
+    "layers": [
+     {
+      "sound": "spray_can/spray",
+      "pitch": 7,
+      "seed": 1,
+      "cut": [
+       0,
+       0.13
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 5,
+      "seed": 1,
+      "gain": -3,
+      "cut": [
+       0.05,
+       0.19
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": -3,
+      "seed": 6,
+      "at": 0.1,
+      "gain": -3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "glass/knock",
+      "pitch": -5,
+      "seed": 31,
+      "at": 0.1,
+      "gain": -4,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.14,
+      "lowpass": 2600
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_c",
+   "recipe": {
+    "name": "web_c",
+    "says": "a web spurts out of a wrist and slaps on a force field",
+    "layers": [
+     {
+      "sound": "spray_can/spray",
+      "pitch": 3,
+      "seed": 2,
+      "cut": [
+       0,
+       0.13
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 8,
+      "seed": 2,
+      "gain": -3,
+      "cut": [
+       0.05,
+       0.19
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": -4,
+      "seed": 7,
+      "at": 0.1,
+      "gain": -3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "glass/knock",
+      "pitch": -4,
+      "seed": 32,
+      "at": 0.1,
+      "gain": -8,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.14,
+      "lowpass": 2600
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_d",
+   "recipe": {
+    "name": "web_d",
+    "says": "a web spurts out of a wrist and slaps on a force field",
+    "layers": [
+     {
+      "sound": "spray_can/spray",
+      "pitch": 6,
+      "seed": 3,
+      "cut": [
+       0,
+       0.13
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "tape/peel",
+      "pitch": 4,
+      "seed": 3,
+      "gain": -3,
+      "cut": [
+       0.05,
+       0.19
+      ],
+      "fade_out": 0.05
+     },
+     {
+      "sound": "hit/slap",
+      "pitch": -5,
+      "seed": 8,
+      "at": 0.1,
+      "gain": -3,
+      "lowpass": 4200
+     },
+     {
+      "sound": "glass/knock",
+      "pitch": -3,
+      "seed": 33,
+      "at": 0.1,
+      "gain": -5,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.14,
+      "lowpass": 2600
+     }
+    ]
+   }
+  },
+  {
+   "name": "web_pull",
+   "recipe": {
+    "name": "web_pull",
+    "says": "a web rope pulled tight in two fists",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -6,
+      "seed": 6,
+      "cut": [
+       0.05,
+       0.4
+      ],
+      "fade_in": 0.03,
+      "fade_out": 0.12,
+      "lowpass": 3600
+     },
+     {
+      "sound": "leather/grab",
+      "pitch": -3,
+      "seed": 2,
+      "gain": -4,
+      "cut": [
+       0,
+       0.3
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "beam_street",
+   "recipe": {
+    "name": "beam_street",
+    "says": "a hot beam runs over a stone street",
+    "layers": [
+     {
+      "sound": "explosion/small",
+      "pitch": 2,
+      "seed": 2,
+      "gain": -3,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2,
+      "lowpass": 4200
+     },
+     {
+      "sound": "fire/whoosh",
+      "pitch": 3,
+      "seed": 2,
+      "gain": -1,
+      "cut": [
+       0.05,
+       0.75
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.25,
+      "lowpass": 5200
+     },
+     {
+      "sound": "break/rock",
+      "pitch": 2,
+      "at": 0.12,
+      "gain": -6,
+      "cut": [
+       0,
+       0.6
+      ],
+      "fade_out": 0.25
+     },
+     {
+      "sound": "pan/sizzle",
+      "pitch": -2,
+      "seed": 2,
+      "at": 0.1,
+      "gain": -10,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "circle_on",
+   "recipe": {
+    "name": "circle_on",
+    "says": "a circle of signs catches light",
+    "layers": [
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": 2,
+      "seed": 2,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.15
+     },
+     {
+      "sound": "shine/match",
+      "pitch": -3,
+      "seed": 1,
+      "gain": -5
+     },
+     {
+      "sound": "ratchet/wrench",
+      "pitch": 5,
+      "seed": 3,
+      "gain": -12,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "trap_shuts",
+   "recipe": {
+    "name": "trap_shuts",
+    "says": "a circle on the ground has him by the feet",
+    "layers": [
+     {
+      "sound": "gas_stove/ignite",
+      "pitch": -3,
+      "seed": 3,
+      "cut": [
+       0,
+       0.5
+      ],
+      "fade_out": 0.2
+     },
+     {
+      "sound": "lock/latch",
+      "pitch": -7,
+      "seed": 2,
+      "at": 0.12,
+      "gain": -2,
+      "cut": [
+       0,
+       0.35
+      ],
+      "fade_out": 0.12
+     },
+     {
+      "sound": "ice/crack",
+      "pitch": -2,
+      "seed": 3,
+      "at": 0.14,
+      "gain": -8,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "name": "column_up",
+   "recipe": {
+    "name": "column_up",
+    "says": "fire goes straight up out of the ground",
+    "layers": [
+     {
+      "sound": "fire/whoosh",
+      "pitch": -1,
+      "seed": 3,
+      "cut": [
+       0.05,
+       0.8
+      ],
+      "fade_in": 0.01,
+      "fade_out": 0.3,
+      "lowpass": 5200
+     },
+     {
+      "sound": "break/rock",
+      "pitch": -3,
+      "seed": 2,
+      "gain": -5,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_out": 0.3
+     }
+    ]
+   }
+  },
+  {
+   "name": "suit_stretch",
+   "recipe": {
+    "name": "suit_stretch",
+    "says": "a wet black arm stretches much too far",
+    "layers": [
+     {
+      "sound": "tape/peel",
+      "pitch": -9,
+      "seed": 3,
+      "cut": [
+       0.05,
+       0.24
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.04,
+      "lowpass": 2800
+     },
+     {
+      "sound": "step/mud",
+      "pitch": -1,
+      "seed": 6,
+      "gain": -2,
+      "cut": [
+       0,
+       0.25
+      ],
+      "fade_out": 0.1
+     }
+    ]
+   }
+  },
+  {
+   "name": "two_beams",
+   "recipe": {
+    "name": "two_beams",
+    "says": "two beams run into each other",
+    "layers": [
+     {
+      "sound": "thunder/crack",
+      "pitch": 1,
+      "seed": 4,
+      "gain": -4,
+      "cut": [
+       0,
+       0.4
+      ],
+      "fade_out": 0.2,
+      "lowpass": 4600
+     },
+     {
+      "sound": "fire/whoosh",
+      "pitch": 5,
+      "seed": 4,
+      "at": 0.02,
+      "cut": [
+       0.05,
+       0.8
+      ],
+      "fade_in": 0.02,
+      "fade_out": 0.3,
+      "lowpass": 5600
+     },
+     {
+      "sound": "pan/sizzle",
+      "pitch": 1,
+      "seed": 4,
+      "at": 0.05,
+      "gain": -9,
+      "cut": [
+       0,
+       0.7
+      ],
+      "fade_in": 0.05,
+      "fade_out": 0.3
+     }
+    ]
+   }
   }
  ]
 }

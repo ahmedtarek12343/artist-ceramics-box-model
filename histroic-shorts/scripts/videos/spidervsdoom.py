@@ -38,8 +38,8 @@ def audio(C, FPS):
     s = lambda f: f / FPS
     effects = [
         # the fight in the snow
-        ("field_hit", 0, .8, .1), ("snow_land", cut_["h2"] + 1, .4, -.2), ("jab_a", b["jab"] - 1, .5, .1), ("jab_b", b["jab"] + 6, .5, .1), ("jab_c", b["jab"] + 13, .55, .1),
-        ("palm_blast", b["palm"] + 2, .7, 0), ("snow_slide", b["slide"] - 1, .6, -.2),
+        ("beam_street", 0, .75, -.2), ("web_a", 12, .5, .1), ("snow_land", cut_["h2"] + 1, .4, -.2), ("web_b", b["jab"] - 2, .5, -.1), ("web_c", b["jab"] + 5, .5, -.1), ("web_d", b["jab"] + 12, .55, -.1), ("web_pull", b["jab"] + 15, .4, -.2),
+        ("circle_on", b["palm"] - 4, .45, .2), ("palm_blast", b["palm"] + 2, .7, 0), ("snow_slide", b["slide"] - 1, .6, -.2),
         # which Spider-Man
         ("three_a", b["which"] + 1, .3, -.3), ("three_b", b["which"] + 11, .3, 0), ("three_c", b["which"] + 24, .3, .3),
         # the guy who worked for Galactus
@@ -48,8 +48,8 @@ def audio(C, FPS):
         # the force field
         *[(f"ham_{i + 1}", b["hammer"] + 6 * i - 1, .42 + .04 * i, .1) for i in range(5)], ("flick", b["flick"], .6, 0),
         # the black suit
-        ("ooze", b["ooze"] - 5, .45, -.2), ("field_breaks", b["smash"], .85, .1), ("fist_caught", b["catch"] - 4, .5, 0), ("blast_close", b["blast"] - 1, .8, 0), ("flat_snow", b["flat"], .6, -.3),
-        ("iron_step_a", cut_["k2"] + 6, .4, -.2), ("iron_step_b", cut_["k2"] + 17, .42, 0), ("suit_rises", b["rise"] - 3, .45, -.2), ("mask_punch", b["swing"], .8, .1), ("car_crash", b["crash"] - 1, .85, .3),
+        ("ooze", b["ooze"] - 5, .45, -.2), ("field_breaks", b["smash"], .85, .1), ("trap_shuts", b["catch"] - 5, .55, -.1), ("blast_close", b["blast"] - 1, .8, 0), ("column_up", b["blast"], .5, -.1), ("flat_snow", b["flat"], .6, -.3),
+        ("iron_step_a", cut_["k2"] + 6, .4, -.2), ("iron_step_b", cut_["k2"] + 17, .42, 0), ("suit_rises", b["rise"] - 3, .45, -.2), ("suit_stretch", b["swing"] - 5, .45, -.1), ("mask_punch", b["swing"], .85, .1), ("car_crash", b["crash"] - 1, .85, .3),
         *[(f"honk_{i}", R["on"] + 10 * i - 1, (.36, .36, .26, .24, .22, .22, .24, .24, .26, .28)[i], .4) for i in range(10) if R["on"] + 10 * i + 5 <= R["dark"]],
         ("suit_squirms", cut_["l2"] + 3, .4, -.2), ("shout_wave", b["yell"], .9, 0), ("lamps_burst", R["dark"] - 2, .6, .4), ("suit_off", b["off"] - 2, .5, -.1),
         # cosmic
@@ -61,7 +61,7 @@ def audio(C, FPS):
         ("knuckle_a", b["tap"], .4, .2), ("knuckle_b", b["tap"] + 6, .42, .2), ("lever", b["pull"] - 4, .6, -.2), ("glass_cracks", b["crack"] - 4, .5, .2), ("glass_cracks_more", b["crack"] + 2, .45, .2),
         ("machine_blows", b["bang"], 1.0, .1), ("doom_lands", b["bang"] + 14, .5, -.2), ("pipe_clank", b["clank"], .6, -.1),
         # and it starts again
-        ("fists_meet", b["meet"], .8, 0),
+        ("two_beams", cut_["z1"] + 7, .6, 0), ("fists_meet", b["meet"], .8, 0),
     ]
     end = s(C["out"])
     # A track is (file, seconds a bar, where bar 0 starts in the file, dB, [(film second, the bar of the track that starts there), ...]); a part runs until the next one starts.
