@@ -374,3 +374,25 @@ A third round, while the whole film was being filmed (985 frames), found the res
 - Rings, waves, anything that repeats: if each one stands where the last stood a few frames before, it blinks. Spread them out in time (six frames) and let them grow evenly; `blink_check.py` went from 17,000 pixels to 1,300.
 - A beam near the camera has no threads wound round it (`wind=False`): they are a scribble. It starts at a drawn place (a mark in `MARKS`, also on a giant's card) and its line is looked at against the eyes on every frame in which a head turns.
 - A caption covers whoever is upside down: his head is where the caption is. Move the camera, not the words.
+
+## Fights in depth, webs, magic, and a floor that is a floor (December 31, 2026)
+
+The owner: "when there r fights u make them so close to each other and it looks bad make the fights better bro with lasers web shooting", "use actual scenes from trailers to learn", "yes make thr 3d like it" (@OvercoatPictures).
+All of it is in `blender/doomspidey/vshots.py` ("the fights stand in DEPTH") and `vset.py`; version 1 of the same shots lies in `out/spidervsdoom/v1` to compare.
+
+- **Two men in a tall picture are never side by side.** At the height a fight needs (about 3 m) the picture is 1.7 m wide: side by side they are always a hand apart, whatever the poses. So one stands at y 0 to 0.4 and the other 2 to 3 m behind him
+  (`DFAR`), on the picture's diagonal, near one high and left, far one low and right (or the other way round on the next cut). Lens 18, `fh` about 3.4 at a `look` between them (y 0.9): the near one is about 60% of the picture's height, the far one 35%.
+  `fstop` 5.6 or more when both must be read, or the far one is soup.
+- **What crosses the gap is the fight**: a web, a beam, a thrown man, a leap that starts beside the lens and ends on the other one (a card's `at` may be a function that moves in y too: he gets smaller as he flies away from us). A fist is for the moment of contact only.
+- **The next cut turns it round** (far one near, near one far): the same two people, another picture.
+- **A web** (`thwip`, from the trailers): one thread at the wrist, a fan of fine ones from a quarter of the way on, cross threads that sag; three frames from hand to hit; there it bursts open flat on the surface (`n` = which way that looks) and stays; the line is taut until `let`,
+  then its tail runs after it. The hand is `THWIP`, the body goes with it (lean 14, the other arm back), and on the last one he hangs his weight on it. Never let the web stick in front of a face: choose the place on the field low and to the side, look at it with `where.py`.
+- **Doom's magic** (`rune`): a circle of signs of our own (a star with seven points, sixteen signs between two rings) that writes itself in five frames, star and signs turning against each other, brighter on `fire`, out in four. In front of his palm it looks where the beam goes (`n` = target minus palm),
+  on the ground it has a man by the feet (`n=(0, 0, 1)`), and what comes out of it is BEHIND the man (three thin beams 0.4 m further back): one thick one on top of him was a white wall with nobody in it.
+- **Snow that is thrown up is powder** (`bits(..., "powder", ...)`: 230 pieces of 13 mm), never big lumps: near the lens they were marshmallows.
+- **A force field that is hit five times**: only the last hit goes on glowing, or he stands behind a white wall. When the other one is far behind it, the field is made a little smaller and its man stands nearer the edge.
+- **The ground**: not one white sheet. Real stones as geometry near the lens (2 cm grid, `paving()` gives height, snow, which stone, how deep in a joint; the edge of a stone is round, each lies a little higher or tilted), old snow in patches and in the joints, wet places that mirror the lamps
+  (roughness 0.26 to 0.62). A low camera. By day one low warm sun that comes up the street, and the man in the shot has a key lamp of the same colour.
+- **The lens**: `OPEN = 0.30` in the shot list opens every shot that has no `fstop` of its own three times as far: whoever it is about is sharp, the lights behind him are soft discs.
+- **Joins**: `JOIN` in `vshots.py` gives both sides of a cut the same turn of the head (`swing_out`, `swing_in`), the way the thrown man flies: about one cut in six.
+- **Order when a suit changes**: every card is drawn again (6 drawings a frame in a fight: about a minute a card), so copy the old `cut` folder aside first, and test ONE frame per shot from a folder of its own before the film is filmed.

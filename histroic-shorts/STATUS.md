@@ -2,7 +2,7 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
-**December 31, 2026, 15:45**
+**December 31, 2026, 15:30**
 
 **RUNNING NOW: the same film again as version 2, with better 3D, better fights, richer suits.** The owner sent @OvercoatPictures ("look at how good bruh the 3d looks"), then: "Yes make thr 3d like it make it so much better", "when there r fights u make them so close to each other and it looks bad make the fights better bro with lasers web shooting ... use actual scenes from trailers to learn the shooting webs tye doom magic ... make the suits like have more details and look better the suits of venom ... moving glowing ... doom eyes glow dojt overdo it", "their character move always motion and always smooth movement and their transitions".
 - **New ground, light, lens** (`vset.py`: `paving`, `paved`, `street`, `LOOK`; `vshots.py`: `OPEN`): wet setts with old snow in patches instead of one white sheet, a low warm sun by day, whoever the shot is about sharp and the town soft. Looked at beside version 1: clearly better.

@@ -458,3 +458,13 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **A pose that uses another takes file is a function, never a constant** (`const DUCK = (): PP => stance(...)`). The takes files import each other; a pose built while the file loads stops the whole bundle with "Cannot access 'handAt' before initialization", and every card of the film is black.
 - **A man who ducks also steps back** (his card moves 0.3 units while he goes down), or his head is still under the other man's forearm.
 - **Something that falls on a head lands on the TOP of it** (`jawOf(card, F, 0, 0.56)` is the top of a hood), the head goes down two frames later, and the thing bounces off to one side, turning.
+
+## Suits that do something (the owner, December 31, 2026)
+
+"make the suits like have more details and look better the suits of venom for example would have more details would be interactive or moving glowing idk doom eyes glow dojt overdo it". So:
+- **The black suit is alive while `wind` is over 0.1** (`blackRich(c, x)`): veins that crawl over it (`vein`: a line on a limb or the chest that waves with the frame) and a light that runs down each of them, away from the spider; wet highlights that slide; short licks of it that come out of arms and legs and go back;
+  the legs of the spider breathe. At `wind` 0.2 (asleep, beaten) all of it is still. No mouth, no drool: that is another character.
+- **A limb the suit grows** ends in a point: its ink is a wider shape under it (`tendril` drawn twice), because an outline cuts a point off square. Too short an arm for a blow: the suit's own fist (`LongFist` in `VersusTakes.tsx`).
+- **The red suit** has web shooters (a steel band and a nozzle on each wrist: the web leaves from there, `joint(card, F, "armR", 0.12)`), ribs and two muscles on the thigh in a darker and a lighter tone of the blue.
+- **Doom**: his eyes light the steel round them (`glow` over 0.2), the signs in his gauntlets are grey and fill with green over `glow` 0.6: raise it two frames BEFORE he uses the hand. A sewn gold border, a few old scratches.
+- Light on a card is a `<Flare>` under 0.4 m and a brighter line, never a new shape; checked on a dark ground at three frames six apart, once as big as a head and once as small as in the film.
