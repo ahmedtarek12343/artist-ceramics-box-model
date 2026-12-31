@@ -440,7 +440,7 @@ def fx(s):
             alarm(e["a"], e["z"], dset.shots().ON)
         elif k == "lamp":
             l = W.light("AREA", e["at"], s["look"], e["col"], 0.0, e["r"], f"b-{e['name']}", False)
-            l.data.specular_factor = 0.3
+            l.data.specular_factor = e.get("spec", 0.3)  # (0 where there is glass before somebody: it stood on his arms as two white cones)
             for f, v in e["keys"]:
                 l.data.energy = v
                 l.data.keyframe_insert("energy", frame=f)

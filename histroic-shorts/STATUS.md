@@ -2,8 +2,11 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
-**December 31, 2026, 17:40: FILMING since 16:45.** Snow is done (584 frames), then day, lair, roofs, space; done about 18:20, then the script goes round once more for the frames taken out: 110-127 and 936-959 (the glow behind a man came through his chest and flickered: `behind()` in `vset.py`, mended for all) and 671-692 (Doom stood there and nothing happened: now his circles open behind him,
-sound `circle_big`). The frames taken out are in `out/spidervsdoom/v2/old`. Blink check of the snow shots: nothing else. When the last frame is written: one line to the session "Cartoon skill setup", which holds its render for us.
+**December 31, 2026, 19:20: PREVIEW v2 IS WITH THE OWNER** ("Which Spider-Man Could Beat Doctor Doom?", 32.8 s, no voice yet). Nobody has heard or watched it. Waiting for: notes, which music ("Aces High" or "Basic Implosion"), script v3 yes or no, their voice (then `python scripts/use_vo.py <file> --video spidervsdoom` and `voice_range.py`). Full render only when they say so.
+- **Files**: `out/spidervsdoom-preview-v2.mp4` ("Aces High"), `-v2-implosion.mp4`, both with a `-phone.mp4` (27 MB); the 15 second edit `out/spidervsdoom-edit-v2.mp4` and its phone copy; frames `out/spidervsdoom/v2/fr` (985). Both are in VideoHub's folder too.
+- **Mended while it was filmed**: the glow behind a man that came through his chest (`behind()`), Doom's circles behind him on "Finally.", the Hulk who was seen from the edge and vanished (`flung`: his card leans over to the camera, and he ends as a star), cracks in the tube that looked like noodles (`CRACK`), the lamp inside the tube that stood on his arms as two white cones, Doom's hood cut off on the floor. Frames taken out: `v2/old` to `v2/old4`, cards `cut-v2a`.
+- **Checked**: every frame opens, clash (only the giant, the hand on the lever, the man on the floor), blink check, no still stretch, no words on a face (`text_y` in a shot puts them lower).
+- The graphics card went back to "Cartoon skill setup" at 18:55: ask it before filming again.
 
 **December 31, 2026, 16:40**
 

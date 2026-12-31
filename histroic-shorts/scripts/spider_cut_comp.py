@@ -133,7 +133,7 @@ def caption(img, t):
     full = lambda s: sum(dr.textlength(w, font=font(s)) for w in words) + 0.26 * s * (len(words) - 1)
     while full(base) > K.W - 130:
         base -= 4
-    x, y = (K.W - full(base)) / 2, int(K.H * 0.745)
+    x, y = (K.W - full(base)) / 2, int(K.H * next((s["text_y"] for s in SL.SHOTS if "text_y" in s and s["a"] <= int(t * 30 + 0.5) < s["b"]), 0.745))  # (text_y in a shot: lower, where a big face comes down to the words)
     for w, info in zip(words, ch):
         wd = dr.textlength(w, font=font(base))
         on = info["t"] <= t < info["end"]

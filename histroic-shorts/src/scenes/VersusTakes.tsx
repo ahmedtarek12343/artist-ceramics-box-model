@@ -83,8 +83,8 @@ const Ooze: React.FC<{ c: Card; F: number; p: number; fill: string; k: string; d
   );
 };
 /** A star with four points (somebody very far away, catching the sun). */
-const Twinkle: React.FC<{ at: Pt; r: number; k: string }> = ({ at, r, k }) =>
-  r <= 0.01 ? null : <Poly pts={Array.from({ length: 16 }, (_, i): Pt => { const a = (i / 16) * 2 * Math.PI, q = i % 4 === 0 ? r : i % 2 === 0 ? r * 0.3 : r * 0.1; return [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q]; })} fill="#FFFFFF" ink={0} z={0.9} k={k} />;
+const Twinkle: React.FC<{ at: Pt; r: number; k: string; fat?: number }> = ({ at, r, k, fat = 1 }) =>
+  r <= 0.01 ? null : <Poly pts={Array.from({ length: 16 }, (_, i): Pt => { const a = (i / 16) * 2 * Math.PI, q = i % 4 === 0 ? r : i % 2 === 0 ? r * 0.3 * fat : r * 0.1 * fat; return [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q]; })} fill="#FFFFFF" ink={0} z={0.9} k={k} />;
 /** The Surfer's board under somebody's feet, turned with him. */
 const Board: React.FC<{ c: Card; k: string }> = ({ c, k }) => {
   // (a long pointed leaf seen a little from above, his boots in the middle of it: as a 9 cm slab seen from the side it was one pale line that nobody saw)
@@ -806,7 +806,9 @@ const hulkHK2 = (F: number): Node => {
   const a = CUTS.hk2[0], e = CUTS.hk3[0];
   const c0: Card = { w: HK, face: -1, pose: H(HK, { turn: 22, lean: -22, head: -36, legR: [10, 34], legL: [-10, 20], hipY: hip(HK, 1.05), fingR: OPENW, fingL: OPENW }, [0.5, -0.5], [-0.5, -0.5]), tr: [[0, { mood: "wide", expr: "ooh", brow: 1 }]], live: 0, k: 7 };
   const hp = hipsOf(c0, F), at = place(c0, hp);
-  return show(F, spin({ ...c0, x: -at[0], y: SKY - at[1] }, hp, -14 - 28 * (F - a)), <Twinkle at={[0, SKY]} r={5 * bump(F, e - 3, 2, 3)} k="tw" />);
+  // (from the third frame before the cut on he IS the star)
+  const star = <Twinkle at={[0, SKY]} r={key(F, [[e - 5, 0], [e - 2, 6.2, "out"], [e + 1, 5]])} k="tw" fat={1.35} />;
+  return F >= e - 3 ? <>{star}</> : show(F, spin({ ...c0, x: -at[0], y: SKY - at[1] }, hp, -14 - 28 * (F - a)), star);
 };
 const cosmicHK2 = (F: number): Card => {
   const a = CUTS.hk2[0];
@@ -947,20 +949,30 @@ const doomX2 = (F: number): Card => {
   const hover = key(F, [[a - 2, 0.34], [l - 5, 0.3], [l - 4, 0]]);
   return { w: D, face: -1, pose: palm(D, H(D, base, [0.4, -0.3], [-0.44, 0.06 + 0.2 * k]), [-top[0], top[1] + hover], "armR", 0.09), tr: [[0, { mood: "smirk", expr: "grin", gaze: [1, -0.5], brow: -0.4 }], [a + 5, { mood: "smirk", expr: "grin", gaze: [-1.2, 0.2], brow: -0.6 }], [l - 5, { mood: "angry", gaze: [1, -0.5], brow: -1 }], [l + 6, { mood: "smirk", expr: "grin", gaze: [-1.2, 0.2], brow: -0.3 }]], glow: key(F, [[l, 0.7], [l + 8, 1.1]]), live: 0, wind: key(F, [[l - 1, 0.4], [l + 2, 1]]), k: 5 };
 };
-const CRACK: Pt[][] = [
-  [[0, 0], [0.16, 0.2], [0.1, 0.42], [0.3, 0.62], [0.26, 0.9]],
-  [[0, 0], [-0.2, 0.1], [-0.3, 0.32], [-0.56, 0.36], [-0.7, 0.6]],
-  [[0, 0], [0.1, -0.24], [0.3, -0.3], [0.34, -0.6], [0.56, -0.76]],
-  [[0, 0], [-0.14, -0.2], [-0.1, -0.46], [-0.34, -0.66], [-0.3, -0.96]],
-];
-/** The glass goes: four cracks out of one place, as far as `g` (0..1). */
+/** Glass that gives: straight splinters out of one spot, forks off them, and short pieces of rings from one to the next. */
+const CRACK: { d: number; pts: Pt[]; w: number }[] = (() => {
+  const r = (n: number) => { const v = Math.sin(n * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+  const N = 10, out: { d: number; pts: Pt[]; w: number }[] = [], on: Pt[][] = [];
+  const rad = [0, 0.1, 0.24, 0.42, 0.66, 0.98];
+  for (let i = 0; i < N; i++) {
+    const g = ((i + 0.6 * (r(i) - 0.5)) / N) * 2 * Math.PI, m = Math.cos(g) < -0.3 && Math.sin(g) > 0.2 ? 3 : 4 + Math.round(r(i + 40)); // (short toward his face)
+    on[i] = rad.slice(0, m + 1).map((q, k): Pt => { const a = g + (k ? (r(i * 9 + k) - 0.5) * 0.34 : 0); return [q * Math.cos(a), q * Math.sin(a)]; });
+    for (let k = 0; k < m; k++) out.push({ d: rad[k], pts: [on[i][k], on[i][k + 1]], w: 0.0125 - 0.0022 * k });
+    const f = on[i][m - 1], a = Math.atan2(f[1], f[0]) + (r(i + 70) > 0.5 ? 0.55 : -0.55);
+    out.push({ d: rad[m - 1], pts: [f, [f[0] + 0.2 * Math.cos(a), f[1] + 0.2 * Math.sin(a)]], w: 0.006 });
+  }
+  for (let i = 0; i < N; i++) for (const k of [1, 2, 3]) {
+    const p = on[i][k], q = on[(i + 1) % N][k];
+    if (p && q && r(i * 5 + k * 31) > 0.25 * k - 0.1) out.push({ d: rad[k] + 0.05, pts: [p, q], w: 0.0065 });
+  }
+  return out;
+})();
+/** The glass goes, as far as `g` (0..1). */
 const Cracks: React.FC<{ o: Pt; g: number }> = ({ o, g }) => (
   <>
-    {CRACK.map((br, i) => {
-      const n = g * (br.length - 1), m = Math.min(br.length - 2, Math.floor(n)), f = Math.min(1, n - m);
-      const pts = br.slice(0, m + 1).map(([x, y]): Pt => [o[0] + x, o[1] + y]);
-      pts.push([o[0] + br[m][0] + (br[m + 1][0] - br[m][0]) * f, o[1] + br[m][1] + (br[m + 1][1] - br[m][1]) * f]);
-      return n > 0.1 ? <Poly key={i} pts={brush(pts, (t) => 0.035 * (1 - t) + 0.014, 1)} fill="#FFFFFF" ink={0} z={0.8} k={`ck${i}`} /> : null;
+    {CRACK.map(({ d, pts: [p, q], w }, i) => {
+      const f = Math.min(1, (g * 1.1 - d) / 0.12);
+      return f > 0.05 ? <Poly key={i} pts={brush([[o[0] + p[0], o[1] + p[1]], [o[0] + p[0] + (q[0] - p[0]) * f, o[1] + p[1] + (q[1] - p[1]) * f]], (t) => w * (1 - 0.45 * t), 0)} fill="#F4FAFF" ink={0} z={0.8} k={`ck${i}`} /> : null;
     })}
   </>
 );
@@ -976,7 +988,7 @@ const cosmicW1 = (F: number): Node => {
     [CUTS.w2[0] + 2, st(-1, -4, 6, [0.42, -0.42], [-0.42, -0.42], OPEN)],
   ]);
   const c: Card = { w: CO, pose, tr: [[0, { mood: "neutral", gaze: [0, 1], brow: 0.2 }], [cr + 1, { mood: "neutral", expr: "suspicious", gaze: [1.1, 0.3], brow: 0.5 }], [cr + 7, { mood: "smirk", gaze: [0.6, 0.2], brow: 0.6 }]], glow: 1, live: 0.3, wind: 0.7, k: 2 };
-  return show(F, c, <Cracks o={[0.5, 2.3]} g={key(F, [[cr, 0], [cr + 9, 1, "out"]])} />);
+  return show(F, c, <Cracks o={[0.48, 2.2]} g={key(F, [[cr - 1, 0], [cr, 0.3], [cr + 3, 0.45, "out"], [cr + 5, 0.75, "in"], [cr + 9, 1, "out"]])} />);
 };
 /** Both hands in it again: he sees the glass, and then he is on the other side of the room. */
 const doomW2 = (F: number): Card => {

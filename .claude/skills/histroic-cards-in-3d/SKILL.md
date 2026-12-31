@@ -396,3 +396,13 @@ All of it is in `blender/doomspidey/vshots.py` ("the fights stand in DEPTH") and
 - **The lens**: `OPEN = 0.30` in the shot list opens every shot that has no `fstop` of its own three times as far: whoever it is about is sharp, the lights behind him are soft discs.
 - **Joins**: `JOIN` in `vshots.py` gives both sides of a cut the same turn of the head (`swing_out`, `swing_in`), the way the thrown man flies: about one cut in six.
 - **Order when a suit changes**: every card is drawn again (6 drawings a frame in a fight: about a minute a card), so copy the old `cut` folder aside first, and test ONE frame per shot from a folder of its own before the film is filmed.
+
+### What filming all of it showed (the same night)
+
+- **A light behind a man stays behind him whole**: `behind()` puts the shell further back than it is big. Where its front edge came through his chest it lay over him on every other frame: a flicker that preview v1 had too. `blink_check.py` on every shot while the rest is still filming finds it early.
+- **A card high over the camera leans over to it** (`flung`, `faces`, `tilt=`): upright it is seen from its edge, a line, and then empty sky. Whoever flies off gets smaller for the whole shot and ends as something: here a star (`Twinkle` on the card, `back` for the light round it, a point light under it, because the card's near side is in the shade).
+- **No lamp inside glass**: it stood on the arms of the man in the tube as two white cones. The lamp goes in front of the tube, further away, `spec=0`. Cracks in glass are many straight splinters 3 to 8 mm wide with forks and pieces of rings (`CRACK`), never four thick lines.
+- **A man who is thrown down**: look at the LAST frame of the shot with `where.py`: hood and mask whole in the picture, and nothing of the set sliding in at the edge.
+- **Whoever stands with his arms out for more than half a second needs something that happens** (Doom's circle opening behind him on "Finally.").
+- **Words under a big face**: `text_y=0.777` in the shot puts the captions lower.
+- **A pass that is already running has the old shot list in it**: take frames out only after the set they belong to has started again, or they are filmed with the old one once more. For repairs name only the sets that need it (every empty set costs a minute or two).

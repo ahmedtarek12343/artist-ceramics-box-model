@@ -5,6 +5,8 @@
 
 CUTS: (first frame here, first film frame, film frames per frame). A cut runs until the next one starts. Checked below: a cut never runs on into another shot."""
 import os, subprocess, sys
+from functools import partial
+from multiprocessing import Pool
 import numpy as np
 from PIL import Image, ImageDraw
 import spider_cut_comp as Z
@@ -50,7 +52,12 @@ def words(im, i):
 
 
 def frame(d, i):
-    return words(zoom(Z.picture(d, int(film_frame(i))), pulse(i)), i)  # (a slowed cut repeats frames: two blended ones are a ghost)
+    f = int(film_frame(i))
+    im = zoom(Z.picture(d, f), pulse(i))
+    if Z.SL.CUT["hk3"] <= f < Z.SL.CUT["fn1"]:  # (the Hulk hangs head down there, right where the words are: the picture goes up a little)
+        w, h = round(K.W / 1.08), round(K.H / 1.08)
+        im = im.crop(((K.W - w) // 2, K.H - h, (K.W - w) // 2 + w, K.H)).resize((K.W, K.H), Image.LANCZOS)
+    return words(im, i)  # (a slowed cut repeats frames: two blended ones are a ghost)
 
 
 def sound(out):
@@ -79,8 +86,7 @@ if __name__ == "__main__":
     p = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{K.W}x{K.H}", "-r", "30", "-i", "-", "-i", wav, "-c:v", "libx264", "-crf", "18", "-preset", "medium", "-pix_fmt", "yuv420p",
                           "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", out], stdin=subprocess.PIPE)
     small = []
-    for i in range(END):
-        im = frame(d, i)
+    for i, im in enumerate(Pool(6).imap(partial(frame, d), range(END))):
         p.stdin.write(im.tobytes())
         if i % 9 == 0:
             small.append(im.resize((180, 320)))
