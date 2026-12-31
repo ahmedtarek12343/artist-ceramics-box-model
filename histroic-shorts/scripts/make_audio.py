@@ -320,7 +320,7 @@ if vm.any():
 else:  # a preview made before the recording has come (scripts/plan_vo.py writes a silent voice): the levels of a usual one, nobody to make room for, and the music 8 dB up so it can be judged
     gate, vref, vpk, speech = np.ones(N, bool), .064, .64, np.zeros(N); PLAN["music_db"] = PLAN.get("music_db", -15) + 8
 def level(x, db): return x if not x.any() else x * vref * 10 ** (db / 20) / (np.sqrt(np.mean(x[np.abs(x).mean(1) > 1e-6] ** 2)) + 1e-12)
-music = level(music, PLAN.get("music_db", -15)) * (1 - .45 * speech)[:, None]
+music = level(music, PLAN.get("music_db", -15)) * (1 - PLAN.get("music_duck", .45) * speech)[:, None]  # (0: one steady level, for a voice that never stops: ducked by a lively one it swells and sinks with every word)
 amb = level(amb, -27) * (1 - .3 * speech)[:, None]
 beds = beds * vref * (1 - .35 * speech)[:, None]
 fx *= PLAN.get("fx_peak", .7) * vpk / (np.abs(fx).max() + 1e-9); fx *= (1 - PLAN.get("fx_duck", .2) * speech)[:, None]

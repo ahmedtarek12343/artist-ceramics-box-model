@@ -68,16 +68,10 @@ def audio(C, FPS):
     # Measured in the tracks themselves (lessons.md, "Music: one groove"): "Aces High" is thin from bar 28 to 38, fullest from 40 to 47, 47 is a big fill and 48 starts the groove again;
     # "Basic Implosion" has phrases of eight bars, the last bar of each drops, and it is thin from 40 to 47.
     aces, impl = 240 / 102, 240 / 95
-    n = round((end - s(C["depends"])) / aces)  # Aces High: the thin bars come in under "it depends which Spider-Man" and the track runs on from there without a cut, through the fullest bars, into the fill
-    back = end - 8 * impl  # Basic Implosion: its last whole phrase of eight, bars 56 to 63, so the film ends on the bar that leads into frame 0 (with this voice it starts on "so Doom just yells") ...
-    k = round((back - s(C["depends"])) / impl)  # ... and before it the thin bars, from "it depends"
-    MUSIC = {
-        "aces": ("../spidermandoom/aces-high.mp3", aces, .021, -12, [(0, 48), (end - n * aces, 48 - n)]),
-        "implosion": ("../spidermandoom/basic-implosion.mp3", impl, .022, -12, [(0, 64), (back - k * impl, 48 - k), (back, 56)]),
-    }
-    f_, bar, first, loud, parts = MUSIC[os.environ.get("MUSIC", "implosion")]
-    cut = lambda t: t - .006 if t else 0  # a hair before the beat, so the whole attack is on the new side
-    stop = lambda t, u: cut(t) + int((u - t) / bar * 4 + .1) * bar / 4  # the opening plays whole beats: what is left of one (0.3 s here) is a stop before the thin bars, never a beat cut in half
-    score = [(f_, [(t, first + q * bar - (0 if t else .004), cut(t), (cut(u) + .004 if t or u - stop(t, u) < .06 else stop(t, u)) if u < end else end, [(0, 0)], .004, .008) for (t, q), (u, _) in zip(parts, parts[1:] + [(end, 0)])])]
-    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=loud, score_af="highpass=f=70,lowshelf=f=260:g=-7:width_type=q:width=0.6,highshelf=f=5000:g=2", drone=0, fx_lowpass=9500,
+    # Each runs in ONE piece from frame 0 to the end (the owner on the first mix with the voice, December 31, 2026: "the bg music is so off". It was three pieces with a stop, and its thin bars lay from second 4 to 17, 21 to 30 dB under the voice:
+    # no music for 13 seconds). With this voice "Aces High" is 16 bars to the hundredth, so it loops without a seam, and its fill (47) leads into "DOOM!"; "Basic Implosion" is 14.9, its drop (55) lies under "just yells his own name" and the band is back on "cosmic".
+    MUSIC = {"aces": ("../spidermandoom/aces-high.mp3", aces, .021, 40), "implosion": ("../spidermandoom/basic-implosion.mp3", impl, .022, 48)}
+    f_, bar, first, q = MUSIC[os.environ.get("MUSIC", "implosion")]
+    score = [(f_, [(0, first + q * bar - .004, 0, end, [(0, 0)], .004, .008)])]
+    return dict(length=C["out"], effects=effects, section=lambda t: (0, None, 0), score=score, music_db=-15.5, music_duck=0, score_af="highpass=f=70,lowshelf=f=260:g=-7:width_type=q:width=0.6,highshelf=f=5000:g=2", drone=0, fx_lowpass=9500,
                 fx_peak=.44, fx_duck=.35, beds=[], wind=lambda t: 0.0, fire=False)
