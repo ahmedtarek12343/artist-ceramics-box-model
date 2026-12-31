@@ -101,55 +101,62 @@ const Board: React.FC<{ c: Card; k: string }> = ({ c, k }) => {
 };
 
 // ================================================================== the hook: his fist on Doom's force field, and three more
-/** In from the upper left on a web, all of him behind one fist: he folds up on it, shoves, and it sends him back the way he came. */
+/** The hand that shoots: the two middle fingers on the palm, the others straight. */
+const THWIP: Fing = { c: 0.55, s: 0.7, t: 0.9 };
+/** A card moved so that his hips are there (metres, in the card's own plane), however he is turned. */
+const hung = (c: Card, F: number, x: number, z: number): Card => pin(c, place(c, hipsOf(c, F)), [x / U, z / U + SKY]);
+/** Over Doom's light on one line, legs up out of its way, and a web back at him; and another one. He never hangs still: the swing carries him the whole shot. */
 const spideyH1 = (F: number): Card => {
-  const j = F > 2 && F < 18 ? noise(F * 2.6, 3) : 0;
-  const f: PP = { turn: 26, headTurn: 4, hipY: hip(S, 0.8), fingR: FIST, fingL: FIST };
+  const j = noise(F * 0.31, 3);
+  const f: PP = { turn: 26, headTurn: 4, hipY: hip(S, 0.8), fingL: FIST };
   const pose = poseKey(S, F, [
-    [-9, H(S, { ...f, lean: 6, head: -20, legR: [74, -24], legL: [-14, -72] }, [0.74, 0.2], [-0.62, 0.42])],
-    [-3, H(S, { ...f, lean: 15, head: -8, legR: [96, -52], legL: [18, -84] }, [0.5, 0.12], [-0.6, 0.46]), "out"], // all of him arrives behind the fist: before the film's first frame, so he is sharp in it
-    [8, H(S, { ...f, lean: 12, head: -12, legR: [92, -48], legL: [12, -82] }, [0.6 + 0.012 * j, 0.16], [-0.6, 0.45])], // ... and shoves,
-    [17, H(S, { ...f, lean: 9, head: -15, legR: [86, -42], legL: [6, -78] }, [0.67 + 0.014 * j, 0.18], [-0.6, 0.44])], // and goes on shoving: he is the picture for as long as his name is being said
-    [23, H(S, { ...f, lean: -8, head: -4, legR: [50, -30], legL: [-6, -40], fingR: OPENW }, [0.62, 0.34], [-0.56, 0.5]), "out"], // it shoves back
-    [31, H(S, { ...f, lean: -4, head: 6, legR: [34, -24], legL: [-10, -30], fingR: OPENW }, [0.5, 0.2], [-0.5, 0.5])],
+    [-8, H(S, { ...f, lean: 4, head: -16, legR: [70, -40], legL: [4, -70], fingR: FIST }, [0.3, -0.1], [-0.42, 0.62])],
+    [-2, H(S, { ...f, lean: 12, head: -14, legR: [98, -66], legL: [26, -92], fingR: THWIP }, [0.76, 0.14], [-0.42, 0.62]), "out"],
+    [5, H(S, { ...f, lean: 9, head: -12, legR: [104, -72], legL: [34, -98], fingR: THWIP }, [0.73, 0.17 + 0.02 * j], [-0.44, 0.61])],
+    [10, H(S, { ...f, lean: -6, head: -6, legR: [84, -48], legL: [50, -84], fingR: FIST }, [0.3, 0.02], [-0.4, 0.62]), "io"], // pulls it in,
+    [14, H(S, { ...f, lean: 14, head: -13, legR: [58, -20], legL: [66, -72], fingR: THWIP }, [0.76, 0.06], [-0.45, 0.6]), "back"], // and again, legs changing over like a man on a swing
+    [27, H(S, { ...f, lean: 4, head: -10, legR: [40, -10], legL: [78, -60], fingR: FIST }, [0.62, 0.16], [-0.42, 0.62]), "io"],
   ]);
-  const off = key(F, [[17, 0], [23, 0.5, "in"], [31, 1.5, "lin"]]);
-  const c: Card = { w: S, rot: key(F, [[17, -46], [30, -20, "io"]]), pose, tr: [[0, { mood: "angry", brow: -1 }], [7, { mood: "wide", brow: 1, gaze: [1.2, 0.2] }], [18, { mood: "sad", brow: 0.6, gaze: [1.2, 0.2] }]], live: 0, wind: 0.8, k: 2 };
-  const p = pin(c, joint(c, Math.min(F, 17), "armR", 0.95), [m_(R.hit[0], 0)[0], m_(0, R.hit[1])[1] + SKY]);
-  return { ...p, x: p.x! - 0.3 * off, y: p.y! - 0.5 * off * off }; // (down more than away: he is still in the picture at its last frame)
+  const c: Card = { w: S, rot: key(F, [[-8, -44], [6, -30, "io"], [27, -8, "io"]]), pose, tr: [[0, { mood: "angry", brow: -1 }], [6, { mood: "wide", brow: 1, gaze: [0.6, -1] }], [11, { mood: "angry", brow: -1, gaze: [1.2, 0] }]], live: 0, wind: 0.9, k: 2 };
+  return hung(c, F, key(F, [[-8, -0.62], [0, -0.46], [27, -0.20, "io"]]), key(F, [[-8, 1.92], [2, 1.70, "io"], [14, 1.68, "io"], [27, 1.66, "io"]]));
 };
-/** He does not even bend his knees: one open hand. It gives a little as the fist lands; then it does not. */
+/** His hand burns a line through the street after him; when a web sticks to the air a foot from his face he only looks at it. */
 const doomH1 = (F: number): Card => {
-  const f: PP = { turn: 26, headTurn: 4, legR: [18, 4], legL: [-14, -8], fingR: OPENW, fingL: FIST, handR: 150 };
+  const f: PP = { turn: 26, headTurn: 4, legR: [18, 4], legL: [-14, -8], fingR: OPENW, fingL: CLAWED, handR: 150 };
   const pose = poseKey(D, F, [
-    [-6, H(D, { ...f, lean: -4, head: -9 }, [0.52, 0.42], [-0.4, -0.5])],
-    [2, H(D, { ...f, lean: -4, head: -9 }, [0.52, 0.42], [-0.4, -0.5])],
-    [5, H(D, { ...f, lean: -6, head: -10.5 }, [0.43, 0.4], [-0.44, -0.42]), "snap"],
-    [14, H(D, { ...f, lean: -1, head: -5 }, [0.6, 0.44], [-0.4, -0.52]), "back"],
-    [26, H(D, { ...f, lean: 0, head: -4 }, [0.58, 0.42], [-0.4, -0.5])],
+    [-8, H(D, { ...f, lean: -4, head: -6 }, [0.4, 0.1], [-0.4, -0.4])],
+    [-4, H(D, { ...f, lean: 8, head: 3 }, [0.68, 0.0], [-0.52, -0.16]), "snap"],
+    [5, H(D, { ...f, lean: 5, head: 0 }, [0.64, -0.02], [-0.54, -0.1])],
+    [14, H(D, { ...f, lean: 8, head: 5 }, [0.60, -0.16], [-0.56, -0.06])],
+    [19, H(D, { ...f, lean: -3, head: -5, headTurn: 10 }, [0.46, -0.04], [-0.46, -0.3]), "back"],
+    [27, H(D, { ...f, lean: -1, head: -3 }, [0.44, -0.1], [-0.42, -0.44])],
   ]);
-  return { w: D, face: -1, pose, tr: [[0, { mood: "angry", expr: "grin", gaze: [1.2, 0.7], brow: -0.8 }], [11, { mood: "smirk", gaze: [1.2, 0.5], brow: -0.3 }]], glow: key(F, [[2, 0.7], [5, 1.1], [14, 0.75]]), live: 0.4, wind: key(F, [[2, 0.95], [5, 1.3], [16, 0.8]]), k: 4 };
+  return { w: D, face: -1, pose, tr: [[0, { mood: "angry", expr: "grin", gaze: [1.2, 0.5], brow: -1 }], [16, { mood: "smirk", gaze: [1.0, 0.4], brow: -0.1 }]], glow: key(F, [[-4, 1.2], [12, 1.1], [20, 0.75]]), live: 0.4, wind: key(F, [[-4, 1.3], [14, 1.1], [24, 0.7]]), k: 4 };
 };
 /** A stance for hitting something: feet apart, weight low. */
 const stance = (w: HeroWho, drop: number, lean: number, head: number, r: Pt, l: Pt, more: PP = {}): PP => H(w, { ...squat(drop, 0.3, -0.26), turn: 26, fingR: FIST, fingL: FIST, lean, head, ...more }, r, l);
 /** ... and with one fist on a place of the take (the other one drawn back, low beside him). */
 const hitR = (w: HeroWho, c: Card, to: Pt, drop: number, lean: number, more: PP = {}): PP => palm(w, stance(w, drop, lean, -3, [0.6, 0.2], [-0.36, -0.28], more), own(c, to), "armR", 0.14);
-/** Down out of the air in front of it, and three with the same fist, each from further back: nothing. */
+/** Three webs, from three places (the shot carries him: `hops`), and then all his weight on the last one: nothing. */
 const spideyH2 = (F: number): Card => {
   const a = CUTS.h2[0], t = [b.jab, b.jab + 7, b.jab + 14];
-  const to = (i: number): Pt => wp("h2-spidey", R.jab[i][0], R.jab[i][1]);
-  const c0: Card = { w: S, pose: {}, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.2] }], [t[2] + 4, { mood: "wide", brow: 1, gaze: [1.1, 0.3] }]], live: 0, k: 2, wind: 0.3 };
+  const g = (p: PP): PP => G(S, p);
+  const tug = Math.sin(F * 1.5) * key(F, [[t[2] + 3, 0], [t[2] + 5, 1]]);
+  const air: PP = { turn: 26, headTurn: 4, hipY: hip(S, 0.86), fingL: OPENW };
   const pose = poseKey(S, F, [
-    [a - 3, stance(S, 0.36, 18, 12, [0.34, -0.4], [-0.34, -0.42])],
-    [t[0] - 3, stance(S, 0.2, 2, 2, [0.24, -0.34], [-0.32, -0.3])],
-    [t[0], hitR(S, c0, to(0), 0.12, 12), "snap"], [t[0] + 2, hitR(S, c0, to(0), 0.12, 13)],
-    [t[1] - 3, stance(S, 0.16, 6, 0, [0.3, -0.3], [-0.38, -0.24])],
-    [t[1], hitR(S, c0, to(1), 0.16, 17), "snap"], [t[1] + 2, hitR(S, c0, to(1), 0.16, 18)],
-    [t[2] - 3, stance(S, 0.14, 0, -2, [0.22, -0.36], [-0.3, -0.3])],
-    [t[2], hitR(S, c0, to(2), 0.02, 16), "snap"], [t[2] + 3, hitR(S, c0, to(2), 0.02, 17)],
-    [t[2] + 8, stance(S, 0.08, 4, -5, [0.5, 0.04], [-0.3, -0.42], { fingR: OPEN })], // he shakes it out: that was a wall
+    [a - 3, g(stance(S, 0.40, 18, 12, [0.34, -0.4], [-0.34, -0.42], { fingR: OPENW }))],
+    [t[0] - 4, g(stance(S, 0.30, 0, 2, [0.2, -0.24], [-0.36, -0.3]))],
+    [t[0] - 2, g(stance(S, 0.24, 14, -2, [0.76, 0.12], [-0.46, -0.2], { fingR: THWIP })), "snap"],
+    [t[0] + 1, g(stance(S, 0.34, 16, 0, [0.72, 0.1], [-0.46, -0.24], { fingR: THWIP }))],
+    [t[1] - 3, H(S, { ...air, lean: 4, head: -4, legR: [84, -58], legL: [30, -84], fingR: FIST }, [0.24, -0.02], [-0.6, 0.3]), "io"],
+    [t[1] - 1, H(S, { ...air, lean: 14, head: -8, legR: [62, -30], legL: [-8, -62], fingR: THWIP }, [0.76, 0.0], [-0.62, 0.34]), "snap"],
+    [t[1] + 3, g(stance(S, 0.34, 10, 2, [0.3, -0.2], [-0.4, -0.2])), "io"],
+    [t[2] - 2, g(stance(S, 0.18, 12, -6, [0.74, 0.22], [-0.44, -0.2], { fingR: THWIP })), "snap"],
+    [t[2] + 1, g(stance(S, 0.18, 10, -5, [0.72, 0.22], [-0.44, -0.2], { fingR: FIST }))],
+    [t[2] + 5, g(stance(S, 0.32, -20 + 2 * tug, 6, [0.66, 0.26 + 0.02 * tug], [-0.5, 0.02])), "io"], // he hangs his whole weight on it
+    [CUTS.u1[0] + 2, g(stance(S, 0.36, -24 + 2 * tug, 9, [0.68, 0.28 + 0.02 * tug], [-0.52, 0.06]))],
   ]);
-  return { ...c0, pose, sq: 0.05 * bump(F, a + 1, 2, 5) };
+  return { w: S, y: SKY, pose, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.2] }], [t[2] + 5, { mood: "wide", brow: 1, gaze: [1.1, 0.3] }]], live: 0, k: 2, wind: 0.5, sq: 0.05 * (bump(F, a + 2, 1, 5) + bump(F, t[1] + 2, 1, 4)) };
 };
 /** Doom does not look at him: he looks at his own glove. After the third one he looks up. */
 const doomH2 = (F: number): Card => {
@@ -167,15 +174,16 @@ const doomH2 = (F: number): Card => {
 
 // ================================================================== "sounds unfair": one open hand, and he is on his back in the snow
 const doomU1 = (F: number): Card => {
-  const p = b.palm;
-  const f: PP = { turn: 24, legR: [18, 4], legL: [-14, -8], fingL: FIST };
+  const p = b.palm, a = CUTS.u1[0];
+  const f: PP = { turn: 24, legR: [18, 4], legL: [-14, -8], handR: 150 };
   const pose = poseKey(D, F, [
-    [p - 5, H(D, { ...f, lean: 2, head: 2, fingR: OPEN }, [0.4, -0.3], [-0.38, -0.56])],
-    [p - 2, H(D, { ...f, lean: -6, head: -2, fingR: FIST }, [0.26, -0.44], [-0.42, -0.5])],
-    [p, H(D, { ...f, lean: 7, head: 4, fingR: OPENW, handR: 150 }, [0.66, 0.3], [-0.46, -0.4]), "snap"],
-    [CUTS.u2[0] + 2, H(D, { ...f, lean: 5, head: 5, fingR: OPENW, handR: 150 }, [0.64, 0.28], [-0.46, -0.42])],
+    [a - 3, H(D, { ...f, lean: 0, head: 2, fingR: OPEN, fingL: FIST }, [0.36, -0.2], [-0.38, -0.56])],
+    [a + 2, H(D, { ...f, lean: -8, head: -4, fingR: OPENW, fingL: CLAWED }, [0.50, 0.10], [-0.44, -0.34]), "out"],
+    [p, H(D, { ...f, lean: -9, head: -5, fingR: CLAWED, fingL: CLAWED }, [0.46, 0.12], [-0.46, -0.3])],
+    [p + 2, H(D, { ...f, lean: 9, head: 4, fingR: OPENW, fingL: CLAWED }, [0.70, 0.12], [-0.6, -0.08]), "snap"],
+    [CUTS.u2[0] + 2, H(D, { ...f, lean: 6, head: 5, fingR: OPENW, fingL: CLAWED }, [0.68, 0.1], [-0.58, -0.12])],
   ]);
-  return { w: D, face: -1, pose, tr: [[0, { mood: "angry", expr: "suspicious", gaze: [1.2, 0.1], brow: -0.4 }], [p, { mood: "angry", gaze: [1.3, 0.1], brow: -1 }]], glow: key(F, [[p - 2, 0.7], [p + 1, 1.1]]), live: 0, wind: key(F, [[p - 2, 0.5], [p + 2, 1.1]]), k: 4 };
+  return { w: D, face: -1, pose, tr: [[0, { mood: "angry", expr: "suspicious", gaze: [1.2, 0.1], brow: -0.4 }], [p, { mood: "angry", expr: "grin", gaze: [1.3, 0.1], brow: -1 }]], glow: key(F, [[a - 2, 0.75], [p + 1, 1.0], [p + 3, 1.3]]), live: 0, wind: key(F, [[a, 0.5], [p, 0.9], [p + 3, 1.4]]), k: 4 };
 };
 /** He sees the hand come up; then it has him, and he goes. */
 const spideyU1 = (F: number): Card => {
@@ -254,7 +262,7 @@ const spideyF1 = (F: number): Card => {
     keys.push([h0 + 6 * i, p, "in"], [h0 + 6 * i + 1, p]);
   }
   const pant = Math.sin((F - h0) * 0.78);
-  const leanOn = palm(S, stance(S, 0.14, 20 + 2 * pant, 14 + 3 * pant, [0.6, 0.2], [-0.2, -0.62], { fingR: FLAT, fingL: OPEN }), own(c0, wp("f1-spidey", R.lean[0], R.lean[1])), "armR", 0.1);
+  const leanOn = palm(S, stance(S, 0.14, 20 + 2 * pant, 14 + 3 * pant, [0.6, 0.2], [-0.2, -0.62], { fingR: FLAT, fingL: OPEN }), own(c0, wp("f1-spidey", R.leanw[0], R.leanw[1])), "armR", 0.1);
   keys.push([e + 7, leanOn, "io"], [CUTS.f2[0] + 2, leanOn]);
   return { ...c0, pose: poseKey(S, F, keys) };
 };
@@ -318,9 +326,9 @@ const spideyB1 = (F: number): Node => {
     [CUTS.bk[0] + 1, G(w, stance(w, 0.06, 6, -4, [0.34, -0.46], [-0.36, -0.44], { turn: 20 })), "out"],
   ]);
   const c: Card = { w, pose, tr: [[0, { mood: "sad", brow: 0.4, gaze: [0.6, -0.8] }], [o + 6, { mood: "wide", brow: 1, gaze: [1, -0.2] }], [ey, { mood: "angry", brow: -1, gaze: [1.3, 0.1] }]], shut: key(F, [[sw - 1, 0], [sw, 1], [ey - 1, 1], [ey + 1, 0]]), live: 0.4, wind: F < sw ? 0.2 : 1.2, k: 2 };
-  return show(F, c, F < sw ? <Ooze c={c} F={F} p={key(F, [[o, 0], [sw, 1, "lin"]])} fill="#2E3054" k="bz" /> : null);
+  return show(F, c, F < sw ? <Ooze c={c} F={F} p={key(F, [[o, 0], [sw, 1, "lin"]])} fill="#1F2140" k="bz" /> : null);
 };
-/** The echo of the first frame: the same blow, and this time the field is glass. */
+/** From beside the lens, all of him behind one fist: and this time the field is glass. */
 const blackBK = (F: number): Card => {
   const a = CUTS.bk[0], s = b.smash;
   const j = noise(F * 1.9, 3);
@@ -335,8 +343,8 @@ const blackBK = (F: number): Card => {
   const land = key(F, [[s + 1, 0], [s + 7, 1]]);
   const c: Card = { w: BL, rot: -46 * (1 - land), pose, tr: [[0, { mood: "angry", brow: -1 }]], live: 0, wind: 1.3, k: 2, sq: 0.06 * bump(F, s + 7, 1, 5) };
   const hit = wp("bk-black", R.smash[0], R.smash[1]), app = key(F, [[a - 2, 1], [s, 0, "in"]]);
-  const p = pin(c, joint(c, F, "armR", 0.95), [hit[0] - 2.2 * app, hit[1] + 0.9 * app]);
-  return { ...p, x: p.x! + (R.b2[0] / U - p.x!) * land, y: p.y! + (SKY - p.y!) * land };
+  const p = pin(c, joint(c, F, "armR", 0.95), [hit[0] - 1.5 * app, hit[1] + 0.95 * app]);
+  return { ...p, x: p.x! + (-0.5 / U - p.x!) * land, y: p.y! + (SKY - p.y!) * land };
 };
 const doomBK = (F: number): Card => {
   const s = b.smash;
@@ -353,40 +361,39 @@ const doomBK = (F: number): Card => {
 // ================================================================== Doom knocks him out, and the suit gets up without him
 /** Flat on his back (the card turned about its feet does the lying). */
 const laid = (w: HeroWho): PP => H(w, { turn: 16, lean: 0, head: -4, legR: [10, 4], legL: [-4, -2], hipY: hip(w, 0.78), fingR: OPEN, fingL: OPEN }, [0.5, 0.1], [-0.5, 0.16]);
-const LIE_X = (R.b2[0] - 0.22) / U; // where his feet are when he lies: blown back from where he stood
 const blackK1 = (F: number): Card => {
   const a = CUTS.k1[0], ct = b.catch, bl = b.blast, fl = b.flat;
-  const st = (lean: number, head: number, r: Pt, l: Pt): PP => G(BL, stance(BL, 0.12, lean, head, r, l, { turn: 24 }));
+  const st = (drop: number, lean: number, head: number, r: Pt, l: Pt, more: PP = {}): PP => G(BL, stance(BL, drop, lean, head, r, l, { turn: 24, ...more }));
+  const j = F > ct - 1 && F < bl ? noise(F * 2.3, 5) : 0;
   const pose = poseKey(BL, F, [
-    [a - 2, st(8, -4, [0.4, -0.3], [-0.38, -0.36])],
-    [ct - 3, st(-3, -2, [0.2, -0.32], [-0.42, -0.2])],
-    [ct, st(17, -6, [0.76, 0.1], [-0.4, -0.3]), "snap"],
-    [bl - 1, st(12, 2, [0.74, 0.12], [-0.5, -0.12])],
-    [bl + 1, H(BL, { turn: 24, lean: -24, head: -12, legR: [46, -14], legL: [6, -50], hipY: hip(BL, 0.78), fingR: OPENW, fingL: OPENW }, [0.62, 0.3], [-0.6, 0.3]), "snap"],
+    [a - 2, st(0.12, 8, -4, [0.4, -0.3], [-0.38, -0.36])],
+    [ct - 4, st(0.24, 20, -4, [0.24, -0.1], [-0.5, -0.1], { fingR: CLAWED })], // he goes for him
+    [ct - 1, st(0.1, 14, -8, [0.72, 0.2], [-0.5, 0.0], { fingR: CLAWED }), "snap"],
+    [ct + 3, H(BL, { turn: 24, lean: -4 + 3 * j, head: 12 + 3 * j, legR: [26 + 4 * j, -30], legL: [-8, -36 + 4 * j], hipY: hip(BL, 0.84), fingR: OPENW, fingL: OPENW }, [0.56, -0.2 + 0.03 * j], [-0.56, -0.2]), "io"], // and it has him by the feet
+    [bl - 1, H(BL, { turn: 24, lean: -6 + 3 * j, head: 16 + 3 * j, legR: [30 + 4 * j, -34], legL: [-10, -40], hipY: hip(BL, 0.84), fingR: OPENW, fingL: OPENW }, [0.6, -0.1 + 0.03 * j], [-0.6, -0.1])],
+    [bl + 2, H(BL, { turn: 24, lean: -20, head: -26, legR: [20, -24], legL: [-18, -30], hipY: hip(BL, 0.84), fingR: OPENW, fingL: OPENW }, [0.6, 0.42], [-0.6, 0.42]), "snap"],
     [fl, laid(BL), "in"],
   ]);
-  const t = key(F, [[bl, 0], [fl, 1, "in"]]);
-  const step = key(F, [[ct - 3, 0], [ct, 0.22, "snap"]]);
-  return { w: BL, x: (R.b2[0] / U + step) * (1 - t) + LIE_X * t, y: SKY + 0.2 * t + 0.5 * Math.sin(Math.PI * t), rot: 85 * t, pose, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.1] }], [ct + 1, { mood: "wide", brow: 1, gaze: [1.2, 0] }], [bl, { mood: "sad", brow: 0.6 }]], shut: key(F, [[fl - 1, 0], [fl + 1, 1]]), live: 0, wind: key(F, [[bl, 1.2], [fl + 2, 0.15]]), k: 2, sq: 0.06 * bump(F, fl + 1, 1, 5) };
+  const t = key(F, [[bl + 1, 0], [fl, 1, "in"]]);
+  const up = key(F, [[ct - 1, 0], [bl - 1, 0.16, "io"], [bl + 3, 1.25, "out"], [fl, 0.2, "in"]]);
+  return { w: BL, x: key(F, [[a - 2, -0.42], [ct - 1, 0, "io"], [bl + 1, 0], [fl, 1.35, "lin"]]), y: SKY + up, rot: 85 * t, pose, tr: [[0, { mood: "angry", brow: -1, gaze: [1.2, 0.1] }], [ct, { mood: "wide", brow: 1, gaze: [0.4, -1] }], [bl, { mood: "sad", brow: 0.6 }]], shut: key(F, [[fl - 1, 0], [fl + 1, 1]]), live: 0, wind: key(F, [[bl, 1.3], [fl + 2, 0.15]]), k: 2, sq: 0.06 * bump(F, fl + 1, 1, 5) };
 };
-/** He catches the fist in one hand; the light comes out of that hand. */
+/** He writes it on the ground under him with one hand, and lifts the hand. */
 const doomK1 = (F: number): Card => {
   const a = CUTS.k1[0], ct = b.catch, bl = b.blast, fl = b.flat;
-  const c0: Card = { w: D, face: -1, x: R.b2[1] / U, y: SKY, pose: {}, tr: [[0, { mood: "wide", expr: "scared", gaze: [1.2, 0.2], brow: 1 }], [ct, { mood: "angry", gaze: [1.2, 0], brow: -1 }], [bl + 4, { mood: "smirk", gaze: [1.1, -0.8], brow: -0.3 }]], glow: key(F, [[ct, 0.7], [bl, 1.3], [bl + 6, 0.8]]), live: 0, wind: key(F, [[bl - 1, 0.5], [bl + 1, 1.3], [fl + 3, 0.6]]), k: 4 };
-  const f: PP = { turn: 24, legR: [22, 6], legL: [-6, -14], fingL: FIST };
-  const grab = (t: number, more: PP = {}): PP => palm(D, H(D, { ...f, lean: 5, head: 2, fingR: HOLD, ...more }, [0.5, 0.0], [-0.42, -0.4]), own(c0, joint(blackK1(t), t, "armR", 1.0)), "armR", 0.12);
+  const f: PP = { turn: 24, legR: [22, 6], legL: [-6, -14], handR: 150 };
+  const j = F > ct - 2 && F < bl ? noise(F * 2.1, 2) : 0;
   const pose = poseKey(D, F, [
     [a - 2, H(D, { ...f, lean: -9, head: -4, fingR: OPENW, fingL: OPEN }, [0.5, 0.06], [-0.46, -0.3])],
-    [ct - 3, H(D, { ...f, lean: -4, head: -2, fingR: OPENW }, [0.44, 0.0], [-0.4, -0.4])],
-    [ct, grab(ct), "snap"],
-    [bl - 1, grab(bl - 1, { lean: 1, head: 4 })],
-    [bl, H(D, { ...f, lean: 9, head: 4, fingR: OPENW, handR: 150 }, [0.7, 0.14], [-0.56, -0.12]), "snap"],
-    [bl + 4, H(D, { ...f, lean: 7, head: 5, fingR: OPENW, handR: 150 }, [0.68, 0.12], [-0.54, -0.16])],
-    [fl + 2, H(D, { ...f, lean: 1, head: 10, fingR: OPEN }, [0.36, -0.4], [-0.4, -0.5]), "io"],
+    [ct - 4, H(D, { ...f, lean: 9, head: 6, fingR: OPENW, fingL: CLAWED }, [0.66, -0.22], [-0.56, 0.0]), "snap"], // down on him
+    [ct + 3, H(D, { ...f, lean: 6, head: 4, fingR: CLAWED, fingL: CLAWED }, [0.62, -0.16 + 0.02 * j], [-0.56, -0.06])],
+    [bl - 2, H(D, { ...f, lean: 8, head: 6, fingR: CLAWED, fingL: CLAWED }, [0.58, -0.30], [-0.5, -0.2]), "io"],
+    [bl + 1, H(D, { ...f, lean: -9, head: -9, fingR: FIST, fingL: CLAWED }, [0.52, 0.52], [-0.56, -0.24]), "snap"], // and up
+    [bl + 6, H(D, { ...f, lean: -7, head: -6, fingR: FIST, fingL: CLAWED }, [0.50, 0.46], [-0.54, -0.28])],
+    [fl + 4, H(D, { ...f, lean: 0, head: 6, fingR: OPEN, fingL: FIST }, [0.38, -0.36], [-0.4, -0.5]), "io"],
   ]);
-  return { ...c0, pose };
+  return { w: D, face: -1, pose, tr: [[0, { mood: "wide", expr: "scared", gaze: [1.2, 0.2], brow: 1 }], [ct - 5, { mood: "angry", gaze: [1.2, -0.3], brow: -1 }], [bl, { mood: "angry", expr: "shout", gaze: [1.2, 0.5], brow: -1 }], [bl + 6, { mood: "smirk", gaze: [1.1, -0.5], brow: -0.3 }]], glow: key(F, [[a, 0.7], [ct - 4, 1.1], [bl + 1, 1.35], [bl + 8, 0.8]]), live: 0, wind: key(F, [[a, 0.5], [ct, 0.9], [bl + 1, 1.5], [fl + 3, 0.6]]), k: 4 };
 };
-const fightK1 = (F: number): Node => <>{show(F, doomK1(F))}{show(F, { ...blackK1(F), z: 0.6 })}</>;
 /** Out cold. Then something of the suit lifts its head. */
 const blackK2 = (F: number): Node => {
   const a = CUTS.k2[0], e = CUTS.k3[0];
@@ -441,21 +448,41 @@ const doomK4 = (F: number): Card => {
   const t = key(F, [[s + 1, 0], [s + 11, 1, "lin"]]);
   return { w: D, face: -1, x: R.b2[1] / U + 3.4 * t, y: 0.9 * Math.sin(Math.PI * Math.min(1, t * 0.8)), rot: -34 * Math.min(1, t * 2), pose, tr: [[0, { mood: "neutral", expr: "suspicious", gaze: [1.2, 0.2], brow: 0.6 }], [s, { mood: "wide", expr: "ooh", gaze: [1.2, -0.4], brow: 1 }]], glow: 0.7, live: 0, wind: key(F, [[s, 0.6], [s + 2, 1.3]]), k: 5 };
 };
-const K4X = -0.42 / U; // (an arm and a step from him: the suit throws him no further)
+const K4X = -0.86 / U; // (far out of an arm's reach: the suit's own arm is longer)
+/** The fist the suit makes when his arm is too short: out of his glove, across the street, as big as a head by the time it lands. */
+const LongFist: React.FC<{ from: Pt; to: Pt; p: number; F: number }> = ({ from, to, p, F }) => {
+  if (p <= 0.02) return null;
+  const e: Pt = [from[0] + (to[0] - from[0]) * p, from[1] + (to[1] - from[1]) * p];
+  const n = 7, sag = 0.16 * Math.sin(Math.PI * Math.min(1, p)) + 0.05;
+  const L = Array.from({ length: n }, (_, i): Pt => { const t = i / (n - 1); return [from[0] + (e[0] - from[0]) * t, from[1] + (e[1] - from[1]) * t + sag * Math.sin(Math.PI * t) + 0.03 * Math.sin(F * 1.1 + i * 1.7) * Math.sin(Math.PI * t)]; });
+  const a = Math.atan2(e[1] - L[n - 2][1], e[0] - L[n - 2][0]), k = 0.55 + 0.45 * p;
+  const q = (x: number, y: number): Pt => [e[0] + k * (x * Math.cos(a) - y * Math.sin(a)), e[1] + k * (x * Math.sin(a) + y * Math.cos(a))];
+  const w = (t: number) => 0.075 + 0.05 * t * t + 0.012 * Math.sin(t * 14 - F * 0.9);
+  const off = (d: number): Pt[] => L.map(([x, y], i): Pt => [x - Math.sin(a) * d * w(i / (n - 1)), y + Math.cos(a) * d * w(i / (n - 1))]);
+  return (
+    <>
+      <Poly pts={brush(L, w, 3)} fill="#1F2140" ink={0.016} z={1.02} k="lfa" />
+      <Poly pts={brush(off(0.45), (t) => 0.004 + 0.018 * Math.sin(Math.PI * t), 3)} fill="#8E86E0" ink={0} z={1.024} k="lfl" />
+      <Poly pts={brush(off(-0.2), (t) => 0.002 + 0.009 * Math.sin(Math.PI * t), 3)} fill="#6E61DC" ink={0} z={1.024} k="lfv" />
+      <Poly pts={[q(-0.26, -0.12), q(-0.27, 0.12), q(-0.12, 0.23), q(0.06, 0.24), q(0.12, 0.17), q(0.16, 0.1), q(0.12, 0.05), q(0.17, 0.0), q(0.12, -0.05), q(0.15, -0.11), q(0.10, -0.17), q(-0.08, -0.23)]} fill="#1F2140" ink={0.018} z={1.03} k="lff" />
+      <Poly pts={[q(-0.2, 0.1), q(-0.1, 0.18), q(0.04, 0.19), q(0.06, 0.15), q(-0.08, 0.13)]} fill="#8E86E0" ink={0} z={1.034} k="lfh" />
+      {[0.11, 0.0, -0.1].map((y, i) => <Poly key={i} pts={brush([q(-0.02, y - 0.05), q(0.05, y - 0.052), q(0.13, y - 0.05)], () => 0.009, 1)} fill="#07070F" ink={0} z={1.035} k={`lfk${i}`} />)}
+      <Poly pts={oval(...q(-0.12, 0.0), 0.075 * k, 0.095 * k, 16)} fill="#F2F0FF" ink={0} z={1.034} k="lfw" />
+    </>
+  );
+};
 const blackK4 = (F: number): Card => {
   const a = CUTS.k4[0], s = b.swing;
   const pose = poseKey(BL, F, [
     [a - 2, limp(6, 30, [0.1, -0.76])],
     [s - 5, limp(2, 32, [0.3, -0.4], { fingR: FIST })], // the suit lifts his arm for him
     [s - 2, limp(-8, 34, [0.16, -0.26], { fingR: FIST })], // ... and draws it back
-    [s, limp(14, 30, [0.78, 0.2], { fingR: FIST }), "snap"],
-    [s + 3, limp(16, 34, [0.76, 0.12], { fingR: FIST })],
+    [s - 1, limp(14, 30, [0.76, 0.2], { fingR: FIST }), "snap"],
+    [s + 3, limp(16, 34, [0.74, 0.2], { fingR: FIST })],
     [s + 12, limp(8, 34, [0.2, -0.7]), "io"],
   ]);
   const c: Card = { w: BL, x: K4X, pose, tr: [[0, { mood: "neutral" }]], shut: 1, live: 0, wind: 1.2, k: 3 };
-  const q = joint(c, F, "armR", 0.72), to = jawOf(doomK4(s), s, 0.155, 0.1);
-  const w = key(F, [[s - 2, 0], [s, 1, "in"], [s + 3, 1], [s + 12, 0.25, "io"]]);
-  return { ...c, x: c.x! + w * (to[0] - q[0]), y: 0.6 * w * (to[1] - q[1]) };
+  return c;
 };
 const fightK4 = (F: number): Node => {
   const d = doomK4(F), c = blackK4(F);
@@ -468,6 +495,7 @@ const fightK4 = (F: number): Node => {
       {show(F, d)}
       {g(x0 - 0.9, 1.35, "l1")}{g(x0 - 0.45, 0.8, "l2", -0.04)}
       {show(F, { ...c, z: 0.6 })}
+      <LongFist F={F} from={joint(c, F, "armR", 0.4)} to={jawOf(doomK4(b.swing), b.swing, 0.36, 0.1)} p={key(F, [[b.swing - 3, 0], [b.swing, 1, "in"], [b.swing + 3, 1.06], [b.swing + 12, 0, "io"]])} />
       <Limb k="arm" F={F} w={0.075} z={1.02} pts={[[bk[0] + 0.1, bk[1] + 0.3], [el[0] - 0.12, el[1] + 0.34], [el[0] + 0.06, el[1] + 0.2], [el[0] + 0.12, el[1] - 0.09], [wrist[0] - 0.08, wrist[1] + 0.13], [wrist[0] + 0.0, wrist[1] - 0.1]]} />
     </>
   );
@@ -584,27 +612,29 @@ const spideyC1 = (F: number): Node => {
 // ================================================================== so who wins
 const HOVER = SKY + 3.0;
 const cosmicZ1 = (F: number): Card => {
-  const a = CUTS.z1[0], e = CUTS.z2[0];
-  const f: PP = { turn: 22, legR: [8, 6], legL: [-6, -2], footR: 30, footL: 30, fingL: FIST };
+  const a = CUTS.z1[0], e = CUTS.z2[0], j = F > a + 7 ? noise(F * 2.2, 4) : 0;
+  const f: PP = { turn: 24, headTurn: 4, legR: [10, 6], legL: [-8, -2], footR: 30, footL: 30 };
   const pose = poseKey(CO, F, [
-    [a - 2, H(CO, { ...f, lean: 0, head: -2, fingR: FIST }, [0.16, -0.62], [-0.18, -0.6])],
-    [a + 7, H(CO, { ...f, lean: 2, head: 0, fingR: POINT }, [0.56, 0.06], [-0.2, -0.6]), "back"],
-    [a + 13, H(CO, { ...f, lean: 2, head: 0, fingR: FIST }, [0.52, 0.04], [-0.2, -0.6])],
-    [e - 2, H(CO, { ...f, lean: -9, head: -4, fingR: FIST, legR: [20, -10], legL: [-16, -20] }, [0.2, -0.3], [-0.4, -0.2]), "io"],
+    [a - 2, H(CO, { ...f, lean: 0, head: -2, fingR: OPEN, fingL: FIST }, [0.2, -0.56], [-0.2, -0.58])],
+    [a + 5, H(CO, { ...f, lean: -8, head: -4, fingR: CLAWED, fingL: FIST }, [0.34, -0.06], [-0.42, -0.3]), "io"],
+    [a + 7, H(CO, { ...f, lean: 13, head: 0, fingR: OPENW, fingL: FIST, legR: [34, -16], legL: [-14, -30], handR: 120 }, [0.72, 0.30], [-0.56, -0.12]), "snap"],
+    [a + 14, H(CO, { ...f, lean: 7 + j, head: 3 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [30, -20], legL: [-20, -34], handR: 120 }, [0.68 + 0.015 * j, 0.30], [-0.58, 0.0])], // it pushes him back,
+    [e + 2, H(CO, { ...f, lean: 17 + j, head: -4 + 2 * j, fingR: OPENW, fingL: CLAWED, legR: [48, -40], legL: [-24, -44], handR: 120 }, [0.72 + 0.015 * j, 0.30], [-0.6, 0.12]), "io"], // and he leans into it
   ]);
-  return { w: CO, x: key(F, [[e - 8, 0], [e, -0.35, "io"]]), y: HOVER + 0.06 * Math.sin(F * 0.3), pose, tr: [[0, { mood: "angry", gaze: [1.2, 0], brow: -0.6 }], [a + 12, { mood: "angry", gaze: [1.2, 0], brow: -1 }]], glow: 1, live: 0, wind: 0.8, k: 2 };
+  return { w: CO, x: key(F, [[a + 7, 0], [a + 14, -0.10, "io"], [e + 2, 0.06, "io"]]), y: HOVER + 0.05 * Math.sin(F * 0.3) + 0.012 * j, pose, tr: [[0, { mood: "angry", gaze: [1.2, 0.2], brow: -0.6 }], [a + 9, { mood: "wide", gaze: [1.2, 0.2], brow: 0.4 }], [a + 16, { mood: "angry", gaze: [1.2, 0.2], brow: -1 }]], glow: 1, live: 0, wind: key(F, [[a, 0.6], [a + 8, 1.3]]), k: 2 };
 };
 const doomZ1 = (F: number): Card => {
-  const a = CUTS.z1[0], e = CUTS.z2[0];
+  const a = CUTS.z1[0], e = CUTS.z2[0], j = F > a + 7 ? noise(F * 2.2, 9) : 0;
   const cl: Fing = { c: 0.3 + 0.2 * Math.sin(F * 0.8), s: 0.8, t: 0.8 };
-  const f: PP = { turn: 22, legR: [10, 6], legL: [-8, -2], footR: 30, footL: 30 };
+  const f: PP = { turn: 24, headTurn: 4, legR: [10, 6], legL: [-8, -2], footR: 30, footL: 30, handR: 150 };
   const pose = poseKey(D, F, [
-    [a - 2, H(D, { ...f, lean: 0, head: 0, fingR: cl, fingL: cl }, [0.34, -0.44], [-0.36, -0.42])],
-    [a + 10, H(D, { ...f, lean: -3, head: -6, fingR: cl, fingL: cl }, [0.5, -0.14], [-0.52, -0.1]), "io"],
-    [a + 16, H(D, { ...f, lean: 0, head: -2, fingR: FIST, fingL: cl }, [0.46, -0.1], [-0.46, -0.2])],
-    [e - 2, H(D, { ...f, lean: -9, head: -4, fingR: FIST, fingL: CLAWED, legR: [22, -10], legL: [-16, -20] }, [0.2, -0.3], [-0.5, 0.1]), "io"],
+    [a - 2, H(D, { ...f, lean: -2, head: 0, fingR: cl, fingL: cl }, [0.40, -0.2], [-0.42, -0.3])],
+    [a + 5, H(D, { ...f, lean: -9, head: -5, fingR: CLAWED, fingL: cl }, [0.46, 0.14], [-0.52, 0.0]), "io"],
+    [a + 7, H(D, { ...f, lean: 9, head: 3, fingR: OPENW, fingL: CLAWED }, [0.68, -0.16], [-0.6, 0.08]), "snap"],
+    [a + 14, H(D, { ...f, lean: 11 + j, head: 4 + j, fingR: OPENW, fingL: CLAWED }, [0.70 + 0.015 * j, -0.16], [-0.6, 0.16])],
+    [e + 2, H(D, { ...f, lean: 4 + j, head: -2 + j, fingR: OPENW, fingL: CLAWED, legR: [26, -14], legL: [-14, -20] }, [0.65 + 0.015 * j, -0.15], [-0.58, 0.06]), "io"],
   ]);
-  return { w: D, face: -1, x: key(F, [[e - 8, 0], [e, 0.35, "io"]]), y: HOVER + 0.16 + 0.05 * Math.sin(F * 0.3 + 2), pose, tr: [[0, { mood: "smirk", expr: "grin", gaze: [1.2, 0], brow: -0.4 }], [a + 14, { mood: "angry", expr: "grin", gaze: [1.2, 0], brow: -1 }]], glow: 1.3 + 0.15 * Math.sin(F * 0.7), live: 0, wind: 1.2, k: 4 };
+  return { w: D, face: -1, y: HOVER + 0.10 + 0.05 * Math.sin(F * 0.3 + 2) + 0.012 * j, pose, tr: [[0, { mood: "smirk", expr: "grin", gaze: [1.2, 0], brow: -0.4 }], [a + 8, { mood: "angry", expr: "shout", gaze: [1.2, 0], brow: -1 }]], glow: 1.3 + 0.15 * Math.sin(F * 0.7), live: 0, wind: key(F, [[a, 0.9], [a + 8, 1.5]]), k: 4 };
 };
 /** The last picture: Cosmic Spider-Man and a Doom full of stolen light, in from both sides, fist on fist. */
 const flyerZ = (w: HeroWho, F: number, side: 1 | -1): Card => {
@@ -997,10 +1027,10 @@ const one = (id: string, el: Node): Part => ({ id, el });
 export const VERSUS_TAKES: Record<string, (F: number) => Part[]> = {
   vsnow: (F) => [
     one("spidey", pick(F, [["h1", sh(spideyH1)], ["h2", sh(spideyH2)], ["u1", sh(spideyU1)], ["u2", sh(spideyU2)], ["u3", sh(redU3)], ["f1", sh(spideyF1)], ["f2", sh(spideyF2)], ["b1", spideyB1], ["y4", spideyY4], ["c1", spideyC1]])),
-    one("doom", pick(F, [["h1", sh(doomH1)], ["h2", sh(doomH2)], ["u1", sh(doomU1)], ["f1", sh(doomF1)], ["f2", sh(doomF2)], ["bk", sh(doomBK)], ["k2", sh(doomK2)], ["k3", sh(doomK3)], ["l1", sh(doomL1)], ["y1", sh(doomY1)], ["y2", sh(doomY2)], ["y3", sh(doomY3)], ["fn1", sh(doomFN1)], ["fn2", sh(doomFN2)], ["z1", sh(doomZ1)], ["z2", sh((f) => flyerZ(D, f, -1))]])),
-    one("black", pick(F, [["u3", sh(blackU3)], ["bk", sh(blackBK)], ["k2", blackK2], ["k3", blackK3], ["l2", blackL2], ["y2", blackY2]])),
+    one("doom", pick(F, [["h1", sh(doomH1)], ["h2", sh(doomH2)], ["u1", sh(doomU1)], ["f1", sh(doomF1)], ["f2", sh(doomF2)], ["bk", sh(doomBK)], ["k1", sh(doomK1)], ["k2", sh(doomK2)], ["k3", sh(doomK3)], ["l1", sh(doomL1)], ["y1", sh(doomY1)], ["y2", sh(doomY2)], ["y3", sh(doomY3)], ["fn1", sh(doomFN1)], ["fn2", sh(doomFN2)], ["z1", sh(doomZ1)], ["z2", sh((f) => flyerZ(D, f, -1))]])),
+    one("black", pick(F, [["u3", sh(blackU3)], ["bk", sh(blackBK)], ["k1", sh(blackK1)], ["k2", blackK2], ["k3", blackK3], ["l2", blackL2], ["y2", blackY2]])),
     one("cosmic", pick(F, [["u3", sh(cosmicU3)], ["z1", sh(cosmicZ1)], ["z2", sh((f) => flyerZ(CO, f, 1))]])),
-    one("fight", pick(F, [["k1", fightK1], ["k4", fightK4]])),
+    one("fight", fightK4(F)),
   ],
   vday: (F) => [
     one("feat", pick(F, [["r1", featR1], ["r2", featR2]])),
@@ -1025,6 +1055,11 @@ const span = (n: string): [number, number] => [CUTS[n][0] - 8, CUTS[n][1] + 8];
 const palmOf = (fn: (f: number) => Card, k: "armR" | "armL") => (f: number): Pt => joint(fn(f), f, k, 0.62);
 export const MARKS: Record<string, Mark> = {
   h1w: [...span("h1"), (f) => joint(spideyH1(f), f, "armL", 0.5)],
+  h1r: [...span("h1"), (f) => joint(spideyH1(f), f, "armR", 0.12)],
+  h1p: [...span("h1"), palmOf(doomH1, "armR")],
+  h2r: [...span("h2"), (f) => joint(spideyH2(f), f, "armR", 0.12)],
+  z1c: [...span("z1"), palmOf(cosmicZ1, "armR")],
+  z1d: [...span("z1"), palmOf(doomZ1, "armR")],
   u1p: [...span("u1"), palmOf(doomU1, "armR")],
   u1c: [...span("u1"), (f) => { const c = spideyU1(f); return place(c, heroJoints(c.w, poseOf(c, f)).chest); }],
   r1s: [...span("r1"), (f) => staffEnds(joint(fireR1(f), f, "armR", 0.5), staffDeg(f))[1]],

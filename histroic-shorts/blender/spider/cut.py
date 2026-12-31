@@ -86,7 +86,7 @@ def aim(s, cam):
         for idb, k in ((cam, "location"), (cam, "rotation_quaternion"), (cd, "lens"), (cd, "dof.focus_distance")):
             idb.keyframe_insert(k, frame=f)
     fh = min(SL.two(s.get("fh", 2)))
-    cd.dof.aperture_fstop = s.get("fstop", 1.6 if fh < 1.3 else 2.4)
+    cd.dof.aperture_fstop = s.get("fstop", (1.6 if fh < 1.3 else 2.4) * getattr(SL, "OPEN", 1.0))  # (OPEN: a film may open its lens further, for a softer background)
 
 
 # ------------------------------------------------------------------ what flies, falls and drips

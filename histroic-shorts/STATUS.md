@@ -2,7 +2,16 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
-**December 30, 2026, 22:10**
+**December 31, 2026, 15:45**
+
+**RUNNING NOW: the same film again as version 2, with better 3D, better fights, richer suits.** The owner sent @OvercoatPictures ("look at how good bruh the 3d looks"), then: "Yes make thr 3d like it make it so much better", "when there r fights u make them so close to each other and it looks bad make the fights better bro with lasers web shooting ... use actual scenes from trailers to learn the shooting webs tye doom magic ... make the suits like have more details and look better the suits of venom ... moving glowing ... doom eyes glow dojt overdo it", "their character move always motion and always smooth movement and their transitions".
+- **New ground, light, lens** (`vset.py`: `paving`, `paved`, `street`, `LOOK`; `vshots.py`: `OPEN`): wet setts with old snow in patches instead of one white sheet, a low warm sun by day, whoever the shot is about sharp and the town soft. Looked at beside version 1: clearly better.
+- **Suits** (`Hero.tsx`): the black suit is alive (`vein`, licks along arms and legs, a light that runs from the spider to his hands), web shooters on the red one, green light on Doom's mask and signs in his gauntlets that fill with light before he uses a hand (`glow` over 0.6).
+- **Fights in depth** (`vshots.py` "the fights stand in DEPTH"): h1, h2, u1, f1, bk, k1, z1 are staged again, one man near the lens and the other 2 to 3 m behind him; `k4` has the suit's long fist (`LongFist`). New effects in `vset.py`: `thwip` (a web that opens into a fan and bursts flat on what it hits), `rune` (Doom's circle of signs, in the air or on the ground), bursts `powder` and `shard`. Six flown joins: `JOIN` in `vshots.py`.
+- **Files**: version 1 stays whole (`out/spidervsdoom/v1`, its cards `out/spidervsdoom/cut-v1`); version 2 goes to `out/spidervsdoom/v2`. All cards have to be drawn again (new suits), rounded (`card_relief.py`), then filmed: `SHOTS=vshots bash scripts/film_when_free.sh out/spidervsdoom/v2 50 12 5 985 "snow day lair roofs space" 30`.
+- **Then**: old and new side by side to the owner, clash and flicker checks, preview v2, a new edit out of its frames. Still open with them: which music, script v3 yes or no, their voice.
+
+**December 30, 2026, 22:10** (version 1)
 
 **IN PROGRESS, being built without a voice: "Which Spider-Man Could Beat Doctor Doom?"** (film id `spidervsdoom`), a real versus film: Spider-Man, the black suit, then Cosmic Spider-Man against Doom, the feats of both in turn. The owner: "this ain't build like ... our superman v Sentry", then on its first script "It's sounds slop the script also try making it without VO first", then "Continue bro".
 **It is the month's subject**: Avengers: Doomsday is in the cinemas since December 18, and this month's search page for "spider-man vs doctor doom" has 100.7K in the middle (the last section of `lessons.md`: @blockverselore and @mationman082). So: finish it fast; after it, a series of quick Shorts on what people ask about the film, from the people and sets we have.

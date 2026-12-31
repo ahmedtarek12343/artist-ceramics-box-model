@@ -3267,6 +3267,16 @@ const doomHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     if (s < 0) n.push(ln(c, H([[-0.146, 0.356], [-0.074, 0.337], [-0.026, 0.306]]), 0.009, "dm-ridgehi", DOOM.sl));
     return n;
   }));
+  // what the light of his eyes does to the steel round them
+  const gl = Math.max(0, Math.min(1.3, x.glow));
+  if (gl > 0.2) out.push(...both((s, m) => {
+    const t = (k: number) => mixHex(s < 0 ? DOOM.s : DOOM.sd, "#A8FF5A", Math.min(0.85, k * gl));
+    return [
+      c.detail(H(m([[0.04, 0.2], [0.09, 0.202], [0.136, 0.212], [0.12, 0.176], [0.086, 0.158], [0.056, 0.17]])), t(0.5), `dm-spill${s}`, 0, 1),
+      ln(c, H(m([[0.03, 0.217], [0.068, 0.2], [0.128, 0.212], [0.158, 0.256]])), 0.008, `dm-lip${s}`, t(0.9)),
+      ln(c, H(m([[0.024, 0.222], [0.03, 0.18], [0.04, 0.162]])), 0.008, `dm-nl${s}`, t(0.8)),
+    ];
+  }));
   // the nose, one lit plane and one dark; the mouth slot and its bars
   out.push(
     c.detail(H([[-0.014, 0.304], [0.014, 0.304], [0.02, 0.24], [0.037, 0.166], [0, 0.146], [-0.037, 0.166], [-0.02, 0.24]]), DOOM.s, "dm-nose", 0.011, 0),
@@ -3277,6 +3287,8 @@ const doomHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   );
   for (const [i, [u, v]] of ([[0.118, 0.4], [0.05, 0.43], [0.142, 0.17], [0.118, 0.07], [0.038, -0.004]] as Pt[]).entries())
     out.push(...both((s) => { const p = H([[s * u, v]])[0]; return [c.detail(ellipse(p[0], p[1], 0.0095, 0.0095, 10), s < 0 ? DOOM.sd : DOOM.sp, `dm-rv${i}${s}`, 0.004), c.detail(ellipse(p[0] - 0.003, p[1] + 0.003, 0.0035, 0.0035, 8), DOOM.sl, `dm-rh${i}${s}`)]; }));
+  // old blows on it
+  for (const [i, q] of ([[[-0.12, 0.13], [-0.086, 0.085]], [[-0.1, 0.146], [-0.082, 0.122]], [[0.05, 0.4], [0.092, 0.372]], [[-0.07, 0.44], [-0.05, 0.4]]] as Pt[][]).entries()) out.push(ln(c, H(q), 0.005, `dm-scr${i}`, i === 2 ? DOOM.s : DOOM.sp));
   // the hood's rim comes over the edges of the mask and runs down to the shoulders
   const O: Pt[] = [[0.236, -0.16], [0.25, -0.02], [0.254, 0.14], [0.26, 0.3], [0.236, 0.462], [0.15, 0.592], [0, 0.654]];
   const I: Pt[] = [[0.104, -0.13], [0.132, -0.02], [0.156, 0.1], [0.172, 0.22], [0.172, 0.34], [0.136, 0.446], [0.068, 0.502], [0, 0.518]];
@@ -3285,7 +3297,7 @@ const doomHead = (c: FigureCtx, x: X): React.ReactNode[] => {
     c.detail(H([[0.03, 0.638], [0.15, 0.586], [0.232, 0.46], [0.256, 0.3], [0.25, 0.14], [0.246, -0.02], [0.232, -0.154], [0.19, -0.146], [0.2, 0.0], [0.206, 0.16], [0.214, 0.3], [0.186, 0.44], [0.116, 0.54]]), DOOM.gd, "dm-hoodfar", 0, 1),
     c.detail(H([[-0.206, 0.44], [-0.15, 0.546], [-0.05, 0.618], [-0.08, 0.576], [-0.146, 0.5], [-0.186, 0.41]]), DOOM.gl, "dm-hoodhi", 0, 2),
     ln(c, H([[0.104, -0.13], [0.132, -0.02], [0.156, 0.1], [0.172, 0.22], [0.172, 0.34], [0.136, 0.446], [0.068, 0.502], [0, 0.518], [-0.068, 0.502], [-0.136, 0.446], [-0.172, 0.34], [-0.172, 0.22], [-0.156, 0.1], [-0.132, -0.02], [-0.104, -0.13]]), 0.017, "dm-hoodink"),
-    ln(c, H([[-0.12, -0.12], [-0.15, -0.01], [-0.174, 0.11], [-0.19, 0.22], [-0.19, 0.346], [-0.152, 0.458], [-0.076, 0.52], [0, 0.538], [0.076, 0.52], [0.152, 0.458], [0.19, 0.346]]), 0.01, "dm-hoodrim", DOOM.gd),
+    ln(c, H([[-0.12, -0.12], [-0.15, -0.01], [-0.174, 0.11], [-0.19, 0.22], [-0.19, 0.346], [-0.152, 0.458], [-0.076, 0.52], [0, 0.538], [0.076, 0.52], [0.152, 0.458], [0.19, 0.346]]), 0.012, "dm-hoodrim", DOOM.ad),
     ln(c, H([[-0.226, 0.3], [-0.222, 0.14], [-0.2, -0.04]]), 0.009, "dm-hoodf1", DOOM.gd),
     ln(c, H([[-0.02, 0.63], [-0.012, 0.58], [0, 0.54]]), 0.009, "dm-hoodf2", DOOM.gd),
   );
@@ -3315,7 +3327,7 @@ const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
       ...capeRich(c, x, "#25803F", 1.14, DOOM.gp),
       c.shape(c.H([[-0.24, -0.14], [-0.25, 0.2], [-0.22, 0.46], [-0.12, 0.6], [0, 0.63], [0.12, 0.6], [0.22, 0.46], [0.25, 0.2], [0.24, -0.14], [0, -0.17]]), DOOM.gp, "dm-hoodin", { smoothing: 1 }),
     ],
-    over: (c) => {
+    over: (c, x) => {
       if (isSide(c)) return [];
       const S = c.S;
       const sp = S.sp;
@@ -3350,6 +3362,9 @@ const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
         ln(c, [sp(-0.12, 0.1), hem("legL", 0.3, -0.05), hem("legL", 0.6, -0.04)], 0.012, "dm-sf1", DOOM.gd),
         ln(c, [sp(0.12, 0.1), hem("legR", 0.3, 0.02), hem("legR", 0.6, 0.02)], 0.012, "dm-sf2", DOOM.gp),
         c.detail(brush([sp(-0.176, 0.13), hem("legL", 0.2, -0.126), hem("legL", 0.52, -0.142)], (t) => 0.005 + 0.016 * Math.sin(Math.PI * t)), DOOM.gl, "dm-skhi"),
+        // a border sewn along the hem, gold on dark green
+        ln(c, [hem("legR", 0.535, 0.17), hem("legR", 0.57, 0.05), hem("legR", 0.49, -0.07), mid(hem("legR", 0.44, -0.1), hem("legL", 0.44, 0.1), 0.02), hem("legL", 0.49, 0.07), hem("legL", 0.57, -0.05), hem("legL", 0.535, -0.17)], 0.024, "dm-hemb", DOOM.gp),
+        ln(c, [hem("legR", 0.535, 0.17), hem("legR", 0.57, 0.05), hem("legR", 0.49, -0.07), mid(hem("legR", 0.44, -0.1), hem("legL", 0.44, 0.1), 0.02), hem("legL", 0.49, 0.07), hem("legL", 0.57, -0.05), hem("legL", 0.535, -0.17)], 0.009, "dm-hemg", DOOM.au),
         // cloth folds: pulled up to the two discs, gathered at the belt
         ln(c, [fp(c, -0.5, 0.86), fp(c, -0.3, 0.7), fp(c, -0.34, 0.5)], 0.012, "dm-f1", DOOM.gd),
         ln(c, [fp(c, 0.42, 0.86), fp(c, 0.22, 0.68), fp(c, 0.26, 0.46)], 0.013, "dm-f2", DOOM.gd),
@@ -3371,6 +3386,10 @@ const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
         out.push(flare(c, A.el, A.ha, 0.12, 0.96, 0.1, 0.068, "#97A1BE", `dm-ga${k}`), edgeStreak(c, A.el, A.ha, 0.14, 0.94, 0.054, 0.036, DOOM.sd, `dm-gs${k}`), streak(c, A.el, A.ha, 0.2, 0.88, 0.046, 0.016, DOOM.sl, `dm-gh${k}`));
         out.push(...plates(c, A.el, A.ha, [0.1], 0.102, "dm-gl", k));
         for (const t of [0.5, 0.74]) out.push(c.stroke(seg(along(A.el, A.ha, t), along(A.el, A.ha, t + 0.01), 0.112 - 0.05 * t).filter((_, j) => j === 0 || j === 3), 0.009, `dm-gb${t}${k}`, DOOM.sp));
+        // signs cut into the gauntlet: grey while he rests, and full of green light when he is about to use that hand
+        const lit = Math.max(0, Math.min(1, (x.glow - 0.6) / 0.45)), rune = mixHex(DOOM.sp, "#C8FF8A", lit), mg = onLimb(A.el, A.ha, 0.62, 0);
+        for (const [i, [p, q]] of ([[[0.3, -0.03], [0.44, 0.0]], [[0.44, 0.0], [0.3, 0.03]], [[0.56, -0.026], [0.68, 0.0]], [[0.68, 0.0], [0.56, 0.026]], [[0.78, -0.02], [0.78, 0.02]]] as Pt[][]).entries()) out.push(ln(c, [onLimb(A.el, A.ha, p[0], p[1]), onLimb(A.el, A.ha, q[0], q[1])], 0.009 + 0.004 * lit, `dm-ru${i}${k}`, rune));
+        if (lit > 0.05 && !LAMPS.off) out.push(<Flare key={`dm-rf${k}`} at={[mg[0], mg[1], 0.4]} size={0.42} color="#A6FF4E" power={1.1} k={0.4 * lit} />);
         out.push(c.detail(ellipse(A.el[0], A.el[1], 0.078, 0.078, 16), DOOM.s, `dm-el${k}`, 0.011), c.detail(ellipse(A.el[0] + 0.02, A.el[1] - 0.014, 0.05, 0.05, 14), DOOM.sd, `dm-els${k}`), c.detail(ellipse(A.el[0] - 0.028, A.el[1] + 0.03, 0.018, 0.013, 8), DOOM.sl, `dm-elh${k}`));
       }
       // the cape lies over both shoulders and ends round the joint, so it stays put whatever the arm does
@@ -3415,6 +3434,21 @@ const DOOM_CAST: Pick<Record<HeroWho, Def>, "doom2"> = {
 
 // ---- Spider-Man vs Doctor Doom (December 30, 2026): the classic suit as solid as the rest of the new cast, Peter in it with his mask off, and the wrong man:
 // Flash Thompson, in the costume he made himself (`hold` 0 the mask is on .. 1 pushed up on his forehead) and in his own clothes.
+/** Something that runs along a limb (t 0 at `a` .. 1 at `b`), `off` to its right. */
+const onLimb = (a: Pt, b: Pt, t: number, off: number): Pt => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + (b[0] - a[0]) * t - ((b[1] - a[1]) / L) * off, a[1] + (b[1] - a[1]) * t + ((b[0] - a[0]) / L) * off]; };
+/** A vein that crawls under a skin that is alive, and a light that runs down it (`k` 0..1 how awake it is). */
+const vein = (c: FigureCtx, at: (t: number, off: number) => Pt, f: number, seed: number, k: number, key: string, amp = 0.014): React.ReactNode[] => {
+  const q = (t: number): Pt => at(t, amp * (Math.sin(t * 9 + f * 0.17 + seed * 2.3) + 0.5 * Math.sin(t * 17 - f * 0.11 + seed)));
+  const n = 7, line = Array.from({ length: n }, (_, i) => q(i / (n - 1)));
+  const p = ((f * 0.03 + seed * 0.37) % 1.5) - 0.2, a = Math.max(0, p - 0.16), z = Math.min(1, p + 0.1);
+  const out = [c.detail(brush(line, (t) => 0.003 + 0.009 * Math.sin(Math.PI * Math.min(1, t * 1.05))), "#6E61DC", `${key}v`)];
+  if (z - a > 0.04 && k > 0.1) {
+    const m = q((a + z) / 2);
+    out.push(c.detail(brush([0, 0.33, 0.67, 1].map((u) => q(a + (z - a) * u)), (t) => 0.001 + 0.013 * k * Math.min(1, (z - a) / 0.2) * Math.sin(Math.PI * t)), mixHex("#6A5CE0", "#F3ECFF", k), `${key}p`));
+    if (!LAMPS.off) out.push(<Flare key={`${key}f`} at={[m[0], m[1], 0.45]} size={0.2} color="#9C82FF" power={1.2} k={0.5 * k * Math.min(1, (z - a) / 0.2)} />);
+  }
+  return out;
+};
 const SP2_MASK: SpMask = { ...SP_MASKS.classic, web: "#3E0716", big: 1.17, rim: 0.03 };
 const cut = (nodes: React.ReactNode[], out: RegExp) => nodes.filter((n) => !out.test(String((n as React.ReactElement)?.key)));
 /** The V cut into the top of a boot: only the cut itself, so the thigh above it keeps its light. */
@@ -3449,6 +3483,17 @@ const spRich = (c: FigureCtx): React.ReactNode[] => {
       ...spWebLimb(c, S[k].sh, S[k].el, 0.076, 0.056, `s2-wu${k}`, W, 4),
       ...spWebLimb(c, S[k].el, S[k].ha, 0.058, 0.04, `s2-wf${k}`, W, 4),
     ]),
+    // the muscle under the blue: ribs down the sides, two long ones on the thigh
+    ...[-1, 1].flatMap((s) => [0.55, 0.45, 0.35].map((t, i) => c.detail(brush([fp(c, s * 0.97, t + 0.035), fp(c, s * 0.82, t + 0.01), fp(c, s * 0.7, t - 0.03)], (u) => 0.002 + 0.01 * Math.sin(Math.PI * u)), s < 0 ? "#6D90F4" : "#14226E", `s2-rib${i}${s}`))),
+    ...(["legL", "legR"] as const).flatMap((k) => [
+      c.detail(brush([onLimb(S[k].hip, S[k].knee, 0.2, -0.012), onLimb(S[k].hip, S[k].knee, 0.55, 0.012), onLimb(S[k].hip, S[k].knee, 0.86, -0.03)], (u) => 0.002 + 0.009 * Math.sin(Math.PI * u)), "#14226E", `s2-q${k}`),
+      c.detail(brush([onLimb(S[k].hip, S[k].knee, 0.62, 0.034), onLimb(S[k].hip, S[k].knee, 0.8, 0.044), onLimb(S[k].hip, S[k].knee, 0.93, 0.02)], (u) => 0.002 + 0.008 * Math.sin(Math.PI * u)), "#8FACFF", `s2-ql${k}`),
+    ]),
+    // the web shooters: a steel band round each wrist and its nozzle
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k) => { const A = S[k], n = onLimb(A.el, A.ha, 0.87, -0.012); return [
+      flare(c, A.el, A.ha, 0.78, 0.93, 0.053, 0.051, "#8790AE", `s2-ws${k}`), edgeStreak(c, A.el, A.ha, 0.79, 0.92, 0.034, 0.02, "#4A5274", `s2-wsd${k}`), streak(c, A.el, A.ha, 0.8, 0.91, 0.03, 0.01, "#F2F5FF", `s2-wsl${k}`),
+      c.detail(ellipse(n[0], n[1], 0.021, 0.021, 12), "#2A2F48", `s2-wn${k}`, 0.005), c.detail(ellipse(n[0] - 0.004, n[1] + 0.004, 0.009, 0.009, 10), "#E9F2FF", `s2-wo${k}`),
+    ]; }),
     c.detail(band(c, 0.06, 0.17), SP_RED, "s2-belt", 0.012),
     c.detail([sp(0.07, 0.165), sp(0.2, 0.165), sp(0.196, 0.065), sp(0.07, 0.065)], deep, "s2-beltsh", 0, 1),
     ln(c, [sp(-0.19, 0.15), sp(-0.05, 0.152)], 0.011, "s2-belthi", "#FF9A94"),
@@ -3470,12 +3515,13 @@ const spHeadRich = (c: FigureCtx, x: X, m: SpMask = SP2_MASK, neck = SP_RED): Re
 };
 /** The black suit in the new look (December 30, 2026): wet black that shows its form by a violet light on the near side and a cold one on the far side, the white spider
  * wrapped round the chest, white backs of the hands. `wind` 0..1.4 is how awake the suit is: eight tendrils grow out of it. */
-const BK2 = { base: "#2E3054", dk: "#0E0E1E", lit: "#5C58A0", hot: "#B9B6F4", rim: "#8CB2FF", white: "#F4F6FF", wsh: "#A6AEDC" };
-const BK2_MASK: SpMask = { base: BK2.base, dk: BK2.dk, lite: "#5A5596", web: null, rim: 0, lens: BK2.white, big: 1.34 };
-const blackRich = (c: FigureCtx): React.ReactNode[] => {
+const BK2 = { base: "#1F2140", dk: "#07070F", lit: "#4C4894", hot: "#B9B6F4", rim: "#8CB2FF", white: "#F4F6FF", wsh: "#A6AEDC" };
+const BK2_MASK: SpMask = { base: BK2.base, dk: BK2.dk, lite: "#4C4894", web: null, rim: 0, lens: BK2.white, big: 1.34 };
+const blackRich = (c: FigureCtx, x: X): React.ReactNode[] => {
   if (isSide(c)) return [];
   const S = c.S;
   const B = BK2;
+  const k_ = Math.max(0, Math.min(1, x.wind)), slide = (i: number) => 0.09 * k_ * Math.sin(x.f * 0.2 + i * 1.9); // (the wet light on it slides about: it is never still)
   const legs: [number, number][][] = [[[0.1, 0.8], [0.3, 0.93], [0.62, 0.985], [1.0, 0.93]], [[0.14, 0.76], [0.44, 0.86], [0.74, 0.82], [1.02, 0.7]], [[0.16, 0.68], [0.5, 0.67], [0.78, 0.54], [1.02, 0.36]], [[0.12, 0.6], [0.4, 0.5], [0.56, 0.32], [0.72, 0.1]]];
   const wide = (t: number) => lerp(0.05, 0.012, t ** 0.75);
   return [
@@ -3498,7 +3544,7 @@ const blackRich = (c: FigureCtx): React.ReactNode[] => {
         edgeStreak(c, G.hip, G.knee, 0.1, 0.96, 0.05, 0.05, B.dk, `b2-td${k}`), edgeStreak(c, G.knee, G.ankle, 0.04, 0.96, 0.034, 0.042, B.dk, `b2-sd${k}`),
         edgeStreak(c, G.hip, G.knee, 0.18, 0.88, 0.085, 0.011, B.rim, `b2-tr${k}`), edgeStreak(c, G.knee, G.ankle, 0.16, 0.9, 0.05, 0.01, B.rim, `b2-sr${k}`),
         streak(c, G.hip, G.knee, 0.14, 0.92, 0.058, 0.052, B.lit, `b2-tl${k}`), streak(c, G.knee, G.ankle, 0.1, 0.92, 0.03, 0.04, B.lit, `b2-sl${k}`),
-        streak(c, G.hip, G.knee, 0.3, 0.7, 0.078, 0.012, B.hot, `b2-th${k}`), streak(c, G.knee, G.ankle, 0.24, 0.66, 0.044, 0.01, B.hot, `b2-sh${k}`),
+        streak(c, G.hip, G.knee, 0.3 + slide(1), 0.7 + slide(2), 0.078, 0.013, B.hot, `b2-th${k}`), streak(c, G.knee, G.ankle, 0.24 + slide(3), 0.66 + slide(4), 0.044, 0.011, B.hot, `b2-sh${k}`),
         ln(c, [[G.knee[0] - 0.052, G.knee[1] - 0.03], [G.knee[0], G.knee[1] - 0.052], [G.knee[0] + 0.05, G.knee[1] - 0.03]], 0.008, `b2-kn${k}`, B.dk),
       ];
     }),
@@ -3509,13 +3555,25 @@ const blackRich = (c: FigureCtx): React.ReactNode[] => {
         edgeStreak(c, A.sh, A.el, 0.1, 1, 0.038, 0.04, B.dk, `b2-ud${k}`), edgeStreak(c, A.el, A.ha, 0, 0.94, 0.03, 0.034, B.dk, `b2-fd${k}`),
         edgeStreak(c, A.sh, A.el, 0.14, 0.88, 0.066, 0.01, B.rim, `b2-ur${k}`), edgeStreak(c, A.el, A.ha, 0.1, 0.86, 0.046, 0.009, B.rim, `b2-fr${k}`),
         streak(c, A.sh, A.el, 0.06, 0.92, 0.04, 0.044, B.lit, `b2-ul${k}`), streak(c, A.el, A.ha, 0.08, 0.92, 0.026, 0.034, B.lit, `b2-fl${k}`),
-        streak(c, A.sh, A.el, 0.2, 0.66, 0.054, 0.011, B.hot, `b2-uh${k}`), streak(c, A.el, A.ha, 0.2, 0.7, 0.036, 0.009, B.hot, `b2-fh${k}`),
+        streak(c, A.sh, A.el, 0.2 + slide(5), 0.66 + slide(6), 0.054, 0.012, B.hot, `b2-uh${k}`), streak(c, A.el, A.ha, 0.2 + slide(7), 0.7 + slide(8), 0.036, 0.01, B.hot, `b2-fh${k}`),
         c.detail([m(0.02, 0.026), m(0.42, 0.036), m(0.7, 0.024), m(0.7, -0.024), m(0.42, -0.036), m(0.02, -0.026)], B.white, `b2-ha${k}`, 0, 1),
       ];
     }),
+    // ... and it is alive: veins crawl over him, and a light runs down each of them from the spider to his hands and feet
+    ...[-1, 1].flatMap((s) => [
+      ...vein(c, (t, o) => fp(c, s * (0.36 + 0.5 * t) + o * 4, 0.9 - 0.78 * t), x.f, 1 + s, k_, `b2-va${s}`),
+      ...vein(c, (t, o) => fp(c, s * (0.2 + 0.24 * t) + o * 4, 0.56 - 0.44 * t), x.f, 4 + s, k_, `b2-vb${s}`),
+    ]),
+    ...(["legL", "legR"] as const).flatMap((k, i) => [
+      ...vein(c, (t, o) => onLimb(S[k].hip, S[k].knee, 0.06 + 0.9 * t, 0.012 + o), x.f, 7 + i, k_, `b2-vt${k}`, 0.02), ...vein(c, (t, o) => onLimb(S[k].knee, S[k].ankle, 0.02 + 0.92 * t, o), x.f, 9 + i, k_, `b2-vs${k}`, 0.015),
+    ]),
+    ...(["armL", "armR"] as const).filter((k) => !c.behind[k]).flatMap((k, i) => [
+      ...vein(c, (t, o) => onLimb(S[k].sh, S[k].el, 0.04 + 0.92 * t, o), x.f, 11 + i, k_, `b2-vu${k}`, 0.016), ...vein(c, (t, o) => onLimb(S[k].el, S[k].ha, 0.02 + 0.92 * t, o), x.f, 13 + i, k_, `b2-vf${k}`, 0.012),
+    ]),
     // the spider: a long body down the chest, four legs a side that run round the ribs; its far half lies in the shade
-    ...[-1, 1].flatMap((s) => legs.map((lg, i) => c.detail(brush(lg.map(([u, t]) => fp(c, s * u, t)), wide), s > 0 ? B.wsh : B.white, `b2-leg${i}${s}`))),
+    ...[-1, 1].flatMap((s) => legs.map((lg, i) => c.detail(brush(lg.map(([u, t], j) => fp(c, s * u, t + 0.02 * k_ * j * Math.sin(x.f * 0.21 + i + j * 0.9))), wide), s > 0 ? B.wsh : B.white, `b2-leg${i}${s}`))),
     c.detail([fp(c, 0, 0.93), fp(c, 0.12, 0.9), fp(c, 0.15, 0.85), fp(c, 0.24, 0.79), fp(c, 0.2, 0.72), fp(c, 0.3, 0.63), fp(c, 0.26, 0.5), fp(c, 0.12, 0.37), fp(c, 0, 0.3), fp(c, -0.12, 0.37), fp(c, -0.26, 0.5), fp(c, -0.3, 0.63), fp(c, -0.2, 0.72), fp(c, -0.24, 0.79), fp(c, -0.15, 0.85), fp(c, -0.12, 0.9)], B.white, "b2-body", 0, 1),
+    k_ > 0.1 && !LAMPS.off ? <Flare key="b2-bf" at={[fp(c, 0, 0.66)[0], fp(c, 0, 0.66)[1], 0.5]} size={0.95} color="#8A6CFF" power={1.0} k={k_ * (0.26 + 0.12 * Math.sin(x.f * 0.21))} /> : null,
     c.detail([fp(c, 0.03, 0.925), fp(c, 0.12, 0.9), fp(c, 0.15, 0.85), fp(c, 0.24, 0.79), fp(c, 0.2, 0.72), fp(c, 0.3, 0.63), fp(c, 0.26, 0.5), fp(c, 0.12, 0.37), fp(c, 0, 0.3), fp(c, 0.12, 0.5), fp(c, 0.14, 0.63), fp(c, 0.07, 0.72), fp(c, 0.1, 0.79), fp(c, 0.06, 0.86)], B.wsh, "b2-bodysh", 0, 1),
   ];
 };
@@ -3528,13 +3586,22 @@ const rimPast = (c: FigureCtx, color: string, key: string): React.ReactNode[] =>
 const blackHead = (c: FigureCtx, x: X): React.ReactNode[] => {
   const all = spHead(c, x, x.expr === "scared" ? { ...BK2_MASK, big: 1.2 } : BK2_MASK, BK2.base); // (wide open they stay inside his head)
   const H = c.H;
+  const wake = Math.max(0, Math.min(1, x.wind));
   return [
     ...all.slice(0, 5),
     c.detail(H([[0.03, 0.03], [0.09, 0.05], [0.13, 0.1], [0.15, 0.17], [0.158, 0.1], [0.15, 0.06], [0.113, 0.018], [0.06, -0.006], [0.0, -0.012]]), BK2.dk, "b2-jaw", 0, 1),
     ...rimPast(c, BK2.rim, "b2-hrim"),
     c.detail(H([[-0.145, 0.37], [-0.13, 0.425], [-0.09, 0.466], [-0.05, 0.474], [-0.098, 0.424], [-0.122, 0.37]]), BK2.hot, "b2-hhi", 0, 2),
     c.detail(brush(H([[-0.15, 0.17], [-0.128, 0.09], [-0.09, 0.04]]), (t) => 0.002 + 0.009 * Math.sin(Math.PI * t)), BK2.lit, "b2-hlo"),
+    ...vein(c, (t, o) => H([[0.02 + 0.1 * t + o, 0.47 - 0.13 * t]])[0], x.f, 21, wake, "b2-hv1", 0.008),
+    ...vein(c, (t, o) => H([[-0.03 - 0.03 * t + o, 0.12 - 0.12 * t]])[0], x.f, 22, wake, "b2-hv2", 0.008),
     ...all.slice(5),
+    ...(x.L.blink > 0.6 ? [] : ([-1, 1] as const).flatMap((s) => {
+      const q = spLens(x, s, BK2_MASK.big), cy = q.reduce((a, p) => a + p[1], 0) / q.length, cx = q.reduce((a, p) => a + p[0], 0) / q.length;
+      return [
+        wake > 0.3 && !LAMPS.off ? <Flare key={`b2-ef${s}`} at={[H([[cx, cy]])[0][0], H([[cx, cy]])[0][1], 0.5]} size={0.34} color="#B9A8FF" power={1.0} k={0.2 * wake} /> : null,
+      ];
+    })),
   ];
 };
 /** Cosmic Spider-Man in the new look: white over the head, shoulders, gloves and boots, a piece of the night sky between them with a nebula in it, stars that breathe. */
@@ -3813,9 +3880,21 @@ const SPDOOM_CAST: Pick<Record<HeroWho, Def>, "black2" | "cosmic2" | "spidey2" |
       const sp = c.S.sp;
       const roots: [Pt, number, number, number][] = [[sp(-0.26, 0.9), 152, 0.75, 1], [sp(0.26, 0.9), 28, 0.8, 2], [sp(-0.2, 0.55), 188, 0.62, 3], [sp(0.2, 0.55), -8, 0.66, 4], [sp(-0.14, 1.0), 112, 0.7, 5], [sp(0.14, 1.0), 66, 0.72, 6], [sp(-0.17, 0.12), 215, 0.55, 7], [sp(0.17, 0.12), -35, 0.58, 8]];
       return roots.flatMap(([p, deg, len, sd]) => {
-        const T = tendril(p, deg, len * k, 0.06 * Math.min(1, k * 2), x.f, sd);
-        return [c.shape(T, BK2.base, `b2-t${sd}`, { smoothing: 1 }), c.detail(brush(T.slice(1, 7), (t) => 0.003 + 0.008 * Math.sin(Math.PI * t)), BK2.lit, `b2-tl${sd}`)];
-      });
+        const w = 0.06 * Math.min(1, k * 2), T = tendril(p, deg, len * k, w, x.f, sd);
+        return [ // (its ink is a wider one under it, not an outline: an outline cut its point off square)
+          c.detail(tendril(p, deg, len * k * 1.05, w + 0.02, x.f, sd), "#05050C", `b2-ti${sd}`),
+          c.detail(T, BK2.base, `b2-t${sd}`),
+          c.detail(brush(T.slice(1, 8), (t) => 0.003 + 0.012 * Math.sin(Math.PI * t)), BK2.lit, `b2-tl${sd}`),
+          c.detail(brush(T.slice(2, 6), (t) => 0.001 + 0.006 * Math.sin(Math.PI * t)), BK2.hot, `b2-th${sd}`),
+        ];
+      }).concat(isSide(c) ? [] : ([["armL", "sh", "el", 0.06], ["armL", "el", "ha", 0.046], ["armR", "sh", "el", 0.06], ["armR", "el", "ha", 0.046], ["legL", "hip", "knee", 0.085], ["legL", "knee", "ankle", 0.055], ["legR", "hip", "knee", 0.085], ["legR", "knee", "ankle", 0.055]] as const).flatMap(([l, a, b, r], i) => {
+        const J = c.S[l] as unknown as Record<string, Pt>, A = J[a], B = J[b];
+        return ([[0.55, -1], [0.3, 1]] as const).flatMap(([t, s], j) => { // short licks of it, that come out of him and go back
+          const sd = i * 2 + j, g = 0.5 + 0.5 * Math.sin(x.f * 0.19 + sd * 2.1), root = onLimb(A, B, t, s * r * 0.6), L = (0.16 + 0.24 * g) * Math.min(1, k);
+          const deg = (Math.atan2(B[1] - A[1], B[0] - A[0]) * 180) / Math.PI + s * 152; // (they trail back up the limb, like cloth in a wind)
+          return [c.detail(tendril(root, deg, L * 1.06, 0.044, x.f, sd + 20), "#05050C", `b2-wi${sd}`), c.detail(tendril(root, deg, L, 0.028, x.f, sd + 20), BK2.base, `b2-w${sd}`)];
+        });
+      }));
     },
     over: blackRich,
     top: (c, x) => (isSide(c) ? spHeadSide(c, x, BK2_MASK, BK2.base) : blackHead(c, x)),
