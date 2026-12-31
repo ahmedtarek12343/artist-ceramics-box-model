@@ -1365,3 +1365,25 @@ Counted December 30, 20:10 Egypt time: 7.24K subscribers, 20 videos, 15.9M views
 - **Why we don't make them from clips:** YouTube's own monetisation page names "clips of moments from your favorite show edited together with little or no narrative" as reused content, and says it judges the channel as a whole. The owner wants to be paid. And we use no film footage.
 - **What we can take:** the same two halves with pictures WE drew: a finished film's own frames, 12 to 16 s, no voice, one caption a half, the switch on the beat ("Regular Spider-Man:" / "Cosmic Spider-Man:"). Not tested; a second, cheap Short out of a film that exists, never instead of one.
 - **Made the same evening, not posted yet:** `scripts/edit_cut.py` cuts one out of a finished film in a minute (a list of cuts, two captions, the switch on a bar of the track where the band comes back). Look at every ninth frame of it: my first list had the black suit under "Regular Spider-Man:".
+
+## "Look at how good the 3d looks and they got millions already from 2 vids": @OvercoatPictures (the owner, December 31, 2026)
+
+Counted December 31, 14:50 Egypt time. Channel opened December 21, 1.38K subscribers, two Shorts, both by one maker, flat 2D ink-outlined cards in a 3D world: our own method.
+- "Why Can't He Get Out of His Own Car?" (`fSdi8tFfRPY`, 73 s): 1,494,286 views after about 54 hours, 25,862 likes (1.7 per 100), 152 comments.
+- "Why Is This Window Blinking 32?" (`Bc83OD4TbX4`, 74 s): 132,589 views after about 3.5 days, 2,087 likes (1.6 per 100), 12 comments. Same look, about a tenth of the views: the look is not the whole reason.
+- Ours for comparison: Superior Iron Man 30,371 views after a day, 0.7 likes per 100.
+- `count_channels.js` counted comments wrong until today ("View N comments" on the page is often the next Short's). Comment numbers it wrote into this file before December 31 are not to be trusted; views and likes are.
+
+**What the picture has that our Doom film has not** (their frames beside ours):
+- The ground is a real surface close to a low lens: every stone of the tarmac, grass blades, cobbles with a gleam. Ours is a third of the picture of plain white snow.
+- One low warm sun or lamp from the side and a cool shadow side; by day too. Our day shots (hk1, r1 to u2) have flat grey-white light.
+- The far part is soft, so the card stands out. Ours is often nearly as sharp as he is.
+- A new place every few seconds with its own colours (track, shed, workbench cut open, shelf of three cars). Ours is one street for most of the film.
+- The thing that is explained is built and shown: the car turns to glass and the battery glows, the ground is cut open like a cake, a bucket stands for the car.
+- The cards themselves are SIMPLER than ours: a big white face, two eyes, a moustache. Every feeling reads as small as a stamp. Our masks (Spider-Man, Doom) cannot do that, so somebody with a face belongs in the film.
+
+**How it moves:** the picture never stands still (0 of 724 tenths of a second nearly still in the car one). The joins are flown: a whip to the crew who shout "STOP!" and whip back to his foot in the air (1.2 s in all); the lens runs into the yellow hook until the frame is yellow and comes out in the shed; it drops from the car to the bucket, then dives into the water.
+
+**How it is told:** one question with a life on it in the first sentence ("If this driver steps out of his car, it could kill him"), a clock ("in 60 seconds everyone comes back round"), one picture that makes it clear to a child (the car is a bucket), and one silly side man with one wish (Keith's hook, unused for nine years) who gets it in the last second. That is the line people quote in the comments; others argue about the one-second jump.
+
+**For us (a reading of two videos, not proof):** the length was no hindrance here (73 s), but it is one hit, so 24 to 34 s stays our rule until we test it. From the next set on: ground with a surface, a low sun or lamp from the side, a soft background, two or three flown joins, and one side man with a wish of his own. Methods only, never their characters or stories.

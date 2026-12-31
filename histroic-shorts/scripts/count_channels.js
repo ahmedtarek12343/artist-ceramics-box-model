@@ -19,7 +19,7 @@ const json = (h, key) => { // the {...} after key, cut by counting braces
 const middle = (a) => [...a].sort((x, y) => x - y)[Math.floor((a.length - 1) / 2)];
 const oneShort = async (id) => {
   const h = await page('/shorts/' + id), p = json(h, 'ytInitialPlayerResponse = '), m = p.microformat.playerMicroformatRenderer;
-  const c = (JSON.stringify(json(h, 'ytInitialData = ')).match(/View ([\d.,KM]+) comments?/) || [])[1] || '0';
+  const c = (JSON.stringify(json(h, 'ytInitialData = ')).match(/"text":"Comments"\}\]\},"contextualInfo":\{"runs":\[\{"text":"([^"]+)"/) || [])[1] || '0'; // the Short's own panel: "View N comments" is often the NEXT Short's
   return { id, t: p.videoDetails.title, v: +m.viewCount, l: +(m.likeCount || 0), c, s: +p.videoDetails.lengthSeconds, h: (Date.now() - Date.parse(m.uploadDate)) / 36e5 };
 };
 const count = async (handles, n) => {
