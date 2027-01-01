@@ -425,3 +425,21 @@ All of it is in `blender/doomspidey/vshots.py` ("the fights stand in DEPTH") and
 - **A card that is drawn again is flat** until `scripts/relief_all.sh out/<film>/cut` has rounded it (`film_when_free.sh` does it first). Look for it on Doom's mask: every plate has its own light and shade.
 - **From below, a street lamp is an eyeball** (white globe, black ring): keep it out of a picture of the sky.
 - A shot that looks straight up is mostly cloud: overhead the photographed clouds were brighter than the ramp allowed, so all of them were one flat beige. `photo_sky(top=, lit_k=)` (`sky_top` 2.3, `sky_lit` 2.0 in `vset.LOOK`) gives them light and shade. Look at one frame of every shot whose camera leaves the street.
+
+## Places that take part in the fight, a field round the whole man, spells with depth (January 1, 2027)
+
+**Look at it as a sketch first.** `SHOTS=wshots GL=swangle python scripts/spider_cut_takes.py --w 260 --every 3 <shots>` draws every third card small on the processor, `SHOTS=wshots python scripts/animatic.py <out.jpg|out.mp4> "<0-60:4>" [columns] [width]` puts them through the shot's own camera over lines that stand for the place (`GUIDE(s)`). Seconds instead of an hour, and the graphics
+card is free meanwhile. All seven shots of the opening were staged again on it before one frame was filmed.
+
+**A place does something.** `wset.py`: what a shot changes in the set is a function that first puts everything back (`sign(s)`, `wall(s)`) and then does what the shot asks (`s["sign"]`, `s["wall"]`): things that belong to the set keep their keys from shot to shot, only things made in a shot are taken away after it.
+- A sign: each letter its own object with bulbs of its own, hit and dented (`jolt`), hung on one bolt (`r_hangs`), fallen on a head. What lies ON a card follows marks of that card (`hat="a2"`: the line from chin to crown), or it covers the face.
+- A wall: every brick its own object, with its mortar in grey on it; those in the hole fly out of it by a formula from the frame of the blow, so the next shot finds them where they are.
+- A tank: the hole is staves broken at different heights, black behind them, ends that stick out, then the tongue of water (`spout`).
+- A glass tower: the mirror image is a second card at the same distance behind the glass. The mirrored sky is painted by the way one LOOKS, not by where the wall is, so it stands still while the window frames rush up. No gloss on the glass: every lamp stood in it as a white door.
+
+**Magic.**
+- Field (`bubble`): one ball round all of him, feet and cape too, drawn round his middle and moving with him. Where it is hit its net of cells lights up. Who lies on it is placed by angles on the ball (`on_ball(az, el)`), his hips 0.24 m off it.
+- Spell (`gates`): three rings of signs one behind the other along the way he shoots, the blast goes through them. One flat star in front of a hand was the thing sent back.
+- Ray (`ray`): a white heart, a body, slugs that run, lightning that jumps round it; the balls at its ends small (`ends=0.45`), its end behind the chest it hits, or the glow eats his face.
+- Fire (`stream`): a tongue that widens and tears, orange with a yellow heart. A beam in orange was a white tube. Strength about 2: at 5 it burns out to white by day.
+- A lamp of magic gets `specular_factor = 0`: its picture in the wet floor is a green dot.

@@ -476,3 +476,14 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - A left that is aimed high crosses his own chin: aim it at the ribs.
 - Something heavy is held with both hands (`two()`: the left hand is put on the web where the right one is), and he looks round at us once.
 - Whoever stands near the lens while the other one works does something too: Doom turns his head and looks at us about it, then he blasts him.
+
+## A body that is thrown, falls and lies there (the owner, January 1, 2027: "the animation of characters when they are hit or they fall ... doesn't look good")
+
+- **Keyed poses alone look stiff in the air.** `src/characters/flop.ts`: each arm and leg hangs on a damped spring from the keyed pose and is dragged by how the body speeds up, slows down and turns. `loose` says how much (0 a man who is in charge of himself, 1 a rag doll). Hit: 0 to 1 in two frames; on landing 0.5, then 0.
+- **The body goes by its hips.** `way[id]` in the shot list is where the hips are on every frame; `flying()` in `src/scenes/FightTakes.tsx` hangs the card there. Never key a thrown man by his feet: he turned round his soles like a gate.
+- **Thrown backwards is seat first** (`BACKFIRST`): lean back, both knees up, arms and legs reach back for where he was. Flat against something: `SPREAD`, all four thrown wide, for 3 to 5 frames, then he slides.
+- **Lying** (`FLATOUT`): both legs the same way, one a little more bent, one arm past his head. **Sitting on the floor** (`SEAT`): both legs out in front side by side, knees a little bent. Never one knee up and one leg flat: that is the "split" the owner sent back.
+- **Landing**: down at full speed, up again a hand's width five frames later, down, still. Arms and legs arrive after the trunk.
+- **Stuck in something** (the tank): knees by his ears, arms and legs out of the hole, the thing he broke round him.
+- **A web or a beam leaves along the forearm.** Aim the arm with `palm()` / `joint()` at the place it goes to, and take its start from a mark on that forearm (`MARKS`), on every frame.
+- A kick or a sole on a surface is solved (`sole()`), for every frame it touches.

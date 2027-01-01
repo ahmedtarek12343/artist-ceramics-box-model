@@ -66,6 +66,15 @@ def audio(C, FPS):
         ("t_plate", C["doomw"] + 1, .4, 0), ("t_tip", C["unfairw"] + 3, .34, .1), ("t_count_1", cut_["r1"] + 1, .3, 0), ("t_count_2", cut_["b1"] + 1, .3, 0), ("t_count_3", cut_["c1"] + 1, .3, 0), ("t_drip", C["blackw"] - 3, .32, 0),
         ("t_out", C["outw"] + 7, .34, .1), ("t_doom", C["shout"] + 1, .7, 0), ("t_skate", C["silver"] - 2, .32, -.2), ("t_giant", C["galactus2"] + 2, .5, 0), ("t_letters", C["blewup"] + 19, .4, 0), ("t_wins", C["wins"] + 2, .5, 0),
     ]
+    if os.environ.get("SHOTS") == "wshots":  # (the fourth version, blender/doomspidey/wshots.py: other places, other blows, so other sounds; script/spidervsdoom4-sfx.json. So far its opening.)
+        b = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "data", "spidervsdoom4.rock.json")))["b"]
+        effects = [
+            ("w_kick_mask", b["kick"] - 1, .85, 0), ("w_sign_hit", b["sign"] - 1, .75, .15), ("w_letter_1", b["o1"] - 1, .45, .1), ("w_letter_2", b["o2"] - 1, .48, .2), ("w_letter_3", b["m"] - 1, .5, .1), ("w_roof_land", b["land"], .7, .1),
+            ("w_soles", b["lands"] - 1, .28, -.25), ("w_bolt_creaks", b["bonk"] - 19, .32, .1), ("w_letter_bonk", b["bonk"] - 1, .8, .1),
+            ("w_field_up", b["burst"], .6, .15), ("circle_on", b["burst"] + 2, .4, .1), ("w_blast", b["blast"] - 1, .8, 0),
+            ("w_cloth_falls", 119, .34, 0), ("w_glint_a", b["black"] - 1, .3, -.15), ("w_glint_b", b["cosmic"] - 1, .3, -.15), ("web_a", b["thwip"] - 1, .55, .1),
+            ("w_fire_ray", b["fire"] - 3, .55, .1), ("w_push_off", b["leap"] - 4, .3, -.2), ("w_kick_chest", b["beat"] - 1, .85, .1), ("w_wall", b["wall"], .9, .05), ("w_bricks", b["wall"] + 16, .32, .05), ("giant_leans", b["looks"] - 12, .5, 0),
+            ("w_ball_land", b["ring"] - 1, .7, 0), ("w_palms_squeak", b["stuck"] - 2, .26, -.1), ("w_flick", b["flick"], .65, 0), ("w_tank", b["tank"], .85, -.25)]
     end = s(C["out"])
     # A track is (file, seconds a bar, where bar 0 starts in the file, dB, [(film second, the bar of the track that starts there), ...]); a part runs until the next one starts.
     # Measured in the tracks themselves (lessons.md, "Music: one groove"): "Aces High" is thin from bar 28 to 38, fullest from 40 to 47, 47 is a big fill and 48 starts the groove again;

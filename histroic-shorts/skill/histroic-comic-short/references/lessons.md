@@ -1394,3 +1394,21 @@ Counted December 31, 14:50 Egypt time. Channel opened December 21, 1.38K subscri
 **How it is told:** one question with a life on it in the first sentence ("If this driver steps out of his car, it could kill him"), a clock ("in 60 seconds everyone comes back round"), one picture that makes it clear to a child (the car is a bucket), and one silly side man with one wish (Keith's hook, unused for nine years) who gets it in the last second. That is the line people quote in the comments; others argue about the one-second jump.
 
 **For us (a reading of two videos, not proof):** the length was no hindrance here (73 s), but it is one hit, so 24 to 34 s stays our rule until we test it. From the next set on: ground with a surface, a low sun or lamp from the side, a soft background, two or three flown joins, and one side man with a wish of his own. Methods only, never their characters or stories.
+
+## "To be honest, I don't like it": the third preview of Spider-Man vs Doctor Doom is turned down (the owner, January 1, 2027)
+
+Their words: "It's just in the middle of the street with some cars", "better perspective and show of the fight. Like, they could hit each other and actually the characters fall somewhere", "it feels a little bit fast, and I don't catch on what's happening", "his leg is kind of twisted, like he's kind of doing a split", "the animation of characters when they are hit or they fall on the ground ... doesn't look good",
+"when you shoot web, his hand has to be at the direction like that he's shooting the webs at", "the force field is ... not around Doom's full body", "the spells of Doom could look better", "it feels like the video lacks something". The reference: @OvercoatPictures again.
+
+**What was wrong, and no check of ours had seen it:** 39 pictures in 37.6 s (0.97 s each), one street for most of the film, people small and side by side, blows after which both stand where they stood. We had measured clash, blinks and stills, never whether a stranger can say what happens.
+
+**What their third Short shows** ("Why Did She Turn Off His Air?", 69 s, 11K views on January 1): about 20 pictures, 3 s each. In each ONE thing grows or changes while the camera drifts. The place wraps round the man (floor, two walls, ceiling in the picture), a wide lens near 20 mm, the camera rolled 5 to 15 degrees. The light is a thing in the story (the lamp, the gauge). Heads big, few lines,
+one clear pose for two seconds, a body that moves as one piece with time in the air; somebody behind reacts. Views differ a lot between their three films (2.9M, 175K, 11K): the look alone does not do it.
+
+**The rules from it (they beat "a new picture about every 0.8 s" for a FIGHT; the cut on the words stays for told stories):**
+1. One picture is one thing that happens, 1.2 to 2.2 s long. The opening of this film: 7 pictures in 10.5 s where there were 13.
+2. Every big hit throws somebody INTO something, and the thing breaks, moves or answers: up into a sign and down it letter by letter, through a wall of bricks, into a water tank. Nobody is hit and stands there.
+3. The fight travels, and each place is a place with a job: a hotel's roof with its sign, the glass of a tower, a building site. Never again a street with cars.
+4. One joke a picture that comes out of the blow: the last letter falls on his head and stays there like a hat; the board says 41 DAYS WITHOUT AN ACCIDENT, and then 0.
+5. What changes a hero is SHOWN in something: the other two Spider-Men are his own mirror image in the glass he falls along.
+6. Before anything is filmed the whole thing is looked at as a moving sketch (`scripts/animatic.py`), and for each picture one sentence says what happens. If it takes two sentences it is two pictures.

@@ -51,6 +51,9 @@ TONE = dict(  # what the shadows lean to, what the lights lean to
     lair=((-0.004, -0.010, 0.034), (0.030, 0.014, -0.020)),
     roofs=((-0.010, -0.004, 0.036), (0.030, 0.012, -0.018)),
     space=((0.006, -0.010, 0.040), (0.020, 0.014, -0.010)),  # (which Spider-Man could beat him: over the Earth, violet dark and a cold sun)
+    top=((-0.004, -0.010, 0.036), (0.034, 0.010, -0.020)),  # (its fourth version: a hotel's roof at dusk, a tower in the last sun, a building site on a clear morning)
+    drop=((0.002, -0.010, 0.036), (0.034, 0.008, -0.018)),
+    site=((-0.012, 0.000, 0.026), (0.028, 0.012, -0.018)),
 )
 VIG = dict(noon=0.35, gold=0.7, day=0.4)  # (how much of the dark corners a set gets: by day hardly any)
 GR = [(np.float32(TONE[n]), VIG.get(n, 1.0)) for n in SET]

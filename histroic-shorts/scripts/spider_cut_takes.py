@@ -15,7 +15,8 @@ A = sys.argv[1:]
 STILL, FAST, SUB = "--still" in A, "--fast" in A, 6  # (--fast: no blur of the limbs, for a test)
 W = int(A[A.index("--w") + 1]) if "--w" in A else 540
 TIGHT = A[A.index("--tight") + 1] if "--tight" in A else None
-names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] not in ("--w", "--tight"))]
+EVERY = int(A[A.index("--every") + 1]) if "--every" in A else 1  # (--every 3: each third frame, for scripts/animatic.py; never for filming)
+names = [a for i, a in enumerate(A) if not a.startswith("--") and (i == 0 or A[i - 1] not in ("--w", "--tight", "--every"))]
 ROOT = f"out/{getattr(SL, 'FILM', 'spider')}/cut" + ("st" if STILL else "")
 MAXPX = 3200 if TIGHT else 2400
 
@@ -34,10 +35,10 @@ def job(s, c):
     pw, ph = 2 * round((x1 - x0) * ppu / 2), 2 * round((y1 - y0) * ppu / 2)
     win = [(x0 + x1) / 2, (y0 + y1) / 2, y1 - y0]
     a, b = s["a"], s["b"] - 1
-    k = max(1, (b - a) // 2) if STILL else 1  # (--still: the first frame, the middle and the last)
-    n = 2 if STILL else b - a
+    k = max(1, (b - a) // 2) if STILL else EVERY  # (--still: the first frame, the middle and the last)
+    n = 2 if STILL else (b - a) // EVERY
     hold = None if STILL or "hold" not in c else (c["hold"][0] - a, c["hold"][1])  # (frame, how many more frames that drawing stays)
-    sub = None if STILL or FAST or s.get("shutter", 0) < 0.6 else [SUB, s["shutter"]]  # (a fight's shutter: the limbs blur as well)
+    sub = None if STILL or FAST or EVERY > 1 or not s.get("limbs", s.get("shutter", 0) >= 0.6) else [SUB, s["shutter"]]  # (a fight's shutter: the limbs blur as well)
     return dict(id=c["id"], seen=[round(v, 4) for v in w[0]], passes=("color", "matte", "dark") if s.get("lamps") == c["part"] else ("color", "matte"), sub=sub[0] if sub else 1, hold=hold, win=win, w=pw, h=ph, first=a, step=k, last=n, props=dict(take=c["take"], part=c["part"], f0=a + c.get("off", 0), step=k, win=win, w=pw, h=ph, **(dict(sub=sub) if sub else {}), **(dict(view=view) if view else {})))
 
 if __name__ == "__main__":
@@ -71,7 +72,7 @@ if __name__ == "__main__":
         for p in j["passes"]:
             shutil.rmtree(f"{d}/{p}")
     if jobs:
-        r = subprocess.Popen(["node", "scripts/spider_cards.mjs", ROOT + "/jobs.json", "5"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        r = subprocess.Popen(["node", "scripts/spider_cards.mjs", ROOT + "/jobs.json", os.environ.get("AT_ONCE", "5")], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         n, ends = 0, list(accumulate(len(j["passes"]) for j in J))
         for line in r.stdout:
             print(line.rstrip(), flush=True)

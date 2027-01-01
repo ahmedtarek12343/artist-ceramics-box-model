@@ -465,3 +465,14 @@ then it goes in with him to where he lands (`follow` and `zoom` of `h1` in `blen
   instead of running with the one who swings (`p3`). The camera runs along with a man who is thrown, never with a man who arrives.
 - **The first half second goes in on the two faces.** With the men at a third of the height our opening was small beside the paper bag's and the three variants' (we put the first frames of four films side by side, 90 pixels wide). So before anything flies the camera pushes in by a quarter in eleven frames (1.14 to 0.88), onto both heads with the
   beam between them, and opens again to lead him to the snowman. The check: the first five pictures of the new film above those of the films that held people, as small as stamps.
+
+## A fight's pictures are long enough to read (the owner on Spider-Man vs Doctor Doom preview v3, January 1, 2027)
+
+"It feels a little bit fast, and I don't catch on what's happening." It had a cut every 0.97 s, the rule for told stories, and in a fight that is a slideshow of poses. So in a fight:
+- 1.2 to 2.2 s a picture, one blow from its start to where the man ends up. The camera goes WITH the thrown man (up to the sign, down the tower, off the roof backwards): that is the speed, not the cuts.
+- The thrown man stays in the picture until the cut. A card that leaves the edge early leaves an empty place: read the staging sheet for frames with nobody big in them.
+- The camera stands beside the line between two fighters, 30 to 40 degrees off it. On the line itself a beam, a web or a fist is hidden behind the near man.
+- Lens 15 to 20 mm, the camera low, rolled 5 to 12 degrees one way at the start and back through level at the blow. Floor, a wall and sky or ceiling all in the picture.
+- `shutter` 0.45 where the camera itself travels fast, 0.6 for blows in front of a calm camera. At 0.6 on a flying camera the lit letters of a sign were double.
+- `text_y=0.80` where a body lies low.
+The pattern: `CAM` in `blender/doomspidey/wshots.py`.

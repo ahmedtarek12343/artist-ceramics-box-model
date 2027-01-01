@@ -1,0 +1,20 @@
+// Does a thrown body (src/characters/flop.ts) still behave? node scripts/flop_check.mjs
+import { build } from "esbuild";
+import { createRequire } from "module";
+import assert from "assert";
+import path from "path";
+import { pathToFileURL } from "url";
+const out = path.resolve("out/_flop_check.cjs");
+await build({ entryPoints: ["src/characters/flop.ts"], bundle: true, format: "cjs", platform: "node", outfile: out, external: ["react", "react/jsx-runtime", "three", "remotion", "@remotion/*", "@react-three/*"], logLevel: "error" });
+const { flop } = createRequire(pathToFileURL(out))(out);
+const still = { legR: [20, -12], legL: [8, -10], armR: [40, 60], armL: [-40, -60] };
+const thrown = (id) => ({ id, who: "spidey2", from: 5, face: 1, pose: () => still, path: (f) => (f < 5 ? [0, 1] : f < 20 ? [-0.25 * (f - 5), 1 + 0.02 * (f - 5)] : [-3.75, 1.3]), rot: (f) => Math.max(0, f - 5) * 4 });
+const A = thrown("a"), B = thrown("b");
+assert.deepEqual(flop(A, 5), still, "before the blow he holds himself");
+const late = flop(B, 40), first = Array.from({ length: 36 }, (_, i) => flop(A, 5 + i));
+assert.deepEqual(first[35], late, "the same frame is the same pose, whichever is asked for first");
+for (const p of first) for (const k of ["legR", "legL"]) assert(p[k][1] <= p[k][0] - 2 + 1e-6 && p[k][0] >= -42 - 1e-6 && p[k][0] <= 122 + 1e-6, "a knee bent the wrong way");
+assert(Math.max(...first.map((p) => Math.abs(p.armR[0] - 40))) > 15, "his arm was not dragged by the throw");
+const rest = flop(A, 160);
+assert(Math.abs(rest.armR[0] - first[10].armR[0]) > 1 && Math.abs(flop(A, 161).armR[0] - rest.armR[0]) < 0.5, "he does not come to rest");
+console.log("flop ok");

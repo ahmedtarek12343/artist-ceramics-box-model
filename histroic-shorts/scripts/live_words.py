@@ -462,12 +462,15 @@ def regroup(chunks, film):
     return out
 
 
+GAP = 0.46  # (a word grows while it is said: at 0.30 GALACTUS lay on the R of FOR)
+
+
 def line(img, words, y, t, base, film):
     """The words that are on the picture now: [dict(w, t, end, key)]. Before the first is said they are not there; the first is there at once."""
     look = lambda w: film["names"].get(w["w"].strip('".,?!').replace("'s", "").lower())
     text = [w["w"].upper().strip('"') for w in words]
     part = next((p for ids, p in film["parts"] if words[0]["key"][0] in ids), ("swing", "gold"))
-    full = lambda s: sum(width(w, s) for w in text) + 0.30 * s * (len(text) - 1)
+    full = lambda s: sum(width(w, s) for w in text) + GAP * s * (len(text) - 1)
     base = film.get("size", {}).get(words[0]["key"], base)
     while full(base) > W - 150:
         base -= 4
@@ -475,7 +478,7 @@ def line(img, words, y, t, base, film):
     at = []
     for w, tx in zip(words, text):
         at.append(x + width(tx, base) / 2)
-        x += width(tx, base) + 0.30 * base
+        x += width(tx, base) + GAP * base
     acts = [film["acts"].get(w["key"]) for w in words]
     if "field" in acts and t >= words[acts.index("field")]["t"]:
         bubble(img, at[0] - width(text[0], base) / 2, at[-1] + width(text[-1], base) / 2, cy, t - words[acts.index("field")]["t"], base)

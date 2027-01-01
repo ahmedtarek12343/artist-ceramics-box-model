@@ -355,7 +355,7 @@ def clash(s, cs, crate, step=0.04):
     tree = BVHTree.FromPolygons(np.concatenate(V).tolist(), np.concatenate(F).tolist(), all_triangles=True) if V else None
     for f in range(s["a"], s["b"]):
         sc.frame_set(f)
-        boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.get("moves") and not o.hide_render]
+        boxes = [(o.name, BVHTree.FromPolygons([o.matrix_world @ v.co for v in o.data.vertices], [p.vertices[:] for p in o.data.polygons])) for o in bpy.data.objects if o.type == "MESH" and o.get("moves") and not o.hide_render]
         for o in crate:
             if o.type == "MESH":
                 q = [o.matrix_world @ Vector(c) for c in o.bound_box]

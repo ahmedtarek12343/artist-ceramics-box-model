@@ -1450,7 +1450,7 @@ def mark(s, who, name):
     """A drawn place of a card (scripts/doom_marks.mjs) in the set: f -> Vector, a finger's width in front of the card."""
     D = shots()
     if not MARKS:
-        MARKS.update(json.load(open(os.path.join(D.DATA, f"{D.FILM}.marks.json"))))
+        MARKS.update(json.load(open(os.path.join(D.DATA, f"{getattr(D, 'TAG', D.FILM)}.marks.json"))))
     c = next(k for k in s["cards"] if k["part"] == who)
     x, y, z, fa = D.card_pose(s, c)
     M = MARKS[name]
