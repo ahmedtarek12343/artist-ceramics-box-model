@@ -19,7 +19,7 @@ FILM = getattr(SL, "FILM", "spidervariants")
 
 K.T = json.load(open(os.path.join(K.ROOT, "src", "data", f"{FILM}.timeline.json"), encoding="utf-8"))
 C = K.T["cues"]
-K.C = dict(C, end=C["out"])  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
+K.C = dict(C, end=min(C["out"], SL.SHOTS[-1]["b"]))  # (the composer's "end" is the film's last frame; this film's cue "end" is its last line)
 K.CH = K.chunks()
 K.MIX = os.path.join(K.ROOT, "public", "audio", FILM, "mix.wav")
 SET = [SL.SHOTS[0]["set"]] * SL.SHOTS[-1]["b"]  # (a film that is not finished yet has gaps between its shots)

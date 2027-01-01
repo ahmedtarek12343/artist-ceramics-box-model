@@ -75,6 +75,9 @@ def audio(C, FPS):
             ("w_cloth_falls", 119, .34, 0), ("w_glint_a", b["black"] - 1, .3, -.15), ("w_glint_b", b["cosmic"] - 1, .3, -.15), ("web_a", b["thwip"] - 1, .55, .1),
             ("w_fire_ray", b["fire"] - 3, .55, .1), ("w_push_off", b["leap"] - 4, .3, -.2), ("w_kick_chest", b["beat"] - 1, .85, .1), ("w_wall", b["wall"], .9, .05), ("w_bricks", b["wall"] + 16, .32, .05), ("giant_leans", b["looks"] - 12, .5, 0),
             ("w_ball_land", b["ring"] - 1, .7, 0), ("w_palms_squeak", b["stuck"] - 2, .26, -.1), ("w_flick", b["flick"], .65, 0), ("w_tank", b["tank"], .85, -.25)]
+        if "c3" in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "src", "data", "spidervsdoom4.rock.json")))["cuts"]:  # (the pictures after the opening: UPTO in wshots.py)
+            effects += [("ooze", b["ooze"], .5, -.1), ("suit_stretch", b["wake"] - 1, .55, -.1), ("w_jumps_out", b["jump"] - 1, .6, -.1), ("w_smash", b["smash"] - 1, .85, .05), ("circle_on", b["smash"] + 4, .35, .1), ("w_blast", b["punch"] - 1, .75, .1),
+                        ("w_skylight", b["sky"] - 1, .85, -.2), ("doom_lands", b["sky"] + 12, .35, .15), ("suit_rises", b["rise"], .5, -.2), ("w_drop", b["drip"] - 1, .5, .1)]
     end = s(C["out"])
     # A track is (file, seconds a bar, where bar 0 starts in the file, dB, [(film second, the bar of the track that starts there), ...]); a part runs until the next one starts.
     # Measured in the tracks themselves (lessons.md, "Music: one groove"): "Aces High" is thin from bar 28 to 38, fullest from 40 to 47, 47 is a big fill and 48 starts the groove again;

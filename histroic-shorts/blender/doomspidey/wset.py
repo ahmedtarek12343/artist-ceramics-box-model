@@ -287,9 +287,21 @@ def top():
     kx, ky = -1.95, 2.35
     bx(g["trim"], (kx, ky, 0.15), (1.9, 1.35, 0.30))
     bx(g["lit"], (kx, ky, 0.20), (1.66, 1.10, 0.06))
+    bars, bent = bmesh.new(), bmesh.new()  # (its bars and its glass are their own things: somebody goes through them, sky())
     for i in range(-1, 2):
-        bx(g["iron"], (kx + 0.45 * i, ky, 0.33), (0.045, 1.22, 0.05))
-    bx(g["iron"], (kx, ky, 0.33), (1.72, 0.045, 0.05))
+        bx(bars, (kx + 0.45 * i, ky, 0.33), (0.045, 1.22, 0.05))
+        for k in (-1, 1):
+            tube(bent, (kx + 0.45 * i, ky + 0.60 * k, 0.33), (kx + (0.45 + 0.10 * k) * i, ky + 0.36 * k, 0.20 + 0.05 * i), 0.022)
+    bx(bars, (kx, ky, 0.33), (1.72, 0.045, 0.05))
+    jag, r_ = bmesh.new(), np.random.default_rng(5)
+    for k in range(34):
+        side, u = k % 4, r_.uniform(-0.96, 0.96)
+        e, n = ((Vector((kx + 0.84 * u, ky + 0.56, 0.32)), Vector((0, -1, 0))), (Vector((kx + 0.84 * u, ky - 0.56, 0.32)), Vector((0, 1, 0))), (Vector((kx + 0.84, ky + 0.56 * u, 0.32)), Vector((-1, 0, 0))), (Vector((kx - 0.84, ky + 0.56 * u, 0.32)), Vector((1, 0, 0))))[side]
+        t, w, l = Vector((n.y, n.x, 0)), r_.uniform(0.05, 0.12), r_.uniform(0.10, 0.34)
+        jag.faces.new([jag.verts.new(q) for q in (e - t * w, e + t * w, e + n * l + t * r_.uniform(-0.06, 0.06) + Vector((0, 0, r_.uniform(-0.03, 0.05))))])
+    W.obj("sky-bars", bars, M["iron"])
+    W.obj("sky-bent", bent, M["iron"]).hide_render = True
+    W.obj("b-sky-jag", jag, mats.glow("t-jag", "#CFE6F4", 1.3)).hide_render = True
     W.light("AREA", (kx, ky, 0.5), (kx, ky, 3.0), "#FFC070", 60, 1.2, "t-sky", False).data.specular_factor = 0.0
     for x, y, h in ((-4.4, 1.3, 0.9), (2.55, 3.1, 0.7), (-0.75, 6.6, 1.1), (5.9, 1.9, 1.0), (-6.5, -1.0, 0.8)):
         vent(g, x, y, h)
@@ -678,13 +690,32 @@ S.SETS.update(top=top, drop=drop, site=site)
 
 
 # ------------------------------------------------------------------ light
-def bubble(name, at_, r, hits, a, z, col=DOOM, level=1.25):
+def sky(s):
+    """The skylight, whole or broken: s["sky"] is the frame somebody goes through it (the shots after it name the same frame)."""
+    if "sky-bars" not in bpy.data.objects:
+        return
+    t = s.get("sky")
+    for n, whole in (("sky-bars", True), ("sky-bent", False), ("b-sky-jag", False)):
+        o = bpy.data.objects[n]
+        o.animation_data_clear()
+        o.hide_render = not whole
+        if t is not None:
+            dset.step_(o, "hide_render", [(t - 200, not whole), (t, whole)])
+    l = bpy.data.objects["t-sky"].data
+    l.animation_data_clear()
+    l.energy = 60
+    for f, e in ((t - 1, 60), (t + 1, 420), (t + 9, 190)) if t is not None else ():
+        l.energy = e
+        l.keyframe_insert("energy", frame=f)
+
+
+def bubble(name, at_, r, hits, a, z, col=DOOM, level=1.25, gone=None):
     """Doom's field as a whole ball round all of him, feet and cape too; it goes where he goes and swells as `r` says. (v3's was a dome that stopped at his hips.)"""
     R = 1.22
     h0 = Vector(hits[0][1])
     c0 = Vector(at_(hits[0][0]))
     d = lambda f, h: (Vector(h) - Vector(at_(f))).normalized() * R
-    vset.field(name, (0, 0, 0), [(f, d(f, h) if (Vector(h) - c0).length < 3 and Vector(h).length > 0.99 else Vector(h).normalized() * R) for f, h in hits], a, z, col, level)
+    vset.field(name, (0, 0, 0), [(f, d(f, h) if (Vector(h) - c0).length < 3 and Vector(h).length > 0.99 else Vector(h).normalized() * R) for f, h in hits], a, z, col, level, gone)
     soft = dset._unit("b-bubble-" + name, rim_light("b-bubblem-" + name, col[1], 0.62), seg=48, kind="ball")
     O = [bpy.data.objects[f"b-field-{k}-{name}"] for k in "ps"]
     for f in range(a - 1, z + 2):
@@ -696,6 +727,8 @@ def bubble(name, at_, r, hits, a, z, col=DOOM, level=1.25):
         soft.location, soft.scale = p, (q * 1.004,) * 3
         for k in ("location", "scale"):
             soft.keyframe_insert(k, frame=f)
+    if gone is not None:
+        dset.step_(soft, "hide_render", [(a - 3, False), (gone, True)])
 
 
 def rim_light(name, col, k):
@@ -894,11 +927,12 @@ def fx(s):
 def _fx(s):
     sign(s)
     wall(s)
+    sky(s)
     mine = [e for e in s.get("fx", ()) if e["kind"] in MINE]
     for e in mine:
         k, a, z = e["kind"], e["a"], e["z"]
         if k == "bubble":
-            bubble(e["name"], e["at"], e["r"], e["hits"], a, z)
+            bubble(e["name"], e["at"], e["r"], e["hits"], a, z, gone=e.get("gone"))
         elif k == "gates":
             gates(e["name"], dset.aim_(s, e["at"]), e["n"], a, z, e["fire"], e["r"])
         elif k == "ray":

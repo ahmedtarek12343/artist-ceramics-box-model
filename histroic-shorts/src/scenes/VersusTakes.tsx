@@ -1104,4 +1104,5 @@ export const MARKS: Record<string, Mark> = {
   w2l: [...span("w2"), palmOf(doomW2, "armL")],
 };
 /** For measuring a contact from a script (out/_peek.mjs): the cards of the shots where two of them touch. */
+export { Limb, Ooze };
 export const PEEK = { blackK1, doomK1, blackK4, doomK4, blackBK, doomBK, spideyR2, fireR2, cosmicHK1, hulkHK1, spideyR1, fireR1, doomL1, joint, jawOf, staffDeg };

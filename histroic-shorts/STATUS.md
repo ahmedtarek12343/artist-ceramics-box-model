@@ -2,6 +2,12 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**January 1, 2027, 19:15: THE OPENING OF VERSION 4 IS WITH THE OWNER** (frames 0 to 314, 10.5 s, full cards, their voice, captions, new sounds). Nobody has watched or heard it. Waiting for: their yes or notes; then the rest is built the same way. No full render.
+- **Files**: `out/spidervsdoom-v4-opening.mp4` and `-phone.mp4`; frames `out/spidervsdoom/v4/fr`; cards `out/spidervsdoom/cut` (drafts of the next pictures: `cut-v4-draft`). Putting together: `SHOTS=wshots python scripts/spider_cut_comp.py out/spidervsdoom/v4 out/<new name>.mp4` (it ends where the shots end).
+- **Checked**: every frame looked at on sheets, blink check (the big patches are the roof's edge under the camera and the throw into the tank, both meant), no still stretch, no words on a face, clash check on the drafts.
+- **Next, staged and sketched, not filmed: c1, c2, c3 (314 to 456)**: the black suit takes him in the tank, he breaks the field and goes through the skylight, the suit lifts him behind Doom's back. They exist only with `UPTO=456` in front of every command (`wshots.py`, `doom_marks.mjs`, `spider_cut_takes.py`, `animatic.py`, filming). The skylight in `wset.py` has never been run in Blender. Their four sounds are made and placed in `scripts/videos/spidervsdoom.py`, not mixed.
+- Three drawing tabs beside another render crash ("Page crashed"): with little memory free use `AT_ONCE=2`, or wait.
+
 **January 1, 2027, 17:10: PREVIEW v3 WAS TURNED DOWN ("To be honest, I don't like it"), and the fight is being staged again as VERSION 4.** Why, and the rules from it: '"To be honest, I don't like it"' at the end of `lessons.md`. Script, voice and music stay as they are; places, blows, falls, spells and cameras are new.
 - **Done so far: the opening, frames 0 to 314 (10.5 s), 7 pictures.** On a hotel's roof at dusk he kicks Doom up into the lit ROOMS sign, Doom falls down it letter by letter, the S drops on his head like a hat; the field goes up and a ray throws Spider-Man off the roof; he falls along a glass tower where his mirror image is the black suit, then cosmic; on a building site he kicks Firelord through a brick wall (41 days without an accident, then 0) and Galactus looks down;
   back on the roof Spider-Man sticks to the field, is flicked off with one finger and ends in the water tank.
@@ -10,7 +16,7 @@ Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the
 - **v3's cards were moved** to `out/spidervsdoom/cut-v3` (`vshots.py` looks for `cut`: move them back before v3 is ever filmed again). Its film and frames are whole.
 - **The rest of the film, planned, not built** (the owner sees the opening first): 314 the black suit takes him in the tank; 362 he cracks the field and Doom smashes him through the skylight; 410 the suit lifts his limp body behind Doom's back; 456 it throws Doom into the church bell; 502 the suit shrieks, Doom has the idea; 565 "DOOM!": the sign lights DOOM, the suit is blown off and he goes over the edge; 631 he turns cosmic in the fall;
   673 the Hulk's uppercut on the building site and into orbit; 759 "Finally."; 817 the Surfer and Galactus; 935 the machine blows up; 1070 both fly at each other over the sign, into frame 0.
-- **The graphics card** belongs to the session "Cartoon skill setup" until it says it is free (about 18:15 on January 1).
+- **The graphics card** has been free since 18:42 on January 1 (ask "Cartoon skill setup" before a long run).
 
 **January 1, 2027, 02:00: preview v3 went to the owner** ("Which Spider-Man Could Beat Doctor Doom?", 37.6 s, their voice, "Basic Implosion"). It is the answer to their note of 20:33: light and shadows, full places, both fists, words that act, new sounds. Nobody has heard or watched it. Waiting for: their notes, then "full render" when they say so.
 - **Files**: `out/spidervsdoom-preview-v3.mp4` and `-v3-phone.mp4`; frames `out/spidervsdoom/v3/fr` (1129, all with rounded cards); the mixes `out/spidervsdoom/mix-v4-implosion.wav` (lies in `public/audio/spidervsdoom/mix.wav`) and `mix-v4-aces.wav`; its first pass with flat cards `v3/flat`, frames taken out `v3/old` to `v3/old3`.

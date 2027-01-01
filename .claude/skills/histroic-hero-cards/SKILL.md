@@ -487,3 +487,4 @@ normal his hand is behind his back", and on four fingers drawn across a phone's 
 - **Stuck in something** (the tank): knees by his ears, arms and legs out of the hole, the thing he broke round him.
 - **A web or a beam leaves along the forearm.** Aim the arm with `palm()` / `joint()` at the place it goes to, and take its start from a mark on that forearm (`MARKS`), on every frame.
 - A kick or a sole on a surface is solved (`sole()`), for every frame it touches.
+- **A flip turns at one speed** (`"lin"`), over ten frames or more, and the tuck comes on over six. Eased (`"io"`) with a tuck in three frames, half the turn fell into one frame, and with the limb blur his head was drawn as a fan of six heads (v4, frame 6).

@@ -5,13 +5,14 @@ import { flop, lowest } from "../characters/flop";
 import { Pt, squat } from "../characters/motion";
 import R from "../data/spidervsdoom4.rock.json";
 import { FIST, FLAT, noise, OPEN, palm, POINT } from "./BridgeTakes";
-import { Card, H, hip, joint, Mark, OPENW, place, poseOf, rot, show, SKY } from "./DoomTakes";
+import { Card, H, hip, joint, Mark, OPENW, oval, place, Poly, poseOf, rot, show, SKY } from "./DoomTakes";
 import { bump, key, Key, Part, poseKey, PP } from "./SpiderTakes";
+import { Limb, Ooze } from "./VersusTakes";
 
 // The card takes of "Which Spider-Man Could Beat Doctor Doom?", preview v4: the fight staged again (blender/doomspidey/wshots.py says when and where; what is in the air hangs by its hips on `way`).
 // A man who is thrown is a pose that his body drags about (characters/flop.ts), and nobody ever sinks into a floor: the lowest joint of him rests on it.
 const S: HeroWho = "spidey2", D: HeroWho = "doom2", BL: HeroWho = "black2", CO: HeroWho = "cosmic2", FI: HeroWho = "firelord", GA: HeroWho = "galactusfar";
-const b = R.b, U = R.u;
+const b = R.b as Record<string, number> & typeof R.b, U = R.u;
 const CUTS = R.cuts as unknown as Record<string, [number, number]>;
 const WAY = R.way as unknown as Record<string, { a: number; p: number[][] }>;
 type Node = React.ReactNode;
@@ -87,7 +88,7 @@ const doomA1 = (F: number): Card => {
 };
 const spideyA1 = (F: number): Card => {
   const id = "a1-spidey", L = b.lands;
-  const turn = (f: number) => key(f, [[-4, 8], [b.kick, 4], [b.go, 10], [L - 1, -352, "io"], [L + 1, -360]]);
+  const turn = (f: number) => key(f, [[-4, 8], [b.kick, 4], [b.go - 1, 8], [L + 1, -360, "lin"]]); // (a man in the air turns at one speed: eased, half the turn fell in one frame and his head was a fan)
   const kick = (f: number): PP => {
     const p: PP = H(S, { turn: 26, lean: -46, head: 26, legR: [70, 66], legL: [104, 22], hipY: hip(S, 0.78), fingR: OPENW, fingL: FIST }, [0.42, 0.30], [-0.46, 0.56]);
     const c0 = hung({ w: S, face: 1, rot: turn(f), pose: p, tr: [], live: 0 }, f), d = doomA1(Math.max(f, 0)); // (the sole on his mask, wherever that is)
@@ -97,7 +98,7 @@ const spideyA1 = (F: number): Card => {
   const ball: PP = H(S, { turn: 30, lean: 30, head: 30, legR: [126, -6], legL: [118, -12], hipY: hip(S, 0.7), fingR: FIST, fingL: FIST }, [0.44, -0.40], [0.10, -0.52]);
   const land = (drop: number, lean: number, head: number, r: Pt, l: Pt, more: PP = {}): PP => H(S, { ...squat(drop, 0.34, -0.34), turn: 18, lean, head, fingR: OPENW, fingL: OPENW, ...more }, r, l);
   const pose = poseKey(S, F, [
-    [-3, kick(0)], [b.go, kick(Math.min(F, b.go))], [b.go + 3, ball, "out"], [L - 4, ball], [L, land(0.30, 20, -4, [0.30, -0.55], [-0.62, 0.10]), "io"], [L + 2, land(0.52, 30, -10, [0.26, -0.72], [-0.60, 0.26]), "out"],
+    [-3, kick(0)], [b.go, kick(Math.min(F, b.go))], [b.go + 6, ball, "io"], [L - 3, ball], [L + 1, land(0.30, 20, -4, [0.30, -0.55], [-0.62, 0.10]), "io"], [L + 3, land(0.52, 30, -10, [0.26, -0.72], [-0.60, 0.26]), "out"],
     [L + 6, land(0.50, 28, -14, [0.26, -0.72], [-0.60, 0.24])], [L + 13, land(0.20, 6, -22, [0.34, -0.42], [-0.44, -0.30], { fingR: FIST, fingL: FIST }), "io"], [b.o2, land(0.17, 2, -24, [0.34, -0.44], [-0.42, -0.34], { fingR: FIST, fingL: FIST })],
     [b.land - 1, land(0.16, 6, -12, [0.40, -0.30], [-0.42, -0.36], { fingR: OPEN, fingL: OPEN }), "io"], [b.land + 2, land(0.26, -8, 8, [0.30, 0.16], [-0.32, 0.10], { fingR: OPENW, fingL: OPENW }), "snap"], // (that looked like it hurt)
     [b.land + 11, land(0.18, -4, 2, [0.34, -0.04], [-0.34, -0.30], { fingR: OPEN, fingL: OPEN }), "io"],
@@ -252,9 +253,89 @@ const spideyA7 = (F: number): Card => {
     tr: [[0, { mood: "angry", brow: -1, gaze: [1.1, -0.6] }], [r, { mood: "sad", brow: 1, gaze: [1, 0] }], [r + 9, { mood: "wide", brow: 1, gaze: [0.8, 0] }], [s + 6, { mood: "neutral", brow: 0.5, gaze: [-0.2, 0] }], [k - 3, { mood: "wide", brow: 1, gaze: [1, 0.2] }], [b.tank, { mood: "sad", brow: 1 }]] });
 };
 
+// ================================================================== c1: still in the tank. Something black comes up his hands and his feet
+/** Seat first in the hole: knees by his ears, arms and legs out of the tank. */
+const inHole = (w: HeroWho, more: PP = {}, r: Pt = [0.56, 0.46], l: Pt = [-0.40, 0.52]): PP => H(w, { turn: 24, lean: 28, head: 2, legR: [120, 66], legL: [102, 42], thighK: 0.82, hipY: hip(w, 0.78), fingR: OPENW, fingL: OPENW, ...more }, r, l);
+const blackC1 = (F: number): Node => {
+  const a = CUTS.c1[0], o = b.ooze, v = b.wake, j = b.jump, id = "c1-spidey", sw = v - 3, w = F < sw ? S : BL;
+  const q = 2.5 * noise(F * 1.4, 4) * key(F, [[o + 2, 0], [o + 8, 1], [sw, 1], [v, 0]]);
+  const pose = poseKey(w, F, [
+    [a - 2, inHole(w, { head: -4, fingR: LIMP, fingL: LIMP }, [0.50, 0.10], [-0.42, 0.10])], [o - 2, inHole(w, { head: 12, fingR: LIMP, fingL: LIMP }, [0.50, 0.12], [-0.42, 0.12])],
+    [o + 4, inHole(w, { head: 20, lean: 30 + q }, [0.58, 0.36], [-0.44, 0.30]), "snap"], [o + 13, inHole(w, { head: -8 + q, headTurn: -18, lean: 26 - q }, [0.62, 0.50], [-0.52, 0.46]), "io"], [sw, inHole(w, { head: -26, lean: 20 }, [0.56, 0.62], [-0.50, 0.60]), "io"],
+    [v, inHole(w, { head: 22, lean: 32, fingR: CLAWED, fingL: CLAWED }, [0.50, -0.10], [-0.58, 0.04]), "snap"], [j - 4, inHole(w, { head: 20, lean: 38, legR: [126, 20], legL: [112, 6], fingR: CLAWED, fingL: CLAWED }, [0.52, -0.24], [-0.60, -0.10]), "io"],
+    [j + 1, H(w, { turn: 12, lean: 24, head: -6, legR: [96, -6], legL: [84, -28], hipY: hip(w, 0.78), fingR: CLAWED, fingL: CLAWED }, [0.60, 0.20], [-0.64, 0.24]), "out"],
+    [j + 7, H(w, { turn: 8, lean: 10, head: -4, legR: [52, -30], legL: [-34, -70], hipY: hip(w, 0.78), fingR: CLAWED, fingL: CLAWED }, [0.66, 0.52], [-0.68, 0.50]), "io"],
+  ]);
+  const c = flying(id, w, F, { face: 1, rot: (f) => key(f, [[a, 2], [o + 4, -4, "io"], [v, 4, "snap"], [j, 8, "io"], [j + 8, -8, "io"]]), pose: () => pose, wind: F < sw ? 0.2 : key(F, [[sw, 0.2], [v + 1, 1.4]]), k: 2, shut: F < sw ? 0 : key(F, [[v - 1, 1], [v + 1, 0]]),
+    tr: [[0, { mood: "sad", brow: 1, gaze: [0.2, -0.6] }], [o + 3, { mood: "wide", brow: 1, gaze: [1, 0.4] }], [o + 12, { mood: "wide", brow: 1, gaze: [-1, 0.2] }], [v, { mood: "angry", brow: -1, gaze: [0.9, -0.3] }]] });
+  const J = heroJoints(w, poseOf(c, F)), bk = place(c, [J.chest[0] - 0.05, J.chest[1] + 0.05]), g = key(F, [[v - 1, 0], [v + 4, 1, "out"], [j, 1], [j + 4, 0, "io"]]);
+  const rim: [number, number][] = [[-2.86, 3.98], [-2.72, 2.96], [-1.72, 4.06], [-1.86, 2.90]];  // (the suit has its own hands: on the edge of the hole)
+  return show(F, c, F < sw ? <Ooze c={c} F={F} p={key(F, [[o, 0], [sw - 1, 1, "lin"]])} fill="#1F2140" k="c1" /> : null,
+    g > 0.03 ? <>{rim.map(([X, Z], i) => { const e = inT(id, F, X, Z), to: Pt = [bk[0] + (e[0] - bk[0]) * g, bk[1] + (e[1] - bk[1]) * g]; return <Limb key={i} k={`c1l${i}`} F={F} w={0.12} pts={[bk, [(bk[0] + to[0]) / 2, (bk[1] + to[1]) / 2 + (i % 2 ? -0.12 : 0.18)], to]} />; })}</> : null);
+};
+
+// ================================================================== c2: both his fists, and there is no field any more. One blow back, and he goes through the skylight
+/** Two fists on one spot, one over the other. */
+const both = (w: HeroWho, p: PP, r: Pt): PP => { const q = H(w, p, r), f = heroJoints(w, q).armR.ha; return palm(w, { ...q, armLFront: true }, [f[0] - 0.03, f[1] + 0.13], "armL", 0); };
+const blackC2 = (F: number): Card => {
+  const a = CUTS.c2[0], s = b.smash, p = b.punch, k = b.sky, id = "c2-spidey";
+  const fly: PP = { turn: 30, hipY: hip(BL, 0.8), fingR: FIST, fingL: FIST, legR: [70, -24], legL: [-10, -66] };
+  const pose = (f: number) => poseKey(BL, f, [
+    [a - 2, H(BL, { ...fly, lean: -14, head: -6 }, [0.14, 0.72], [0.02, 0.76])], [s - 4, H(BL, { ...fly, lean: -16, head: -2 }, [0.10, 0.74], [-0.02, 0.76])],
+    [s, both(BL, { ...fly, turn: 48, lean: 24, head: 4 }, [0.66, -0.10]), "in"], [s + 2, both(BL, { ...fly, turn: 48, lean: 28, head: 4 }, [0.66, -0.16])],
+    [s + 6, H(BL, { ...fly, lean: 10, head: -8, legR: [84, -10], legL: [20, -50], fingR: CLAWED, fingL: CLAWED }, [0.62, 0.12], [-0.40, 0.40]), "io"], [p - 1, H(BL, { ...fly, lean: 12, head: -8, legR: [88, -6], legL: [30, -44], fingR: CLAWED, fingL: CLAWED }, [0.66, 0.16], [-0.30, 0.46])],
+    [p + 2, BACKFIRST(BL, { lean: 36, head: 28 }), "snap"], [k - 1, BACKFIRST(BL, { lean: 14, head: 4 })], [k + 2, BACKFIRST(BL, { lean: 30, head: 26, legR: [110, 80], legL: [96, 60] }, ), "snap"], [k + 8, BACKFIRST(BL, { lean: 34, head: 24, legR: [118, 92], legL: [104, 74] })],
+  ]);
+  return flying(id, BL, F, { face: 1, pose, from: p - 1, loose: (f) => key(f, [[p - 1, 0], [p + 1, 1]]), rot: (f) => key(f, [[a, -30], [s, 4, "in"], [s + 5, -8, "io"], [p, -4], [p + 3, 22, "out"], [k, 40, "lin"], [k + 6, 8, "lin"]]), z: 0.3, wind: key(F, [[a, 1.4], [p, 1.3], [k, 0.5]]), k: 2,
+    tr: [[0, { mood: "angry", brow: -1, gaze: [1.1, -0.5] }], [p, { mood: "wide", brow: 1, gaze: [1, 0.3] }], [k, { mood: "sad", brow: 1 }]], shut: key(F, [[k, 0], [k + 1, 1]]) });
+};
+const doomC2 = (F: number): Card => {
+  const a = CUTS.c2[0], s = b.smash, p = b.punch, k = b.sky, e = CUTS.c2[1], id = "c2-doom", L = k + 13;
+  const air: PP = { turn: 24, hipY: hip(D, 0.86), legR: [14, -14], legL: [-10, -36], footR: 30, footL: 30 };
+  const hits = (give: number): PP => palm(D, H(D, { ...air, lean: 14 - 4 * give, head: 4, legR: [6, -30], legL: [-24, -58], fingR: OPENW, fingL: CLAWED, handR: 150 }, [0.6, 0.1], [-0.56, 0.24]), own({ face: -1, y: SKY - 0.86 / U }, inT(id, p, -0.78, 2.16)), "armR", 0.02);
+  const stands = (head: number, r: Pt, l: Pt, more: PP = {}): PP => H(D, { ...squat(0.04, 0.17, -0.17), turn: 24, lean: -3, head, fingR: FIST, fingL: FIST, ...more, hipY: undefined }, r, l);
+  const pose = poseKey(D, F, [
+    [a - 2, H(D, { ...air, lean: -3, head: 8, fingR: OPEN, fingL: FIST, handR: 165 }, [0.34, 0.02], [-0.16, -0.50])], [s - 3, H(D, { ...air, lean: -4, head: -16, fingR: OPEN, fingL: FIST }, [0.34, -0.06], [-0.18, -0.50]), "io"],
+    [s + 2, H(D, { ...air, lean: -18, head: -16, legR: [34, 4], legL: [6, -24], fingR: OPENW, fingL: OPENW }, [0.58, 0.28], [-0.58, 0.10]), "snap"], [s + 6, H(D, { ...air, lean: -10, head: -2, fingR: CLAWED, fingL: CLAWED }, [0.24, 0.20], [-0.58, 0.06]), "io"], [p - 2, H(D, { ...air, lean: -14, head: 2, fingR: CLAWED, fingL: CLAWED }, [0.20, 0.16], [-0.58, 0.10])],
+    [p, hits(0), "snap"], [k + 1, hits(1)], [L, stands(8, [0.46, -0.30], [-0.40, -0.48], { ...squat(0.14, 0.2, -0.2) }), "io"], [e + 2, stands(0, [0.30, -0.44], [-0.32, -0.52])],
+  ]);
+  return flying(id, D, F, { face: -1, pose: () => pose, floor: (f) => key(f, [[L - 2, 0], [L, 1]]), glow: key(F, [[a, 0.9], [s, 0.5], [s + 5, 1.4], [p, 1.7], [k + 2, 1.2], [L, 0.8]]), wind: key(F, [[a, 0.5], [s + 1, 1.4], [p, 1.3], [L, 0.9], [e, 0.3]]), k: 4,
+    tr: [[0, { mood: "smirk", gaze: [0.9, 0.2], brow: 0.2 }], [s - 4, { mood: "wide", gaze: [1, 1], brow: 1 }], [s, { mood: "wide", expr: "scared", gaze: [1.1, 0.3], brow: 1 }], [s + 6, { mood: "angry", gaze: [1.1, 0.1], brow: -1 }], [p, { mood: "angry", expr: "shout", gaze: [1.1, 0], brow: -1 }], [k + 3, { mood: "smirk", gaze: [1, -0.9], brow: -0.3 }], [L + 3, { mood: "smirk", expr: "grin", gaze: [0.9, -0.5], brow: 0 }]] });
+};
+
+// ================================================================== c3: he is pleased with himself. What stands up behind him is asleep
+const doomC3 = (F: number): Node => {
+  const a = CUTS.c3[0], d = b.drip, e = CUTS.c3[1];
+  const st = (lean: number, head: number, headTurn: number, r: Pt, l: Pt, more: PP = {}): PP => H(D, { ...squat(0.03, 0.17, -0.17), turn: 14, lean, head, headTurn, fingR: FIST, fingL: FIST, ...more, hipY: undefined }, r, l);
+  const pose = poseKey(D, F, [
+    [a - 2, st(-2, -8, 0, [0.38, -0.46], [-0.38, -0.46])], [a + 7, st(-7, -18, 0, [0.38, -0.46], [-0.38, -0.46]), "io"], [d - 2, st(-6, -15, 4, [0.38, -0.46], [-0.38, -0.46])],
+    [d + 4, st(0, 4, -18, [0.34, -0.50], [-0.36, -0.50], { fingL: OPEN }), "snap"], [d + 11, st(0, 6, -20, [0.34, -0.50], [-0.36, -0.50], { fingL: OPEN })], [d + 17, st(4, -2, -30, [0.40, -0.40], [-0.46, -0.38], { fingR: OPENW, fingL: OPENW }), "io"], [e + 2, st(6, -4, -32, [0.42, -0.36], [-0.48, -0.34], { fingR: OPENW, fingL: OPENW })],
+  ]);
+  const c = floored({ w: D, face: 1, pose, live: 0.4, k: 4, glow: key(F, [[a, 0.9], [d + 14, 0.9], [d + 17, 1.4]]), wind: 0.4, tr: [[0, { mood: "smirk", expr: "grin", gaze: [0.2, 0.6], brow: 0.2 }], [d, { mood: "neutral", expr: "suspicious", gaze: [-1, -0.8], brow: 0.4 }], [d + 14, { mood: "wide", gaze: [-1.2, 0.3], brow: 1 }]] }, F);
+  // a drop of it, on his shoulder
+  const J = heroJoints(D, poseOf(c, F)), sh_ = place(c, [J.armL.sh[0], J.armL.sh[1] + 0.07]), t = Math.min(1, (F - d + 7) / 7), fell = F >= d;
+  const at: Pt = [sh_[0], sh_[1] + 1.5 * (1 - t * t)], w = key(F, [[d, 0.06], [d + 2, 0.15, "out"], [d + 20, 0.13]]), run = key(F, [[d + 4, 0], [d + 20, 0.30]]);
+  return show(F, c, F > d - 8 ? <>{fell ? <><Poly pts={oval(at[0], at[1], w, 0.055, 18)} fill="#1F2140" ink={0.014} z={1.2} k="c3s" /><Poly pts={oval(at[0] - 0.05, at[1] - run / 2, 0.032, 0.04 + run / 2, 16)} fill="#1F2140" ink={0.012} z={1.19} k="c3r" /><Poly pts={oval(at[0] + 0.02, at[1] + 0.02, w * 0.4, 0.014, 12)} fill="#8E86E0" ink={0} z={1.21} k="c3h" /></>
+    : <Poly pts={oval(at[0], at[1], 0.045, 0.10, 16)} fill="#1F2140" ink={0.014} z={1.2} k="c3d" />}</> : null);
+};
+const blackC3 = (F: number): Node => {
+  const r = b.rise, u = b.up, id = "c3-spidey";
+  const sway = key(F, [[r, 0], [u, 1]]) * 4 * Math.sin((F - r) * 0.22);
+  const hang = (f: number): PP => H(BL, { turn: 14, lean: 10, head: 34, headTurn: -10, legR: [16 + 3 * Math.sin(f * 0.25), -10], legL: [4 + 3 * Math.sin(f * 0.25 + 1), -22], footR: -50, footL: -55, hipY: hip(BL, 0.86), fingR: LIMP, fingL: LIMP }, [0.20, -0.72], [-0.20, -0.74]);
+  const c = flying(id, BL, F, { face: 1, pose: hang, rot: (f) => -6 + 0 * f + sway, from: r, loose: () => 0.5, shut: 1, wind: 1.1, k: 3, tr: [[0, { mood: "neutral" }]] });
+  const J = heroJoints(BL, poseOf(c, F)), bk = place(c, [J.chest[0], J.chest[1] + 0.06]);
+  const rim: [number, number][] = [[-2.95, 0.34], [-2.55, 0.30], [-1.35, 0.30], [-0.98, 0.34]];
+  return show(F, c, null, <>{rim.map(([X, Z], i) => {
+    const s = i < 2 ? -1 : 1, g = key(F, [[r - 3 + 2 * i, 0], [r + 5 + 2 * i, 1, "io"]]), e = inT(id, F, X, Z), root = inT(id, F, -1.95 + 0.25 * s, -0.3), from: Pt = [root[0] + (bk[0] - root[0]) * g, Math.max(bk[1], root[1])];
+    const up_ = key(F, [[r - 3 + 2 * i, 0], [r + 3 + 2 * i, 1.3, "out"], [u, 0.5 + 0.25 * (i % 3 === 0 ? 1 : 0), "io"]]);
+    return g <= 0.02 ? null : <Limb key={i} k={`c3l${i}`} F={F} w={0.15} pts={[from, [from[0] + 0.45 * (e[0] - from[0]), Math.max(from[1], e[1]) + up_ * 0.7], [from[0] + 0.88 * (e[0] - from[0]), e[1] + 0.35 * (Math.max(from[1], e[1]) - e[1]) + up_ * 0.5], e]} />;
+  })}</>);
+};
+
 const one = (id: string, el: Node): Part => ({ id, el });
 export const FIGHT_TAKES: Record<string, (F: number) => Part[]> = {
-  wtop: (F) => [one("doom", pick(F, [["a1", sh(doomA1)], ["a2", sh(doomA2)], ["a3", sh(doomA3)], ["a7", sh(doomA7)]])), one("spidey", pick(F, [["a1", sh(spideyA1)], ["a3", sh(spideyA3)], ["a7", sh(spideyA7)]]))],
+  wtop: (F) => [one("doom", pick(F, [["a1", sh(doomA1)], ["a2", sh(doomA2)], ["a3", sh(doomA3)], ["a7", sh(doomA7)], ...(CUTS.c3 ? ([["c2", sh(doomC2)], ["c3", doomC3]] as [string, (F: number) => Node][]) : [])])),
+    one("spidey", pick(F, [["a1", sh(spideyA1)], ["a3", sh(spideyA3)], ["a7", sh(spideyA7)], ...(CUTS.c3 ? ([["c1", blackC1], ["c2", sh(blackC2)], ["c3", blackC3]] as [string, (F: number) => Node][]) : [])]))],
   wdrop: (F) => [one("spidey", show(F, spideyA4(F))), one("mirror", show(F, mirrorA4(F)))],
   wsite: (F) => [one("fire", pick(F, [["a5", sh(fireA5)], ["a6", sh(fireA6)]])), one("spidey", show(F, spideyA5(F))), one("galactus", show(F, galA6(F)))],
 };
@@ -268,5 +349,6 @@ export const MARKS: Record<string, Mark> = {
   a3c: [...span("a3"), chestOf(spideyA3)],
   a4h: [...span("a4"), (f) => joint(spideyA4(f), f, "armR", 0.12)],
   a5s: [...span("a5"), (f) => joint(fireA5(f), f, "armR", 0.62)],
+  ...(CUTS.c3 ? { c2p: [...span("c2"), (f: number) => joint(doomC2(f), f, "armR", 0.62)], c2c: [...span("c2"), chestOf(blackC2)] } as Record<string, Mark> : {}),
   a7f: [...span("a7"), (f) => joint(doomA7(f), f, "armR", 0.9)],
 };
