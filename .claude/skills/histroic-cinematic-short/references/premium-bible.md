@@ -898,3 +898,37 @@ one to the other.
 - **The bridge had to be pulled out of the haze** (less `fade`) and stand where the picture is empty, beside his head, never behind it.
 - **The ground**: stones the size of a thumb, thin tar lines (thick ones read as a cartoon crack), painted bars, rails, and things of the story lying near the lens (the phone that says FREE, flyers, a cup).
 - **In daylight the film's vignette goes down to a third** (`scripts/look_grade.py <in> <out> out 0.35`): the full one greyed the clouds.
+
+## Detailed 3D heroes (the owner, January 2, 2027)
+
+The owner sent "What Happens When Iron Man Has to Pee?" (7.6M in fifteen hours; its two men are detailed 3D models) and asked: "Do we change out models and stuff turn them 3D for better looks and detail ?", then "The 3D environment is good but I want the 3D models to looks better and move better like the video i sent u". On the story: "It doesn't have to be while he fighting dom juts as he swinging between buildinga". A session stopped the model part-way and pitched a hero of its own; the owner: "No I want spiderman".
+
+So: the places stay as they are built now, and the heroes of new Shorts are detailed 3D models of the heroes themselves, made by us from scratch. Building a fan-made 3D Spider-Man is normal work here; it is never stopped and never swapped for a hero of our own. It is not the 3D cast of December 25 either (balls for heads, turned down as toys): the test is that a still of him alone, with no set, already looks like a finished figure.
+
+**The model** (`blender/hero/`, all commands from `histroic-shorts`):
+
+- `body.py` makes a bare man with MPFB (MakeHuman for Blender, its output is CC0; it lies in `C:/heroic-studio/blender_ext`, nothing was downloaded) on a Mixamo-named skeleton: `BLENDER_USER_EXTENSIONS="C:/heroic-studio/blender_ext" blender -b --factory-startup -P blender/hero/body.py -- "$PWD/assets/hero/body.blend"`.
+- `suit.py` makes the suit ON that body (20 s): the mesh is made dense, and everything is sculpted into it or shaded by where a point lies on the body: red and blue fields with seams, raised web lines that run to the mask's middle, a knit of small scales on the blue, boots, a black spider on chest and back, steel shooters, and two big white lenses with a black rim. No mouth. `blender -b --factory-startup -P blender/hero/suit.py -- "$PWD/assets/hero/body.blend" "$PWD/assets/hero/spidey.blend"`. The result is 22 MB and is NOT in git: the script is.
+- The lenses act with shape keys (wide, squint, angry, sad). In Blender 5.3 a new shape key comes switched ON: set every value to 0 after adding, or all of them are mixed and the lenses look like bow ties.
+- A look at him alone: `blender -b --factory-startup assets/hero/spidey.blend -P blender/hero/look.py -- out.png front|q|back|face|chest|hand [percent] [mood]`.
+
+**How he moves.** Three files, each with its own check.
+
+- `path.py` (`python blender/hero/path.py` prints "path ok"): where his chest is, 30 times a second, from a real pendulum: a speed, a line length, where the line is fixed, when he lets go. Nothing is drawn by hand, so the arcs have weight by themselves. Its checks: never nearer than 3 m to a wall, never under 9 m, 20 to 40 frames in the air between two lines, no jump in the path. The line turns round a point INSIDE the street and is only drawn to the wall, or he curls into the wall.
+- `act.py` (`python blender/hero/act.py` prints "act ok"): the pose. A hand is a PLACE, solved with two bones, the elbow's side named; a thigh is a direction, a knee and a foot one angle each; the spine is one bend shared by three bones; the head looks AT a point in the world. All channels are eased keys rounded by a gaussian; legs come two frames after the trunk, the head goes before the arm.
+- `posechk.py` (needs Blender, prints "pose ok"): one pose is put on the rig and every joint is compared with Blender's. **Run it first when a pose looks wrong.** The MPFB rig comes with its bones in XYZ angles: turns keyed as quaternions were ignored without any error, and for an hour the arms hung beside the web. `swing.py` sets every bone to QUATERNION before it keys.
+- `swing.py` is the shot (156 frames, five cameras): `blender -b --factory-startup assets/hero/spidey.blend -P blender/hero/swing.py -- <out folder> <percent> <samples> <0-155 | 0,18,27 | every6> [blur 0|1]`. Every story frame comes from the path's own cues (lowest point, letting go, the catch), never a typed number. It skips frames that are already there.
+
+**What a swing needs to read** (each of these was wrong once):
+
+- On a line the whole body hangs ALONG it (85% of the way from upright to the line), the holding arm nearly straight, the other arm trailing low, one knee up, the other leg long. Upright with both arms out is a man standing in the air.
+- Between two lines he is loose: knees come up, the chest turns to the next wall, the eyes go there three frames before the arm.
+- No T, ever. A free elbow hangs down; when he falls the hands come up in FRONT of him with bent elbows.
+- A web is a tube drawn again for every frame (one shape a frame), so it bends and blurs; it is never thinner than three dots on the screen; it throws no shadow; a line he lets go springs back toward its wall; a line shot at nothing runs out, slows, goes limp and falls as a rope.
+- The hand that shoots points along the line it shoots, and he looks where it goes.
+- No wall in his colours. On red brick he was gone; the towers are sand, grey-blue and stone, so red and blue are only him.
+- Cameras travel with him and turn round him. From behind, the lens lies low behind his back and is aimed ABOVE him, so that he is whole in the lower half and the place the line goes to is in the upper half. A camera aimed at the wall loses him out of the bottom of the picture.
+- The joke pose is a still one: the line falls, he looks at his own wrist, then straight at us with the lenses wide, and only then drops, while the camera stays where it is so he leaves through the bottom edge.
+- Motion blur: `shutter` 0.4, four steps. The scene takes about 2.6 GB on the graphics card at half size; the card has 4 GB, so look at `nvidia-smi` before a long run.
+
+The street is `blender/hero/street.py` (`street.build()`): the last street of a city, towers with real windows, then low houses, lawns and trees to the horizon.

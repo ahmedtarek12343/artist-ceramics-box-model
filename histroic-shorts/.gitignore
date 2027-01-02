@@ -4,3 +4,7 @@ out
 __pycache__
 *.skill
 assets/polyhaven
+
+# the 3D hero: suit.py builds spidey.blend (22 MB) from body.blend in 20 s
+assets/hero/spidey.blend
+*.blend1

@@ -1,0 +1,83 @@
+{
+ "title": "What If Spider-Man Ran Out of Buildings?",
+ "tempo": 1.0,
+ "maxPause": 0.08,
+ "quietDb": -33,
+ "characterVoiceFx": false,
+ "why": "The owner, January 2, 2027, after the Iron Man Short with 7.6M: 'Shouldn't even be a real comic we could be what if something unordinary happens and this gets views on its own because of its opinions we just gotta make it engaging'. So a made-up what-if, said as one in its first two words; two men, an ordinary thing that goes wrong, seven short lines said by them, and a claim in the last line people will want to answer (he can run, he can jump, he could slingshot himself).",
+ "source": "True: a street light on a residential street is about 25 feet (San Bernardino County and Irvine, California, say 25; Naperville 23; Encinitas 28). Doom's armour can fly (Marvel's own page). An old comic has Spider-Man stuck in the suburbs and thrown off a bus for the fare (Amazing Spider-Man 267, 1985): our story is not that one. Ours: everything else.",
+ "lines": [
+  {
+   "speaker": "narrator",
+   "id": "hook",
+   "text": "What if Spider-Man ran out of buildings while fighting Doctor Doom?",
+   "scene": "Frame 0: both feet in Doom's chest, high up, the web tight on the corner of the last tall building. On 'buildings' the web lets go: behind them there are only lawns."
+  },
+  {
+   "speaker": "narrator",
+   "id": "nothing",
+   "text": "They hit the suburbs, and there's nothing up there to swing from.",
+   "scene": "He lands on the pavement, shoots straight up, waits. The web comes down on Doom's head like spaghetti. First picture: out/nextlook/spidersuburb-v1.png"
+  },
+  {
+   "speaker": "narrator",
+   "id": "finished",
+   "text": "\"Are you finished?\" \"One second.\"",
+   "scene": "Doom, close, web over one eye. Spidey holds up one finger and already looks at the street light."
+  },
+  {
+   "speaker": "narrator",
+   "id": "light",
+   "text": "Spidey tries a street light, but it's only twenty-five feet up,",
+   "scene": "He shoots, it sticks, he grins with his whole body, jumps, and his feet never leave the ground."
+  },
+  {
+   "speaker": "narrator",
+   "id": "yards",
+   "text": "so he drags his butt through four backyards.",
+   "scene": "One take along the gardens: through a fence, a paddling pool, a barbecue, a washing line; he comes out with a flamingo. Picture: out/nextlook/spidersuburb-v2-yard.png"
+  },
+  {
+   "speaker": "narrator",
+   "id": "bus",
+   "text": "Then a bus comes.",
+   "scene": "He sits on the kerb, wet. The doors fold open beside his head."
+  },
+  {
+   "speaker": "narrator",
+   "id": "fare",
+   "text": "\"Two fifty.\" \"I don't have pockets.\"",
+   "scene": "The driver does not look up. Spidey pats himself down, hips, chest, boots."
+  },
+  {
+   "speaker": "narrator",
+   "id": "pays",
+   "text": "But Doom still wants his fight, so he pays for both.",
+   "scene": "A steel hand comes in over his shoulder and puts the coins down, one at a time. The web is still on his hood."
+  },
+  {
+   "speaker": "narrator",
+   "id": "stops",
+   "text": "It's eleven stops back to the city, side by side.",
+   "scene": "Two on one bench, both looking straight ahead, the sign says STOPS LEFT 11, then 10. Picture: out/nextlook/spidersuburb-v2-bus.png"
+  },
+  {
+   "speaker": "narrator",
+   "id": "cape",
+   "text": "\"Nice cape.\" \"Do not speak to me.\"",
+   "scene": "Only Spidey's head turns; only Doom's eyes do."
+  },
+  {
+   "speaker": "narrator",
+   "id": "tower",
+   "text": "Then the first tall building goes by, and they both look at it.",
+   "scene": "Its shadow runs over them. Two heads turn to the window, slowly, then to each other. Doom pulls the cord: ding."
+  },
+  {
+   "speaker": "narrator",
+   "id": "end",
+   "text": "Without a city, Spider-Man's just a really strong guy on a bus.",
+   "scene": "The side of the bus bulges and bursts on 'bus'; they fly out of it, his feet in Doom's chest, a web on the corner of the building: frame 0."
+  }
+ ]
+}

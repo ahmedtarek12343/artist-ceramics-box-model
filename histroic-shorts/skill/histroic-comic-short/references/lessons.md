@@ -1451,3 +1451,7 @@ Honest: these are the winners. The page "what if ... fought doctor doom" has a m
 - **The last line is a claim**, never a question: "Without a city, Spider-Man's just a really strong guy on a bus."
 - **Counted January 2, 2027** (this month's Shorts, those at least a day old): "what if spider-man": middle 33K, 6 over 100K, best 3.5M ("What If Only Spider-Man Survived the Snap"); "what if spider-man ran out of buildings": middle 18K, and nobody asks this one. So "What If Spider-Man ..." goes into the title.
 - **Three pictures before a yes** tell an idea better than a page of text: `blender/suburb/` draws one in about half a minute (`look.py ... web|yard|bus`).
+
+### After the first script: no fight, and 3D men (the owner, January 2, 2027)
+
+"It doesn't have to be while he fighting dom juts as he swinging between buildinga", and "I want the 3D models to looks better and move better like the video i sent u". So the second script (`script/spidersuburb.json`; the first is `spidersuburb.v1.json`) has no Doom: he is swinging home, the city stops, a kiddie pool, a street light that is too low, four backyards, a bus he cannot pay for, the roof of the bus, the first tall building. The straight man is the bus driver; the other lines belong to a man with a hose and a child with his mother. The people are detailed 3D models: "Detailed 3D heroes" at the end of `premium-bible.md`.
