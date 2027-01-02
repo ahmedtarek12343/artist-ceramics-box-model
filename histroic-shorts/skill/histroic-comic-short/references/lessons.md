@@ -1439,3 +1439,14 @@ Honest: these are the winners. The page "what if ... fought doctor doom" has a m
 3. One text on the picture at a time: the headline goes when the caption comes.
 4. Short lines said by the heroes themselves, said straight, at least five in a film.
 5. Never the same question again (copies of a hit get nothing): our own ordinary thing for our own hero.
+
+## A what-if needs no comic (the owner, January 2, 2027, on our Spider-Man without buildings)
+
+"Shouldn't even be a real comic we could be what if something unordinary happens and this gets views on its own because of [its] opinions we just gotta make it engaging." I had leaned the idea on an old comic (Amazing Spider-Man 267). It does not need one, and neither does the Iron Man Short with 7.6M.
+
+- **The idea is one sentence**: a hero everybody knows, something out of the ordinary happens, and his own power is no help or makes it worse. If a stranger has an answer before the film starts ("he could just run"), it is a good one: those answers are the comments.
+- **True stay**: what his powers can do, how he and the other man talk, and every number that is said (a street light in a residential street is about 25 feet). Everything that happens is ours, and the first two words say so: "What if".
+- **Engaging means**: one chain of things he tries, each fails in a way you can SEE and causes the next one; the villain is there the whole time and plays it straight; they talk.
+- **The last line is a claim**, never a question: "Without a city, Spider-Man's just a really strong guy on a bus."
+- **Counted January 2, 2027** (this month's Shorts, those at least a day old): "what if spider-man": middle 33K, 6 over 100K, best 3.5M ("What If Only Spider-Man Survived the Snap"); "what if spider-man ran out of buildings": middle 18K, and nobody asks this one. So "What If Spider-Man ..." goes into the title.
+- **Three pictures before a yes** tell an idea better than a page of text: `blender/suburb/` draws one in about half a minute (`look.py ... web|yard|bus`).

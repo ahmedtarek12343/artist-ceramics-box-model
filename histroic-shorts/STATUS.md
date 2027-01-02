@@ -2,6 +2,9 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**January 2, 2027, later: SCRIPT "What If Spider-Man Ran Out of Buildings?" IS WITH THE OWNER** (`script/spidersuburb.json`, `-elevenlabs.txt`, 110 words, about 32 s) with three pictures (`out/nextlook/spidersuburb-v2-three.jpg`). They said a what-if needs no comic ("A what-if needs no comic" at the end of `lessons.md`). Waiting for: their voice or notes. Then: `python scripts/use_vo.py <file> --video spidersuburb`, `scripts/voice_range.py`, the shots as a moving sketch first (`scripts/animatic.py`).
+The fight film (version 4) stands where the entry of January 1, 19:15 says: next are c1, c2, c3.
+
 **January 2, 2027, 17:00: the owner sent the Iron Man Short with 7.6M ("look at these ones").** Studied ('"Look at these ones"' at the end of `lessons.md`), and one idea of our own in that shape is with the owner as a picture (`out/nextlook/spidersuburb-v1.png`, top of `script/next-short-ideas.md`). Waiting for: which one first, the rest of the fight or the suburb. About the opening below they have said neither yes nor no yet.
 When the rest of the fight is built: bigger people, quieter backgrounds, one text at a time, and as few new places as possible, because the subject is hot NOW (middle 86K this month).
 
