@@ -1,3 +1,13 @@
+# WAITING FOR THE OWNER'S PICK: "What Happens When Spider-Man Runs Out of Buildings?" (January 2, 2027, after "look at these ones")
+
+The shape of the Iron Man Short with 7.6M ('"Look at these ones"' at the end of `lessons.md`), our own question. **First picture, drawn: `out/nextlook/spidersuburb-v1.png`** (`python blender/suburb/cards.py <folder> s2 doom`, then `blender -b --factory-startup -P blender/suburb/look.py -- <folder> s2 <out.png> 100`): the suburbs, he shoots his web straight up, there is nothing up there, and it comes down on Doom's head like spaghetti. Behind them a bus stop.
+- **True** (Amazing Spider-Man #267, August 1985, "The Commuter Cometh!"; howtolovecomics.com and nickperon.com agree, a third page did not load, the issue itself was not read): he follows a thief to the suburbs, there are no tall buildings, a web goes up and nowhere; he tries a tree and it breaks; he rides on a bus roof, the driver stops and wants the fare, he has no money and the bus leaves without him; garbage men give him a lift; a cab chase at the end; he says he is not coming back.
+- **Ours, to be said as ours:** Doom instead of the thief ("let's say"), and the two of them at one bus stop. In the comic he wears a black cloth suit; ours is red.
+- **How it could go** (no script before a yes): a fight in the city, Doom flies off, Spidey swings after him and the buildings stop; the web on Doom's head; the tree; the bus and the fare; the garbage truck; both on one bench, not looking at each other; the bus comes, they are back in the city, and the fight goes on into frame 0.
+- **Counts:** nobody has asked exactly this (the wording's page: 15 Shorts, middle 1.6K, two over 100K about other things), so the wording is untested; the shape had 7.6M and 4.1M this week, and no Spider-Man Short of ours ever did under 25K.
+- Also counted, not better: "Why Hulk's pants never rip" is taken (318K nine days ago, middle 2.4K); "How does Doctor Doom eat with his mask on" 37K, middle 9.6K.
+- **Cards and place:** `spidey2`, `doom2` are drawn with their sheets; the suburb is small (lawn, fence, one house, a bus stop). New: a bus, a garbage truck, a driver, a tree that breaks.
+
 # IN PROGRESS: "Which Spider-Man Could Beat Doctor Doom?" (the owner, December 30, 2026, morning: "display each other's feats ... show if spiderman has black suit or any variant of stringer spiderman")
 
 Script `spidervsdoom.json`, words to record `spidervsdoom-elevenlabs.txt`. A real versus film: Spider-Man, then the black suit, then Cosmic Spider-Man, against Doom, feats of both in turn. Why, the ladder and the counts: '"This ain't build like our superman v Sentry"' at the end of `lessons.md`. Where each feat comes from:

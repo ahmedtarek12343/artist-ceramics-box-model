@@ -1412,3 +1412,30 @@ one clear pose for two seconds, a body that moves as one piece with time in the 
 4. One joke a picture that comes out of the blow: the last letter falls on his head and stays there like a hat; the board says 41 DAYS WITHOUT AN ACCIDENT, and then 0.
 5. What changes a hero is SHOWN in something: the other two Spider-Men are his own mirror image in the glass he falls along.
 6. Before anything is filmed the whole thing is looked at as a moving sketch (`scripts/animatic.py`), and for each picture one sentence says what happens. If it takes two sentences it is two pictures.
+
+## "Look at these ones": Iron Man has to pee, 7.6 million in fifteen hours (the owner, January 2, 2027, with @vengerlabs)
+
+Read from the public pages, January 2, about 16:30 Egypt time. "What Happens When Iron Man Has to Pee?" (`jxojHmTzojw`, 37 s), 15 hours old: **7,613,618 views, 207,882 likes (2.7 per 100), about 3.4K comments.** The channel (BugleLabs, 6.69K subscribers) made GTA 6 clips before; the 40 before this one have about 20K views each. So no audience carried it: the one Short did.
+
+**What is in it**
+- **No place at all.** A pale blue studio, a soft shadow on the floor, two men. About 23 pictures, 1.6 s each, and in every one there is ONE thing: a man, a glass, a filter, a hood. As small as a stamp each still says what happens.
+- **Frame 0 is a blow** (they are fighting), and after one second the need comes: he stops in the middle of it, hands in his lap. The whole question is said in the first 2.4 s.
+- **Then it is answered in steps, each caused by the one before, and every step is a thing you can see**: he goes, nothing runs out, little robots catch each drop, the man turns to glass and the pipe shows, "95% WATER" as a cylinder that changes colour, a sieve that holds back salt, colour and smell, two glasses side by side. One real fact in the middle (astronauts drink theirs).
+- **The villain of the week is the side man**, and he plays it straight: Doom keeps his arm up ready to fire, forgets it, bends down to look at the leg, drinks, approves, asks why it is warm.
+- **The two say nine lines themselves** (22 words of about 115), two to five words each.
+- The last second is the same fight in the same framing as frame 0, so it loops.
+- **The comments finish the joke** ("Jarvis, ..." with 10K likes, again and again). Nobody asks who would win.
+
+**The same shape the same week:** "Thor Tried to Take Mjolnir Through Airport Security" (`O4i9gR9egvE`): 4.1M in three days. So: a hero everybody knows + something ordinary everybody has to do + his own power or suit makes it a problem. It is the owner's own idea of December 21 ("trying to put hero's and characters into different situations").
+
+**And our fight film is on the hottest page there is.** "spider-man vs doctor doom" this month: middle 86K, 10 of 20 over 100K. Small channels this week (their middle is 3K to 21K): "Doctor Doom vs Tobey, Andrew and Tom. Who wins?" 2.3M in two and a half days, and it is four coloured balls in a circle; "What if Hawkeye fought Dr Doom?" 6.7M; "What If The Void Fought Doctor Doom?" 2.9M; "Superior Iron Man Charged God Emperor Doom for a Rematch" 5.6M.
+Honest: these are the winners. The page "what if ... fought doctor doom" has a middle of 2.6K, two of 25 over 100K.
+
+**What ours have not (our opening of version 4 beside it, a frame every half second):** our place is richer and our light is better, but the picture is full: clouds, sign, tower, tank, a headline AND a caption, and the men are a third of the height. Theirs are two thirds of it, on nothing.
+
+**The rules from it (a reading of winners, not proof):**
+1. The place is as quiet as the joke needs: one or two things in it that the story uses, a plain sky or wall behind the heads. Rich sets are for a wide picture that shows the place, not for the one in which something must be understood.
+2. The man is big: half to two thirds of the height of the picture, and his whole pose shows the joke.
+3. One text on the picture at a time: the headline goes when the caption comes.
+4. Short lines said by the heroes themselves, said straight, at least five in a film.
+5. Never the same question again (copies of a hit get nothing): our own ordinary thing for our own hero.

@@ -2,6 +2,9 @@
 
 Chats get deleted or run out. This page, the guides named in `CLAUDE.md` and the files are what a new session starts from.
 
+**January 2, 2027, 17:00: the owner sent the Iron Man Short with 7.6M ("look at these ones").** Studied ('"Look at these ones"' at the end of `lessons.md`), and one idea of our own in that shape is with the owner as a picture (`out/nextlook/spidersuburb-v1.png`, top of `script/next-short-ideas.md`). Waiting for: which one first, the rest of the fight or the suburb. About the opening below they have said neither yes nor no yet.
+When the rest of the fight is built: bigger people, quieter backgrounds, one text at a time, and as few new places as possible, because the subject is hot NOW (middle 86K this month).
+
 **January 1, 2027, 19:15: THE OPENING OF VERSION 4 IS WITH THE OWNER** (frames 0 to 314, 10.5 s, full cards, their voice, captions, new sounds). Nobody has watched or heard it. Waiting for: their yes or notes; then the rest is built the same way. No full render.
 - **Files**: `out/spidervsdoom-v4-opening.mp4` and `-phone.mp4`; frames `out/spidervsdoom/v4/fr`; cards `out/spidervsdoom/cut` (drafts of the next pictures: `cut-v4-draft`). Putting together: `SHOTS=wshots python scripts/spider_cut_comp.py out/spidervsdoom/v4 out/<new name>.mp4` (it ends where the shots end).
 - **Checked**: every frame looked at on sheets, blink check (the big patches are the roof's edge under the camera and the throw into the tank, both meant), no still stretch, no words on a face, clash check on the drafts.
